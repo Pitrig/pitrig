@@ -23,7 +23,12 @@ a release says when either applies.
 
 ## Unreleased
 
-Same firmware and schema: boards need no update.
+Same schema and partition table: a board update keeps the configuration. A Guition JC1060P470C with the 2026 panel needs this firmware, and this configurator to switch a board that already holds a dashboard.
+
+**Added**
+
+- **Guition JC1060P470C.** Boards with the panel sold since 2026 work; a board without a saved dashboard asks you to hold a tick on the picture that looks right.
+- **Configurator.** The Firmware page sets which screen panel a Guition JC1060P470C drives.
 
 **Changed**
 
@@ -31,6 +36,7 @@ Same firmware and schema: boards need no update.
 
 **Fixed**
 
+- **Guition JC1060P470C.** The screen is reset through its own pin at start, no longer through the RS485 port's receive line.
 - **Configurator.** A long label in an update's list of changes no longer runs into its text.
 
 ## 0.5.0 — 2026-11-26 — firmware 0.5.0
