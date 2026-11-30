@@ -4,7 +4,8 @@ import {
   type ConfigurationDocumentId
 } from '@shared/configuration-schema'
 import {
-  validateConfigurationDocument,
+  validateDraft,
+  type DraftValidation,
   type ValidationResult
 } from '@shared/configuration-validate'
 import { PITRIG_BOARD_IDS, type DeviceConfiguration } from '@shared/device'
@@ -31,6 +32,7 @@ import { t } from '@shared/ui-text'
 
 export interface DraftState {
   parsed: ValidationResult
+  stored: ValidationResult
   dirty: boolean
   dirtyDocuments: ConfigurationDocumentId[]
   unappliedDocuments: ConfigurationDocumentId[]
@@ -57,7 +59,7 @@ export function useDraftState(): DraftState {
   const imageLibrary = useImageLibraryStore((state) => state.snapshot)
   const busyReason = useBoardActivityReason()
 
-  const { parsed, missingFamilies } = inspect(draft, hasLocalDraft, session?.fontAssets?.families)
+  const { parsed, stored, missingFamilies } = inspect(draft, hasLocalDraft, session?.fontAssets?.families)
 
   const compared = hasLocalDraft ? draft : undefined
   const dirtyDocuments = compare(compared, session ? activeConfiguration : undefined)
@@ -66,7 +68,7 @@ export function useDraftState(): DraftState {
   const connected = status === 'connected' && Boolean(session)
   const safeMode = session?.info.health?.safeMode ?? false
   const boardMismatch =
-    parsed.ok && session ? parsed.configuration.board !== session.info.boardId : false
+    stored.ok && session ? stored.configuration.board !== session.info.boardId : false
   const boardBlocker = session
     ? (newerDocumentsReason(session) ?? outdatedFirmware(session.info.schemaVersion))
     : undefined
@@ -84,7 +86,7 @@ export function useDraftState(): DraftState {
     : boardBlocker
       ? boardBlocker
       : boardMismatch
-      ? `Local configuration targets ${parsed.ok ? parsed.configuration.board : 'another board'}, but the connected board is ${session?.info.boardId}. Convert the draft to move the layout across.`
+      ? `Local configuration targets ${stored.ok ? stored.configuration.board : 'another board'}, but the connected board is ${session?.info.boardId}. Convert the draft to move the layout across.`
       : !parsed.ok
         ? parsed.error
         : !session?.info.storageAvailable
@@ -108,6 +110,7 @@ export function useDraftState(): DraftState {
 
   return {
     parsed,
+    stored,
     dirty,
     dirtyDocuments,
     unappliedDocuments,
@@ -130,7 +133,7 @@ let memo:
       draft: DeviceConfiguration | undefined
       hasLocalDraft: boolean
       installed: readonly string[] | undefined
-      value: { parsed: ValidationResult; missingFamilies: string[] }
+      value: { parsed: ValidationResult; stored: ValidationResult; missingFamilies: string[] }
     }
   | undefined
 
@@ -249,7 +252,7 @@ function inspect(
   draft: DeviceConfiguration | undefined,
   hasLocalDraft: boolean,
   installed: readonly string[] | undefined
-): { parsed: ValidationResult; missingFamilies: string[] } {
+): { parsed: ValidationResult; stored: ValidationResult; missingFamilies: string[] } {
   if (
     memo &&
     memo.draft === draft &&
@@ -258,9 +261,10 @@ function inspect(
   ) {
     return memo.value
   }
-  const parsed = parseDraft(draft, hasLocalDraft)
+  const { draft: parsed, stored } = parseDraft(draft, hasLocalDraft)
   const value = {
     parsed,
+    stored,
     missingFamilies: missingFontFamilies(
       parsed.ok ? collectFontRequirements(parsed.configuration) : [],
       installed ?? []
@@ -273,9 +277,10 @@ function inspect(
 function parseDraft(
   draft: DeviceConfiguration | undefined,
   hasLocalDraft: boolean
-): ValidationResult {
+): DraftValidation {
   if (!hasLocalDraft || !draft) {
-    return { ok: false, error: t('device.draftState.noLocalConfiguration') }
+    const missing: ValidationResult = { ok: false, error: t('device.draftState.noLocalConfiguration') }
+    return { stored: missing, draft: missing }
   }
-  return validateConfigurationDocument(draft, { supportedBoards: PITRIG_BOARD_IDS })
+  return validateDraft(draft, PITRIG_BOARD_IDS)
 }

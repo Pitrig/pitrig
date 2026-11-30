@@ -1,11 +1,18 @@
-import { type ApplicationConfiguration } from '../configuration-schema'
-import { documentFonts } from '../document-fonts'
+import { type ApplicationConfiguration, type FontSpec } from '../configuration-schema'
+import { documentFonts, primaryFonts } from '../document-fonts'
 import { FONT_FAMILY_PATTERN, MAXIMUM_FONT_FAMILIES, MAXIMUM_FONT_SIZE_PX } from '../font-assets'
 import { t } from '../ui-text'
 
+export function findFontBudgetError(fonts: readonly (FontSpec | undefined)[]): string | undefined {
+  const families = new Set(fonts.map((font) => font?.family))
+  if (families.size > MAXIMUM_FONT_FAMILIES) {
+    return t('validation.fonts.configurationReferencesMoreThanMaximum', { mAXIMUM_FONT_FAMILIES: MAXIMUM_FONT_FAMILIES })
+  }
+  return undefined
+}
+
 export function findFontError(configuration: ApplicationConfiguration): string | undefined {
-  const fonts = documentFonts(configuration)
-  for (const font of fonts) {
+  for (const font of documentFonts(configuration)) {
     if (
       !font ||
       typeof font.family !== 'string' ||
@@ -17,9 +24,5 @@ export function findFontError(configuration: ApplicationConfiguration): string |
       return t('validation.fonts.everyDashboardFontMustExplicitly')
     }
   }
-  const families = new Set(fonts.map((font) => font?.family))
-  if (families.size > MAXIMUM_FONT_FAMILIES) {
-    return t('validation.fonts.configurationReferencesMoreThanMaximum', { mAXIMUM_FONT_FAMILIES: MAXIMUM_FONT_FAMILIES })
-  }
-  return undefined
+  return findFontBudgetError(primaryFonts(configuration))
 }

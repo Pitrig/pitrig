@@ -133,6 +133,8 @@ export type UiStringKey =
   | 'common.cancel'
   | 'common.close'
   | 'common.delete'
+  | 'common.deviceNumber'
+  | 'common.layerNumber'
   | 'common.listAndMore'
   | 'common.none'
   | 'common.ok'
@@ -1941,6 +1943,7 @@ export type UiStringKey =
   | 'validation.configuration.configurationMustBeAJson'
   | 'validation.configuration.configurationMustTargetASupported'
   | 'validation.configuration.theConfigurationCouldNotBe'
+  | 'validation.configuration.theValueAtPathIs'
   | 'validation.controls.actionNumber'
   | 'validation.controls.ownerHasNoComparison'
   | 'validation.controls.ownerNamesAScreenIt'
@@ -1954,6 +1957,8 @@ export type UiStringKey =
   | 'validation.controls.theHomeScreenScreenIs'
   | 'validation.controls.thePcButtons'
   | 'validation.controls.theSwitchTurnsSlotSlot'
+  | 'validation.draftRules.labelLeavesNoRoomFor'
+  | 'validation.draftRules.labelNamesFrameFrame'
   | 'validation.fonts.configurationReferencesMoreThanMaximum'
   | 'validation.fonts.everyDashboardFontMustExplicitly'
   | 'validation.hardware.deviceId'
@@ -1980,6 +1985,7 @@ export type UiStringKey =
   | 'validation.hardware.theConfigurationDrivesTotalLamps'
   | 'validation.hardware.theHardwareSectionMustBe'
   | 'validation.hardware.twoDevicesAreWiredTo'
+  | 'validation.hardware.twoDevicesShareTheId'
   | 'validation.ledValues.colourRuleOfLabel'
   | 'validation.ledValues.colourRuleOfLabelCompares'
   | 'validation.ledValues.colourRules'
@@ -2035,6 +2041,7 @@ export type UiStringKey =
   | 'validation.structure.twoScreensShareTheId'
   | 'validation.structure.twoWidgetsShareTheId'
   | 'validation.structure.whereHoldsLengthWidgetsThe'
+  | 'validation.structure.widgetId'
   | 'validation.structure.widgetIdSitsEntirelyOff'
   | 'validation.transforms.aSigned'
   | 'validation.transforms.anUnsigned'
@@ -2090,6 +2097,7 @@ export type UiStringKey =
   | 'validation.widgetValues.labelHasSegmentNumberOutside'
   | 'validation.widgetValues.labelNamesTheImageImage'
   | 'validation.widgetValues.labelSetsAMiddleGradient'
+  | 'validation.widgetValues.labelSetsPathToValue'
   | 'validation.widgetValues.ruleOfLabelComparesAgainst'
   | 'validation.widgetValues.theCaptionOfLabelReads'
   | 'validation.widgetValues.theCaptionSource'
@@ -2123,6 +2131,8 @@ export interface UiStringParameters {
   'canvas.slotTabs.workInsideId': { id: string | number }
   'canvas.toolPalette.labelHintDragABox': { hint: string | number, label: string | number }
   'canvas.toolPalette.theDashboardAlreadyHoldsAs': { label: string | number }
+  'common.deviceNumber': { number: string | number }
+  'common.layerNumber': { number: string | number }
   'common.listAndMore': { rest: string | number, shown: string | number }
   'common.pageNumber': { number: string | number }
   'common.screenNumber': { number: string | number }
@@ -2572,6 +2582,7 @@ export interface UiStringParameters {
   'updates.section.ready': { version: string | number }
   'updates.simhub.copyFailed': { directory: string | number }
   'validation.configuration.theConfigurationCouldNotBe': { detail: string | number }
+  'validation.configuration.theValueAtPathIs': { maximum: string | number, path: string | number, value: string | number }
   'validation.controls.actionNumber': { number: string | number }
   'validation.controls.ownerHasNoComparison': { owner: string | number }
   'validation.controls.ownerNamesAScreenIt': { action: string | number, owner: string | number }
@@ -2583,6 +2594,8 @@ export interface UiStringParameters {
   'validation.controls.screenRuleNumber': { number: string | number }
   'validation.controls.theHomeScreenScreenIs': { screen: string | number }
   'validation.controls.theSwitchTurnsSlotSlot': { slot: string | number }
+  'validation.draftRules.labelLeavesNoRoomFor': { label: string | number, minimum: string | number, used: string | number, width: string | number }
+  'validation.draftRules.labelNamesFrameFrame': { frame: string | number, label: string | number, last: string | number }
   'validation.fonts.configurationReferencesMoreThanMaximum': { mAXIMUM_FONT_FAMILIES: string | number }
   'validation.hardware.deviceId': { id: string | number }
   'validation.hardware.labelArrangesArrangedLampsOver': { arranged: string | number, label: string | number, lamps: string | number }
@@ -2606,6 +2619,7 @@ export interface UiStringParameters {
   'validation.hardware.theConfigurationDeclaresLengthDevices': { length: string | number, outputs: string | number }
   'validation.hardware.theConfigurationDrivesTotalLamps': { mAXIMUM_LEDS_TOTAL: string | number, total: string | number }
   'validation.hardware.twoDevicesAreWiredTo': { pin: string | number }
+  'validation.hardware.twoDevicesShareTheId': { id: string | number }
   'validation.ledValues.colourRuleOfLabel': { label: string | number, number: string | number }
   'validation.ledValues.colourRuleOfLabelCompares': { label: string | number, number: string | number }
   'validation.ledValues.labelCarriesASourceModifier': { label: string | number }
@@ -2656,6 +2670,7 @@ export interface UiStringParameters {
   'validation.structure.twoScreensShareTheId': { id: string | number }
   'validation.structure.twoWidgetsShareTheId': { id: string | number }
   'validation.structure.whereHoldsLengthWidgetsThe': { cap: string | number, length: string | number, where: string | number }
+  'validation.structure.widgetId': { id: string | number }
   'validation.structure.widgetIdSitsEntirelyOff': { id: string | number }
   'validation.transforms.whatOfLabelAsksFor': { decimals: string | number, label: string | number, mAXIMUM_TRANSFORM_DECIMALS: string | number, what: string | number }
   'validation.transforms.whatOfLabelIsA': { label: string | number, what: string | number }
@@ -2707,6 +2722,7 @@ export interface UiStringParameters {
   'validation.widgetValues.labelHasSegmentNumberOutside': { label: string | number, number: string | number }
   'validation.widgetValues.labelNamesTheImageImage': { image: string | number, label: string | number }
   'validation.widgetValues.labelSetsAMiddleGradient': { label: string | number }
+  'validation.widgetValues.labelSetsPathToValue': { label: string | number, path: string | number, value: string | number }
   'validation.widgetValues.ruleOfLabelComparesAgainst': { label: string | number, number: string | number }
   'validation.widgetValues.theCaptionOfLabelReads': { label: string | number }
   'validation.widgetValues.theTransformOnSourceNumber': { number: string | number }

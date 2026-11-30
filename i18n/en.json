@@ -1569,7 +1569,9 @@
     "select": "Select",
     "screenNumber": "Screen {number}",
     "pageNumber": "Page {number}",
-    "traceNumber": "Trace {number}"
+    "traceNumber": "Trace {number}",
+    "deviceNumber": "Device {number}",
+    "layerNumber": "Layer {number}"
   },
   "firmware": {
     "firmwarePage": {
@@ -2458,10 +2460,11 @@
       "theConfigurationDrivesTotalLamps": "The configuration drives {total} lamps; a board carries at most {mAXIMUM_LEDS_TOTAL}.",
       "spriteId": "Sprite {id}",
       "paletteColours": "palette colours",
-      "layerId": "Layer {id}",
-      "deviceId": "Device {id}",
+      "layerId": "Layer \"{id}\"",
+      "deviceId": "Device \"{id}\"",
       "labelNamesPinPinBut": "{label} names pin {pin}, but this board publishes no free pins for LEDs yet.",
-      "labelNamesPinPinThis": "{label} names pin {pin}; this board offers {join}."
+      "labelNamesPinPinThis": "{label} names pin {pin}; this board offers {join}.",
+      "twoDevicesShareTheId": "Two devices share the id {id}; give each its own."
     },
     "ledValues": {
       "labelMustCarryItsWhat": "{label} must carry its {what} as a list.",
@@ -2525,7 +2528,8 @@
       "containersAreNestedDepthDeep": "Containers are nested {depth} deep; the device nests {maximum}.",
       "widgetIdSitsEntirelyOff": "Widget \"{id}\" sits entirely off the display.",
       "twoWidgetsShareTheId": "Two widgets share the id {id}; one dashboard holds one of each id.",
-      "twoScreensShareTheId": "Two screens share the id {id}; a tap target names a screen by its id."
+      "twoScreensShareTheId": "Two screens share the id {id}; a tap target names a screen by its id.",
+      "widgetId": "Widget \"{id}\""
     },
     "transforms": {
       "whatOfLabelIsA": "{what} of {label} is a time transform with no format; the device needs one of \"duration_ms\", \"compact_duration_ms\", \"clock_ms\", \"compact_clock_ms\", \"split_ms\", \"signed_duration_ms\" or \"signed_digits_ms\".",
@@ -2601,12 +2605,14 @@
       "labelDrawsLengthSourcesThe": "{label} draws {length} sources; the device draws {maximum}.",
       "theWindowOfTraceNumber": "The window of trace {number}",
       "labelHasSegmentNumberBelow": "{label} has segment {number} below the one before it; thresholds climb.",
-      "labelHasSegmentNumberOutside": "{label} has segment {number} outside 0 to 1; a threshold is a fraction of the range, not a raw value."
+      "labelHasSegmentNumberOutside": "{label} has segment {number} outside 0 to 1; a threshold is a fraction of the range, not a raw value.",
+      "labelSetsPathToValue": "{label} sets \"{path}\" to {value}; a colour is \"#RRGGBB\"."
     },
     "configuration": {
       "theConfigurationCouldNotBe": "The configuration could not be read{detail}.",
       "configurationMustBeAJson": "Configuration must be a JSON object.",
-      "configurationMustTargetASupported": "Configuration must target a supported board."
+      "configurationMustTargetASupported": "Configuration must target a supported board.",
+      "theValueAtPathIs": "The value at \"{path}\" is {value}; the board accepts −{maximum} to {maximum}."
     },
     "controls": {
       "thePcButtons": "The PC buttons",
@@ -2622,6 +2628,10 @@
       "ownerHasNoComparison": "{owner} has no comparison to watch.",
       "theSwitchTurnsSlotSlot": "The switch turns slot \"{slot}\", which the dashboard does not have.",
       "theHomeScreenScreenIs": "The home screen \"{screen}\" is not on the dashboard."
+    },
+    "draftRules": {
+      "labelLeavesNoRoomFor": "{label} is {width} pixels wide, but its line width, border, padding and corner radius need {used}, so its plot gets less than the {minimum} it needs.",
+      "labelNamesFrameFrame": "{label} names frame {frame}, but sprite sheet frames are numbered 0 to {last}."
     }
   },
   "misc": {

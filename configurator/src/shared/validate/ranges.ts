@@ -2,6 +2,7 @@ import { FIELD_RANGES, WIDGET_TYPES, type FieldRange } from '../configuration-sc
 import { pagesOf, screensOf, widgetsOf, type WidgetParent } from '../configuration-access'
 import type { ApplicationConfiguration, WidgetConfiguration } from '../configuration-schema'
 import { t } from '../ui-text'
+import { widgetLabel } from './values'
 
 const SLOT_PAGE_RANGES = 'SlotPageConfiguration'
 const WIDGET_CONDITION_RANGES = 'WidgetCondition'
@@ -79,7 +80,7 @@ function describe(range: FieldRange): string {
 }
 
 function findWidgetError(widget: WidgetConfiguration): string | undefined {
-  const label = `Widget "${widget.id ?? ''}"`
+  const label = widgetLabel(widget)
   const error = findBoundError(widget, rangesOf(widget.type), label)
   if (error) return error
   const rules = (widget as { conditions?: unknown }).conditions

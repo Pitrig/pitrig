@@ -1576,7 +1576,9 @@
     "select": "Seleccionar",
     "screenNumber": "Pantalla {number}",
     "pageNumber": "Página {number}",
-    "traceNumber": "Curva {number}"
+    "traceNumber": "Curva {number}",
+    "deviceNumber": "Dispositivo {number}",
+    "layerNumber": "Capa {number}"
   },
   "firmware": {
     "firmwarePage": {
@@ -2470,10 +2472,11 @@
       "theConfigurationDrivesTotalLamps": "La configuración controla {total} luces; una placa admite como máximo {mAXIMUM_LEDS_TOTAL}.",
       "spriteId": "Sprite {id}",
       "paletteColours": "colores de la paleta",
-      "layerId": "Capa {id}",
-      "deviceId": "Dispositivo {id}",
+      "layerId": "Capa «{id}»",
+      "deviceId": "Dispositivo «{id}»",
       "labelNamesPinPinBut": "{label} indica el pin {pin}, pero esta placa todavía no ofrece pines libres para LED.",
-      "labelNamesPinPinThis": "{label} indica el pin {pin}; esta placa ofrece {join}."
+      "labelNamesPinPinThis": "{label} indica el pin {pin}; esta placa ofrece {join}.",
+      "twoDevicesShareTheId": "Dos dispositivos comparten el ID {id}; dale a cada uno el suyo."
     },
     "ledValues": {
       "labelMustCarryItsWhat": "{label} debe llevar sus {what} como lista.",
@@ -2537,7 +2540,8 @@
       "containersAreNestedDepthDeep": "Hay contenedores anidados a {depth} niveles de profundidad; el dispositivo admite {maximum}.",
       "widgetIdSitsEntirelyOff": "El widget «{id}» queda totalmente fuera de la pantalla.",
       "twoWidgetsShareTheId": "Dos widgets comparten el ID {id}; un dashboard solo puede tener uno de cada ID.",
-      "twoScreensShareTheId": "Dos pantallas comparten el ID {id}; un elemento táctil nombra una pantalla por su ID."
+      "twoScreensShareTheId": "Dos pantallas comparten el ID {id}; un elemento táctil nombra una pantalla por su ID.",
+      "widgetId": "Widget «{id}»"
     },
     "transforms": {
       "whatOfLabelIsA": "{what} de {label} es una conversión de tiempo sin formato; el dispositivo necesita uno de estos: «duration_ms», «compact_duration_ms», «clock_ms», «compact_clock_ms», «split_ms», «signed_duration_ms» o «signed_digits_ms».",
@@ -2613,12 +2617,14 @@
       "labelDrawsLengthSourcesThe": "{label} dibuja {length} orígenes; el dispositivo dibuja {maximum}.",
       "theWindowOfTraceNumber": "La ventana de la curva {number}",
       "labelHasSegmentNumberBelow": "{label} tiene el segmento {number} por debajo del anterior; los umbrales van en aumento.",
-      "labelHasSegmentNumberOutside": "{label} tiene el segmento {number} fuera de 0 a 1; un umbral es una fracción del rango, no un valor en bruto."
+      "labelHasSegmentNumberOutside": "{label} tiene el segmento {number} fuera de 0 a 1; un umbral es una fracción del rango, no un valor en bruto.",
+      "labelSetsPathToValue": "{label} asigna {value} a «{path}»; un color se escribe «#RRGGBB»."
     },
     "configuration": {
       "theConfigurationCouldNotBe": "No se pudo leer la configuración{detail}.",
       "configurationMustBeAJson": "La configuración debe ser un objeto JSON.",
-      "configurationMustTargetASupported": "La configuración debe ser para una placa compatible."
+      "configurationMustTargetASupported": "La configuración debe ser para una placa compatible.",
+      "theValueAtPathIs": "El valor de «{path}» es {value}; la placa acepta de −{maximum} a {maximum}."
     },
     "controls": {
       "thePcButtons": "Los botones del PC",
@@ -2634,6 +2640,10 @@
       "ownerHasNoComparison": "{owner} no tiene ninguna comparación que vigilar.",
       "theSwitchTurnsSlotSlot": "El selector controla el slot «{slot}», que el dashboard no tiene.",
       "theHomeScreenScreenIs": "La pantalla de inicio «{screen}» no está en el dashboard."
+    },
+    "draftRules": {
+      "labelLeavesNoRoomFor": "{label} mide {width} px de ancho, pero el ancho de línea, el borde, el margen interior y el radio de esquina necesitan {used}, así que al trazado le quedan menos de los {minimum} que necesita.",
+      "labelNamesFrameFrame": "{label} indica el fotograma {frame}, pero los fotogramas de una hoja de sprites van del 0 al {last}."
     }
   },
   "misc": {

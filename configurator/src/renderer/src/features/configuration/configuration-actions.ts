@@ -130,7 +130,7 @@ export async function convertDraftToBoard(
 
   const transferred = transferConfiguration(draft, { board: target, display, fit })
   const converted = applyBoardTransportDefaults(transferred.configuration)
-  const validated = validateConfigurationDocument(converted, { supportedBoards: PITRIG_BOARD_IDS })
+  const validated = validateConfigurationDocument(converted, { supportedBoards: PITRIG_BOARD_IDS, rules: 'stored' })
   if (!validated.ok && !transferred.blocking) {
     return {
       report: transferred,

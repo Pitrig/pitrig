@@ -1564,7 +1564,9 @@
     "select": "Auswählen",
     "screenNumber": "Bildschirm {number}",
     "pageNumber": "Seite {number}",
-    "traceNumber": "Kurve {number}"
+    "traceNumber": "Kurve {number}",
+    "deviceNumber": "Gerät {number}",
+    "layerNumber": "Ebene {number}"
   },
   "firmware": {
     "firmwarePage": {
@@ -2448,10 +2450,11 @@
       "theConfigurationDrivesTotalLamps": "Die Konfiguration steuert zu viele Leuchten an: {total}; ein Board steuert höchstens {mAXIMUM_LEDS_TOTAL} an.",
       "spriteId": "Sprite {id}",
       "paletteColours": "Palettenfarben",
-      "layerId": "Ebene {id}",
-      "deviceId": "Gerät {id}",
+      "layerId": "Ebene „{id}“",
+      "deviceId": "Gerät „{id}“",
       "labelNamesPinPinBut": "{label} nennt Pin {pin}, aber dieses Board stellt noch keine freien Pins für LEDs bereit.",
-      "labelNamesPinPinThis": "{label} nennt Pin {pin}; dieses Board bietet {join}."
+      "labelNamesPinPinThis": "{label} nennt Pin {pin}; dieses Board bietet {join}.",
+      "twoDevicesShareTheId": "Zwei Geräte haben dieselbe ID {id}; geben Sie jedem eine eigene."
     },
     "ledValues": {
       "labelMustCarryItsWhat": "Bei {label} müssen die {what} als Liste angegeben sein.",
@@ -2515,7 +2518,8 @@
       "containersAreNestedDepthDeep": "Container sind {depth}-fach verschachtelt; das Gerät erlaubt höchstens {maximum}-fach.",
       "widgetIdSitsEntirelyOff": "Widget „{id}“ liegt vollständig außerhalb des Displays.",
       "twoWidgetsShareTheId": "Zwei Widgets haben dieselbe ID {id}; in einem Dashboard darf jede ID nur einmal vorkommen.",
-      "twoScreensShareTheId": "Zwei Bildschirme haben dieselbe ID {id}; ein Tippziel nennt einen Bildschirm über seine ID."
+      "twoScreensShareTheId": "Zwei Bildschirme haben dieselbe ID {id}; ein Tippziel nennt einen Bildschirm über seine ID.",
+      "widgetId": "Widget „{id}“"
     },
     "transforms": {
       "whatOfLabelIsA": "{what} von {label} ist eine Zeitumwandlung ohne Format; das Gerät braucht eines dieser Formate: „duration_ms“, „compact_duration_ms“, „clock_ms“, „compact_clock_ms“, „split_ms“, „signed_duration_ms“ oder „signed_digits_ms“.",
@@ -2591,12 +2595,14 @@
       "labelDrawsLengthSourcesThe": "{label} zeichnet zu viele Quellen: {length}; das Gerät zeichnet höchstens {maximum}.",
       "theWindowOfTraceNumber": "Der Wertebereich der Kurve {number}",
       "labelHasSegmentNumberBelow": "Bei {label} liegt Segment {number} unter dem vorherigen; die Schwellenwerte müssen steigen.",
-      "labelHasSegmentNumberOutside": "Bei {label} liegt Segment {number} außerhalb von 0 bis 1; ein Schwellenwert ist ein Anteil des Bereichs, kein Rohwert."
+      "labelHasSegmentNumberOutside": "Bei {label} liegt Segment {number} außerhalb von 0 bis 1; ein Schwellenwert ist ein Anteil des Bereichs, kein Rohwert.",
+      "labelSetsPathToValue": "{label} setzt „{path}“ auf {value}; eine Farbe hat die Form „#RRGGBB“."
     },
     "configuration": {
       "theConfigurationCouldNotBe": "Die Konfiguration konnte nicht gelesen werden{detail}.",
       "configurationMustBeAJson": "Die Konfiguration muss ein JSON-Objekt sein.",
-      "configurationMustTargetASupported": "Die Konfiguration muss für ein unterstütztes Board bestimmt sein."
+      "configurationMustTargetASupported": "Die Konfiguration muss für ein unterstütztes Board bestimmt sein.",
+      "theValueAtPathIs": "Der Wert „{path}“ ist {value}; das Board akzeptiert −{maximum} bis {maximum}."
     },
     "controls": {
       "thePcButtons": "Die PC-Tastenbelegung",
@@ -2612,6 +2618,10 @@
       "ownerHasNoComparison": "{owner} hat keinen Vergleich zum Beobachten.",
       "theSwitchTurnsSlotSlot": "Der Schalter blättert durch Slot „{slot}“, den das Dashboard nicht hat.",
       "theHomeScreenScreenIs": "Der Startbildschirm „{screen}“ ist nicht im Dashboard."
+    },
+    "draftRules": {
+      "labelLeavesNoRoomFor": "{label} ist {width} Pixel breit, aber Linienbreite, Kontur, Innenabstand und Eckenradius brauchen {used}, sodass dem Diagramm weniger als die nötigen {minimum} bleiben.",
+      "labelNamesFrameFrame": "{label} nennt Frame {frame}, die Frames eines Sprite-Sheets sind aber von 0 bis {last} nummeriert."
     }
   },
   "misc": {

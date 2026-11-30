@@ -91,7 +91,7 @@ export class ConfigLibraryService {
 
     let content: string
     try {
-      content = `${JSON.stringify(parseDeviceConfigurationJson(request.json), null, 2)}\n`
+      content = `${JSON.stringify(parseDeviceConfigurationJson(request.json, 'stored'), null, 2)}\n`
     } catch (error) {
       return failure(
         'invalid_configuration',
@@ -135,7 +135,7 @@ export class ConfigLibraryService {
       if (!metadata.isFile() || metadata.size > MAXIMUM_CONFIGURATION_TEXT_SIZE) {
         return failure('invalid_configuration', t('configs.configLibraryService.thatFileIsNotA'))
       }
-      const configuration = parseDeviceConfigurationJson(await readFile(path, 'utf8'))
+      const configuration = parseDeviceConfigurationJson(await readFile(path, 'utf8'), 'stored')
       await this.recent.record(path)
       return { ok: true, value: { configuration, fileName: basename(path) } }
     } catch (error) {
@@ -185,7 +185,7 @@ export class ConfigLibraryService {
         })
       )
     }
-    return parseDeviceConfigurationJson(await readFile(path, 'utf8'))
+    return parseDeviceConfigurationJson(await readFile(path, 'utf8'), 'stored')
   }
 
   private async savedName(id: string): Promise<string | undefined> {

@@ -76,6 +76,7 @@ inline constexpr std::size_t kMaximumControlRules = 4;
 inline constexpr std::size_t kMaximumIdleReturnMs = 600000;
 inline constexpr std::size_t kMaximumDismissMs = 600000;
 inline constexpr std::size_t kLedTelemetryIdleMs = 2000;
+inline constexpr std::size_t kMaximumRealMagnitude = 1000000000;
 
 enum class ConfigurationDocument : std::uint8_t {
   dashboard,

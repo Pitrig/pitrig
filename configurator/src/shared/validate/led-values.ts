@@ -24,7 +24,7 @@ import {
   shapeOf
 } from '../led-render'
 import { findBoundError } from './ranges'
-import { badColors, badEnum, badList } from './values'
+import { badBinding, badColors, badEnum, badList, type UnknownNames } from './values'
 import { t } from '../ui-text'
 
 function badNumber(value: unknown, label: string, key: string): string | undefined {
@@ -179,25 +179,13 @@ function findEnumError(effect: LedEffect, label: string): string | undefined {
 }
 
 function findNumberError(effect: LedEffect, label: string): string | undefined {
-  let climbed = Number.NEGATIVE_INFINITY
   for (const [index, stop] of (effect.stops ?? []).entries()) {
     const error = badNumber(stop?.at, label, `stops[${index}].at`)
     if (error) return error
-    const at = stop?.at ?? 0
-    if (at <= climbed) {
-      return t('validation.widgetValues.labelHasAColourRampWhose', { label, number: index + 1 })
-    }
-    climbed = at
   }
-  let reached = Number.NEGATIVE_INFINITY
   for (const [index, step] of (effect.steps ?? []).entries()) {
     const error = badNumber(step?.threshold, label, `steps[${index}].threshold`)
     if (error) return error
-    const threshold = step?.threshold ?? 0
-    if (threshold < reached) {
-      return t('validation.ledValues.labelHasStepNumberBelow', { label, number: index + 1 })
-    }
-    reached = threshold
   }
   for (const [index, rule] of (effect.conditions ?? []).entries()) {
     if (!Number.isFinite(rule?.value ?? 0)) {
@@ -224,10 +212,24 @@ function findModifierError(effect: LedEffect, label: string): string | undefined
   return undefined
 }
 
+function findBindingError(
+  effect: LedEffect,
+  label: string,
+  unknownNames: UnknownNames
+): string | undefined {
+  const source = effect.source?.binding
+  const watched = effect.condition_source?.binding
+  return (
+    (source ? badBinding(source, '', label, t('validation.widgetValues.theSource'), unknownNames) : undefined) ??
+    (watched ? badBinding(watched, '', label, t('validation.widgetValues.theWatchedSource'), unknownNames) : undefined)
+  )
+}
+
 export function findEffectError(
   device: HardwareDeviceConfiguration,
   effect: LedEffect,
-  label: string
+  label: string,
+  unknownNames: UnknownNames
 ): string | undefined {
   const listError = findListError(effect, label)
   if (listError) return listError
@@ -255,6 +257,8 @@ export function findEffectError(
   }
   const modifierError = findModifierError(effect, label)
   if (modifierError) return modifierError
+  const bindingError = findBindingError(effect, label, unknownNames)
+  if (bindingError) return bindingError
   const bound = (effect.source?.binding ?? '') !== ''
   if (bound && !LED_EFFECT_READS_VALUE.has(type)) {
     return t('validation.ledValues.labelIsATypeLayer2', { label: label, type: type })

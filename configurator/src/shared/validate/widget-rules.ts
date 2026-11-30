@@ -5,10 +5,11 @@ import {
   SLOT_DISMISS_VALUES,
   type SlotPageConfiguration,
   type SlotWidgetConfiguration,
+  type ValueSourceConfiguration,
   type WidgetAction,
   type WidgetConfiguration
 } from '../configuration-schema'
-import { arrayOf, pagesOf, widgetSources } from '../configuration-access'
+import { arrayOf, isTextWidget, pagesOf, widgetSources } from '../configuration-access'
 import { MAXIMUM_HOLD_MS } from '../widget-conditions'
 import { badBinding, badEnum, badList, type UnknownNames } from './values'
 import { t } from '../ui-text'
@@ -21,14 +22,41 @@ function lapTimersOf(modifiers: unknown): number {
   ).length
 }
 
+function textSourcesOf(widget: WidgetConfiguration): ReadonlySet<unknown> {
+  return new Set<unknown>(isTextWidget(widget) ? arrayOf(widget.sources) : [])
+}
+
 export function countLapTimers(widget: WidgetConfiguration): number {
   return widgetSources(widget).filter((source) => lapTimersOf(source?.modifiers) > 0).length
+}
+
+export function countTextLapTimers(widget: WidgetConfiguration): number {
+  const text = textSourcesOf(widget)
+  return widgetSources(widget).filter(
+    (source) => text.has(source) && lapTimersOf(source?.modifiers) > 0
+  ).length
+}
+
+function findLapTimerError(
+  source: ValueSourceConfiguration | undefined,
+  index: number,
+  label: string
+): string | undefined {
+  const lapTimers = lapTimersOf(source?.modifiers)
+  if (lapTimers > 1) {
+    return t('validation.widgetRules.sourceOfLabelUsesTheLap', { number: index + 1, label, lapTimers })
+  }
+  if (lapTimers === 1 && source?.binding !== LAP_TIMER_BINDING) {
+    return t('validation.widgetRules.sourceOfLabelUsesTheLap2', { number: index + 1, label, binding: source?.binding ?? '', lapTimer: LAP_TIMER_BINDING })
+  }
+  return undefined
 }
 
 export function findModifierError(
   widget: WidgetConfiguration,
   label: string
 ): string | undefined {
+  const text = textSourcesOf(widget)
   for (const [index, source] of widgetSources(widget).entries()) {
     const modifiers = source?.modifiers
     if (modifiers === undefined) continue
@@ -38,13 +66,20 @@ export function findModifierError(
     if (modifiers.length > MAXIMUM_VALUE_MODIFIERS) {
       return t('validation.widgetRules.sourceOfLabelHasLengthModifiers', { number: index + 1, label, length: modifiers.length, maximum: MAXIMUM_VALUE_MODIFIERS })
     }
-    const lapTimers = lapTimersOf(modifiers)
-    if (lapTimers > 1) {
-      return t('validation.widgetRules.sourceOfLabelUsesTheLap', { number: index + 1, label, lapTimers })
-    }
-    if (lapTimers === 1 && source?.binding !== LAP_TIMER_BINDING) {
-      return t('validation.widgetRules.sourceOfLabelUsesTheLap2', { number: index + 1, label, binding: source?.binding ?? '', lapTimer: LAP_TIMER_BINDING })
-    }
+    if (!text.has(source)) continue
+    const lapTimerError = findLapTimerError(source, index, label)
+    if (lapTimerError) return lapTimerError
+  }
+  return undefined
+}
+
+export function findLapTimerSourceError(
+  widget: WidgetConfiguration,
+  label: string
+): string | undefined {
+  for (const [index, source] of widgetSources(widget).entries()) {
+    const error = findLapTimerError(source, index, label)
+    if (error) return error
   }
   return undefined
 }
@@ -105,7 +140,7 @@ function findSlotPageError(
   }
   const trigger = page.trigger ?? 'none'
   if (trigger === 'none') {
-    return page.source?.binding || rules > 0 || duration > 0
+    return rules > 0 || duration > 0
       ? t('validation.widgetRules.whereHasNoTriggerSo', { where: where })
       : undefined
   }

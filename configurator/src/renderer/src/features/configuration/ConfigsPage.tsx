@@ -41,7 +41,7 @@ export function ConfigsPage(): React.JSX.Element {
   const rebootRequired = useDeviceStore((state) => state.rebootRequired)
   const offlineBoard = useDeviceStore((state) => state.offlineBoard)
   const saving = useSaveToBoardStore((state) => state.running)
-  const { parsed, dirty, boardMismatch } = useDraftState()
+  const { parsed, stored, dirty, boardMismatch } = useDraftState()
   const { library, error, loading, refresh } = useConfigurationLibrary()
   const [busy, setBusy] = useState(false)
   const [feedback, setFeedback] = useState<ActionFeedback>()
@@ -113,7 +113,7 @@ export function ConfigsPage(): React.JSX.Element {
               {t('dashboard.configsPage.open')}</Button>
             <Button
               variant="outline"
-              disabled={working || !parsed.ok}
+              disabled={working || !stored.ok}
               title={t('dashboard.configsPage.saveTheConfigurationToA')}
               onClick={() => void act(saveConfigurationFile)}
             >
@@ -126,11 +126,11 @@ export function ConfigsPage(): React.JSX.Element {
               {t('dashboard.configsPage.thisSetupHasAnError', { error: parsed.error })}
             </p>
           ) : null}
-          {parsed.ok ? <DocumentSizeNotes configuration={parsed.configuration} /> : null}
+          {stored.ok ? <DocumentSizeNotes configuration={stored.configuration} /> : null}
 
-          {boardMismatch && parsed.ok && session ? (
+          {boardMismatch && stored.ok && session ? (
             <ConvertToBoard
-              from={parsed.configuration.board}
+              from={stored.configuration.board}
               to={session.info.boardId}
               display={session.info.display}
               working={working}

@@ -12,13 +12,13 @@ import { t } from '@shared/ui-text'
 
 export function ShareDashboardButton({ className }: { className?: string }): React.JSX.Element {
   const [open, setOpen] = useState(false)
-  const { parsed } = useDraftState()
+  const { stored } = useDraftState()
   return (
     <>
       <Button
         className={className}
         variant="outline"
-        disabled={!parsed.ok}
+        disabled={!stored.ok}
         title={t('share.button.title')}
         onClick={() => setOpen(true)}
       >

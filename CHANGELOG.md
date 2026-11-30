@@ -54,6 +54,9 @@ Same schema and partition table: a board update keeps the configuration. A Guiti
 - **All boards.** A live dashboard edit no longer makes a widget briefly draw another widget's field.
 - **All boards.** A brightness step pressed just before Reset to factory is no longer stored again after the reset.
 - **All boards.** A lap timer on a caption or an image frame now runs, and a lap timer on any field but the lap time is refused on every widget, as the configurator does.
+- **Configurator.** A board, file or template holding a document an earlier version let through opens again; the Configs page names what to fix and Save to board waits for it.
+- **Configurator.** A graph with no room for its plot, an image frame past the last and a lamp bound to an unknown field are caught before Save to board.
+- **Configurator.** Two outputs with one id, a colour in another format, a number beyond one billion or a fractional serial speed is caught before Save to board, not refused by the board.
 - **Configurator.** A gauge or indicator without a value is drawn at 0, as the board draws it.
 - **Configurator.** An upload the board refuses fails at once instead of five seconds later.
 - **Configurator.** Template thumbnails no longer restart the blinking and held styles of the live canvas.

@@ -164,6 +164,19 @@ def generate_typescript(document: dict[str, Any]) -> str:
         lines.append(f"export const WIDGET_TYPES: readonly string[] = [{rendered}]")
         lines.append("")
 
+    for constant, kinds in (("COLOR_FIELD_NAMES", ("color", "optional_color")), ("REAL_FIELD_NAMES", ("float",))):
+        names = sorted(
+            {
+                field["name"]
+                for body in document["structs"].values()
+                for field in body.get("fields", [])
+                if field["kind"] in kinds
+            }
+        )
+        rendered = ", ".join(f"'{name}'" for name in names)
+        lines.append(f"export const {constant}: ReadonlySet<string> = new Set([{rendered}])")
+        lines.append("")
+
     lines.extend(
         [
             "export const SCHEMA_OBJECT_KEYS: Record<string, readonly string[]> = {",

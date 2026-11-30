@@ -1588,7 +1588,9 @@
     "select": "Вибрати",
     "screenNumber": "Екран {number}",
     "pageNumber": "Сторінка {number}",
-    "traceNumber": "Крива {number}"
+    "traceNumber": "Крива {number}",
+    "deviceNumber": "Пристрій {number}",
+    "layerNumber": "Шар {number}"
   },
   "firmware": {
     "firmwarePage": {
@@ -2492,10 +2494,11 @@
       "theConfigurationDrivesTotalLamps": "У конфігурації ламп — {total}, а плата підтримує щонайбільше {mAXIMUM_LEDS_TOTAL}.",
       "spriteId": "Спрайт {id}",
       "paletteColours": "кольорів палітри",
-      "layerId": "Шар {id}",
-      "deviceId": "Пристрій {id}",
+      "layerId": "Шар «{id}»",
+      "deviceId": "Пристрій «{id}»",
       "labelNamesPinPinBut": "{label} вказує пін {pin}, але ця плата поки не надає вільних пінів для LED.",
-      "labelNamesPinPinThis": "{label} вказує пін {pin}; ця плата пропонує: {join}."
+      "labelNamesPinPinThis": "{label} вказує пін {pin}; ця плата пропонує: {join}.",
+      "twoDevicesShareTheId": "Два пристрої мають однаковий id {id}; задайте кожному власний id."
     },
     "ledValues": {
       "labelMustCarryItsWhat": "{label}: потрібен список {what}.",
@@ -2559,7 +2562,8 @@
       "containersAreNestedDepthDeep": "Контейнери вкладено на глибину {depth}, а пристрій підтримує {maximum}.",
       "widgetIdSitsEntirelyOff": "Віджет «{id}» повністю розташований за межами дисплея.",
       "twoWidgetsShareTheId": "Два віджети мають однаковий id {id}; у дашборді кожен id може мати лише один віджет.",
-      "twoScreensShareTheId": "Два екрани мають однаковий id {id}; ціль дотику вказує екран за його id."
+      "twoScreensShareTheId": "Два екрани мають однаковий id {id}; ціль дотику вказує екран за його id.",
+      "widgetId": "Віджет «{id}»"
     },
     "transforms": {
       "whatOfLabelIsA": "{what} ({label}) — перетворення типу time без формату; пристрою потрібен один із форматів: «duration_ms», «compact_duration_ms», «clock_ms», «compact_clock_ms», «split_ms», «signed_duration_ms» або «signed_digits_ms».",
@@ -2635,12 +2639,14 @@
       "labelDrawsLengthSourcesThe": "{label}: джерел — {length}, а пристрій малює щонайбільше {maximum}.",
       "theWindowOfTraceNumber": "Діапазон кривої {number}",
       "labelHasSegmentNumberBelow": "{label}: сегмент {number} нижчий за попередній, а пороги мають зростати.",
-      "labelHasSegmentNumberOutside": "{label}: сегмент {number} поза межами від 0 до 1; поріг — це частка діапазону, а не сире значення."
+      "labelHasSegmentNumberOutside": "{label}: сегмент {number} поза межами від 0 до 1; поріг — це частка діапазону, а не сире значення.",
+      "labelSetsPathToValue": "{label} задає для «{path}» значення {value}; колір записують як «#RRGGBB»."
     },
     "configuration": {
       "theConfigurationCouldNotBe": "Не вдалося прочитати конфігурацію{detail}.",
       "configurationMustBeAJson": "Конфігурація має бути об’єктом JSON.",
-      "configurationMustTargetASupported": "Конфігурація має бути призначена для підтримуваної плати."
+      "configurationMustTargetASupported": "Конфігурація має бути призначена для підтримуваної плати.",
+      "theValueAtPathIs": "Значення «{path}» — {value}; плата приймає від −{maximum} до {maximum}."
     },
     "controls": {
       "thePcButtons": "Кнопки на комп’ютері",
@@ -2656,6 +2662,10 @@
       "ownerHasNoComparison": "{owner} не має порівняння для відстеження.",
       "theSwitchTurnsSlotSlot": "Перемикач гортає слот «{slot}», якого немає в дашборді.",
       "theHomeScreenScreenIs": "Головного екрана «{screen}» немає в дашборді."
+    },
+    "draftRules": {
+      "labelLeavesNoRoomFor": "{label} має ширину {width} px, але товщина лінії, рамка, відступи й радіус кутів потребують {used} px, тож графіку лишається менше потрібних {minimum} px.",
+      "labelNamesFrameFrame": "{label} вказує кадр {frame}, але кадри аркуша спрайтів мають номери від 0 до {last}."
     }
   },
   "misc": {

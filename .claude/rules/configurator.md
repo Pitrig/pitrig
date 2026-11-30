@@ -95,6 +95,13 @@ poll skips while anything else waits, a command waits its turn, an operation
 waiting, and a command or operation started inside one runs as its step. Read
 the board inside the turn, never before it.
 
+Validation takes `rules`: `'stored'` for whatever is read — the board, a file, a
+template, the clipboard — and `'draft'` only for the draft and what is written
+to the board (ADR 0013). A new check goes into `shared/validate/draft-rules.ts`
+unless every earlier release already made it, or a document an earlier release
+stored stops opening; a check of names stays at `'stored'`, where an unknown
+name marks a document as written by a newer Pitrig.
+
 ## Live telemetry
 
 `main/telemetry-bridge/` puts the configurator in the middle of the link

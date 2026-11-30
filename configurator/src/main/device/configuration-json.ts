@@ -2,7 +2,8 @@ import { migrateConfigurationDocument } from '../../shared/configuration-migrate
 import { t } from '@shared/ui-text'
 import {
   onlyUnknownNames,
-  validateConfigurationDocument
+  validateConfigurationDocument,
+  type DocumentRules
 } from '../../shared/configuration-validate'
 import {
   CONFIGURATION_DOCUMENTS,
@@ -28,19 +29,19 @@ export class NewerConfigurationError extends Error {
   }
 }
 
-export function parseDeviceConfigurationJson(json: string): DeviceConfiguration {
+export function parseDeviceConfigurationJson(json: string, rules: DocumentRules): DeviceConfiguration {
   let value: unknown
   try {
     value = JSON.parse(json)
   } catch {
     throw new Error(t('device.configurationJson.configurationJsonIsMalformed'))
   }
-  return parseDeviceConfigurationValue(value)
+  return parseDeviceConfigurationValue(value, rules)
 }
 
-export function parseDeviceConfigurationValue(value: unknown): DeviceConfiguration {
+export function parseDeviceConfigurationValue(value: unknown, rules: DocumentRules): DeviceConfiguration {
   const migrated = migrateConfigurationDocument(value)
-  const options = { supportedBoards: PITRIG_BOARD_IDS }
+  const options = { supportedBoards: PITRIG_BOARD_IDS, rules }
   const result = validateConfigurationDocument(migrated, options)
   if (result.ok) return result.configuration
   if (onlyUnknownNames(migrated, options)) {
@@ -54,10 +55,10 @@ export function parseWidgetFragment(value: unknown, board: PitrigBoardId): Widge
 }
 
 export function widgetCarrier(value: unknown, board: PitrigBoardId): DeviceConfiguration {
-  return parseDeviceConfigurationValue({
-    board,
-    dashboard: { screens: [{ widgets: [value] }] }
-  })
+  return parseDeviceConfigurationValue(
+    { board, dashboard: { screens: [{ widgets: [value] }] } },
+    'stored'
+  )
 }
 
 export function carriedWidget(document: DeviceConfiguration): WidgetConfiguration {
@@ -73,7 +74,7 @@ export function prepareDeviceConfigurationJson(
   configuration: DeviceConfiguration
   payloads: Record<ConfigurationDocumentId, string>
 } {
-  const configuration = parseDeviceConfigurationJson(json)
+  const configuration = parseDeviceConfigurationJson(json, 'draft')
   if (configuration.board !== expectedBoard) {
     throw new Error(t('device.configurationJson.configurationBoardMustRemainBoard', { board: expectedBoard }))
   }

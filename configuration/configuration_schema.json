@@ -259,6 +259,10 @@
     "kLedTelemetryIdleMs": {
       "value": 2000,
       "doc": "Silence after which the telemetry_idle gate starts holding. Long enough that a pause between lines is not an outage, short enough that a closed game is noticed before the lamps look stuck."
+    },
+    "kMaximumRealMagnitude": {
+      "value": 1000000000,
+      "doc": "Largest magnitude a real number in a document may carry; a larger one is refused as out of range."
     }
   },
 

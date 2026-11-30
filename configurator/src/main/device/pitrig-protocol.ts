@@ -59,7 +59,7 @@ async function readConfigurationDocument(
   )
   let configuration: DeviceConfiguration
   try {
-    configuration = parseDeviceConfigurationJson(line.slice(prefix.length))
+    configuration = parseDeviceConfigurationJson(line.slice(prefix.length), 'stored')
   } catch (error) {
     if (error instanceof NewerConfigurationError) {
       expectBoard(error.board, expectedBoard, rejectionCode)

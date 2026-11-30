@@ -27,11 +27,16 @@ function widgetFonts(widget: WidgetConfiguration): (FontSpec | undefined)[] {
   }
 }
 
+export function primaryFonts(
+  configuration: ApplicationConfiguration | undefined
+): (FontSpec | undefined)[] {
+  return allWidgetsOf(configuration).flatMap(widgetFonts)
+}
+
 export function documentFonts(
   configuration: ApplicationConfiguration | undefined
 ): (FontSpec | undefined)[] {
-  return allWidgetsOf(configuration)
-    .flatMap(widgetFonts)
+  return primaryFonts(configuration)
     .flatMap((font) =>
       font?.fallback
         ? [font, { family: font.fallback, size_px: font.size_px }]

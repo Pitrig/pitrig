@@ -1,3 +1,4 @@
+import { COLOR_FIELD_NAMES, MAXIMUM_REAL_MAGNITUDE, REAL_FIELD_NAMES } from '../configuration-schema'
 import { TELEMETRY_CATALOG } from '../telemetry-catalog'
 import { t } from '../ui-text'
 
@@ -5,13 +6,17 @@ export const COLOR_PATTERN = /^#[0-9a-fA-F]{6}$/
 
 export const DEFAULT_TEXT_BINDING = 'vehicle.speed'
 
-export const MAXIMUM_DEVICE_REAL = 1e9
-
 const BOOLEAN_VALUES = 'true, false'
 
 const BINDINGS: ReadonlySet<string> = new Set<string>(TELEMETRY_CATALOG.map(({ name }) => name))
 
 export type UnknownNames = 'reject' | 'accept'
+
+export type DocumentRules = 'stored' | 'draft'
+
+export function widgetLabel(widget: { id?: string }): string {
+  return t('validation.structure.widgetId', { id: widget.id ?? '' })
+}
 
 export function badEnum(
   value: unknown,
@@ -64,9 +69,13 @@ export function badColors(
     for (const [key, item] of Object.entries(entry)) {
       if (error) return
       if (skipped.includes(key)) continue
-      if (key === 'color' || key.endsWith('_color')) {
+      if (COLOR_FIELD_NAMES.has(key)) {
         if (typeof item !== 'string' || !COLOR_PATTERN.test(item)) {
-          error = `${label} sets "${path ? `${path}.` : ''}${key}" to ${JSON.stringify(item)}; a colour is "#RRGGBB".`
+          error = t('validation.widgetValues.labelSetsPathToValue', {
+            label,
+            path: path ? `${path}.${key}` : key,
+            value: JSON.stringify(item)
+          })
           return
         }
         continue
@@ -96,7 +105,7 @@ export function badBinding(
 export function realFits(value: unknown): boolean {
   return (
     value === undefined ||
-    (typeof value === 'number' && Number.isFinite(value) && Math.abs(value) <= MAXIMUM_DEVICE_REAL)
+    (typeof value === 'number' && Number.isFinite(value) && Math.abs(value) <= MAXIMUM_REAL_MAGNITUDE)
   )
 }
 
@@ -104,4 +113,33 @@ export function badReal(value: unknown, label: string, key: string): string | un
   return realFits(value)
     ? undefined
     : t('validation.ledValues.labelSetsKeyToSomething', { label, key })
+}
+
+const TRANSFORM_REAL_KEYS: ReadonlySet<string> = new Set(['scale', 'offset'])
+
+function isRealField(parent: string, key: string): boolean {
+  return (
+    REAL_FIELD_NAMES.has(key) ||
+    (TRANSFORM_REAL_KEYS.has(key) && parent.slice(parent.lastIndexOf('.') + 1) === 'transform')
+  )
+}
+
+export function findRealError(value: unknown, path = ''): string | undefined {
+  if (value === null || typeof value !== 'object') return undefined
+  const entries: [string, unknown][] = Array.isArray(value)
+    ? value.map((item, index) => [`${path}[${index}]`, item])
+    : Object.entries(value).map(([key, item]) => [path ? `${path}.${key}` : key, item])
+  for (const [at, item] of entries) {
+    const key = at.slice(at.lastIndexOf('.') + 1)
+    if (typeof item === 'number' && isRealField(path, key) && !realFits(item)) {
+      return t('validation.configuration.theValueAtPathIs', {
+        path: at,
+        value: JSON.stringify(item),
+        maximum: MAXIMUM_REAL_MAGNITUDE
+      })
+    }
+    const nested = findRealError(item, at)
+    if (nested) return nested
+  }
+  return undefined
 }
