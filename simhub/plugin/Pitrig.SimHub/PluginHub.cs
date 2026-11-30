@@ -118,7 +118,7 @@ namespace Pitrig.SimHub
             if (Interlocked.Exchange(ref stateStale, 0) == 1) state.Reset();
             PluginSettings current;
             lock (settingsGate) current = settings;
-            state.Update(pluginManager, data, current, now);
+            UpdateState(pluginManager, data, current, now);
             usage.ObserveGame(state.GameName, state.Status != null);
             Array.Clear(wanted, 0, wanted.Length);
             boards.CollectWanted(wanted);
@@ -128,11 +128,42 @@ namespace Pitrig.SimHub
             {
                 if (!wanted[index] || now < due[index]) continue;
                 due[index] = Math.Max(due[index] + IntervalOf(fields[index].Rate), now);
-                values.Set(index, FieldReader.Read(state, fields[index]));
+                values.Set(index, ReadField(fields[index]));
             }
             link.Publish(values);
             boards.WakeAll();
             Measure(started, now);
+        }
+
+        private void UpdateState(PluginManager pluginManager, GameData data, PluginSettings current, double now)
+        {
+            try
+            {
+                state.Update(pluginManager, data, current, now);
+            }
+            catch (Exception exception)
+            {
+                if (PluginLog.FirstTime("state " + exception.GetType().FullName + " " + exception.TargetSite))
+                {
+                    PluginLog.Warn("telemetry state update failed, fields it feeds keep their last values: " + exception);
+                }
+            }
+        }
+
+        private string ReadField(TelemetryField field)
+        {
+            try
+            {
+                return FieldReader.Read(state, field);
+            }
+            catch (Exception exception)
+            {
+                if (PluginLog.FirstTime(field.Name))
+                {
+                    PluginLog.Warn(field.Name + " could not be read and is sent as its fallback: " + exception);
+                }
+                return field.Fallback;
+            }
         }
 
         public bool IsPitrigPort(string port)
