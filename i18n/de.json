@@ -91,7 +91,7 @@
     },
     "schemaBanner": {
       "updateTheBoardFirmware": "Firmware des Boards aktualisieren",
-      "explanation": "Seine Firmware liest das Konfigurationsschema {schema}, dieser Konfigurator schreibt das Schema {expected}. Daher lässt sich seine Konfiguration hier lesen, aber nicht darauf speichern. „Board aktualisieren“ auf der Seite „Firmware“ installiert die neue Firmware und spielt die Konfiguration des Boards zurück."
+      "explanation": "Seine Firmware liest das Konfigurationsschema {schema}, dieser Konfigurator schreibt das Schema {expected}. Daher lässt sich seine Konfiguration hier lesen, aber nicht auf dem Board speichern. Eine Aktualisierung auf der Seite „Firmware“ installiert die neue Firmware und spielt die Konfiguration des Boards zurück."
     },
     "newerBoard": {
       "refused": "Eine neuere Pitrig-Version hat die Konfiguration dieses Boards ({documents}) geschrieben, daher schreibt diese Version nichts auf das Board. Aktualisieren Sie zuerst Pitrig."
@@ -1771,7 +1771,7 @@
       "downloading": "Firmware wird heruntergeladen… {progress} %",
       "changesRelease": "Firmware {version}",
       "changesUnreleased": "Noch nicht veröffentlicht",
-      "schemaNote": "Diese Firmware liest ein neueres Konfigurationsformat. „Board aktualisieren“ legt eine Kopie der Board-Konfiguration ab und spielt sie zurück.",
+      "schemaNote": "Diese Firmware liest ein neueres Konfigurationsformat. Die Aktualisierung legt eine Kopie der Board-Konfiguration an und spielt sie danach zurück.",
       "kind": {
         "added": "Neu",
         "changed": "Geändert",

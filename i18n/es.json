@@ -92,7 +92,7 @@
     },
     "schemaBanner": {
       "updateTheBoardFirmware": "Actualizar el firmware de la placa",
-      "explanation": "Su firmware lee el esquema de configuración {schema} y este configurador escribe el esquema {expected}, así que aquí se puede leer su configuración, pero no guardarla en la placa. «Actualizar placa», en la página «Firmware», instala el firmware nuevo y restaura la configuración de la placa."
+      "explanation": "Su firmware lee el esquema de configuración {schema} y este configurador escribe el esquema {expected}, así que aquí se puede leer su configuración, pero no guardarla en la placa. Al actualizar la placa en la página «Firmware» se instala el firmware nuevo y se restaura su configuración."
     },
     "newerBoard": {
       "refused": "Una versión más reciente de Pitrig escribió la configuración de esta placa ({documents}), así que esta versión no escribe nada en la placa. Primero actualiza Pitrig."
@@ -1682,7 +1682,7 @@
       "moveCable": "Pitrig está instalado. Pasa el cable al otro conector USB de la placa; el configurador se conecta cuando Pitrig responda allí.",
       "bootHint": "La placa no entró en modo de instalación. Mantén pulsado BOOT, pulsa y suelta RST y después suelta BOOT. Si el puerto cambió, vuelve a elegirlo y pulsa «Reintentar».",
       "alreadyPitrig": "Esta placa ya ejecuta Pitrig y se actualiza sola. Conéctala y actualízala en la página «Firmware».",
-      "otherPort": "No hubo respuesta en este puerto, pero la conexión de Pitrig de esta placa está en su otro conector USB, así que puede que Pitrig ya funcione allí. La instalación borra todo el chip, con su dashboard, sus fuentes y sus imágenes. Para conservarlos, conecta ese conector y actualiza la placa en la página «Firmware».",
+      "otherPort": "No hubo respuesta en este puerto, pero la conexión de Pitrig de esta placa está en su otro conector USB, así que puede que Pitrig ya funcione allí. La instalación borra todo el chip, con su dashboard, sus fuentes y sus imágenes. Para conservarlos, conecta la placa por ese conector y actualízala en la página «Firmware».",
       "installAnyway": "Instalar de todos modos",
       "chipMismatch": "Esta placa tiene un chip {found}, pero este firmware necesita un {expected}.",
       "revisionUnsupported": "Este {chip} es de la revisión v{revision}. Este firmware solo funciona en v{minimum} a v{maximum}.",
@@ -1783,7 +1783,7 @@
       "downloading": "Descargando el firmware… {progress}%",
       "changesRelease": "Firmware {version}",
       "changesUnreleased": "Aún no publicado",
-      "schemaNote": "Este firmware lee un formato de configuración más reciente. «Actualizar placa» guarda una copia de la configuración de la placa y la restaura.",
+      "schemaNote": "Este firmware lee un formato de configuración más reciente. La actualización guarda una copia de la configuración de la placa y la restaura.",
       "kind": {
         "added": "Añadido",
         "changed": "Cambiado",

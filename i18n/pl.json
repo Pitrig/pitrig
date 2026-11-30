@@ -93,7 +93,7 @@
     },
     "schemaBanner": {
       "updateTheBoardFirmware": "Zaktualizuj firmware płytki",
-      "explanation": "Firmware płytki odczytuje schemat konfiguracji {schema}, a ten konfigurator zapisuje schemat {expected}, więc jej konfigurację można tu odczytać, ale nie można jej zapisać na płytce. „Zaktualizuj płytkę” na stronie Firmware instaluje nowy firmware i przywraca konfigurację płytki."
+      "explanation": "Firmware płytki odczytuje schemat konfiguracji {schema}, a ten konfigurator zapisuje schemat {expected}, więc jej konfigurację można tu odczytać, ale nie można jej zapisać na płytce. Aktualizacja płytki na stronie Firmware instaluje nowy firmware i przywraca konfigurację płytki."
     },
     "newerBoard": {
       "refused": "Konfigurację tej płytki ({documents}) zapisała nowsza wersja Pitrig, więc ta wersja nic nie zapisuje na płytce. Najpierw zaktualizuj Pitrig."
@@ -1795,7 +1795,7 @@
       "downloading": "Pobieranie firmware… {progress}%",
       "changesRelease": "Firmware {version}",
       "changesUnreleased": "Jeszcze nie wydano",
-      "schemaNote": "Ten firmware odczytuje nowszy format konfiguracji. „Zaktualizuj płytkę” zachowa kopię konfiguracji płytki i ją przywróci.",
+      "schemaNote": "Ten firmware odczytuje nowszy format konfiguracji. Aktualizacja zachowa kopię konfiguracji płytki i ją przywróci.",
       "kind": {
         "added": "Dodano",
         "changed": "Zmieniono",
