@@ -73,6 +73,45 @@ void for_each_widget_frame(const DashboardConfiguration& dashboard, Visitor&& vi
   });
 }
 
+template <typename Visitor>
+void for_each_dashboard_source(const DashboardConfiguration& dashboard, Visitor&& visit) {
+  for_each_widget_frame(dashboard, [&visit](const WidgetFrame& frame) {
+    visit(frame.condition_source);
+    visit(frame.title.source);
+  });
+  for (std::size_t index = 0; index < dashboard.text_widget_count; ++index) {
+    const TextWidgetConfiguration& widget = dashboard.text_widgets[index];
+    for (std::size_t source = 0; source < widget.source_count; ++source) {
+      visit(widget.sources[source]);
+    }
+  }
+  for (std::size_t index = 0; index < dashboard.bar_widget_count; ++index) {
+    visit(dashboard.bar_widgets[index].source);
+  }
+  for (std::size_t index = 0; index < dashboard.arc_widget_count; ++index) {
+    visit(dashboard.arc_widgets[index].source);
+  }
+  for (std::size_t index = 0; index < dashboard.indicator_widget_count; ++index) {
+    visit(dashboard.indicator_widgets[index].source);
+  }
+  for (std::size_t index = 0; index < dashboard.graph_widget_count; ++index) {
+    const GraphWidgetConfiguration& widget = dashboard.graph_widgets[index];
+    visit(widget.source);
+    for (std::size_t trace = 0; trace < widget.trace_count; ++trace) {
+      visit(widget.traces[trace].source);
+    }
+  }
+  for (std::size_t index = 0; index < dashboard.image_widget_count; ++index) {
+    visit(dashboard.image_widgets[index].sprite_frame_source);
+  }
+  for (std::size_t index = 0; index < dashboard.slot_widget_count; ++index) {
+    const SlotWidgetConfiguration& widget = dashboard.slot_widgets[index];
+    for (std::size_t page = 0; page < widget.page_count; ++page) {
+      visit(widget.pages[page].source);
+    }
+  }
+}
+
 struct DisplayValidationProfile {
   std::int32_t width{};
   std::int32_t height{};

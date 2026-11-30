@@ -103,54 +103,11 @@ template <typename Source>
 }
 
 bool lap_timer_used(const configuration::ApplicationConfiguration& configuration) {
-  const auto& dashboard = configuration.dashboard;
-
-  if (configuration::any_widget_frame(dashboard, [](const configuration::WidgetFrame& frame) {
-        return uses_lap_timer(frame.condition_source);
-      })) {
-    return true;
-  }
-
-  const auto mapped = [](const auto& widgets, const std::size_t count) {
-    for (std::size_t index = 0; index < count; ++index) {
-      if (uses_lap_timer(widgets[index].source)) {
-        return true;
-      }
-    }
-    return false;
-  };
-
-  for (std::size_t index = 0; index < dashboard.text_widget_count; ++index) {
-    const auto& widget = dashboard.text_widgets[index];
-    for (std::size_t source = 0; source < widget.source_count; ++source) {
-      if (uses_lap_timer(widget.sources[source])) {
-        return true;
-      }
-    }
-  }
-  if (mapped(dashboard.bar_widgets, dashboard.bar_widget_count) ||
-      mapped(dashboard.arc_widgets, dashboard.arc_widget_count) ||
-      mapped(dashboard.indicator_widgets, dashboard.indicator_widget_count) ||
-      mapped(dashboard.graph_widgets, dashboard.graph_widget_count)) {
-    return true;
-  }
-  for (std::size_t index = 0; index < dashboard.graph_widget_count; ++index) {
-    const auto& widget = dashboard.graph_widgets[index];
-    for (std::size_t trace = 0; trace < widget.trace_count; ++trace) {
-      if (uses_lap_timer(widget.traces[trace].source)) {
-        return true;
-      }
-    }
-  }
-  for (std::size_t index = 0; index < dashboard.slot_widget_count; ++index) {
-    const auto& widget = dashboard.slot_widgets[index];
-    for (std::size_t page = 0; page < widget.page_count; ++page) {
-      if (uses_lap_timer(widget.pages[page].source)) {
-        return true;
-      }
-    }
-  }
-  return false;
+  bool used{};
+  configuration::for_each_dashboard_source(configuration.dashboard, [&used](const auto& source) {
+    used = used || uses_lap_timer(source);
+  });
+  return used;
 }
 
 bool start(Modules& modules, events::EventBus& event_bus,
