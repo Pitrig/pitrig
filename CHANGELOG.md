@@ -41,6 +41,7 @@ Same schema and partition table: a board update keeps the configuration. A Guiti
 - **Configurator.** Install from a file refuses a firmware image made for another board, which would leave the board without a link.
 - **Configurator.** A board whose newer firmware reports a value this version does not know still connects.
 - **Configurator.** The time of the last update check is written in the interface language.
+- **SimHub plugin.** A value that is not a number is no longer sent as the text "NaN".
 
 ## 0.5.0 — 2026-11-26 — firmware 0.5.0
 
