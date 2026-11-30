@@ -38,7 +38,8 @@
         "display": "while bringing up the display",
         "assets": "while loading fonts and images",
         "composition": "while building the dashboard",
-        "complete": "after it had finished starting"
+        "complete": "after it had finished starting",
+        "other": "at a startup step this version does not know"
       },
       "lastBoot": "{cause} {phase}",
       "noFailures": "None since the last power-on or configuration write",
@@ -339,7 +340,8 @@
         "malformed_record": "malformed",
         "unsupported_schema": "other schema",
         "corrupt_payload": "corrupt",
-        "rejected": "refused"
+        "rejected": "refused",
+        "other": "unknown"
       },
       "schema": "Schema",
       "schemaValue": "{schema} · {storage}",

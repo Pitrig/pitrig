@@ -50,10 +50,8 @@ export interface AssetStatusLimits {
   prefix: string
   label: string
   countField: string
-  maximumCount: number
   formatVersion: number
   minimumFormatVersion?: number
-  maximumPackageSize: number
 }
 
 export interface AssetStatus {
@@ -79,12 +77,10 @@ export function parseAssetStatus(line: string, limits: AssetStatusLimits): Asset
     !isBooleanField(fields.get('reboot_required')) ||
     !Number.isSafeInteger(formatVersion) || formatVersion < 0 ||
     formatVersion > 0xffff ||
-    !Number.isSafeInteger(count) || count < 0 || count > limits.maximumCount ||
+    !Number.isSafeInteger(count) || count < 0 ||
     !Number.isSafeInteger(packageSize) || packageSize < 0 ||
-    packageSize > limits.maximumPackageSize ||
     (packageAvailable
       ? formatVersion < (limits.minimumFormatVersion ?? limits.formatVersion) ||
-        formatVersion > limits.formatVersion ||
         packageSize < 4096
       : formatVersion !== 0 || count !== 0 || packageSize !== 0)
   ) {
@@ -173,17 +169,27 @@ function parseDeviceHealth(fields: Map<string, string>): DeviceHealth | undefine
     !Number.isSafeInteger(bootFailures) ||
     bootFailures < 0 ||
     bootFailures > 255 ||
-    !RESET_CAUSES.includes(resetCause as DeviceResetCause) ||
-    !STARTUP_PHASES.includes(lastPhase as DeviceStartupPhase)
+    !isValueToken(resetCause) ||
+    !isValueToken(lastPhase)
   ) {
     throw new DeviceServiceError('not_pitrig', t('device.protocolParsers.theDeviceReturnedMalformedInfo'))
   }
   return {
     safeMode: safeMode === '1',
     bootFailures,
-    resetCause: resetCause as DeviceResetCause,
-    lastPhase: lastPhase as DeviceStartupPhase
+    resetCause: knownOrOther(RESET_CAUSES, resetCause),
+    lastPhase: knownOrOther(STARTUP_PHASES, lastPhase)
   }
+}
+
+const VALUE_TOKEN = /^[a-z][a-z0-9_]*$/
+
+function isValueToken(value: string | undefined): value is string {
+  return value !== undefined && VALUE_TOKEN.test(value)
+}
+
+function knownOrOther<T extends string>(known: readonly T[], value: string): T | 'other' {
+  return known.includes(value as T) ? (value as T) : 'other'
 }
 
 const DOCUMENT_OUTCOMES: readonly ConfigurationDocumentOutcome[] = [
@@ -199,12 +205,8 @@ function parseDocumentState(value: string | undefined): ConfigurationDocumentSta
   const separator = value?.indexOf(':') ?? -1
   const outcome = separator > 0 ? value!.slice(0, separator) : undefined
   const generation = separator > 0 ? Number(value!.slice(separator + 1)) : Number.NaN
-  if (
-    !DOCUMENT_OUTCOMES.includes(outcome as ConfigurationDocumentOutcome) ||
-    !Number.isSafeInteger(generation) ||
-    generation < 0
-  ) {
+  if (!isValueToken(outcome) || !Number.isSafeInteger(generation) || generation < 0) {
     throw new DeviceServiceError('not_pitrig', t('device.protocolParsers.theDeviceReturnedMalformedInfo'))
   }
-  return { outcome: outcome as ConfigurationDocumentOutcome, generation }
+  return { outcome: knownOrOther(DOCUMENT_OUTCOMES, outcome), generation }
 }

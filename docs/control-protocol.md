@@ -42,6 +42,13 @@ Fields:
   is the stored record's, or `0` when there is none. `absent` is not a fault —
   it is a board running that document's factory value.
 
+A value outside these sets comes from newer firmware: the configurator reads it
+as `other` and still connects, so firmware only adds values and never changes
+what one means. Font and image `INFO` are read the same way: a newer package
+format and counts above the configurator's limits are accepted, and a save
+replaces such a package with the format the configurator builds, so firmware
+keeps reading that format.
+
 The configurator must resolve display information from the `board` field and
 its local supported-board registry, present it as read-only device information,
 and must not infer physical hardware from a saved user configuration. An

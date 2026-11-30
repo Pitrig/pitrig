@@ -36,7 +36,8 @@
         "display": "podczas uruchamiania wyświetlacza",
         "assets": "podczas wczytywania czcionek i obrazów",
         "composition": "podczas budowania dashboardu",
-        "complete": "po zakończeniu uruchamiania"
+        "complete": "po zakończeniu uruchamiania",
+        "other": "na etapie uruchamiania, którego ta wersja nie zna"
       },
       "lastBoot": "{cause} {phase}",
       "noFailures": "Brak od ostatniego włączenia zasilania lub zapisu konfiguracji",
@@ -344,7 +345,8 @@
         "malformed_record": "błędny rekord",
         "unsupported_schema": "inny schemat",
         "corrupt_payload": "uszkodzone dane",
-        "rejected": "odrzucono"
+        "rejected": "odrzucono",
+        "other": "nieznany stan"
       },
       "schema": "Schemat",
       "schemaValue": "{schema} · {storage}",

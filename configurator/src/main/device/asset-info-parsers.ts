@@ -1,14 +1,7 @@
-import {
-  FONT_FAMILY_PATTERN,
-  MAXIMUM_FONT_FAMILIES,
-  MAXIMUM_FONT_PACKAGE_SIZE
-} from '@shared/font-assets'
+import { FONT_FAMILY_PATTERN } from '@shared/font-assets'
 import {
   IMAGE_ID_PATTERN,
   IMAGE_PACKAGE_FORMAT_VERSION,
-  MAXIMUM_IMAGES,
-  MAXIMUM_IMAGE_PACKAGE_SIZE,
-  MAXIMUM_SPRITE_FRAMES,
   MINIMUM_IMAGE_PACKAGE_FORMAT_VERSION,
   type ImageAssetState,
   type InstalledImage
@@ -50,10 +43,8 @@ export function parseImageAssetInfo(line: string): ImageAssetState {
     prefix: `${CONTROL_PREFIX}OK:IMAGE:INFO:`,
     label: t('device.assetInfoParsers.imageStatus'),
     countField: 'images',
-    maximumCount: MAXIMUM_IMAGES,
     formatVersion: IMAGE_PACKAGE_FORMAT_VERSION,
-    minimumFormatVersion: MINIMUM_IMAGE_PACKAGE_FORMAT_VERSION,
-    maximumPackageSize: MAXIMUM_IMAGE_PACKAGE_SIZE
+    minimumFormatVersion: MINIMUM_IMAGE_PACKAGE_FORMAT_VERSION
   })
   const images = parseInstalledImages(status.entries)
   if (status.entries !== undefined && images.length !== status.count) {
@@ -91,8 +82,7 @@ function parseInstalledImages(value: string | undefined): InstalledImage[] {
         Number.isSafeInteger(image.width) &&
         Number.isSafeInteger(image.height) &&
         Number.isSafeInteger(image.frameCount) &&
-        image.frameCount >= 1 &&
-        image.frameCount <= MAXIMUM_SPRITE_FRAMES
+        image.frameCount >= 1
     )
 }
 
@@ -101,9 +91,7 @@ export function parseFontAssetInfo(line: string): FontAssetDeviceInfo {
     prefix: `${CONTROL_PREFIX}OK:FONT:INFO:`,
     label: t('device.assetInfoParsers.fontStatus'),
     countField: 'families',
-    maximumCount: MAXIMUM_FONT_FAMILIES,
-    formatVersion: 3,
-    maximumPackageSize: MAXIMUM_FONT_PACKAGE_SIZE
+    formatVersion: 3
   })
   const families = parseFontFamilies(status.entries)
   if (status.entries !== undefined && families.length !== status.count) {

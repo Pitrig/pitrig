@@ -36,7 +36,8 @@
         "display": "beim Starten des Displays",
         "assets": "beim Laden von Schriftarten und Bildern",
         "composition": "beim Aufbau des Dashboards",
-        "complete": "nach Abschluss des Starts"
+        "complete": "nach Abschluss des Starts",
+        "other": "in einem Startschritt, den diese Version nicht kennt"
       },
       "lastBoot": "{cause} {phase}",
       "noFailures": "Keine seit dem letzten Einschalten oder Schreiben der Konfiguration",
@@ -336,7 +337,8 @@
         "malformed_record": "fehlerhaft",
         "unsupported_schema": "anderes Schema",
         "corrupt_payload": "beschädigt",
-        "rejected": "abgelehnt"
+        "rejected": "abgelehnt",
+        "other": "unbekannt"
       },
       "schema": "Schema",
       "schemaValue": "{schema} · {storage}",

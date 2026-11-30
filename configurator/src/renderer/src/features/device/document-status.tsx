@@ -22,7 +22,7 @@ export function DocumentStatusChip({
     )
   }
   const stored = session?.info.documents[document]
-  if (stored && stored.outcome !== 'valid' && stored.outcome !== 'absent') {
+  if (stored && !['valid', 'absent', 'other'].includes(stored.outcome)) {
     return (
       <Badge className="border-red-500/40 bg-red-500/15 text-red-300" variant="outline">
         {t('device.documentStatus.refused', { label })}

@@ -179,6 +179,7 @@ export type ConfigurationDocumentOutcome =
   | 'corrupt_payload'
   | 'rejected'
   | 'valid'
+  | 'other'
 
 export interface ConfigurationDocumentState {
   outcome: ConfigurationDocumentOutcome
@@ -201,6 +202,7 @@ export type DeviceStartupPhase =
   | 'assets'
   | 'composition'
   | 'complete'
+  | 'other'
 
 export interface DeviceHealth {
   safeMode: boolean

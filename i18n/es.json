@@ -36,7 +36,8 @@
         "display": "mientras activaba la pantalla",
         "assets": "mientras cargaba fuentes e imágenes",
         "composition": "mientras construía el dashboard",
-        "complete": "después de terminar de arrancar"
+        "complete": "después de terminar de arrancar",
+        "other": "en un paso del arranque que esta versión no conoce"
       },
       "lastBoot": "{cause} {phase}",
       "noFailures": "Ninguno desde el último encendido o la última escritura de configuración",
@@ -340,7 +341,8 @@
         "malformed_record": "con formato incorrecto",
         "unsupported_schema": "otro esquema",
         "corrupt_payload": "dañado",
-        "rejected": "rechazado"
+        "rejected": "rechazado",
+        "other": "desconocido"
       },
       "schema": "Esquema",
       "schemaValue": "{schema} · {storage}",
