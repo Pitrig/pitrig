@@ -2530,7 +2530,8 @@
       "telemetryTransportIdIsId": "„telemetry_transport.id“ ist {id}; das Gerät kennt {join}.",
       "thisBoardHasNoNative": "Dieses Board hat keinen nativen USB-Port; die Telemetrie muss über seinen UART laufen.",
       "thisBoardHasNoUart": "Dieses Board hat keinen UART für Telemetrie; es kommuniziert über seinen nativen USB-Port.",
-      "theUartRunsAtBaudrate": "Der UART läuft mit {baudRate} Bit pro Sekunde; das Gerät akzeptiert {mINIMUM_BAUD_RATE} bis {mAXIMUM_BAUD_RATE}."
+      "theUartRunsAtBaudrate": "Der UART läuft mit {baudRate} Bit pro Sekunde; das Gerät akzeptiert {mINIMUM_BAUD_RATE} bis {mAXIMUM_BAUD_RATE}.",
+      "theUartOnThisBoardIs": "Der UART dieses Boards nutzt Port 0 bis 2, TX-Pin {txPin} und RX-Pin {rxPin}; mit anderen Werten bliebe das Board ohne Verbindung."
     },
     "widgetGeometry": {
       "labelPadsFurtherThanThe": "Der Innenabstand von {label} ist größer als die Breite des Displays.",

@@ -2574,7 +2574,8 @@
       "telemetryTransportIdIsId": "Значення «telemetry_transport.id» — {id}; пристрій підтримує: {join}.",
       "thisBoardHasNoNative": "Ця плата не має власного порту USB; телеметрія має йти через її UART.",
       "thisBoardHasNoUart": "Ця плата не має UART для телеметрії; вона обмінюється даними через власний порт USB.",
-      "theUartRunsAtBaudrate": "UART працює на швидкості {baudRate} біт/с; пристрій приймає від {mINIMUM_BAUD_RATE} до {mAXIMUM_BAUD_RATE}."
+      "theUartRunsAtBaudrate": "UART працює на швидкості {baudRate} біт/с; пристрій приймає від {mINIMUM_BAUD_RATE} до {mAXIMUM_BAUD_RATE}.",
+      "theUartOnThisBoardIs": "UART цієї плати — порт від 0 до 2, пін TX {txPin} і пін RX {rxPin}; з іншими значеннями плата залишиться без з’єднання."
     },
     "widgetGeometry": {
       "labelPadsFurtherThanThe": "{label}: відступи більші за ширину дисплея.",

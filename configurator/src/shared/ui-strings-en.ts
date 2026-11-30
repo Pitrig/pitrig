@@ -2066,6 +2066,7 @@ export const EN_UI_STRINGS: Readonly<Record<string, string>> = {
   'validation.transforms.whatOfLabelScalesBinding': '{what} of {label} scales "{binding}" by something that is not a finite number.',
   'validation.transforms.whatOfLabelTimesBinding': '{what} of {label} times "{binding}", which the device carries as {type}; a {_ms} is {counted} whole number of milliseconds.',
   'validation.transport.telemetryTransportIdIsId': '"telemetry_transport.id" is {id}; the device knows {join}.',
+  'validation.transport.theUartOnThisBoardIs': 'The UART on this board is port 0 to 2, TX pin {txPin} and RX pin {rxPin}; other values would leave the board without a link.',
   'validation.transport.theUartRunsAtBaudrate': 'The UART runs at {baudRate} bits per second; the device accepts {mINIMUM_BAUD_RATE} to {mAXIMUM_BAUD_RATE}.',
   'validation.transport.thisBoardHasNoNative': 'This board has no native USB port; telemetry has to run over its UART.',
   'validation.transport.thisBoardHasNoUart': 'This board has no UART for telemetry; it talks over its native USB port.',

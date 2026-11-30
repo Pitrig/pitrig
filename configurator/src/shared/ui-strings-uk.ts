@@ -2110,6 +2110,7 @@ export const UK_UI_STRINGS: Readonly<Record<string, string>> = {
   'validation.transforms.whatOfLabelScalesBinding': '{what} ({label}) масштабує «{binding}» на величину, яка не є скінченним числом.',
   'validation.transforms.whatOfLabelTimesBinding': '{what} ({label}) форматує як час поле «{binding}», яке пристрій зберігає як {type}; {_ms} — це {counted} ціле число мілісекунд.',
   'validation.transport.telemetryTransportIdIsId': 'Значення «telemetry_transport.id» — {id}; пристрій підтримує: {join}.',
+  'validation.transport.theUartOnThisBoardIs': 'UART цієї плати — порт від 0 до 2, пін TX {txPin} і пін RX {rxPin}; з іншими значеннями плата залишиться без з’єднання.',
   'validation.transport.theUartRunsAtBaudrate': 'UART працює на швидкості {baudRate} біт/с; пристрій приймає від {mINIMUM_BAUD_RATE} до {mAXIMUM_BAUD_RATE}.',
   'validation.transport.thisBoardHasNoNative': 'Ця плата не має власного порту USB; телеметрія має йти через її UART.',
   'validation.transport.thisBoardHasNoUart': 'Ця плата не має UART для телеметрії; вона обмінюється даними через власний порт USB.',

@@ -2574,7 +2574,8 @@
       "telemetryTransportIdIsId": "„telemetry_transport.id” ma wartość {id}; urządzenie zna: {join}.",
       "thisBoardHasNoNative": "Ta płytka nie ma natywnego portu USB; telemetria musi przechodzić przez jej UART.",
       "thisBoardHasNoUart": "Ta płytka nie ma UART dla telemetrii; komunikuje się przez natywny port USB.",
-      "theUartRunsAtBaudrate": "UART działa z szybkością {baudRate} bit/s; urządzenie przyjmuje od {mINIMUM_BAUD_RATE} do {mAXIMUM_BAUD_RATE}."
+      "theUartRunsAtBaudrate": "UART działa z szybkością {baudRate} bit/s; urządzenie przyjmuje od {mINIMUM_BAUD_RATE} do {mAXIMUM_BAUD_RATE}.",
+      "theUartOnThisBoardIs": "UART tej płytki to port od 0 do 2, pin TX {txPin} i pin RX {rxPin}; z innymi wartościami płytka zostałaby bez połączenia."
     },
     "widgetGeometry": {
       "labelPadsFurtherThanThe": "{label} ma margines wewnętrzny większy niż szerokość wyświetlacza.",

@@ -77,10 +77,12 @@ namespace pitrig::configuration::validation {
   if (!configuration.telemetry_transport_present) {
     return true;
   }
-  const TelemetryTransportId transport = configuration.telemetry_transport.id;
-  if (transport < TelemetryTransportId::board_default || transport > TelemetryTransportId::uart) {
+  const TelemetryTransportId requested = configuration.telemetry_transport.id;
+  if (requested < TelemetryTransportId::board_default || requested > TelemetryTransportId::uart) {
     return reject(failure, ValidationError::invalid_transport, "telemetry_transport.id");
   }
+  const TelemetryTransportId transport =
+      requested == TelemetryTransportId::board_default ? profile.default_transport : requested;
   if (transport == TelemetryTransportId::native_usb_cdc && !profile.native_usb_cdc_supported) {
     return reject(failure, ValidationError::invalid_transport, "telemetry_transport.id");
   }

@@ -2044,6 +2044,7 @@ export type UiStringKey =
   | 'validation.transforms.whatOfLabelScalesBinding'
   | 'validation.transforms.whatOfLabelTimesBinding'
   | 'validation.transport.telemetryTransportIdIsId'
+  | 'validation.transport.theUartOnThisBoardIs'
   | 'validation.transport.theUartRunsAtBaudrate'
   | 'validation.transport.thisBoardHasNoNative'
   | 'validation.transport.thisBoardHasNoUart'
@@ -2662,6 +2663,7 @@ export interface UiStringParameters {
   'validation.transforms.whatOfLabelScalesBinding': { binding: string | number, label: string | number, what: string | number }
   'validation.transforms.whatOfLabelTimesBinding': { _ms: string | number, binding: string | number, counted: string | number, label: string | number, type: string | number, what: string | number }
   'validation.transport.telemetryTransportIdIsId': { id: string | number, join: string | number }
+  'validation.transport.theUartOnThisBoardIs': { rxPin: string | number, txPin: string | number }
   'validation.transport.theUartRunsAtBaudrate': { baudRate: string | number, mAXIMUM_BAUD_RATE: string | number, mINIMUM_BAUD_RATE: string | number }
   'validation.widgetGeometry.labelHasNoSizeThe': { label: string | number }
   'validation.widgetGeometry.labelIsThicknessPixelsThick': { height: string | number, label: string | number, thickness: string | number, width: string | number }

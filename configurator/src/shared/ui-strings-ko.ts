@@ -2044,6 +2044,7 @@ export const KO_UI_STRINGS: Readonly<Record<string, string>> = {
   'validation.transforms.whatOfLabelScalesBinding': '{label}의 {what}이(가) “{binding}”에 유한한 숫자가 아닌 배율을 적용합니다.',
   'validation.transforms.whatOfLabelTimesBinding': '{label}의 {what}이(가) “{binding}”을(를) 시간으로 표시하지만, 장치는 이 값을 {type} 형식으로 다룹니다. {_ms}은(는) {counted} 정수 밀리초 값입니다.',
   'validation.transport.telemetryTransportIdIsId': '“telemetry_transport.id”가 {id}이지만, 장치가 아는 값은 {join}입니다.',
+  'validation.transport.theUartOnThisBoardIs': '이 보드의 UART는 포트 0~2, TX 핀 {txPin}, RX 핀 {rxPin}입니다. 다른 값을 사용하면 보드의 연결이 끊어집니다.',
   'validation.transport.theUartRunsAtBaudrate': 'UART 속도가 초당 {baudRate}비트이지만, 장치가 받아들이는 범위는 {mINIMUM_BAUD_RATE}~{mAXIMUM_BAUD_RATE}입니다.',
   'validation.transport.thisBoardHasNoNative': '이 보드에는 네이티브 USB 포트가 없으므로 텔레메트리는 UART로 전송해야 합니다.',
   'validation.transport.thisBoardHasNoUart': '이 보드에는 텔레메트리용 UART가 없으며, 네이티브 USB 포트로 통신합니다.',

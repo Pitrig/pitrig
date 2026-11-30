@@ -2110,6 +2110,7 @@ export const PL_UI_STRINGS: Readonly<Record<string, string>> = {
   'validation.transforms.whatOfLabelScalesBinding': '{what} ({label}) skaluje pole „{binding}” współczynnikiem, który nie jest skończoną liczbą.',
   'validation.transforms.whatOfLabelTimesBinding': '{what} ({label}) formatuje jako czas pole „{binding}”, które urządzenie przechowuje jako {type}; {_ms} to liczba całkowita {counted}, wyrażona w milisekundach.',
   'validation.transport.telemetryTransportIdIsId': '„telemetry_transport.id” ma wartość {id}; urządzenie zna: {join}.',
+  'validation.transport.theUartOnThisBoardIs': 'UART tej płytki to port od 0 do 2, pin TX {txPin} i pin RX {rxPin}; z innymi wartościami płytka zostałaby bez połączenia.',
   'validation.transport.theUartRunsAtBaudrate': 'UART działa z szybkością {baudRate} bit/s; urządzenie przyjmuje od {mINIMUM_BAUD_RATE} do {mAXIMUM_BAUD_RATE}.',
   'validation.transport.thisBoardHasNoNative': 'Ta płytka nie ma natywnego portu USB; telemetria musi przechodzić przez jej UART.',
   'validation.transport.thisBoardHasNoUart': 'Ta płytka nie ma UART dla telemetrii; komunikuje się przez natywny port USB.',

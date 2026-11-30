@@ -16,7 +16,6 @@ struct BoardDefinition {
   const display::driver::Driver* display{};
   const input::driver::Driver* input{};
   const led::driver::Driver* led{};
-  configuration::TelemetryTransportId default_telemetry_transport{};
   std::array<std::string_view, configuration::kConfigurationDocumentCount>
       factory_configuration_json{};
 };

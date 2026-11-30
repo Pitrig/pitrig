@@ -2088,6 +2088,7 @@ export const ES_UI_STRINGS: Readonly<Record<string, string>> = {
   'validation.transforms.whatOfLabelScalesBinding': '{what} de {label} escala «{binding}» por algo que no es un número finito.',
   'validation.transforms.whatOfLabelTimesBinding': '{what} de {label} trata como tiempo «{binding}», que el dispositivo lleva como {type}; un {_ms} es un número entero de milisegundos {counted}.',
   'validation.transport.telemetryTransportIdIsId': '«telemetry_transport.id» es {id}; el dispositivo conoce {join}.',
+  'validation.transport.theUartOnThisBoardIs': 'El UART de esta placa usa un puerto de 0 a 2, el pin TX {txPin} y el pin RX {rxPin}; con otros valores la placa se quedaría sin conexión.',
   'validation.transport.theUartRunsAtBaudrate': 'El UART funciona a {baudRate} bits por segundo; el dispositivo acepta de {mINIMUM_BAUD_RATE} a {mAXIMUM_BAUD_RATE}.',
   'validation.transport.thisBoardHasNoNative': 'Esta placa no tiene puerto USB nativo; la telemetría tiene que ir por su UART.',
   'validation.transport.thisBoardHasNoUart': 'Esta placa no tiene UART para la telemetría; se comunica por su puerto USB nativo.',

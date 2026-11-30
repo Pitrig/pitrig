@@ -7,6 +7,9 @@ import { t } from '../ui-text'
 
 const MINIMUM_BAUD_RATE = 9_600
 const MAXIMUM_BAUD_RATE = 2_000_000
+const UART_PORT_COUNT = 3
+const UART_TX_PIN = 43
+const UART_RX_PIN = 44
 
 export function findTransportError(
   configuration: ApplicationConfiguration
@@ -22,7 +25,11 @@ export function findTransportError(
   if (id === 'native_usb_cdc' && profile && !profile.transports.nativeUsbCdc) {
     return t('validation.transport.thisBoardHasNoNative')
   }
-  if (id === 'uart') {
+  const resolved =
+    (id ?? 'board_default') === 'board_default' && profile
+      ? profile.transports.nativeUsbCdc ? 'native_usb_cdc' : 'uart'
+      : id
+  if (resolved === 'uart') {
     if (profile && !profile.transports.uart) {
       return t('validation.transport.thisBoardHasNoUart')
     }
@@ -34,6 +41,17 @@ export function findTransportError(
         baudRate > MAXIMUM_BAUD_RATE)
     ) {
       return t('validation.transport.theUartRunsAtBaudrate', { baudRate: baudRate, mINIMUM_BAUD_RATE: MINIMUM_BAUD_RATE, mAXIMUM_BAUD_RATE: MAXIMUM_BAUD_RATE })
+    }
+    const uart = transport.uart
+    const port = uart?.port ?? 0
+    if (
+      !Number.isInteger(port) ||
+      port < 0 ||
+      port >= UART_PORT_COUNT ||
+      (uart?.tx_pin ?? UART_TX_PIN) !== UART_TX_PIN ||
+      (uart?.rx_pin ?? UART_RX_PIN) !== UART_RX_PIN
+    ) {
+      return t('validation.transport.theUartOnThisBoardIs', { txPin: UART_TX_PIN, rxPin: UART_RX_PIN })
     }
   }
   return undefined
