@@ -20,6 +20,8 @@ struct Binding {
   std::uint8_t page{};
   bool wrap{};
   bool repeat{};
+
+  bool operator==(const Binding&) const = default;
 };
 
 struct Rule {
@@ -27,6 +29,8 @@ struct Rule {
   telemetry::Handle source{};
   std::uint8_t condition_count{};
   std::array<configuration::ValueCondition, configuration::kMaximumWidgetConditions> conditions{};
+
+  bool operator==(const Rule&) const = default;
 };
 
 struct Plan {
@@ -41,6 +45,8 @@ struct Plan {
   telemetry::Handle buttons{};
   telemetry::Handle position{};
   telemetry::Handle elapsed{};
+
+  bool operator==(const Plan&) const = default;
 };
 
 [[nodiscard]] bool controls_used(const configuration::DashboardConfiguration& dashboard);

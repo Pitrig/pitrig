@@ -40,6 +40,22 @@ bool used(const configuration::ApplicationConfiguration& configuration) {
 
 Controls::~Controls() { stop(); }
 
+bool Controls::plan_matches(const telemetry::ITelemetryRegistry& registry,
+                            const configuration::ApplicationConfiguration& configuration) const {
+  if (!running_.load() || plan_ == nullptr) {
+    return !used(configuration);
+  }
+  Plan* const candidate = allocate<Plan>();
+  if (candidate == nullptr) {
+    return false;
+  }
+  build_plan(configuration.dashboard, registry, *candidate);
+  const bool same = *candidate == *plan_;
+  candidate->~Plan();
+  heap_caps_free(candidate);
+  return same;
+}
+
 bool Controls::start(events::EventBus& event_bus, const telemetry::ITelemetryRegistry& registry,
                      const telemetry::ITelemetryReader& reader,
                      configuration::ConfigurationService& settings,

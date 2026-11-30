@@ -238,4 +238,10 @@ bool restart(Modules& modules, const Module module,
   return modules.manager.restart_at(static_cast<std::size_t>(module), enabled);
 }
 
+bool controls_current(const Modules& modules,
+                      const configuration::ApplicationConfiguration& configuration) {
+  return modules.controls_binding.registry != nullptr &&
+         modules.controls.plan_matches(*modules.controls_binding.registry, configuration);
+}
+
 }
