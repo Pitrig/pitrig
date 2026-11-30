@@ -134,6 +134,7 @@ bool ConfigurationService::erase(const ConfigurationDocument document) {
 }
 
 bool ConfigurationService::reset() {
+  const std::lock_guard<std::mutex> guard(settings_lock_);
   if (storage_ == nullptr || !status_.storage_available || !storage_->reset()) {
     return false;
   }
@@ -142,11 +143,18 @@ bool ConfigurationService::reset() {
     remember_payload(static_cast<ConfigurationDocument>(index), factory_payloads_[index]);
   }
   settings_ = {};
+  settings_reset_ = true;
   return true;
 }
 
+DeviceSettings ConfigurationService::settings() const {
+  const std::lock_guard<std::mutex> guard(settings_lock_);
+  return settings_;
+}
+
 bool ConfigurationService::save_settings(const DeviceSettings& settings) {
-  if (storage_ == nullptr || !status_.storage_available) {
+  const std::lock_guard<std::mutex> guard(settings_lock_);
+  if (settings_reset_ || storage_ == nullptr || !status_.storage_available) {
     return false;
   }
   const std::array<std::uint8_t, 2> record{kSettingsVersion, settings.display_brightness};
