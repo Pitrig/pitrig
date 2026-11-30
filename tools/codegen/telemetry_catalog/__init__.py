@@ -4,6 +4,7 @@ from ..common import ROOT
 
 SOURCE = ROOT / "telemetry" / "telemetry_catalog.json"
 SIMHUB_MAPPINGS_SOURCE = ROOT / "telemetry" / "simhub_generic_mappings.json"
+WIRE_LOCK = ROOT / "telemetry" / "wire_ids.json"
 OUTPUTS = {
     ROOT
     / "firmware/services/telemetry/include/telemetry_catalog_generated.hpp": "cpp",

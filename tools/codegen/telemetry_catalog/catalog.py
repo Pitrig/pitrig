@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from . import SIMHUB_MAPPINGS_SOURCE, SOURCE
+from . import SIMHUB_MAPPINGS_SOURCE, SOURCE, WIRE_LOCK
 from .constants import UNSIGNED_UNAVAILABLE, VALID_RATES, WHEEL_LABELS
 from .errors import fail
 from .game_sources import validate_games_table
@@ -54,6 +54,27 @@ def load_catalog() -> tuple[dict[str, Any], list[dict[str, str]]]:
                 fail(f"duplicate SimHub wire identifier: {identifier}")
             identifiers.add(identifier)
 
+    locked = load_wire_lock()
+    owners = {identifier: name for name, identifier in locked.items()}
+    for field in fields:
+        identifier = field.get("wire_id")
+        owner = owners.get(identifier)
+        if identifier is not None and owner is not None and owner != field["name"]:
+            fail(f"{field['name']} claims wire_id {identifier}, which {WIRE_LOCK.name} keeps for "
+                 f"{owner}; a released id never changes owner")
+        if identifier is not None and locked.get(field["name"], identifier) != identifier:
+            fail(f"{field['name']} has wire_id {identifier}, but {WIRE_LOCK.name} holds "
+                 f"{locked[field['name']]}; a wire id never changes")
+    explicit = set(identifiers)
+    for field in fields:
+        identifier = locked.get(field["name"])
+        if "wire_id" in field or identifier is None:
+            continue
+        if identifier in explicit:
+            fail(f"{field['name']} is locked to {identifier}, which another field claims")
+        field["wire_id"] = identifier
+        identifiers.add(identifier)
+    reserved = identifiers | set(locked.values())
     next_identifier = 0
     for field in fields:
         if "wire_id" in field:
@@ -61,12 +82,30 @@ def load_catalog() -> tuple[dict[str, Any], list[dict[str, str]]]:
         while True:
             identifier = automatic_identifier(next_identifier)
             next_identifier += 1
-            if identifier not in identifiers:
+            if identifier not in reserved:
                 break
         field["wire_id"] = identifier
         identifiers.add(identifier)
+        reserved.add(identifier)
 
     return document, fields
+
+
+def load_wire_lock() -> dict[str, str]:
+    if not WIRE_LOCK.exists():
+        return {}
+    locked = json.loads(WIRE_LOCK.read_text(encoding="utf-8"))
+    if len(set(locked.values())) != len(locked):
+        fail(f"{WIRE_LOCK.name} gives one wire id to two names")
+    return locked
+
+
+def generate_wire_lock(fields: list[dict[str, str]]) -> str:
+    locked = load_wire_lock()
+    for field in fields:
+        locked.setdefault(field["name"], field["wire_id"])
+    lines = [f"  {json.dumps(name)}: {json.dumps(identifier)}" for name, identifier in locked.items()]
+    return "{\n" + ",\n".join(lines) + "\n}\n"
 
 
 def load_simhub_mappings(
