@@ -136,7 +136,8 @@ class ConfigurationService {
   }
 
   [[nodiscard]] LoadedRecord load_document(ConfigurationDocument document,
-                                           ApplicationConfiguration& configuration);
+                                           ApplicationConfiguration& configuration,
+                                           bool parse = true);
   [[nodiscard]] bool build_record(std::span<const std::uint8_t> payload, std::uint32_t generation,
                                   std::span<std::uint8_t> output, std::size_t& size) const;
   void remember_payload(ConfigurationDocument document, std::span<const std::uint8_t> payload);

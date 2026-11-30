@@ -61,7 +61,7 @@ bool ConfigurationService::initialize(IConfigurationStorage& storage,
   for (std::size_t index = 0; index < kConfigurationDocumentCount; ++index) {
     const auto document = static_cast<ConfigurationDocument>(index);
     copy_active_to_scratch();
-    const LoadedRecord loaded = load_document(document, (*scratch_));
+    const LoadedRecord loaded = load_document(document, (*scratch_), apply_stored[index]);
     status_.documents[index] = loaded.status;
     if (!loaded.valid) {
       continue;
@@ -170,7 +170,8 @@ void ConfigurationService::load_settings() {
 }
 
 ConfigurationService::LoadedRecord ConfigurationService::load_document(
-    const ConfigurationDocument document, ApplicationConfiguration& configuration) {
+    const ConfigurationDocument document, ApplicationConfiguration& configuration,
+    const bool parse) {
   LoadedRecord loaded;
   loaded.status.outcome = DocumentOutcome::absent;
   if (storage_ == nullptr) {
@@ -204,8 +205,9 @@ ConfigurationService::LoadedRecord ConfigurationService::load_document(
     return loaded;
   }
   const ValidationFailure failure =
-      parse_configuration_json(document, payload, validation_profile_, configuration,
-                               *validation_scratch_);
+      parse ? parse_configuration_json(document, payload, validation_profile_, configuration,
+                                       *validation_scratch_)
+            : ValidationFailure{};
   if (!failure.ok()) {
     loaded.status.outcome = DocumentOutcome::rejected;
     loaded.status.failure = failure;

@@ -147,7 +147,7 @@ void load_configuration(Application& application, const board_registry::BoardDef
   }
   auto apply_stored = configuration::ConfigurationService::all_stored_documents();
   if (boot_guard::safe_mode()) {
-    apply_stored[static_cast<std::size_t>(configuration::ConfigurationDocument::protocol)] = false;
+    apply_stored.fill(false);
   }
   configuration::ValidationContext validation = board.validation;
   const display::driver::ColorProfile* const profile =

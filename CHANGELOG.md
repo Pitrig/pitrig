@@ -45,6 +45,7 @@ Same schema and partition table: a board update keeps the configuration. A Guiti
 - **SimHub plugin.** A value that is not a number is no longer sent as the text "NaN".
 - **SimHub plugin.** A field that fails to read no longer stops the stream to every board; the plugin logs it once.
 - **Guition ESP32-4848S040, Configurator.** Save to board refuses UART pins or a port the board cannot use instead of storing them and losing the link.
+- **All boards.** Safe mode no longer reads the stored dashboard and modules, so a document that crashes the board cannot keep it out of safe mode too.
 - **Configurator.** Messages no longer name the removed Update board button.
 - **Configurator.** A board whose newer firmware names fonts or images in a new way still connects.
 - **Development.** Telemetry wire ids are locked in `telemetry/wire_ids.json`, so adding a field never renumbers the others.
