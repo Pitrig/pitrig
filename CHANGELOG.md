@@ -44,6 +44,7 @@ Same schema and partition table: a board update keeps the configuration. A Guiti
 - **Configurator.** The time of the last update check is written in the interface language.
 - **SimHub plugin.** A value that is not a number is no longer sent as the text "NaN".
 - **SimHub plugin.** A field that fails to read no longer stops the stream to every board; the plugin logs it once.
+- **Configurator.** A board whose newer firmware names fonts or images in a new way still connects.
 - **Development.** Telemetry wire ids are locked in `telemetry/wire_ids.json`, so adding a field never renumbers the others.
 
 ## 0.5.0 — 2026-11-26 — firmware 0.5.0
