@@ -51,6 +51,7 @@ Same schema and partition table: a board update keeps the configuration. A Guiti
 - **Configurator.** Messages no longer name the removed Update board button.
 - **Configurator.** A board whose newer firmware names fonts or images in a new way still connects.
 - **Development.** Telemetry wire ids are locked in `telemetry/wire_ids.json`, so adding a field never renumbers the others.
+- **All boards.** A live dashboard edit no longer makes a widget briefly draw another widget's field.
 
 ## 0.5.0 — 2026-11-26 — firmware 0.5.0
 

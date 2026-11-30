@@ -1,5 +1,7 @@
 #include "graph_binding.hpp"
 
+#include "graph_sampler.hpp"
+
 namespace pitrig::dashboard::graph_widget {
 
 bool Binder::bind_one(const configuration::ValueSourceConfiguration& source,
@@ -57,6 +59,7 @@ bool Binder::bind(const std::span<const Config> configurations,
                   const telemetry::ITelemetryReader& telemetry,
                   const ModifierReaders& modifier_readers,
                   value_smoothing::Service* const smoothing) {
+  const SamplerLock lock;
   count_ = 0;
   if (configurations.size() > bindings_.size()) {
     return false;

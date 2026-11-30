@@ -104,7 +104,9 @@ Follower* Service::arm(const telemetry::Handle handle) {
     return nullptr;
   }
   Follower& follower = followers_[handle.index];
-  follower.armed.store(false, std::memory_order_release);
+  if (follower.armed.load(std::memory_order_acquire)) {
+    return &follower;
+  }
   clear_motion(follower);
   follower.armed.store(true, std::memory_order_release);
   return &follower;

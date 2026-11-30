@@ -71,6 +71,30 @@ using incremental::needs_update;
   return true;
 }
 
+template <typename Changed>
+[[nodiscard]] const char* update_type(Dashboard& dashboard, const configuration::WidgetType type,
+                                      const std::uint8_t count, Changed&& changed) {
+  std::uint8_t first = 0;
+  while (first < count && !changed(first)) {
+    ++first;
+  }
+  if (first == count) {
+    return nullptr;
+  }
+  if (!lvgl_port_lock(0)) {
+    return "LVGL is busy";
+  }
+  const char* failure =
+      dashboard.widgets.rebind(type) ? nullptr : "a widget type could not be rebound";
+  for (std::uint8_t index = first; failure == nullptr && index < count; ++index) {
+    if (changed(index) && !dashboard.widgets.update_instance(type, index)) {
+      failure = "a widget could not be updated in place";
+    }
+  }
+  lvgl_port_unlock();
+  return failure;
+}
+
 }
 
 bool apply_incremental(const configuration::ApplicationConfiguration& previous,
@@ -121,14 +145,12 @@ bool apply_incremental(const configuration::ApplicationConfiguration& previous,
         !dashboard.widgets.sync_count(type, count)) {
       return decline("widget pool cannot be resized");
     }
-    for (std::uint8_t index = 0; index < count; ++index) {
-      if (!needs_update(traits, before, after, index, previous_count, recoloured_screens,
-                        containers)) {
-        continue;
-      }
-      if (!dashboard.widgets.update_instance(type, index)) {
-        return decline("a widget could not be updated in place");
-      }
+    const auto changed = [&](const std::uint8_t index) {
+      return needs_update(traits, before, after, index, previous_count, recoloured_screens,
+                          containers);
+    };
+    if (const char* const failure = update_type(dashboard, type, count, changed)) {
+      return decline(failure);
     }
   }
   for (std::size_t entry = dashboard.widgets.type_count(); entry > 0; --entry) {
