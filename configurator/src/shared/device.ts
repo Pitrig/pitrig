@@ -152,7 +152,7 @@ export const BOARD_PROFILES: Record<PitrigBoardId, BoardProfile> = {
   },
   esp32s3_devkit: {
     transports: { uart: true, nativeUsbCdc: true },
-    led: { outputs: 3, pins: [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 21] }
+    led: { outputs: 4, pins: [4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 21] }
   }
 }
 
