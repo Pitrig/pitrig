@@ -136,7 +136,8 @@ export async function uploadAssetPackage(
   } catch (error) {
     if (
       port.isOpen &&
-      (sessionStarted || (beginMayBeActive && !(error instanceof DeviceRejectedUploadError)))
+      !(error instanceof DeviceRejectedUploadError) &&
+      (sessionStarted || beginMayBeActive)
     ) {
       await cancelSession(port, namespace, sequence, callbacks)
     }

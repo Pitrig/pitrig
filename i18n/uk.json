@@ -1730,7 +1730,7 @@
       "theConnectedDeviceChangedWhile": "Під’єднаний пристрій змінився під час підготовки образу.",
       "firmwareInstalledIntoTargetRestart": "Прошивку встановлено в {target}. Перезапустіть пристрій, щоб запустити її.",
       "theInactiveSlot": "неактивний слот",
-      "nameIsNotAPitrigFirmware": "{name} — не образ прошивки Pitrig: у ньому не вказано жодної плати Pitrig. Виберіть образ Pitrig для цієї плати.",
+      "nameIsNotAPitrigFirmware": "{name} — не образ прошивки Pitrig. Виберіть образ Pitrig для цієї плати.",
       "nameIsTheFirmwareImageFor": "{name} — образ прошивки для плати {imageBoard}, а не для цієї плати {board}. Якщо встановити його тут, плата залишиться без з’єднання. Виберіть образ для плати {board}."
     },
     "firmwarePackage": {

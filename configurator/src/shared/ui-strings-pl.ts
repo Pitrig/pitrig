@@ -685,7 +685,7 @@ export const PL_UI_STRINGS: Readonly<Record<string, string>> = {
   'firmware.firmwareUpdateService.firmwareInstalledIntoTargetRestart': 'Firmware zainstalowano w {target}. Uruchom urządzenie ponownie, aby z niego korzystać.',
   'firmware.firmwareUpdateService.firmwareUploadCancelled': 'Przesyłanie firmware anulowano.',
   'firmware.firmwareUpdateService.firmwareUploadWasCancelled': 'Przesyłanie firmware zostało anulowane.',
-  'firmware.firmwareUpdateService.nameIsNotAPitrigFirmware': '{name} nie jest obrazem firmware Pitrig: nie wskazuje żadnej płytki Pitrig. Wybierz obraz Pitrig dla tej płytki.',
+  'firmware.firmwareUpdateService.nameIsNotAPitrigFirmware': '{name} nie jest obrazem firmware Pitrig. Wybierz obraz Pitrig dla tej płytki.',
   'firmware.firmwareUpdateService.nameIsSizeBytesWhich': '{name} ma {size} B i nie mieści się w slocie firmware 2,5 MiB.',
   'firmware.firmwareUpdateService.nameIsTheFirmwareImageFor': '{name} to obraz firmware dla płytki {imageBoard}, a nie dla tej płytki {board}. Zainstalowany tutaj zostawi płytkę bez połączenia. Wybierz obraz dla płytki {board}.',
   'firmware.firmwareUpdateService.readingName': 'Odczytywanie {name}',

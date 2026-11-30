@@ -54,6 +54,10 @@ Same schema and partition table: a board update keeps the configuration. A Guiti
 - **All boards.** A live dashboard edit no longer makes a widget briefly draw another widget's field.
 - **All boards.** A brightness step pressed just before Reset to factory is no longer stored again after the reset.
 - **All boards.** A lap timer on a caption or an image frame now runs, and a lap timer on any field but the lap time is refused on every widget, as the configurator does.
+- **Configurator.** A gauge or indicator without a value is drawn at 0, as the board draws it.
+- **Configurator.** An upload the board refuses fails at once instead of five seconds later.
+- **Configurator.** Template thumbnails no longer restart the blinking and held styles of the live canvas.
+- **Configurator.** Support details name a document state this version does not know as the board reported it.
 
 ## 0.5.0 — 2026-11-26 — firmware 0.5.0
 

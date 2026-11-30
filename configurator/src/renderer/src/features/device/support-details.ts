@@ -13,9 +13,10 @@ function documentLine(document: string, state: ConfigurationDocumentState): stri
   if (state.outcome === 'valid') {
     return t('device.supportDetails.documentStored', { document, generation: state.generation })
   }
+  const label = t(`device.supportDetails.state.${state.outcome}`)
   return t('device.supportDetails.documentState', {
     document,
-    state: t(`device.supportDetails.state.${state.outcome}`)
+    state: state.reported === undefined ? label : `${label} (${state.reported})`
   })
 }
 

@@ -659,7 +659,7 @@ export const DE_UI_STRINGS: Readonly<Record<string, string>> = {
   'firmware.firmwareUpdateService.firmwareInstalledIntoTargetRestart': 'Die Firmware wurde in {target} installiert. Starten Sie das Gerät neu, um sie auszuführen.',
   'firmware.firmwareUpdateService.firmwareUploadCancelled': 'Firmware-Übertragung abgebrochen.',
   'firmware.firmwareUpdateService.firmwareUploadWasCancelled': 'Die Firmware-Übertragung wurde abgebrochen.',
-  'firmware.firmwareUpdateService.nameIsNotAPitrigFirmware': '{name} ist kein Pitrig-Firmware-Image: Es nennt kein Pitrig-Board. Wählen Sie das Pitrig-Image für dieses Board.',
+  'firmware.firmwareUpdateService.nameIsNotAPitrigFirmware': '{name} ist kein Pitrig-Firmware-Image. Wählen Sie das Pitrig-Image für dieses Board.',
   'firmware.firmwareUpdateService.nameIsSizeBytesWhich': '{name} hat {size} Byte und passt nicht in den Firmware-Slot mit 2,5 MiB.',
   'firmware.firmwareUpdateService.nameIsTheFirmwareImageFor': '{name} ist das Firmware-Image für das Board {imageBoard}, nicht für dieses Board {board}. Wenn Sie es hier installieren, verliert das Board die Verbindung. Wählen Sie das Image für das Board {board}.',
   'firmware.firmwareUpdateService.readingName': '{name} wird gelesen',

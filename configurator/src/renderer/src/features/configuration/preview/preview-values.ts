@@ -20,11 +20,11 @@ export interface PreviewValues {
 }
 
 export function createPreviewValues(): PreviewValues {
-  return valuesFrom(0, () => UNAVAILABLE, () => false, () => 0)
+  return valuesFrom(0, () => UNAVAILABLE, () => false, () => 0, undefined)
 }
 
 export function createLiveValues(revision: number): PreviewValues {
-  return valuesFrom(revision, readLiveValue, telemetryIsLive, liveElapsedMs)
+  return valuesFrom(revision, readLiveValue, telemetryIsLive, liveElapsedMs, liveRuleStates)
 }
 
 interface RuleState {
@@ -36,9 +36,10 @@ interface RuleState {
 
 const MAXIMUM_TRACKED_WIDGETS = 512
 
-const ruleStates = new Map<string, RuleState>()
+const liveRuleStates = new Map<string, RuleState>()
 
 function heldStyle(
+  states: Map<string, RuleState> | undefined,
   frame: StyledFrame,
   authored: AuthoredStyle,
   value: number | undefined,
@@ -46,8 +47,8 @@ function heldStyle(
 ): { style: ResolvedStyle; blinkStartedMs: number } {
   const resolved = resolveWidgetStyle(frame, authored, value)
   const id = frame.id
-  if (id === undefined) return { style: resolved, blinkStartedMs: 0 }
-  const previous = ruleStates.get(id)
+  if (id === undefined || states === undefined) return { style: resolved, blinkStartedMs: 0 }
+  const previous = states.get(id)
   const rule = matchedCondition(frame, value)
   const held =
     rule === undefined && previous?.held !== undefined && nowMs < previous.holdUntilMs
@@ -56,8 +57,8 @@ function heldStyle(
   const style = held ?? resolved
   const blinkStartedMs =
     previous !== undefined && previous.blinkMs === style.blinkMs ? previous.blinkStartedMs : nowMs
-  if (previous === undefined && ruleStates.size >= MAXIMUM_TRACKED_WIDGETS) ruleStates.clear()
-  ruleStates.set(id, {
+  if (previous === undefined && states.size >= MAXIMUM_TRACKED_WIDGETS) states.clear()
+  states.set(id, {
     held: rule === undefined ? held : resolved,
     holdUntilMs: rule === undefined ? (previous?.holdUntilMs ?? 0) : nowMs + (rule.hold_ms ?? 0),
     blinkMs: style.blinkMs,
@@ -70,7 +71,8 @@ function valuesFrom(
   revision: number,
   read: (binding: string | undefined) => TelemetryValue,
   started: () => boolean,
-  elapsedMs: () => number
+  elapsedMs: () => number,
+  states: Map<string, RuleState> | undefined
 ): PreviewValues {
   return {
     revision,
@@ -81,7 +83,7 @@ function valuesFrom(
     styleFor: (frame, authored) => {
       const watched = conditionValue(read(frame.condition_source?.binding))
       const nowMs = elapsedMs()
-      const { style, blinkStartedMs } = heldStyle(frame, authored, watched, nowMs)
+      const { style, blinkStartedMs } = heldStyle(states, frame, authored, watched, nowMs)
       return { ...style, visible: blinkVisible(style, nowMs - blinkStartedMs) }
     }
   }

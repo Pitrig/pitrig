@@ -1694,7 +1694,7 @@
       "theConnectedDeviceChangedWhile": "이미지를 준비하는 동안 연결된 장치가 바뀌었습니다.",
       "firmwareInstalledIntoTargetRestart": "펌웨어를 {target}에 설치했습니다. 실행하려면 장치를 다시 시작하십시오.",
       "theInactiveSlot": "비활성 슬롯",
-      "nameIsNotAPitrigFirmware": "{name} 파일은 Pitrig 펌웨어 이미지가 아닙니다. 파일에 Pitrig 보드가 지정되어 있지 않습니다. 이 보드용 Pitrig 이미지를 선택하십시오.",
+      "nameIsNotAPitrigFirmware": "{name} 파일은 Pitrig 펌웨어 이미지가 아닙니다. 이 보드용 Pitrig 이미지를 선택하십시오.",
       "nameIsTheFirmwareImageFor": "{name} 파일은 {imageBoard} 보드용 펌웨어 이미지이며 이 {board} 보드용이 아닙니다. 여기에 설치하면 보드의 연결이 끊어집니다. {board} 보드용 이미지를 선택하십시오."
     },
     "firmwarePackage": {

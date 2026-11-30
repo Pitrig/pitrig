@@ -1711,7 +1711,7 @@
       "theConnectedDeviceChangedWhile": "The connected device changed while the image was prepared.",
       "firmwareInstalledIntoTargetRestart": "Firmware installed into {target}. Restart the device to run it.",
       "theInactiveSlot": "the inactive slot",
-      "nameIsNotAPitrigFirmware": "{name} is not a Pitrig firmware image: it names no Pitrig board. Choose the Pitrig image for this board.",
+      "nameIsNotAPitrigFirmware": "{name} is not a Pitrig firmware image. Choose the Pitrig image for this board.",
       "nameIsTheFirmwareImageFor": "{name} is the firmware image for the {imageBoard}, not for this {board}. Installed here, it would leave the board without a link. Choose the image for the {board}."
     },
     "firmwarePackage": {

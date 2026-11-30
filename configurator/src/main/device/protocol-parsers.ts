@@ -208,5 +208,6 @@ function parseDocumentState(value: string | undefined): ConfigurationDocumentSta
   if (!isValueToken(outcome) || !Number.isSafeInteger(generation) || generation < 0) {
     throw new DeviceServiceError('not_pitrig', t('device.protocolParsers.theDeviceReturnedMalformedInfo'))
   }
-  return { outcome: knownOrOther(DOCUMENT_OUTCOMES, outcome), generation }
+  const known = knownOrOther(DOCUMENT_OUTCOMES, outcome)
+  return known === 'other' ? { outcome: known, generation, reported: outcome } : { outcome: known, generation }
 }

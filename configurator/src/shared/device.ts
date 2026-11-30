@@ -184,6 +184,7 @@ export type ConfigurationDocumentOutcome =
 export interface ConfigurationDocumentState {
   outcome: ConfigurationDocumentOutcome
   generation: number
+  reported?: string
 }
 
 export type DeviceResetCause =

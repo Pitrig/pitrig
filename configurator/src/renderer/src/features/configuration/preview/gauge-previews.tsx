@@ -29,7 +29,7 @@ export function BarPreview({
   const inner = contentArea(placement, borderWidth, configuration.padding)
   const horizontal = (configuration.orientation ?? 'horizontal') === 'horizontal'
   const span = horizontal ? inner.width : inner.height
-  const fraction = rangeFraction(values.numberFor(configuration.source), configuration.minimum, configuration.maximum)
+  const fraction = rangeFraction(values.numberFor(configuration.source) ?? 0, configuration.minimum, configuration.maximum)
   const originFraction = configuration.origin === undefined
     ? 0
     : rangeFraction(deviceFloat(configuration.origin), configuration.minimum, configuration.maximum)
@@ -95,7 +95,7 @@ export function ArcPreview({
   const track = normalizeColor(configuration.track_color)
   const value = values.numberFor(configuration.source)
   const inverted = configuration.inverted ?? false
-  const fraction = rangeFraction(value, configuration.minimum, configuration.maximum)
+  const fraction = rangeFraction(value ?? 0, configuration.minimum, configuration.maximum)
   const swept = sector * fraction
   const fillStart = inverted ? start + sector - swept : start
   const needle = (configuration.mark ?? 'ring') === 'needle'

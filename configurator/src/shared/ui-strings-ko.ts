@@ -646,7 +646,7 @@ export const KO_UI_STRINGS: Readonly<Record<string, string>> = {
   'firmware.firmwareUpdateService.firmwareInstalledIntoTargetRestart': '펌웨어를 {target}에 설치했습니다. 실행하려면 장치를 다시 시작하십시오.',
   'firmware.firmwareUpdateService.firmwareUploadCancelled': '펌웨어 업로드가 취소되었습니다.',
   'firmware.firmwareUpdateService.firmwareUploadWasCancelled': '펌웨어 업로드가 취소되었습니다.',
-  'firmware.firmwareUpdateService.nameIsNotAPitrigFirmware': '{name} 파일은 Pitrig 펌웨어 이미지가 아닙니다. 파일에 Pitrig 보드가 지정되어 있지 않습니다. 이 보드용 Pitrig 이미지를 선택하십시오.',
+  'firmware.firmwareUpdateService.nameIsNotAPitrigFirmware': '{name} 파일은 Pitrig 펌웨어 이미지가 아닙니다. 이 보드용 Pitrig 이미지를 선택하십시오.',
   'firmware.firmwareUpdateService.nameIsSizeBytesWhich': '{name} 파일은 {size}바이트여서 2.5 MiB 펌웨어 슬롯에 들어가지 않습니다.',
   'firmware.firmwareUpdateService.nameIsTheFirmwareImageFor': '{name} 파일은 {imageBoard} 보드용 펌웨어 이미지이며 이 {board} 보드용이 아닙니다. 여기에 설치하면 보드의 연결이 끊어집니다. {board} 보드용 이미지를 선택하십시오.',
   'firmware.firmwareUpdateService.readingName': '{name} 읽는 중',
