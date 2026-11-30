@@ -1715,7 +1715,9 @@
       "unknownError": "Error desconocido al actualizar el firmware.",
       "theConnectedDeviceChangedWhile": "El dispositivo conectado cambió mientras se preparaba la imagen.",
       "firmwareInstalledIntoTargetRestart": "Firmware instalado en {target}. Reinicia el dispositivo para ejecutarlo.",
-      "theInactiveSlot": "la ranura inactiva"
+      "theInactiveSlot": "la ranura inactiva",
+      "nameIsNotAPitrigFirmware": "{name} no es una imagen de firmware de Pitrig: no indica ninguna placa Pitrig. Elige la imagen de Pitrig para esta placa.",
+      "nameIsTheFirmwareImageFor": "{name} es la imagen de firmware para la placa {imageBoard}, no para esta placa {board}. Instalada aquí, dejaría la placa sin conexión. Elige la imagen para la placa {board}."
     },
     "firmwarePackage": {
       "theFirmwareImageIsEmpty": "La imagen de firmware está vacía.",

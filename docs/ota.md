@@ -107,7 +107,11 @@ The manifest entry exists because ESP-IDF cannot make this check. It refuses an
 image built for another chip, but the T-Display-S3 and the Guition
 ESP32-4848S040 are both ESP32-S3, and an image swapped between them boots with
 the wrong display driver. Firmware validates the whole header before it opens
-the OTA write handle, so an image for the wrong board never reaches flash.
+the OTA write handle, and the configurator writes the entry only when the
+image's own factory configuration, the `{"board":"<id>"}` literal of every
+build, names the connected board and no other, so an image for the wrong board
+never reaches flash. CI fails a build whose image does not name exactly its own
+board.
 
 The image itself is the `pitrig.bin` a build produces. Nothing is stripped from
 it and nothing is added inside it.
@@ -163,7 +167,8 @@ partition as the boot partition. `@PR:REBOOT` then starts the new image.
 The **Firmware** page shows the board's firmware version and, when the release
 of the configurator's own version carries newer firmware for that board, one
 **Update to …** button and what changes. **Install from a file** takes a
-`pitrig.bin`, wraps it for the connected board and installs it; it stays folded.
+`pitrig.bin`, refuses one built for another board, wraps it for the connected
+board and installs it; it stays folded.
 Firmware built before this partition layout answers `unknown_command`, and a
 board without a second slot reports `storage=0`; neither can update itself over
 serial, so for both the page offers **Install Pitrig**, the cable install of

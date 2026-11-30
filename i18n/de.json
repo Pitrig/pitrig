@@ -1703,7 +1703,9 @@
       "unknownError": "Unbekannter Fehler beim Firmware-Update.",
       "theConnectedDeviceChangedWhile": "Das verbundene Gerät wurde gewechselt, während das Image vorbereitet wurde.",
       "firmwareInstalledIntoTargetRestart": "Die Firmware wurde in {target} installiert. Starten Sie das Gerät neu, um sie auszuführen.",
-      "theInactiveSlot": "den inaktiven Slot"
+      "theInactiveSlot": "den inaktiven Slot",
+      "nameIsNotAPitrigFirmware": "{name} ist kein Pitrig-Firmware-Image: Es nennt kein Pitrig-Board. Wählen Sie das Pitrig-Image für dieses Board.",
+      "nameIsTheFirmwareImageFor": "{name} ist das Firmware-Image für das Board {imageBoard}, nicht für dieses Board {board}. Wenn Sie es hier installieren, verliert das Board die Verbindung. Wählen Sie das Image für das Board {board}."
     },
     "firmwarePackage": {
       "theFirmwareImageIsEmpty": "Das Firmware-Image ist leer.",

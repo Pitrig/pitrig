@@ -644,7 +644,9 @@ export type UiStringKey =
   | 'firmware.firmwareUpdateService.firmwareInstalledIntoTargetRestart'
   | 'firmware.firmwareUpdateService.firmwareUploadCancelled'
   | 'firmware.firmwareUpdateService.firmwareUploadWasCancelled'
+  | 'firmware.firmwareUpdateService.nameIsNotAPitrigFirmware'
   | 'firmware.firmwareUpdateService.nameIsSizeBytesWhich'
+  | 'firmware.firmwareUpdateService.nameIsTheFirmwareImageFor'
   | 'firmware.firmwareUpdateService.readingName'
   | 'firmware.firmwareUpdateService.restartTheDeviceToRun'
   | 'firmware.firmwareUpdateService.selectFirmwareImage'
@@ -2258,7 +2260,9 @@ export interface UiStringParameters {
   'firmware.firmwareStatus.whatChanges': { count: number }
   'firmware.firmwareUpdateService.cannotReadName': { name: string | number }
   'firmware.firmwareUpdateService.firmwareInstalledIntoTargetRestart': { target: string | number }
+  'firmware.firmwareUpdateService.nameIsNotAPitrigFirmware': { name: string | number }
   'firmware.firmwareUpdateService.nameIsSizeBytesWhich': { name: string | number, size: string | number }
+  'firmware.firmwareUpdateService.nameIsTheFirmwareImageFor': { board: string | number, imageBoard: string | number, name: string | number }
   'firmware.firmwareUpdateService.readingName': { name: string | number }
   'firmware.firmwareUpdateService.wrappedBytelengthBytesForBoardid': { boardId: string | number, byteLength: string | number }
   'firmware.firstInstall.archiveIncomplete': { name: string | number }
