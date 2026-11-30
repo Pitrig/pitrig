@@ -32,5 +32,7 @@ namespace Pitrig.SimHub
         public string Name { get; set; }
 
         public int BaudRate { get; set; }
+
+        public int SilentRuns { get; set; }
     }
 }

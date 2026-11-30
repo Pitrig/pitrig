@@ -28,7 +28,7 @@ namespace Pitrig.SimHub
         private readonly Dictionary<string, int[]> handedFields = new Dictionary<string, int[]>(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, int[]> lastFields = new Dictionary<string, int[]>(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, ByteRate> samples = new Dictionary<string, ByteRate>(StringComparer.OrdinalIgnoreCase);
-        private readonly HashSet<string> silent = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        private readonly PortMemory ports = new PortMemory();
         private readonly HashSet<string> busy = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         private HashSet<string> present = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         private Dictionary<string, PortKind> kinds = new Dictionary<string, PortKind>(StringComparer.OrdinalIgnoreCase);
@@ -47,10 +47,11 @@ namespace Pitrig.SimHub
             this.inputs = inputs;
         }
 
-        public void Start(Func<List<KnownPort>> known, Action<KnownPort> learn)
+        public void Start(Func<List<KnownPort>> known, Action<KnownPort> learn, Action<string, bool> verdict)
         {
             knownPorts = known;
             remember = learn;
+            ports.Attach(verdict);
             if (running) return;
             running = true;
             startAt = clock.Elapsed.TotalMilliseconds + StartDelayMs;
@@ -168,7 +169,7 @@ namespace Pitrig.SimHub
         private void Learn(LinkRelease release)
         {
             remember(new KnownPort { Name = release.Port, BaudRate = release.BaudRate });
-            silent.Remove(release.Port);
+            ports.Clear(release.Port);
             retryAt.Remove(release.Port);
             lock (gate)
             {
@@ -204,8 +205,7 @@ namespace Pitrig.SimHub
                 switch (session.State)
                 {
                     case BoardState.Silent:
-                        silent.Add(port);
-                        PluginLog.Info(port + " did not answer as a Pitrig board");
+                        ports.Silent(port);
                         break;
                     case BoardState.Busy:
                         lock (gate) busy.Add(port);
@@ -225,7 +225,7 @@ namespace Pitrig.SimHub
             foreach (var gone in present.Where(name => !names.Contains(name)).ToList())
             {
                 inputs.Forget(gone);
-                silent.Remove(gone);
+                ports.Gone(gone);
                 lock (gate) busy.Remove(gone);
             }
             if (!names.SetEquals(present)) kinds = BoardPorts.Kinds(names);
@@ -237,7 +237,7 @@ namespace Pitrig.SimHub
             var known = knownPorts();
             foreach (var name in present)
             {
-                if (holds.Contains(name) || silent.Contains(name)) continue;
+                if (holds.Contains(name) || ports.IsSilent(name)) continue;
                 if (retryAt.TryGetValue(name, out var at) && now < at) continue;
                 lock (gate)
                 {
@@ -253,7 +253,7 @@ namespace Pitrig.SimHub
                 lastFields.TryGetValue(name, out var previous);
                 lock (gate) busy.Remove(name);
                 PluginTrace.Event(name, $"opening at {baudRate} baud, {kind}");
-                var session = new BoardSession(name, baudRate, fields, previous, values, inputs);
+                var session = new BoardSession(name, baudRate, fields, previous, values, inputs, ports);
                 lock (gate) sessions.Add(session);
                 session.Start();
             }

@@ -38,6 +38,7 @@ namespace Pitrig.SimHub
 
         private readonly FieldValues values;
         private readonly InputState inputs;
+        private readonly PortMemory ports;
         private readonly int[] handedFields;
         private readonly int[] rememberedFields;
         private readonly FieldStream stream = new FieldStream();
@@ -56,8 +57,9 @@ namespace Pitrig.SimHub
         private long bytesSent;
 
         public BoardSession(string portName, int baudRate, int[] handedFields, int[] rememberedFields,
-            FieldValues values, InputState inputs)
+            FieldValues values, InputState inputs, PortMemory ports)
         {
+            this.ports = ports;
             PortName = portName;
             BaudRate = baudRate;
             this.handedFields = handedFields;
@@ -123,6 +125,7 @@ namespace Pitrig.SimHub
                     return;
                 }
                 Board = info.Board;
+                ports.Answered(PortName);
                 Firmware = info.Firmware;
                 if (info.SafeMode)
                 {
