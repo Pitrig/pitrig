@@ -19,7 +19,6 @@ import { applyBranding, applyDockIcon, DEBUG_APP_NAME } from '@main/branding'
 import {
   broadcastDeviceState,
   broadcastBoardUpdateProgress,
-  broadcastFirmwareUploadProgress,
   broadcastFirstInstallProgress,
   broadcastFontLibraryChanged,
   broadcastImageLibraryChanged,
@@ -35,7 +34,6 @@ if (isDevelopment() && process.env.PITRIG_REMOTE_DEBUG) {
 const serialTraffic = new SerialTrafficBatcher()
 const services: AppServices = createAppServices({
   onDeviceState: broadcastDeviceState,
-  onFirmwareUploadProgress: broadcastFirmwareUploadProgress,
   onBoardUpdateProgress: broadcastBoardUpdateProgress,
   onFirstInstallProgress: broadcastFirstInstallProgress,
   onFontLibraryChanged: broadcastFontLibraryChanged,

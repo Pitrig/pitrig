@@ -18,7 +18,6 @@ import { applyBranding, applyDockIcon } from './branding'
 import {
   broadcastDeviceState,
   broadcastBoardUpdateProgress,
-  broadcastFirmwareUploadProgress,
   broadcastFirstInstallProgress,
   broadcastFontLibraryChanged,
   broadcastImageLibraryChanged,
@@ -41,7 +40,6 @@ const services: AppServices = createAppServices({
     broadcastDeviceState(state)
     usage.observeDevice(state)
   },
-  onFirmwareUploadProgress: broadcastFirmwareUploadProgress,
   onBoardUpdateProgress: broadcastBoardUpdateProgress,
   onFirstInstallProgress: broadcastFirstInstallProgress,
   onFontLibraryChanged: broadcastFontLibraryChanged,

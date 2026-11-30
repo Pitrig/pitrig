@@ -36,10 +36,7 @@ const kFirmware: AssetKind = {
 }
 
 export class FirmwareUpdateService extends AssetServiceBase {
-  constructor(
-    deviceService: DeviceService,
-    private readonly onProgress: (progress: FirmwareUploadProgress) => void
-  ) {
+  constructor(deviceService: DeviceService) {
     super(deviceService, kFirmware)
   }
 
@@ -83,7 +80,7 @@ export class FirmwareUpdateService extends AssetServiceBase {
 
   async upload(
     request: FirmwareUploadRequest,
-    onProgress: (progress: FirmwareUploadProgress) => void = this.onProgress
+    onProgress: (progress: FirmwareUploadProgress) => void
   ): Promise<FirmwareUpdateResult<void>> {
     const blocked = this.preflight()
     if (blocked) return blocked

@@ -39,9 +39,7 @@ import type {
   BoardUpdateRequest,
   BoardUpdateResult,
   FirmwareSourceSelection,
-  FirmwareUpdateResult,
-  FirmwareUploadProgress,
-  FirmwareUploadRequest
+  FirmwareUpdateResult
 } from './firmware-update'
 import type {
   FirstInstallProgress,
@@ -174,7 +172,6 @@ export interface PitrigApi {
   cancelFontUpload: () => Promise<FontAssetResult<void>>
   clearFontAssets: () => Promise<DeviceResult<DeviceState>>
   selectFirmwareSource: () => Promise<FirmwareUpdateResult<FirmwareSourceSelection | null>>
-  uploadFirmware: (request: FirmwareUploadRequest) => Promise<FirmwareUpdateResult<void>>
   cancelFirmwareUpload: () => Promise<FirmwareUpdateResult<void>>
   updateBoard: (request: BoardUpdateRequest) => Promise<BoardUpdateResult>
   installPitrig: (request: FirstInstallRequest) => Promise<FirstInstallResult>
@@ -207,9 +204,6 @@ export interface PitrigApi {
   saveDashboardShare: (
     request: DashboardShareRequest
   ) => Promise<DashboardFileResult<DashboardShareSaveValue>>
-  onFirmwareUploadProgress: (
-    listener: (progress: FirmwareUploadProgress) => void
-  ) => () => void
   onBoardUpdateProgress: (listener: (progress: BoardUpdateProgress) => void) => () => void
   onPitrigInstallProgress: (listener: (progress: FirstInstallProgress) => void) => () => void
   onSaveProgress: (listener: (progress: SaveProgress) => void) => () => void

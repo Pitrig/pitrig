@@ -73,10 +73,7 @@ import {
   BOARD_UPDATE_PROGRESS_CHANNEL,
   FIRMWARE_CANCEL_UPLOAD_CHANNEL,
   FIRMWARE_SELECT_SOURCE_CHANNEL,
-  FIRMWARE_UPLOAD_CHANNEL,
-  FIRMWARE_UPLOAD_PROGRESS_CHANNEL,
-  type BoardUpdateProgress,
-  type FirmwareUploadProgress
+  type BoardUpdateProgress
 } from '../shared/firmware-update'
 import {
   FIRST_INSTALL_CANCEL_CHANNEL,
@@ -190,7 +187,6 @@ export const productApi: PitrigApi = {
   cancelFontUpload: () => ipcRenderer.invoke(FONT_CANCEL_UPLOAD_CHANNEL),
   clearFontAssets: () => ipcRenderer.invoke(FONT_CLEAR_CHANNEL),
   selectFirmwareSource: () => ipcRenderer.invoke(FIRMWARE_SELECT_SOURCE_CHANNEL),
-  uploadFirmware: (request) => ipcRenderer.invoke(FIRMWARE_UPLOAD_CHANNEL, request),
   cancelFirmwareUpload: () => ipcRenderer.invoke(FIRMWARE_CANCEL_UPLOAD_CHANNEL),
   updateBoard: (request) => ipcRenderer.invoke(BOARD_UPDATE_CHANNEL, request),
   installPitrig: (request) => ipcRenderer.invoke(FIRST_INSTALL_START_CHANNEL, request),
@@ -226,12 +222,6 @@ export const productApi: PitrigApi = {
   },
   inspectDashboardShare: (request) => ipcRenderer.invoke(DASHBOARD_FILE_INSPECT_CHANNEL, request),
   saveDashboardShare: (request) => ipcRenderer.invoke(DASHBOARD_FILE_SAVE_CHANNEL, request),
-  onFirmwareUploadProgress: (listener) => {
-    const handler = (_event: IpcRendererEvent, progress: FirmwareUploadProgress): void =>
-      listener(progress)
-    ipcRenderer.on(FIRMWARE_UPLOAD_PROGRESS_CHANNEL, handler)
-    return () => ipcRenderer.removeListener(FIRMWARE_UPLOAD_PROGRESS_CHANNEL, handler)
-  },
   onBoardUpdateProgress: (listener) => {
     const handler = (_event: IpcRendererEvent, progress: BoardUpdateProgress): void =>
       listener(progress)

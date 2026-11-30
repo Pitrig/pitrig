@@ -2,9 +2,7 @@ import type { AssetErrorCode, AssetResult, AssetUploadProgress } from './asset-u
 import type { ConfigurationDocumentId } from './configuration-schema'
 
 export const FIRMWARE_SELECT_SOURCE_CHANNEL = 'firmware-update:select-source' as const
-export const FIRMWARE_UPLOAD_CHANNEL = 'firmware-update:upload' as const
 export const FIRMWARE_CANCEL_UPLOAD_CHANNEL = 'firmware-update:cancel-upload' as const
-export const FIRMWARE_UPLOAD_PROGRESS_CHANNEL = 'firmware-update:upload-progress' as const
 export const BOARD_UPDATE_CHANNEL = 'firmware-update:update-board' as const
 export const BOARD_UPDATE_PROGRESS_CHANNEL = 'firmware-update:update-progress' as const
 
