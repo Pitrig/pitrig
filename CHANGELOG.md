@@ -54,7 +54,7 @@ The configuration schema rises to 29, and the partition table is the same: after
 
 **Changed**
 
-- **Configurator.** Endurance shows sector and race flags, an idle screen, class pace, launch, DRS, iRacing incidents and the track wetness in percent, colours tyres by the plugin's temperature bands and brakes only when warm or hot, hides tyre wear and brake temperatures a game does not send, skips the battery page without a hybrid, and its TC, TC CUT, ABS, BB and MAP cells show NA and change to another setting on a tap.
+- **Configurator.** Endurance shows sector and race flags, an idle screen, class pace, launch, DRS, iRacing incidents and the track wetness in percent, colours tyres by the plugin's temperature bands and brakes only when warm or hot, shows tyre wear as a bar that turns orange below 50 % and red below 25 %, hides tyre wear and brake temperatures a game does not send, skips the battery page without a hybrid, no longer swaps the weather row for the water and oil cells when the engine runs hot, and its TC, TC CUT, ABS, BB and MAP cells show NA and change to another setting on a tap.
 - **Configurator.** A dashboard file brings every image it carries, so a page chosen at Use draws its pictures.
 - **Display boards.** A board keeps about 270 KB less memory for its dashboard and 6 KB less of its internal memory.
 - **Display boards, SimHub plugin, Configurator.** The nine flags and the 35 standings fields are sent as one flag number and eight standings rows; dashboards keep their old field names, which the board and the configurator work out from the new fields.
