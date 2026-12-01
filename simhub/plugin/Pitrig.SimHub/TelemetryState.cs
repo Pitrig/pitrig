@@ -50,6 +50,8 @@ namespace Pitrig.SimHub
 
         public WheelAverages Averages { get; } = new WheelAverages();
 
+        public TemperatureBands Bands { get; } = new TemperatureBands();
+
         public ShiftLights Shifts { get; } = new ShiftLights();
 
         public InputState Inputs { get; } = new InputState();
@@ -86,6 +88,7 @@ namespace Pitrig.SimHub
             FuelMargin = settings.FuelMargin;
             FuelMarginLaps = settings.FuelMarginLaps;
             UseTeamLinq = settings.TeamLinq && LovelyPlugin.Installed;
+            Bands.Update(settings);
             Shifts.Update(manager, Status, data?.GameName);
             Averages.Sample(this, data, now, settings.AverageLaps);
             if (Status == null) return;

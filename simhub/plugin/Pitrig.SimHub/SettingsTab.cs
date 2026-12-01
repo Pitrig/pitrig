@@ -76,6 +76,7 @@ namespace Pitrig.SimHub
                 PageParts.Section(UiText.SettingsFuel, fuelMargin, PageParts.Caption(UiText.SettingsFuelHint),
                     marginLaps, PageParts.Caption(UiText.SettingsFuelLapsHint)),
                 PageParts.Section(UiText.SettingsAverages, averageLaps, PageParts.Caption(UiText.SettingsAveragesHint)),
+                TemperatureSettings.Section(plugin, change),
                 PageParts.Section(UiText.SettingsDataSource, teamLinq, lovelyMissing, PageParts.Caption(UiText.SettingsTeamLinqHint)),
                 advanced);
             addresses.Loaded += (sender, arguments) => addresses.Text = UiText.SettingsThisMachine(LocalAddresses());
@@ -83,7 +84,7 @@ namespace Pitrig.SimHub
 
         public UIElement Content { get; }
 
-        private static TitledSlider Slider(string title, double minimum, double maximum, double step, string format,
+        internal static TitledSlider Slider(string title, double minimum, double maximum, double step, string format,
             double reset, double value)
         {
             return new TitledSlider

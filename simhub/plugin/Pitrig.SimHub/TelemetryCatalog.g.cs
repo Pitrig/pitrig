@@ -393,6 +393,24 @@ namespace Pitrig.SimHub
 
         public const double ParameterAverageLaps = 2.0;
 
+        public const double ParameterDryTyreCold = 70.0;
+
+        public const double ParameterDryTyreBest = 85.0;
+
+        public const double ParameterDryTyreHot = 100.0;
+
+        public const double ParameterWetTyreCold = 30.0;
+
+        public const double ParameterWetTyreBest = 55.0;
+
+        public const double ParameterWetTyreHot = 80.0;
+
+        public const double ParameterBrakeCold = 200.0;
+
+        public const double ParameterBrakeBest = 450.0;
+
+        public const double ParameterBrakeHot = 750.0;
+
         public static readonly System.Collections.Generic.Dictionary<string, double> KilopascalUnits =
             new System.Collections.Generic.Dictionary<string, double> { { "Psi", 6.894757293168 }, { "Bar", 100.0 }, { "Kpa", 1.0 } };
 

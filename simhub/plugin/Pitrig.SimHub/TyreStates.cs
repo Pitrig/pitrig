@@ -9,9 +9,9 @@ namespace Pitrig.SimHub
         private const string Ac = "AssettoCorsa";
         private const string AccCompound = "DataCorePlugin.GameRawData.Graphics.tyreCompound";
         private const string AccTyreSet = "DataCorePlugin.GameRawData.Graphics.currentTyreSet";
-        private const string WheelSlip = "DataCorePlugin.GameRawData.Physics.WheelSlip0";
-        private const double SlidingSlip = 1;
-        private const double PedalPercent = 5;
+        private const string SlipRatio = "DataCorePlugin.GameRawData.Physics.SlipRatio0";
+        private const double GripLimit = 0.2;
+        private const double MovingKmh = 10;
         private const int Locking = 1;
         private const int Spinning = 2;
 
@@ -32,11 +32,11 @@ namespace Pitrig.SimHub
         {
             var status = state.Status;
             if (status == null || (state.GameName != Acc && state.GameName != Ac)) return null;
-            var slip = Computed.Number(state.Manager?.GetPropertyValue(WheelSlip + Wheels[computation]));
-            var sliding = slip > SlidingSlip;
-            if (Computed.Number(status.Brake) > PedalPercent && (Positive(status.ABSActive) || sliding)) return Locking;
-            if (Computed.Number(status.Throttle) > PedalPercent && (Positive(status.TCActive) || sliding)) return Spinning;
-            return 0;
+            var ratio = Computed.Number(state.Manager?.GetPropertyValue(SlipRatio + Wheels[computation]));
+            if (ratio == null) return null;
+            if (status.SpeedKmh < MovingKmh) return 0;
+            if (ratio < -GripLimit) return Locking;
+            return ratio > GripLimit ? Spinning : 0;
         }
 
         public static bool AccWet(TelemetryState state)
@@ -60,11 +60,6 @@ namespace Pitrig.SimHub
             if (name == null) return null;
             var set = Computed.Number(state.Manager.GetPropertyValue(AccTyreSet));
             return set > 0 ? name + " " + set.Value.ToString("0", FieldReader.Culture) : name;
-        }
-
-        private static bool Positive(object value)
-        {
-            return Computed.Number(value) > 0;
         }
     }
 }

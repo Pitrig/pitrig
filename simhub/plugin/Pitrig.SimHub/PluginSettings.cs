@@ -16,6 +16,24 @@ namespace Pitrig.SimHub
 
         public bool TeamLinq { get; set; }
 
+        public double DryTyreCold { get; set; } = TelemetryCatalog.ParameterDryTyreCold;
+
+        public double DryTyreBest { get; set; } = TelemetryCatalog.ParameterDryTyreBest;
+
+        public double DryTyreHot { get; set; } = TelemetryCatalog.ParameterDryTyreHot;
+
+        public double WetTyreCold { get; set; } = TelemetryCatalog.ParameterWetTyreCold;
+
+        public double WetTyreBest { get; set; } = TelemetryCatalog.ParameterWetTyreBest;
+
+        public double WetTyreHot { get; set; } = TelemetryCatalog.ParameterWetTyreHot;
+
+        public double BrakeCold { get; set; } = TelemetryCatalog.ParameterBrakeCold;
+
+        public double BrakeBest { get; set; } = TelemetryCatalog.ParameterBrakeBest;
+
+        public double BrakeHot { get; set; } = TelemetryCatalog.ParameterBrakeHot;
+
         public List<KnownPort> KnownPorts { get; set; } = new List<KnownPort>();
 
         public PluginSettings Copy()
@@ -28,6 +46,15 @@ namespace Pitrig.SimHub
                 FuelMarginLaps = FuelMarginLaps,
                 AverageLaps = AverageLaps,
                 TeamLinq = TeamLinq,
+                DryTyreCold = DryTyreCold,
+                DryTyreBest = DryTyreBest,
+                DryTyreHot = DryTyreHot,
+                WetTyreCold = WetTyreCold,
+                WetTyreBest = WetTyreBest,
+                WetTyreHot = WetTyreHot,
+                BrakeCold = BrakeCold,
+                BrakeBest = BrakeBest,
+                BrakeHot = BrakeHot,
                 KnownPorts = KnownPorts
             };
         }

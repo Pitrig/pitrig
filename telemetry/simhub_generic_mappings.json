@@ -3,7 +3,7 @@
   "profile": {
     "baud_rate": 921600,
     "frequencies": { "fast": 60, "normal": 20, "slow": 5, "changes": 0 },
-    "parameters": { "fuel_margin": { "default": 0, "minimum": -10, "maximum": 10 }, "fuel_margin_laps": { "default": 0, "minimum": 0, "maximum": 5 }, "average_laps": { "default": 2, "minimum": 1, "maximum": 10 } },
+    "parameters": { "fuel_margin": { "default": 0, "minimum": -10, "maximum": 10 }, "fuel_margin_laps": { "default": 0, "minimum": 0, "maximum": 5 }, "average_laps": { "default": 2, "minimum": 1, "maximum": 10 }, "dry_tyre_cold": { "default": 70, "minimum": 0, "maximum": 150 }, "dry_tyre_best": { "default": 85, "minimum": 0, "maximum": 150 }, "dry_tyre_hot": { "default": 100, "minimum": 0, "maximum": 150 }, "wet_tyre_cold": { "default": 30, "minimum": 0, "maximum": 150 }, "wet_tyre_best": { "default": 55, "minimum": 0, "maximum": 150 }, "wet_tyre_hot": { "default": 80, "minimum": 0, "maximum": 150 }, "brake_cold": { "default": 200, "minimum": 0, "maximum": 1200 }, "brake_best": { "default": 450, "minimum": 0, "maximum": 1200 }, "brake_hot": { "default": 750, "minimum": 0, "maximum": 1200 } },
     "link": {
       "magic": "PT",
       "version": 2,

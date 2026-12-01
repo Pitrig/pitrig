@@ -8,10 +8,6 @@ namespace Pitrig.SimHub
         private const double KelvinOffset = 273.15;
         private const double HeldGrade = 3;
 
-        private static readonly double[] DryTyreBand = { 60, 90, 110 };
-        private static readonly double[] WetTyreBand = { 30, 55, 80 };
-        private static readonly double[] BrakeBand = { 200, 450, 750 };
-
         private static readonly Dictionary<FieldComputation, int> Tyres = new Dictionary<FieldComputation, int>
         {
             { FieldComputation.TyreTemperatureGradeFrontLeft, 0 },
@@ -40,10 +36,10 @@ namespace Pitrig.SimHub
             if (TyreHolds.Held(state) == true) return HeldGrade;
             if (Tyres.TryGetValue(computation, out var tyre))
             {
-                var band = TyreStates.AccWet(state) ? WetTyreBand : DryTyreBand;
+                var band = TyreStates.AccWet(state) ? state.Bands.WetTyre : state.Bands.DryTyre;
                 return Within(Celsius(TyreTemperatures.Reading(state, tyre), status), band);
             }
-            return Within(Celsius(Brake(status, Brakes[computation]), status), BrakeBand);
+            return Within(Celsius(Brake(status, Brakes[computation]), status), state.Bands.Brake);
         }
 
         private static double? Within(double? celsius, double[] band)

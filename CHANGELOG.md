@@ -38,7 +38,7 @@ The configuration schema rises to 29, and the partition table is the same: after
 - **Display boards, Configurator.** A slot page can stay in the tap cycle only while a rule holds, so a page for data the game does not send is skipped.
 - **All boards, Configurator.** Colours take an alpha channel, `#AARRGGBB` as in SimHub, and the colour picker gains an alpha slider.
 - **SimHub plugin.** New fields: the game running and a race-start launch state.
-- **SimHub plugin.** New fields: yellow flags by sector, the debris, slow-car, final-lap and double-yellow flags, DRS as one state, flashing headlights, iRacing incidents and their limit, and tyre and brake temperatures graded against one working band.
+- **SimHub plugin.** New fields: yellow flags by sector, the debris, slow-car, final-lap and double-yellow flags, DRS as one state, flashing headlights, iRacing incidents and their limit, and tyre and brake temperatures graded against working points you can set in the plugin.
 - **SimHub plugin.** New fields: the lap time to show as the estimate, what it is based on, and whether the best lap is the session's fastest.
 - **SimHub plugin.** A setting reads the lap estimate and delta, tyre pressures and temperatures and the fuel average from the Lovely Plugin's TeamLINQ data when it sends them.
 - **Display boards, Configurator.** A styling rule, a slot page, a screen rule or a lamp can follow a value the game does not send.
