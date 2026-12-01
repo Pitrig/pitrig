@@ -195,20 +195,17 @@ void paint_animation(const Surface& surface, const LedEffect& effect, const led:
   }
 }
 
-[[nodiscard]] int matching_rule(const LedEffect& effect, const std::optional<double> watched) {
-  if (!watched.has_value()) {
-    return -1;
-  }
+[[nodiscard]] int matching_rule(const LedEffect& effect, const conditions::Watched& watched) {
   for (std::uint8_t index = 0; index < effect.color_rule_count; ++index) {
     const configuration::LedColorRule& rule = effect.color_rules[index];
-    if (conditions::condition_holds(rule.op, *watched, rule.value)) {
+    if (conditions::condition_matches(rule.op, watched, rule.value)) {
       return index;
     }
   }
   return -1;
 }
 
-[[nodiscard]] int applied_rule(const LedEffect& effect, const std::optional<double> watched,
+[[nodiscard]] int applied_rule(const LedEffect& effect, const conditions::Watched& watched,
                                ColorRuleState& state, const std::uint64_t now_us) {
   int applied = matching_rule(effect, watched);
   if (applied >= 0) {
@@ -233,7 +230,7 @@ std::uint64_t effect_period_us(const configuration::LedEffect& effect) {
   return static_cast<std::uint64_t>(speed_ms) * 1000;
 }
 
-LayerColors colors_of(const configuration::LedEffect& effect, const std::optional<double> watched,
+LayerColors colors_of(const configuration::LedEffect& effect, const conditions::Watched& watched,
                       ColorRuleState& state, const std::uint64_t now_us) {
   LayerColors colors{.ink = led::Color::from_rgb(effect.color)};
   if (effect.background_color != configuration::kTransparentColor) {

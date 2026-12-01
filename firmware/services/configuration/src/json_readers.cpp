@@ -111,19 +111,22 @@ void install_json_allocator() {
   if (value == nullptr) {
     return true;
   }
-  if (!cJSON_IsString(value) || value->valuestring == nullptr ||
-      std::strlen(value->valuestring) != 7 || value->valuestring[0] != '#') {
+  if (!cJSON_IsString(value) || value->valuestring == nullptr || value->valuestring[0] != '#') {
+    return reject(failure, ValidationError::malformed, name, key);
+  }
+  const std::size_t length = std::strlen(value->valuestring);
+  if (length != 7 && length != 9) {
     return reject(failure, ValidationError::malformed, name, key);
   }
   std::uint32_t color{};
-  for (std::size_t index = 1; index < 7; ++index) {
+  for (std::size_t index = 1; index < length; ++index) {
     const int nibble = led_palette_digit(value->valuestring[index]);
     if (nibble < 0) {
       return reject(failure, ValidationError::malformed, name, key);
     }
     color = (color << 4U) | static_cast<std::uint32_t>(nibble);
   }
-  output = color;
+  output = length == 9 ? with_alpha(color, static_cast<std::uint8_t>(color >> 24U)) : color;
   return true;
 }
 

@@ -86,7 +86,8 @@ void on_telemetry_updated(const events::Event&, void* const context) {
       dashboard.widgets.add(widget_descriptor<ValueWidgetOps<GraphWidgets>>(dashboard.graph)) &&
       dashboard.widgets.add(widget_descriptor<ValueWidgetOps<ImageWidgets>>(dashboard.image)) &&
       dashboard.widgets.add(
-          widget_descriptor<ValueWidgetOps<TrackMapWidgets>>(dashboard.track_map));
+          widget_descriptor<ValueWidgetOps<TrackMapWidgets>>(dashboard.track_map)) &&
+      dashboard.widgets.add(widget_descriptor<ValueWidgetOps<TableWidgets>>(dashboard.table));
   lvgl_port_unlock();
   if (!registered) {
     log::error(kTag, "Failed to register dashboard widget types");
@@ -104,7 +105,9 @@ void on_telemetry_updated(const events::Event&, void* const context) {
   const bool attached = screens::attach_slots(configuration, dashboard);
   dashboard.navigation.attach(layout.screens);
   dashboard.navigation.set_transition(configuration.dashboard.transition);
+  dashboard.navigation.set_loop(screens::loop_mask(configuration));
   dashboard.navigation.set_screen_shown(&on_screen_shown, &dashboard);
+  screens::attach_layers(configuration, dashboard);
   lvgl_port_unlock();
   return attached;
 }
@@ -167,7 +170,8 @@ bool create(lv_display_t* const display,
   const dashboard::Layout layout{.display = display,
                                  .screens = std::span{dashboard_state.screens}.first(screen_count),
                                  .containers = dashboard_state.containers,
-                                 .pages = dashboard_state.pages};
+                                 .pages = dashboard_state.pages,
+                                 .layers = dashboard_state.layers};
   assets::release_unused_fonts(configuration, dashboard_state.fonts);
   if (!assets::acquire_fonts(configuration, dashboard_state.fonts)) {
     log::error(kTag, "One or more configured fonts could not be created");

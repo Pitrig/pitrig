@@ -1,13 +1,15 @@
 import type { LedColorRule, LedEffect, ValueTransform } from '@shared/configuration-schema'
 import { conditionValue, type TelemetryValue } from '@shared/telemetry-value'
 import { transformedBody } from '@shared/value-format'
+import { labelText } from '@shared/value-labels'
+import { useDeviceStore } from '@/features/device/device-store'
 import { readLiveValue, telemetryIsLive } from '@/features/telemetry/live-telemetry'
 import { t } from '@shared/ui-text'
 
 const WHOLE_NUMBER: ValueTransform = { type: 'number' }
 
-const GEAR_BINDINGS = new Set(['transmission.gear', 'transmission.gear_number'])
-const GEARS: readonly string[] = ['R', 'N', '1', '2', '3', '4', '5', '6', '7', '8', '9']
+const GEAR_BINDING = 'transmission.gear_number'
+const GEAR_CODES = 11
 const GEAR_STEP_MS = 700
 const RULE_STEP_MS = 1500
 const NUDGE = 0.001
@@ -18,11 +20,15 @@ export interface PreviewDrive {
   value?: number
 }
 
+function shownLabel(binding: string | undefined, value: TelemetryValue): string | undefined {
+  return labelText(useDeviceStore.getState().draft?.labels, binding, value)
+}
+
 function gearText(effect: LedEffect, elapsedMs: number): string | undefined {
-  const binding = effect.source?.binding ?? ''
-  if ((effect.type ?? 'solid') !== 'text' || !GEAR_BINDINGS.has(binding)) return undefined
-  const step = Math.floor(elapsedMs / GEAR_STEP_MS) % GEARS.length
-  return binding === 'transmission.gear_number' ? String(step - 1) : GEARS[step]
+  const binding = effect.source?.binding
+  if ((effect.type ?? 'solid') !== 'text' || binding !== GEAR_BINDING) return undefined
+  const code = (Math.floor(elapsedMs / GEAR_STEP_MS) % GEAR_CODES) - 1
+  return shownLabel(binding, { available: true, type: 'int32', number: code }) ?? String(code)
 }
 
 function matchingValue(rule: LedColorRule): number {
@@ -67,7 +73,7 @@ function boardText(value: TelemetryValue): string | undefined {
 export function liveDrive(effect: LedEffect): PreviewDrive {
   const source = readLiveValue(effect.source?.binding)
   const watched = conditionValue(readLiveValue(effect.condition_source?.binding))
-  const shown = boardText(source)
+  const shown = shownLabel(effect.source?.binding, source) ?? boardText(source)
   const value = conditionValue(source)
   return {
     ...(shown === undefined ? {} : { valueText: shown }),

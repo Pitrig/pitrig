@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { useDeviceStore } from '@/features/device/device-store'
 import { withEditGroup } from '@/features/device/edit-group'
-import { screensOf, widgetsOf } from '@shared/configuration-access'
+import { screensOf, surfacesOf, widgetsOf } from '@shared/configuration-access'
 import { BOARD_PROFILES } from '@shared/device'
 import { ContextMenu } from './preview/ContextMenu'
 import { widgetMenuEntries } from './preview/menu-entries'
@@ -22,6 +22,7 @@ import { t } from '@shared/ui-text'
 export function LayersPanel(): React.JSX.Element {
   const draft = useDeviceStore((state) => state.draft)
   const activeScreenIndex = useDashboardEditorStore((state) => state.activeScreenIndex)
+  const activeLayerIndex = useDashboardEditorStore((state) => state.activeLayerIndex)
   const selectedIds = useDashboardEditorStore((state) => state.selectedIds)
   const selection = useDashboardEditorStore((state) => state.selection)
   const [dragged, setDragged] = useState<Dragged>()
@@ -30,7 +31,9 @@ export function LayersPanel(): React.JSX.Element {
   const [menu, setMenu] = useState<{ x: number; y: number; id: string }>()
   const body = useRef<HTMLDivElement>(null)
 
-  const screen = screensOf(draft)[activeScreenIndex]
+  const screen = surfacesOf(draft)[
+    activeLayerIndex === undefined ? activeScreenIndex : screensOf(draft).length + activeLayerIndex
+  ]
   const widgets = widgetsOf(screen)
 
   const primary = selection?.type === 'widget' ? selection.id : undefined

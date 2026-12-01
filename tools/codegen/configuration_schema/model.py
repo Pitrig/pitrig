@@ -11,13 +11,18 @@ def root_struct(document: dict[str, Any]) -> str:
 
 def device_view(document: dict[str, Any]) -> dict[str, Any]:
     hosted = {name for name, body in document["structs"].items() if body.get("host_only")}
-    if not hosted:
+    hosted_fields = any(
+        field.get("host_only") for body in document["structs"].values() for field in body.get("fields", [])
+    )
+    if not hosted and not hosted_fields:
         return document
     structs = {
         name: {
             **body,
             "fields": [
-                field for field in body.get("fields", []) if field.get("struct") not in hosted
+                field
+                for field in body.get("fields", [])
+                if field.get("struct") not in hosted and not field.get("host_only")
             ],
         }
         for name, body in document["structs"].items()

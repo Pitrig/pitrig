@@ -46,7 +46,8 @@ class Controls final {
   void press(const Binding& binding, std::uint64_t now_us, bool repeated);
   void release(const Binding& binding);
   void follow_switch();
-  void follow_rules();
+  void follow_rules(std::uint64_t now_us);
+  [[nodiscard]] bool telemetry_idle(std::uint64_t now_us) const;
   void return_home(std::uint64_t now_us);
   void follow_session();
   void store_brightness(std::uint64_t now_us, bool force);

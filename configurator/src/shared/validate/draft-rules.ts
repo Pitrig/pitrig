@@ -40,7 +40,7 @@ function findWidgetDraftError(widget: WidgetConfiguration): string | undefined {
         : t('validation.draftRules.labelNamesFrameFrame', { label, frame: widget.sprite_frame ?? 0, last: MAXIMUM_SPRITE_FRAMES - 1 })
     case 'slot':
       for (const [index, page] of pagesOf(widget).entries()) {
-        if ((page.trigger ?? 'none') === 'none' && page.source?.binding) {
+        if ((page.trigger ?? 'none') === 'none' && page.loop_while !== true && page.source?.binding) {
           const where = t('validation.ranges.pageOfLabel', { number: index + 1, label })
           return t('validation.widgetRules.whereHasNoTriggerSo', { where })
         }

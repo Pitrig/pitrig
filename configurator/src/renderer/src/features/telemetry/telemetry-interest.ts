@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from 'react'
 import { create } from 'zustand'
 
-import { telemetryBindings } from '@shared/configuration-access'
+import { telemetryBindings } from '@shared/telemetry-bindings'
 import type { InputsConfiguration } from '@shared/configuration-schema'
 import { useInputTester } from '@/features/controls/input-tester'
 import { useDeviceStore } from '@/features/device/device-store'

@@ -60,7 +60,8 @@ function findSourceError(
         source?.transform,
         source?.binding ?? DEFAULT_TEXT_BINDING,
         label,
-        t('validation.widgetValues.theTransformOnSourceNumber', { number: index + 1 })
+        t('validation.widgetValues.theTransformOnSourceNumber', { number: index + 1 }),
+        unknownNames
       )
       if (mismatch) return mismatch
     }
@@ -82,6 +83,21 @@ function findSourceError(
       if (error) return error
       const window = rangeError(trace ?? {}, label, t('validation.widgetValues.theWindowOfTraceNumber', { number: index + 1 }))
       if (window) return window
+    }
+  }
+  if (widget.type === 'table') {
+    for (const [index, row] of arrayOf(widget.rows).entries()) {
+      const error = badBinding(row.binding, '', label, t('inspector.tableEditor.rowNumber', { number: index + 1 }), unknownNames)
+      if (error) return error
+    }
+  }
+  if (widget.type === 'track_map') {
+    if (widget.source) {
+      const error = badBinding(widget.source.binding, '', label, t('validation.widgetValues.theFollowSpeed'), unknownNames)
+      if (error) return error
+    }
+    if ((widget.zoom_out_percent ?? 0) > 0 && (widget.zoom_out_to ?? 300) <= (widget.zoom_out_from ?? 100)) {
+      return t('validation.widgetValues.labelZoomsOutBackwards', { label })
     }
   }
   if (widget.type === 'image') {

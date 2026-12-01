@@ -2,7 +2,7 @@ import { COLOR_FIELD_NAMES, MAXIMUM_REAL_MAGNITUDE, REAL_FIELD_NAMES } from '../
 import { TELEMETRY_CATALOG } from '../telemetry-catalog'
 import { t } from '../ui-text'
 
-export const COLOR_PATTERN = /^#[0-9a-fA-F]{6}$/
+export const COLOR_PATTERN = /^#(?:[0-9a-fA-F]{2})?[0-9a-fA-F]{6}$/
 
 export const DEFAULT_TEXT_BINDING = 'vehicle.speed'
 

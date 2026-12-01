@@ -212,6 +212,8 @@ void build_caption(const Config& config, const fonts::Registry& fonts, lv_obj_t*
   lv_label_set_text(box.caption, config.title.text.data());
   lv_obj_set_style_text_font(box.caption, title_font, LV_PART_MAIN);
   lv_obj_set_style_text_color(box.caption, lv_color_hex(config.title.color), LV_PART_MAIN);
+  lv_obj_set_style_text_opa(box.caption, configuration::color_alpha(config.title.color),
+                            LV_PART_MAIN);
   lv_obj_set_pos(box.caption, caption.x, caption.y);
 }
 

@@ -633,7 +633,17 @@
         "classColor": "The colour of the cars in this class. A role colour wins over it, and unset keeps the car colour.",
         "fitRotation": "Turns the track to the angle at which it fills the box best, trying every 5° from 0 to 175. Off keeps the game's own axes.",
         "rotation": "A further clockwise turn after the fit. The track is fitted to the box again after it.",
-        "refresh": "The least time between two redraws of the cars on the board. Each car glides along the lap between two updates from the plugin, so a shorter interval moves the cars more smoothly; each redraw repaints the area the cars cover, so a longer interval costs less frame time on a busy screen."
+        "refresh": "The least time between two redraws of the cars on the board. Each car glides along the lap between two updates from the plugin, so a shorter interval moves the cars more smoothly; each redraw repaints the area the cars cover, so a longer interval costs less frame time on a busy screen.",
+        "view": "The whole track fitted in the box, or a closer view that keeps the player in the middle and moves with them. The line and the dots keep their size in both.",
+        "zoom": "How much closer the follow view is than the whole track: 300% shows a third of its width.",
+        "speed": "Speed that pulls the follow view out, so more of the track ahead shows when the car is fast. Empty keeps one zoom.",
+        "zoomOut": "Share of the zoom given up at full speed. 0 never zooms out.",
+        "zoomOutFrom": "Speed, in the source's unit, up to which the zoom stays whole.",
+        "zoomOutTo": "Speed at which the whole zoom out applies; between the two it grows evenly.",
+        "positions": "Writes each car's overall position inside its dot. The plugin must send the cars in the order of the standings, which a plugin from this release does; with an older one no numbers show. Make the dots large enough for two digits.",
+        "positionColor": "Colour of the numbers. Empty writes no positions.",
+        "playerPositionColor": "Colour of the player's own number. Empty uses the number colour.",
+        "positionFont": "Font of the positions; only digits are loaded on the board."
       },
       "shape": {
         "kind": "A line is a thin rectangle: give it a small height or width. A shape is also the container other widgets are placed inside."
@@ -641,10 +651,12 @@
       "slot": {
         "pages": "A tap on the board cycles the pages that are in the loop. Page order is priority: when two are triggered at once the device shows the earlier one.",
         "loop": "Whether a tap on the slot can reach this page. A page out of the loop is only ever raised by its trigger.",
+        "loopWhile": "Keeps this page in the loop only while one of its rules holds, so a page for data the game does not send drops out of the cycle. Another page must stay in the loop without it.",
         "trigger": "What raises this page over the loop on its own. Without one the page is reached only by tapping the slot.",
         "duration": "How long the page stays up. A value-changed trigger needs one; with rules, zero shows the page only while a rule holds.",
         "homeAfter": "How long without a tap or a button working on this slot before it goes back to its first page in the loop. 0 never does.",
-        "dismiss": "How long this page stays away once a button dismisses it: until its trigger fires anew (next_event), for a set time (timed), or until the session starts again (session)."
+        "dismiss": "How long this page stays away once a button dismisses it: until its trigger fires anew (next_event), for a set time (timed), or until the session starts again (session).",
+        "changeStep": "What counts as a change: the watched value has to move into another step of this size, so 1 watches whole degrees of a temperature that arrives in tenths. 0 counts every change."
       },
       "dashboard": {
         "transition": "How the board swaps one screen for another, whether a swipe or a tap asked for it. slide is the sliding animation; none replaces the screen in a single frame. The slide draws both screens for every one of its frames, so a screen full of widgets is where it is felt — set this to none if swiping stutters.",
@@ -654,7 +666,8 @@
       },
       "screen": {
         "name": "What a \"go to screen\" action points at. Renaming repoints every action that names this screen.",
-        "background": "The colour behind every widget on this screen."
+        "background": "The colour behind every widget on this screen.",
+        "inLoop": "Swipes and the next and previous screen move through the screens in this order. A screen left out opens only by a screen rule, a tap that names it or the return home, and a swipe on it does nothing, so an idle screen stays out of the way in a race. The first screen and the home screen stay in."
       },
       "widget": {
         "id": "The name this widget is known by in the layer list, in the JSON, and to anything that refers to it. The device stores it and never draws it."
@@ -663,7 +676,34 @@
         "group": "Bring a screen forward while a value holds, such as the pit screen in the pit lane. The dashboard goes back when it stops, unless a button moved it meanwhile.",
         "watch": "The telemetry value the rule watches.",
         "homeScreen": "The screen the home action and the idle return show.",
-        "homeAfter": "How long without a screen change before the dashboard returns home. 0 never does."
+        "homeAfter": "How long without a screen change before the dashboard returns home. 0 never does.",
+        "trigger": "What brings the screen forward. A value holds: while the comparison below holds. Telemetry stops: while no telemetry has arrived for 2 seconds, or none since the board started, as when the game or SimHub is closed or the PC is unplugged."
+      },
+      "sharedLayer": {
+        "name": "Names the layer in the editor. A layer and a screen never share a name.",
+        "screens": "The board draws this layer above the widgets of every screen you tick. Its widgets exist once, so a slot keeps its page on each of these screens.",
+        "offset": "Moves the whole layer on this screen, in pixels. The layer jumps to its place when the screen change starts."
+      },
+      "table": {
+        "rows": "Each row reads one packed text field whose cells are separated by |, such as session.standings.table_1 to _11 from the SimHub plugin. A row whose field is empty is not drawn.",
+        "row": "Field this row shows.",
+        "rowHeight": "Height of each row.",
+        "rowGap": "Space between two rows.",
+        "rowColor": "Background of every drawn row. Empty leaves the table background.",
+        "highlight": "How the player’s row and the class pills stand out.",
+        "playerCell": "Cell that holds 1 on the player’s row, counted from 1. 0 marks no row.",
+        "playerRow": "Background of the player’s row.",
+        "playerText": "Text colour on the player’s row.",
+        "classCell": "Cell that holds the class index, 1 for the fastest class. 0 fills nothing by class.",
+        "columns": "Which cell each column shows and where it sits in the row.",
+        "cell": "Cell of the row, counted from 1.",
+        "left": "Left edge of the column inside the table.",
+        "width": "Width of the column.",
+        "alignment": "Where the text sits in the column; only left, centre and right matter.",
+        "color": "Text colour of the column.",
+        "classFill": "Paints the cell in the row’s class colour, chosen by the class cell.",
+        "stateCell": "Cell that holds 0, 1 or 2 and picks this column’s text colour, also on the player’s row. 0 picks none.",
+        "stateColor": "Text colour while the state cell holds this number. Empty keeps the column’s colour."
       }
     },
     "actionEditor": {
@@ -725,6 +765,7 @@
       "pages": "Pages",
       "addPage": "Add page",
       "inLoop": "In loop",
+      "loopWhile": "Only while a rule holds",
       "trigger": "Trigger",
       "duration": "Duration",
       "threshold": "Threshold",
@@ -732,7 +773,8 @@
       "editPagesOnTheCanvas": "Edit pages on the canvas",
       "lengthPageS": "{length} page(s)",
       "addActivationRule": "Add activation rule",
-      "deletePageNumber": "Delete page {number}"
+      "deletePageNumber": "Delete page {number}",
+      "changeStep": "Change step"
     },
     "sourceEditor": {
       "removeThisSource": "Remove this source",
@@ -765,7 +807,8 @@
       "newWidgets": "New widgets",
       "applyToEveryWidget": "Apply to every widget",
       "fontBudget": "Font budget",
-      "idNotInTheLibrary": "{id} — not in the library"
+      "idNotInTheLibrary": "{id} — not in the library",
+      "inSwipeOrder": "In swipe order"
     },
     "fields": {
       "notSet": "Not set",
@@ -937,7 +980,18 @@
       "refresh": "Refresh",
       "fitted": "Fitted",
       "fittedRotation": "Fitted, then {rotation}°",
-      "fixedRotation": "{rotation}°"
+      "fixedRotation": "{rotation}°",
+      "view": "View",
+      "viewWhole": "Whole track",
+      "viewFollow": "Follow the car",
+      "zoom": "Zoom",
+      "speed": "Speed",
+      "zoomOut": "Zoom out",
+      "zoomOutFrom": "Zoom out from",
+      "zoomOutTo": "Fully out at",
+      "positions": "Positions",
+      "positionColor": "Number",
+      "playerPositionColor": "Player number"
     },
     "infoHint": {
       "aboutLabel": "About {label}",
@@ -979,7 +1033,42 @@
           "one": "{count} rule",
           "other": "{count} rules"
         }
-      }
+      },
+      "when": "When",
+      "aValueHolds": "A value holds",
+      "telemetryStops": "Telemetry stops"
+    },
+    "sharedLayer": {
+      "showOn": "On {screen}",
+      "offsetX": "Offset X",
+      "offsetY": "Offset Y",
+      "delete": "Delete this shared layer and its widgets"
+    },
+    "tableEditor": {
+      "rows": "Rows",
+      "rowNumber": "Row {number}",
+      "removeRowNumber": "Remove row {number}",
+      "addRow": "Add row",
+      "rowHeight": "Row height",
+      "rowGap": "Row gap",
+      "rowColor": "Row background",
+      "highlight": "Player and classes",
+      "playerCell": "Player cell",
+      "playerRow": "Player row",
+      "playerText": "Player text",
+      "classCell": "Class cell",
+      "columns": "Columns",
+      "columnNumber": "Column {number}",
+      "removeColumnNumber": "Remove column {number}",
+      "addColumn": "Add column",
+      "cell": "Cell",
+      "left": "Left",
+      "width": "Width",
+      "alignment": "Alignment",
+      "color": "Colour",
+      "classFill": "Fill by class",
+      "stateCell": "State cell",
+      "stateColor": "State {number} text"
     }
   },
   "modules": {
@@ -1571,7 +1660,8 @@
     "pageNumber": "Page {number}",
     "traceNumber": "Trace {number}",
     "deviceNumber": "Device {number}",
-    "layerNumber": "Layer {number}"
+    "layerNumber": "Layer {number}",
+    "sharedLayerNumber": "Shared layer {number}"
   },
   "firmware": {
     "firmwarePage": {
@@ -1805,15 +1895,12 @@
       "tryAShorterWordThe": "Try a shorter word — the search covers the name, the wire id, the unit, the category and the SimHub property.",
       "noFieldMatches": "No field matches",
       "field": "Field",
-      "wire": "Wire",
-      "type": "Type",
-      "unit": "Unit",
-      "simHubProperty": "SimHub property",
-      "lengthOfLength2FieldsA": "{length} of {length2} fields. A widget binds one of these names; the wire id is what actually travels.",
+      "lengthOfLength2FieldsA": "{length} of {length2} fields. A widget shows one of these values; green marks the games the plugin reads it in, red the games that do not send it.",
       "value": "Value",
       "live": "Live",
       "games": "Games",
-      "anyGame": "any"
+      "anyGame": "any",
+      "description": "Description"
     },
     "protocolPage": {
       "whereTelemetryComesFromHow": "Where telemetry comes from, how it reaches the board, and what the fields are called.",
@@ -2030,6 +2117,21 @@
       "open": "Open a shared Pitrig file and add it to this library",
       "openTitle": "Add to the template library",
       "added": "Added {name} to the library."
+    },
+    "partsDialog": {
+      "label": "Choose the pages",
+      "title": "Pages of {name}",
+      "hint": "Put each page on the left or the right panel, or leave it out; up to {maximum} pages a side. A pop-up opens over the panel you give it.",
+      "pages": "Pages",
+      "popUps": "Pop-ups",
+      "settings": "Settings",
+      "left": "Left",
+      "right": "Right",
+      "off": "Not used",
+      "sideNeedsAPage": "The {side} panel needs at least one page.",
+      "sideHoldsTooManyPages": "The {side} panel holds more than {maximum} pages.",
+      "sideHoldsTooManyInAll": "The {side} panel holds {count} pages with its pop-ups; a panel holds {maximum}. Move a pop-up to the other side.",
+      "titleSettings": "Choose a version of {name}"
     }
   },
   "app": {
@@ -2397,6 +2499,15 @@
     },
     "imagePreview": {
       "noImage": "no image"
+    },
+    "layerTabs": {
+      "sharedLayers": "Shared layers",
+      "editLayer": "Edit {name}: widgets drawn on several screens",
+      "addSharedLayer": "Add a shared layer"
+    },
+    "layerMenu": {
+      "moveToScreen": "Move to the screen {screen}",
+      "moveToSharedLayer": "Move to a shared layer"
     }
   },
   "shortcuts": {
@@ -2529,16 +2640,24 @@
       "widgetIdSitsEntirelyOff": "Widget \"{id}\" sits entirely off the display.",
       "twoWidgetsShareTheId": "Two widgets share the id {id}; one dashboard holds one of each id.",
       "twoScreensShareTheId": "Two screens share the id {id}; a tap target names a screen by its id.",
-      "widgetId": "Widget \"{id}\""
+      "widgetId": "Widget \"{id}\"",
+      "theFirstScreenLeavesTheLoop": "The first screen is where the board starts, so it has to stay in the swipe order."
     },
     "transforms": {
-      "whatOfLabelIsA": "{what} of {label} is a time transform with no format; the device needs one of \"duration_ms\", \"compact_duration_ms\", \"clock_ms\", \"compact_clock_ms\", \"split_ms\", \"signed_duration_ms\" or \"signed_digits_ms\".",
+      "whatOfLabelIsA": "{what} of {label} is a time transform with no format; the device needs one of \"duration_ms\", \"compact_duration_ms\", \"clock_ms\", \"compact_clock_ms\", \"split_ms\", \"hours_minutes_ms\", \"minutes_ms\", \"seconds_ms\", \"lap_ms\", \"signed_duration_ms\" or \"signed_digits_ms\".",
       "whatOfLabelTimesBinding": "{what} of {label} times \"{binding}\", which the device carries as {type}; a {_ms} is {counted} whole number of milliseconds.",
       "whatOfLabelPutsA": "{what} of {label} puts a number transform on \"{binding}\", which is true or false and has nothing to scale.",
       "whatOfLabelAsksFor": "{what} of {label} asks for {decimals} decimals; the device writes at most {mAXIMUM_TRANSFORM_DECIMALS}.",
       "whatOfLabelScalesBinding": "{what} of {label} scales \"{binding}\" by something that is not a finite number.",
       "aSigned": "a signed",
-      "anUnsigned": "an unsigned"
+      "anUnsigned": "an unsigned",
+      "significantOutOfRange": "{what} of {label} keeps {significant} digits; the device keeps 0 to 9.",
+      "unitIsNotAUnitsField": "{what} of {label} follows \"{unit}\", which is not one of the units fields.",
+      "unitDoesNotFit": "{what} of {label} follows \"{unit}\": only a number format of a field in that unit can follow it, and \"{binding}\" is not one."
+    },
+    "labels": {
+      "tooManySets": "The document has {length} sets of words for coded fields; the board keeps at most {count}.",
+      "badLabelSet": "The words for \"{field}\" cannot go to the board: the field must send whole numbers, it has one set, and the set holds at most {count} different codes with a word of at most 15 bytes each."
     },
     "transport": {
       "telemetryTransportIdIsId": "\"telemetry_transport.id\" is {id}; the device knows {join}.",
@@ -2564,9 +2683,11 @@
       "labelIsASlotAnd": "{label} is a slot and also navigates; its tap already means \"next page\".",
       "labelIsASlotWith2": "{label} is a slot with no pages.",
       "labelHasLengthPagesThe": "{label} has {length} pages; the device holds {mAXIMUM_SLOT_PAGES}.",
-      "labelHasNoPageIn": "{label} has no page in the loop, so nothing would bring one back after an event.",
+      "labelHasNoPageIn": "{label} has no page that is always in the loop, so nothing would bring one back after an event.",
       "whereStaysUpForDuration": "{where} stays up for {duration} ms; the device holds one for {mAXIMUM_HOLD_MS}.",
       "whereHasNoTriggerSo": "{where} has no trigger, so its telemetry, rules and duration would never be read.",
+      "whereLoopsWhileNeedsRules": "{where} stays in the loop only while a rule holds, so it needs telemetry to watch, at least one rule and no duration.",
+      "whereLoopsWhileOutOfLoop": "{where} leaves the loop by a rule, so it must be in the loop and have no trigger.",
       "whereHasATriggerBut": "{where} has a trigger but watches no telemetry.",
       "whereAppearsOnAChange": "{where} appears on a change but for no time at all; give it a duration.",
       "whereAppearsOnAChange2": "{where} appears on a change, so its comparison rules would never be read.",
@@ -2578,7 +2699,9 @@
       "sourceOfLabelHasLengthModifiers": "Source {number} of {label} has {length} modifiers; the device holds {maximum}.",
       "sourceOfLabelUsesTheLap": "Source {number} of {label} uses the lap timer {lapTimers} times; once is all it means.",
       "sourceOfLabelUsesTheLap2": "Source {number} of {label} uses the lap timer on \"{binding}\"; it stands in for \"{lapTimer}\".",
-      "whereDismissesForATime": "{where} needs dismiss_ms with a timed dismissal, and no dismiss_ms otherwise."
+      "whereDismissesForATime": "{where} needs dismiss_ms with a timed dismissal, and no dismiss_ms otherwise.",
+      "whereCountsANegativeStep": "{where} sets a change step below 0.",
+      "whereStepsWithoutAChange": "{where} sets a change step, but only a page that appears on a change reads it."
     },
     "widgetValues": {
       "labelSetsAMiddleGradient": "{label} sets a middle gradient colour without an end colour; turn the gradient on first.",
@@ -2606,7 +2729,9 @@
       "theWindowOfTraceNumber": "The window of trace {number}",
       "labelHasSegmentNumberBelow": "{label} has segment {number} below the one before it; thresholds climb.",
       "labelHasSegmentNumberOutside": "{label} has segment {number} outside 0 to 1; a threshold is a fraction of the range, not a raw value.",
-      "labelSetsPathToValue": "{label} sets \"{path}\" to {value}; a colour is \"#RRGGBB\"."
+      "labelSetsPathToValue": "{label} sets \"{path}\" to {value}; a colour is \"#RRGGBB\".",
+      "theFollowSpeed": "The follow speed",
+      "labelZoomsOutBackwards": "{label} zooms out but its full speed is not above its start speed."
     },
     "configuration": {
       "theConfigurationCouldNotBe": "The configuration could not be read{detail}.",
@@ -2627,11 +2752,24 @@
       "ownerWatchesALapTimer": "{owner} watches a lap timer, which a screen rule cannot.",
       "ownerHasNoComparison": "{owner} has no comparison to watch.",
       "theSwitchTurnsSlotSlot": "The switch turns slot \"{slot}\", which the dashboard does not have.",
-      "theHomeScreenScreenIs": "The home screen \"{screen}\" is not on the dashboard."
+      "theHomeScreenScreenIs": "The home screen \"{screen}\" is not on the dashboard.",
+      "ownerWaitsForSilence": "{owner} waits for telemetry to stop, so it takes no telemetry value and no comparison.",
+      "theHomeScreenLeavesTheLoop": "The home screen \"{screen}\" is left out of the swipe order. The home screen has to stay in it."
     },
     "draftRules": {
       "labelLeavesNoRoomFor": "{label} is {width} pixels wide, but its line width, border, padding and corner radius need {used}, so its plot gets less than the {minimum} it needs.",
       "labelNamesFrameFrame": "{label} names frame {frame}, but sprite sheet frames are numbered 0 to {last}."
+    },
+    "sharedLayers": {
+      "mustBeAnArray": "\"dashboard.shared_layers\" must be an array of shared layers.",
+      "tooMany": "A dashboard carries at most {maximum} shared layers; this one has {length}.",
+      "needsId": "Shared layer {number} needs a name.",
+      "duplicateId": "Two shared layers share the name {id}.",
+      "idIsScreen": "The shared layer {id} has the name of a screen. Give it another name.",
+      "noScreens": "The shared layer {id} is shown on no screen.",
+      "unknownScreen": "The shared layer {id} names the screen \"{screen}\", which this dashboard does not have.",
+      "screenTwice": "The shared layer {id} names the screen \"{screen}\" twice.",
+      "offsetOffDisplay": "On the screen \"{screen}\" the shared layer {id} moves off the display. Use a whole number smaller than the display."
     }
   },
   "misc": {
@@ -2644,7 +2782,8 @@
       "whatTheConnectedBoardIs": "What the connected board is"
     },
     "valueTransform": {
-      "rpmThousands": "thousands of rpm"
+      "rpmThousands": "thousands of rpm",
+      "asInSimHub": "as in SimHub"
     }
   },
   "assets": {
@@ -2811,6 +2950,8 @@
       "renamed": "Renamed to keep this PC's own copies: {names}.",
       "imagesMissing": "Images not in the file and not on this PC: {images}.",
       "fontsMissing": "Fonts not found: {fonts}. Connect to the internet for Google fonts, or add them on the Fonts page.",
+      "fieldsRemoved": "No game sends {fields} any more, so the parts that showed them were removed.",
+      "fieldsToCheck": "Check what shows {fields}: these fields now send their value in another form.",
       "scaled": "It was made for another screen size, so it was scaled; images keep their size.",
       "next": "Save to board installs everything it needs."
     }
@@ -2883,13 +3024,20 @@
       "averages": "AVERAGES",
       "advanced": "ADVANCED",
       "fuelMargin": "Fuel margin, litres or gallons",
+      "fuelMarginLaps": "Fuel margin, laps",
       "averageLaps": "Tyre and brake averages over, laps",
       "fuelHint": "The fuel margin is added to the fuel to add, in the fuel unit SimHub shows, and a negative one takes fuel off.",
+      "fuelLapsHint": "The lap margin adds fuel for that many extra laps at the average consumption.",
       "averagesHint": "The averages take a sample every three seconds outside the pits and last until SimHub restarts.",
       "listenPort": "Listen port",
       "listenPortHint": "The configurator sends its requests to this port; its Plugin port must match.",
       "portRange": "The port must be a number between {minimum} and {maximum}.",
-      "thisMachine": "This machine: {addresses}"
+      "thisMachine": "This machine: {addresses}",
+      "dataSource": "DATA SOURCE",
+      "teamLinq": "Use the Lovely Plugin's TeamLINQ values when it sends them",
+      "teamLinqHint": "With the Lovely Plugin installed, the lap estimate and delta, tyre pressures and temperatures and the fuel average come from its TeamLINQ data, as Lovely dashboards show them. A value it does not send comes from SimHub as before.",
+      "lovelyMissing": "The Lovely Plugin is not installed in SimHub",
+      "lovelyInstall": "Get the Lovely Plugin"
     },
     "about": {
       "title": "Pitrig telemetry for SimHub",
@@ -2912,6 +3060,54 @@
       "readLicense": "Read the license",
       "technical": "TECHNICAL",
       "technicalText": "{cost} ms per update, {rate} updates a second. Configurator link: {packets} packets, {errors} errors."
+    }
+  },
+  "templateSettings": {
+    "section": {
+      "title": "Template settings",
+      "summary": "Settings: {count}",
+      "hint": "A setting gives whoever uses this template a few choices. The first choice is the dashboard as it is. To build another choice, edit it: change widgets on the canvas as usual and Pitrig keeps only what differs.",
+      "empty": "No settings yet. A setting lets whoever uses this template choose between versions of the dashboard.",
+      "add": "Add setting",
+      "check": "Check all choices",
+      "checked": "All choices are valid."
+    },
+    "card": {
+      "newSetting": "Setting {number}",
+      "baseChoice": "As designed",
+      "newChoice": "Choice {number}",
+      "base": "No changes",
+      "changes": "Changes: {count}",
+      "baseHint": "The dashboard as it is",
+      "edit": "Edit this choice",
+      "show": "Show",
+      "deleteSetting": "Delete setting {name}",
+      "deleteChoice": "Delete choice {name}",
+      "confirmDelete": "Delete the setting {name} and all its choices?",
+      "startPages": "Start pages",
+      "startsOn": "{slot} starts on",
+      "firstPage": "First page",
+      "page": "Page {number}",
+      "addChoice": "Add choice"
+    },
+    "banner": {
+      "editing": "Editing {setting}: {choice}",
+      "hint": "The canvas shows this choice. Edit as usual: only what differs from the dashboard stays in the choice.",
+      "switch": "Switch choice",
+      "back": "Back to the dashboard",
+      "lost": "These changes cannot belong to a choice and are lost when you leave it: {changes}.",
+      "added": "new widgets {ids}",
+      "removed": "deleted widgets {ids}",
+      "other": "changed screens or slot pages"
+    },
+    "problem": {
+      "missing": "{setting}, {choice}: widgets that no longer exist: {widgets}.",
+      "invalid": "{setting}, {choice}: the board would reject this dashboard: {error}"
+    },
+    "save": {
+      "invalid": "The template settings are not valid.",
+      "carries": "Settings in this template: {count}.",
+      "blocked": "Fix the template settings first. {problems}"
     }
   }
 }

@@ -65,7 +65,7 @@ bool ControlTarget::start() {
 
 void ControlTarget::drain(lv_timer_t* const timer) {
   auto* const target = static_cast<ControlTarget*>(lv_timer_get_user_data(timer));
-  if (target == nullptr) {
+  if (target == nullptr || !instance().navigation.attached()) {
     return;
   }
   controls::DashboardCommand command{};

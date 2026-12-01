@@ -1,5 +1,6 @@
 import type { LedEffect, RgbColor } from './configuration-schema'
 import { place, surfaceSize, type Surface } from './led-surface'
+import { parseColor } from './color-alpha'
 
 const STROBE_DUTY = 0.125
 const SPARKLE_STRIDE = 131
@@ -7,8 +8,10 @@ const SPARKLE_STRIDE = 131
 function shade(color: RgbColor, map: (channel: number) => number): RgbColor {
   const hex = (value: number): string =>
     Math.max(0, Math.min(255, value)).toString(16).padStart(2, '0')
-  const channel = (at: number): number => Number.parseInt(color.slice(at, at + 2), 16)
-  return `#${hex(map(channel(1)))}${hex(map(channel(3)))}${hex(map(channel(5)))}` as RgbColor
+  const parsed = parseColor(color) ?? { r: 0, g: 0, b: 0, a: 255 }
+  const lit = (level: number): number =>
+    parsed.a === 255 ? level : Math.trunc((level * parsed.a + 127) / 255)
+  return `#${hex(map(lit(parsed.r)))}${hex(map(lit(parsed.g)))}${hex(map(lit(parsed.b)))}` as RgbColor
 }
 
 export function dim(color: RgbColor, level: number): RgbColor {

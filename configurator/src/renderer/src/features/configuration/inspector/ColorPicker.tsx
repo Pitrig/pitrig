@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { HueSlider, SaturationSquare } from './color-picker-controls'
+import { AlphaSlider, HueSlider, SaturationSquare, Swatch } from './color-picker-controls'
 import { parseHex, rgbToHsv, hsvToRgb, toHex, clamp, type Channels } from './color-math'
 import { Pipette } from 'lucide-react'
+import { colorAlpha } from '@shared/color-alpha'
 import type { RgbColor } from '@shared/configuration-schema'
 import { dashboardPalette } from '../dashboard-editor'
 import { useDeviceStore } from '@/features/device/device-store'
@@ -41,7 +42,8 @@ export function ColorPicker({
   const hsv = rgbToHsv(rgb)
   const [hue, setHue] = useState(hsv.h)
   const activeHue = hsv.s === 0 || hsv.v === 0 ? hue : hsv.h
-  const emit = (next: Channels): void => onChange(toHex(next))
+  const alpha = colorAlpha(value)
+  const emit = (next: Channels, level = alpha): void => onChange(toHex(next, level))
   const closing = useRef(onClose)
 
   useEffect(() => {
@@ -106,7 +108,7 @@ export function ColorPicker({
           setOpen(true)
         }}
       >
-        <span className="block size-full rounded-sm" style={{ backgroundColor: value }} />
+        <Swatch color={value} className="size-full rounded-sm" />
       </button>
       {open && anchor
         ? createPortal(
@@ -145,11 +147,7 @@ export function ColorPicker({
                       <Pipette aria-hidden className="size-4" />
                     </button>
                   ) : null}
-                  <span
-                    aria-hidden
-                    className="size-7 flex-none rounded-full border"
-                    style={{ backgroundColor: value }}
-                  />
+<Swatch color={value} className="size-7 flex-none rounded-full border" />
                   <HueSlider
                     hue={activeHue}
                     onChange={(next) => {
@@ -158,7 +156,8 @@ export function ColorPicker({
                     }}
                   />
                 </div>
-                <div className="grid grid-cols-3 gap-1">
+                <AlphaSlider rgb={rgb} alpha={alpha} onChange={(level) => emit(rgb, level)} />
+                <div className="grid grid-cols-4 gap-1">
                   {CHANNELS.map((channel) => (
                     <input
                       key={channel}
@@ -167,16 +166,18 @@ export function ColorPicker({
                       max={255}
                       aria-label={channel.toUpperCase()}
                       className="h-7 w-full min-w-0 rounded-md border bg-background px-1 text-center text-foreground"
-                      value={rgb[channel]}
+                      value={channel === 'a' ? alpha : rgb[channel]}
                       onChange={(event) => {
                         const level = Number(event.target.value)
                         if (!Number.isFinite(level)) return
-                        emit({ ...rgb, [channel]: clamp(Math.round(level), 0, 255) })
+                        const clamped = clamp(Math.round(level), 0, 255)
+                        if (channel === 'a') emit(rgb, clamped)
+                        else emit({ ...rgb, [channel]: clamped })
                       }}
                     />
                   ))}
                 </div>
-                <div className="grid grid-cols-3 gap-1 text-center text-[10px] text-muted-foreground">
+                <div className="grid grid-cols-4 gap-1 text-center text-[10px] text-muted-foreground">
                   {CHANNELS.map((channel) => (
                     <span key={channel}>{channel.toUpperCase()}</span>
                   ))}
@@ -191,7 +192,7 @@ export function ColorPicker({
   )
 }
 
-const CHANNELS = ['r', 'g', 'b'] as const
+const CHANNELS = ['r', 'g', 'b', 'a'] as const
 
 function DashboardPalette({
   current,
@@ -213,10 +214,11 @@ function DashboardPalette({
             title={color}
             aria-label={color}
             aria-pressed={color.toUpperCase() === current.toUpperCase()}
-            className={`size-5 rounded border ${color.toUpperCase() === current.toUpperCase() ? 'ring-1 ring-sky-400' : ''}`}
-            style={{ backgroundColor: color }}
+            className={`size-5 rounded border p-0 ${color.toUpperCase() === current.toUpperCase() ? 'ring-1 ring-sky-400' : ''}`}
             onClick={() => onPick(color)}
-          />
+          >
+            <Swatch color={color} className="size-full rounded-[3px]" />
+          </button>
         ))}
       </div>
     </div>

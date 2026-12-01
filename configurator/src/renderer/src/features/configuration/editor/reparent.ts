@@ -1,4 +1,4 @@
-import { pagesOf, stackOrder, subtreeHeight, type WidgetParent } from '@shared/configuration-access'
+import { pagesOf, stackOrder, subtreeHeight, surfacesOf, type WidgetParent } from '@shared/configuration-access'
 import { MAXIMUM_NESTING_DEPTH, MAXIMUM_WIDGETS_PER_CONTAINER, MAXIMUM_WIDGETS_PER_SCREEN, type WidgetConfiguration } from '@shared/configuration-schema'
 import { type DeviceConfiguration } from '@shared/device'
 import type { WidgetPlacement } from '@shared/configuration-schema'
@@ -72,7 +72,7 @@ function planMove(
   const sourceOwner = parentOf(configuration, moved)
   const destinationOwner =
     destination.kind === 'screen'
-      ? configuration.dashboard?.screens?.[destination.index]
+      ? surfacesOf(configuration)[destination.index]
       : into === undefined
         ? target && parentOf(configuration, target)
         : into.type === 'slot'

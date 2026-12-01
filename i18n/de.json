@@ -629,7 +629,17 @@
         "classColor": "Die Farbe der Autos dieser Klasse. Eine Rollenfarbe hat Vorrang; wenn nicht gesetzt, bleibt die Autofarbe.",
         "fitRotation": "Dreht die Strecke in den Winkel, in dem sie den Rahmen am besten füllt; geprüft wird alle 5° von 0 bis 175. Ausgeschaltet bleiben die Achsen des Spiels.",
         "rotation": "Eine zusätzliche Drehung im Uhrzeigersinn nach dem Einpassen. Danach wird die Strecke erneut in den Rahmen eingepasst.",
-        "refresh": "Die kürzeste Zeit zwischen zwei Neuzeichnungen der Autos auf dem Board. Jedes Auto gleitet zwischen zwei Aktualisierungen des Plugins die Runde entlang, ein kürzeres Intervall bewegt die Autos also flüssiger. Jede Neuzeichnung erneuert den Bereich, den die Autos bedecken, ein längeres Intervall kostet also auf einem vollen Bildschirm weniger Frame-Zeit."
+        "refresh": "Die kürzeste Zeit zwischen zwei Neuzeichnungen der Autos auf dem Board. Jedes Auto gleitet zwischen zwei Aktualisierungen des Plugins die Runde entlang, ein kürzeres Intervall bewegt die Autos also flüssiger. Jede Neuzeichnung erneuert den Bereich, den die Autos bedecken, ein längeres Intervall kostet also auf einem vollen Bildschirm weniger Frame-Zeit.",
+        "view": "Die ganze Strecke im Feld oder eine nähere Ansicht, die den Spieler in der Mitte hält und mit ihm wandert. Linie und Punkte behalten in beiden ihre Größe.",
+        "zoom": "Wie viel näher die Folgeansicht ist als die ganze Strecke: 300 % zeigen ein Drittel ihrer Breite.",
+        "speed": "Geschwindigkeit, die die Folgeansicht herauszoomt, damit bei hohem Tempo mehr Strecke voraus zu sehen ist. Leer behält einen Zoom.",
+        "zoomOut": "Anteil des Zooms, der bei voller Geschwindigkeit wegfällt. 0 zoomt nie heraus.",
+        "zoomOutFrom": "Geschwindigkeit in der Einheit der Quelle, bis zu der der Zoom voll bleibt.",
+        "zoomOutTo": "Geschwindigkeit, bei der das ganze Herauszoomen gilt; dazwischen wächst es gleichmäßig.",
+        "positions": "Schreibt die Gesamtposition jedes Autos in seinen Punkt. Das Plugin muss die Autos in der Reihenfolge der Wertung senden, wie es das Plugin dieser Version tut; mit einem älteren erscheinen keine Nummern. Machen Sie die Punkte groß genug für zwei Ziffern.",
+        "positionColor": "Farbe der Nummern. Leer schreibt keine Positionen.",
+        "playerPositionColor": "Farbe der eigenen Nummer des Spielers. Leer nimmt die Nummernfarbe.",
+        "positionFont": "Schrift der Positionen; auf die Platine kommen nur Ziffern."
       },
       "shape": {
         "kind": "Eine Linie ist ein schmales Rechteck: Geben Sie ihr eine geringe Höhe oder Breite. Eine Form ist außerdem der Container, in den andere Widgets gesetzt werden."
@@ -637,10 +647,12 @@
       "slot": {
         "pages": "Tippen auf dem Board schaltet reihum durch die Seiten im Umlauf. Die Reihenfolge der Seiten ist ihre Priorität: Werden zwei gleichzeitig ausgelöst, zeigt das Gerät die frühere.",
         "loop": "Ob Tippen auf den Slot diese Seite erreichen kann. Eine Seite außerhalb des Umlaufs wird nur von ihrem Auslöser eingeblendet.",
+        "loopWhile": "Hält diese Seite nur im Umlauf, solange eine ihrer Regeln gilt, sodass eine Seite für Daten, die das Spiel nicht sendet, aus dem Umlauf fällt. Eine andere Seite muss ohne diese Option im Umlauf bleiben.",
         "trigger": "Was diese Seite von selbst über den Umlauf einblendet. Ohne Auslöser ist die Seite nur durch Tippen auf den Slot erreichbar.",
         "duration": "Wie lange die Seite eingeblendet bleibt. Ein Auslöser bei Wertänderung braucht eine Dauer; bei Regeln zeigt null die Seite nur, solange eine Regel zutrifft.",
         "homeAfter": "Wie lange der Slot ohne Tippen und ohne eine auf ihn wirkende Taste bleibt, bevor er zu seiner ersten Seite im Umlauf zurückkehrt. Bei 0 geschieht das nie.",
-        "dismiss": "Wie lange diese Seite wegbleibt, nachdem eine Taste sie ausgeblendet hat: bis ihr Auslöser wieder anspricht (next_event), für eine feste Zeit (timed) oder bis die Session neu beginnt (session)."
+        "dismiss": "Wie lange diese Seite wegbleibt, nachdem eine Taste sie ausgeblendet hat: bis ihr Auslöser wieder anspricht (next_event), für eine feste Zeit (timed) oder bis die Session neu beginnt (session).",
+        "changeStep": "Was als Änderung zählt: Der beobachtete Wert muss in einen anderen Schritt dieser Größe wechseln, also beobachtet 1 ganze Grad einer Temperatur, die in Zehnteln ankommt. 0 zählt jede Änderung."
       },
       "dashboard": {
         "transition": "Wie das Board einen Bildschirm gegen einen anderen tauscht, egal ob Wischen oder Tippen den Wechsel auslöst. „slide“ ist die Schiebeanimation; „none“ ersetzt den Bildschirm in einem einzigen Frame. Die Schiebeanimation zeichnet in jedem ihrer Frames beide Bildschirme – bei einem Bildschirm voller Widgets macht sich das bemerkbar. Stellen Sie „none“ ein, wenn das Wischen ruckelt.",
@@ -650,7 +662,8 @@
       },
       "screen": {
         "name": "Worauf eine Aktion „Zu Bildschirm wechseln“ zeigt. Beim Umbenennen werden alle Aktionen angepasst, die diesen Bildschirm nennen.",
-        "background": "Die Farbe hinter allen Widgets auf diesem Bildschirm."
+        "background": "Die Farbe hinter allen Widgets auf diesem Bildschirm.",
+        "inLoop": "Wischen sowie der nächste und vorherige Bildschirm laufen durch die Bildschirme in dieser Folge. Ein Bildschirm außerhalb öffnet sich nur durch eine Bildschirmregel, ein Tippen, das ihn nennt, oder die Rückkehr zum Startbildschirm, und Wischen auf ihm bewirkt nichts. So stört ein Ruhebildschirm im Rennen nicht. Der erste Bildschirm und der Startbildschirm bleiben in der Folge."
       },
       "widget": {
         "id": "Der Name, unter dem dieses Widget in der Ebenenliste, im JSON und überall dort bekannt ist, wo darauf verwiesen wird. Das Gerät speichert ihn, zeichnet ihn aber nie."
@@ -659,7 +672,34 @@
         "group": "Holt einen Bildschirm nach vorn, solange ein Wert eine Bedingung erfüllt – etwa den Boxenbildschirm in der Boxengasse. Endet das, kehrt das Dashboard zurück, es sei denn, eine Taste hat inzwischen den Bildschirm gewechselt.",
         "watch": "Der Telemetriewert, den die Regel beobachtet.",
         "homeScreen": "Der Bildschirm, den die Aktion „Startbildschirm“ und die automatische Rückkehr zeigen.",
-        "homeAfter": "Wie lange kein Bildschirmwechsel erfolgen darf, bis das Dashboard zum Startbildschirm zurückkehrt. Bei 0 geschieht das nie."
+        "homeAfter": "Wie lange kein Bildschirmwechsel erfolgen darf, bis das Dashboard zum Startbildschirm zurückkehrt. Bei 0 geschieht das nie.",
+        "trigger": "Was den Bildschirm nach vorn holt. „Ein Wert erfüllt die Bedingung“: solange der Vergleich unten zutrifft. „Telemetrie bleibt aus“: solange 2 Sekunden lang keine Telemetrie ankommt oder seit dem Start des Boards keine kam, etwa wenn das Spiel oder SimHub geschlossen oder der PC getrennt ist."
+      },
+      "sharedLayer": {
+        "name": "Name der Ebene im Editor. Eine Ebene und ein Bildschirm haben nie denselben Namen.",
+        "screens": "Das Board zeichnet diese Ebene über die Widgets jedes angehakten Bildschirms. Ihre Widgets gibt es nur einmal, daher behält ein Slot auf jedem dieser Bildschirme seine Seite.",
+        "offset": "Verschiebt die ganze Ebene auf diesem Bildschirm, in Pixeln. Die Ebene springt an ihren Platz, wenn der Bildschirmwechsel beginnt."
+      },
+      "table": {
+        "rows": "Jede Zeile liest ein gepacktes Textfeld, dessen Zellen durch | getrennt sind, etwa session.standings.table_1 bis _11 vom SimHub-Plugin. Eine Zeile mit leerem Feld wird nicht gezeichnet.",
+        "row": "Feld, das diese Zeile zeigt.",
+        "rowHeight": "Höhe jeder Zeile.",
+        "rowGap": "Abstand zwischen zwei Zeilen.",
+        "rowColor": "Hintergrund jeder gezeichneten Zeile. Leer lässt den Tabellenhintergrund.",
+        "highlight": "Wie die Spielerzeile und die Klassenfelder hervortreten.",
+        "playerCell": "Zelle mit 1 in der Spielerzeile, ab 1 gezählt. 0 markiert keine Zeile.",
+        "playerRow": "Hintergrund der Spielerzeile.",
+        "playerText": "Textfarbe in der Spielerzeile.",
+        "classCell": "Zelle mit der Klassennummer, 1 ist die schnellste Klasse. 0 füllt nichts.",
+        "columns": "Welche Zelle jede Spalte zeigt und wo sie in der Zeile sitzt.",
+        "cell": "Zelle der Zeile, ab 1 gezählt.",
+        "left": "Linker Rand der Spalte in der Tabelle.",
+        "width": "Breite der Spalte.",
+        "alignment": "Wo der Text in der Spalte sitzt; nur links, Mitte und rechts zählen.",
+        "color": "Textfarbe der Spalte.",
+        "classFill": "Malt die Zelle in der Klassenfarbe der Zeile, gewählt von der Klassenzelle.",
+        "stateCell": "Zelle mit 0, 1 oder 2, die die Textfarbe der Spalte wählt, auch in der Zeile des Spielers. 0 wählt keine.",
+        "stateColor": "Textfarbe, solange die Statuszelle diese Zahl hält. Leer behält die Farbe der Spalte."
       }
     },
     "actionEditor": {
@@ -721,6 +761,7 @@
       "pages": "Seiten",
       "addPage": "Seite hinzufügen",
       "inLoop": "Im Umlauf",
+      "loopWhile": "Nur solange eine Regel gilt",
       "trigger": "Auslöser",
       "duration": "Dauer",
       "threshold": "Schwellenwert",
@@ -728,7 +769,8 @@
       "editPagesOnTheCanvas": "Seiten auf der Arbeitsfläche bearbeiten",
       "lengthPageS": "Seiten: {length}",
       "addActivationRule": "Aktivierungsregel hinzufügen",
-      "deletePageNumber": "Seite {number} löschen"
+      "deletePageNumber": "Seite {number} löschen",
+      "changeStep": "Änderungsschritt"
     },
     "sourceEditor": {
       "removeThisSource": "Diese Quelle entfernen",
@@ -761,7 +803,8 @@
       "newWidgets": "Neue Widgets",
       "applyToEveryWidget": "Auf alle Widgets anwenden",
       "fontBudget": "Schriftbudget",
-      "idNotInTheLibrary": "{id} – nicht in der Bibliothek"
+      "idNotInTheLibrary": "{id} – nicht in der Bibliothek",
+      "inSwipeOrder": "In der Wischfolge"
     },
     "fields": {
       "notSet": "Nicht gesetzt",
@@ -933,7 +976,18 @@
       "refresh": "Neuzeichnen",
       "fitted": "Eingepasst",
       "fittedRotation": "Eingepasst, dann {rotation}°",
-      "fixedRotation": "{rotation}°"
+      "fixedRotation": "{rotation}°",
+      "view": "Ansicht",
+      "viewWhole": "Ganze Strecke",
+      "viewFollow": "Dem Auto folgen",
+      "zoom": "Zoom",
+      "speed": "Geschwindigkeit",
+      "zoomOut": "Herauszoomen",
+      "zoomOutFrom": "Herauszoomen ab",
+      "zoomOutTo": "Ganz heraus bei",
+      "positions": "Positionen",
+      "positionColor": "Nummer",
+      "playerPositionColor": "Spielernummer"
     },
     "infoHint": {
       "aboutLabel": "Info zu {label}",
@@ -975,7 +1029,42 @@
           "one": "{count} Regel",
           "other": "{count} Regeln"
         }
-      }
+      },
+      "when": "Wann",
+      "aValueHolds": "Ein Wert erfüllt die Bedingung",
+      "telemetryStops": "Telemetrie bleibt aus"
+    },
+    "sharedLayer": {
+      "showOn": "Auf {screen}",
+      "offsetX": "Versatz X",
+      "offsetY": "Versatz Y",
+      "delete": "Diese gemeinsame Ebene und ihre Widgets löschen"
+    },
+    "tableEditor": {
+      "rows": "Zeilen",
+      "rowNumber": "Zeile {number}",
+      "removeRowNumber": "Zeile {number} entfernen",
+      "addRow": "Zeile hinzufügen",
+      "rowHeight": "Zeilenhöhe",
+      "rowGap": "Zeilenabstand",
+      "rowColor": "Zeilenhintergrund",
+      "highlight": "Spieler und Klassen",
+      "playerCell": "Spielerzelle",
+      "playerRow": "Spielerzeile",
+      "playerText": "Spielertext",
+      "classCell": "Klassenzelle",
+      "columns": "Spalten",
+      "columnNumber": "Spalte {number}",
+      "removeColumnNumber": "Spalte {number} entfernen",
+      "addColumn": "Spalte hinzufügen",
+      "cell": "Zelle",
+      "left": "Links",
+      "width": "Breite",
+      "alignment": "Ausrichtung",
+      "color": "Farbe",
+      "classFill": "Nach Klasse füllen",
+      "stateCell": "Statuszelle",
+      "stateColor": "Text bei Status {number}"
     }
   },
   "modules": {
@@ -1566,7 +1655,8 @@
     "pageNumber": "Seite {number}",
     "traceNumber": "Kurve {number}",
     "deviceNumber": "Gerät {number}",
-    "layerNumber": "Ebene {number}"
+    "layerNumber": "Ebene {number}",
+    "sharedLayerNumber": "Gemeinsame Ebene {number}"
   },
   "firmware": {
     "firmwarePage": {
@@ -1800,15 +1890,12 @@
       "tryAShorterWordThe": "Versuchen Sie ein kürzeres Wort – die Suche umfasst Name, Wire-ID, Einheit, Kategorie und SimHub-Eigenschaft.",
       "noFieldMatches": "Kein Feld passt",
       "field": "Feld",
-      "wire": "Wire-ID",
-      "type": "Typ",
-      "unit": "Einheit",
-      "simHubProperty": "SimHub-Eigenschaft",
-      "lengthOfLength2FieldsA": "Felder: {length} von {length2}. Ein Widget verknüpft einen dieser Namen; übertragen wird tatsächlich die Wire-ID.",
+      "lengthOfLength2FieldsA": "Felder: {length} von {length2}. Ein Widget zeigt einen dieser Werte; Grün markiert die Spiele, in denen das Plugin ihn liest, Rot die Spiele, die ihn nicht senden.",
       "value": "Wert",
       "live": "Live",
       "games": "Spiele",
-      "anyGame": "alle"
+      "anyGame": "alle",
+      "description": "Beschreibung"
     },
     "protocolPage": {
       "whereTelemetryComesFromHow": "Woher die Telemetrie kommt, wie sie das Board erreicht und wie die Felder heißen.",
@@ -2022,6 +2109,21 @@
       "open": "Eine geteilte Pitrig-Datei öffnen und zu dieser Bibliothek hinzufügen",
       "openTitle": "Zur Vorlagenbibliothek hinzufügen",
       "added": "{name} wurde zur Bibliothek hinzugefügt."
+    },
+    "partsDialog": {
+      "label": "Seiten wählen",
+      "title": "Seiten von {name}",
+      "hint": "Legen Sie jede Seite auf das linke oder rechte Feld oder lassen Sie sie weg; bis zu {maximum} Seiten je Seite. Ein Hinweis öffnet sich über dem Feld, das Sie ihm geben.",
+      "pages": "Seiten",
+      "popUps": "Hinweise",
+      "settings": "Einstellungen",
+      "left": "Links",
+      "right": "Rechts",
+      "off": "Nicht nutzen",
+      "sideNeedsAPage": "Das Feld „{side}“ braucht mindestens eine Seite.",
+      "sideHoldsTooManyPages": "Das Feld „{side}“ hat mehr als {maximum} Seiten.",
+      "sideHoldsTooManyInAll": "Das Feld „{side}“ hat mit seinen Hinweisen {count} Seiten; ein Feld fasst {maximum}. Legen Sie einen Hinweis auf die andere Seite.",
+      "titleSettings": "Version von {name} wählen"
     }
   },
   "app": {
@@ -2388,6 +2490,15 @@
     },
     "imagePreview": {
       "noImage": "kein Bild"
+    },
+    "layerTabs": {
+      "sharedLayers": "Gemeinsame Ebenen",
+      "editLayer": "{name} bearbeiten: Widgets, die auf mehreren Bildschirmen erscheinen",
+      "addSharedLayer": "Gemeinsame Ebene hinzufügen"
+    },
+    "layerMenu": {
+      "moveToScreen": "Auf den Bildschirm {screen} verschieben",
+      "moveToSharedLayer": "In eine gemeinsame Ebene verschieben"
     }
   },
   "shortcuts": {
@@ -2519,16 +2630,24 @@
       "widgetIdSitsEntirelyOff": "Widget „{id}“ liegt vollständig außerhalb des Displays.",
       "twoWidgetsShareTheId": "Zwei Widgets haben dieselbe ID {id}; in einem Dashboard darf jede ID nur einmal vorkommen.",
       "twoScreensShareTheId": "Zwei Bildschirme haben dieselbe ID {id}; ein Tippziel nennt einen Bildschirm über seine ID.",
-      "widgetId": "Widget „{id}“"
+      "widgetId": "Widget „{id}“",
+      "theFirstScreenLeavesTheLoop": "Das Board startet auf dem ersten Bildschirm, daher muss er in der Wischfolge bleiben."
     },
     "transforms": {
-      "whatOfLabelIsA": "{what} von {label} ist eine Zeitumwandlung ohne Format; das Gerät braucht eines dieser Formate: „duration_ms“, „compact_duration_ms“, „clock_ms“, „compact_clock_ms“, „split_ms“, „signed_duration_ms“ oder „signed_digits_ms“.",
+      "whatOfLabelIsA": "{what} von {label} ist eine Zeitumwandlung ohne Format; das Gerät braucht eines dieser Formate: „duration_ms“, „compact_duration_ms“, „clock_ms“, „compact_clock_ms“, „split_ms“, „hours_minutes_ms“, „minutes_ms“, „seconds_ms“, „lap_ms“, „signed_duration_ms“ oder „signed_digits_ms“.",
       "whatOfLabelTimesBinding": "{what} von {label} formatiert „{binding}“ als Zeit, das Gerät führt das Feld aber als {type}; {_ms} ist {counted} ganze Zahl von Millisekunden.",
       "whatOfLabelPutsA": "{what} von {label} wendet eine Zahlenumwandlung auf „{binding}“ an; das Feld ist wahr oder falsch und hat nichts zu skalieren.",
       "whatOfLabelAsksFor": "{what} von {label} verlangt zu viele Kommastellen: {decimals}; das Gerät schreibt höchstens {mAXIMUM_TRANSFORM_DECIMALS}.",
       "whatOfLabelScalesBinding": "{what} von {label} skaliert „{binding}“ mit einem Faktor, der keine endliche Zahl ist.",
       "aSigned": "eine vorzeichenbehaftete",
-      "anUnsigned": "eine vorzeichenlose"
+      "anUnsigned": "eine vorzeichenlose",
+      "significantOutOfRange": "{what} von {label} behält {significant} Ziffern; das Gerät behält 0 bis 9.",
+      "unitIsNotAUnitsField": "{what} von {label} folgt „{unit}“, und das ist kein Einheitenfeld.",
+      "unitDoesNotFit": "{what} von {label} folgt „{unit}“: Das kann nur ein Zahlenformat eines Felds in dieser Einheit, und „{binding}“ ist keines."
+    },
+    "labels": {
+      "tooManySets": "Das Dokument hat {length} Wortsätze für codierte Felder; das Board speichert höchstens {count}.",
+      "badLabelSet": "Die Wörter für „{field}“ können nicht auf das Board: Das Feld muss ganze Zahlen senden, es hat einen Satz, und der Satz hat höchstens {count} verschiedene Codes mit je einem Wort von höchstens 15 Byte."
     },
     "transport": {
       "telemetryTransportIdIsId": "„telemetry_transport.id“ ist {id}; das Gerät kennt {join}.",
@@ -2554,9 +2673,11 @@
       "labelIsASlotAnd": "{label} ist ein Slot und navigiert zusätzlich; bei einem Slot bedeutet Tippen bereits „Nächste Seite“.",
       "labelIsASlotWith2": "{label} ist ein Slot ohne Seiten.",
       "labelHasLengthPagesThe": "{label} hat zu viele Seiten: {length}; das Gerät fasst {mAXIMUM_SLOT_PAGES}.",
-      "labelHasNoPageIn": "{label} hat keine Seite im Umlauf, daher würde nach einem Ereignis nichts wieder eine Seite einblenden.",
+      "labelHasNoPageIn": "{label} hat keine Seite, die immer im Umlauf ist, daher würde nach einem Ereignis nichts wieder eine Seite einblenden.",
       "whereStaysUpForDuration": "{where} bleibt {duration} ms eingeblendet; das Gerät erlaubt höchstens {mAXIMUM_HOLD_MS}.",
       "whereHasNoTriggerSo": "{where} hat keinen Auslöser, daher würden Telemetrie, Regeln und Dauer nie gelesen.",
+      "whereLoopsWhileNeedsRules": "{where} bleibt nur im Umlauf, solange eine Regel gilt, und braucht daher Telemetrie, mindestens eine Regel und keine Dauer.",
+      "whereLoopsWhileOutOfLoop": "{where} verlässt den Umlauf per Regel und muss daher im Umlauf sein und darf keinen Auslöser haben.",
       "whereHasATriggerBut": "{where} hat einen Auslöser, beobachtet aber keine Telemetrie.",
       "whereAppearsOnAChange": "{where} erscheint bei einer Wertänderung, aber ohne Anzeigedauer; legen Sie eine Dauer fest.",
       "whereAppearsOnAChange2": "{where} erscheint bei einer Wertänderung, daher würden die Vergleichsregeln nie gelesen.",
@@ -2568,7 +2689,9 @@
       "sourceOfLabelHasLengthModifiers": "Quelle {number} von {label} hat zu viele Modifikatoren: {length}; das Gerät fasst {maximum}.",
       "sourceOfLabelUsesTheLap": "Quelle {number} von {label} nutzt den Rundentimer {lapTimers}-mal; mehr als einmal bewirkt nichts.",
       "sourceOfLabelUsesTheLap2": "Quelle {number} von {label} nutzt den Rundentimer für „{binding}“; er ist aber nur als Ersatz für „{lapTimer}“ gedacht.",
-      "whereDismissesForATime": "{where} braucht dismiss_ms bei zeitgesteuertem Ausblenden und sonst kein dismiss_ms."
+      "whereDismissesForATime": "{where} braucht dismiss_ms bei zeitgesteuertem Ausblenden und sonst kein dismiss_ms.",
+      "whereCountsANegativeStep": "{where} setzt einen Änderungsschritt unter 0.",
+      "whereStepsWithoutAChange": "{where} setzt einen Änderungsschritt, aber nur eine Seite, die bei einer Änderung erscheint, liest ihn."
     },
     "widgetValues": {
       "labelSetsAMiddleGradient": "{label} setzt eine mittlere Verlaufsfarbe ohne Endfarbe; schalten Sie zuerst den Verlauf ein.",
@@ -2596,7 +2719,9 @@
       "theWindowOfTraceNumber": "Der Wertebereich der Kurve {number}",
       "labelHasSegmentNumberBelow": "Bei {label} liegt Segment {number} unter dem vorherigen; die Schwellenwerte müssen steigen.",
       "labelHasSegmentNumberOutside": "Bei {label} liegt Segment {number} außerhalb von 0 bis 1; ein Schwellenwert ist ein Anteil des Bereichs, kein Rohwert.",
-      "labelSetsPathToValue": "{label} setzt „{path}“ auf {value}; eine Farbe hat die Form „#RRGGBB“."
+      "labelSetsPathToValue": "{label} setzt „{path}“ auf {value}; eine Farbe hat die Form „#RRGGBB“.",
+      "theFollowSpeed": "Die Folgegeschwindigkeit",
+      "labelZoomsOutBackwards": "{label} zoomt heraus, aber seine volle Geschwindigkeit liegt nicht über der Startgeschwindigkeit."
     },
     "configuration": {
       "theConfigurationCouldNotBe": "Die Konfiguration konnte nicht gelesen werden{detail}.",
@@ -2617,11 +2742,24 @@
       "ownerWatchesALapTimer": "{owner} beobachtet einen Rundentimer, was eine Bildschirmregel nicht kann.",
       "ownerHasNoComparison": "{owner} hat keinen Vergleich zum Beobachten.",
       "theSwitchTurnsSlotSlot": "Der Schalter blättert durch Slot „{slot}“, den das Dashboard nicht hat.",
-      "theHomeScreenScreenIs": "Der Startbildschirm „{screen}“ ist nicht im Dashboard."
+      "theHomeScreenScreenIs": "Der Startbildschirm „{screen}“ ist nicht im Dashboard.",
+      "ownerWaitsForSilence": "{owner} wartet darauf, dass die Telemetrie ausbleibt, und nimmt daher weder einen Telemetriewert noch einen Vergleich.",
+      "theHomeScreenLeavesTheLoop": "Der Startbildschirm „{screen}“ ist aus der Wischfolge genommen. Der Startbildschirm muss in ihr bleiben."
     },
     "draftRules": {
       "labelLeavesNoRoomFor": "{label} ist {width} Pixel breit, aber Linienbreite, Kontur, Innenabstand und Eckenradius brauchen {used}, sodass dem Diagramm weniger als die nötigen {minimum} bleiben.",
       "labelNamesFrameFrame": "{label} nennt Frame {frame}, die Frames eines Sprite-Sheets sind aber von 0 bis {last} nummeriert."
+    },
+    "sharedLayers": {
+      "mustBeAnArray": "„dashboard.shared_layers“ muss ein Array gemeinsamer Ebenen sein.",
+      "tooMany": "Ein Dashboard hat höchstens {maximum} gemeinsame Ebenen; dieses hat {length}.",
+      "needsId": "Gemeinsame Ebene {number} braucht einen Namen.",
+      "duplicateId": "Zwei gemeinsame Ebenen haben denselben Namen {id}.",
+      "idIsScreen": "Die gemeinsame Ebene {id} trägt den Namen eines Bildschirms. Gib ihr einen anderen Namen.",
+      "noScreens": "Die gemeinsame Ebene {id} wird auf keinem Bildschirm gezeigt.",
+      "unknownScreen": "Die gemeinsame Ebene {id} nennt den Bildschirm „{screen}“, den dieses Dashboard nicht hat.",
+      "screenTwice": "Die gemeinsame Ebene {id} nennt den Bildschirm „{screen}“ zweimal.",
+      "offsetOffDisplay": "Auf dem Bildschirm „{screen}“ verlässt die gemeinsame Ebene {id} das Display. Verwende eine ganze Zahl kleiner als das Display."
     }
   },
   "misc": {
@@ -2634,7 +2772,8 @@
       "whatTheConnectedBoardIs": "Welches Board verbunden ist"
     },
     "valueTransform": {
-      "rpmThousands": "rpm in Tausend"
+      "rpmThousands": "rpm in Tausend",
+      "asInSimHub": "wie in SimHub"
     }
   },
   "assets": {
@@ -2800,6 +2939,8 @@
       "renamed": "Umbenannt, damit die eigenen Kopien dieses PCs erhalten bleiben: {names}.",
       "imagesMissing": "Bilder, die weder in der Datei noch auf diesem PC sind: {images}.",
       "fontsMissing": "Schriftarten nicht gefunden: {fonts}. Stellen Sie für Google Fonts eine Internetverbindung her, oder fügen Sie sie auf der Seite „Schriftarten“ hinzu.",
+      "fieldsRemoved": "Kein Spiel sendet {fields} mehr, darum wurden die Teile entfernt, die sie zeigten.",
+      "fieldsToCheck": "Prüfen Sie, was {fields} zeigt: Diese Felder senden ihren Wert jetzt in anderer Form.",
       "scaled": "Die Datei wurde für eine andere Displaygröße erstellt und deshalb skaliert; Bilder behalten ihre Größe.",
       "next": "„Auf Board speichern“ installiert alles, was das Dashboard braucht."
     }
@@ -2871,13 +3012,20 @@
       "averages": "DURCHSCHNITTSWERTE",
       "advanced": "ERWEITERT",
       "fuelMargin": "Kraftstoffreserve, Liter oder Gallonen",
+      "fuelMarginLaps": "Kraftstoffreserve, Runden",
       "averageLaps": "Durchschnitt für Reifen und Bremsen, Runden",
       "fuelHint": "Die Kraftstoffreserve wird zur nachzutankenden Menge addiert, in der Kraftstoffeinheit, die SimHub anzeigt; ein negativer Wert zieht Kraftstoff ab.",
+      "fuelLapsHint": "Die Rundenreserve fügt Kraftstoff für so viele zusätzliche Runden beim durchschnittlichen Verbrauch hinzu.",
       "averagesHint": "Die Durchschnittswerte erfassen außerhalb der Boxengasse alle drei Sekunden einen Messwert und gelten bis zum Neustart von SimHub.",
       "listenPort": "Empfangsport",
       "listenPortHint": "Der Konfigurator sendet seine Anfragen an diesen Port; sein Plugin-Port muss übereinstimmen.",
       "portRange": "Der Port muss eine Zahl zwischen {minimum} und {maximum} sein.",
-      "thisMachine": "Dieser Rechner: {addresses}"
+      "thisMachine": "Dieser Rechner: {addresses}",
+      "dataSource": "DATENQUELLE",
+      "teamLinq": "TeamLINQ-Werte des Lovely Plugins verwenden, wenn es sie sendet",
+      "teamLinqHint": "Ist das Lovely Plugin installiert, kommen Rundenprognose und Delta, Reifendruck und -temperatur sowie der Kraftstoffschnitt aus seinen TeamLINQ-Daten, wie Lovely-Dashboards sie zeigen. Ein Wert, den es nicht sendet, kommt wie bisher von SimHub.",
+      "lovelyMissing": "Das Lovely Plugin ist in SimHub nicht installiert",
+      "lovelyInstall": "Lovely Plugin herunterladen"
     },
     "about": {
       "title": "Pitrig-Telemetrie für SimHub",
@@ -2900,6 +3048,54 @@
       "readLicense": "Lizenz lesen",
       "technical": "TECHNIK",
       "technicalText": "{cost} ms pro Aktualisierung, Aktualisierungen pro Sekunde: {rate}. Verbindung zum Konfigurator – Pakete: {packets}, Fehler: {errors}."
+    }
+  },
+  "templateSettings": {
+    "section": {
+      "title": "Vorlageneinstellungen",
+      "summary": "Einstellungen: {count}",
+      "hint": "Eine Einstellung gibt jedem, der diese Vorlage nutzt, einige Auswahlmöglichkeiten. Die erste Möglichkeit ist das Dashboard unverändert. Für eine weitere Möglichkeit bearbeiten Sie sie: Ändern Sie Widgets wie gewohnt auf der Arbeitsfläche, und Pitrig behält nur die Unterschiede.",
+      "empty": "Noch keine Einstellungen. Mit einer Einstellung wählt, wer die Vorlage nutzt, zwischen Versionen des Dashboards.",
+      "add": "Einstellung hinzufügen",
+      "check": "Alle Möglichkeiten prüfen",
+      "checked": "Alle Möglichkeiten sind gültig."
+    },
+    "card": {
+      "newSetting": "Einstellung {number}",
+      "baseChoice": "Wie entworfen",
+      "newChoice": "Möglichkeit {number}",
+      "base": "Keine Änderungen",
+      "changes": "Änderungen: {count}",
+      "baseHint": "Das Dashboard unverändert",
+      "edit": "Diese Möglichkeit bearbeiten",
+      "show": "Anzeigen",
+      "deleteSetting": "Einstellung {name} löschen",
+      "deleteChoice": "Möglichkeit {name} löschen",
+      "confirmDelete": "Einstellung {name} mit allen Möglichkeiten löschen?",
+      "startPages": "Startseiten",
+      "startsOn": "{slot} startet auf",
+      "firstPage": "Erste Seite",
+      "page": "Seite {number}",
+      "addChoice": "Möglichkeit hinzufügen"
+    },
+    "banner": {
+      "editing": "Bearbeitung von {setting}: {choice}",
+      "hint": "Die Arbeitsfläche zeigt diese Möglichkeit. Bearbeiten Sie wie gewohnt: Nur die Unterschiede zum Dashboard bleiben in der Möglichkeit.",
+      "switch": "Möglichkeit wechseln",
+      "back": "Zurück zum Dashboard",
+      "lost": "Diese Änderungen können nicht zu einer Möglichkeit gehören und gehen beim Verlassen verloren: {changes}.",
+      "added": "neue Widgets {ids}",
+      "removed": "gelöschte Widgets {ids}",
+      "other": "geänderte Bildschirme oder Slot-Seiten"
+    },
+    "problem": {
+      "missing": "{setting}, {choice}: diese Widgets gibt es nicht mehr: {widgets}.",
+      "invalid": "{setting}, {choice}: Das Board würde dieses Dashboard ablehnen: {error}"
+    },
+    "save": {
+      "invalid": "Die Vorlageneinstellungen sind ungültig.",
+      "carries": "Einstellungen in dieser Vorlage: {count}.",
+      "blocked": "Korrigieren Sie zuerst die Vorlageneinstellungen. {problems}"
     }
   }
 }

@@ -4,7 +4,8 @@ import {
   type ControlAction,
   type ControlBinding,
   type ControlRule,
-  type ControlsConfiguration
+  type ControlsConfiguration,
+  type ControlTrigger
 } from '@shared/configuration-schema'
 import { allWidgetsOf, arrayOf, pagesOf, screensOf } from '@shared/configuration-access'
 import {
@@ -153,6 +154,20 @@ export function changeRule(index: number, mutation: (rule: ControlRule) => void)
   mutateControls((controls) => {
     const rule = controls.rules?.[index]
     if (rule) mutation(rule)
+  })
+}
+
+export function setRuleTrigger(index: number, trigger: ControlTrigger): void {
+  changeRule(index, (rule) => {
+    if (trigger === 'telemetry_idle') {
+      rule.trigger = 'telemetry_idle'
+      delete rule.source
+      delete rule.conditions
+      return
+    }
+    delete rule.trigger
+    rule.source = { binding: DEFAULT_RULE_BINDING }
+    rule.conditions = [{ op: 'equal', value: 1 }]
   })
 }
 

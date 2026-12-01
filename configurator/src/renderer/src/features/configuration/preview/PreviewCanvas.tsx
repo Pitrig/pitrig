@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { screensOf } from '@shared/configuration-access'
 import { type DeviceConfiguration, type DisplayDescriptor } from '@shared/device'
 import { GapOverlay, GridOverlay, GuideOverlay, MeasureBadge, SelectionFrame, TargetOutline } from './CanvasOverlays'
 import { CanvasContextMenu } from './ContextMenu'
 import { flattenScreen } from './preview-layers'
+import { useCanvasSurface } from './shared-layer-preview'
+import { WidgetLayers } from './WidgetLayers'
 import {
   type WidgetSelection,
   absolutePlacements,
@@ -16,7 +17,6 @@ import {
   marqueeBounds
 } from './canvas-geometry'
 import { useHiddenLayers, useOpenedSlot } from './canvas-layer-state'
-import { SCREEN_BACKGROUND } from './preview-theme'
 import { useLiveRevision } from '@/features/telemetry/live-telemetry'
 import { createLiveValues } from './preview-values'
 import { resolveGridSize, useSnapStore } from '../editor/snap-store'
@@ -42,6 +42,7 @@ export function Widgets({
   const extendSelection = useDashboardEditorStore((state) => state.extendSelection)
   const selectMany = useDashboardEditorStore((state) => state.selectMany)
   const activeScreenIndex = useDashboardEditorStore((state) => state.activeScreenIndex)
+  const activeLayerIndex = useDashboardEditorStore((state) => state.activeLayerIndex)
   const slotPage = useDashboardEditorStore((state) => state.slotPage)
   const drillIn = useDashboardEditorStore((state) => state.drillIn)
   const activeTool = useDashboardEditorStore((state) => state.activeTool)
@@ -61,8 +62,9 @@ export function Widgets({
   const revision = useLiveRevision()
   const values = useMemo(() => createLiveValues(revision), [revision])
   const placements = useMemo(() => absolutePlacements(configuration), [configuration])
-  const screen = screensOf(configuration)[activeScreenIndex]
-  const screenBackground = screen?.background_color ?? SCREEN_BACKGROUND
+  const surface = useCanvasSurface(configuration, activeScreenIndex, activeLayerIndex, slotPage)
+  const screen = surface.surface
+  const screenBackground = surface.background
   const layers = useMemo(
     () => flattenScreen(screen, slotPage, screenBackground),
     [screen, slotPage, screenBackground]
@@ -172,6 +174,7 @@ export function Widgets({
       onContextMenu={(event) => openMenu(event)}
     >
       <rect width={display.width} height={display.height} fill={screenBackground} />
+      <WidgetLayers layers={surface.backdrop} values={values} opacity={0.35} />
       {snap.snapToGrid ? <GridOverlay display={display} size={gridSize} zoom={view.zoom} /> : null}
       <ContainerHints
         layers={layers}
@@ -200,6 +203,7 @@ export function Widgets({
           />
         )
       })}
+      <WidgetLayers layers={surface.overlay} values={values} />
       <ClippedAwayOutlines
         layers={layers}
         placements={placements}

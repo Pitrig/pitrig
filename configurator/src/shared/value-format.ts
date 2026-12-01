@@ -31,6 +31,12 @@ function formatCompactDuration(milliseconds: number): string {
   return minutes === 0 ? `${total}.${remainder}` : `${minutes}:${pad(total % 60, 2)}.${remainder}`
 }
 
+function formatLap(milliseconds: number): string {
+  const value = Math.trunc(Math.max(0, milliseconds))
+  const total = Math.trunc(value / 1000)
+  return `${Math.trunc(total / 60)}:${pad(total % 60, 2)}.${pad(value % 1000, 3)}`
+}
+
 function formatSplit(milliseconds: number): string {
   const total = Math.trunc(milliseconds / 1000)
   const minutes = Math.trunc(total / 60)
@@ -87,18 +93,42 @@ function formatTime(format: string | undefined, milliseconds: number): string {
       return formatCompactClock(milliseconds)
     case 'split_ms':
       return formatSplit(milliseconds)
+    case 'hours_minutes_ms': {
+      const minutes = Math.trunc(Math.max(0, milliseconds) / 60000)
+      return `${pad(Math.trunc(minutes / 60), 2)}:${pad(minutes % 60, 2)}`
+    }
+    case 'minutes_ms':
+      return pad(Math.trunc(Math.max(0, milliseconds) / 60000), 2)
+    case 'seconds_ms':
+      return pad(Math.trunc(Math.max(0, milliseconds) / 1000) % 60, 2)
+    case 'lap_ms':
+      return formatLap(milliseconds)
     default:
       return formatDuration(milliseconds)
   }
 }
 
-function formatNumber(transform: ValueTransform, value: number): string | undefined {
+function decimalsFor(transform: ValueTransform, scaled: number): number {
   const decimals = transform.decimals ?? 0
+  const significant = transform.significant ?? 0
+  if (significant === 0) return decimals
+  for (let candidate = decimals; candidate > 0; candidate -= 1) {
+    const units = Math.abs(scaled) * 10 ** candidate
+    if (units >= MAXIMUM_UNITS) continue
+    const whole = Math.trunc(Math.trunc(units + 0.5) / 10 ** candidate)
+    if (String(whole).length + candidate <= significant) return candidate
+  }
+  return 0
+}
+
+function formatNumber(transform: ValueTransform, value: number): string | undefined {
   const scale = deviceFloat(transform.scale ?? 1)
   const offset = deviceFloat(transform.offset ?? 0)
-  if (decimals > MAXIMUM_TRANSFORM_DECIMALS) return undefined
+  if ((transform.decimals ?? 0) > MAXIMUM_TRANSFORM_DECIMALS) return undefined
   if (![value, scale, offset].every((entry) => Number.isFinite(entry))) return undefined
-  const scaled = value * scale + offset
+  const linear = value * scale + offset
+  const scaled = transform.absolute ? Math.abs(linear) : linear
+  const decimals = decimalsFor(transform, scaled)
   const divisor = 10 ** decimals
   const units = scaled * divisor
   if (!Number.isFinite(units) || Math.abs(units) >= MAXIMUM_UNITS) return undefined

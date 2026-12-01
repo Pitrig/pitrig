@@ -9,7 +9,7 @@ import { Group } from './Group'
 import { t } from '@shared/ui-text'
 import { InfoHint } from './InfoHint'
 import { GROUP_ICONS } from './icons'
-import { ColorField, IdField, SelectField } from './fields'
+import { CheckboxField, ColorField, IdField, SelectField } from './fields'
 import { FontFamilyField } from './font-fields'
 import { Button } from '@/components/ui/button'
 import { dashboardFontFootprint, findFontEntry, kilobytes, useFontLibraryStore } from '@/features/font-library/font-library-store'
@@ -35,6 +35,19 @@ export function ScreenEditor({ configuration }: { configuration: DeviceConfigura
         onChange={(background_color) =>
           mutateActiveScreen((screen) => {
             screen.background_color = background_color
+          })
+        }
+      />
+      <CheckboxField
+        label={t('inspector.documentSections.inSwipeOrder')}
+        hint={t('inspector.hints.screen.inLoop')}
+        checked={screen?.in_loop ?? true}
+        modified={screen?.in_loop === false}
+        onReset={() => mutateActiveScreen((screen) => { delete screen.in_loop })}
+        onChange={(checked) =>
+          mutateActiveScreen((screen) => {
+            if (checked) delete screen.in_loop
+            else screen.in_loop = false
           })
         }
       />

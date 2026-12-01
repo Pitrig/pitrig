@@ -17,6 +17,13 @@ using Buffer = std::array<char, telemetry::kTelemetryTextCapacity>;
 
 void placeholder_value(const configuration::ValueTransform& transform, Buffer& output);
 
+[[nodiscard]] bool label_value(const configuration::ValueTransform& transform,
+                               const configuration::FieldLabelSet& labels,
+                               const telemetry::TelemetryRead& value, Buffer& output);
+
+void convert_unit(const configuration::UnitSet& units, const telemetry::TelemetryRead& unit,
+                  configuration::ValueTransform& transform);
+
 template <std::size_t DestinationSize, std::size_t SourceSize>
 void copy_text(std::array<char, DestinationSize>& destination,
                const std::array<char, SourceSize>& source) {

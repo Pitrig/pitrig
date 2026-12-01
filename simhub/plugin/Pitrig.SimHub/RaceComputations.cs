@@ -13,7 +13,9 @@ namespace Pitrig.SimHub
             var opponents = state.Status?.Opponents;
             if (opponents == null) return null;
             var row = state.Status.PlayerLeaderboardPosition - 1;
-            return row >= 0 && row < opponents.Count ? opponents[row].PositionInClass : (int?)null;
+            if (row < 0 || row >= opponents.Count) return null;
+            var carClass = opponents[row].CarClass;
+            return 1 + opponents.Take(row).Count(car => car.CarClass == carClass);
         }
 
         public static double? NeighbourGap(TelemetryState state, int offset)
@@ -40,6 +42,17 @@ namespace Pitrig.SimHub
             var start = StartingPosition(state);
             var position = state.Player?.Position;
             return start == null || !(position > 0) ? null : start - position;
+        }
+
+        public static int? ClassPositionsGained(TelemetryState state)
+        {
+            var player = state.Player;
+            var opponents = state.Status?.Opponents;
+            if (player == null || opponents == null || !(player.Position > 0) || !(player.StartPosition > 0)) return null;
+            var classmates = opponents.Where(car => !car.IsPlayer && car.CarClass == player.CarClass).ToList();
+            var startedAhead = classmates.Count(car => car.StartPosition > 0 && car.StartPosition < player.StartPosition);
+            var nowAhead = classmates.Count(car => car.Position > 0 && car.Position < player.Position);
+            return startedAhead - nowAhead;
         }
 
         private static double? Gap(TelemetryState state, int? position)

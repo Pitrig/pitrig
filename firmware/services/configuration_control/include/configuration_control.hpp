@@ -70,6 +70,8 @@ class ConfigurationControl {
   bool send_text(const char* text);
   bool send_error(const ValidationFailure& failure);
   bool send_payload(ConfigurationDocument document, std::span<const std::uint8_t> payload);
+  bool send_stored(ConfigurationDocument document,
+                   const ConfigurationService::StoredPayload& stored);
   bool send_document_reply(const char* prefix, ConfigurationDocument document, const char* trailer);
   [[nodiscard]] transport::ITransport* reply() const { return reply_; }
 

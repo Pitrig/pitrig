@@ -1,3 +1,4 @@
+import { formatColor, parseColor } from '@shared/color-alpha'
 import type { RgbColor } from '@shared/configuration-schema'
 
 export interface Channels {
@@ -16,17 +17,12 @@ export const clamp = (value: number, low: number, high: number): number =>
   Math.min(high, Math.max(low, value))
 
 export function parseHex(value: string): Channels | undefined {
-  if (!/^#[0-9A-Fa-f]{6}$/.test(value)) return undefined
-  return {
-    r: Number.parseInt(value.slice(1, 3), 16),
-    g: Number.parseInt(value.slice(3, 5), 16),
-    b: Number.parseInt(value.slice(5, 7), 16)
-  }
+  const parsed = parseColor(value)
+  return parsed ? { r: parsed.r, g: parsed.g, b: parsed.b } : undefined
 }
 
-export function toHex({ r, g, b }: Channels): RgbColor {
-  const pair = (level: number): string => clamp(Math.round(level), 0, 255).toString(16).padStart(2, '0')
-  return `#${pair(r)}${pair(g)}${pair(b)}`.toUpperCase() as RgbColor
+export function toHex(channels: Channels, alpha = 255): RgbColor {
+  return formatColor({ ...channels, a: alpha })
 }
 
 export function rgbToHsv({ r, g, b }: Channels): Hsv {

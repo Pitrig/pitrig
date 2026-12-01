@@ -6,6 +6,7 @@ import { RecentConfigurations } from './configs/recent-configurations'
 import { ConfigurationFileService } from './configuration-files/configuration-file-service'
 import { DashboardFileService } from './dashboard-files/dashboard-file-service'
 import { DeviceService } from './device/device-service'
+import { StoredDocumentConversion } from './device/stored-conversion'
 import { FirstInstallService } from './first-install/first-install-service'
 import { BoardUpdateService } from './firmware-update/board-update-service'
 import { FirmwareUpdateService } from './firmware-update/firmware-update-service'
@@ -56,7 +57,18 @@ export interface AppServices {
 
 export function createAppServices(broadcasts: AppServiceBroadcasts): AppServices {
   const userData = app.getPath('userData')
-  const deviceService = new DeviceService(broadcasts.onDeviceState, broadcasts.onSerialTraffic)
+  const recentConfigurations = new RecentConfigurations(
+    join(userData, 'recent-configurations.json')
+  )
+  const configLibraryService = new ConfigLibraryService(
+    join(userData, 'configurations'),
+    recentConfigurations
+  )
+  const storedConversion = new StoredDocumentConversion(() => deviceService, configLibraryService)
+  const deviceService = new DeviceService((state) => {
+    broadcasts.onDeviceState(state)
+    storedConversion.observe(state)
+  }, broadcasts.onSerialTraffic)
   const imageLibraryService = new ImageLibraryService(
     join(userData, 'image-library'),
     new LegacyImageCache(join(userData, 'preview-assets')),
@@ -83,13 +95,6 @@ export function createAppServices(broadcasts: AppServiceBroadcasts): AppServices
     broadcasts.onSaveProgress
   )
   const firmwareUpdateService = new FirmwareUpdateService(deviceService)
-  const recentConfigurations = new RecentConfigurations(
-    join(userData, 'recent-configurations.json')
-  )
-  const configLibraryService = new ConfigLibraryService(
-    join(userData, 'configurations'),
-    recentConfigurations
-  )
   const dashboardFileService = new DashboardFileService(
     { images: imageLibraryService, fonts: fontLibraryService, catalog: fontCatalogService },
     fontsChanged,

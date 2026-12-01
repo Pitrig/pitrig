@@ -37,6 +37,28 @@ namespace {
          read_color(object, "class_4_color", config.class_4_color, name, failure);
 }
 
+[[nodiscard]] bool parse_follow_view(const cJSON* const object,
+                                     TrackMapWidgetConfiguration& config,
+                                     const std::string_view name, ValidationFailure& failure) {
+  config.source_present = member(object, "source") != nullptr;
+  return read_enum(object, "view", config.view, track_map_view_from_name, name, failure) &&
+         read_integer(object, "follow_zoom_percent", config.follow_zoom_percent, name, failure) &&
+         (!config.source_present ||
+          parse_value_source(object, "source", config.source, name, failure)) &&
+         read_integer(object, "zoom_out_from", config.zoom_out_from, name, failure) &&
+         read_integer(object, "zoom_out_to", config.zoom_out_to, name, failure) &&
+         read_integer(object, "zoom_out_percent", config.zoom_out_percent, name, failure);
+}
+
+[[nodiscard]] bool parse_positions(const cJSON* const object, TrackMapWidgetConfiguration& config,
+                                   const std::string_view name, ValidationFailure& failure) {
+  const cJSON* const font = member(object, "position_font");
+  return read_color(object, "position_color", config.position_color, name, failure) &&
+         read_color(object, "player_position_color", config.player_position_color, name,
+                    failure) &&
+         (font == nullptr || parse_font(font, config.position_font, failure));
+}
+
 }
 
 bool parse_track_map_widget(const cJSON* const object, TrackMapWidgetConfiguration& config,
@@ -48,7 +70,9 @@ bool parse_track_map_widget(const cJSON* const object, TrackMapWidgetConfigurati
          parse_car_colors(object, config, kName, failure) &&
          read_boolean(object, "fit_rotation", config.fit_rotation, kName, failure) &&
          read_integer(object, "rotation_deg", config.rotation_deg, kName, failure) &&
-         read_integer(object, "refresh_ms", config.refresh_ms, kName, failure);
+         read_integer(object, "refresh_ms", config.refresh_ms, kName, failure) &&
+         parse_follow_view(object, config, kName, failure) &&
+         parse_positions(object, config, kName, failure);
 }
 
 }

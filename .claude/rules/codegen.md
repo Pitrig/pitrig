@@ -37,16 +37,21 @@ banner.
   `device-configuration.md` and `control-protocol.md`.
 - `telemetry_catalog` — `telemetry/telemetry_catalog.json` and
   `telemetry/simhub_generic_mappings.json` →
-  `firmware/services/telemetry/include/telemetry_catalog_generated.hpp`,
-  `firmware/services/telemetry/protocols/simhub/include/simhub_catalog_generated.hpp`,
+  `firmware/services/telemetry/include/telemetry_system_fields_generated.hpp`
+  (the ten fields the firmware reads itself; it knows no other name, ADR 0051),
   `configurator/src/shared/telemetry-catalog.ts`,
   `configurator/src/shared/simhub-data.ts`, `docs/telemetry-catalog.md`,
   `simhub/plugin/Pitrig.SimHub/TelemetryCatalog.g.cs`. Regenerate all consumers
-  together. `telemetry/wire_ids.json` is both input and output: a name keeps the
-  wire id it got first, a removed name keeps its id reserved, and a new field
-  takes the next free one, so no field's id moves between releases; to rename a
-  field and keep its id, rename it in that file too. The mappings'
-  `profile.link` block is the wire contract shared by
+  together. Every field names its wire id (a wheel family names one per wheel in
+  `wire_ids`); `telemetry/released_wire_ids.json` lists every id a release has
+  sent, and the run fails when one of them is missing or names another field, so
+  a new field takes an id that is in neither. `telemetry/telemetry_catalog_v1.json`
+  and `simhub_generic_mappings_v1.json` are the released catalog, frozen: the
+  plugin serves a board on an earlier schema from them, an entry each marked
+  `FieldBoards.V1`, `V2` or `Both`, and a field that kept its wire id under
+  another name names its old one with `released_as`. `label_sets` and
+  `quantities` are the words of coded fields and the unit conversions the
+  configurator writes into a document. The mappings' `profile.link` block is the wire contract shared by
   the plugin and the configurator, and a field the plugin works out names its C#
   computation with `computed`; mappings hold no formulas. A mapping's `games`
   lists which tracked games send the field and gives a game its raw
@@ -55,6 +60,8 @@ banner.
   entries give single games their own source.
   A `format` may be a list of steps, each with `below` or `up_to` a magnitude,
   so a value keeps fewer decimals as it grows.
+  A mapping's `teamlinq` lists `LovelyPlugin.TeamLINQ.*` properties the plugin reads first while
+  its TeamLINQ setting is on (ADR 0052); `{code}` in a wheel family is `wheel_codes` (FL, FR, RL, RR).
 - `led_font` — `fonts/led_bitmap_font.json` (four faces as rows of `#` and
   space) → `firmware/components/led/include/led_font_generated.hpp` and
   `configurator/src/shared/led-font.ts`; both sides need the same glyphs.

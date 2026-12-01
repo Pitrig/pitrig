@@ -39,13 +39,23 @@ export function conditionHolds(
       return value !== threshold
     case 'bit_set':
       return bitSet(value, threshold)
+    case 'unavailable':
+      return false
   }
 }
 
+export function conditionMatches(
+  op: ConditionOperator | undefined,
+  value: number | undefined,
+  threshold: number
+): boolean {
+  if (op === 'unavailable') return value === undefined
+  return value !== undefined && conditionHolds(op, value, threshold)
+}
+
 function matchingRule(effect: LedEffect, watched: number | undefined): number {
-  if (watched === undefined) return -1
   for (const [index, rule] of (effect.color_rules ?? []).entries()) {
-    if (conditionHolds(rule.op, watched, rule.value ?? 0)) return index
+    if (conditionMatches(rule.op, watched, rule.value ?? 0)) return index
   }
   return -1
 }

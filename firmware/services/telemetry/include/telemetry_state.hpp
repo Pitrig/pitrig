@@ -6,7 +6,6 @@
 #include <mutex>
 #include <span>
 
-#include "telemetry_registry.hpp"
 #include "telemetry_types.hpp"
 
 namespace pitrig::telemetry {
@@ -27,23 +26,28 @@ struct StateSlot {
   std::int64_t last_change_us{};
 #endif
   bool available{};
+  bool assigned{};
+  std::uint8_t generation{};
+  SlotAssignment assignment{};
 };
 
 class TelemetryStateService final : public ITelemetryReader {
  public:
   static constexpr std::size_t kStorageBytes =
-      sizeof(StateSlot) * catalog::kFieldCount + alignof(StateSlot);
-
-  explicit TelemetryStateService(const ITelemetryRegistry& registry);
+      sizeof(StateSlot) * kMaximumFields + alignof(StateSlot);
 
   [[nodiscard]] bool attach(std::span<std::uint8_t> storage);
+  [[nodiscard]] std::uint8_t assign(std::uint16_t index, const SlotAssignment& assignment);
+  void release(std::uint16_t index);
   [[nodiscard]] CommitResult apply(const TelemetryUpdate& update);
   [[nodiscard]] TelemetryRead read(Handle handle) const override;
   [[nodiscard]] bool started() const override;
   [[nodiscard]] std::int64_t last_arrival_us() const override;
 
  private:
-  const ITelemetryRegistry& registry_;
+  void rewrite(StateSlot& slot, bool assigned, const SlotAssignment& assignment);
+  [[nodiscard]] TelemetryRead read_slot(Handle handle, SlotAssignment& assignment) const;
+
   std::mutex mutex_;
   std::span<StateSlot> slots_{};
   std::uint64_t revision_{};

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 #include <span>
 
@@ -27,8 +28,13 @@ struct Layout {
   std::span<lv_obj_t* const> screens{};
   std::span<lv_obj_t* const> containers{};
   std::span<lv_obj_t* const> pages{};
+  std::span<lv_obj_t* const> layers{};
 
   [[nodiscard]] lv_obj_t* screen(const std::uint8_t index) const {
+    if (configuration::is_layer_surface(index)) {
+      const std::size_t layer = index - configuration::kMaximumScreens;
+      return layer < layers.size() ? layers[layer] : nullptr;
+    }
     return index < screens.size() ? screens[index] : nullptr;
   }
 

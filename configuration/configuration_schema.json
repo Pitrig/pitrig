@@ -1,5 +1,5 @@
 {
-  "schema_version": 27,
+  "schema_version": 29,
   "description": "Single source of truth for the Pitrig device configuration contract. Firmware structures, parser key allow-lists, configurator types and validation, and the public property documentation are generated from this file. Run python3 -m tools.codegen.configuration_schema after editing.",
 
   "documents": {
@@ -10,7 +10,7 @@
       "doc": "The screens and every widget on them. The one document large enough to need the full payload bound, and the only one a live apply rebuilds in place."
     },
     "modules": {
-      "sections": ["hardware", "inputs"],
+      "sections": ["hardware", "inputs", "module_fields", "module_label_sets"],
       "max_payload": 32768,
       "reboot_required": false,
       "doc": "Peripherals beyond the display: the addressable LED outputs, and which PC inputs press the logical buttons the dashboard's controls act on. Separate from the dashboard so that adding one costs neither its bytes nor its restarts, and sized to carry a matrix's artwork inline rather than as an uploaded asset."
@@ -36,6 +36,14 @@
       "value": 255,
       "doc": "Ordered widget references per screen, and the largest a uint8 count can address — which is what sets it. It is no longer the sum of the per-type caps below: the pool is dashboard-wide and deliberately larger than one screen, so four screens share it instead of each being able to hold all of it. What bounds the widgets across every screen is the pool itself, and what bounds a document is kMaximumPayloadSize, which at the ~350 bytes of compact JSON a widget measures carries fewer widgets than the pools could hold."
     },
+    "kMaximumSharedLayers": {
+      "value": 4,
+      "doc": "Shared layers one dashboard may hold (ADR 0048). Each is one widget tree drawn above every screen it names, so a widget shown on several screens costs its pools and its payload once."
+    },
+    "kMaximumWidgetsPerLayer": {
+      "value": 64,
+      "doc": "Ordered widget references at the top level of one shared layer. A layer holds the parts several screens repeat — a column, a row, a few slots — rather than a whole screen, and every top-level reference costs static memory in each configuration copy."
+    },
     "kMaximumWidgetsPerContainer": {
       "value": 32,
       "doc": "Ordered widget references inside one container: a shape, or one page of a slot. A container is an area of a screen rather than a screen, so it needs far fewer than a screen does."
@@ -57,7 +65,7 @@
       "doc": "Text widget storage for the whole dashboard, and the largest pool because a dense dashboard spends most of its widgets here: a tyre quadrant alone is eight readouts. Widget storage costs external RAM only, so what bounds this is the frame rather than memory - see ADR 0026."
     },
     "kMaximumShapeWidgets": {
-      "value": 128,
+      "value": 240,
       "doc": "Shape widget storage for the whole dashboard. Shapes carry a dashboard's layout and hold other widgets, so this is the most generous cap after text: every container spends one, and a dense screen spends them faster than it spends any gauge."
     },
     "kMaximumSlotWidgets": {
@@ -87,6 +95,18 @@
     "kMaximumTrackMapWidgets": {
       "value": 4,
       "doc": "Track map storage for the whole dashboard. Each instance keeps a picture of the outline as large as its box in external RAM, and one map a screen is as many as a dashboard needs."
+    },
+    "kMaximumTableWidgets": {
+      "value": 2,
+      "doc": "Table storage for the whole dashboard. A table is one widget however many cells it draws; it keeps a copy of each row, which is why the cap is small."
+    },
+    "kMaximumTableRows": {
+      "value": 12,
+      "doc": "Rows in one table, each bound to one packed text field (ADR 0050)."
+    },
+    "kMaximumTableColumns": {
+      "value": 8,
+      "doc": "Columns in one table."
     },
     "kMaximumIndicatorSegments": {
       "value": 16,
@@ -157,8 +177,45 @@
       "doc": "Storage for the dotted property path reported with a rejection, including the terminator."
     },
     "kValueBindingCapacity": {
-      "value": 40,
-      "doc": "Canonical telemetry field name storage including the terminator (39 usable bytes). Must match CANONICAL_NAME_CAPACITY in tools/codegen/telemetry_catalog."
+      "value": 4,
+      "host_value": 40,
+      "doc": "A binding as the board stores it: the field's wire id, one or two characters, with the terminator. Files and the configurator hold the canonical name there instead, up to host_value including the terminator, which must match CANONICAL_NAME_CAPACITY in tools/codegen/telemetry_catalog (ADR 0051)."
+    },
+    "kMaximumDashboardFields": {
+      "value": 255,
+      "doc": "Entries of the dashboard's field table: every field its widgets, rules and controls read, and the source of each derived one (ADR 0051)."
+    },
+    "kMaximumModuleFields": {
+      "value": 64,
+      "doc": "Entries of the modules document's field table, for the LED effects' sources and conditions (ADR 0051)."
+    },
+    "kMaximumBoundFields": {
+      "value": 320,
+      "doc": "Fields one board keeps a state slot for: the union of both documents' tables and the fields the firmware reads itself (ADR 0051)."
+    },
+    "kMaximumLabelSets": {
+      "value": 16,
+      "doc": "Label sets the dashboard holds: one per coded field its texts show as words, such as a gear or a forecast (ADR 0051)."
+    },
+    "kMaximumModuleLabelSets": {
+      "value": 8,
+      "doc": "Label sets the modules document holds, for the LED text effects (ADR 0051)."
+    },
+    "kMaximumFieldLabels": {
+      "value": 12,
+      "doc": "Codes one label set names; a code it leaves out shows as its number."
+    },
+    "kFieldLabelCapacity": {
+      "value": 16,
+      "doc": "Label storage including the terminator (15 usable bytes)."
+    },
+    "kMaximumUnitSets": {
+      "value": 8,
+      "doc": "Unit sets the dashboard holds: one per units field whose value picks how a number is converted (ADR 0051)."
+    },
+    "kMaximumUnitChoices": {
+      "value": 4,
+      "doc": "Conversions one unit set offers, one per value of its units field."
     },
     "kValueAffixCapacity": {
       "value": 16,
@@ -256,9 +313,9 @@
       "value": 600000,
       "doc": "Longest a dismissed slot page stays away when its dismissal is timed: ten minutes."
     },
-    "kLedTelemetryIdleMs": {
+    "kTelemetryIdleMs": {
       "value": 2000,
-      "doc": "Silence after which the telemetry_idle gate starts holding. Long enough that a pause between lines is not an outage, short enough that a closed game is noticed before the lamps look stuck."
+      "doc": "Silence after which the telemetry_idle gate of a lamp effect and the telemetry_idle trigger of a screen rule start holding. Long enough that a pause between lines is not an outage, short enough that a closed game is noticed before the lamps or the screen look stuck."
     },
     "kMaximumRealMagnitude": {
       "value": 1000000000,
@@ -287,18 +344,28 @@
       "cpp_header": "time_transform.hpp",
       "typescript": "TimeTransform",
       "keys": ["format"],
-      "doc": "Stateless time formatting configuration owned by utils/transformers/time_transform. format is duration_ms (MM:SS.mmm, a lap), clock_ms (HH:MM:SS, a session or stint clock), signed_duration_ms (+S.mmm, a delta), compact_duration_ms (M:SS.mmm, or S.mmm under a minute: a lap or a sector), compact_clock_ms (M:SS, or H:MM:SS from an hour), signed_digits_ms (a delta in four digits whose point moves: +0.214, +12.35, -123.5) or split_ms (S.mmm, M:SS.s from a minute and M:SS from ten: a sector that keeps six characters)."
+      "doc": "Stateless time formatting configuration owned by utils/transformers/time_transform. format is duration_ms (MM:SS.mmm, a lap), clock_ms (HH:MM:SS, a session or stint clock), signed_duration_ms (+S.mmm, a delta), compact_duration_ms (M:SS.mmm, or S.mmm under a minute: a lap or a sector), compact_clock_ms (M:SS, or H:MM:SS from an hour), signed_digits_ms (a delta in four digits whose point moves: +0.214, +12.35, -123.5) split_ms (S.mmm, M:SS.s from a minute and M:SS from ten: a sector that keeps six characters), hours_minutes_ms (HH:MM in whole hours: a time of day, or a countdown from an hour), minutes_ms (MM, whole minutes) or seconds_ms (SS, the seconds of the minute), the last three being parts of one clock drawn in two sizes, or lap_ms (M:SS.mmm with the minutes always written, 0:12.770 under a minute: a lap as SimHub dashboards show it)."
     },
     "NumberTransformConfig": {
       "cpp": "transformers::number_transform::Config",
       "cpp_header": "number_transform.hpp",
       "typescript": "NumberTransform",
-      "keys": ["decimals", "scale", "offset"],
-      "doc": "Stateless linear number formatting owned by utils/transformers/number_transform. The value is rendered as value * scale + offset with a fixed decimal count, which is how unit conversion is expressed; the device knows no unit names."
+      "keys": ["decimals", "scale", "offset", "absolute", "significant"],
+      "doc": "Stateless linear number formatting owned by utils/transformers/number_transform. The value is rendered as value * scale + offset with a fixed decimal count, which is how unit conversion is expressed; the device knows no unit names. absolute drops the sign, so a gain and a loss can share one number beside an arrow that tells them apart. significant, when not 0, drops decimals as the value grows so it keeps at most that many digits: decimals 2 and significant 3 give 5.23, 23.5 and 235."
     }
   },
 
   "enums": {
+    "TelemetryFieldType": {
+      "json_values": ["float32", "int32", "uint32", "boolean", "text"],
+      "default": "float32",
+      "doc": "How the board parses and stores a field's value: the catalog's type for that wire id."
+    },
+    "DerivedFieldRule": {
+      "json_values": ["none", "bit", "column"],
+      "default": "none",
+      "doc": "none for a field the plugin sends; bit reads one bit of source as a boolean; column reads one |-separated column of a text source (ADR 0049)."
+    },
     "HardwareDeviceType": {
       "json_values": ["rgb_strip", "rgb_matrix"],
       "default": "rgb_strip",
@@ -342,7 +409,7 @@
     "LedGate": {
       "json_values": ["always", "conditions", "telemetry_idle"],
       "default": "always",
-      "doc": "When an effect paints at all. always paints on every frame; conditions paints while a rule over condition_source holds; telemetry_idle paints only after kLedTelemetryIdleMs of silence, which is what an idle animation and a lost-link warning both want."
+      "doc": "When an effect paints at all. always paints on every frame; conditions paints while a rule over condition_source holds; telemetry_idle paints only after kTelemetryIdleMs of silence, which is what an idle animation and a lost-link warning both want."
     },
     "LedFont": {
       "json_values": ["regular_4x6", "bold_4x6", "regular_6x8", "bold_6x8"],
@@ -380,9 +447,9 @@
       "doc": "Which part of a widget the colour ramp paints. What content means is the widget type's own business: text paints its label, a bar its fill."
     },
     "ConditionOperator": {
-      "json_values": ["above", "at_or_above", "below", "at_or_below", "equal", "not_equal", "bit_set"],
+      "json_values": ["above", "at_or_above", "below", "at_or_below", "equal", "not_equal", "bit_set", "unavailable"],
       "default": "at_or_above",
-      "doc": "Comparison a styling rule applies to the numeric value of its condition source. bit_set holds while bit number value of the source is 1, counted from 1 like the logical buttons of input.buttons, so a rule can follow one button; it never holds for a value below 1 or above 32."
+      "doc": "Comparison a styling rule applies to the numeric value of its condition source. bit_set holds while bit number value of the source is 1, counted from 1 like the logical buttons of input.buttons, so a rule can follow one button; it never holds for a value below 1 or above 32. unavailable holds while the source has no value, its own value ignored, so a widget, a page, a screen or a lamp can follow a field the game does not send."
     },
     "WidgetActionType": {
       "json_values": ["none", "next_screen", "previous_screen", "goto_screen"],
@@ -410,6 +477,11 @@
       "json_values": ["horizontal", "vertical"],
       "default": "horizontal",
       "doc": "Axis a bar fills along. A vertical bar grows upwards unless it is inverted."
+    },
+    "TrackMapView": {
+      "json_values": ["whole", "follow"],
+      "default": "whole",
+      "doc": "What a track map shows: the whole track fitted in its box, or a closer view that keeps the player in the middle and moves with them."
     },
     "ShapeKind": {
       "json_values": ["rectangle", "ellipse"],
@@ -446,6 +518,11 @@
       "default": "next_event",
       "doc": "How long a raised page stays away once a button dismisses it. next_event brings it back the next time its trigger fires anew: a value that changes again, or a comparison that stops holding and then holds again. timed keeps it away for dismiss_ms whatever happens. session keeps it away until the board restarts or the game starts a new session."
     },
+    "ControlTrigger": {
+      "json_values": ["conditions", "telemetry_idle"],
+      "default": "conditions",
+      "doc": "What holds a screen rule. conditions holds while one of its comparisons over the source holds. telemetry_idle holds while no telemetry has arrived for kTelemetryIdleMs, or none since the board started, which is what an idle screen for a closed game or an unplugged PC wants."
+    },
     "SlotTrigger": {
       "json_values": ["none", "value_changed", "conditions"],
       "default": "none",
@@ -457,7 +534,7 @@
       "doc": "Which table parent_index addresses. Written by the parser, never authored: a widget names its parent by the index of the object that owns its coordinate space, and that object is a screen, a container shape, or one page of a slot."
     },
     "WidgetType": {
-      "json_values": ["text", "shape", "bar", "arc", "indicator", "graph", "image", "slot", "track_map"],
+      "json_values": ["text", "shape", "bar", "arc", "indicator", "graph", "image", "slot", "track_map", "table"],
       "default": "text",
       "doc": "Widget kind discriminator. Selects the compile-time widget descriptor used to build the widget. The order of these values indexes the generated traits table and the parser table, so a new type is appended rather than inserted."
     }
@@ -652,7 +729,8 @@
         { "name": "time", "kind": "external", "external": "TimeTransformConfig", "inline": true },
         { "name": "number", "kind": "external", "external": "NumberTransformConfig", "inline": true },
         { "name": "prefix", "kind": "text", "capacity": "kValueAffixCapacity", "default": "" },
-        { "name": "suffix", "kind": "text", "capacity": "kValueAffixCapacity", "default": "" }
+        { "name": "suffix", "kind": "text", "capacity": "kValueAffixCapacity", "default": "" },
+        { "name": "unit", "kind": "text", "capacity": "kValueBindingCapacity", "default": "", "doc": "Wire id of a units field the dashboard has a unit set for: the choice its value picks replaces scale and offset, so the number shows in the unit SimHub shows. Empty keeps scale and offset as written (ADR 0051)." }
       ]
     },
 
@@ -747,10 +825,11 @@
     "TextSourceConfiguration": {
       "doc": "One canonical telemetry source of a text widget, consumed through a pre-bound typed callback. Its transform affixes are what separate it from the next source, so composing several needs no format string.",
       "fields": [
-        { "name": "binding", "kind": "text", "capacity": "kValueBindingCapacity", "default": "vehicle.speed" },
+        { "name": "binding", "kind": "text", "capacity": "kValueBindingCapacity", "default": "", "doc": "Wire id of the field; the configurator always writes it, and in files a missing one still reads as vehicle.speed." },
         { "name": "modifier_count", "kind": "uint8", "default": 0, "serialized": false },
         { "name": "modifiers", "kind": "array", "struct": "ValueModifier", "capacity": "kMaximumValueModifiers", "count_field": "modifier_count" },
-        { "name": "transform", "kind": "struct", "struct": "ValueTransform" }
+        { "name": "transform", "kind": "struct", "struct": "ValueTransform" },
+        { "name": "smooth", "kind": "bool", "default": true, "doc": "false keeps this source on the value as received when the dashboard smooths numbers." }
       ]
     },
 
@@ -913,6 +992,53 @@
       ]
     },
 
+    "TableRowSource": {
+      "doc": "One row of a table: a packed text field whose cells are separated by |.",
+      "fields": [
+        { "name": "binding", "kind": "text", "capacity": "kValueBindingCapacity", "default": "" }
+      ]
+    },
+
+    "TableColumn": {
+      "doc": "One column of a table: which cell of each row it shows and where.",
+      "fields": [
+        { "name": "cell", "kind": "uint8", "default": 1, "minimum": 1, "maximum": 16, "doc": "Which cell of the row, counted from 1." },
+        { "name": "x_px", "kind": "uint16", "default": 0, "maximum": 2048, "doc": "Left edge of the column inside the table's inner box." },
+        { "name": "width_px", "kind": "uint16", "default": 40, "minimum": 1, "maximum": 2048 },
+        { "name": "alignment", "kind": "enum", "enum": "TextAlignment" },
+        { "name": "font", "kind": "external", "external": "FontSpec" },
+        { "name": "color", "kind": "color", "default": "0xFFFFFF" },
+        { "name": "class_fill", "kind": "bool", "default": false, "doc": "Paints the cell behind its text in the row's class colour, picked by class_cell; a row with no class leaves it clear." },
+        { "name": "state_cell", "kind": "uint8", "default": 0, "maximum": 16, "doc": "Cell that holds a state of 0, 1 or 2 picking this column's text colour from state_0_color to state_2_color, ahead of the player's text colour. 0 picks none." },
+        { "name": "state_0_color", "kind": "optional_color", "default": "kTransparentColor" },
+        { "name": "state_1_color", "kind": "optional_color", "default": "kTransparentColor" },
+        { "name": "state_2_color", "kind": "optional_color", "default": "kTransparentColor", "doc": "Text colour while the state cell holds 2. An omitted state colour keeps the colour the column would use without it." }
+      ]
+    },
+
+    "TableWidgetConfiguration": {
+      "widget_type": "table",
+      "doc": "Rows of packed text fields drawn as columns, such as a standings table (ADR 0050). The widget sorts nothing: each row shows the field it is bound to, and a row whose field is empty draws nothing.",
+      "fields": [
+        { "name": "frame", "kind": "struct", "struct": "WidgetFrame", "flatten": true },
+        { "name": "row_count", "kind": "uint8", "default": 0, "serialized": false },
+        { "name": "rows", "kind": "array", "struct": "TableRowSource", "capacity": "kMaximumTableRows", "count_field": "row_count" },
+        { "name": "column_count", "kind": "uint8", "default": 0, "serialized": false },
+        { "name": "columns", "kind": "array", "struct": "TableColumn", "capacity": "kMaximumTableColumns", "count_field": "column_count" },
+        { "name": "row_height_px", "kind": "uint16", "default": 24, "minimum": 4, "maximum": 400 },
+        { "name": "row_gap_px", "kind": "uint16", "default": 2, "maximum": 200 },
+        { "name": "row_color", "kind": "optional_color", "default": "kTransparentColor", "doc": "Background of every drawn row. Omitted leaves the table's own background." },
+        { "name": "player_cell", "kind": "uint8", "default": 0, "maximum": 16, "doc": "Cell that holds 1 on the player's row. 0 marks no row." },
+        { "name": "player_row_color", "kind": "optional_color", "default": "kTransparentColor", "doc": "Background of the player's row. Omitted keeps row_color." },
+        { "name": "player_text_color", "kind": "optional_color", "default": "kTransparentColor", "doc": "Text colour on the player's row, except in a column that fills by class. Omitted keeps each column's colour." },
+        { "name": "class_cell", "kind": "uint8", "default": 0, "maximum": 16, "doc": "Cell that holds the class index, 1 for the fastest class, for the columns that fill by class. 0 fills none." },
+        { "name": "class_1_color", "kind": "optional_color", "default": "kTransparentColor" },
+        { "name": "class_2_color", "kind": "optional_color", "default": "kTransparentColor" },
+        { "name": "class_3_color", "kind": "optional_color", "default": "kTransparentColor" },
+        { "name": "class_4_color", "kind": "optional_color", "default": "kTransparentColor", "doc": "Colour of the fourth class and of every slower one." }
+      ]
+    },
+
     "TrackMapWidgetConfiguration": {
       "widget_type": "track_map",
       "doc": "The outline of the track being driven, with the player and the other cars on it. The SimHub plugin sends SimHub's own map of the track with every car's place on the lap, so the widget binds no telemetry of its own; until an outline arrives the cars run around a ring. ADR 0043.",
@@ -939,7 +1065,17 @@
         { "name": "class_4_color", "kind": "optional_color", "default": "kTransparentColor", "doc": "Colour of a car of the fourth fastest class and of every slower one. Omitted keeps car_color." },
         { "name": "fit_rotation", "kind": "bool", "default": true, "doc": "Turns each track to the angle at which it fills the box best. False keeps the game's own axes." },
         { "name": "rotation_deg", "kind": "uint16", "default": 0, "maximum": 359, "doc": "Further turn, clockwise, applied after fit_rotation." },
-        { "name": "refresh_ms", "kind": "uint16", "default": 25, "minimum": 20, "maximum": 1000, "doc": "Least time between two redraws of the cars. Each car glides along the lap between two updates from the plugin, so a shorter interval moves the cars more smoothly; each redraw repaints the area the cars cover, so a longer interval costs less frame time on a busy screen." }
+        { "name": "refresh_ms", "kind": "uint16", "default": 25, "minimum": 20, "maximum": 1000, "doc": "Least time between two redraws of the cars. Each car glides along the lap between two updates from the plugin, so a shorter interval moves the cars more smoothly; each redraw repaints the area the cars cover, so a longer interval costs less frame time on a busy screen." },
+        { "name": "view", "kind": "enum", "enum": "TrackMapView" },
+        { "name": "follow_zoom_percent", "kind": "uint16", "default": 300, "minimum": 100, "maximum": 600, "doc": "How much closer the follow view is than the whole track, as a percentage of the whole-track scale. The line and the dots keep their size." },
+        { "name": "source", "kind": "struct", "struct": "ValueSourceConfiguration", "doc": "Speed that pulls the follow view out. Omitted keeps the follow view at one scale." },
+        { "name": "source_present", "kind": "bool", "default": false, "serialized": false },
+        { "name": "zoom_out_from", "kind": "uint16", "default": 100, "doc": "Speed, in the source's own unit, at and below which the follow view keeps follow_zoom_percent." },
+        { "name": "zoom_out_to", "kind": "uint16", "default": 300, "doc": "Speed at and above which the follow view is pulled out by the whole of zoom_out_percent; between the two the pull grows in a straight line." },
+        { "name": "zoom_out_percent", "kind": "uint8", "default": 0, "maximum": 90, "doc": "Share of the follow zoom given up at zoom_out_to. 0 never pulls out." },
+        { "name": "position_color", "kind": "optional_color", "default": "kTransparentColor", "doc": "Colour of the overall position written inside each other car's dot, once the plugin sends the cars in the order of the standings. Omitted writes no positions." },
+        { "name": "player_position_color", "kind": "optional_color", "default": "kTransparentColor", "doc": "Colour of the player's own position inside their dot. Omitted uses position_color." },
+        { "name": "position_font", "kind": "external", "external": "FontSpec", "doc": "Font of the positions. Needed only while position_color is set." }
       ]
     },
 
@@ -965,7 +1101,8 @@
             "indicator": "IndicatorWidgetConfiguration",
             "graph": "GraphWidgetConfiguration",
             "image": "ImageWidgetConfiguration",
-            "track_map": "TrackMapWidgetConfiguration"
+            "track_map": "TrackMapWidgetConfiguration",
+            "table": "TableWidgetConfiguration"
           },
           "doc": "Widgets authored inside this shape, parsed into the dashboard pool exactly as a screen's are. Their geometry is relative to this shape's box. A shape among them nests one level deeper, up to kMaximumNestingDepth."
         }
@@ -976,9 +1113,11 @@
       "doc": "One page of a slot: a set of widgets that share the slot's box and are shown or hidden together. A page has no geometry, no frame and no styling of its own — it is the slot's box, and its widgets are placed relative to it. Pages the tap cycles are the loop; a page with a trigger is raised over the loop while its event lasts, and the first such page in this array wins when several fire at once.",
       "fields": [
         { "name": "in_loop", "kind": "bool", "default": true, "doc": "Includes this page in the sequence a tap cycles. A page left out of the loop is reachable only through its trigger, which is what an alert page wants." },
+        { "name": "loop_while", "kind": "bool", "default": false, "doc": "Keeps this loop page in the sequence a tap cycles only while one of its conditions over source holds, so a page for data the game does not send drops out of the cycle and the slot moves on when it is showing. Needs in_loop, no trigger, a source and at least one condition; another loop page without it must remain." },
         { "name": "trigger", "kind": "enum", "enum": "SlotTrigger" },
-        { "name": "source", "kind": "struct", "struct": "ValueSourceConfiguration", "doc": "Telemetry this page watches. Required by both triggers and rejected without one, so a binding never sits unread." },
+        { "name": "source", "kind": "struct", "struct": "ValueSourceConfiguration", "doc": "Telemetry this page watches. Required by both triggers and by loop_while, and rejected without one, so a binding never sits unread." },
         { "name": "duration_ms", "kind": "uint16", "default": 0, "maximum": "kMaximumHoldMs", "doc": "How long the page stays up after its event fires, after which the slot returns to whichever loop page was last selected. Required by value_changed, which would otherwise show a single frame; with conditions, 0 keeps the page up only while a rule holds. Bounded like a styling hold." },
+        { "name": "change_step", "kind": "float", "default": 0, "doc": "What value_changed counts as a change: the watched value divided by this and rounded has to move, so 1 watches whole degrees of a temperature that arrives in tenths. 0 counts every change. Never negative, and carried only by value_changed." },
         { "name": "dismiss", "kind": "enum", "enum": "SlotDismiss", "doc": "What a dismiss_page button does to this page while it is raised: how long it then stays away. Only a page with a trigger is ever raised, so on any other page this is never read." },
         { "name": "dismiss_ms", "kind": "uint32", "default": 0, "maximum": "kMaximumDismissMs", "doc": "How long a timed dismissal keeps the page away. Required by timed and rejected by the other dismissals." },
         { "name": "condition_count", "kind": "uint8", "default": 0, "serialized": false },
@@ -998,7 +1137,8 @@
             "indicator": "IndicatorWidgetConfiguration",
             "graph": "GraphWidgetConfiguration",
             "image": "ImageWidgetConfiguration",
-            "track_map": "TrackMapWidgetConfiguration"
+            "track_map": "TrackMapWidgetConfiguration",
+            "table": "TableWidgetConfiguration"
           },
           "doc": "Widgets authored on this page, parsed into the dashboard pool exactly as a screen's are. Their geometry is relative to the slot's box. A page costs no nesting level of its own, so these sit exactly where a container shape's children would: one below the slot, up to kMaximumNestingDepth."
         }
@@ -1022,6 +1162,7 @@
       "fields": [
         { "name": "id", "kind": "text", "capacity": "kWidgetIdCapacity", "default": "" },
         { "name": "background_color", "kind": "color", "default": "0x000000" },
+        { "name": "in_loop", "kind": "bool", "default": true, "doc": "Includes this screen in the order swipes and next or previous screen move through. A screen left out is reached only by a screen rule, a goto_screen tap or the return home, and a swipe on it does nothing, which is what an idle screen wants. The first screen, where the board starts, and the home screen stay in the loop." },
         { "name": "widget_count", "kind": "uint8", "default": 0, "serialized": false },
         {
           "name": "widgets",
@@ -1038,9 +1179,49 @@
             "graph": "GraphWidgetConfiguration",
             "image": "ImageWidgetConfiguration",
             "slot": "SlotWidgetConfiguration",
-            "track_map": "TrackMapWidgetConfiguration"
+            "track_map": "TrackMapWidgetConfiguration",
+            "table": "TableWidgetConfiguration"
           },
           "doc": "Heterogeneous widget array discriminated by the type property. Each element is parsed into the dashboard pool for its variant, and the screen keeps a reference to that pool entry. This is the only array a slot may appear in: a slot is built before every container that could hold one, which is what keeps composition to one pass per type."
+        }
+      ]
+    },
+
+    "LayerScreen": {
+      "doc": "One screen a shared layer is drawn on, and where. The offset moves the whole layer on that screen, so a column that sits elsewhere on one screen is still one set of widgets.",
+      "fields": [
+        { "name": "screen", "kind": "text", "capacity": "kWidgetIdCapacity", "default": "", "doc": "Id of the screen. Required, and named once per layer." },
+        { "name": "x", "kind": "int16", "default": 0, "doc": "Horizontal offset of the layer on this screen, in logical pixels." },
+        { "name": "y", "kind": "int16", "default": 0, "doc": "Vertical offset of the layer on this screen, in logical pixels." }
+      ]
+    },
+
+    "SharedLayerConfiguration": {
+      "doc": "Widgets drawn above the widgets of several screens and composed once (ADR 0048). Its widgets are placed in screen coordinates, as on a screen, and moved by the offset of the screen being shown. A slot on a layer is one slot on every screen, so its page and its control bindings are shared.",
+      "fields": [
+        { "name": "id", "kind": "text", "capacity": "kWidgetIdCapacity", "default": "", "doc": "Unique among the layers and never a screen's id, so a goto_screen tap or a screen rule cannot name a layer." },
+        { "name": "screen_count", "kind": "uint8", "default": 0, "serialized": false },
+        { "name": "screens", "kind": "array", "struct": "LayerScreen", "capacity": "kMaximumScreens", "count_field": "screen_count", "doc": "The screens that draw this layer. At least one." },
+        { "name": "widget_count", "kind": "uint8", "default": 0, "serialized": false },
+        {
+          "name": "widgets",
+          "kind": "array",
+          "struct": "WidgetReference",
+          "capacity": "kMaximumWidgetsPerLayer",
+          "count_field": "widget_count",
+          "json_variants": {
+            "text": "TextWidgetConfiguration",
+            "shape": "ShapeWidgetConfiguration",
+            "bar": "BarWidgetConfiguration",
+            "arc": "ArcWidgetConfiguration",
+            "indicator": "IndicatorWidgetConfiguration",
+            "graph": "GraphWidgetConfiguration",
+            "image": "ImageWidgetConfiguration",
+            "slot": "SlotWidgetConfiguration",
+            "track_map": "TrackMapWidgetConfiguration",
+            "table": "TableWidgetConfiguration"
+          },
+          "doc": "Widget array discriminated by the type property and parsed into the dashboard pool exactly as a screen's is, slots included."
         }
       ]
     },
@@ -1066,10 +1247,11 @@
     },
 
     "ControlRule": {
-      "doc": "A game event that brings a screen forward: while one of its comparisons holds the screen is shown, and once none does the dashboard goes back to the screen it left, unless a button moved it in the meantime. The first rule that holds wins.",
+      "doc": "A game event, or a silent link, that brings a screen forward: while the rule holds the screen is shown, and once it does not the dashboard goes back to the screen it left, unless a button moved it in the meantime. The first rule that holds wins.",
       "fields": [
         { "name": "screen", "kind": "text", "capacity": "kWidgetIdCapacity", "default": "" },
-        { "name": "source", "kind": "struct", "struct": "ValueSourceConfiguration", "doc": "Telemetry the comparisons watch. Required, like a slot page's." },
+        { "name": "trigger", "kind": "enum", "enum": "ControlTrigger", "doc": "conditions needs a source and at least one comparison; telemetry_idle takes neither, and carrying either is rejected." },
+        { "name": "source", "kind": "struct", "struct": "ValueSourceConfiguration", "doc": "Telemetry the comparisons watch. Required by conditions, like a slot page's." },
         { "name": "condition_count", "kind": "uint8", "default": 0, "serialized": false },
         { "name": "conditions", "kind": "array", "struct": "ValueCondition", "capacity": "kMaximumWidgetConditions", "count_field": "condition_count" }
       ]
@@ -1088,6 +1270,52 @@
       ]
     },
 
+    "TelemetryFieldEntry": {
+      "doc": "One field a document reads, as the configurator writes it for the board from the catalog: the board needs no catalog of its own (ADR 0051).",
+      "fields": [
+        { "name": "wire", "kind": "text", "capacity": "kValueBindingCapacity", "default": "", "doc": "Wire id the plugin sends the field under and the document's bindings name." },
+        { "name": "type", "kind": "enum", "enum": "TelemetryFieldType" },
+        { "name": "derived", "kind": "enum", "enum": "DerivedFieldRule" },
+        { "name": "argument", "kind": "uint8", "default": 0, "maximum": 63, "doc": "The bit, counted from 1, or the column, counted from 0, a derived field reads." },
+        { "name": "source", "kind": "text", "capacity": "kValueBindingCapacity", "default": "", "doc": "Wire id of the field a derived one reads; it has its own entry in the same table." },
+        { "name": "binding", "kind": "text", "capacity": "kValueBindingCapacity", "default": "", "host_only": true, "doc": "The name the catalog gave this wire id when it was released, so a plugin finds the field it knows by that name. The board never reads it." }
+      ]
+    },
+
+    "FieldLabel": {
+      "doc": "The word one code of a field shows as.",
+      "fields": [
+        { "name": "code", "kind": "int32", "default": 0, "doc": "The code, as the field sends it." },
+        { "name": "text", "kind": "text", "capacity": "kFieldLabelCapacity", "default": "" }
+      ]
+    },
+
+    "FieldLabelSet": {
+      "doc": "The words a coded field shows as wherever a text or an LED text shows it; a code with no label shows as its number (ADR 0051).",
+      "fields": [
+        { "name": "field", "kind": "text", "capacity": "kValueBindingCapacity", "default": "", "doc": "Wire id of the coded field, which has an integer entry in the same document's table." },
+        { "name": "label_count", "kind": "uint8", "default": 0, "serialized": false },
+        { "name": "labels", "kind": "array", "struct": "FieldLabel", "capacity": "kMaximumFieldLabels", "count_field": "label_count" }
+      ]
+    },
+
+    "UnitChoice": {
+      "doc": "One conversion of a unit set, applied as value * scale + offset in place of the number transform's own.",
+      "fields": [
+        { "name": "scale", "kind": "float", "default": 1 },
+        { "name": "offset", "kind": "float", "default": 0 }
+      ]
+    },
+
+    "UnitSet": {
+      "doc": "The conversions a units field picks between: choice n applies while the field holds n, and a value with no choice keeps the transform's own scale and offset (ADR 0051).",
+      "fields": [
+        { "name": "field", "kind": "text", "capacity": "kValueBindingCapacity", "default": "", "doc": "Wire id of the units field, which has an integer entry in the dashboard's table." },
+        { "name": "choice_count", "kind": "uint8", "default": 0, "serialized": false },
+        { "name": "choices", "kind": "array", "struct": "UnitChoice", "capacity": "kMaximumUnitChoices", "count_field": "choice_count" }
+      ]
+    },
+
     "DashboardConfiguration": {
       "doc": "Owns the typed widget storage as one pool shared by every screen; a screen holds only an ordered list of references into it. A screen therefore costs its reference table rather than a full set of widget arrays.",
       "fields": [
@@ -1096,6 +1324,8 @@
         { "name": "controls", "kind": "struct", "struct": "ControlsConfiguration", "doc": "What PC buttons do on this dashboard. Absent means they do nothing here." },
         { "name": "screen_count", "kind": "uint8", "default": 0, "serialized": false },
         { "name": "screens", "kind": "array", "struct": "ScreenConfiguration", "capacity": "kMaximumScreens", "count_field": "screen_count" },
+        { "name": "shared_layer_count", "kind": "uint8", "default": 0, "serialized": false },
+        { "name": "shared_layers", "kind": "array", "struct": "SharedLayerConfiguration", "capacity": "kMaximumSharedLayers", "count_field": "shared_layer_count", "doc": "Widgets several screens draw, stored and composed once and drawn above each named screen's own widgets (ADR 0048)." },
         { "name": "text_widget_count", "kind": "uint8", "default": 0, "serialized": false },
         { "name": "text_widgets", "kind": "array", "struct": "TextWidgetConfiguration", "capacity": "kMaximumTextWidgets", "count_field": "text_widget_count", "serialized": false },
         { "name": "shape_widget_count", "kind": "uint8", "default": 0, "serialized": false },
@@ -1113,7 +1343,15 @@
         { "name": "slot_widget_count", "kind": "uint8", "default": 0, "serialized": false },
         { "name": "slot_widgets", "kind": "array", "struct": "SlotWidgetConfiguration", "capacity": "kMaximumSlotWidgets", "count_field": "slot_widget_count", "serialized": false },
         { "name": "track_map_widget_count", "kind": "uint8", "default": 0, "serialized": false },
-        { "name": "track_map_widgets", "kind": "array", "struct": "TrackMapWidgetConfiguration", "capacity": "kMaximumTrackMapWidgets", "count_field": "track_map_widget_count", "serialized": false }
+        { "name": "track_map_widgets", "kind": "array", "struct": "TrackMapWidgetConfiguration", "capacity": "kMaximumTrackMapWidgets", "count_field": "track_map_widget_count", "serialized": false },
+        { "name": "table_widget_count", "kind": "uint8", "default": 0, "serialized": false },
+        { "name": "table_widgets", "kind": "array", "struct": "TableWidgetConfiguration", "capacity": "kMaximumTableWidgets", "count_field": "table_widget_count", "serialized": false },
+        { "name": "field_count", "kind": "uint8", "default": 0, "serialized": false },
+        { "name": "fields", "kind": "array", "struct": "TelemetryFieldEntry", "capacity": "kMaximumDashboardFields", "count_field": "field_count", "doc": "Every field the dashboard reads (ADR 0051)." },
+        { "name": "label_set_count", "kind": "uint8", "default": 0, "serialized": false },
+        { "name": "label_sets", "json": "labels", "kind": "array", "struct": "FieldLabelSet", "capacity": "kMaximumLabelSets", "count_field": "label_set_count", "doc": "The words the dashboard's coded fields show as (ADR 0051)." },
+        { "name": "unit_set_count", "kind": "uint8", "default": 0, "serialized": false },
+        { "name": "unit_sets", "json": "units", "kind": "array", "struct": "UnitSet", "capacity": "kMaximumUnitSets", "count_field": "unit_set_count", "doc": "The conversions the dashboard's units fields pick between (ADR 0051)." }
       ]
     },
 
@@ -1161,6 +1399,10 @@
         { "name": "device_count", "kind": "uint8", "default": 0, "serialized": false },
         { "name": "hardware", "kind": "array", "struct": "HardwareDeviceConfiguration", "capacity": "kMaximumHardwareDevices", "count_field": "device_count" },
         { "name": "inputs", "kind": "struct", "struct": "InputsConfiguration" },
+        { "name": "module_field_count", "kind": "uint8", "default": 0, "serialized": false },
+        { "name": "module_fields", "json": "fields", "kind": "array", "struct": "TelemetryFieldEntry", "capacity": "kMaximumModuleFields", "count_field": "module_field_count", "doc": "Every field the modules document reads (ADR 0051)." },
+        { "name": "module_label_set_count", "kind": "uint8", "default": 0, "serialized": false },
+        { "name": "module_label_sets", "json": "labels", "kind": "array", "struct": "FieldLabelSet", "capacity": "kMaximumModuleLabelSets", "count_field": "module_label_set_count", "doc": "The words the modules document's coded fields show as on LED text effects (ADR 0051)." },
         { "name": "telemetry_transport_present", "kind": "bool", "default": false, "serialized": false },
         { "name": "telemetry_transport", "kind": "struct", "struct": "TelemetryTransportConfiguration" },
         { "name": "dashboard", "kind": "struct", "struct": "DashboardConfiguration" }

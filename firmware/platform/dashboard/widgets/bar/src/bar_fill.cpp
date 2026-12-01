@@ -47,7 +47,7 @@ void invalidate(const State& state, const lv_area_t& area) {
 
 void add_stop(lv_grad_dsc_t& grad, const std::uint32_t rgb, const float fraction) {
   grad.stops[grad.stops_count++] = {.color = lv_color_hex(rgb),
-                                    .opa = LV_OPA_COVER,
+                                    .opa = configuration::color_alpha(rgb),
                                     .frac = static_cast<std::uint8_t>(fraction * 255.0F + 0.5F)};
 }
 
@@ -63,7 +63,8 @@ void on_draw(lv_event_t* const event) {
   lv_draw_rect_dsc_init(&descriptor);
   descriptor.base.obj = state.fill;
   descriptor.base.part = LV_PART_MAIN;
-  descriptor.bg_opa = opa;
+  descriptor.bg_opa =
+      state.gradient ? opa : LV_OPA_MIX2(opa, configuration::color_alpha(state.ramp.from));
   descriptor.radius = state.radius;
   descriptor.bg_color = lv_color_hex(state.ramp.from);
   if (state.gradient) {

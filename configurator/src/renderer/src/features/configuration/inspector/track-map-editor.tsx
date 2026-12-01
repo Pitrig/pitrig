@@ -9,6 +9,7 @@ import { CheckboxField, ColorField, NumberField, OptionalColorField, SliderField
 import { Group } from './Group'
 import { GROUP_ICONS } from './icons'
 import { BoxEditor, TitleEditor } from './styling-editors'
+import { FollowGroup, PositionsGroup } from './track-map-follow-editor'
 
 type Widget = TrackMapWidgetConfiguration
 type Update = (mutation: (next: Widget) => void) => void
@@ -123,6 +124,8 @@ export function TrackMapEditor({ selection, widget }: { selection: WidgetSelecti
       <TrackGroup widget={widget} update={update} />
       <CarsGroup widget={widget} update={update} />
       <ClassesGroup widget={widget} update={update} />
+      <PositionsGroup widget={widget} update={update} />
+      <FollowGroup widget={widget} update={update} />
       <LayoutGroup widget={widget} update={update} />
       <TitleEditor widget={widget} update={update} />
       <BoxEditor widget={widget} update={update} />

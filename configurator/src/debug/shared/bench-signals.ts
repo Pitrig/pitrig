@@ -20,7 +20,6 @@ export interface BenchSignal {
   maximum: number
   decimals: number
   steps?: number
-  gearText?: boolean
 }
 
 const WIRE_IDS = new Map<string, string>(
@@ -89,18 +88,6 @@ export const BENCH_SIGNALS: readonly BenchSignal[] = [
     decimals: 3
   },
   {
-    id: 'gear',
-    binding: 'transmission.gear',
-    label: 'Gear',
-    waveform: 'steps',
-    frequencyHz: 0.22,
-    minimum: 0,
-    maximum: 7,
-    decimals: 0,
-    steps: 8,
-    gearText: true
-  },
-  {
     id: 'gear_number',
     binding: 'transmission.gear_number',
     label: 'Gear number',
@@ -123,7 +110,7 @@ export const BENCH_SIGNALS: readonly BenchSignal[] = [
   },
   {
     id: 'delta',
-    binding: 'session.lap.delta',
+    binding: 'session.lap.delta_best',
     label: 'Lap delta',
     waveform: 'sine',
     frequencyHz: 0.05,
@@ -194,10 +181,6 @@ export function benchSignalValue(signal: BenchSignal, elapsedMs: number): number
 }
 
 function benchSignalText(signal: BenchSignal, value: number): string {
-  if (signal.gearText) {
-    const gear = Math.round(value)
-    return gear <= 0 ? 'N' : String(gear)
-  }
   return value.toFixed(signal.decimals)
 }
 

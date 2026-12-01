@@ -137,8 +137,13 @@ def markdown_type(field: dict[str, Any], document: dict[str, Any]) -> str:
     if kind == "external":
         return f"`{field['external']}`"
     if kind == "text":
-        capacity = document["limits"][field["capacity"]]["value"]
-        return f"string, max {capacity - 1} bytes"
+        capacity = document["limits"][field["capacity"]]
+        if "host_value" in capacity:
+            return (
+                f"string, max {capacity['value'] - 1} bytes on the board"
+                f" and {capacity['host_value'] - 1} in files"
+            )
+        return f"string, max {capacity['value'] - 1} bytes"
     if kind in SCALAR_RANGES:
         low, high = SCALAR_RANGES[kind]
         minimum = bound(field, "minimum", document)

@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 
 import type { WidgetConfiguration } from '@shared/configuration-schema'
+import { useTemplateSettingsStore } from './template-settings'
 
 export type WidgetSelection =
   | { type: 'screen' }
@@ -32,6 +33,7 @@ interface DashboardEditorStore {
   selection?: WidgetSelection
   selectedIds: string[]
   activeScreenIndex: number
+  activeLayerIndex?: number
   view: EditorView
   locked: Record<string, boolean>
   hidden: Record<string, boolean>
@@ -49,6 +51,7 @@ interface DashboardEditorStore {
   extendSelection: (id: string) => void
   selectMany: (ids: readonly string[]) => void
   setActiveScreen: (index: number) => void
+  setActiveLayer: (index: number) => void
   setSlotPage: (slotId: string, page: number) => void
   setDrillIn: (containerId?: string) => void
   setView: (patch: Partial<EditorView>) => void
@@ -99,7 +102,15 @@ export const useDashboardEditorStore = create<DashboardEditorStore>((set) => ({
   setActiveScreen: (index) =>
     set({
       activeScreenIndex: Math.max(index, 0),
+      activeLayerIndex: undefined,
       selection: undefined,
+      selectedIds: [],
+      drillIn: undefined
+    }),
+  setActiveLayer: (index) =>
+    set({
+      activeLayerIndex: Math.max(index, 0),
+      selection: { type: 'screen' },
       selectedIds: [],
       drillIn: undefined
     }),
@@ -153,11 +164,13 @@ export const useDashboardEditorStore = create<DashboardEditorStore>((set) => ({
         drillIn: current.drillIn === from ? to : current.drillIn
       }
     }),
-  resetEditorState: () =>
+  resetEditorState: () => {
+    useTemplateSettingsStore.getState().reset()
     set({
       selection: undefined,
       selectedIds: [],
       activeScreenIndex: 0,
+      activeLayerIndex: undefined,
       locked: {},
       hidden: {},
       collapsed: {},
@@ -168,4 +181,5 @@ export const useDashboardEditorStore = create<DashboardEditorStore>((set) => ({
       pendingInsert: undefined,
       view: DEFAULT_EDITOR_VIEW,
     })
+  }
 }))

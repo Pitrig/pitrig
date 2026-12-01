@@ -86,6 +86,12 @@ class Collection {
 
   void set_renders_when_hidden(const bool renders) { renders_when_hidden_ = renders; }
 
+  void follow(const std::uintptr_t from, const std::uintptr_t to, const std::size_t size) {
+    for (std::size_t index = 0; index < count_; ++index) {
+      derived().follow_state(states_[index], from, to, size);
+    }
+  }
+
  protected:
   template <typename BuildOne>
   [[nodiscard]] bool build_all(const std::size_t count, BuildOne&& build_one) {
@@ -162,6 +168,11 @@ class Collection {
   }
 
   void render_state(State& state) { state.painter.render(); }
+
+  void follow_state(State& state, const std::uintptr_t from, const std::uintptr_t to,
+                    const std::size_t size) {
+    state.painter.follow(from, to, size);
+  }
 
   void on_released(std::size_t) {}
 

@@ -1,4 +1,4 @@
-const COLOR = /^#[0-9a-fA-F]{6}$/
+const COLOR = /^#(?:[0-9a-fA-F]{2})?[0-9a-fA-F]{6}$/
 
 export function authored<T>(current: T | undefined, fallback: T): boolean {
   if (current === undefined) return false

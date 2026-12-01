@@ -4,8 +4,8 @@ idf_component_register(SRCS "src/rgb_leds.cpp" "src/rgb_frames.cpp"
                             "src/led_surface.cpp"
                        INCLUDE_DIRS "include"
                        PRIV_INCLUDE_DIRS "src"
-                       REQUIRES configuration_contract event_bus led telemetry
+                       REQUIRES configuration_contract event_bus led telemetry value_conditions
                        PRIV_REQUIRES esp_timer esp_system heap logger number_transform
-                                     pitrig_config text_writer value_conditions)
+                                     pitrig_config text_writer)
 
 target_compile_options(${COMPONENT_LIB} PRIVATE -std=c++20)

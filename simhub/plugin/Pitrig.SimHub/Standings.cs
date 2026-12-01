@@ -6,7 +6,7 @@ using GameReaderCommon;
 
 namespace Pitrig.SimHub
 {
-    internal sealed class Standings
+    internal sealed partial class Standings
     {
         private const int NameLength = 12;
         private const int CarLength = 22;
@@ -14,59 +14,84 @@ namespace Pitrig.SimHub
         private const int ClassColours = 4;
         private const string RaceSession = "race";
 
-        private static readonly Dictionary<FieldComputation, Func<Standings, object>> Fields =
-            new Dictionary<FieldComputation, Func<Standings, object>>
+        private const char Separator = '|';
+
+        private static readonly Dictionary<FieldComputation, Func<Standings, string>> Rows =
+            new Dictionary<FieldComputation, Func<Standings, string>>
             {
-                { FieldComputation.StandingsLeaderName, s => s.overall.Leader.Name },
-                { FieldComputation.StandingsLeaderCar, s => s.overall.Leader.Car },
-                { FieldComputation.StandingsLeaderClass, s => s.overall.Leader.Class },
-                { FieldComputation.StandingsLeaderClassIndex, s => s.overall.Leader.ClassIndex },
-                { FieldComputation.StandingsLeaderLastLap, s => s.overall.Leader.LastLap },
-                { FieldComputation.StandingsAheadPosition, s => s.overall.Ahead.Position },
-                { FieldComputation.StandingsAheadName, s => s.overall.Ahead.Name },
-                { FieldComputation.StandingsAheadCar, s => s.overall.Ahead.Car },
-                { FieldComputation.StandingsAheadClass, s => s.overall.Ahead.Class },
-                { FieldComputation.StandingsAheadClassIndex, s => s.overall.Ahead.ClassIndex },
-                { FieldComputation.StandingsAheadGap, s => s.overall.Ahead.Gap },
-                { FieldComputation.StandingsPlayerClass, s => s.overall.Player.Class },
-                { FieldComputation.StandingsPlayerClassIndex, s => s.overall.Player.ClassIndex },
-                { FieldComputation.StandingsPlayerCar, s => s.overall.Player.Car },
-                { FieldComputation.StandingsPlayerGap, s => s.overall.Player.Gap },
-                { FieldComputation.StandingsBehindPosition, s => s.overall.Behind.Position },
-                { FieldComputation.StandingsBehindName, s => s.overall.Behind.Name },
-                { FieldComputation.StandingsBehindCar, s => s.overall.Behind.Car },
-                { FieldComputation.StandingsBehindClass, s => s.overall.Behind.Class },
-                { FieldComputation.StandingsBehindClassIndex, s => s.overall.Behind.ClassIndex },
-                { FieldComputation.StandingsBehindGap, s => s.overall.Behind.Gap },
-                { FieldComputation.ClassStandingsLeaderName, s => s.inClass.Leader.Name },
-                { FieldComputation.ClassStandingsLeaderCar, s => s.inClass.Leader.Car },
-                { FieldComputation.ClassStandingsLeaderLastLap, s => s.inClass.Leader.LastLap },
-                { FieldComputation.ClassStandingsAheadPosition, s => s.inClass.Ahead.Position },
-                { FieldComputation.ClassStandingsAheadName, s => s.inClass.Ahead.Name },
-                { FieldComputation.ClassStandingsAheadCar, s => s.inClass.Ahead.Car },
-                { FieldComputation.ClassStandingsAheadGap, s => s.inClass.Ahead.Gap },
-                { FieldComputation.ClassStandingsAheadInterval, s => s.inClass.Ahead.Interval },
-                { FieldComputation.ClassStandingsPlayerGap, s => s.inClass.Player.Gap },
-                { FieldComputation.ClassStandingsBehindPosition, s => s.inClass.Behind.Position },
-                { FieldComputation.ClassStandingsBehindName, s => s.inClass.Behind.Name },
-                { FieldComputation.ClassStandingsBehindCar, s => s.inClass.Behind.Car },
-                { FieldComputation.ClassStandingsBehindGap, s => s.inClass.Behind.Gap },
-                { FieldComputation.ClassStandingsBehindInterval, s => s.inClass.Behind.Interval }
+                { FieldComputation.StandingsLeaderRow, s => Join(s.overall.Leader.Name, s.overall.Leader.Car, s.overall.Leader.Class, s.overall.Leader.ClassIndex, s.overall.Leader.LastLap) },
+                { FieldComputation.StandingsAheadRow, s => Join(s.overall.Ahead.Position, s.overall.Ahead.Name, s.overall.Ahead.Car, s.overall.Ahead.Class, s.overall.Ahead.ClassIndex, s.overall.Ahead.Gap) },
+                { FieldComputation.StandingsPlayerRow, s => Join(s.overall.Player.Class, s.overall.Player.ClassIndex, s.overall.Player.Car, s.overall.Player.Gap) },
+                { FieldComputation.StandingsBehindRow, s => Join(s.overall.Behind.Position, s.overall.Behind.Name, s.overall.Behind.Car, s.overall.Behind.Class, s.overall.Behind.ClassIndex, s.overall.Behind.Gap) },
+                { FieldComputation.ClassStandingsLeaderRow, s => Join(s.inClass.Leader.Name, s.inClass.Leader.Car, s.inClass.Leader.LastLap) },
+                { FieldComputation.ClassStandingsAheadRow, s => Join(s.inClass.Ahead.Position, s.inClass.Ahead.Name, s.inClass.Ahead.Car, s.inClass.Ahead.Gap, s.inClass.Ahead.Interval) },
+                { FieldComputation.ClassStandingsPlayerRow, s => Join(s.inClass.Player.Gap) },
+                { FieldComputation.ClassStandingsBehindRow, s => Join(s.inClass.Behind.Position, s.inClass.Behind.Name, s.inClass.Behind.Car, s.inClass.Behind.Gap, s.inClass.Behind.Interval) },
+                { FieldComputation.StandingsTable1, s => s.table[0] },
+                { FieldComputation.StandingsTable2, s => s.table[1] },
+                { FieldComputation.StandingsTable3, s => s.table[2] },
+                { FieldComputation.StandingsTable4, s => s.table[3] },
+                { FieldComputation.StandingsTable5, s => s.table[4] },
+                { FieldComputation.StandingsTable6, s => s.table[5] },
+                { FieldComputation.StandingsTable7, s => s.table[6] },
+                { FieldComputation.StandingsTable8, s => s.table[7] },
+                { FieldComputation.StandingsTable9, s => s.table[8] },
+                { FieldComputation.StandingsTable10, s => s.table[9] },
+                { FieldComputation.StandingsTable11, s => s.table[10] },
+                { FieldComputation.RelativeTable1, s => s.relative[0] },
+                { FieldComputation.RelativeTable2, s => s.relative[1] },
+                { FieldComputation.RelativeTable3, s => s.relative[2] },
+                { FieldComputation.RelativeTable4, s => s.relative[3] },
+                { FieldComputation.RelativeTable5, s => s.relative[4] },
+                { FieldComputation.RelativeTable6, s => s.relative[5] },
+                { FieldComputation.RelativeTable7, s => s.relative[6] },
+                { FieldComputation.RelativeTable8, s => s.relative[7] },
+                { FieldComputation.RelativeTable9, s => s.relative[8] },
+                { FieldComputation.RelativeTable10, s => s.relative[9] },
+                { FieldComputation.RelativeTable11, s => s.relative[10] },
+                { FieldComputation.StandingsFastestRow, s => s.fastest }
             };
+
+        private const int TableRows = 11;
+        private const int TableAround = 5;
 
         private Board overall = new Board();
         private Board inClass = new Board();
+        private string[] table = new string[TableRows];
+        private string[] relative = new string[TableRows];
+        private string fastest;
         private double refreshedAt = double.NaN;
 
         public static bool Covers(FieldComputation computation)
         {
-            return Fields.ContainsKey(computation);
+            return Rows.ContainsKey(computation);
         }
 
         public object Value(TelemetryState state, FieldComputation computation)
         {
             if (!state.Now.Equals(refreshedAt)) Refresh(state);
-            return Fields[computation](this);
+            return Rows[computation](this);
+        }
+
+        private static string Join(params object[] columns)
+        {
+            var cells = columns.Select(Cell).ToArray();
+            return cells.All(string.IsNullOrEmpty) ? null : string.Join(Separator.ToString(), cells);
+        }
+
+        private static string Cell(object value)
+        {
+            switch (value)
+            {
+                case null:
+                    return string.Empty;
+                case int whole:
+                    return whole > 0 ? whole.ToString(CultureInfo.InvariantCulture) : string.Empty;
+                case double number:
+                    return number > 0 ? Math.Round(number).ToString(CultureInfo.InvariantCulture) : string.Empty;
+                default:
+                    return value.ToString().Replace(Separator, '/');
+            }
         }
 
         private void Refresh(TelemetryState state)
@@ -78,15 +103,26 @@ namespace Pitrig.SimHub
             {
                 overall = new Board();
                 inClass = new Board();
+                table = new string[TableRows];
+                relative = new string[TableRows];
+                fastest = null;
                 return;
             }
             var racing = state.Status.SessionTypeName?.IndexOf(RaceSession, StringComparison.OrdinalIgnoreCase) >= 0;
-            var cars = opponents.Where(car => car.Position > 0).OrderBy(car => car.Position).ToList();
+            var cars = opponents.Where(car => Place(car) > 0).OrderBy(Place).ToList();
             var indices = ClassIndices(cars);
-            overall = Build(cars, player, car => car.Position, indices, racing, false);
+            overall = Build(cars, player, Place, indices, racing, false);
             var classmates = cars.Where(car => car.CarClass == player.CarClass && car.PositionInClass > 0)
                 .OrderBy(car => car.PositionInClass).ToList();
             inClass = Build(classmates, player, car => car.PositionInClass, indices, racing, true);
+            fastest = Fastest(cars, player, indices);
+            table = Table(cars, player, indices, racing);
+            relative = Relative(cars, player, indices);
+            if (fastest != null)
+            {
+                table[TableRows - 1] = null;
+                relative[TableRows - 1] = null;
+            }
         }
 
         private static Board Build(List<Opponent> cars, Opponent player, Func<Opponent, int> place,
@@ -109,6 +145,12 @@ namespace Pitrig.SimHub
             board.Behind.Gap = GapToLeader(behind, leader, racing, inClass);
             board.Behind.Interval = Interval(behind, player, racing);
             return board;
+        }
+
+        internal static int Place(Opponent car)
+        {
+            var live = Convert.ToInt32(car.LivePosition);
+            return live > 0 ? live : car.Position;
         }
 
         private static Row Describe(Opponent car, Func<Opponent, int> place, Dictionary<string, int> indices)
@@ -186,7 +228,7 @@ namespace Pitrig.SimHub
                 : Trim(words[words.Length - 1].ToUpperInvariant(), NameLength);
         }
 
-        private static string ShortClass(string name)
+        internal static string ShortClass(string name)
         {
             if (string.IsNullOrWhiteSpace(name)) return null;
             var compact = new string(name.ToUpperInvariant().Where(char.IsLetterOrDigit).ToArray());

@@ -1,3 +1,4 @@
+import { cssColor } from '@shared/color-alpha'
 import { useId } from 'react'
 import { type ArcWidgetConfiguration, type BarWidgetConfiguration, type GraphWidgetConfiguration, type RgbColor } from '@shared/configuration-schema'
 import { rangeFraction } from '@shared/telemetry-value'
@@ -7,7 +8,7 @@ import { markupId } from './canvas-geometry'
 import { DEFAULT_FILL_COLOR } from './preview-theme'
 import { type PreviewStyle, type PreviewValues, normalizeColor } from './preview-values'
 import { TrackGradientDefinition, WidgetFrameShape } from './frame-shape'
-import { contentArea, cornerRadii, gradientPaint, paintedColor, squareFill } from './preview-geometry-paint'
+import { contentArea, cornerRadii, gradientPaint, paintedColor, squareFill, visibleColor } from './preview-geometry-paint'
 import { graphPlotReserve } from '@shared/widget-box'
 import { deviceFloat } from '@shared/contract-number'
 import { gradientArcSegments } from './arc-gradient'
@@ -38,7 +39,7 @@ export function BarPreview({
   const length = Math.round(span * Math.max(originFraction, fraction)) - offset
   const fromAxisStart = horizontal !== (configuration.inverted ?? false)
   const leading = fromAxisStart ? offset : span - offset - length
-  const fillColor = style.color ?? DEFAULT_FILL_COLOR
+  const fillColor = cssColor(style.color ?? DEFAULT_FILL_COLOR) as string
   const fillPaint = gradientPaint(fillGradientId, fillColor, configuration.fill_grad_color)
   const fillRect = {
     x: horizontal ? inner.x + leading : inner.x,
@@ -58,7 +59,7 @@ export function BarPreview({
           id={fillGradientId}
           from={fillColor}
           via={paintedColor(configuration.fill_grad_mid_color)}
-          to={configuration.fill_grad_color as string}
+          to={cssColor(configuration.fill_grad_color) as string}
           x1={horizontal ? minimumEnd.x : inner.x}
           y1={horizontal ? inner.y : minimumEnd.y}
           x2={horizontal ? maximumEnd.x : inner.x}
@@ -103,7 +104,7 @@ export function ArcPreview({
   const pointer = needlePoints(centerX, centerY, radius, inverted ? fillStart : start + swept)
   const authoredFill = configuration.fill_color ?? DEFAULT_FILL_COLOR
   const fillColor = style.color ?? authoredFill
-  const rampEnd = paintedColor(configuration.fill_grad_color)
+  const rampEnd = visibleColor(configuration.fill_grad_color)
   const gradient = !needle && rampEnd !== undefined && fillColor === authoredFill
 
   return (
@@ -124,21 +125,21 @@ export function ArcPreview({
         {needle ? (
           <line
             {...pointer}
-            stroke={fillColor}
+            stroke={cssColor(fillColor)}
             strokeWidth={thickness}
             strokeLinecap="round"
           />
         ) : swept > 0 && gradient ? (
           <g fill="none" strokeWidth={thickness}>
-            {gradientArcSegments({ centerX, centerY, radius, sectorStart: start, sectorDegrees: sector, fillStart, sweptDegrees: swept, inverted, from: authoredFill, via: paintedColor(configuration.fill_grad_mid_color) as RgbColor | undefined, to: rampEnd as RgbColor }).map((segment, index) => (
-              <path key={index} d={segment.d} stroke={segment.color} />
+            {gradientArcSegments({ centerX, centerY, radius, sectorStart: start, sectorDegrees: sector, fillStart, sweptDegrees: swept, inverted, from: authoredFill, via: visibleColor(configuration.fill_grad_mid_color) as RgbColor | undefined, to: rampEnd as RgbColor }).map((segment, index) => (
+              <path key={index} d={segment.d} stroke={cssColor(segment.color)} />
             ))}
           </g>
         ) : swept > 0 ? (
           <path
             d={arcPath(centerX, centerY, radius, fillStart, swept)}
             fill="none"
-            stroke={fillColor}
+            stroke={cssColor(fillColor)}
             strokeWidth={thickness}
           />
         ) : null}
@@ -185,7 +186,7 @@ export function GraphPreview({
             y1={y}
             x2={plot.x + plot.width}
             y2={y}
-            stroke={ruled ? style.color : color}
+            stroke={cssColor(ruled ? style.color : color)}
             strokeWidth={width}
             strokeOpacity={0.35}
           />

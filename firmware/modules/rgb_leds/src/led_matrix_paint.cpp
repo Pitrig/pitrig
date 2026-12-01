@@ -161,6 +161,7 @@ void paint_text(const Panel& panel, const configuration::LedEffect& effect,
 }
 
 std::string_view effect_text(const configuration::LedEffect& effect,
+                             const configuration::FieldLabelSet* const labels,
                              const telemetry::TelemetryRead& read, const std::span<char> scratch) {
   const std::string_view prefix = configuration::text_view(effect.text);
   if (!read.handle.valid() || !read.available) {
@@ -168,7 +169,14 @@ std::string_view effect_text(const configuration::LedEffect& effect,
   }
   std::array<char, 24> rendered{};
   std::string_view tail;
-  if (read.handle.type == telemetry::ValueType::text) {
+  std::int64_t code{};
+  const configuration::FieldLabel* const label =
+      labels != nullptr && telemetry::integer_code(read, code)
+          ? configuration::label_for(*labels, code)
+          : nullptr;
+  if (label != nullptr) {
+    tail = configuration::text_view(label->text);
+  } else if (read.handle.type == telemetry::ValueType::text) {
     tail = configuration::text_view(read.value.source_text);
   } else {
     const transformers::number_transform::Config plain{};

@@ -57,9 +57,9 @@ plugin costs SimHub per update.
 
 ## Shift lights
 
-`engine.shift_rpm`, `engine.shift_percent`, `engine.shift_progress` and
-`engine.redline_reached` ([ADR 0036](adr/0036-per-car-shift-lights.md)) come
-from the first source that answers:
+`engine.shift_rpm`, `engine.shift_percent` (100 or more at the shift point) and
+`engine.shift_progress` ([ADR 0036](adr/0036-per-car-shift-lights.md)) come from
+the first source that answers:
 
 | Game | Source |
 | --- | --- |
@@ -86,6 +86,10 @@ SimHub hands pressures over in the unit chosen in its own settings, rounded to t
 mapping's `unit_property` names the property that carries that unit, and the plugin converts back
 into the catalog unit through the `local_units` table, sending an unknown unit empty. SimHub's
 rounding sets the step: 0.01 bar is about 0.15 psi, so SimHub set to psi gives the finest pressure.
+
+With **Use the Lovely Plugin's TeamLINQ values** on, a field whose mapping lists `teamlinq` sources
+reads them first and falls back to its own source when they hold nothing ([ADR 0052](adr/0052-teamlinq-field-source.md)).
+The setting can be turned on only while SimHub has loaded the Lovely Plugin; otherwise the tab links to it.
 
 Damage, weather, the track's grip, electronics, energy and penalties come from
 each game's own data where SimHub's generic data has nothing

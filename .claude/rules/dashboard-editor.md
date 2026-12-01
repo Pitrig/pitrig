@@ -5,7 +5,7 @@ paths:
 
 # Dashboard editor guidance
 
-`features/configuration/` is split five ways, each with its own directory.
+`features/configuration/` is split six ways, each with its own directory.
 
 - `preview/` draws the canvas: `PreviewCanvas` and its chrome, the pure
   geometry in `canvas-geometry.ts`, one renderer per widget type, and the parts
@@ -37,6 +37,12 @@ paths:
   the geometry helpers are not in it, so `panel-store`, `snap-store`,
   `placement`, `geometry-commands` and `insert-template` are imported from their
   own modules.
+- `settings/` is the template-settings authoring: the inspector section, the
+  canvas banner and the cards, over `editor/template-settings*.ts`. A choice is
+  edited by showing it on the canvas; `template-settings-focus.ts` keeps the base
+  document aside, records the diff (`shared/template-settings.ts`) into the
+  choice and gives each choice its own undo history. Whatever replaces the
+  document clears it through `resetEditorState`.
 - `layers/` holds the layer list's parts under `LayersPanel.tsx`; `configs/`
   holds the Configs page's parts under `ConfigsPage.tsx` — the recent list
   (files and the library's copies in one list), the board line with `Load from

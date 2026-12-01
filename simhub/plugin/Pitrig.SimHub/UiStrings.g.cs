@@ -41,51 +41,58 @@ namespace Pitrig.SimHub
         public static string SettingsAverageLaps => Pick(34);
         public static string SettingsAverages => Pick(35);
         public static string SettingsAveragesHint => Pick(36);
-        public static string SettingsFuel => Pick(37);
-        public static string SettingsFuelHint => Pick(38);
-        public static string SettingsFuelMargin => Pick(39);
-        public static string SettingsListenPort => Pick(40);
-        public static string SettingsListenPortHint => Pick(41);
-        public static string SettingsPortRange(object maximum, object minimum) => Fill(Pick(42), "maximum", maximum, "minimum", minimum);
-        public static string SettingsThisMachine(object addresses) => Fill(Pick(43), "addresses", addresses);
-        public static string ShiftsF1RevLights => Pick(44);
-        public static string ShiftsIracingCar => Pick(45);
-        public static string ShiftsIracingGear => Pick(46);
-        public static string ShiftsMaximumRpm => Pick(47);
-        public static string ShiftsNoGame => Pick(48);
-        public static string ShiftsNoShiftData => Pick(49);
-        public static string ShiftsRaceroomUpshift => Pick(50);
-        public static string ShiftsSimhubCarSettings => Pick(51);
-        public static string StatusBoards => Pick(52);
-        public static string StatusCannotReach => Pick(53);
-        public static string StatusConfigurator => Pick(54);
-        public static string StatusConnected => Pick(55);
-        public static string StatusConnecting => Pick(56);
-        public static string StatusCurrentCar => Pick(57);
-        public static string StatusInConfigurator => Pick(58);
-        public static string StatusLeavesPortsAlone => Pick(59);
-        public static string StatusNoBoard => Pick(60);
-        public static string StatusNoBoardHint => Pick(61);
-        public static string StatusNotConnected => Pick(62);
-        public static string StatusNotListening => Pick(63);
-        public static string StatusNotListeningFor(object error) => Fill(Pick(64), "error", error);
-        public static string StatusNothingToSend => Pick(65);
-        public static string StatusNothingToSendTo(object host) => Fill(Pick(66), "host", host);
-        public static string StatusOpenToChange => Pick(67);
-        public static string StatusPortBusy => Pick(68);
-        public static string StatusSafeMode => Pick(69);
-        public static string StatusSendTelemetry => Pick(70);
-        public static string StatusSending(object count) => Fill(Pick(71), "count", count);
-        public static string StatusSendingTo(object count, object host) => Fill(Pick(72), "count", count, "host", host);
-        public static string StatusShiftSource(object source) => Fill(Pick(73), "source", source);
-        public static string StatusStreaming(object firmware, object speed, object values) => Fill(Pick(74), "firmware", firmware, "speed", speed, "values", values);
-        public static string StatusSwitchOffHint => Pick(75);
-        public static string StatusSwitchedOff => Pick(76);
-        public static string StatusTelemetry => Pick(77);
-        public static string TabsAbout => Pick(78);
-        public static string TabsButtons => Pick(79);
-        public static string TabsSettings => Pick(80);
-        public static string TabsStatus => Pick(81);
+        public static string SettingsDataSource => Pick(37);
+        public static string SettingsFuel => Pick(38);
+        public static string SettingsFuelHint => Pick(39);
+        public static string SettingsFuelLapsHint => Pick(40);
+        public static string SettingsFuelMargin => Pick(41);
+        public static string SettingsFuelMarginLaps => Pick(42);
+        public static string SettingsListenPort => Pick(43);
+        public static string SettingsListenPortHint => Pick(44);
+        public static string SettingsLovelyInstall => Pick(45);
+        public static string SettingsLovelyMissing => Pick(46);
+        public static string SettingsPortRange(object maximum, object minimum) => Fill(Pick(47), "maximum", maximum, "minimum", minimum);
+        public static string SettingsTeamLinq => Pick(48);
+        public static string SettingsTeamLinqHint => Pick(49);
+        public static string SettingsThisMachine(object addresses) => Fill(Pick(50), "addresses", addresses);
+        public static string ShiftsF1RevLights => Pick(51);
+        public static string ShiftsIracingCar => Pick(52);
+        public static string ShiftsIracingGear => Pick(53);
+        public static string ShiftsMaximumRpm => Pick(54);
+        public static string ShiftsNoGame => Pick(55);
+        public static string ShiftsNoShiftData => Pick(56);
+        public static string ShiftsRaceroomUpshift => Pick(57);
+        public static string ShiftsSimhubCarSettings => Pick(58);
+        public static string StatusBoards => Pick(59);
+        public static string StatusCannotReach => Pick(60);
+        public static string StatusConfigurator => Pick(61);
+        public static string StatusConnected => Pick(62);
+        public static string StatusConnecting => Pick(63);
+        public static string StatusCurrentCar => Pick(64);
+        public static string StatusInConfigurator => Pick(65);
+        public static string StatusLeavesPortsAlone => Pick(66);
+        public static string StatusNoBoard => Pick(67);
+        public static string StatusNoBoardHint => Pick(68);
+        public static string StatusNotConnected => Pick(69);
+        public static string StatusNotListening => Pick(70);
+        public static string StatusNotListeningFor(object error) => Fill(Pick(71), "error", error);
+        public static string StatusNothingToSend => Pick(72);
+        public static string StatusNothingToSendTo(object host) => Fill(Pick(73), "host", host);
+        public static string StatusOpenToChange => Pick(74);
+        public static string StatusPortBusy => Pick(75);
+        public static string StatusSafeMode => Pick(76);
+        public static string StatusSendTelemetry => Pick(77);
+        public static string StatusSending(object count) => Fill(Pick(78), "count", count);
+        public static string StatusSendingTo(object count, object host) => Fill(Pick(79), "count", count, "host", host);
+        public static string StatusShiftSource(object source) => Fill(Pick(80), "source", source);
+        public static string StatusStreaming(object firmware, object speed, object values) => Fill(Pick(81), "firmware", firmware, "speed", speed, "values", values);
+        public static string StatusSwitchOffHint => Pick(82);
+        public static string StatusSwitchedOff => Pick(83);
+        public static string StatusTelemetry => Pick(84);
+        public static string TabsAbout => Pick(85);
+        public static string TabsButtons => Pick(86);
+        public static string TabsSettings => Pick(87);
+        public static string TabsStatus => Pick(88);
 
         private static bool IsLanguage(string code)
         {
@@ -161,12 +168,19 @@ namespace Pitrig.SimHub
             "Tyre and brake averages over, laps",
             "AVERAGES",
             "The averages take a sample every three seconds outside the pits and last until SimHub restarts.",
+            "DATA SOURCE",
             "FUEL",
             "The fuel margin is added to the fuel to add, in the fuel unit SimHub shows, and a negative one takes fuel off.",
+            "The lap margin adds fuel for that many extra laps at the average consumption.",
             "Fuel margin, litres or gallons",
+            "Fuel margin, laps",
             "Listen port",
             "The configurator sends its requests to this port; its Plugin port must match.",
+            "Get the Lovely Plugin",
+            "The Lovely Plugin is not installed in SimHub",
             "The port must be a number between {minimum} and {maximum}.",
+            "Use the Lovely Plugin's TeamLINQ values when it sends them",
+            "With the Lovely Plugin installed, the lap estimate and delta, tyre pressures and temperatures and the fuel average come from its TeamLINQ data, as Lovely dashboards show them. A value it does not send comes from SimHub as before.",
             "This machine: {addresses}",
             "F1 rev lights",
             "iRacing, this car",
@@ -247,12 +261,19 @@ namespace Pitrig.SimHub
             "Durchschnitt für Reifen und Bremsen, Runden",
             "DURCHSCHNITTSWERTE",
             "Die Durchschnittswerte erfassen außerhalb der Boxengasse alle drei Sekunden einen Messwert und gelten bis zum Neustart von SimHub.",
+            "DATENQUELLE",
             "KRAFTSTOFF",
             "Die Kraftstoffreserve wird zur nachzutankenden Menge addiert, in der Kraftstoffeinheit, die SimHub anzeigt; ein negativer Wert zieht Kraftstoff ab.",
+            "Die Rundenreserve fügt Kraftstoff für so viele zusätzliche Runden beim durchschnittlichen Verbrauch hinzu.",
             "Kraftstoffreserve, Liter oder Gallonen",
+            "Kraftstoffreserve, Runden",
             "Empfangsport",
             "Der Konfigurator sendet seine Anfragen an diesen Port; sein Plugin-Port muss übereinstimmen.",
+            "Lovely Plugin herunterladen",
+            "Das Lovely Plugin ist in SimHub nicht installiert",
             "Der Port muss eine Zahl zwischen {minimum} und {maximum} sein.",
+            "TeamLINQ-Werte des Lovely Plugins verwenden, wenn es sie sendet",
+            "Ist das Lovely Plugin installiert, kommen Rundenprognose und Delta, Reifendruck und -temperatur sowie der Kraftstoffschnitt aus seinen TeamLINQ-Daten, wie Lovely-Dashboards sie zeigen. Ein Wert, den es nicht sendet, kommt wie bisher von SimHub.",
             "Dieser Rechner: {addresses}",
             "F1-Drehzahlleuchten",
             "iRacing, dieses Fahrzeug",
@@ -333,12 +354,19 @@ namespace Pitrig.SimHub
             "Promedios de neumáticos y frenos, en vueltas",
             "PROMEDIOS",
             "Los promedios toman una muestra cada tres segundos fuera de boxes y duran hasta que SimHub se reinicia.",
+            "FUENTE DE DATOS",
             "COMBUSTIBLE",
             "El margen de combustible se suma al combustible que hay que añadir, en la unidad de combustible que muestra SimHub; un margen negativo resta combustible.",
+            "El margen en vueltas añade combustible para esas vueltas extra con el consumo medio.",
             "Margen de combustible, litros o galones",
+            "Margen de combustible, vueltas",
             "Puerto de escucha",
             "El configurador envía sus solicitudes a este puerto; su «Puerto del plugin» debe coincidir.",
+            "Descargar el Lovely Plugin",
+            "El Lovely Plugin no está instalado en SimHub",
             "El puerto debe ser un número entre {minimum} y {maximum}.",
+            "Usar los valores TeamLINQ del Lovely Plugin cuando los envía",
+            "Con el Lovely Plugin instalado, la vuelta estimada y el delta, la presión y la temperatura de los neumáticos y el consumo medio de combustible vienen de sus datos TeamLINQ, como los muestran los dashboards de Lovely. Un valor que no envía viene de SimHub como antes.",
             "Este PC: {addresses}",
             "Luces de RPM de F1",
             "iRacing, este auto",
@@ -419,12 +447,19 @@ namespace Pitrig.SimHub
             "타이어·브레이크 평균 기간, 랩",
             "평균",
             "평균은 피트 밖에서 3초마다 표본을 하나 수집하며 SimHub를 다시 시작할 때까지 유지됩니다.",
+            "데이터 소스",
             "연료",
             "연료 여유분은 SimHub가 표시하는 연료 단위로 보충할 연료에 더해집니다. 음수이면 연료를 줄입니다.",
+            "랩 여유분은 평균 소비량으로 그만큼의 추가 랩에 필요한 연료를 더합니다.",
             "연료 여유분, 리터 또는 갤런",
+            "연료 여유분, 랩",
             "수신 포트",
             "Configurator는 이 포트로 요청을 보냅니다. Configurator의 플러그인 포트와 같아야 합니다.",
+            "Lovely Plugin 받기",
+            "SimHub에 Lovely Plugin이 설치되어 있지 않습니다",
             "포트는 {minimum}에서 {maximum} 사이의 숫자여야 합니다.",
+            "Lovely Plugin이 보낼 때 TeamLINQ 값을 사용",
+            "Lovely Plugin이 설치되어 있으면 예상 랩과 델타, 타이어 압력과 온도, 평균 연료 소비량을 Lovely 대시보드처럼 TeamLINQ 데이터에서 가져옵니다. 보내지 않는 값은 이전처럼 SimHub에서 가져옵니다.",
             "이 컴퓨터: {addresses}",
             "F1 RPM 라이트",
             "iRacing, 현재 차량",
@@ -505,12 +540,19 @@ namespace Pitrig.SimHub
             "Średnie opon i hamulców, okrążenia",
             "ŚREDNIE",
             "Średnie pobierają próbkę co trzy sekundy poza aleją serwisową i obowiązują do ponownego uruchomienia SimHub.",
+            "ŹRÓDŁO DANYCH",
             "PALIWO",
             "Zapas dodaje się do paliwa do zatankowania, w jednostce, którą pokazuje SimHub; ujemny zapas odejmuje paliwo.",
+            "Zapas w okrążeniach dodaje paliwo na tyle dodatkowych okrążeń przy średnim zużyciu.",
             "Zapas paliwa, litry lub galony",
+            "Zapas paliwa, okrążenia",
             "Port nasłuchu",
             "Konfigurator wysyła żądania na ten port; jego „Port wtyczki” musi się zgadzać.",
+            "Pobierz Lovely Plugin",
+            "Lovely Plugin nie jest zainstalowany w SimHub",
             "Port musi być liczbą od {minimum} do {maximum}.",
+            "Używaj wartości TeamLINQ z Lovely Plugin, gdy je wysyła",
+            "Gdy Lovely Plugin jest zainstalowany, szacowany czas okrążenia i delta, ciśnienie i temperatura opon oraz średnie zużycie paliwa pochodzą z jego danych TeamLINQ, tak jak na dashboardach Lovely. Wartość, której nie wysyła, pochodzi z SimHub jak dotąd.",
             "Ten komputer: {addresses}",
             "Kontrolki obrotów F1",
             "iRacing, ten samochód",
@@ -591,12 +633,19 @@ namespace Pitrig.SimHub
             "Середні значення шин і гальм, кіл",
             "СЕРЕДНІ ЗНАЧЕННЯ",
             "Середні значення беруть вимір кожні три секунди поза піт-лейном і зберігаються до перезапуску SimHub.",
+            "ДЖЕРЕЛО ДАНИХ",
             "ПАЛЬНЕ",
             "Запас додається до пального для дозаправлення, в одиницях, які показує SimHub. Від’ємний запас зменшує пальне.",
+            "Запас у колах додає пальне ще на стільки кіл за середньою витратою.",
             "Запас пального, літри або галони",
+            "Запас пального, кола",
             "Порт для прослуховування",
             "Конфігуратор надсилає запити на цей порт; його «Порт плагіна» має збігатися.",
+            "Завантажити Lovely Plugin",
+            "Lovely Plugin не встановлено в SimHub",
             "Порт має бути числом від {minimum} до {maximum}.",
+            "Брати значення TeamLINQ з Lovely Plugin, коли він їх надсилає",
+            "Коли Lovely Plugin встановлено, оцінка кола й дельта, тиск і температура шин та середня витрата пального беруться з його даних TeamLINQ, як на дашбордах Lovely. Значення, якого він не надсилає, береться з SimHub, як раніше.",
             "Цей комп’ютер: {addresses}",
             "Індикатори обертів F1",
             "iRacing, цей автомобіль",

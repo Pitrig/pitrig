@@ -27,6 +27,8 @@ import { effectiveBoard, listedDashboards } from './dashboard-listing'
 import { TemplateCard } from './TemplateCard'
 import { OpenTemplateFileButton, ShareTemplateButton } from './TemplateFileButtons'
 import { VariantDialog } from './VariantDialog'
+import { PartsDialog } from './PartsDialog'
+import { assembleParts, type PartChoice } from '@shared/template-parts'
 import { useInsertScreenStore } from './insert-screen-store'
 import { NO_TEMPLATES, useTemplatesStore } from './templates-store'
 import { t } from '@shared/ui-text'
@@ -57,6 +59,7 @@ export function DashboardSection({
   const [report, setReport] = useState<LayoutTransferResult>()
   const [applied, setApplied] = useState<DeviceConfiguration>()
   const [choosing, setChoosing] = useState<{ summary: DashboardTemplateSummary; add: boolean }>()
+  const [arranging, setArranging] = useState<DashboardTemplateSummary>()
 
   const libraryEntries = useFontLibraryStore((state) => state.entries)
   const missing = useMemo(
@@ -76,7 +79,7 @@ export function DashboardSection({
     [templates, board, sort]
   )
 
-  const use = async (summary: DashboardTemplateSummary): Promise<void> => {
+  const use = async (summary: DashboardTemplateSummary, choice?: PartChoice): Promise<void> => {
     if (
       hasLocalDraft &&
       !(await confirmAction(
@@ -95,7 +98,11 @@ export function DashboardSection({
         setError(result.error.message)
         return
       }
-      const adopted = adoptDashboard(result.value.configuration, {
+      const source =
+        choice && summary.parts
+          ? assembleParts(result.value.configuration, summary.parts, choice)
+          : result.value.configuration
+      const adopted = adoptDashboard(source, {
         draft,
         board: session?.info.boardId,
         display: session?.info.display,
@@ -198,7 +205,7 @@ export function DashboardSection({
                     disabled={busy}
                     title={t('templates.dashboardSection.replaceEverythingYouHaveOpen')}
                     onClick={() =>
-                      summary.variants ? setChoosing({ summary, add: false }) : void use(summary)
+                      summary.variants ? setChoosing({ summary, add: false }) : summary.parts ? setArranging(summary) : void use(summary)
                     }
                   >
                     {t('templates.dashboardSection.use')}</Button>
@@ -236,7 +243,21 @@ export function DashboardSection({
           onPick={(variant) => {
             setChoosing(undefined)
             if (choosing.add) openPicker(variant)
+            else if (variant.parts) setArranging(variant)
             else void use(variant)
+          }}
+        />
+      ) : null}
+
+      {arranging?.parts ? (
+        <PartsDialog
+          name={arranging.name}
+          parts={arranging.parts}
+          onClose={() => setArranging(undefined)}
+          onPick={(choice) => {
+            const summary = arranging
+            setArranging(undefined)
+            void use(summary, choice)
           }}
         />
       ) : null}

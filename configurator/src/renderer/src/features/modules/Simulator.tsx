@@ -3,7 +3,7 @@ import { Pause, Play, RotateCcw } from 'lucide-react'
 import type { HardwareDeviceConfiguration } from '@shared/configuration-schema'
 import { useDeviceStore } from '@/features/device/device-store'
 import { t } from '@shared/ui-text'
-import { gearText, simulatedValue, type SimulatorControl } from './simulator-controls'
+import { gearName, simulatedValue, type SimulatorControl } from './simulator-controls'
 import { followsSimHub, useSimulatorStore, type TelemetryState } from './simulator-store'
 
 
@@ -12,7 +12,7 @@ const CHIP_ON = 'border-sky-500/50 bg-sky-500/20 text-sky-200'
 const CHIP_OFF = 'hover:bg-white/5'
 
 function shown(control: SimulatorControl, value: number): string {
-  if (control.kind === 'gear') return gearText(control, value)
+  if (control.kind === 'gear') return gearName(value)
   const digits = control.step >= 1 ? 0 : Math.min(3, Math.ceil(-Math.log10(control.step)))
   const suffix = control.unit === 'percent' ? ' %' : ''
   return `${value.toFixed(digits)}${suffix}`

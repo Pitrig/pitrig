@@ -222,7 +222,7 @@ there, listed with its author's credit in `bundled-templates.ts` and opened by
 `bundled-template-library.ts` through the dashboard file service, so `Use` and
 `Add` (`templates:adopt`) bring its images into the library. Entries there that
 share a `variant.family` are listed as one summary carrying `variants`, and the
-card's `Use` and `Add` ask which version through `VariantDialog`. A saved
+card's `Use` and `Add` ask which version through `VariantDialog`; a template whose file carries the optional `settings` section (two slots' pages and named choices, authored in the editor) then lets `Use` ask through `PartsDialog` and `shared/template-parts.ts` (ADR 0023). A saved
 template's card writes its file out through `templates:share`, and each
 section's Open adds a received one through `templates:import`.
 

@@ -5,13 +5,13 @@ from pathlib import Path
 from typing import Any
 
 from ..common import write_or_check
-from . import OUTPUTS, WIRE_LOCK
-from .catalog import generate_wire_lock, load_catalog, load_simhub_mappings
-from .cpp import generate_cpp
+from . import OUTPUTS
+from .catalog import load_catalog, load_simhub_mappings, load_v1_mappings
+from .cpp import generate_system_fields
 from .csharp import generate_csharp
 from .errors import LABEL, fail
 from .markdown import generate_markdown
-from .simhub import generate_simhub, generate_simhub_typescript
+from .simhub import generate_simhub_typescript
 from .typescript import generate_typescript
 
 
@@ -20,8 +20,7 @@ def expected_outputs(
 ) -> dict[Path, str]:
     simhub_profile, simhub_mappings = load_simhub_mappings(document, fields)
     generators = {
-        "cpp": generate_cpp,
-        "simhub": generate_simhub,
+        "system_fields": generate_system_fields,
     }
     games = simhub_profile["games"]
     outputs = {}
@@ -31,14 +30,20 @@ def expected_outputs(
         elif kind == "markdown":
             outputs[path] = generate_markdown(document, fields, simhub_mappings, games)
         elif kind == "csharp":
-            outputs[path] = generate_csharp(simhub_profile, fields, simhub_mappings)
+            v1 = {
+                "document": document["_v1"],
+                "fields": document["_v1"]["_sent"],
+                "mappings": load_v1_mappings(document),
+            }
+            outputs[path] = generate_csharp(
+                simhub_profile, fields, simhub_mappings, v1, document["label_sets"]
+            )
         elif kind == "simhub_typescript":
             outputs[path] = generate_simhub_typescript(
                 simhub_profile, fields, simhub_mappings
             )
         else:
             outputs[path] = generators[kind](document, fields)
-    outputs[WIRE_LOCK] = generate_wire_lock(fields)
     return outputs
 
 

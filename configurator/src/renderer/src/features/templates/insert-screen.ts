@@ -1,4 +1,4 @@
-import { freshWidgetIds, screensOf, screenWidgetsOf, widgetsOf } from '@shared/configuration-access'
+import { freshWidgetIds, layersOf, screensOf, screenWidgetsOf, widgetsOf } from '@shared/configuration-access'
 import { MAXIMUM_SCREENS } from '@shared/configuration-schema'
 import type { ScreenConfiguration } from '@shared/configuration-schema'
 import { validateConfigurationDocument } from '@shared/configuration-validate'
@@ -7,6 +7,7 @@ import { transferConfiguration, type LayoutFit } from '@shared/layout-transfer'
 import { freeScreenId } from '@/features/configuration/dashboard-editor'
 import { useDeviceStore } from '@/features/device/device-store'
 import { t } from '@shared/ui-text'
+import { importedLayers } from './insert-layers'
 
 export function insertScreensFromDocument(
   source: DeviceConfiguration,
@@ -38,7 +39,7 @@ export function insertScreensFromDocument(
   const added: ScreenConfiguration[] = []
   for (const screen of taken) {
     const copy = structuredClone(screen)
-    const id = freeScreenId([...screens, ...added])
+    const id = freeScreenId([...screens, ...added], draft)
     if (copy.id !== undefined) renamed.set(copy.id, id)
     copy.id = id
     copy.widgets = widgetsOf(copy).map((widget) => freshWidgetIds(structuredClone(widget)))
@@ -53,9 +54,24 @@ export function insertScreensFromDocument(
     }
   }
 
+  const existingLayers = layersOf(draft)
+  const takenIds = new Set(
+    [...screens, ...added, ...existingLayers].flatMap((surface) => (surface.id ? [surface.id] : []))
+  )
+  const layers = importedLayers(transferred.configuration, existingLayers, added, renamed, takenIds)
+  const sharedLayers = [...existingLayers, ...layers]
+  const labels = [...(draft.dashboard?.labels ?? [])]
+  for (const set of transferred.configuration.dashboard?.labels ?? []) {
+    if (!labels.some((own) => own.field === set.field)) labels.push(set)
+  }
   const candidate: DeviceConfiguration = {
     ...draft,
-    dashboard: { ...draft.dashboard, screens: [...screens, ...added] }
+    dashboard: {
+      ...draft.dashboard,
+      screens: [...screens, ...added],
+      ...(sharedLayers.length > 0 ? { shared_layers: sharedLayers } : {}),
+      ...(labels.length > 0 ? { labels } : {})
+    }
   }
 
   const validated = validateConfigurationDocument(candidate, {

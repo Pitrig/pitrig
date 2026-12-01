@@ -1,5 +1,5 @@
 import { Fragment } from 'react'
-import { pagesOf, screenWidgetsOf, screensOf } from '@shared/configuration-access'
+import { pagesOf, screenWidgetsOf, screensOf, surfacesOf } from '@shared/configuration-access'
 import type { SlotWidgetConfiguration } from '@shared/configuration-schema'
 import {
   MAXIMUM_SLOT_PAGES,
@@ -17,10 +17,14 @@ import { t } from '@shared/ui-text'
 export function SlotTabs(): React.JSX.Element | null {
   const configuration = useDeviceStore((state) => state.draft)
   const activeScreenIndex = useDashboardEditorStore((state) => state.activeScreenIndex)
+  const activeLayerIndex = useDashboardEditorStore((state) => state.activeLayerIndex)
   const slotPage = useDashboardEditorStore((state) => state.slotPage)
   const setSlotPage = useDashboardEditorStore((state) => state.setSlotPage)
   const drillIn = useDashboardEditorStore((state) => state.drillIn)
-  const slots = screenWidgetsOf(screensOf(configuration)[activeScreenIndex]).filter(
+  const surface = surfacesOf(configuration)[
+    activeLayerIndex === undefined ? activeScreenIndex : screensOf(configuration).length + activeLayerIndex
+  ]
+  const slots = screenWidgetsOf(surface).filter(
     (widget): widget is SlotWidgetConfiguration => widget.type === 'slot'
   )
   const opened = drillIn ? openedChain(configuration, drillIn) : undefined

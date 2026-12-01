@@ -70,6 +70,19 @@ constexpr std::uint32_t kSplitTenthsBelowMinutes = 10;
   return clock && writer.append(".") && writer.append_integer((milliseconds % 1'000) / 100, 1);
 }
 
+[[nodiscard]] bool write_lap(TextWriter& writer, const std::uint32_t milliseconds) {
+  const std::uint32_t total_seconds = milliseconds / 1'000;
+  return writer.append_integer(total_seconds / 60, 1) && writer.append(":") &&
+         writer.append_integer(total_seconds % 60, 2) && writer.append(".") &&
+         writer.append_integer(milliseconds % 1'000, 3);
+}
+
+[[nodiscard]] bool write_hours_minutes(TextWriter& writer, const std::uint32_t milliseconds) {
+  const std::uint32_t total_minutes = milliseconds / 60'000;
+  return writer.append_integer(total_minutes / 60, 2) && writer.append(":") &&
+         writer.append_integer(total_minutes % 60, 2);
+}
+
 struct DigitStep {
   std::uint64_t unit_ms;
   int decimals;
@@ -119,6 +132,14 @@ bool apply(const Config& config, const std::uint32_t value, const std::span<char
       return write_compact_clock(writer, value);
     case Format::split_ms:
       return write_split(writer, value);
+    case Format::hours_minutes_ms:
+      return write_hours_minutes(writer, value);
+    case Format::minutes_ms:
+      return writer.append_integer(value / 60'000, 2);
+    case Format::seconds_ms:
+      return writer.append_integer((value / 1'000) % 60, 2);
+    case Format::lap_ms:
+      return write_lap(writer, value);
     case Format::signed_duration_ms:
     case Format::signed_digits_ms:
       return false;

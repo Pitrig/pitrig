@@ -1,18 +1,23 @@
 import { useId, useMemo } from 'react'
 
 import type { PreviewLayer } from './canvas-geometry'
-import { createPreviewValues } from './preview-values'
+import { createPreviewValues, type PreviewValues } from './preview-values'
 import { WidgetBody } from './WidgetBody'
 
 export function WidgetLayers({
-  layers
+  layers,
+  values: shown,
+  opacity
 }: {
   layers: readonly PreviewLayer[]
+  values?: PreviewValues
+  opacity?: number
 }): React.JSX.Element {
   const prefix = useId()
-  const values = useMemo(() => createPreviewValues(), [])
+  const placeholders = useMemo(() => createPreviewValues(), [])
+  const values = shown ?? placeholders
   return (
-    <>
+    <g opacity={opacity} pointerEvents={shown ? 'none' : undefined}>
       {layers.map((layer, layerIndex) => {
         const clip = layer.clip
           ? { ...layer.clip, x: layer.clip.x - layer.offsetX, y: layer.clip.y - layer.offsetY }
@@ -37,11 +42,12 @@ export function WidgetLayers({
                 values={values}
                 clipId={`${prefix}-widget-${layerIndex}`}
                 behind={layer.behind}
+                ancestors={layer.ancestors}
               />
             </g>
           </g>
         )
       })}
-    </>
+    </g>
   )
 }

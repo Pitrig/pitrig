@@ -132,7 +132,7 @@ python3 -m tools.codegen.control_protocol
 | Generator | Sources | Outputs |
 | --- | --- | --- |
 | `configuration_schema` | `configuration/configuration_schema.json` | the firmware contract and validator headers, `configurator/src/shared/configuration-schema.ts`, `docs/configuration-schema.md` |
-| `telemetry_catalog` | `telemetry/telemetry_catalog.json`, `telemetry/simhub_generic_mappings.json` | the firmware catalog headers, `configurator/src/shared/telemetry-catalog.ts` and `simhub-data.ts`, `docs/telemetry-catalog.md`, `simhub/plugin/Pitrig.SimHub/TelemetryCatalog.g.cs`, `telemetry/wire_ids.json` (the id lock) |
+| `telemetry_catalog` | `telemetry/telemetry_catalog.json`, `telemetry/simhub_generic_mappings.json`, `telemetry/released_wire_ids.json`, the frozen released catalog `telemetry/*_v1.json` | the ten system fields as `firmware/services/telemetry/include/telemetry_system_fields_generated.hpp`, `configurator/src/shared/telemetry-catalog.ts` and `simhub-data.ts`, `docs/telemetry-catalog.md`, `simhub/plugin/Pitrig.SimHub/TelemetryCatalog.g.cs` (ADR 0051) |
 | `led_font` | `fonts/led_bitmap_font.json` | `firmware/components/led/include/led_font_generated.hpp`, `configurator/src/shared/led-font.ts` |
 | `font_catalog` | `fonts/google_fonts_snapshot.json`, `fonts/google_fonts_selection.json` (`--refresh` re-fetches) | `configurator/src/main/font-library/google-fonts-catalog.json` |
 | `ui_strings` | `i18n/en.json`, `uk.json`, `ko.json`, `pl.json`, `de.json`, `es.json` | `configurator/src/shared/ui-string-keys.ts` and one `ui-strings-<locale>.ts` each, read through `t()` in `ui-text.ts`; the `simhub.` keys as `simhub/plugin/Pitrig.SimHub/UiStrings.g.cs` (ADR 0031) |

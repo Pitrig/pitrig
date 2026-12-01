@@ -3,6 +3,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <span>
 
 #include "application_configuration.hpp"
@@ -45,7 +46,7 @@ class Registry final {
     std::size_t retained{};
     for (std::size_t index = 0; index < font_count_; ++index) {
       const Font font = fonts_[index];
-      if (keep(font.spec)) {
+      if (keep(spec_of(font.key))) {
         fonts_[retained] = font;
         ++retained;
       } else {
@@ -59,17 +60,30 @@ class Registry final {
   }
 
  private:
+  static constexpr std::uint8_t kNoFamily = 0xFF;
+
   struct Family {
     font_assets::FamilyId id{};
     std::span<const std::uint8_t> bytes{};
   };
 
+  struct FontKey {
+    std::uint16_t size_px{};
+    std::uint8_t family{kNoFamily};
+    std::uint8_t fallback{kNoFamily};
+
+    [[nodiscard]] bool operator==(const FontKey&) const = default;
+  };
+
   struct Font {
-    FontSpec spec{};
+    FontKey key{};
     lv_font_t* lv_font{};
   };
 
   [[nodiscard]] const Family* find_family(const font_assets::FamilyId& family) const;
+  [[nodiscard]] std::uint8_t family_index(const font_assets::FamilyId& family) const;
+  [[nodiscard]] std::optional<FontKey> key_of(const FontSpec& spec) const;
+  [[nodiscard]] FontSpec spec_of(const FontKey& key) const;
   static void destroy(lv_font_t* font);
 
   std::array<Family, font_assets::kMaximumFamilies> families_{};

@@ -41,6 +41,8 @@ namespace Pitrig.SimHub
         {
             var request = new LinkRequest();
             var wired = false;
+            string fields = null;
+            var catalog = FieldBoards.V1;
             var buttons = new List<KeyValuePair<int, string>>();
             var positions = new List<KeyValuePair<int, string>>();
             foreach (var raw in Encoding.UTF8.GetString(buffer, offset, count).Split('\n'))
@@ -56,7 +58,14 @@ namespace Pitrig.SimHub
                         request.Sequence = number;
                         break;
                     case "fields":
-                        request.Fields = CatalogIndex.OfWireIds(value);
+                        fields = value;
+                        break;
+                    case "schema":
+                        if (int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var schema) &&
+                            schema >= TelemetryCatalog.LinkFieldTablesSchema)
+                        {
+                            catalog = FieldBoards.V2;
+                        }
                         break;
                     case "hold":
                         if (value.Length > 0) request.Holds.Add(value);
@@ -80,6 +89,7 @@ namespace Pitrig.SimHub
                 }
             }
             if (wired) request.Wiring = InputMapping.Of(buttons, positions);
+            if (fields != null) request.Fields = CatalogIndex.OfWireIds(fields, catalog);
             return request;
         }
 

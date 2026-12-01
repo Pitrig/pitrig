@@ -1,5 +1,5 @@
 import { pagesOf, stackOrder, widgetsOf, type WidgetParent } from '@shared/configuration-access'
-import type { ScreenConfiguration, WidgetConfiguration } from '@shared/configuration-schema'
+import type { WidgetConfiguration } from '@shared/configuration-schema'
 
 import { completePlacement } from '../dashboard-editor'
 import { clipsChildren, intersection, visibleSlotPage, type PreviewLayer, type Placement } from './canvas-geometry'
@@ -13,9 +13,10 @@ function paintsBehindChildren(widget: WidgetConfiguration): string | undefined {
 }
 
 export function flattenScreen(
-  screen: ScreenConfiguration | undefined,
+  screen: WidgetParent | undefined,
   slotPage: Record<string, number>,
-  background: string = SCREEN_BACKGROUND
+  background: string = SCREEN_BACKGROUND,
+  origin: { x: number; y: number } = { x: 0, y: 0 }
 ): PreviewLayer[] {
   const emit = (
     parent: WidgetParent,
@@ -23,7 +24,8 @@ export function flattenScreen(
     offsetY: number,
     clip: Placement | undefined,
     parentId: string | undefined,
-    behind: string
+    behind: string,
+    ancestors: readonly WidgetConfiguration[]
   ): PreviewLayer[] =>
     stackOrder(widgetsOf(parent)).flatMap(({ widget, index }) => {
       const layer: PreviewLayer = {
@@ -31,6 +33,7 @@ export function flattenScreen(
         zIndex: widget.z_index ?? 0,
         configurationOrder: index,
         parentId,
+        ancestors,
         offsetX,
         offsetY,
         clip,
@@ -48,11 +51,11 @@ export function flattenScreen(
         : clip
       const inside = (owner: WidgetParent): PreviewLayer[] =>
         emit(owner, offsetX + (box?.x ?? 0), offsetY + (box?.y ?? 0), within, widget.id,
-             paintsBehindChildren(widget) ?? behind)
+             paintsBehindChildren(widget) ?? behind, [...ancestors, widget])
       if (widget.type === 'shape') return [layer, ...inside(widget)]
       if (widget.type !== 'slot') return [layer]
       const page = pagesOf(widget)[visibleSlotPage(widget, slotPage)]
       return page ? [layer, ...inside(page)] : [layer]
     })
-  return screen ? emit(screen, 0, 0, undefined, undefined, background) : []
+  return screen ? emit(screen, origin.x, origin.y, undefined, undefined, background, []) : []
 }

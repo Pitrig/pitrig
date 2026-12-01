@@ -8,10 +8,13 @@ import { WIDGET_ICONS } from './icons'
 import { InfoHint } from './InfoHint'
 import { DashboardSection, ScreenEditor } from './document-sections'
 import { ScreenChangesSection } from './ScreenChangesSection'
+import { TemplateSettingsSection } from '../settings/TemplateSettingsSection'
+import { SharedLayerEditor } from './shared-layer-editor'
 import { GeometryEditor } from './section-editors'
 import { ArcEditor, BarEditor, GraphEditor } from './gauge-editors'
 import { IndicatorEditor } from './indicator-editor'
 import { ImageEditor, ShapeEditor, SlotEditor, TextEditor } from './widget-editors'
+import { TableEditor } from './table-editor'
 import { TrackMapEditor } from './track-map-editor'
 import { Card } from '@/components/ui/card'
 import { useDeviceStore } from '@/features/device/device-store'
@@ -20,6 +23,7 @@ export function WidgetInspector(): React.JSX.Element {
   const configuration = useDeviceStore((state) => state.draft)
   const selection = useDashboardEditorStore((state) => state.selection)
   const activeScreenIndex = useDashboardEditorStore((state) => state.activeScreenIndex)
+  const editingLayer = useDashboardEditorStore((state) => state.activeLayerIndex !== undefined)
   const widget = selectedWidget(configuration, selection)
   const body = useRef<HTMLDivElement>(null)
 
@@ -37,7 +41,9 @@ export function WidgetInspector(): React.JSX.Element {
           ) : (
             <span className="font-semibold">
               {selection?.type === 'screen'
-                ? t('common.screenNumber', { number: activeScreenIndex + 1 })
+                ? editingLayer
+                  ? t('canvas.layerTabs.sharedLayers')
+                  : t('common.screenNumber', { number: activeScreenIndex + 1 })
                 : t('documents.label.dashboard')}
             </span>
           )}
@@ -48,10 +54,15 @@ export function WidgetInspector(): React.JSX.Element {
           <>
             <DashboardSection configuration={configuration} />
             <ScreenChangesSection configuration={configuration} />
+            <TemplateSettingsSection configuration={configuration} />
           </>
         ) : null}
         {configuration && selection?.type === 'screen' ? (
-          <ScreenEditor configuration={configuration} />
+          editingLayer ? (
+            <SharedLayerEditor configuration={configuration} />
+          ) : (
+            <ScreenEditor configuration={configuration} />
+          )
         ) : null}
         {configuration && selection?.type === 'widget' && !widget ? (
           <Hint>{t('inspector.widgetInspector.selectAnExistingWidgetOn')}</Hint>
@@ -70,6 +81,8 @@ export function WidgetInspector(): React.JSX.Element {
               <ImageEditor selection={selection} widget={widget} />
             ) : widget.type === 'track_map' ? (
               <TrackMapEditor selection={selection} widget={widget} />
+            ) : widget.type === 'table' ? (
+              <TableEditor selection={selection} widget={widget} />
             ) : widget.type === 'shape' ? (
               <ShapeEditor selection={selection} widget={widget} />
             ) : widget.type === 'slot' ? (

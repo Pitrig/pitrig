@@ -32,10 +32,16 @@ using ValueReadCallback = telemetry::TelemetryRead (*)(void* context);
 using Alignment = configuration::TextAlignment;
 using Config = configuration::TextWidgetConfiguration;
 
+struct SourceStyle {
+  const configuration::FieldLabelSet* labels{};
+  const configuration::UnitSet* units{};
+  telemetry::Handle unit{};
+};
+
 struct Source {
   ValueReadCallback read{};
   void* read_context{};
-  configuration::ValueTransform transform{};
+  SourceStyle style{};
   std::uint64_t rendered_revision{};
   bool rendered_available{};
   bool free_running{};
@@ -45,10 +51,10 @@ struct State {
   std::array<Source, kMaximumSources> sources{};
   std::size_t source_count{};
   frame::Painter painter{};
+  const Config* config{};
   const telemetry::ITelemetryReader* telemetry{};
   lv_obj_t* container{};
   const lv_font_t* font{};
-  std::array<char, telemetry::kTelemetryTextCapacity> unavailable_text{};
   std::array<char, telemetry::kTelemetryTextCapacity> displayed_text{};
   std::uint32_t color{};
   std::uint32_t unavailable_color{};
@@ -73,6 +79,7 @@ class Collection final : public frame::Collection<Collection, State, kMaximumIns
   friend frame::Collection<Collection, State, kMaximumInstances>;
 
   void render_state(State& state);
+  void follow_state(State& state, std::uintptr_t from, std::uintptr_t to, std::size_t size);
   [[nodiscard]] bool build(State& state, const Layout& layout, const Config& configuration,
                            const WidgetBinding& binding, const fonts::Registry& fonts);
 };

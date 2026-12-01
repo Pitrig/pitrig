@@ -20,11 +20,26 @@ void apply_background_gradient(const Config& config, lv_obj_t* const object) {
     return;
   }
   lv_obj_set_style_bg_grad_color(object, lv_color_hex(config.background_grad_color), LV_PART_MAIN);
+  lv_obj_set_style_bg_main_opa(object, configuration::color_alpha(config.background_color),
+                               LV_PART_MAIN);
+  lv_obj_set_style_bg_grad_opa(object, configuration::color_alpha(config.background_grad_color),
+                               LV_PART_MAIN);
   lv_obj_set_style_bg_grad_dir(
       object,
       config.background_grad_dir == configuration::GradientDirection::horizontal ? LV_GRAD_DIR_HOR
                                                                                  : LV_GRAD_DIR_VER,
       LV_PART_MAIN);
+}
+
+std::uint8_t background_opa(const Config& config, const bool shown) {
+  if (!shown) {
+    return LV_OPA_TRANSP;
+  }
+  const bool gradient = config.background_grad_color != configuration::kTransparentColor;
+  if (gradient) {
+    return LV_OPA_COVER;
+  }
+  return configuration::color_alpha(config.background_color);
 }
 
 void style_container(const Config& config, const Rect& bounds, lv_obj_t* const container) {
@@ -36,12 +51,13 @@ void style_container(const Config& config, const Rect& bounds, lv_obj_t* const c
     lv_obj_set_style_bg_color(container, lv_color_hex(config.background_color), LV_PART_MAIN);
     apply_background_gradient(config, container);
   }
-  lv_obj_set_style_bg_opa(
-      container, has_background && paints_container ? LV_OPA_COVER : LV_OPA_TRANSP, LV_PART_MAIN);
+  lv_obj_set_style_bg_opa(container, background_opa(config, has_background && paints_container),
+                          LV_PART_MAIN);
   lv_obj_set_style_border_color(container, lv_color_hex(config.border.color), LV_PART_MAIN);
   lv_obj_set_style_border_width(container, config.border.width_px, LV_PART_MAIN);
-  lv_obj_set_style_border_opa(container, config.border.width_px == 0 ? LV_OPA_TRANSP : LV_OPA_COVER,
-                              LV_PART_MAIN);
+  const std::uint32_t border = config.border.width_px == 0 ? configuration::kTransparentColor
+                                                           : config.border.color;
+  lv_obj_set_style_border_opa(container, configuration::color_alpha(border), LV_PART_MAIN);
   lv_obj_set_style_radius(container, config.border.radius_px, LV_PART_MAIN);
   lv_obj_set_style_clip_corner(container, square_fill(config), LV_PART_MAIN);
   lv_obj_set_style_border_post(container, square_fill(config), LV_PART_MAIN);
@@ -67,7 +83,7 @@ void style_background_fill(const Config& config, const Rect& bounds, lv_obj_t* c
     lv_obj_set_style_bg_color(fill, lv_color_hex(config.background_color), LV_PART_MAIN);
     apply_background_gradient(config, fill);
   }
-  lv_obj_set_style_bg_opa(fill, has_background ? LV_OPA_COVER : LV_OPA_TRANSP, LV_PART_MAIN);
+  lv_obj_set_style_bg_opa(fill, background_opa(config, has_background), LV_PART_MAIN);
   lv_obj_set_scrollable(fill, false);
   lv_obj_set_clickable(fill, false);
 }

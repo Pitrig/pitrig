@@ -12,19 +12,8 @@ void Controller::step(const std::size_t index, const int delta, const bool wrap)
   if (event_active(*slot)) {
     return;
   }
-  const int count = slot->page_count;
-  const int current = slot->loop_page - slot->first_page;
-  for (int distance = 1; distance < count; ++distance) {
-    int offset = current + (delta > 0 ? distance : -distance);
-    if (!wrap && (offset < 0 || offset >= count)) {
-      return;
-    }
-    offset = ((offset % count) + count) % count;
-    if (pages_[slot->first_page + offset].in_loop) {
-      slot->loop_page = static_cast<std::uint8_t>(slot->first_page + offset);
-      break;
-    }
-  }
+  settle(*slot);
+  slot->loop_page = next_looping(*slot, slot->loop_page, delta, wrap);
   refresh(false);
 }
 

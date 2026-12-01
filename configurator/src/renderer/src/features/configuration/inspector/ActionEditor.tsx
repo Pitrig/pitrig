@@ -1,5 +1,5 @@
 import { screensOf } from '@shared/configuration-access'
-import { MAXIMUM_ACTIONS, WIDGET_ACTION_TYPE_VALUES, type WidgetAction, type WidgetActionType } from '@shared/configuration-schema'
+import { MAXIMUM_ACTIONS, WIDGET_ACTION_TYPE_VALUES, type ScreenConfiguration, type WidgetAction, type WidgetActionType } from '@shared/configuration-schema'
 import { type DeviceConfiguration } from '@shared/device'
 import { actionCount, useDashboardEditorStore } from '../dashboard-editor'
 import { authored } from './authored'
@@ -11,6 +11,16 @@ import { SelectField } from './fields'
 const TAKES_A_TARGET: readonly string[] = WIDGET_ACTION_TYPE_VALUES.filter(
   (entry) => entry !== 'none'
 )
+
+function steppedScreen(screens: readonly ScreenConfiguration[], from: number, delta: number): number {
+  const count = screens.length
+  if (count < 2 || screens[from]?.in_loop === false) return from
+  for (let moved = 1; moved < count; moved += 1) {
+    const next = (from + delta * moved + count * count) % count
+    if (screens[next]?.in_loop !== false) return next
+  }
+  return from
+}
 
 export function ActionEditor({
   configuration,
@@ -71,8 +81,7 @@ export function ActionEditor({
             const index =
               type === 'goto_screen'
                 ? screens.findIndex((screen) => screen.id === action?.screen)
-                : (activeScreenIndex + (type === 'next_screen' ? 1 : screens.length - 1)) %
-                  Math.max(screens.length, 1)
+                : steppedScreen(screens, activeScreenIndex, type === 'next_screen' ? 1 : -1)
             if (index >= 0) setActiveScreen(index)
           }}
         >

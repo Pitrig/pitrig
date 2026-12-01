@@ -13,6 +13,10 @@ enum class Format : std::uint8_t {
   compact_clock_ms,
   signed_digits_ms,
   split_ms,
+  hours_minutes_ms,
+  minutes_ms,
+  seconds_ms,
+  lap_ms,
 };
 
 struct Config {

@@ -159,3 +159,26 @@ applying a template authored for another board, and taking a screen from one.
   thicknesses must fit across the widget. The transfer repairs the values it
   produces, but a hand-authored arc can still be accepted here and rejected by
   the board; closing that gap in the shared validator remains owed.
+
+## Amendment: starter parts (2026-11-27)
+
+Any dashboard template can carry parts and settings in an optional `settings`
+section of its `.pitrigdash` file (a compressed block named in the header; the
+format version stays 2, and an older configurator ignores the section and opens
+the base dashboard). The editor authors it: a setting's choice is recorded as
+the difference between the dashboard the author edits while the choice is shown
+and the base dashboard, and `Use` offers the choices whether or not the template
+has slot pages. A dashboard template can carry the pages
+that may fill two of its slots and the event pages (pop-ups) that ride on them,
+with the slot ids, a per-side page limit and the default arrangement. `Use`
+then asks which page goes left, right or nowhere and which side each pop-up
+opens over, refuses a side with no page, too many pages or more than a slot
+holds, and rewrites only those two slots' pages before the usual transfer. The
+board sees an ordinary dashboard, so the firmware and the schema do not change.
+Every image a part draws is in the starter file, so a page moved or left out
+never strands an image. The parts file may also list settings, each a few
+named choices; a choice is a list of patches, each setting one property path
+of the widgets with a given id or making a slot's loop start on a given page,
+and the first choice leaves the starter as it is. `Add` keeps the starter's own
+arrangement. Widget templates carry no settings.
+

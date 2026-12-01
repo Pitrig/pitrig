@@ -43,6 +43,7 @@ class Controller final {
   struct Page {
     lv_obj_t* object{};
     bool in_loop{};
+    bool loop_while{};
     configuration::SlotTrigger trigger{};
     std::uint8_t condition_count{};
     std::array<configuration::ValueCondition, configuration::kMaximumWidgetConditions> conditions{};
@@ -50,6 +51,7 @@ class Controller final {
     frame::ValueReadCallback read{};
     void* read_context{};
     std::uint16_t duration_ms{};
+    float change_step{};
     double last_value{};
     bool has_last{};
     std::uint32_t started{};
@@ -79,6 +81,11 @@ class Controller final {
   void refresh(bool shown_only);
   void advance(std::size_t index);
   [[nodiscard]] bool raised(Page& page);
+  [[nodiscard]] bool matches(const Page& page) const;
+  [[nodiscard]] bool looping(const Page& page) const;
+  void settle(Slot& slot) const;
+  [[nodiscard]] std::uint8_t next_looping(const Slot& slot, std::uint8_t from, int delta,
+                                          bool wrap) const;
   [[nodiscard]] bool dismissal_holds(Page& page, bool fires);
   [[nodiscard]] std::uint8_t selection(const Slot& slot);
   [[nodiscard]] Slot* find(std::size_t index);

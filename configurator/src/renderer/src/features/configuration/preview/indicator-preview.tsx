@@ -1,3 +1,4 @@
+import { cssColor } from '@shared/color-alpha'
 import { useId } from 'react'
 import { type IndicatorWidgetConfiguration } from '@shared/configuration-schema'
 import { deviceFloat } from '@shared/contract-number'
@@ -39,7 +40,7 @@ export function IndicatorPreview({
       value !== undefined &&
       blinkVisible &&
       fraction >= deviceFloat(segments[index]?.threshold ?? 0)
-    if (lit) return segments[index]?.color ?? '#00C853'
+    if (lit) return cssColor(segments[index]?.color ?? '#00C853')
     return unlitPainted ? (off as string) : undefined
   }
 

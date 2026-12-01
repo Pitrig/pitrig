@@ -24,4 +24,6 @@ void project(const track_map::Outline& outline, const Fit& fit, Projection& proj
 
 [[nodiscard]] bool on_pit_lane(const Projection& projection, float fraction, ScreenPoint& point);
 
+[[nodiscard]] ScreenPoint shown(const State& state, ScreenPoint point);
+
 }

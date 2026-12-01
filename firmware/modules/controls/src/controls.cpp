@@ -150,7 +150,7 @@ void Controls::run() {
 void Controls::tick(const std::uint64_t now_us) {
   follow_buttons(now_us);
   follow_switch();
-  follow_rules();
+  follow_rules(now_us);
   return_home(now_us);
   follow_session();
   store_brightness(now_us, false);

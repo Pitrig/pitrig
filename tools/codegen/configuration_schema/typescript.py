@@ -98,7 +98,7 @@ def generate_typescript(document: dict[str, Any]) -> str:
         lines.extend(
             [
                 "export interface TimeTransform {",
-                "  format?: 'duration_ms' | 'signed_duration_ms' | 'clock_ms' | 'compact_duration_ms' | 'compact_clock_ms' | 'signed_digits_ms' | 'split_ms'",
+                "  format?: 'duration_ms' | 'signed_duration_ms' | 'clock_ms' | 'compact_duration_ms' | 'compact_clock_ms' | 'signed_digits_ms' | 'split_ms' | 'hours_minutes_ms' | 'minutes_ms' | 'seconds_ms' | 'lap_ms'",
                 "}",
                 "",
             ]
@@ -110,6 +110,8 @@ def generate_typescript(document: dict[str, Any]) -> str:
                 "  decimals?: number",
                 "  scale?: number",
                 "  offset?: number",
+                "  absolute?: boolean",
+                "  significant?: number",
                 "}",
                 "",
             ]
@@ -238,7 +240,8 @@ def generate_typescript(document: dict[str, Any]) -> str:
     )
     for struct_name in document["structs"]:
         for owner, field in text_fields(document, document["structs"][struct_name]):
-            limit = document["limits"][field["capacity"]]["value"]
+            capacity = document["limits"][field["capacity"]]
+            limit = capacity.get("host_value", capacity["value"])
             lines.append(f"  '{struct_name}.{json_key(field)}': {limit},")
             del owner
     lines.append("}")

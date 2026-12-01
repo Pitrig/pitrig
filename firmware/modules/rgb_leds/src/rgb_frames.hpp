@@ -12,6 +12,7 @@ struct EffectBinding {
   telemetry::Handle value{};
   telemetry::Handle condition{};
   const configuration::LedSpriteConfiguration* sprite{};
+  const configuration::FieldLabelSet* labels{};
   Area area{};
 };
 

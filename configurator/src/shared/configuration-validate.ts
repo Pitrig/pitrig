@@ -9,6 +9,7 @@ import { findControlsError } from './validate/controls'
 import { findDraftError } from './validate/draft-rules'
 import { findFontError } from './validate/fonts'
 import { findHardwareError } from './validate/hardware'
+import { findLabelSetError } from './validate/labels'
 import { findRangeError } from './validate/ranges'
 import { findUnknownProperty } from './validate/schema-keys'
 import { findScreenError } from './validate/structure'
@@ -111,6 +112,9 @@ function validate(
 
   const fontError = findFontError(configuration)
   if (fontError) return { ok: false, error: fontError }
+
+  const labelError = findLabelSetError(configuration, unknownNames)
+  if (labelError) return { ok: false, error: labelError }
 
   for (const document of CONFIGURATION_DOCUMENT_IDS) {
     const limit = CONFIGURATION_DOCUMENTS[document].maxPayload

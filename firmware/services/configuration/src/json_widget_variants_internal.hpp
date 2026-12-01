@@ -16,4 +16,7 @@ namespace pitrig::configuration::json::variants {
 [[nodiscard]] bool parse_track_map_widget(const cJSON* object, TrackMapWidgetConfiguration& config,
                                           ValidationFailure& failure);
 
+[[nodiscard]] bool parse_table_widget(const cJSON* object, TableWidgetConfiguration& config,
+                                      ValidationFailure& failure);
+
 }

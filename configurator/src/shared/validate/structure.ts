@@ -3,6 +3,7 @@ import {
   MAXIMUM_NESTING_DEPTH,
   MAXIMUM_SCREENS,
   MAXIMUM_WIDGETS_PER_CONTAINER,
+  MAXIMUM_WIDGETS_PER_LAYER,
   MAXIMUM_WIDGETS_PER_SCREEN,
   SCREEN_TRANSITION_VALUES,
   VALUE_SMOOTHING_VALUES,
@@ -13,6 +14,7 @@ import {
 } from '../configuration-schema'
 import {
   WIDGET_POOL_CAPACITIES,
+  layersOf,
   pagesOf,
   widgetsOf,
   type WidgetParent
@@ -24,9 +26,10 @@ import {
   findModifierError,
   findSlotError
 } from './widget-rules'
-import { badColors, badEnum, widgetLabel, type UnknownNames } from './values'
+import { badBoolean, badColors, badEnum, widgetLabel, type UnknownNames } from './values'
 import { findWidgetGeometryError } from './widget-geometry'
 import { findWidgetValueError } from './widget-values'
+import { findSharedLayerError } from './layers'
 import { t } from '../ui-text'
 
 function boardDisplay(
@@ -59,8 +62,12 @@ function findScreenShapeError(screens: readonly ScreenConfiguration[]): string |
     if (typeof screen !== 'object' || screen === null || Array.isArray(screen)) {
       return t('validation.schemaKeys.hereMustBeAnObject', { here: `dashboard.screens[${index}]` })
     }
-    const colorError = badColors(screen, t('common.screenNumber', { number: index + 1 }), ['widgets'])
+    const label = t('common.screenNumber', { number: index + 1 })
+    const colorError = badColors(screen, label, ['widgets'])
     if (colorError) return colorError
+    const loopError = badBoolean(screen.in_loop, label, 'in_loop')
+    if (loopError) return loopError
+    if (index === 0 && screen.in_loop === false) return t('validation.structure.theFirstScreenLeavesTheLoop')
   }
   return undefined
 }
@@ -72,7 +79,11 @@ export function findScreenError(
   const dashboardError = findDashboardError(configuration.dashboard)
   if (dashboardError) return dashboardError
   const screens = configuration.dashboard?.screens
-  if (screens === undefined) return undefined
+  if (screens === undefined) {
+    return configuration.dashboard?.shared_layers === undefined
+      ? undefined
+      : t('validation.sharedLayers.noScreens', { id: '' })
+  }
   if (!Array.isArray(screens)) return t('validation.structure.dashboardScreensMustBeAn')
   if (screens.length > MAXIMUM_SCREENS) {
     return t('validation.structure.aDashboardCarriesAtMost', { mAXIMUM_SCREENS: MAXIMUM_SCREENS, length: screens.length })
@@ -89,6 +100,8 @@ export function findScreenError(
     return t('validation.structure.twoScreensShareTheId', { id: JSON.stringify(duplicateScreen) })
   }
   const display = boardDisplay(configuration)
+  const layerError = findSharedLayerError(configuration.dashboard?.shared_layers, screenIds, display)
+  if (layerError) return layerError
   let actions = 0
   const pool = new Map<WidgetConfiguration['type'], number>()
   const widgetIds: (string | undefined)[] = []
@@ -96,18 +109,15 @@ export function findScreenError(
 
   const walk = (
     parent: WidgetParent,
-    screenIndex: number,
+    surface: { label: string; cap: number },
     originX: number,
     originY: number,
     depth: number
   ): string | undefined => {
     const widgets = widgetsOf(parent)
-    const cap = depth === 0 ? MAXIMUM_WIDGETS_PER_SCREEN : MAXIMUM_WIDGETS_PER_CONTAINER
+    const cap = depth === 0 ? surface.cap : MAXIMUM_WIDGETS_PER_CONTAINER
     if (widgets.length > cap) {
-      const where =
-        depth === 0
-          ? t('common.screenNumber', { number: screenIndex + 1 })
-          : t('validation.structure.aContainer')
+      const where = depth === 0 ? surface.label : t('validation.structure.aContainer')
       return t('validation.structure.whereHoldsLengthWidgetsThe', { where: where, length: widgets.length, cap: cap })
     }
     if (widgets.length > 0 && depth >= MAXIMUM_NESTING_DEPTH) {
@@ -145,7 +155,7 @@ export function findScreenError(
       if (widget.type === 'shape') {
         const nested = walk(
           widget,
-          screenIndex,
+          surface,
           originX + (box?.x ?? 0),
           originY + (box?.y ?? 0),
           depth + 1
@@ -163,7 +173,7 @@ export function findScreenError(
       for (const page of pagesOf(widget)) {
         const nested = walk(
           page,
-          screenIndex,
+          surface,
           originX + (box?.x ?? 0),
           originY + (box?.y ?? 0),
           depth + 1
@@ -175,7 +185,13 @@ export function findScreenError(
   }
 
   for (const [screenIndex, screen] of screens.entries()) {
-    const error = walk(screen, screenIndex, 0, 0, 0)
+    const label = t('common.screenNumber', { number: screenIndex + 1 })
+    const error = walk(screen, { label, cap: MAXIMUM_WIDGETS_PER_SCREEN }, 0, 0, 0)
+    if (error) return error
+  }
+  for (const [layerIndex, layer] of layersOf(configuration).entries()) {
+    const label = t('common.sharedLayerNumber', { number: layerIndex + 1 })
+    const error = walk(layer, { label, cap: MAXIMUM_WIDGETS_PER_LAYER }, 0, 0, 0)
     if (error) return error
   }
 

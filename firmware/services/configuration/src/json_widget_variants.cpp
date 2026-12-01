@@ -50,8 +50,10 @@ namespace {
   constexpr std::string_view kName = "widget.slot.pages";
   return valid_object(object, schema::kSlotPageConfigurationKeys, kName, failure) &&
          read_boolean(object, "in_loop", config.in_loop, kName, failure) &&
+         read_boolean(object, "loop_while", config.loop_while, kName, failure) &&
          read_enum(object, "trigger", config.trigger, slot_trigger_from_name, kName, failure) &&
          read_integer(object, "duration_ms", config.duration_ms, kName, failure) &&
+         read_float(object, "change_step", config.change_step, kName, failure) &&
          read_enum(object, "dismiss", config.dismiss, slot_dismiss_from_name, kName, failure) &&
          read_integer(object, "dismiss_ms", config.dismiss_ms, kName, failure) &&
          parse_slot_page_trigger(object, config, failure);
@@ -146,6 +148,10 @@ const std::array<WidgetParser, kWidgetTypeTraits.size()> kWidgetParsers{{
     [](const cJSON* const object, DashboardConfiguration& dashboard, const std::uint8_t index,
        ValidationFailure& failure) {
       return variants::parse_track_map_widget(object, dashboard.track_map_widgets[index], failure);
+    },
+    [](const cJSON* const object, DashboardConfiguration& dashboard, const std::uint8_t index,
+       ValidationFailure& failure) {
+      return variants::parse_table_widget(object, dashboard.table_widgets[index], failure);
     },
 }};
 

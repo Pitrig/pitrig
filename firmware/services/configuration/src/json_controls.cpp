@@ -27,6 +27,7 @@ namespace {
   constexpr std::string_view kName = "dashboard.controls.rules";
   if (!valid_object(object, schema::kControlRuleKeys, kName, failure) ||
       !read_text(object, "screen", rule.screen, kName, failure) ||
+      !read_enum(object, "trigger", rule.trigger, control_trigger_from_name, kName, failure) ||
       !parse_value_source(object, "source", rule.source, "dashboard.controls.rules.source",
                           failure)) {
     return false;

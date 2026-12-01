@@ -187,12 +187,10 @@ prepared during conversion; a shadow is a per-frame blur in direct mode; and
 auto-fitting fights glyph pre-warming ([ADR 0010](adr/0010-uploaded-font-assets.md)),
 so a widget reports the size it needs instead.
 
-Transparency is accepted and owed the work: colours stay opaque `#RRGGBB` today,
-and the obstacle was always the encoding rather than the feature — packing
-`#RRGGBBAA` would make `#FFFFFFFF` indistinguishable from the
-`kTransparentColor` sentinel every optional colour uses for "unset". The
-sentinel moves out of the value and becomes a presence flag of its own, taking
-the schema break now rather than hiding it in a value nobody authors.
+Transparency is in the colour, as SimHub writes it: `#AARRGGBB`, alpha first.
+The board keeps 255 minus alpha in the top byte, so `#RRGGBB` stays solid and
+only a fully clear white meets the `kTransparentColor` sentinel, which draws
+the same nothing. The graph's raster and a track map's background stay solid.
 
 The bounded caps — per widget type, per source list, per modifier list, per
 string — are embedded-system limits rather than unfinished work. Their values

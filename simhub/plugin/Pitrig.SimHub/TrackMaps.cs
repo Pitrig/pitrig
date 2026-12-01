@@ -32,6 +32,7 @@ namespace Pitrig.SimHub
                 case FieldComputation.TrackMapCars2:
                 case FieldComputation.TrackMapCars3:
                 case FieldComputation.TrackMapCars4:
+                case FieldComputation.TrackMapCarsByPosition:
                     return true;
                 default:
                     return false;
@@ -41,6 +42,7 @@ namespace Pitrig.SimHub
         public object Value(TelemetryState state, FieldComputation computation)
         {
             if (state.Status == null || track == null) return null;
+            if (computation == FieldComputation.TrackMapCarsByPosition) return true;
             if (computation != FieldComputation.TrackMapOutline) return CarField(state, computation);
             cursor = (cursor + 1) % pieces.Length;
             return pieces[cursor];

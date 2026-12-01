@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import json
 from typing import Any
 
+from . import SCHEMA_SOURCE
 from .constants import (
     CANONICAL_NAME_CAPACITY,
     CATEGORY_LABELS,
@@ -11,7 +13,6 @@ from .constants import (
     VALID_RATES,
     VALID_SIMHUB_CONVERSIONS,
     VALID_TYPES,
-    WIRE_ALPHABET,
 )
 from .errors import fail
 from .formats import validate_format
@@ -53,14 +54,36 @@ def validate_simhub_mapping(
         validate_unavailable_rule(field, mapping, conversion)
     if "unit_property" in mapping:
         validate_unit_property(field, mapping, conversion)
+    if "teamlinq" in mapping:
+        validate_teamlinq(field, mapping["teamlinq"], conversion)
+
+
+TEAMLINQ_PREFIX = "LovelyPlugin.TeamLINQ."
+
+
+def validate_teamlinq(field: dict[str, str], sources: Any, conversion: str) -> None:
+    name = field["name"]
+    if conversion not in ("number", "timespan_ms") or not isinstance(sources, list) or not sources:
+        fail(f"teamlinq lists one or more sources for a number field: {name}")
+    for source in sources:
+        if not isinstance(source, dict) or set(source) - {"property", "scale"}:
+            fail(f"a teamlinq source holds a property and an optional scale: {name}")
+        if not isinstance(source.get("property"), str) or not source["property"].startswith(TEAMLINQ_PREFIX):
+            fail(f"a teamlinq property starts with {TEAMLINQ_PREFIX}: {name}")
+        if "{" in source["property"] or "}" in source["property"]:
+            fail(f"a teamlinq property keeps an unknown placeholder: {name}")
+        if not isinstance(source.get("scale", 1), (int, float)):
+            fail(f"a teamlinq scale is a number: {name}")
 
 
 def validate_unit_property(
     field: dict[str, str], mapping: dict[str, Any], conversion: str
 ) -> None:
     name = field["name"]
-    if "property" not in mapping or not isinstance(mapping["unit_property"], str):
-        fail(f"unit_property names the SimHub unit of a generic property: {name}")
+    if ("property" not in mapping and "computed" not in mapping) or not isinstance(
+        mapping["unit_property"], str
+    ):
+        fail(f"unit_property names the SimHub unit of a generic property or a computation: {name}")
     if conversion != "number":
         fail(f"unit_property needs a number conversion: {name}")
     if "unit_factors" not in mapping:
@@ -74,8 +97,11 @@ def validate_local_units(units: Any) -> None:
         if not isinstance(factors, dict) or not factors:
             fail(f"SimHub local_units must name the factors into {unit}")
         for value in factors.values():
-            if isinstance(value, bool) or not isinstance(value, (int, float)) or value <= 0:
-                fail(f"SimHub local unit factors into {unit} must be positive numbers")
+            scale, offset = value if isinstance(value, list) and len(value) == 2 else (value, 0)
+            if any(isinstance(part, bool) or not isinstance(part, (int, float)) for part in (scale, offset)):
+                fail(f"SimHub local units into {unit} are a scale or a [scale, offset] pair")
+            if scale <= 0:
+                fail(f"SimHub local unit scales into {unit} must be positive")
 
 
 def validate_unavailable_rule(
@@ -107,7 +133,7 @@ def validate_parameters(parameters: dict[str, Any]) -> None:
             fail(f"SimHub profile parameter default must lie within its bounds: {name}")
 
 
-def validate_link(link: dict[str, Any]) -> None:
+def validate_link(link: dict[str, Any], frozen: bool) -> None:
     if len(link["magic"]) != 2 or not link["magic"].isascii():
         fail("telemetry link magic must contain two ASCII characters")
     if not 1 <= link["version"] <= 255:
@@ -122,6 +148,11 @@ def validate_link(link: dict[str, Any]) -> None:
         fail("telemetry link payload must be between 64 and 8192 bytes")
     if not 100 <= link["keyframe_interval_ms"] <= 10_000:
         fail("telemetry link keyframe interval must be between 100 and 10000 ms")
+    if frozen:
+        return
+    schema = json.loads(SCHEMA_SOURCE.read_text(encoding="utf-8"))["schema_version"]
+    if not 1 <= link["field_tables_schema"] <= schema:
+        fail("telemetry link field_tables_schema must name a released configuration schema")
 
 
 def validate_field(field: dict[str, str]) -> None:
@@ -152,6 +183,8 @@ def validate_field(field: dict[str, str]) -> None:
         )
     if field["category"] not in CATEGORY_LABELS:
         fail(f"invalid category for {field['name']}: {field['category']}")
+    if "system" in field and (field["system"] is not True or "derived" in field):
+        fail(f"system marks a sent field the firmware reads itself: {field['name']}")
 
 
 def validate_identifier(identifier: str) -> None:
@@ -161,9 +194,3 @@ def validate_identifier(identifier: str) -> None:
         fail(f"wire identifier must be alphanumeric: {identifier}")
 
 
-def automatic_identifier(index: int) -> str:
-    capacity = len(WIRE_ALPHABET) ** 2
-    if index >= capacity:
-        fail("automatic SimHub wire identifier space exhausted")
-    high, low = divmod(index, len(WIRE_ALPHABET))
-    return WIRE_ALPHABET[high] + WIRE_ALPHABET[low]

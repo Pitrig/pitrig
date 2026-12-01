@@ -5,6 +5,7 @@ import {
   wrapInShape,
   useDashboardEditorStore
 } from '../dashboard-editor'
+import { LayerTabs } from './LayerTabs'
 import { ScreenTabs } from './ScreenTabs'
 import { DrillInCrumbs, SlotTabs } from './SlotTabs'
 import { t } from '@shared/ui-text'
@@ -16,6 +17,7 @@ export function ArrangeToolbar(): React.JSX.Element {
   return (
     <div className="flex flex-wrap items-center gap-1.5 text-xs">
       {drillIn ? <DrillInCrumbs /> : <ScreenTabs />}
+      {drillIn ? null : <LayerTabs />}
       <SlotTabs />
       {selectedIds.length >= 1 ? (
         <>

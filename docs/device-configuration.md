@@ -127,7 +127,7 @@ Presence rules:
 Board presets are examples, not inheritance profiles. Applying one preset must
 not silently add unrelated modules, widgets, or transport settings.
 
-Colors use `"#RRGGBB"`.
+Colors use `"#RRGGBB"`, or `"#AARRGGBB"` with alpha first as in SimHub; an LED dims by its alpha.
 
 ## Dashboard widgets
 
@@ -161,6 +161,12 @@ them for one visit, the UART pins with them. A wrong pin costs less than a wrong
 speed: firmware checks the pair against the board's own and refuses a document
 that names another, so it ends in a refused save rather than a dark board.
 
+Shared layers sit beside the screen tabs. A layer opens like a screen, drawn
+over the dimmed screen it names first, and its panel ticks the screens it is
+shown on and sets each one's offset; a screen's canvas draws its layers above
+its own widgets without letting them be picked. `Move to a shared layer` in a
+widget's menu moves top-level widgets between the open screen and a layer.
+
 The template library holds dashboards — a whole document, whose `Add` appends
 its screens to the open dashboard and whose `Use` replaces it — and widgets,
 one widget with its subtree and `Add` alone. A dashboard is scaled to the board
@@ -168,7 +174,8 @@ in hand on the way in; a widget arrives at the size it was saved at, and
 `Save to templates` takes the selected widget or, with none, the whole
 dashboard. Each saved template is one `.pitrigdash` file holding its images and
 fonts ([ADR 0041](adr/0041-dashboard-files.md)): its card shares that file, and
-the section's Open adds one received from somebody else. Placing a widget is a
+the section's Open adds one received from somebody else. `Add` brings the shared layers those screens show, and copies them onto
+the screens instead when the dashboard already holds four. Placing a widget is a
 mode: the fragment follows the pointer until a click lands it, shrunk only when
 it would not otherwise fit.
 Choosing a different board while a draft is open is a layout transfer,
@@ -186,7 +193,15 @@ where this PC already uses the name for something else, and the next
 
 Supported bindings are listed in the generated
 [telemetry catalog](telemetry-catalog.md); the binding input shows the field's
-category, type, unit, recommended update rate and wire ID.
+category, type, unit, recommended update rate and wire ID. Files and the
+configurator name fields; on the board a binding is the wire id, and each
+document carries the table of fields it reads, which the configurator writes
+when it sends the document and removes when it reads it back (ADR 0051). A name
+an earlier catalog used is converted wherever a document is opened, and a field
+no game sends any more is removed with what showed it, as the open report says.
+A coded field such as `transmission.gear_number` shows as words through the
+document's `labels`, and a number can follow SimHub's own unit with "as in
+SimHub", which writes the transform's `unit`.
 
 The canvas and the inspector edit the same draft. Dragging and resizing write
 absolute logical `x`, `y`, `width` and `height` and keep the widget within the
@@ -515,7 +530,7 @@ A strip and a matrix are authored like this — two devices, two pins:
       "order": "serpentine", "origin": "top_left", "rotation_deg": 0,
       "effects": [
         { "type": "text", "id": "gear", "font": "bold_6x8", "color": "#FFFFFF",
-          "source": { "binding": "transmission.gear" },
+          "source": { "binding": "transmission.gear_number" },
           "condition_source": { "binding": "engine.rpm_percent" },
           "color_rules": [
             { "op": "at_or_above", "value": 97, "color": "#D50000", "blink_ms": 150 },
@@ -523,6 +538,10 @@ A strip and a matrix are authored like this — two devices, two pins:
           ] }
       ]
     }
+  ],
+  "labels": [
+    { "field": "transmission.gear_number",
+      "labels": [ { "code": -1, "text": "R" }, { "code": 0, "text": "N" } ] }
   ]
 }
 ```

@@ -54,7 +54,7 @@
   pitrig_check_running:
   !insertmacro PitrigSimHubRunning
   StrCmp $6 "0" 0 pitrig_copy
-  MessageBox MB_YESNO|MB_ICONQUESTION "SimHub is running. Close it now so the Pitrig plugin can be added to it? SimHub starts again afterwards." /SD IDNO IDNO pitrig_done
+  MessageBox MB_YESNO|MB_ICONQUESTION "SimHub is running. Close it now so it loads the new Pitrig plugin at once? SimHub starts again afterwards. If not, the plugin is ready the next time SimHub starts." /SD IDNO IDNO pitrig_set_aside
   StrCpy $8 "restart"
   nsExec::Exec '"$SYSDIR\taskkill.exe" /IM SimHubWPF.exe'
   Pop $6
@@ -74,6 +74,16 @@
   MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "SimHub is still running. Close it, including its icon in the system tray, then choose Retry." /SD IDCANCEL IDCANCEL pitrig_done
   StrCpy $9 0
   Goto pitrig_wait
+
+  pitrig_set_aside:
+  StrCpy $8 "aside"
+  Delete "$1\Pitrig.SimHub.dll.old"
+  IfFileExists "$1\Pitrig.SimHub.dll" 0 pitrig_copy
+  ClearErrors
+  Rename "$1\Pitrig.SimHub.dll" "$1\Pitrig.SimHub.dll.old"
+  IfErrors 0 pitrig_copy
+  ExecShellWait "runas" "$SYSDIR\cmd.exe" '/s /c "move /y "$1\Pitrig.SimHub.dll" "$1\Pitrig.SimHub.dll.old" && copy /y "$0" "$1\Pitrig.SimHub.dll""' SW_HIDE
+  Goto pitrig_verify
 
   pitrig_copy:
   ClearErrors
@@ -98,6 +108,9 @@
   MessageBox MB_OK|MB_ICONEXCLAMATION "The Pitrig plugin could not be added to SimHub. To add it by hand, close SimHub and copy $0 next to $1\SimHubWPF.exe." /SD IDOK
 
   pitrig_restart:
+  StrCmp $8 "aside" 0 +3
+  MessageBox MB_OK|MB_ICONINFORMATION "The new Pitrig plugin is in place. Restart SimHub to load it." /SD IDOK
+  Goto pitrig_done
   StrCmp $8 "restart" 0 pitrig_done
   Exec '"$1\SimHubWPF.exe"'
 

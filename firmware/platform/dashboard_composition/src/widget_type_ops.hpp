@@ -39,7 +39,10 @@ struct WidgetOpsCommon {
 
   [[nodiscard]] static bool rebind(Storage& widgets,
                                    const std::span<const typename Storage::Config> configurations) {
-    if constexpr (Storage::kSmoothsSource) {
+    if constexpr (Storage::kType == configuration::WidgetType::text) {
+      return widgets.binder.bind(configurations, *widgets.registry, *widgets.telemetry,
+                                 widgets.modifier_readers, widgets.smoothing, widgets.dashboard);
+    } else if constexpr (Storage::kSmoothsSource) {
       return widgets.binder.bind(configurations, *widgets.registry, *widgets.telemetry,
                                  widgets.modifier_readers, widgets.smoothing);
     } else {
@@ -69,6 +72,11 @@ struct ValueWidgetOps : WidgetOpsCommon<Storage> {
 
   static void wake(void* const context) { Common::storage(context).collection.wake(); }
 
+  static void follow(void* const context, const std::uintptr_t from, const std::uintptr_t to,
+                     const std::size_t size) {
+    Common::storage(context).collection.follow(from, to, size);
+  }
+
   [[nodiscard]] static bool create(void* const context) {
     Storage& widgets = Common::storage(context);
     const auto configurations = Common::configurations(widgets);
@@ -82,6 +90,9 @@ struct ValueWidgetOps : WidgetOpsCommon<Storage> {
       } else if constexpr (requires { widgets.track_map; }) {
         return widgets.collection.create(widgets.layout, configurations, widgets.binder.bindings(),
                                          *widgets.fonts, widgets.track_map);
+      } else if constexpr (Storage::kType == configuration::WidgetType::table) {
+        return widgets.collection.create(widgets.layout, configurations, widgets.binder.bindings(),
+                                         *widgets.fonts, widgets.binder);
       } else if constexpr (requires { widgets.container_slots; }) {
         return widgets.collection.create(widgets.layout, configurations, widgets.binder.bindings(),
                                          *widgets.fonts, widgets.container_slots);
@@ -113,6 +124,10 @@ struct ValueWidgetOps : WidgetOpsCommon<Storage> {
       return widgets.collection.recreate(index, widgets.layout, configurations[index],
                                          widgets.binder.bindings()[index], *widgets.fonts,
                                          widgets.track_map);
+    } else if constexpr (Storage::kType == configuration::WidgetType::table) {
+      return widgets.collection.recreate(index, widgets.layout, configurations[index],
+                                         widgets.binder.bindings()[index], *widgets.fonts,
+                                         widgets.binder);
     } else if constexpr (requires { widgets.container_slots; }) {
       return widgets.collection.recreate(index, widgets.layout, configurations[index],
                                          widgets.binder.bindings()[index], *widgets.fonts,
@@ -160,10 +175,14 @@ template <typename Ops, typename Storage>
       .update_instance = &Ops::update_instance,
       .sync_count = &Ops::sync_count,
       .wake = nullptr,
+      .follow = nullptr,
       .context = &widgets,
   };
   if constexpr (requires { &Ops::wake; }) {
     descriptor.wake = &Ops::wake;
+  }
+  if constexpr (requires { &Ops::follow; }) {
+    descriptor.follow = &Ops::follow;
   }
   if constexpr (requires { &Ops::rebind; }) {
     descriptor.rebind = &Ops::rebind;

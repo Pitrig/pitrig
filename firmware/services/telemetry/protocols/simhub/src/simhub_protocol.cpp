@@ -1,8 +1,8 @@
 #include "simhub_protocol.hpp"
 
-#include <algorithm>
 #include <charconv>
 #include <cstdint>
+#include <string_view>
 #include <system_error>
 
 #include "number_transform.hpp"
@@ -36,47 +36,11 @@ template <typename Value>
   return false;
 }
 
-[[nodiscard]] std::uint16_t identifier_key(const std::span<const char> identifier) {
-  if (identifier.empty() || identifier.size() > 2) {
-    return 0;
-  }
-  const auto first = static_cast<std::uint8_t>(identifier[0]);
-  const auto second =
-      identifier.size() == 2 ? static_cast<std::uint8_t>(identifier[1]) : std::uint8_t{};
-  return static_cast<std::uint16_t>((static_cast<std::uint16_t>(first) << 8U) | second);
-}
-
-}
-
-SimHubProtocol::SimHubProtocol(const telemetry::ITelemetryRegistry& registry) {
-  initialized_ = true;
-  for (std::size_t index = 0; index < handles_.size(); ++index) {
-    handles_[index] = registry.resolve(simhub_catalog::kBindings[index].canonical_name);
-    if (!handles_[index].valid()) {
-      initialized_ = false;
-      break;
-    }
-  }
-}
-
-bool SimHubProtocol::initialized() const { return initialized_; }
-
-telemetry::Handle SimHubProtocol::resolve_identifier(const std::span<const char> identifier) const {
-  const std::uint16_t key = identifier_key(identifier);
-  const auto entry =
-      std::lower_bound(simhub_catalog::kLookup.begin(), simhub_catalog::kLookup.end(), key,
-                       [](const simhub_catalog::LookupEntry candidate,
-                          const std::uint16_t expected) { return candidate.key < expected; });
-  if (entry == simhub_catalog::kLookup.end() || entry->key != key ||
-      entry->binding_index >= handles_.size()) {
-    return {};
-  }
-  return handles_[entry->binding_index];
 }
 
 void SimHubProtocol::consume_line(const std::span<const std::uint8_t> line,
                                   const telemetry::UpdateHandler handler, void* const context) {
-  if (!initialized_ || handler == nullptr || line.size() < 2 ||
+  if (handler == nullptr || line.size() < 2 ||
       line.size() > telemetry::kMaximumTelemetryLineLength) {
     return;
   }
@@ -92,7 +56,7 @@ void SimHubProtocol::consume_line(const std::span<const std::uint8_t> line,
   }
 
   telemetry::TelemetryUpdate update{
-      .handle = resolve_identifier(text.first(separator)),
+      .handle = registry_.resolve(std::string_view{text.data(), separator}),
   };
   if (!update.handle.valid()) {
     return;

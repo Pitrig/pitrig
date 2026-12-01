@@ -2,6 +2,8 @@ import { memo, useMemo } from 'react'
 
 import { drawnSize, matrixLamp, shapeOf, stripLayout, OFF } from '@shared/led-render'
 import { t } from '@shared/ui-text'
+import { parseColor } from '@shared/color-alpha'
+import { dim } from '@shared/led-motion'
 import type { HardwareDeviceConfiguration, RgbColor } from '@shared/configuration-schema'
 
 export type LampMark = 'none' | 'selected' | 'pending'
@@ -21,8 +23,9 @@ interface Geometry {
 }
 
 function luminance(color: RgbColor): number {
-  const channel = (at: number): number => Number.parseInt(color.slice(at, at + 2), 16) / 255
-  return 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5)
+  const parsed = parseColor(color) ?? { r: 0, g: 0, b: 0, a: 255 }
+  const channel = (level: number): number => (level * parsed.a) / 255 / 255
+  return 0.2126 * channel(parsed.r) + 0.7152 * channel(parsed.g) + 0.0722 * channel(parsed.b)
 }
 
 const Lamp = memo(function Lamp({
@@ -51,11 +54,11 @@ const Lamp = memo(function Lamp({
       style={{
         width: size,
         height: size,
-        background: color,
+        background: dim(color, 1),
         border: '1px solid rgba(255,255,255,0.15)',
         outline: MARK_OUTLINE[mark],
         outlineOffset: 2,
-        boxShadow: lit ? `0 0 ${size / 2}px ${color}` : 'none',
+        boxShadow: lit ? `0 0 ${size / 2}px ${dim(color, 1)}` : 'none',
         color: !lit ? 'rgba(255,255,255,0.45)' : luminance(color) > 0.55 ? '#111' : '#fff',
         fontSize: number >= 100 ? 9 : 10
       }}

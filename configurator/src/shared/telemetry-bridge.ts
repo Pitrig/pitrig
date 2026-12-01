@@ -1,6 +1,7 @@
 import type { InputsConfiguration } from './configuration-schema'
 import { SIMHUB_LINK } from './simhub-data'
 import { TELEMETRY_CATALOG, type TelemetryValueType } from './telemetry-catalog'
+import { sourceNameOf } from './telemetry-derived'
 import type { TelemetryValue } from './telemetry-value'
 import { PLUGIN_PREFIX } from './control-protocol'
 
@@ -135,7 +136,7 @@ export function slotOfWireId(wireId: string): number | undefined {
 export function wireIdsOf(names: Iterable<string>): string[] {
   const ids = new Set<string>()
   for (const name of names) {
-    const slot = SLOT_OF_NAME.get(name)
+    const slot = SLOT_OF_NAME.get(sourceNameOf(name))
     const entry = slot === undefined ? undefined : TELEMETRY_CATALOG[slot]
     if (entry) ids.add(entry.wireId)
   }

@@ -30,9 +30,11 @@ and opens a `303A:4001` port on its own; a port behind a USB-UART bridge only
 once the configurator has handed it back as a Pitrig board, so an Arduino on a
 CH340 is never opened. It identifies the board with `@PR:INFO`, reads
 `@PR:GET:dashboard` and `@PR:GET:modules`, and streams the fields those
-documents bind — every `binding`, `vehicle.speed` because it is a text source's
-default, and `session.lap.current_time` when any modifier is present — in the
-line format of ADR 0006: changed values only, with every value repeated within
+documents read — the wire ids of their field tables
+([ADR 0051](0051-field-table-in-the-configuration.md)), or, for a board whose
+`@PR:INFO` reports an earlier schema, every `binding` name, `vehicle.speed`
+because it was a text source's default and `session.lap.current_time` when any
+modifier is present — in the line format of ADR 0006: changed values only, with every value repeated within
 a second, spread across it. A board it fed before gets that session's fields at
 once, while the documents are read beside the stream, and a request the board
 answers `busy` is sent again. Each board has a thread of its own and is written
@@ -49,8 +51,8 @@ opens the port and forwards the plugin's stream as ADR 0034 describes. A lease
 outlives a reboot and the scan's second open. Disconnecting hands the board back
 with `release=<port>@<baud>:<wire ids>`, naming the fields the running documents
 bind, so the plugin resumes at once without reading the board again; for a board
-holding a document from a newer Pitrig the list is left out and the plugin reads
-the documents itself. A board the
+holding a document from a newer Pitrig the list is left out, and for a board on an
+earlier schema the plugin ignores it, and reads the documents itself. A board the
 plugin feeds counts as found in the configurator's scan without being opened.
 The plugin takes `hold` and `release` from loopback only.
 

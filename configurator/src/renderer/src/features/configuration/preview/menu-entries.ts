@@ -8,6 +8,7 @@ import { useTemplatesStore } from '@/features/templates/templates-store'
 import { useInsertScreenStore } from '@/features/templates/insert-screen-store'
 import { createWidget, defaultToolBox } from './widget-creation'
 import { outermostOf } from './selection-tree'
+import { surfaceMoveEntries } from './layer-menu-entries'
 import { useDeviceStore } from '@/features/device/device-store'
 import { withEditGroup } from '@/features/device/edit-group'
 import { t } from '@shared/ui-text'
@@ -112,6 +113,7 @@ export function widgetMenuEntries(
         if (released.length > 0) editor.selectMany(released)
       }
     },
+    ...surfaceMoveEntries(configuration, ids),
     { kind: 'separator' },
     { kind: 'item', label: t('canvas.menuEntries.bringToFront'), hint: t('shortcuts.cmdCtrlForward'), run: () => restack('front') },
     { kind: 'item', label: t('canvas.menuEntries.bringForward'), run: () => restack('forward') },

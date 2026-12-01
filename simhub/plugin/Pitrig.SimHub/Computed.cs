@@ -10,7 +10,12 @@ namespace Pitrig.SimHub
             if (WheelAverages.Covers(computation)) return state.Averages.Mean(computation);
             if (TyreTemperatures.Covers(computation)) return TyreTemperatures.Live(state, computation);
             if (Standings.Covers(computation)) return state.Standings.Value(state, computation);
+            if (ClassOpponents.Covers(computation)) return state.ClassOpponents.Value(state, computation);
             if (TrackMaps.Covers(computation)) return state.Maps.Value(state, computation);
+            if (TemperatureGrades.Covers(computation)) return TemperatureGrades.Grade(state, computation);
+            if (TyreStates.Covers(computation)) return TyreStates.SlipState(state, computation);
+            if (TyreHolds.Covers(computation)) return TyreHolds.Evaluate(state, computation);
+            if (UnitComputations.Covers(computation)) return UnitComputations.Code(state, computation);
             var status = state.Status;
             switch (computation)
             {
@@ -32,6 +37,8 @@ namespace Pitrig.SimHub
                     return VehicleSettings.EngineMap(state);
                 case FieldComputation.ErsDeployMode:
                     return VehicleSettings.ErsDeployMode(state);
+                case FieldComputation.ErsDeployIndex:
+                    return VehicleSettings.ErsDeployIndex(state);
                 case FieldComputation.ErsRecoveryMode:
                     return VehicleSettings.ErsRecoveryMode(state);
                 case FieldComputation.ErsPercent:
@@ -40,6 +47,10 @@ namespace Pitrig.SimHub
                     return VehicleSettings.DrsAvailable(state);
                 case FieldComputation.DrsActive:
                     return VehicleSettings.DrsActive(state);
+                case FieldComputation.DrsState:
+                    return VehicleSettings.DrsState(state);
+                case FieldComputation.FlashingLights:
+                    return VehicleSettings.FlashingLights(state);
                 case FieldComputation.DamageFront:
                     return ConditionComputations.DamageGrade(state, 0);
                 case FieldComputation.DamageRear:
@@ -60,8 +71,20 @@ namespace Pitrig.SimHub
                     return ConditionComputations.ZoneRepairTime(state, 3);
                 case FieldComputation.DamageHits:
                     return (double)state.Hits.Count;
+                case FieldComputation.FlagBits:
+                    return FlagBits.Value(state);
                 case FieldComputation.TrackCondition:
                     return ConditionComputations.TrackCondition(state);
+                case FieldComputation.TrackConditionLevel:
+                    return WeatherComputations.ConditionLevel(state);
+                case FieldComputation.WeatherCode:
+                    return WeatherComputations.Code(state, 0);
+                case FieldComputation.WeatherCode10:
+                    return WeatherComputations.Code(state, 10);
+                case FieldComputation.WeatherCode30:
+                    return WeatherComputations.Code(state, 30);
+                case FieldComputation.TyreCompound:
+                    return TyreStates.Compound(state);
                 case FieldComputation.GearNumber:
                     return CarComputations.GearNumber(status);
                 case FieldComputation.GForceLongitudinal:
@@ -88,12 +111,24 @@ namespace Pitrig.SimHub
                     return TimingComputations.DeltaStatus(state);
                 case FieldComputation.LastLapStatus:
                     return TimingComputations.LastLapStatus(state);
+                case FieldComputation.BestLapStatus:
+                    return TimingComputations.BestLapStatus(state);
+                case FieldComputation.EstimateBasis:
+                    return LapEstimates.Basis(state);
+                case FieldComputation.EstimateDisplay:
+                    return LapEstimates.DisplayMilliseconds(state);
                 case FieldComputation.SectorStatus1:
                     return SectorComputations.Status(state, 1);
                 case FieldComputation.SectorStatus2:
                     return SectorComputations.Status(state, 2);
                 case FieldComputation.SectorStatus3:
                     return SectorComputations.Status(state, 3);
+                case FieldComputation.SectorGap1:
+                    return SectorComputations.Gap(state, 1);
+                case FieldComputation.SectorGap2:
+                    return SectorComputations.Gap(state, 2);
+                case FieldComputation.SectorGap3:
+                    return SectorComputations.Gap(state, 3);
                 case FieldComputation.SectorTime:
                     return SectorComputations.Running(state);
                 case FieldComputation.SectorBox1:
@@ -120,14 +155,24 @@ namespace Pitrig.SimHub
                     return TimingComputations.LapsRemaining(state);
                 case FieldComputation.DistanceRemaining:
                     return TimingComputations.DistanceRemaining(status);
+                case FieldComputation.GameCode:
+                    return SessionComputations.GameCode(state);
+                case FieldComputation.LaunchState:
+                    return SessionComputations.LaunchState(state);
                 case FieldComputation.TimedSession:
-                    return SessionComputations.TimedSession(state);
+                    return SessionComputations.ShownAsTimed(state);
                 case FieldComputation.SessionType:
                     return SessionComputations.SessionType(state);
+                case FieldComputation.SessionKind:
+                    return SessionComputations.Kind(state);
+                case FieldComputation.FlagPrimary:
+                    return FlagBits.Primary(state);
                 case FieldComputation.CheckeredShown:
                     return status == null ? (bool?)null : state.CheckeredShown;
                 case FieldComputation.ClassPosition:
                     return RaceComputations.ClassPosition(state);
+                case FieldComputation.ClassPositionsGained:
+                    return RaceComputations.ClassPositionsGained(state);
                 case FieldComputation.GapAhead:
                     return RaceComputations.NeighbourGap(state, -1);
                 case FieldComputation.GapBehind:
@@ -146,8 +191,14 @@ namespace Pitrig.SimHub
                     return FuelComputations.AtFinish(state);
                 case FieldComputation.FuelPitNow:
                     return FuelComputations.PitNow(state);
+                case FieldComputation.FuelAverageHeld:
+                    return FuelComputations.AverageHeld(state);
                 case FieldComputation.EnergyLapsRemaining:
                     return state.Energy.LapsRemaining(state);
+                case FieldComputation.VirtualEnergyLastLap:
+                    return state.Energy.LastLapPercent(state);
+                case FieldComputation.PitStopTime:
+                    return status == null ? null : state.PitStops.LastMs;
                 case FieldComputation.InputButtons:
                     return state.Inputs.TakeButtons();
                 case FieldComputation.InputSwitch:

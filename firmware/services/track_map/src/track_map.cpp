@@ -92,7 +92,8 @@ Service::Service(const telemetry::ITelemetryRegistry& registry,
                  const telemetry::ITelemetryReader& telemetry, events::EventBus& event_bus)
     : telemetry_(telemetry),
       event_bus_(event_bus),
-      outline_handle_(registry.resolve(kOutlineField)) {
+      outline_handle_(registry.resolve(kOutlineField)),
+      order_handle_(registry.resolve(kOrderField)) {
   for (std::size_t index = 0; index < kCarFields; ++index) {
     car_handles_[index] = registry.resolve(kCarFieldNames[index]);
   }
@@ -143,6 +144,12 @@ void Service::on_telemetry_updated(const events::Event& event, void* const conte
       service.sample_cars(field);
       return;
     }
+  }
+  if (update->handle == service.order_handle_) {
+    const telemetry::TelemetryRead order = service.telemetry_.read(service.order_handle_);
+    service.ordered_.store(order.available && order.value.typed.boolean_value,
+                           std::memory_order_release);
+    return;
   }
   if (!(update->handle == service.outline_handle_)) {
     return;

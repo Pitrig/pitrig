@@ -13,6 +13,7 @@
 #include "led_output.hpp"
 #include "telemetry_registry.hpp"
 #include "telemetry_state.hpp"
+#include "value_conditions.hpp"
 
 namespace pitrig::rgb_leds {
 
@@ -49,9 +50,9 @@ class RgbLeds final {
   void run();
   void render(std::uint64_t now_us);
   [[nodiscard]] bool paint_output(std::size_t output, std::uint64_t now_us);
-  [[nodiscard]] std::optional<double> watched_value(const EffectBinding& binding) const;
+  [[nodiscard]] conditions::Watched watched_value(const EffectBinding& binding) const;
   [[nodiscard]] bool gate_holds(std::size_t output, std::size_t effect,
-                                std::optional<double> watched, std::uint64_t now_us);
+                                const conditions::Watched& watched, std::uint64_t now_us);
   [[nodiscard]] std::uint8_t output_brightness(std::uint8_t configured) const;
 
   const telemetry::ITelemetryReader* reader_{};
@@ -63,6 +64,8 @@ class RgbLeds final {
   std::array<bool, kMaximumOutputs> in_flight_{};
   std::array<std::uint8_t, kMaximumOutputs> flushed_brightness_{};
   configuration::HardwareDeviceConfiguration* device_store_{};
+  configuration::FieldLabelSet* label_store_{};
+  std::uint8_t label_count_{};
   EffectBinding* bindings_{};
   EffectState* states_{};
   std::uint8_t output_count_{};

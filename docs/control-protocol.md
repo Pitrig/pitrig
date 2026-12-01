@@ -154,6 +154,7 @@ them is answered `@PR:ERR:unknown_document`.
 | `@PR:INFO` | `@PR:OK:INFO:...` | Read device and storage metadata, and each document's stored record. |
 | `@PR:DIAG` | `@PR:OK:DIAG:...` | Read live memory and frame figures. Debug builds only; a product build answers `unsupported`. |
 | `@PR:GET:<doc>` | `@PR:OK:CONFIG:<doc>:<JSON>` | Read the exact sparse JSON payload that document would be loaded from: the stored record, or the board's own document while none is held. `@PR:APPLY` does not move it. |
+| `@PR:STORED:<doc>` | `@PR:OK:STORED:<doc>:<schema>:<JSON>` or `@PR:OK:STORED:<doc>:absent` | Read the stored record's payload and schema version even when the board refused it, so the configurator can convert a document an earlier release saved (ADR 0051). |
 | `@PR:VALIDATE:<doc>:<JSON>` | `@PR:OK:VALID:<doc>` | Validate without saving. |
 | `@PR:APPLY:<doc>:<JSON>` | `@PR:OK:APPLIED:<doc>` | Validate and apply to the running composition without saving. |
 | `@PR:SET:<doc>:<JSON>` | `@PR:OK:SAVED:<doc>:reboot_required=<0\|1>` | Validate and save. |

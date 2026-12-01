@@ -161,9 +161,8 @@ it in flash: on the ESP32-P4 an every-field stress feed renders up to 4 % apart
 between builds of the same code, while a race-like feed does not move. Before
 blaming a change for such a shift, rebuild it with a scratch-only block of `nop`s
 in `core/` that puts LVGL exactly 32 KB after its old address, the same cache
-position. A feed must change what is shown every tick: `engine.rpm`,
-`vehicle.speed` and `transmission.gear` are text fields from the source, so feed
-them as numbers, on a fixed time grid. `python3 tools/check_memory_budget.py
+position. A feed must change what is shown every tick, on a fixed time grid:
+`engine.rpm`, `vehicle.speed` and `transmission.gear_number` among others. `python3 tools/check_memory_budget.py
 <build-dir>`, in the ESP-IDF environment, checks static memory against
 `tools/memory_budget.json`.
 

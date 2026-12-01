@@ -5,9 +5,12 @@ export const TRACK_MAP_CAR_BINDINGS = [
   'track.map.cars_3',
   'track.map.cars_4'
 ] as const
+export const TRACK_MAP_ORDER_BINDING = 'track.map.cars_by_position'
+
 export const TRACK_MAP_BINDINGS: readonly string[] = [
   TRACK_MAP_OUTLINE_BINDING,
-  ...TRACK_MAP_CAR_BINDINGS
+  ...TRACK_MAP_CAR_BINDINGS,
+  TRACK_MAP_ORDER_BINDING
 ]
 
 export const LAP_UNITS = 4096

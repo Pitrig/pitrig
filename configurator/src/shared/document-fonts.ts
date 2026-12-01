@@ -16,8 +16,11 @@ function widgetFonts(widget: WidgetConfiguration): (FontSpec | undefined)[] {
     case 'indicator':
     case 'graph':
     case 'image':
-    case 'track_map':
       return caption
+    case 'track_map':
+      return widget.position_color !== undefined ? [...caption, widget.position_font] : caption
+    case 'table':
+      return [...caption, ...(widget.columns ?? []).map((column) => column.font)]
     case 'slot':
       return []
     default: {
@@ -51,5 +54,11 @@ export function applyFontFamily(widget: WidgetConfiguration, family: string): vo
   }
   if (widget.type === 'text' && widget.value?.font) {
     widget.value = { ...widget.value, font: { ...widget.value.font, family } }
+  }
+  if (widget.type === 'table' && widget.columns) {
+    widget.columns = widget.columns.map((column) => (column.font ? { ...column, font: { ...column.font, family } } : column))
+  }
+  if (widget.type === 'track_map' && widget.position_font) {
+    widget.position_font = { ...widget.position_font, family }
   }
 }

@@ -1,5 +1,6 @@
 #include "widget_slots.hpp"
 
+#include <cmath>
 #include <optional>
 
 #include "lvgl.h"
@@ -45,8 +46,10 @@ bool Controller::add(lv_obj_t* const container, const std::span<lv_obj_t* const>
     page = {};
     page.object = pages[offset];
     page.in_loop = source.in_loop;
+    page.loop_while = source.loop_while;
     page.trigger = source.trigger;
     page.duration_ms = source.duration_ms;
+    page.change_step = source.change_step;
     page.dismiss = source.dismiss;
     page.dismiss_ms = source.dismiss_ms;
     page.condition_count = static_cast<std::uint8_t>(
@@ -56,7 +59,7 @@ bool Controller::add(lv_obj_t* const container, const std::span<lv_obj_t* const>
       page.conditions[rule] = source.conditions[rule];
     }
 
-    if (page.trigger != configuration::SlotTrigger::none) {
+    if (page.trigger != configuration::SlotTrigger::none || page.loop_while) {
       bool fast_updates{};
       if (!frame::bind_source(configuration::value_binding_view(source.source.binding),
                               source.source.modifier_count, source.source.modifiers, registry,
@@ -66,7 +69,7 @@ bool Controller::add(lv_obj_t* const container, const std::span<lv_obj_t* const>
         return false;
       }
     }
-    if (page.in_loop && slot.loop_page == kNoPage) {
+    if (page.in_loop && !page.loop_while && slot.loop_page == kNoPage) {
       slot.loop_page = static_cast<std::uint8_t>(page_count_ + offset);
     }
   }
@@ -155,40 +158,69 @@ void Controller::advance(const std::size_t index) {
       return;
     }
   }
-  const std::uint8_t current = static_cast<std::uint8_t>(slot.loop_page - slot.first_page);
-  for (std::uint8_t step = 1; step <= slot.page_count; ++step) {
-    const auto offset = static_cast<std::uint8_t>((current + step) % slot.page_count);
-    if (pages_[slot.first_page + offset].in_loop) {
-      slot.loop_page = static_cast<std::uint8_t>(slot.first_page + offset);
-      return;
+  settle(slot);
+  slot.loop_page = next_looping(slot, slot.loop_page, 1, true);
+}
+
+void Controller::settle(Slot& slot) const {
+  if (!looping(pages_[slot.loop_page])) {
+    slot.loop_page = next_looping(slot, slot.loop_page, 1, true);
+  }
+}
+
+bool Controller::matches(const Page& page) const {
+  const conditions::Watched watched = conditions::watch(page.read(page.read_context));
+  for (std::size_t rule = 0; rule < page.condition_count; ++rule) {
+    const configuration::ValueCondition& condition = page.conditions[rule];
+    if (conditions::condition_matches(condition.op, watched,
+                                      static_cast<double>(condition.value))) {
+      return true;
     }
   }
+  return false;
+}
+
+bool Controller::looping(const Page& page) const {
+  return page.in_loop && (!page.loop_while || (page.read != nullptr && matches(page)));
+}
+
+std::uint8_t Controller::next_looping(const Slot& slot, const std::uint8_t from, const int delta,
+                                      const bool wrap) const {
+  const int count = slot.page_count;
+  const int current = from - slot.first_page;
+  for (int distance = 1; distance <= count; ++distance) {
+    int offset = current + (delta > 0 ? distance : -distance);
+    if (!wrap && (offset < 0 || offset >= count)) {
+      return from;
+    }
+    offset = ((offset % count) + count) % count;
+    if (looping(pages_[slot.first_page + offset])) {
+      return static_cast<std::uint8_t>(slot.first_page + offset);
+    }
+  }
+  return from;
 }
 
 bool Controller::raised(Page& page) {
   if (page.read == nullptr || page.trigger == configuration::SlotTrigger::none) {
     return false;
   }
-  const std::optional<double> value = conditions::condition_value(page.read(page.read_context));
+  const conditions::Watched watched = conditions::watch(page.read(page.read_context));
+  const std::optional<double>& value = watched.number;
 
   bool fires = false;
-  if (value.has_value()) {
-    if (page.trigger == configuration::SlotTrigger::value_changed) {
-      fires = page.has_last && *value != page.last_value;
-      page.last_value = *value;
+  if (page.trigger == configuration::SlotTrigger::value_changed) {
+    if (value.has_value()) {
+      const double compared =
+          page.change_step > 0.0F ? std::round(*value / page.change_step) : *value;
+      fires = page.has_last && compared != page.last_value;
+      page.last_value = compared;
       page.has_last = true;
     } else {
-      for (std::size_t rule = 0; rule < page.condition_count; ++rule) {
-        const configuration::ValueCondition& condition = page.conditions[rule];
-        if (conditions::condition_holds(condition.op, *value,
-                                        static_cast<double>(condition.value))) {
-          fires = true;
-          break;
-        }
-      }
+      page.has_last = false;
     }
-  } else if (page.trigger == configuration::SlotTrigger::value_changed) {
-    page.has_last = false;
+  } else {
+    fires = matches(page);
   }
 
   if (page.dismissed && dismissal_holds(page, fires)) {
@@ -220,7 +252,11 @@ std::uint8_t Controller::selection(const Slot& slot) {
   if (slot.held_page != kNoPage) {
     return slot.held_page;
   }
-  return event != kNoPage ? event : slot.loop_page;
+  if (event != kNoPage) {
+    return event;
+  }
+  return looping(pages_[slot.loop_page]) ? slot.loop_page
+                                         : next_looping(slot, slot.loop_page, 1, true);
 }
 
 void Controller::refresh(const bool shown_only) {

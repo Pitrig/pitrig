@@ -119,7 +119,7 @@ def generate_cpp_parser(document: dict[str, Any]) -> str:
         if body.get("keys")
     }
     key_sets.update(
-        {name: object_keys(document, name) for name in document["structs"]}
+        {name: object_keys(keys_document, name) for name in document["structs"]}
     )
     for name, keys in key_sets.items():
         if not keys:

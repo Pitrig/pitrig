@@ -17,6 +17,7 @@ import { decodeDashboardFile } from '../dashboard-files/dashboard-file-format'
 import { BUNDLED_TEMPLATE_SOURCES, type BundledTemplateSource } from './bundled-templates'
 import { dashboardSummary, failure, messageOf, parseTemplateDocument } from './template-documents'
 import { previewsOf } from './template-previews'
+import { templatePartsOf } from '../../shared/template-parts'
 import { t } from '@shared/ui-text'
 
 interface LoadedStarter {
@@ -64,11 +65,13 @@ export class BundledTemplateLibrary {
       const variant = entry.variant
       if (!variant || variant.family !== family) continue
       const { document } = await this.load(entry)
+      const parts = document.parts
       variants.push({
         id: entry.id,
         label: t(variant.label),
         name: document.name,
-        ...(document.description ? { description: document.description } : {})
+        ...(document.description ? { description: document.description } : {}),
+        ...(parts ? { parts } : {})
       })
     }
     return variants
@@ -138,13 +141,17 @@ export class BundledTemplateLibrary {
 async function loadStarter(entry: BundledTemplateSource): Promise<LoadedStarter> {
   if ('source' in entry) return { document: parseTemplateDocument(entry.source), previews: [] }
   const content = await decodeDashboardFile(await readFile(entry.file))
-  const document = parseTemplateDocument({
-    format: TEMPLATE_FORMAT,
-    format_version: TEMPLATE_FORMAT_VERSION,
-    name: content.name,
-    ...(content.description ? { description: content.description } : {}),
-    configuration: content.configuration
-  })
+  const parts = templatePartsOf(content.settings)
+  const document = {
+    ...parseTemplateDocument({
+      format: TEMPLATE_FORMAT,
+      format_version: TEMPLATE_FORMAT_VERSION,
+      name: content.name,
+      ...(content.description ? { description: content.description } : {}),
+      configuration: content.configuration
+    }),
+    ...(parts ? { parts } : {})
+  }
   return { document, previews: previewsOf(content) }
 }
 

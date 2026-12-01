@@ -63,6 +63,7 @@ namespace Pitrig.SimHub
             switch (status.TemperatureUnit)
             {
                 case "Celcius":
+                case "Celsius":
                     return kelvin - KelvinOffset;
                 case "Fahrenheit":
                     return (kelvin - KelvinOffset) * 9 / 5 + 32;

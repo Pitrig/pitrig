@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace Pitrig.SimHub
 {
     internal sealed class BoardInfo
@@ -7,6 +9,8 @@ namespace Pitrig.SimHub
         public string Firmware { get; private set; } = string.Empty;
 
         public bool SafeMode { get; private set; }
+
+        public FieldBoards Catalog { get; private set; } = FieldBoards.V1;
 
         public static BoardInfo Parse(string text)
         {
@@ -27,6 +31,13 @@ namespace Pitrig.SimHub
                         break;
                     case "safe_mode":
                         info.SafeMode = value == "1";
+                        break;
+                    case "schema":
+                        info.Catalog = int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture,
+                                           out var schema) &&
+                                       schema >= TelemetryCatalog.LinkFieldTablesSchema
+                            ? FieldBoards.V2
+                            : FieldBoards.V1;
                         break;
                 }
             }

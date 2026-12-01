@@ -112,8 +112,10 @@ with fractional units, one in seventy.
 
 - A track SimHub holds a record of shows at once; any other shows the cars on a
   ring — every AC EVO track, since SimHub reads no AC EVO positions to record.
-- Five catalog fields, 329 of 350 with the others of this release. They are sent
-  only to a board whose dashboard has a track map.
+- Five catalog fields, system fields since
+  [ADR 0051](0051-field-table-in-the-configuration.md): the firmware keeps their
+  slots whatever the tables hold. They are sent only to a board whose dashboard
+  has a track map.
 - A map redraw costs its pixels once per `refresh_ms` rather than every frame,
   and nothing while its screen is hidden; the canvas is the box's size in
   external RAM, and internal RAM is untouched. On the JC1060P470C, a 560 px map
@@ -129,3 +131,16 @@ with fractional units, one in seventy.
 - AC needs Crew Chief running for other cars, and iRacing has no positions for
   SimHub to record an outline from; an outline computed from speed and heading
   is deferred.
+
+## Amendment: follow view and positions (2026-11-27)
+
+A map can follow the player (`view: follow`), closer by a set zoom and pulled
+out by a speed `source`; the whole-track projection is kept and shifted and
+scaled when drawn, so it needs no second copy of the outline. Positions on the
+dots need no new wire format: the plugin sends the cars in the order of the
+overall standings and says so in `track.map.cars_by_position`; the board writes
+the place in that list. A plugin from before sends no such field and the board
+writes no numbers rather than wrong ones. A car that changes places changes its
+slot in the list; two cars passing are close, so their dots move a little, and a
+car far away is placed at once by the jump rule above.
+

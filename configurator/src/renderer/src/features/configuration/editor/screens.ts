@@ -1,4 +1,4 @@
-import { allWidgetsOf } from '@shared/configuration-access'
+import { allWidgetsOf, layersOf, screensOf } from '@shared/configuration-access'
 import { MAXIMUM_SCREENS, type ScreenConfiguration } from '@shared/configuration-schema'
 import { type DeviceConfiguration } from '@shared/device'
 import { mutateDraftConfiguration } from './document'
@@ -13,8 +13,11 @@ export function mutateActiveScreen(
   })
 }
 
-export function freeScreenId(screens: readonly ScreenConfiguration[]): string {
-  const taken = new Set(screens.map((screen) => screen.id))
+export function freeScreenId(
+  screens: readonly ScreenConfiguration[],
+  configuration?: DeviceConfiguration
+): string {
+  const taken = new Set([...screens, ...layersOf(configuration)].map((surface) => surface.id))
   for (let index = 1; index <= MAXIMUM_SCREENS + 1; index += 1) {
     const id = `screen${index}`
     if (!taken.has(id)) return id
@@ -39,7 +42,7 @@ export function addScreen(): number | undefined {
     const screens = ((configuration.dashboard ??= {}).screens ??= [])
     if (screens.length === 0) screens.push({ id: freeScreenId(screens) })
     if (screens.length >= MAXIMUM_SCREENS) return false
-    screens.push({ id: freeScreenId(screens) })
+    screens.push({ id: freeScreenId(screens, configuration) })
     added = screens.length - 1
     return true
   })
@@ -55,6 +58,7 @@ export function deleteScreen(index: number): boolean {
     screens.splice(index, 1)
     deleted = true
     if (removed === undefined) return true
+    forgetScreen(configuration, removed)
     for (const target of allWidgetsOf(configuration)) {
       if (target.action?.type === 'goto_screen' && target.action.screen === removed) {
         delete target.action
@@ -84,4 +88,18 @@ export function moveScreen(from: number, to: number): boolean {
   })
   if (moved) useDashboardEditorStore.getState().setActiveScreen(to)
   return moved
+}
+
+function forgetScreen(configuration: DeviceConfiguration, removed: string): void {
+  const first = screensOf(configuration)[0]?.id
+  for (const layer of layersOf(configuration)) {
+    const entries = (layer.screens ?? []).filter((entry) => entry.screen !== removed)
+    layer.screens = entries.length > 0 || first === undefined ? entries : [{ screen: first }]
+  }
+}
+
+export function renameScreenInLayers(configuration: DeviceConfiguration, from: string, to: string): void {
+  for (const layer of layersOf(configuration)) {
+    for (const entry of layer.screens ?? []) if (entry.screen === from) entry.screen = to
+  }
 }

@@ -84,6 +84,38 @@ std::span<const std::uint8_t> ConfigurationService::current_payload(
   return {payloads_[index].data(), payload_sizes_[index]};
 }
 
+ConfigurationService::StoredPayload ConfigurationService::stored_payload(
+    const ConfigurationDocument document) {
+  if (storage_ == nullptr || !status_.storage_available) {
+    return {};
+  }
+  std::size_t size{};
+  const StorageRead stored = storage_->read(document, record_buffer_, size);
+  if (stored == StorageRead::absent || (stored == StorageRead::loaded && size == 0)) {
+    return {.readable = true};
+  }
+  if (stored != StorageRead::loaded || size < kRecordHeaderSize) {
+    return {};
+  }
+  const std::span<const std::uint8_t> record(record_buffer_.data(), size);
+  const std::uint32_t payload_size = binary::read_u32_le(record, 8);
+  if (binary::read_u32_le(record, 0) != kRecordMagic ||
+      binary::read_u16_le(record, 4) != kRecordVersion || payload_size == 0 ||
+      size != kRecordHeaderSize + payload_size) {
+    return {};
+  }
+  const std::span<const std::uint8_t> payload = record.subspan(kRecordHeaderSize, payload_size);
+  if (binary::crc32(payload) != binary::read_u32_le(record, 16)) {
+    return {};
+  }
+  return {
+      .payload = payload,
+      .schema_version = binary::read_u16_le(record, 6),
+      .present = true,
+      .readable = true,
+  };
+}
+
 ValidationFailure ConfigurationService::validate_payload(
     const ConfigurationDocument document, const std::span<const std::uint8_t> payload) {
   copy_active_to_scratch();

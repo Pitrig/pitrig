@@ -34,6 +34,9 @@ namespace Pitrig.SimHub
         public Opponent Player { get; private set; }
 
         public double FuelMargin { get; private set; }
+        public double FuelMarginLaps { get; private set; }
+
+        public bool UseTeamLinq { get; private set; }
 
         public bool CheckeredShown { get; private set; }
 
@@ -53,9 +56,13 @@ namespace Pitrig.SimHub
 
         public Standings Standings { get; } = new Standings();
 
+        public ClassOpponents ClassOpponents { get; } = new ClassOpponents();
+
         public EnergyTracker Energy { get; } = new EnergyTracker();
 
         public DamageHits Hits { get; } = new DamageHits();
+
+        public PitStopTimer PitStops { get; } = new PitStopTimer();
 
         public TrackMaps Maps { get; } = new TrackMaps();
 
@@ -77,6 +84,8 @@ namespace Pitrig.SimHub
             Status = data?.GameRunning == true ? data.NewData : null;
             Player = Status?.Opponents?.FirstOrDefault(opponent => opponent.IsPlayer);
             FuelMargin = settings.FuelMargin;
+            FuelMarginLaps = settings.FuelMarginLaps;
+            UseTeamLinq = settings.TeamLinq && LovelyPlugin.Installed;
             Shifts.Update(manager, Status, data?.GameName);
             Averages.Sample(this, data, now, settings.AverageLaps);
             if (Status == null) return;
@@ -98,6 +107,7 @@ namespace Pitrig.SimHub
                 Sectors.Reset();
                 Validity.Reset();
                 Energy.Reset();
+                PitStops.Reset();
             }
             else if (lapCompleted)
             {
@@ -111,6 +121,7 @@ namespace Pitrig.SimHub
             Hits.Update(this);
             var inPit = Status.IsInPitLane > 0 || Status.IsInPit > 0;
             TrackCleanLap(inPit);
+            PitStops.Update(Status.IsInPitLane > 0, now);
             Energy.Update(this, lapCompleted, inPit);
             Sectors.Update(Status.CurrentSectorIndex, TimingComputations.LiveDeltaSeconds(this),
                 Computed.Seconds(Status.BestLapTime));

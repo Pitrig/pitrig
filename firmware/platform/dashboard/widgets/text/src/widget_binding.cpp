@@ -21,14 +21,21 @@ bool Binder::bind_sources(const Config& configuration, const std::size_t instanc
                           const telemetry::ITelemetryRegistry& registry,
                           const telemetry::ITelemetryReader& telemetry,
                           const ModifierReaders& modifier_readers,
-                          value_smoothing::Service* const smoothing, WidgetBinding& binding) {
+                          value_smoothing::Service* const smoothing,
+                          const configuration::DashboardConfiguration* const dashboard,
+                          WidgetBinding& binding) {
   if (configuration.source_count == 0 || configuration.source_count > binding.sources.size()) {
     return false;
   }
   const std::size_t base = instance * kContextsPerInstance;
   for (std::size_t index = 0; index < configuration.source_count; ++index) {
     const configuration::TextSourceConfiguration& source = configuration.sources[index];
-    const bool numeric = source.transform.type == configuration::ValueTransformType::number;
+    const bool labelled =
+        dashboard != nullptr &&
+        configuration::set_for_field(dashboard->label_sets, dashboard->label_set_count,
+                                     configuration::value_binding_view(source.binding)) != nullptr;
+    const bool numeric = source.transform.type == configuration::ValueTransformType::number &&
+                         source.smooth && !labelled;
     if (!bind_one(configuration::value_binding_view(source.binding), source.modifier_count,
                   source.modifiers, registry, telemetry, modifier_readers,
                   numeric ? smoothing : nullptr, base + index, binding.sources[index])) {
@@ -55,11 +62,30 @@ bool Binder::bind_sources(const Config& configuration, const std::size_t instanc
                   base + kMaximumSources + 1, binding.caption);
 }
 
+void Binder::style_sources(const Config& configuration,
+                           const telemetry::ITelemetryRegistry& registry,
+                           const configuration::DashboardConfiguration& dashboard,
+                           WidgetBinding& binding) {
+  for (std::size_t index = 0; index < configuration.source_count; ++index) {
+    const configuration::TextSourceConfiguration& source = configuration.sources[index];
+    const std::string_view unit = configuration::value_binding_view(source.transform.unit);
+    const configuration::UnitSet* const units =
+        configuration::set_for_field(dashboard.unit_sets, dashboard.unit_set_count, unit);
+    binding.styles[index] = {
+        .labels = configuration::set_for_field(dashboard.label_sets, dashboard.label_set_count,
+                                               configuration::value_binding_view(source.binding)),
+        .units = units,
+        .unit = units != nullptr ? registry.resolve(unit) : telemetry::Handle{},
+    };
+  }
+}
+
 bool Binder::bind(const std::span<const Config> configurations,
                   const telemetry::ITelemetryRegistry& registry,
                   const telemetry::ITelemetryReader& telemetry,
                   const ModifierReaders& modifier_readers,
-                  value_smoothing::Service* const smoothing) {
+                  value_smoothing::Service* const smoothing,
+                  const configuration::DashboardConfiguration* const dashboard) {
   count_ = 0;
   if (configurations.size() > bindings_.size()) {
     return false;
@@ -69,9 +95,12 @@ bool Binder::bind(const std::span<const Config> configurations,
     WidgetBinding& binding = bindings_[count_];
     binding = {.telemetry = &telemetry};
     if (!bind_sources(configuration, count_, registry, telemetry, modifier_readers, smoothing,
-                      binding)) {
+                      dashboard, binding)) {
       count_ = 0;
       return false;
+    }
+    if (dashboard != nullptr) {
+      style_sources(configuration, registry, *dashboard, binding);
     }
     ++count_;
   }

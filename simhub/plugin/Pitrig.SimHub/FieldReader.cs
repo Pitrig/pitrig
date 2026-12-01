@@ -17,13 +17,17 @@ namespace Pitrig.SimHub
         {
             var source = SourceOf(field, state.GameName);
             object value;
+            object provided = null;
             try
             {
-                value = source != null
-                    ? state.Status == null ? null : GameValue(state.Manager, source)
-                    : field.Computation == FieldComputation.None
-                        ? Property(state.Manager, field)
-                        : Computed.Evaluate(state, field.Computation);
+                provided = state.UseTeamLinq ? Provided(state.Manager, field) : null;
+                value = provided != null
+                    ? Converted(state.Manager, field, provided)
+                    : source != null
+                        ? state.Status == null ? null : GameValue(state.Manager, source)
+                        : field.Computation == FieldComputation.None
+                            ? Property(state.Manager, field)
+                            : Converted(state.Manager, field, Computed.Evaluate(state, field.Computation));
             }
             catch (Exception exception) when (exception is FormatException ||
                                               exception is InvalidCastException ||
@@ -34,7 +38,7 @@ namespace Pitrig.SimHub
             if (value == null) return field.Fallback;
             try
             {
-                return Format(field, value, source == null ? field.Scale : 1) ?? field.Fallback;
+                return Format(field, value, source == null && provided == null ? field.Scale : 1) ?? field.Fallback;
             }
             catch (Exception exception) when (exception is FormatException ||
                                               exception is InvalidCastException ||
@@ -42,6 +46,24 @@ namespace Pitrig.SimHub
             {
                 return field.Fallback;
             }
+        }
+
+        private static object Provided(PluginManager pluginManager, TelemetryField field)
+        {
+            if (field.TeamLinq == null) return null;
+            foreach (var provider in field.TeamLinq)
+            {
+                var raw = pluginManager.GetPropertyValue(provider.Property);
+                if (raw is TimeSpan span)
+                {
+                    if (span <= TimeSpan.Zero) continue;
+                    return field.Conversion == FieldConversion.TimespanMs ? (object)span : span.TotalMilliseconds;
+                }
+                if (raw == null || !double.TryParse(Convert.ToString(raw, Culture), NumberStyles.Float, Culture, out var number)) continue;
+                number *= provider.Scale;
+                if (Finite(number) && !Unavailable(field, number)) return number;
+            }
+            return null;
         }
 
         private static GameSource SourceOf(TelemetryField field, string game)
@@ -86,14 +108,21 @@ namespace Pitrig.SimHub
             {
                 value = pluginManager.GetPropertyValue(field.PropertyFallback);
             }
-            if (value == null || field.UnitFactors == null) return value;
-            var unit = pluginManager.GetPropertyValue(field.UnitProperty) as string;
-            return Localized(Convert.ToDouble(value, Culture), unit, field.UnitFactors);
+            return Converted(pluginManager, field, value);
         }
 
-        public static double? Localized(double value, string unit, Dictionary<string, double> factors)
+        private static object Converted(PluginManager pluginManager, TelemetryField field, object value)
         {
-            return unit != null && factors.TryGetValue(unit, out var factor) ? value * factor : (double?)null;
+            if (value == null || field.UnitFactors == null) return value;
+            var unit = pluginManager.GetPropertyValue(field.UnitProperty) as string;
+            return Localized(Convert.ToDouble(value, Culture), unit, field.UnitFactors, field.UnitOffsets);
+        }
+
+        public static double? Localized(double value, string unit, Dictionary<string, double> factors,
+            Dictionary<string, double> offsets = null)
+        {
+            if (unit == null || !factors.TryGetValue(unit, out var factor)) return null;
+            return value * factor + (offsets != null && offsets.TryGetValue(unit, out var offset) ? offset : 0);
         }
 
         private static string Format(TelemetryField field, object value, double scale)

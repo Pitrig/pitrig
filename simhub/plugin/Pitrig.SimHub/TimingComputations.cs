@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using GameReaderCommon;
 
 namespace Pitrig.SimHub
@@ -12,6 +13,7 @@ namespace Pitrig.SimHub
         private const int StatusInvalid = 4;
         private const string AllTimeBestLiveDelta = "PersistantTrackerPlugin.AllTimeBestLiveDeltaSeconds";
         private const string IracingGame = "IRacing";
+        private const int LeaderPosition = 1;
         private const string IracingLapsRemaining = "DataCorePlugin.GameRawData.Telemetry.SessionLapsRemain";
 
         public static double? LiveDelta(TelemetryState state)
@@ -73,6 +75,13 @@ namespace Pitrig.SimHub
                 state.Validity.LastLapInvalid);
         }
 
+        public static int? BestLapStatus(TelemetryState state)
+        {
+            var status = state.Status;
+            if (status == null) return null;
+            return Grade(BestSeconds(status), BestSeconds(status), OverallBestSeconds(status), false);
+        }
+
         public static int? Grade(double? seconds, double? ownBest, double? overallBest, bool? invalid)
         {
             if (invalid == true) return StatusInvalid;
@@ -102,6 +111,24 @@ namespace Pitrig.SimHub
             var driven = state.LapTimerStale ? 0 : status.CurrentLapTime.TotalSeconds;
             var toLine = Math.Max(lap.Value - driven, 0);
             return 1 + Math.Ceiling(Math.Max(left - toLine, 0) / lap.Value);
+        }
+
+        public static double? LeaderLapsToFlag(TelemetryState state)
+        {
+            var status = state.Status;
+            var player = state.Player;
+            var leader = status?.Opponents?.FirstOrDefault(car => car.Position == LeaderPosition);
+            if (leader == null || player == null || leader.IsPlayer) return null;
+            var pace = Computed.Seconds(leader.BestLapTime) ?? Computed.Seconds(leader.LastLapTime);
+            if (!(pace > 0) || !leader.CurrentLapHighPrecision.HasValue || !player.CurrentLapHighPrecision.HasValue) return null;
+            var left = status.SessionTimeLeft.TotalSeconds;
+            var leaderAt = leader.CurrentLapHighPrecision.Value;
+            var leaderToLine = (Math.Ceiling(leaderAt) - leaderAt) * pace.Value;
+            var leaderFinish = Math.Ceiling(leaderAt) + (left <= leaderToLine ? 0 : Math.Ceiling((left - leaderToLine) / pace.Value));
+            var playerAt = player.CurrentLapHighPrecision.Value;
+            var behind = Math.Floor(leaderAt - playerAt);
+            var playerFinish = leaderFinish - behind;
+            return Math.Max(Math.Ceiling(playerFinish - playerAt), 1);
         }
 
         public static double? DistanceRemaining(StatusDataBase status)

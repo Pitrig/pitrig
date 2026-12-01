@@ -85,6 +85,8 @@ std::size_t create(lv_display_t* const display,
     return 0;
   }
   const std::size_t count = create_screens(display, configuration, dashboard.screens);
+  dashboard.layers = {};
+  (void)create_layers(display, configuration, dashboard);
   for (std::size_t index = 0; index < count; ++index) {
     lv_obj_t* const screen = dashboard.screens[index];
     lv_obj_set_style_bg_color(screen, lv_color_hex(screen_background(configuration, index)),
@@ -143,6 +145,11 @@ bool bind_actions(const configuration::ApplicationConfiguration& configuration,
     const configuration::ScreenConfiguration& screen =
         configuration.dashboard.screens[screen_index];
     bind_references(screen.widgets, screen.widget_count);
+  }
+  for (std::size_t index = 0; index < configuration.dashboard.shared_layer_count; ++index) {
+    const configuration::SharedLayerConfiguration& layer =
+        configuration.dashboard.shared_layers[index];
+    bind_references(layer.widgets, layer.widget_count);
   }
   for (std::size_t index = 0; index < configuration.dashboard.shape_widget_count; ++index) {
     const configuration::ShapeWidgetConfiguration& shape =
@@ -212,6 +219,7 @@ void release(Dashboard& dashboard) {
   dashboard.pages = {};
   dashboard.page_overflow = {};
   dashboard.slot_overflow = {};
+  release_layers(dashboard);
   if (dashboard.screens[0] != nullptr) {
     lv_screen_load(dashboard.screens[0]);
   }
@@ -221,6 +229,16 @@ void release(Dashboard& dashboard) {
       dashboard.screens[index] = nullptr;
     }
   }
+}
+
+std::uint32_t loop_mask(const configuration::ApplicationConfiguration& configuration) {
+  std::uint32_t mask = 0;
+  for (std::size_t index = 0; index < configuration.dashboard.screen_count; ++index) {
+    if (configuration.dashboard.screens[index].in_loop) {
+      mask |= 1U << index;
+    }
+  }
+  return mask == 0 ? 1U : mask;
 }
 
 }

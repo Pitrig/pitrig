@@ -3,7 +3,7 @@ import { type DeviceConfiguration } from '@shared/device'
 
 const MAXIMUM_PALETTE_SWATCHES = 18
 
-const COLOR_PATTERN = /^#[0-9A-Fa-f]{6}$/
+const COLOR_PATTERN = /^#(?:[0-9A-Fa-f]{2})?[0-9A-Fa-f]{6}$/
 
 function collect(configuration: DeviceConfiguration): RgbColor[] {
   const counts = new Map<string, number>()

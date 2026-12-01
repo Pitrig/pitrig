@@ -1,10 +1,12 @@
 import type { AssetUploadProgress } from '../../shared/asset-upload'
 import { documentsDiffering } from '../../shared/configuration-documents'
 import {
+  CONFIGURATION_DOCUMENT_IDS,
   CONFIGURATION_SCHEMA_VERSION,
   type ConfigurationDocumentId
 } from '../../shared/configuration-schema'
 import type { DeviceSession } from '../../shared/device'
+import { SIMHUB_LINK } from '../../shared/simhub-data'
 import type {
   BoardUpdateError,
   BoardUpdateProgress,
@@ -128,10 +130,25 @@ export class BoardUpdateService {
   }
 
   private async backUp(session: DeviceSession): Promise<Step<BoardBackup | undefined>> {
-    const saved = await backUpBoard(this.library, session, () =>
-      this.report('backup', t('firmware.boardUpdate.keepingACopy'))
+    const texts = await this.namedDocuments(session)
+    const saved = await backUpBoard(
+      this.library,
+      session,
+      () => this.report('backup', t('firmware.boardUpdate.keepingACopy')),
+      texts
     )
     return saved.ok ? saved : failure('backup_failed', saved.message)
+  }
+
+  private async namedDocuments(
+    session: DeviceSession
+  ): Promise<Partial<Record<ConfigurationDocumentId, string>> | undefined> {
+    if (session.info.schemaVersion >= SIMHUB_LINK.fieldTablesSchema) return undefined
+    const documents = CONFIGURATION_DOCUMENT_IDS.filter(
+      (document) => session.info.documents[document].outcome === 'valid'
+    )
+    const read = await this.deviceService.documents.texts(documents)
+    return read.ok ? read.value : undefined
   }
 
   private async restore(backup: BoardBackup, after: DeviceSession): Promise<Restored> {

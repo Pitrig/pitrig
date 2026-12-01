@@ -23,6 +23,11 @@ namespace Pitrig.SimHub
         private const string AcHasErs = "DataCorePlugin.GameRawData.StaticInfo.HasERS";
         private const string AcDrsAvailable = "DataCorePlugin.GameRawData.Physics.DrsAvailable";
         private const string AcDrsEnabled = "DataCorePlugin.GameRawData.Physics.DrsEnabled";
+        private const string AcHasDrs = "DataCorePlugin.GameRawData.StaticInfo.HasDRS";
+        private const string AccGame = "AssettoCorsaCompetizione";
+        private const string AccFlashingLights = "FlashingLights";
+        private const int DrsNone = 0;
+        private const int DrsClosed = 1;
         private const int IracingDrsAvailable = 2;
         private const int IracingDrsOpen = 3;
         private const double Hundred = 100;
@@ -67,6 +72,13 @@ namespace Pitrig.SimHub
                 : "MODE " + mode.ToString(CultureInfo.InvariantCulture);
         }
 
+        public static double? ErsDeployIndex(TelemetryState state)
+        {
+            if (state.Status == null || !HasHybrid(state)) return null;
+            var reported = Raw(state, DeployProperty(state.GameName ?? string.Empty));
+            return reported == null ? (double?)null : (int)reported.Value;
+        }
+
         public static string ErsRecoveryMode(TelemetryState state)
         {
             if (state.Status == null) return null;
@@ -108,6 +120,29 @@ namespace Pitrig.SimHub
                 default:
                     return status.DRSEnabled != 0;
             }
+        }
+
+        public static int? DrsState(TelemetryState state)
+        {
+            if (state.Status == null) return null;
+            switch (state.GameName)
+            {
+                case Iracing:
+                    return (int?)Whole(state, IracingDrs);
+                case Ac:
+                    if (!(Raw(state, AcHasDrs) > 0)) return DrsNone;
+                    if (Whole(state, AcDrsEnabled) != 0) return IracingDrsOpen;
+                    return Whole(state, AcDrsAvailable) != 0 ? IracingDrsAvailable : DrsClosed;
+                default:
+                    return null;
+            }
+        }
+
+        public static bool? FlashingLights(TelemetryState state)
+        {
+            if (state.Status == null || state.GameName != AccGame) return null;
+            var value = Computed.Number(FlagBits.AccGraphic(state, AccFlashingLights));
+            return value.HasValue ? value.Value > 0 : (bool?)null;
         }
 
         private static bool HasHybrid(TelemetryState state)

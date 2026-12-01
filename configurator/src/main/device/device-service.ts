@@ -39,6 +39,7 @@ import {
   uploadPackage
 } from './device-uploads'
 import { requestResponse, sendControlCommand, writeDisplayPanel } from './pitrig-protocol'
+import { BoardDocumentReads } from './board-document-reads'
 import { t } from '@shared/ui-text'
 import { CONTROL_PREFIX } from '@shared/control-protocol'
 import type { DeviceDisplayPanel } from '@shared/display-panel'
@@ -49,6 +50,7 @@ export class DeviceService {
   private readonly connection: ConnectionManager
   private readonly owner: LinkOwner
   private readonly heartbeat: DeviceHeartbeat
+  readonly documents: BoardDocumentReads
 
   constructor(
     onStateChanged: (state: DeviceState) => void,
@@ -57,6 +59,7 @@ export class DeviceService {
     this.connection = new ConnectionManager(onStateChanged, onSerialTraffic)
     this.owner = new LinkOwner(this.connection)
     this.heartbeat = new DeviceHeartbeat(this.connection, this.owner)
+    this.documents = new BoardDocumentReads(this.owner)
     this.heartbeat.start()
   }
 

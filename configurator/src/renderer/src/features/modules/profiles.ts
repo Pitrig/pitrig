@@ -6,14 +6,22 @@ import {
 } from '@shared/configuration-schema'
 import { blendColor } from '@shared/color-ramp'
 import { FLAGS_PROFILE } from './flags'
-import { area, COVER_BELOW, whenTrue, type LedProfile, type MatrixSize } from './profile-types'
+import {
+  area,
+  COVER_BELOW,
+  whenAtOrAbove,
+  whenTrue,
+  type LedProfile,
+  type MatrixSize
+} from './profile-types'
 import { t } from '@shared/ui-text'
 
 export type { LampSet, LedProfile, MatrixSize, ProfileParts } from './profile-types'
 
 const SHIFT_RAMP: readonly RgbColor[] = ['#00C853', '#FFD600', '#FF2D95']
 const SHIFT_PROGRESS = 'engine.shift_progress'
-const SHIFT_REACHED = 'engine.redline_reached'
+const SHIFT_PERCENT = 'engine.shift_percent'
+const SHIFT_POINT = 100
 const GEAR_CAUTION = 60
 const GEAR_LIMIT = 100
 
@@ -65,7 +73,7 @@ export const LED_PROFILES: readonly LedProfile[] = [
           blink_ms: 150,
           ...COVER_BELOW,
           ...area(zone),
-          ...whenTrue(SHIFT_REACHED)
+          ...whenAtOrAbove(SHIFT_PERCENT, SHIFT_POINT)
         }
       ]
     })
@@ -84,7 +92,7 @@ export const LED_PROFILES: readonly LedProfile[] = [
           id: 'Gear',
           font: gearFace(matrix),
           color: '#FFFFFF',
-          source: { binding: 'transmission.gear' },
+          source: { binding: 'transmission.gear_number' },
           condition_source: { binding: SHIFT_PROGRESS },
           color_rules: [
             { op: 'at_or_above', value: GEAR_LIMIT, color: '#D50000' },
@@ -144,7 +152,7 @@ export const LED_PROFILES: readonly LedProfile[] = [
           id: 'Pit limiter',
           color: '#2979FF',
           ...area(zone),
-          ...whenTrue('vehicle.pit_limiter.enabled')
+          ...whenTrue('vehicle.pit_limiter')
         }
       ]
     })

@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using GameReaderCommon;
 
@@ -9,6 +10,7 @@ namespace Pitrig.SimHub
         private const string Scoring = "DataCorePlugin.GameRawData.PlayerNativeScoring.";
         private const double FinishedLapHoldMs = 5000;
         private const int LastSector = 3;
+        private const string RaceSession = "race";
 
         public static double? Running(TelemetryState state)
         {
@@ -56,6 +58,31 @@ namespace Pitrig.SimHub
             if (HoldingFinishedLap(state)) return Grade(state, sector, Last(state, sector), state.Validity.LastLapInvalid);
             if (sector >= status.CurrentSectorIndex) return TimingComputations.StatusNone;
             return Grade(state, sector, Current(state, sector), state.Validity.Invalid(state));
+        }
+
+        public static double? Gap(TelemetryState state, int sector)
+        {
+            var status = state.Status;
+            if (status == null || sector < 1 || sector > LastSector) return null;
+            var racing = status.SessionTypeName?.IndexOf(RaceSession, StringComparison.OrdinalIgnoreCase) >= 0;
+            if (HoldingFinishedLap(state)) return Difference(Last(state, sector), Reference(state, sector, racing, false));
+            var current = status.CurrentSectorIndex;
+            if (sector == current) return null;
+            return sector < current
+                ? Difference(Current(state, sector), Reference(state, sector, racing, true))
+                : Difference(Last(state, sector), Reference(state, sector, racing, false));
+        }
+
+        private static double? Reference(TelemetryState state, int sector, bool racing, bool thisLap)
+        {
+            if (!racing) return OverallSplit(state.Status, sector) ?? Best(state, sector);
+            return thisLap ? Last(state, sector) ?? Best(state, sector) : Best(state, sector);
+        }
+
+        private static double? Difference(double? split, double? reference)
+        {
+            if (split == null) return null;
+            return reference == null ? 0 : (split - reference) * 1000;
         }
 
         private static bool HoldingFinishedLap(TelemetryState state)

@@ -1,3 +1,4 @@
+import { colorAlpha, cssColor } from '@shared/color-alpha'
 import { type FontSpec, type TextAlignment, type WidgetConfiguration } from '@shared/configuration-schema'
 import { type TelemetryValue, UNAVAILABLE, conditionValue } from '@shared/telemetry-value'
 import { type AuthoredStyle, type ResolvedStyle, type StyledFrame, blinkVisible, matchedCondition, resolveWidgetStyle } from '@shared/widget-style'
@@ -43,13 +44,14 @@ function heldStyle(
   frame: StyledFrame,
   authored: AuthoredStyle,
   value: number | undefined,
-  nowMs: number
+  nowMs: number,
+  present: boolean
 ): { style: ResolvedStyle; blinkStartedMs: number } {
-  const resolved = resolveWidgetStyle(frame, authored, value)
+  const resolved = resolveWidgetStyle(frame, authored, value, present)
   const id = frame.id
   if (id === undefined || states === undefined) return { style: resolved, blinkStartedMs: 0 }
   const previous = states.get(id)
-  const rule = matchedCondition(frame, value)
+  const rule = matchedCondition(frame, value, present)
   const held =
     rule === undefined && previous?.held !== undefined && nowMs < previous.holdUntilMs
       ? previous.held
@@ -81,9 +83,10 @@ function valuesFrom(
     elapsedMs,
     numberFor: (source) => conditionValue(read(source?.binding)),
     styleFor: (frame, authored) => {
-      const watched = conditionValue(read(frame.condition_source?.binding))
+      const reading = read(frame.condition_source?.binding)
+      const watched = conditionValue(reading)
       const nowMs = elapsedMs()
-      const { style, blinkStartedMs } = heldStyle(states, frame, authored, watched, nowMs)
+      const { style, blinkStartedMs } = heldStyle(states, frame, authored, watched, nowMs, reading.available)
       return { ...style, visible: blinkVisible(style, nowMs - blinkStartedMs) }
     }
   }
@@ -155,7 +158,7 @@ export function centerOffset(available: number, size: number): number {
 }
 
 export function normalizeColor(color: string | undefined): string | undefined {
-  return color === '#00000000' ? 'transparent' : color
+  return colorAlpha(color) === 0 ? 'transparent' : cssColor(color)
 }
 
 interface Box {

@@ -13,19 +13,21 @@
 
 namespace pitrig::configuration {
 
-inline constexpr std::uint16_t kConfigurationSchemaVersion = 27;
+inline constexpr std::uint16_t kConfigurationSchemaVersion = 29;
 
 inline constexpr std::uint32_t kTransparentColor = 0xFFFFFFFFU;
 
 inline constexpr std::size_t kMaximumPayloadSize = 196608;
 inline constexpr std::size_t kMaximumScreens = 4;
 inline constexpr std::size_t kMaximumWidgetsPerScreen = 255;
+inline constexpr std::size_t kMaximumSharedLayers = 4;
+inline constexpr std::size_t kMaximumWidgetsPerLayer = 64;
 inline constexpr std::size_t kMaximumWidgetsPerContainer = 32;
 inline constexpr std::size_t kMaximumNestingDepth = 4;
 inline constexpr std::size_t kMaximumActions = 32;
 inline constexpr std::size_t kMaximumSlotPages = 8;
 inline constexpr std::size_t kMaximumTextWidgets = 240;
-inline constexpr std::size_t kMaximumShapeWidgets = 128;
+inline constexpr std::size_t kMaximumShapeWidgets = 240;
 inline constexpr std::size_t kMaximumSlotWidgets = 24;
 inline constexpr std::size_t kMaximumBarWidgets = 48;
 inline constexpr std::size_t kMaximumArcWidgets = 24;
@@ -33,6 +35,9 @@ inline constexpr std::size_t kMaximumIndicatorWidgets = 16;
 inline constexpr std::size_t kMaximumGraphWidgets = 6;
 inline constexpr std::size_t kMaximumImageWidgets = 64;
 inline constexpr std::size_t kMaximumTrackMapWidgets = 4;
+inline constexpr std::size_t kMaximumTableWidgets = 2;
+inline constexpr std::size_t kMaximumTableRows = 12;
+inline constexpr std::size_t kMaximumTableColumns = 8;
 inline constexpr std::size_t kMaximumIndicatorSegments = 16;
 inline constexpr std::size_t kMinimumBlinkMs = 100;
 inline constexpr std::size_t kMaximumBlinkMs = 5000;
@@ -50,7 +55,16 @@ inline constexpr std::size_t kWidgetIdCapacity = 16;
 inline constexpr std::size_t kWidgetTitleCapacity = 16;
 inline constexpr std::size_t kUnavailableTextCapacity = 16;
 inline constexpr std::size_t kValidationPathCapacity = 48;
-inline constexpr std::size_t kValueBindingCapacity = 40;
+inline constexpr std::size_t kValueBindingCapacity = 4;
+inline constexpr std::size_t kMaximumDashboardFields = 255;
+inline constexpr std::size_t kMaximumModuleFields = 64;
+inline constexpr std::size_t kMaximumBoundFields = 320;
+inline constexpr std::size_t kMaximumLabelSets = 16;
+inline constexpr std::size_t kMaximumModuleLabelSets = 8;
+inline constexpr std::size_t kMaximumFieldLabels = 12;
+inline constexpr std::size_t kFieldLabelCapacity = 16;
+inline constexpr std::size_t kMaximumUnitSets = 8;
+inline constexpr std::size_t kMaximumUnitChoices = 4;
 inline constexpr std::size_t kValueAffixCapacity = 16;
 inline constexpr std::size_t kMaximumHardwareDevices = 4;
 inline constexpr std::size_t kMaximumLedEffects = 32;
@@ -75,7 +89,7 @@ inline constexpr std::size_t kMaximumControlBindings = 32;
 inline constexpr std::size_t kMaximumControlRules = 4;
 inline constexpr std::size_t kMaximumIdleReturnMs = 600000;
 inline constexpr std::size_t kMaximumDismissMs = 600000;
-inline constexpr std::size_t kLedTelemetryIdleMs = 2000;
+inline constexpr std::size_t kTelemetryIdleMs = 2000;
 inline constexpr std::size_t kMaximumRealMagnitude = 1000000000;
 
 enum class ConfigurationDocument : std::uint8_t {
@@ -138,6 +152,20 @@ inline constexpr std::array<bool, 3> kConfigurationDocumentRebootRequired{{
   return index < kConfigurationDocumentRebootRequired.size() &&
          kConfigurationDocumentRebootRequired[index];
 }
+
+enum class TelemetryFieldType : std::uint8_t {
+  float32,
+  int32,
+  uint32,
+  boolean,
+  text,
+};
+
+enum class DerivedFieldRule : std::uint8_t {
+  none,
+  bit,
+  column,
+};
 
 enum class HardwareDeviceType : std::uint8_t {
   rgb_strip,
@@ -259,6 +287,7 @@ enum class ConditionOperator : std::uint8_t {
   equal,
   not_equal,
   bit_set,
+  unavailable,
 };
 
 enum class WidgetActionType : std::uint8_t {
@@ -286,6 +315,11 @@ enum class ValueModifierType : std::uint8_t {
 enum class BarOrientation : std::uint8_t {
   horizontal,
   vertical,
+};
+
+enum class TrackMapView : std::uint8_t {
+  whole,
+  follow,
 };
 
 enum class ShapeKind : std::uint8_t {
@@ -337,6 +371,11 @@ enum class SlotDismiss : std::uint8_t {
   session,
 };
 
+enum class ControlTrigger : std::uint8_t {
+  conditions,
+  telemetry_idle,
+};
+
 enum class SlotTrigger : std::uint8_t {
   none,
   value_changed,
@@ -359,6 +398,7 @@ enum class WidgetType : std::uint8_t {
   image,
   slot,
   track_map,
+  table,
 };
 
 struct BoardConfiguration {
@@ -575,6 +615,7 @@ struct ValueTransform {
   transformers::number_transform::Config number{};
   std::array<char, kValueAffixCapacity> prefix{};
   std::array<char, kValueAffixCapacity> suffix{};
+  std::array<char, kValueBindingCapacity> unit{};
 
   bool operator==(const ValueTransform&) const = default;
 };
@@ -631,10 +672,11 @@ struct WidgetReference {
 };
 
 struct TextSourceConfiguration {
-  std::array<char, kValueBindingCapacity> binding{'v', 'e', 'h', 'i', 'c', 'l', 'e', '.', 's', 'p', 'e', 'e', 'd', '\0'};
+  std::array<char, kValueBindingCapacity> binding{};
   std::uint8_t modifier_count{};
   std::array<ValueModifier, kMaximumValueModifiers> modifiers{};
   ValueTransform transform{};
+  bool smooth{true};
 
   bool operator==(const TextSourceConfiguration&) const = default;
 };
@@ -768,6 +810,49 @@ struct ImageWidgetConfiguration {
   bool operator==(const ImageWidgetConfiguration&) const = default;
 };
 
+struct TableRowSource {
+  std::array<char, kValueBindingCapacity> binding{};
+
+  bool operator==(const TableRowSource&) const = default;
+};
+
+struct TableColumn {
+  std::uint8_t cell{1};
+  std::uint16_t x_px{};
+  std::uint16_t width_px{40};
+  TextAlignment alignment{TextAlignment::center};
+  font_assets::FontSpec font{};
+  std::uint32_t color{0xFFFFFF};
+  bool class_fill{false};
+  std::uint8_t state_cell{};
+  std::uint32_t state_0_color{kTransparentColor};
+  std::uint32_t state_1_color{kTransparentColor};
+  std::uint32_t state_2_color{kTransparentColor};
+
+  bool operator==(const TableColumn&) const = default;
+};
+
+struct TableWidgetConfiguration {
+  WidgetFrame frame{};
+  std::uint8_t row_count{};
+  std::array<TableRowSource, kMaximumTableRows> rows{};
+  std::uint8_t column_count{};
+  std::array<TableColumn, kMaximumTableColumns> columns{};
+  std::uint16_t row_height_px{24};
+  std::uint16_t row_gap_px{2};
+  std::uint32_t row_color{kTransparentColor};
+  std::uint8_t player_cell{};
+  std::uint32_t player_row_color{kTransparentColor};
+  std::uint32_t player_text_color{kTransparentColor};
+  std::uint8_t class_cell{};
+  std::uint32_t class_1_color{kTransparentColor};
+  std::uint32_t class_2_color{kTransparentColor};
+  std::uint32_t class_3_color{kTransparentColor};
+  std::uint32_t class_4_color{kTransparentColor};
+
+  bool operator==(const TableWidgetConfiguration&) const = default;
+};
+
 struct TrackMapWidgetConfiguration {
   WidgetFrame frame{};
   std::uint32_t line_color{0x6B7280};
@@ -792,6 +877,16 @@ struct TrackMapWidgetConfiguration {
   bool fit_rotation{true};
   std::uint16_t rotation_deg{};
   std::uint16_t refresh_ms{25};
+  TrackMapView view{TrackMapView::whole};
+  std::uint16_t follow_zoom_percent{300};
+  ValueSourceConfiguration source{};
+  bool source_present{false};
+  std::uint16_t zoom_out_from{100};
+  std::uint16_t zoom_out_to{300};
+  std::uint8_t zoom_out_percent{};
+  std::uint32_t position_color{kTransparentColor};
+  std::uint32_t player_position_color{kTransparentColor};
+  font_assets::FontSpec position_font{};
 
   bool operator==(const TrackMapWidgetConfiguration&) const = default;
 };
@@ -808,9 +903,11 @@ struct ShapeWidgetConfiguration {
 
 struct SlotPageConfiguration {
   bool in_loop{true};
+  bool loop_while{false};
   SlotTrigger trigger{SlotTrigger::none};
   ValueSourceConfiguration source{};
   std::uint16_t duration_ms{};
+  float change_step{};
   SlotDismiss dismiss{SlotDismiss::next_event};
   std::uint32_t dismiss_ms{};
   std::uint8_t condition_count{};
@@ -834,10 +931,29 @@ struct SlotWidgetConfiguration {
 struct ScreenConfiguration {
   std::array<char, kWidgetIdCapacity> id{};
   std::uint32_t background_color{0x000000};
+  bool in_loop{true};
   std::uint8_t widget_count{};
   std::array<WidgetReference, kMaximumWidgetsPerScreen> widgets{};
 
   bool operator==(const ScreenConfiguration&) const = default;
+};
+
+struct LayerScreen {
+  std::array<char, kWidgetIdCapacity> screen{};
+  std::int16_t x{};
+  std::int16_t y{};
+
+  bool operator==(const LayerScreen&) const = default;
+};
+
+struct SharedLayerConfiguration {
+  std::array<char, kWidgetIdCapacity> id{};
+  std::uint8_t screen_count{};
+  std::array<LayerScreen, kMaximumScreens> screens{};
+  std::uint8_t widget_count{};
+  std::array<WidgetReference, kMaximumWidgetsPerLayer> widgets{};
+
+  bool operator==(const SharedLayerConfiguration&) const = default;
 };
 
 struct ControlBinding {
@@ -860,6 +976,7 @@ struct ControlSwitch {
 
 struct ControlRule {
   std::array<char, kWidgetIdCapacity> screen{};
+  ControlTrigger trigger{ControlTrigger::conditions};
   ValueSourceConfiguration source{};
   std::uint8_t condition_count{};
   std::array<ValueCondition, kMaximumWidgetConditions> conditions{};
@@ -879,12 +996,54 @@ struct ControlsConfiguration {
   bool operator==(const ControlsConfiguration&) const = default;
 };
 
+struct TelemetryFieldEntry {
+  std::array<char, kValueBindingCapacity> wire{};
+  TelemetryFieldType type{TelemetryFieldType::float32};
+  DerivedFieldRule derived{DerivedFieldRule::none};
+  std::uint8_t argument{};
+  std::array<char, kValueBindingCapacity> source{};
+
+  bool operator==(const TelemetryFieldEntry&) const = default;
+};
+
+struct FieldLabel {
+  std::int32_t code{};
+  std::array<char, kFieldLabelCapacity> text{};
+
+  bool operator==(const FieldLabel&) const = default;
+};
+
+struct FieldLabelSet {
+  std::array<char, kValueBindingCapacity> field{};
+  std::uint8_t label_count{};
+  std::array<FieldLabel, kMaximumFieldLabels> labels{};
+
+  bool operator==(const FieldLabelSet&) const = default;
+};
+
+struct UnitChoice {
+  float scale{1.0F};
+  float offset{};
+
+  bool operator==(const UnitChoice&) const = default;
+};
+
+struct UnitSet {
+  std::array<char, kValueBindingCapacity> field{};
+  std::uint8_t choice_count{};
+  std::array<UnitChoice, kMaximumUnitChoices> choices{};
+
+  bool operator==(const UnitSet&) const = default;
+};
+
 struct DashboardConfiguration {
   ScreenTransition transition{ScreenTransition::slide};
   ValueSmoothing smoothing{ValueSmoothing::off};
   ControlsConfiguration controls{};
   std::uint8_t screen_count{};
   std::array<ScreenConfiguration, kMaximumScreens> screens{};
+  std::uint8_t shared_layer_count{};
+  std::array<SharedLayerConfiguration, kMaximumSharedLayers> shared_layers{};
   std::uint8_t text_widget_count{};
   std::array<TextWidgetConfiguration, kMaximumTextWidgets> text_widgets{};
   std::uint8_t shape_widget_count{};
@@ -903,6 +1062,14 @@ struct DashboardConfiguration {
   std::array<SlotWidgetConfiguration, kMaximumSlotWidgets> slot_widgets{};
   std::uint8_t track_map_widget_count{};
   std::array<TrackMapWidgetConfiguration, kMaximumTrackMapWidgets> track_map_widgets{};
+  std::uint8_t table_widget_count{};
+  std::array<TableWidgetConfiguration, kMaximumTableWidgets> table_widgets{};
+  std::uint8_t field_count{};
+  std::array<TelemetryFieldEntry, kMaximumDashboardFields> fields{};
+  std::uint8_t label_set_count{};
+  std::array<FieldLabelSet, kMaximumLabelSets> label_sets{};
+  std::uint8_t unit_set_count{};
+  std::array<UnitSet, kMaximumUnitSets> unit_sets{};
 
   bool operator==(const DashboardConfiguration&) const = default;
 };
@@ -911,12 +1078,62 @@ struct ApplicationConfiguration {
   BoardConfiguration board{};
   std::uint8_t device_count{};
   std::array<HardwareDeviceConfiguration, kMaximumHardwareDevices> hardware{};
+  std::uint8_t module_field_count{};
+  std::array<TelemetryFieldEntry, kMaximumModuleFields> module_fields{};
+  std::uint8_t module_label_set_count{};
+  std::array<FieldLabelSet, kMaximumModuleLabelSets> module_label_sets{};
   bool telemetry_transport_present{false};
   TelemetryTransportConfiguration telemetry_transport{};
   DashboardConfiguration dashboard{};
 
   bool operator==(const ApplicationConfiguration&) const = default;
 };
+
+inline constexpr std::array<std::string_view, 5> kTelemetryFieldTypeNames{{
+    "float32",
+    "int32",
+    "uint32",
+    "boolean",
+    "text",
+}};
+
+[[nodiscard]] inline std::string_view telemetry_field_type_name(const TelemetryFieldType value) {
+  const auto index = static_cast<std::size_t>(value);
+  return index < kTelemetryFieldTypeNames.size() ? kTelemetryFieldTypeNames[index] : std::string_view{};
+}
+
+[[nodiscard]] inline bool telemetry_field_type_from_name(const std::string_view name,
+                                                  TelemetryFieldType& value) {
+  for (std::size_t index = 0; index < kTelemetryFieldTypeNames.size(); ++index) {
+    if (kTelemetryFieldTypeNames[index] == name) {
+      value = static_cast<TelemetryFieldType>(index);
+      return true;
+    }
+  }
+  return false;
+}
+
+inline constexpr std::array<std::string_view, 3> kDerivedFieldRuleNames{{
+    "none",
+    "bit",
+    "column",
+}};
+
+[[nodiscard]] inline std::string_view derived_field_rule_name(const DerivedFieldRule value) {
+  const auto index = static_cast<std::size_t>(value);
+  return index < kDerivedFieldRuleNames.size() ? kDerivedFieldRuleNames[index] : std::string_view{};
+}
+
+[[nodiscard]] inline bool derived_field_rule_from_name(const std::string_view name,
+                                                  DerivedFieldRule& value) {
+  for (std::size_t index = 0; index < kDerivedFieldRuleNames.size(); ++index) {
+    if (kDerivedFieldRuleNames[index] == name) {
+      value = static_cast<DerivedFieldRule>(index);
+      return true;
+    }
+  }
+  return false;
+}
 
 inline constexpr std::array<std::string_view, 2> kHardwareDeviceTypeNames{{
     "rgb_strip",
@@ -1286,7 +1503,7 @@ inline constexpr std::array<std::string_view, 3> kColorRampTargetNames{{
   return false;
 }
 
-inline constexpr std::array<std::string_view, 7> kConditionOperatorNames{{
+inline constexpr std::array<std::string_view, 8> kConditionOperatorNames{{
     "above",
     "at_or_above",
     "below",
@@ -1294,6 +1511,7 @@ inline constexpr std::array<std::string_view, 7> kConditionOperatorNames{{
     "equal",
     "not_equal",
     "bit_set",
+    "unavailable",
 }};
 
 [[nodiscard]] inline std::string_view condition_operator_name(const ConditionOperator value) {
@@ -1413,6 +1631,27 @@ inline constexpr std::array<std::string_view, 2> kBarOrientationNames{{
   for (std::size_t index = 0; index < kBarOrientationNames.size(); ++index) {
     if (kBarOrientationNames[index] == name) {
       value = static_cast<BarOrientation>(index);
+      return true;
+    }
+  }
+  return false;
+}
+
+inline constexpr std::array<std::string_view, 2> kTrackMapViewNames{{
+    "whole",
+    "follow",
+}};
+
+[[nodiscard]] inline std::string_view track_map_view_name(const TrackMapView value) {
+  const auto index = static_cast<std::size_t>(value);
+  return index < kTrackMapViewNames.size() ? kTrackMapViewNames[index] : std::string_view{};
+}
+
+[[nodiscard]] inline bool track_map_view_from_name(const std::string_view name,
+                                                  TrackMapView& value) {
+  for (std::size_t index = 0; index < kTrackMapViewNames.size(); ++index) {
+    if (kTrackMapViewNames[index] == name) {
+      value = static_cast<TrackMapView>(index);
       return true;
     }
   }
@@ -1580,6 +1819,27 @@ inline constexpr std::array<std::string_view, 3> kSlotDismissNames{{
   return false;
 }
 
+inline constexpr std::array<std::string_view, 2> kControlTriggerNames{{
+    "conditions",
+    "telemetry_idle",
+}};
+
+[[nodiscard]] inline std::string_view control_trigger_name(const ControlTrigger value) {
+  const auto index = static_cast<std::size_t>(value);
+  return index < kControlTriggerNames.size() ? kControlTriggerNames[index] : std::string_view{};
+}
+
+[[nodiscard]] inline bool control_trigger_from_name(const std::string_view name,
+                                                  ControlTrigger& value) {
+  for (std::size_t index = 0; index < kControlTriggerNames.size(); ++index) {
+    if (kControlTriggerNames[index] == name) {
+      value = static_cast<ControlTrigger>(index);
+      return true;
+    }
+  }
+  return false;
+}
+
 inline constexpr std::array<std::string_view, 3> kSlotTriggerNames{{
     "none",
     "value_changed",
@@ -1624,7 +1884,7 @@ inline constexpr std::array<std::string_view, 3> kWidgetParentKindNames{{
   return false;
 }
 
-inline constexpr std::array<std::string_view, 9> kWidgetTypeNames{{
+inline constexpr std::array<std::string_view, 10> kWidgetTypeNames{{
     "text",
     "shape",
     "bar",
@@ -1634,6 +1894,7 @@ inline constexpr std::array<std::string_view, 9> kWidgetTypeNames{{
     "image",
     "slot",
     "track_map",
+    "table",
 }};
 
 [[nodiscard]] inline std::string_view widget_type_name(const WidgetType value) {
@@ -1666,7 +1927,7 @@ struct WidgetTypeTraits {
                                               std::uint8_t){};
 };
 
-inline constexpr std::array<WidgetTypeTraits, 9> kWidgetTypeTraits{{
+inline constexpr std::array<WidgetTypeTraits, 10> kWidgetTypeTraits{{
     {
         .type = WidgetType::text,
         .name = "text",
@@ -1955,6 +2216,38 @@ inline constexpr std::array<WidgetTypeTraits, 9> kWidgetTypeTraits{{
           return std::as_bytes(std::span{&dashboard.track_map_widgets[index], 1});
         },
     },
+    {
+        .type = WidgetType::table,
+        .name = "table",
+        .storage_key = "table_widgets",
+        .capacity = kMaximumTableWidgets,
+        .count = [](const DashboardConfiguration& dashboard)
+            -> std::uint8_t { return dashboard.table_widget_count; },
+        .set_count = [](DashboardConfiguration& dashboard,
+                        const std::uint8_t value) {
+          dashboard.table_widget_count = value;
+        },
+        .frame = [](const DashboardConfiguration& dashboard,
+                    const std::uint8_t index) -> const WidgetFrame* {
+          return index < dashboard.table_widget_count
+                     ? &dashboard.table_widgets[index].frame
+                     : nullptr;
+        },
+        .mutable_frame = [](DashboardConfiguration& dashboard,
+                            const std::uint8_t index) -> WidgetFrame* {
+          return index < dashboard.table_widget_count
+                     ? &dashboard.table_widgets[index].frame
+                     : nullptr;
+        },
+        .element_bytes =
+            [](const DashboardConfiguration& dashboard,
+               const std::uint8_t index) -> std::span<const std::byte> {
+          if (index >= dashboard.table_widget_count) {
+            return {};
+          }
+          return std::as_bytes(std::span{&dashboard.table_widgets[index], 1});
+        },
+    },
 }};
 
 [[nodiscard]] inline const WidgetTypeTraits& widget_traits(
@@ -2078,6 +2371,31 @@ void for_each_color(ImageWidgetConfiguration& value, Visit& visit) {
 }
 
 template <typename Visit>
+void for_each_color(TableColumn& value, Visit& visit) {
+  visit(value.color);
+  visit(value.state_0_color);
+  visit(value.state_1_color);
+  visit(value.state_2_color);
+}
+
+template <typename Visit>
+void for_each_color(TableWidgetConfiguration& value, Visit& visit) {
+  for_each_color(value.frame, visit);
+  for (std::size_t index = 0;
+       index < value.column_count && index < value.columns.size();
+       ++index) {
+    for_each_color(value.columns[index], visit);
+  }
+  visit(value.row_color);
+  visit(value.player_row_color);
+  visit(value.player_text_color);
+  visit(value.class_1_color);
+  visit(value.class_2_color);
+  visit(value.class_3_color);
+  visit(value.class_4_color);
+}
+
+template <typename Visit>
 void for_each_color(TrackMapWidgetConfiguration& value, Visit& visit) {
   for_each_color(value.frame, visit);
   visit(value.line_color);
@@ -2096,6 +2414,8 @@ void for_each_color(TrackMapWidgetConfiguration& value, Visit& visit) {
   visit(value.class_2_color);
   visit(value.class_3_color);
   visit(value.class_4_color);
+  visit(value.position_color);
+  visit(value.player_position_color);
 }
 
 template <typename Visit>
@@ -2164,6 +2484,11 @@ void for_each_color(DashboardConfiguration& value, Visit& visit) {
        index < value.track_map_widget_count && index < value.track_map_widgets.size();
        ++index) {
     for_each_color(value.track_map_widgets[index], visit);
+  }
+  for (std::size_t index = 0;
+       index < value.table_widget_count && index < value.table_widgets.size();
+       ++index) {
+    for_each_color(value.table_widgets[index], visit);
   }
 }
 

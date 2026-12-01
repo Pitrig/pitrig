@@ -1,12 +1,12 @@
 import { allWidgetsOf, freshWidgetIds, isContainer, pagesOf, subtreeHeight } from '@shared/configuration-access'
-import { MAXIMUM_NESTING_DEPTH, MAXIMUM_WIDGETS_PER_CONTAINER, MAXIMUM_WIDGETS_PER_SCREEN, type WidgetConfiguration, type WidgetPlacement } from '@shared/configuration-schema'
+import { MAXIMUM_NESTING_DEPTH, MAXIMUM_WIDGETS_PER_CONTAINER, type WidgetConfiguration, type WidgetPlacement } from '@shared/configuration-schema'
 import { type DeviceConfiguration } from '@shared/device'
 import { applyFontFamily } from '@shared/document-fonts'
 import { type WidgetLocation, ancestorsOf, findWidget, mutateDraftConfiguration, parentOf, widgetArrayOf } from './document'
 import { absolutePlacement, completePlacement } from './document-geometry'
 import { insertionRefusal } from './capacity'
 import { visibleSlotPage } from '../preview/canvas-geometry'
-import { ensureScreen } from './screens'
+import { ensureSurface } from './shared-layers'
 import { useDashboardEditorStore, type WidgetSelection } from './store'
 import {
   WIDGET_DEFAULTS,
@@ -65,8 +65,8 @@ function insertionTarget(configuration: DeviceConfiguration): InsertionTarget | 
 }
 
 function screenTarget(configuration: DeviceConfiguration): InsertionTarget {
-  const screen = ensureScreen(configuration)
-  return { widgets: (screen.widgets ??= []), cap: MAXIMUM_WIDGETS_PER_SCREEN, depth: 0 }
+  const { surface, cap } = ensureSurface(configuration)
+  return { widgets: (surface.widgets ??= []), cap, depth: 0 }
 }
 
 function isContainerId(configuration: DeviceConfiguration, id: string): boolean {

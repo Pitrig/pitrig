@@ -6,7 +6,7 @@ import type { WidgetConfiguration } from '@shared/configuration-schema'
 const TEXT_FIELDS: readonly { id: string; binding: string; title: string; suffix?: string }[] = [
   { id: 'b_t_spd', binding: 'vehicle.speed', title: 'Speed' },
   { id: 'b_t_rpm', binding: 'engine.rpm', title: 'Rpm' },
-  { id: 'b_t_gear', binding: 'transmission.gear', title: 'Gear' },
+  { id: 'b_t_gear', binding: 'transmission.gear_number', title: 'Gear' },
   { id: 'b_t_thr', binding: 'vehicle.throttle', title: 'Throttle', suffix: '%' },
   { id: 'b_t_brk', binding: 'vehicle.brake', title: 'Brake', suffix: '%' },
   { id: 'b_t_tur', binding: 'engine.turbo_pressure', title: 'Turbo' },

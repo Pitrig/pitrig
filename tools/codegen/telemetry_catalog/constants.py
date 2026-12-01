@@ -32,7 +32,6 @@ UNSIGNED_UNAVAILABLE = {"op": "below", "value": 0}
 PARAMETER_PATTERN = re.compile(r"\{\{([a-z][a-z0-9_]*)\}\}")
 
 
-WIRE_ALPHABET = "0123456789abcdefghijklmnopqrstuvwxyz"
 
 
 CANONICAL_NAME_CAPACITY = 40
@@ -60,4 +59,5 @@ CATEGORY_LABELS = {
     "track_weather": "Track and weather",
     "motion_physics": "Motion and vehicle physics",
     "inputs": "PC inputs",
+    "units": "Display units",
 }

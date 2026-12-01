@@ -3,9 +3,11 @@ import {
   type WidgetConfiguration,
   type WidgetPlacement
 } from '@shared/configuration-schema'
+import type { TableColumn } from '@shared/configuration-schema'
 import { type DeviceConfiguration } from '@shared/device'
 import { documentFonts } from '@shared/document-fonts'
 import { DEFAULT_FONT_FAMILY } from '@shared/font-assets'
+import { DEFAULT_TEXT_BINDING } from '@shared/validate/values'
 
 export const DEFAULT_WIDGET_FONT_SIZE_PX = 24
 export const DEFAULT_CAPTION_FONT_SIZE_PX = 16
@@ -64,7 +66,8 @@ export const NEW_WIDGET_SIZE: Record<
   indicator: { width: 240, height: 20 },
   image: { width: 96, height: 96 },
   graph: { width: 200, height: 80 },
-  track_map: { width: 240, height: 240 }
+  track_map: { width: 240, height: 240 },
+  table: { width: 420, height: 300 }
 }
 
 export interface NewWidgetExtras {
@@ -83,7 +86,7 @@ export const WIDGET_DEFAULTS: Record<
 > = {
   text: (display, { font }) => ({
     type: 'text',
-    sources: [{}],
+    sources: [{ binding: DEFAULT_TEXT_BINDING }],
     ...(font ? { value: { font } } : {}),
     placement: centeredPlacement(display, NEW_WIDGET_SIZE.text)
   }),
@@ -142,6 +145,28 @@ export const WIDGET_DEFAULTS: Record<
     player_border_color: '#FFFFFF',
     placement: centeredPlacement(display, NEW_WIDGET_SIZE.track_map)
   }),
+  table: (display, { font }) => {
+    const family = font?.family
+    const cell = (cellNumber: number, x_px: number, width_px: number, alignment: 'left' | 'center' | 'right'): TableColumn => ({
+      cell: cellNumber, x_px, width_px, alignment, color: '#FFFFFF', ...(family ? { font: { family, size_px: 14 } } : {})
+    })
+    return {
+      type: 'table',
+      rows: Array.from({ length: 11 }, (_, index) => ({ binding: `session.standings.table_${index + 1}` })),
+      columns: [cell(1, 0, 34, 'center'), { ...cell(2, 38, 44, 'center'), color: '#000000', class_fill: true }, cell(4, 88, 170, 'left'), cell(5, 262, 150, 'right')],
+      row_height_px: 24,
+      row_gap_px: 2,
+      player_cell: 8,
+      player_row_color: '#FFE04C',
+      player_text_color: '#000000',
+      class_cell: 3,
+      class_1_color: '#E53935',
+      class_2_color: '#1E88E5',
+      class_3_color: '#43A047',
+      class_4_color: '#FB8C00',
+      placement: centeredPlacement(display, NEW_WIDGET_SIZE.table)
+    }
+  },
 }
 
 

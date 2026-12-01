@@ -91,6 +91,14 @@ class ConfigurationService {
   [[nodiscard]] BoardId hardware_board() const { return validation_profile_.board; }
 
   [[nodiscard]] std::span<const std::uint8_t> current_payload(ConfigurationDocument document) const;
+
+  struct StoredPayload {
+    std::span<const std::uint8_t> payload{};
+    std::uint16_t schema_version{};
+    bool present{};
+    bool readable{};
+  };
+  [[nodiscard]] StoredPayload stored_payload(ConfigurationDocument document);
   [[nodiscard]] ValidationFailure validate_payload(ConfigurationDocument document,
                                                    std::span<const std::uint8_t> payload);
   struct SaveOutcome {

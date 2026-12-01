@@ -69,7 +69,7 @@ function inkOf(
   const index = Number.parseInt(digit ?? '', 16)
   const entry = (sprite.palette ?? [])[index]
   if (!Number.isInteger(index) || !entry?.color) return undefined
-  return tint && Number.parseInt(entry.color.slice(1), 16) !== 0 ? tint : entry.color
+  return tint && Number.parseInt(entry.color.slice(-6), 16) !== 0 ? tint : entry.color
 }
 
 export function paintStripSprite(

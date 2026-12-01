@@ -1,5 +1,9 @@
 #include "rgb_leds.hpp"
 
+#include <algorithm>
+#include <span>
+#include <string_view>
+
 #include "esp_heap_caps.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -33,6 +37,16 @@ constexpr std::uint32_t kStopPollMs = 5;
   return nullptr;
 }
 
+[[nodiscard]] const configuration::FieldLabelSet* labels_of(
+    const std::span<const configuration::FieldLabelSet> labels, const std::string_view field) {
+  for (const configuration::FieldLabelSet& set : labels) {
+    if (!field.empty() && configuration::text_view(set.field) == field) {
+      return &set;
+    }
+  }
+  return nullptr;
+}
+
 }
 
 RgbLeds::~RgbLeds() { stop(); }
@@ -55,13 +69,17 @@ bool RgbLeds::reserve_frames(const configuration::ApplicationConfiguration& conf
   states_ = static_cast<EffectState*>(allocate(layers * sizeof(EffectState)));
   device_store_ = static_cast<configuration::HardwareDeviceConfiguration*>(
       allocate(configuration.device_count * sizeof(configuration::HardwareDeviceConfiguration)));
+  label_count_ = configuration.module_label_set_count;
+  label_store_ = static_cast<configuration::FieldLabelSet*>(
+      allocate(std::max<std::size_t>(label_count_, 1) * sizeof(configuration::FieldLabelSet)));
   working_ = static_cast<std::uint8_t*>(allocate(working_bytes_));
   shadow_ = static_cast<std::uint8_t*>(allocate(working_bytes_));
   residual_ = static_cast<std::uint8_t*>(allocate(working_bytes_));
   wire_ = static_cast<std::uint8_t*>(
       heap_caps_calloc(wire_bytes_, 1, MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA));
   if (working_ == nullptr || shadow_ == nullptr || residual_ == nullptr || wire_ == nullptr ||
-      bindings_ == nullptr || states_ == nullptr || device_store_ == nullptr) {
+      bindings_ == nullptr || states_ == nullptr || device_store_ == nullptr ||
+      label_store_ == nullptr) {
     log::error(kLedTag, "No memory for %u lamp frames", static_cast<unsigned>(wire_bytes_));
     release_frames();
     return false;
@@ -77,6 +95,7 @@ void RgbLeds::release_frames() {
   heap_caps_free(bindings_);
   heap_caps_free(states_);
   heap_caps_free(device_store_);
+  heap_caps_free(label_store_);
   working_ = nullptr;
   shadow_ = nullptr;
   residual_ = nullptr;
@@ -84,6 +103,8 @@ void RgbLeds::release_frames() {
   bindings_ = nullptr;
   states_ = nullptr;
   device_store_ = nullptr;
+  label_store_ = nullptr;
+  label_count_ = 0;
   working_bytes_ = 0;
   wire_bytes_ = 0;
 }
@@ -119,6 +140,10 @@ bool RgbLeds::start(events::EventBus& event_bus, const telemetry::ITelemetryRegi
     return false;
   }
 
+  for (std::size_t index = 0; index < label_count_; ++index) {
+    label_store_[index] = configuration.module_label_sets[index];
+  }
+  const std::span<const configuration::FieldLabelSet> labels{label_store_, label_count_};
   for (std::size_t index = 0; index < configuration.device_count; ++index) {
     device_store_[index] = configuration.hardware[index];
     const configuration::HardwareDeviceConfiguration& device = device_store_[index];
@@ -159,6 +184,7 @@ bool RgbLeds::start(events::EventBus& event_bus, const telemetry::ITelemetryRegi
           .sprite = layer.type == configuration::LedEffectType::sprite
                         ? sprite_of(device, configuration::text_view(layer.sprite))
                         : nullptr,
+          .labels = labels_of(labels, configuration::text_view(layer.source.binding)),
           .area = area_of(geometry, layer),
       };
     }

@@ -18,6 +18,7 @@ import { t } from '@shared/ui-text'
 export function ScreenTabs(): React.JSX.Element {
   const configuration = useDeviceStore((state) => state.draft)
   const activeScreenIndex = useDashboardEditorStore((state) => state.activeScreenIndex)
+  const editingLayer = useDashboardEditorStore((state) => state.activeLayerIndex !== undefined)
   const setActiveScreen = useDashboardEditorStore((state) => state.setActiveScreen)
   const [dragged, setDragged] = useState<number>()
   const [dropTarget, setDropTarget] = useState<{ index: number; before: boolean }>()
@@ -59,7 +60,7 @@ export function ScreenTabs(): React.JSX.Element {
               : t('canvas.screenTabs.nameDoubleClickToRename2', { name: name })
           }
           className={`relative ${TOOLBAR_ITEM} ${
-            index === activeScreenIndex ? TOOLBAR_ITEM_ACTIVE : ''
+            index === activeScreenIndex && !editingLayer ? TOOLBAR_ITEM_ACTIVE : ''
           } ${dragged === index ? 'opacity-50' : ''}`}
           onDragStart={(event) => {
             setDragged(index)
@@ -108,7 +109,7 @@ export function ScreenTabs(): React.JSX.Element {
           ) : (
             <button
               type="button"
-              aria-pressed={index === activeScreenIndex}
+              aria-pressed={index === activeScreenIndex && !editingLayer}
               className="max-w-32 self-stretch truncate px-2"
               onClick={() => setActiveScreen(index)}
               onDoubleClick={() => {
@@ -136,7 +137,7 @@ export function ScreenTabs(): React.JSX.Element {
           +
         </button>
       ) : null}
-      {reorderable ? (
+      {reorderable && !editingLayer ? (
         <button
           type="button"
           title={t('canvas.screenTabs.deleteActivescreenindexAndEverythingOn', { activeScreenIndex: screenName(screens, activeScreenIndex) })}

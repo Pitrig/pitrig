@@ -14,6 +14,8 @@ namespace pitrig::dashboard::track_map_widget::drawing {
 namespace {
 
 constexpr std::int32_t kSpriteMarginPx = 3;
+constexpr float kFarOutsidePx = 2000.0F;
+constexpr std::size_t kPositionDigits = 4;
 
 [[nodiscard]] bool painted(const std::uint32_t rgb) {
   return rgb != configuration::kTransparentColor;
@@ -40,8 +42,14 @@ constexpr std::int32_t kSpriteMarginPx = 3;
   return projection::on_track(state.projection, car.fraction);
 }
 
-[[nodiscard]] Dot dot_of(const State& state, const track_map::Car& car) {
-  const ScreenPoint point = place(state, car);
+[[nodiscard]] bool far_outside(const State& state, const ScreenPoint point) {
+  return point.x < -kFarOutsidePx || point.y < -kFarOutsidePx ||
+         point.x > static_cast<float>(state.width) + kFarOutsidePx ||
+         point.y > static_cast<float>(state.height) + kFarOutsidePx;
+}
+
+[[nodiscard]] Dot dot_of(const State& state, const track_map::Car& car, const ScreenPoint point,
+                         const std::uint8_t position) {
   constexpr auto kQuarters = static_cast<float>(kQuartersPerPixel);
   Dot dot{
       .x_quarters = static_cast<std::int16_t>(std::lround(point.x * kQuarters)),
@@ -49,6 +57,7 @@ constexpr std::int32_t kSpriteMarginPx = 3;
       .rgb = car_color(state.style, car),
       .opa = LV_OPA_COVER,
       .player = car.role == track_map::CarRole::player,
+      .position = position,
       .fraction = static_cast<std::uint16_t>(static_cast<std::uint32_t>(std::lround(car.fraction)) &
                                              (track_map::kLapUnits - 1)),
   };
@@ -105,9 +114,35 @@ void draw_sprite(lv_layer_t* const layer, const lv_draw_buf_t* const sprite, con
   descriptor.src = sprite;
   descriptor.recolor = lv_color_hex(rgb);
   descriptor.recolor_opa = LV_OPA_COVER;
-  descriptor.opa = dot.opa;
+  descriptor.opa = LV_OPA_MIX2(dot.opa, configuration::color_alpha(rgb));
   const lv_area_t area = sprite_area(*sprite, dot, origin);
   lv_draw_image(layer, &descriptor, &area);
+}
+
+void draw_position(lv_layer_t* const layer, const State& state, const Dot& dot,
+                   const lv_area_t& origin) {
+  const lv_draw_buf_t* const sprite = inner_sprite(state, dot);
+  if (dot.position == 0 || state.position_font == nullptr || sprite == nullptr) {
+    return;
+  }
+  const std::uint32_t rgb = dot.player && painted(state.style.player_position_rgb)
+                                ? state.style.player_position_rgb
+                                : state.style.position_rgb;
+  std::array<char, kPositionDigits> text{};
+  lv_snprintf(text.data(), text.size(), "%u", static_cast<unsigned>(dot.position));
+  lv_draw_label_dsc_t descriptor;
+  lv_draw_label_dsc_init(&descriptor);
+  descriptor.font = state.position_font;
+  descriptor.color = lv_color_hex(rgb);
+  descriptor.opa = LV_OPA_MIX2(dot.opa, configuration::color_alpha(rgb));
+  descriptor.align = LV_TEXT_ALIGN_CENTER;
+  descriptor.text = text.data();
+  descriptor.text_local = 1;
+  const lv_area_t box = sprite_area(*sprite, dot, origin);
+  const std::int32_t line = lv_font_get_line_height(state.position_font);
+  const std::int32_t middle = (box.y1 + box.y2) / 2;
+  const lv_area_t area{box.x1 - line, middle - line / 2, box.x2 + line, middle - line / 2 + line - 1};
+  lv_draw_label(layer, &descriptor, &area);
 }
 
 [[nodiscard]] lv_area_t joined(const lv_area_t& first, const lv_area_t& second) {
@@ -182,19 +217,31 @@ lv_draw_buf_t* make_sprite(const float diameter, const std::int32_t column,
   return sprite;
 }
 
+ScreenPoint car_place(const State& state, const track_map::Car& car) { return place(state, car); }
+
 std::size_t place_cars(const State& state, const std::span<const track_map::Car> cars,
                        const std::span<Dot> dots) {
+  const bool numbered = painted(state.style.position_rgb) && state.position_font != nullptr &&
+                        state.service != nullptr && state.service->ordered();
   std::size_t count = 0;
   const track_map::Car* player = nullptr;
-  for (const track_map::Car& car : cars) {
+  std::uint8_t player_position = 0;
+  for (std::size_t index = 0; index < cars.size(); ++index) {
+    const track_map::Car& car = cars[index];
+    const auto position = static_cast<std::uint8_t>(numbered ? index + 1 : 0);
     if (car.role == track_map::CarRole::player) {
       player = &car;
-    } else if (count + 1 < dots.size()) {
-      dots[count++] = dot_of(state, car);
+      player_position = position;
+      continue;
+    }
+    const ScreenPoint point = projection::shown(state, place(state, car));
+    if (count + 1 < dots.size() && !far_outside(state, point)) {
+      dots[count++] = dot_of(state, car, point, position);
     }
   }
   if (player != nullptr && count < dots.size()) {
-    dots[count++] = dot_of(state, *player);
+    const ScreenPoint point = projection::shown(state, place(state, *player));
+    dots[count++] = dot_of(state, *player, point, player_position);
   }
   return count;
 }
@@ -236,6 +283,7 @@ void draw_cars(lv_event_t* const event) {
     const std::uint32_t outline = dot.player ? ring : state.background_rgb;
     draw_sprite(layer, outer_sprite(state, dot), dot, origin, outline);
     draw_sprite(layer, inner_sprite(state, dot), dot, origin, dot.rgb);
+    draw_position(layer, state, dot, origin);
   }
 }
 

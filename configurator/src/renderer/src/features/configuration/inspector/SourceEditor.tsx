@@ -37,13 +37,14 @@ export function SourceEditor({ source, index, removable, onChange, onRemove }: {
           </button>
         ) : null}
       </div>
-      <TelemetryBindingField value={effective} onReset={() => onChange((next) => { delete next.binding })} onChange={(value) => onChange((next) => {
+      <TelemetryBindingField value={effective} onReset={() => onChange((next) => { next.binding = DEFAULT_TEXT_BINDING })} onChange={(value) => onChange((next) => {
         next.binding = value
         const selected = TELEMETRY_CATALOG.find(({ name }) => name === value)
         if (selected && next.transform && !transformOptions(selected).includes(transformSelection(next.transform))) {
           clearTransformType(next.transform)
           pruneTransform(next)
         }
+        if (next.transform?.unit && binding?.unit !== selected?.unit) delete next.transform.unit
         const preferred = defaultUnit(selected)
         if (preferred && (binding?.unit !== selected?.unit || binding?.category !== selected?.category)) {
           applyUnit(next, preferred, selectedUnit(unitPresetsFor(selected), next.transform))
@@ -117,7 +118,7 @@ function transformOptions(binding: TelemetryCatalogEntry | undefined): readonly 
   if (!binding) return ['source_text']
   const options = ['source_text']
   if (binding.type !== 'boolean') options.push('number')
-  if (binding.unit === 'millisecond' && binding.type === 'uint32') options.push('duration_ms', 'compact_duration_ms', 'split_ms', 'clock_ms', 'compact_clock_ms')
+  if (binding.unit === 'millisecond' && binding.type === 'uint32') options.push('duration_ms', 'compact_duration_ms', 'split_ms', 'clock_ms', 'compact_clock_ms', 'hours_minutes_ms', 'minutes_ms', 'seconds_ms', 'lap_ms')
   if (binding.unit === 'millisecond' && binding.type === 'int32') options.push('signed_duration_ms', 'signed_digits_ms')
   return options
 }
@@ -130,6 +131,7 @@ function transformSelection(transform: ValueTransform | undefined): string {
 
 function clearTransformType(transform: ValueTransform): void {
   transform.type = 'none'
+  delete transform.unit
   delete transform.format
   delete transform.decimals
   delete transform.scale

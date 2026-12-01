@@ -27,11 +27,14 @@ import type { TrafficCallback } from './serial-request'
 import {
   applyConfiguration,
   readConfiguration,
+  readDocumentText,
+  readStoredDocument,
   resetConfiguration,
   resetConfigurationDocument,
   saveConfiguration,
   validateConfiguration,
-  type StoredConfiguration
+  type StoredConfiguration,
+  type StoredDocument
 } from './pitrig-protocol'
 import { t } from '@shared/ui-text'
 import { CONTROL_PREFIX } from '@shared/control-protocol'
@@ -51,6 +54,33 @@ export async function readDeviceConfiguration(
     }
     connection.setState({ ...connection.getState(), session: { ...session, ...stored } })
     return success(connection.getState())
+  })
+}
+
+export async function readDeviceDocumentTexts(
+  owner: LinkOwner,
+  documents: readonly ConfigurationDocumentId[]
+): Promise<DeviceResult<Partial<Record<ConfigurationDocumentId, string>>>> {
+  return owner.command(async ({ port, traffic }) => {
+    const texts: Partial<Record<ConfigurationDocumentId, string>> = {}
+    for (const document of documents) {
+      texts[document] = await readDocumentText(port, document, sentTraffic(traffic))
+    }
+    return success(texts)
+  })
+}
+
+export async function readStoredDeviceDocuments(
+  owner: LinkOwner,
+  documents: readonly ConfigurationDocumentId[]
+): Promise<DeviceResult<Partial<Record<ConfigurationDocumentId, StoredDocument>>>> {
+  return owner.command(async ({ port, traffic }) => {
+    const stored: Partial<Record<ConfigurationDocumentId, StoredDocument>> = {}
+    for (const document of documents) {
+      const record = await readStoredDocument(port, document, sentTraffic(traffic))
+      if (record !== undefined) stored[document] = record
+    }
+    return success(stored)
   })
 }
 

@@ -30,6 +30,7 @@ export class PluginHandover implements PortClaims {
   private status: PluginStatus | undefined
   private statusAt = Number.NEGATIVE_INFINITY
   private fields = ''
+  private schema: number | undefined
   private running: string | null = ''
   private inputs = false
   private wiring: string[] = []
@@ -41,10 +42,11 @@ export class PluginHandover implements PortClaims {
     this.control = enabled
   }
 
-  setInterest(fields: string, running: string | null): boolean {
-    const changed = fields !== this.fields || running !== this.running
+  setInterest(fields: string, running: string | null, schema: number): boolean {
+    const changed = fields !== this.fields || running !== this.running || schema !== this.schema
     this.fields = fields
     this.running = running
+    this.schema = schema
     return changed
   }
 
@@ -59,6 +61,7 @@ export class PluginHandover implements PortClaims {
   payload(): string {
     const now = performance.now()
     const lines = [`seq=${this.sequence}`, `fields=${this.fields}`]
+    if (this.schema !== undefined) lines.push(`schema=${this.schema}`)
     if (this.control) {
       if (this.inputs) lines.push('inputs=1')
       for (const path of this.holds) lines.push(`hold=${path}`)

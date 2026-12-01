@@ -16,7 +16,21 @@ rest of that press. Each screen carries its own `id`, `background_color`, and an
 ordered `widgets` array discriminated by a `type` property. Every widget also
 carries a stable `id`. A screen's `id` is what a `goto_screen` action names, so
 it is worth setting to something the dashboard means rather than leaving as the
-generated default.
+generated default. A screen with `in_loop: false` stays out of the order swipes
+and next or previous screen move through: a swipe on it does nothing, and only a
+screen rule, a `goto_screen` tap or the return home shows it, which keeps an idle
+screen out of reach mid-race. The first screen and the home screen stay in.
+
+`dashboard.shared_layers` holds up to four widget trees that several screens
+draw (ADR 0048). A layer names its screens in `screens`, each with an optional
+`x` and `y` offset, and carries a `widgets` array like a screen's, with at most
+64 at its top level. The board composes it once and draws it above the
+widgets of every screen it names, never below them. Its widgets count once
+against the pools and the payload, and a slot on it is one slot, so its page
+and its control bindings are the same on every screen. A layer's id is never a
+screen's, and taps and screen rules name screens only. While screens slide the
+layer stays still, and a layer that another screen shows elsewhere or not at
+all jumps or disappears when the move starts.
 
 `dashboard.transition` says how a move between screens is drawn, and applies to
 every move whether a swipe or a tap asked for it. `slide` is the default and is
@@ -98,10 +112,12 @@ priority. See [ADR 0021](adr/0021-widget-groups-and-slots.md).
 | --- | --- | --- |
 | `widgets` | array ≤32 | Widgets on this page, placed relative to the slot's box. A page costs no nesting level, so they sit one below the slot — exactly where a container shape's children would. |
 | `in_loop` | bool | Included in the sequence a tap cycles. Omitted means it is; `false` leaves it reachable only by its trigger. |
-| `trigger` | `none`, `value_changed`, `conditions` | How telemetry raises this page. `none` needs no source, rules or duration, and carrying any is rejected. |
+| `loop_while` | bool | Keeps a loop page in the tap sequence only while one of its rules over `source` holds, and the slot moves on when it is showing: a page for data a game does not send drops out. Needs `in_loop`, no trigger, a source and a rule; another loop page without it must remain. |
+| `trigger` | `none`, `value_changed`, `conditions` | How telemetry raises this page. `none` needs no source, rules or duration unless `loop_while` uses them, and carrying any other is rejected. |
 | `source` | object | Telemetry binding the trigger watches. Required by both triggers. |
 | `conditions` | array ≤4 | `op`, `value`. First match raises the page. For `trigger: conditions` only. |
 | `duration_ms` | 0..10000 | How long the page stays up after its event fires. Required by `value_changed`; with `conditions`, 0 holds the page only while a rule matches. |
+| `change_step` | ≥ 0 | What `value_changed` counts as a change: the value divided by it and rounded must move, so 1 watches whole degrees. 0, the default, counts every change. |
 | `dismiss` | `next_event`, `timed`, `session` | How long a raised page stays away once a button dismisses it: until its trigger fires anew, for `dismiss_ms`, or until the board restarts or a session starts again. |
 | `dismiss_ms` | 0..600000 | How long a `timed` dismissal lasts. Required by `timed`, rejected by the others. |
 
@@ -136,8 +152,10 @@ the button is held, home, dismissing a raised page, display brightness by a tent
 (remembered across restarts) and LED brightness or all LEDs off (until the next
 restart). A step repeats after 400 ms and then every 150 ms when the binding asks
 for it. The multi-position switch brings up page N of the slot it names, rules
-bring a screen forward while a comparison over a telemetry value holds, and
-`home_after_ms` returns to `home_screen` after a while with no screen change. Which
+bring a screen forward while a comparison over a telemetry value holds — or, with
+`trigger: telemetry_idle`, while no telemetry has arrived for 2 s or none since
+start — and `home_after_ms` returns to `home_screen` after a while with no screen
+change. Which
 PC input is which logical button belongs to the modules document's `inputs`. A
 styling rule, a slot page or a screen rule follows one button with `bit_set` and
 the button's number as its value, over `input.buttons`. See
@@ -158,6 +176,7 @@ allowance. The production firmware supports these widget types:
 | `image` | an uploaded image, optionally tinted |
 | `slot` | nothing of its own; an area that switches between its pages |
 | `track_map` | the outline of the track being driven, with every car on it |
+| `table` | rows of packed text fields drawn as columns, such as a standings table |
 
 Each pool's cap is in [configuration-schema.md](configuration-schema.md) and is
 not repeated here. Together they hold more widgets than either the payload or a
@@ -301,13 +320,18 @@ Text widgets support the optional `time` transform:
   `-S.mmm`;
 - `compact_duration_ms` renders `M:SS.mmm` without a leading zero, and `S.mmm`
   under a minute, so one format serves a lap and a sector;
+- `lap_ms` renders `M:SS.mmm` and keeps the minutes under one, `0:12.770`, as
+  SimHub dashboards write a lap;
 - `compact_clock_ms` renders `M:SS`, and `H:MM:SS` from an hour;
 - `signed_digits_ms` renders a delta in four digits whose point moves —
   `+0.214`, `+12.35`, `-123.5`, `+1235` — and holds at `±9999`, so the text
   keeps one width;
 - `split_ms` renders a sector as `S.mmm`, as `M:SS.s` from a minute and as
   `M:SS` from ten, so an out-lap sector keeps the six characters a box is sized
-  for.
+  for;
+- `hours_minutes_ms` renders `HH:MM` in whole hours, `minutes_ms` the whole
+  minutes as `MM` and `seconds_ms` the seconds of the minute as `SS`: the parts
+  of one clock, so its seconds can sit beside it smaller and dimmer.
 
 The `number` transform renders `value * scale + offset` with `decimals` digits
 after the point:
@@ -327,13 +351,26 @@ after the point:
 
 `decimals` defaults to `0` and is limited to 4, `scale` defaults to `1` and
 `offset` to `0`, so `{"type": "number", "decimals": 2}` only adds precision.
+`absolute: true` drops the sign, so places gained and lost read as one number
+beside an arrow that tells them apart.
 Unit conversion is expressed through `scale` and `offset` because the device
 holds no unit names; the configurator's Units choice writes them for the common
-conversions, tyre pressure starting in psi, and writes nothing else. The transform accepts every numeric binding and also a
-text binding whose source parses as a plain number, which is how the
-source-formatted fields such as `vehicle.speed` and `engine.rpm` are converted.
-A source that does not parse renders the placeholder, exactly like an
-unavailable value.
+conversions, tyre pressure starting in psi, and writes nothing else. Its "as in
+SimHub" choice writes `unit` instead, a units field such as `units.temperature`:
+the conversion that field's value picks replaces `scale` and `offset`, so the
+number follows the unit SimHub shows while every rule stays in the catalog's
+unit. `significant` keeps at most that many digits by dropping decimals as the
+value grows: `decimals: 2` with `significant: 3` gives 5.23, 23.5 and 235. The
+transform accepts every numeric binding and also a text binding whose source
+parses as a plain number. A source that does not parse renders the placeholder,
+exactly like an unavailable value.
+
+A coded field shows as words where the document's `labels` name them — a set
+per field, `{"field": "transmission.gear_number", "labels": [{"code": -1,
+"text": "R"}, {"code": 0, "text": "N"}]}` — in every text and LED text that
+shows it, prefix and suffix kept; a code without a word shows as its number.
+`smooth: false` on one text source keeps it on the value as received while the
+dashboard smooths numbers.
 
 Without `transform`, source text is preserved; a numeric value that arrived
 with no text of its own — nothing the SimHub line protocol produces — is shown
@@ -459,6 +496,26 @@ the table cannot state.
   opaque in `background_color`, or the colour behind it, inside the corner
   reserve a rounded frame needs, so a gradient or a rule's background shows only
   around it; a map area under 16 pixels draws nothing.
+  `view: follow` keeps the player's dot in the middle and draws the track
+  `follow_zoom_percent` closer than the whole-track fit, the line and the dots
+  at their own size; a `source` speed pulls it out by up to `zoom_out_percent`
+  of that zoom between `zoom_out_from` and `zoom_out_to`. The follow view
+  redraws the whole map once per `refresh_ms`: on the JC1060P470C a 460 px map
+  cost 12 to 13 ms a frame at 25 ms and about 6 ms at 50 ms, so a follow map
+  wants 50. `position_color` writes each car's overall position in its dot in
+  `position_font`, only while the plugin reports `track.map.cars_by_position`.
+
+- `table` draws up to twelve rows, each a packed text field whose cells are
+  separated by `|` ([ADR 0050](adr/0050-table-widget.md)), in up to eight
+  columns; a column shows one cell, counted from 1, at its own x, width,
+  alignment, font and colour, and `class_fill` paints it in the class colour the
+  `class_cell` index picks. `player_cell` names the cell that holds 1 on the
+  player's row, which takes `player_row_color` and `player_text_color`. A column's
+  `state_cell` holds 0, 1 or 2 and picks its text colour from `state_0_color` to
+  `state_2_color`, ahead of the player's; the plugin's last and best lap states
+  are cells 9 and 10. A row
+  whose field is empty draws nothing, and only a row whose field changed is
+  redrawn. The SimHub plugin sends `session.standings.table_1` … `_11`.
 
 ## Uploaded images
 
@@ -567,7 +624,7 @@ widget displays, which is what makes a shift indicator possible:
 ```json
 {
   "type": "text",
-  "sources": [{ "binding": "transmission.gear" }],
+  "sources": [{ "binding": "transmission.gear_number" }],
   "condition_source": { "binding": "engine.rpm_percent" },
   "conditions": [
     {
@@ -585,7 +642,9 @@ widget displays, which is what makes a shift indicator possible:
 The first rule whose comparison holds describes the widget, and whatever it
 leaves unset stays as authored — rules do not accumulate, so order is the
 priority. `op` is `above`, `at_or_above`, `below`, `at_or_below`, `equal`, or
-`not_equal`, compared against `value`. A rule may set `color`,
+`not_equal`, compared against `value`, or `unavailable`, which holds while the
+watched field has no value and ignores `value` — the one rule that applies
+without one, so an icon or a word can hide while a game does not send its field. A rule may set `color`,
 `background_color`, `border_color`, `title_color`, `hidden`, and `blink_ms`; up
 to four rules per widget. `title_color` repaints the caption, so a `LAST` label
 can turn with the lap time it names.

@@ -16,7 +16,8 @@ import {
   type SlotWidgetConfiguration,
   type WidgetConfiguration
 } from '../configuration-schema'
-import { arrayOf, pagesOf, widgetSources } from '../configuration-access'
+import { arrayOf, pagesOf } from '../configuration-access'
+import { widgetSources } from '../telemetry-bindings'
 import { badBoolean, badEnum } from './values'
 
 type Check = string | undefined

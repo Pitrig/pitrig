@@ -48,7 +48,7 @@ SCALAR_DOC = {
     "uint32": "integer, 0 or greater",
     "float": "number",
     "bool": "boolean",
-    "color": "string `#RRGGBB`",
-    "optional_color": "string `#RRGGBB`",
+    "color": "string `#RRGGBB`, or `#AARRGGBB` with alpha first as SimHub writes it",
+    "optional_color": "string `#RRGGBB`, or `#AARRGGBB` with alpha first as SimHub writes it",
     "text": "string",
 }

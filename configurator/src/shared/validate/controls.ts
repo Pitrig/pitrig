@@ -1,6 +1,7 @@
 import {
   CONDITION_OPERATOR_VALUES,
   CONTROL_ACTION_VALUES,
+  CONTROL_TRIGGER_VALUES,
   FIELD_RANGES,
   MAXIMUM_CONTROL_BINDINGS,
   MAXIMUM_CONTROL_RULES,
@@ -90,6 +91,15 @@ function findRuleError(
   if (!targets.screens.has(rule.screen ?? '')) {
     return t('validation.controls.ownerShowsAScreenThe', { owner, screen: rule.screen ?? '' })
   }
+  const triggerError = badEnum(rule.trigger, CONTROL_TRIGGER_VALUES, owner, 'trigger')
+  if (triggerError) return triggerError
+  if (rule.trigger === 'telemetry_idle') {
+    const watches =
+      (rule.source?.binding ?? '') !== '' ||
+      arrayOf(rule.source?.modifiers).length > 0 ||
+      arrayOf(rule.conditions).length > 0
+    return watches ? t('validation.controls.ownerWaitsForSilence', { owner }) : undefined
+  }
   const bindingError = badBinding(rule.source?.binding, '', owner, t('validation.widgetValues.theSource'), unknownNames)
   if (bindingError) return bindingError
   if (arrayOf(rule.source?.modifiers).length > 0) return t('validation.controls.ownerWatchesALapTimer', { owner })
@@ -132,6 +142,9 @@ function findDashboardControlsError(
   const home = controls.home_screen ?? ''
   if (home && !targets.screens.has(home)) {
     return t('validation.controls.theHomeScreenScreenIs', { screen: home })
+  }
+  if (home && screensOf(configuration).some((screen) => screen.id === home && screen.in_loop === false)) {
+    return t('validation.controls.theHomeScreenLeavesTheLoop', { screen: home })
   }
   for (const [index, rule] of arrayOf(controls.rules).entries()) {
     const error = findRuleError(rule, index + 1, targets, unknownNames)

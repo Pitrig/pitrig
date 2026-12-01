@@ -27,7 +27,8 @@ export interface ResolvedStyle extends AuthoredStyle {
 export function resolveWidgetStyle(
   frame: StyledFrame,
   authored: AuthoredStyle,
-  value: number | undefined
+  value: number | undefined,
+  present: boolean = value !== undefined
 ): ResolvedStyle {
   const style: ResolvedStyle = { ...authored, hidden: false, blinkMs: 0 }
 
@@ -39,7 +40,7 @@ export function resolveWidgetStyle(
     else style.borderColor = ramp
   }
 
-  const rule = matchedCondition(frame, value)
+  const rule = matchedCondition(frame, value, present)
   if (rule) {
     if (rule.color) style.color = rule.color
     if (rule.background_color) style.backgroundColor = rule.background_color
@@ -53,11 +54,13 @@ export function resolveWidgetStyle(
 
 export function matchedCondition(
   frame: StyledFrame,
-  value: number | undefined
+  value: number | undefined,
+  present: boolean = value !== undefined
 ): WidgetCondition | undefined {
-  if (value === undefined) return undefined
   return (frame.conditions ?? []).find((rule) =>
-    holds(rule.op ?? 'at_or_above', value, deviceFloat(rule.value ?? 0))
+    (rule.op ?? 'at_or_above') === 'unavailable'
+      ? !present
+      : value !== undefined && holds(rule.op ?? 'at_or_above', value, deviceFloat(rule.value ?? 0))
   )
 }
 
@@ -83,5 +86,7 @@ function holds(operator: ConditionOperator, value: number, threshold: number): b
       return value !== threshold
     case 'bit_set':
       return bitSet(value, threshold)
+    case 'unavailable':
+      return false
   }
 }

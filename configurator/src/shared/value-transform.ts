@@ -8,6 +8,7 @@ export interface UnitPreset {
   label: string
   units: readonly string[]
   bindings?: readonly string[]
+  followed?: string
   scale: number
   offset: number
   suffix: string
@@ -15,14 +16,23 @@ export interface UnitPreset {
   defaultCategories?: readonly string[]
 }
 
+const AS_IN_SIMHUB = t('misc.valueTransform.asInSimHub')
+
+function followedPreset(units: readonly string[], followed: string, bindings?: readonly string[]): UnitPreset {
+  return { label: AS_IN_SIMHUB, units, ...(bindings ? { bindings } : {}), followed, scale: 1, offset: 0, suffix: '' }
+}
+
 const UNIT_PRESETS: readonly UnitPreset[] = [
+  followedPreset([], 'units.speed', ['vehicle.speed']),
   { label: 'km/h', units: [], bindings: ['vehicle.speed'], scale: 1, offset: 0, suffix: ' km/h' },
   { label: 'mph', units: [], bindings: ['vehicle.speed'], scale: 0.621371, offset: 0, suffix: ' mph' },
   { label: 'm/s', units: ['meter_per_second'], scale: 1, offset: 0, suffix: ' m/s' },
   { label: 'km/h', units: ['meter_per_second'], scale: 3.6, offset: 0, suffix: ' km/h' },
   { label: 'mph', units: ['meter_per_second'], scale: 2.236936, offset: 0, suffix: ' mph' },
+  followedPreset(['celsius'], 'units.temperature'),
   { label: '°C', units: ['celsius'], scale: 1, offset: 0, suffix: '°C' },
   { label: '°F', units: ['celsius'], scale: 1.8, offset: 32, suffix: '°F' },
+  followedPreset(['kilopascal'], 'units.pressure'),
   { label: 'kPa', units: ['kilopascal'], scale: 1, offset: 0, suffix: ' kPa', decimals: 0 },
   { label: 'bar', units: ['kilopascal'], scale: 0.01, offset: 0, suffix: ' bar', decimals: 2 },
   {
@@ -34,6 +44,7 @@ const UNIT_PRESETS: readonly UnitPreset[] = [
     decimals: 1,
     defaultCategories: ['tyres']
   },
+  followedPreset(['liter'], 'units.volume'),
   { label: 'L', units: ['liter'], scale: 1, offset: 0, suffix: ' L' },
   { label: 'gal', units: ['liter'], scale: 0.264172, offset: 0, suffix: ' gal' },
   { label: 'rpm', units: ['rpm'], bindings: ['engine.rpm'], scale: 1, offset: 0, suffix: '' },
@@ -67,9 +78,13 @@ export function selectedUnit(
   transform: ValueTransform | undefined
 ): UnitPreset | undefined {
   const number = transform?.type === 'number'
+  const followed = number ? transform.unit : undefined
+  if (followed) return presets.find((preset) => preset.followed === followed)
   const scale = number ? (transform.scale ?? 1) : 1
   const offset = number ? (transform.offset ?? 0) : 0
-  return presets.find((preset) => preset.scale === scale && preset.offset === offset)
+  return presets.find(
+    (preset) => !preset.followed && preset.scale === scale && preset.offset === offset
+  )
 }
 
 export function applyUnit(
@@ -82,6 +97,8 @@ export function applyUnit(
     transform.type = 'number'
     delete transform.format
   }
+  if (unit.followed) transform.unit = unit.followed
+  else delete transform.unit
   if (unit.scale === 1) delete transform.scale
   else transform.scale = unit.scale
   if (unit.offset === 0) delete transform.offset

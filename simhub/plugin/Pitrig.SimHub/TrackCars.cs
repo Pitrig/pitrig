@@ -32,12 +32,19 @@ namespace Pitrig.SimHub
             var classes = Standings.ClassIndices(opponents.Where(car => car.Position > 0).ToList());
             var racing = status.SessionTypeName?.IndexOf(RaceSession, StringComparison.OrdinalIgnoreCase) >= 0;
             var entries = opponents
-                .OrderBy(car => car.Id, StringComparer.Ordinal)
+                .OrderBy(car => car.Position > 0 ? 0 : 1)
+                .ThenBy(car => car.Position)
+                .ThenBy(car => car.Id, StringComparer.Ordinal)
                 .Select(car => Encode(car.TrackPositionPercent.Value, car.IsCarInPitLane,
                     car.IsPlayer ? Player : Role(car, player, racing), ClassOf(car, classes)))
                 .ToList();
             var playerMissing = player?.IsCarInGarage != true && !opponents.Any(car => car.IsPlayer);
-            if (playerMissing) entries.Add(Encode(status.TrackPositionPercent, status.IsInPitLane > 0, Player, 0));
+            if (playerMissing)
+            {
+                var standing = player?.Position ?? 0;
+                var place = standing > 0 ? Math.Min(entries.Count, standing - 1) : entries.Count;
+                entries.Insert(place, Encode(status.TrackPositionPercent, status.IsInPitLane > 0, Player, 0));
+            }
             for (var field = 0; field < FieldCount; field += 1)
             {
                 var text = string.Concat(entries.Skip(field * CarsPerField).Take(CarsPerField));

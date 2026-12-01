@@ -1,6 +1,8 @@
 #pragma once
 
+#include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
 #include <span>
@@ -31,9 +33,30 @@ struct ScreenPoint {
   float y{};
 };
 
+inline constexpr float kPackedSteps = 16.0F;
+inline constexpr float kPackedLimit = 32767.0F;
+
+struct PackedPoint {
+  std::int16_t x{};
+  std::int16_t y{};
+};
+
+[[nodiscard]] inline std::int16_t packed_axis(const float value) {
+  return static_cast<std::int16_t>(
+      std::lround(std::clamp(value * kPackedSteps, -kPackedLimit, kPackedLimit)));
+}
+
+[[nodiscard]] inline PackedPoint packed(const ScreenPoint point) {
+  return {packed_axis(point.x), packed_axis(point.y)};
+}
+
+[[nodiscard]] inline ScreenPoint unpacked(const PackedPoint point) {
+  return {static_cast<float>(point.x) / kPackedSteps, static_cast<float>(point.y) / kPackedSteps};
+}
+
 struct Projection {
-  std::array<ScreenPoint, track_map::kMaximumTrackPoints> track{};
-  std::array<ScreenPoint, track_map::kMaximumPitPoints> pit{};
+  std::array<PackedPoint, track_map::kMaximumTrackPoints> track{};
+  std::array<PackedPoint, track_map::kMaximumPitPoints> pit{};
   std::array<std::uint16_t, track_map::kMaximumSectorStarts> sector_starts{};
   std::uint16_t track_count{};
   std::uint16_t pit_count{};
@@ -60,6 +83,13 @@ struct Style {
   std::uint16_t rotation_deg{};
   std::uint16_t refresh_ms{};
   bool fit_rotation{};
+  bool follow{};
+  float zoom{1.0F};
+  float zoom_out_from{};
+  float zoom_out_to{};
+  float zoom_out_share{};
+  std::uint32_t position_rgb{};
+  std::uint32_t player_position_rgb{};
 };
 
 struct Dot {
@@ -68,6 +98,7 @@ struct Dot {
   std::uint32_t rgb{};
   lv_opa_t opa{};
   bool player{};
+  std::uint8_t position{};
   std::uint16_t fraction{};
 
   [[nodiscard]] bool operator==(const Dot&) const = default;
@@ -90,6 +121,9 @@ struct State {
   lv_obj_t* container{};
   lv_obj_t* canvas{};
   const track_map::Service* service{};
+  const lv_font_t* position_font{};
+  frame::ValueReadCallback speed_read{};
+  void* speed_context{};
   Style style{};
   Sprites sprites{};
   Projection projection{};
@@ -101,6 +135,8 @@ struct State {
   std::uint32_t override_rgb{};
   std::uint32_t generation{};
   std::uint32_t refreshed_at{};
+  ScreenPoint focus{};
+  float magnify{1.0F};
   bool outline_dirty{};
 };
 
@@ -121,6 +157,7 @@ class Collection final : public frame::Collection<Collection, State, kMaximumIns
   void render_state(State& state);
   void refresh_outline(State& state);
   void refresh_cars(State& state);
+  void follow_player(State& state, std::span<const track_map::Car> cars);
   [[nodiscard]] bool build(State& state, const Layout& layout, const Config& configuration,
                            const frame::ValueBinding& binding, const fonts::Registry& fonts,
                            const track_map::Service* service);

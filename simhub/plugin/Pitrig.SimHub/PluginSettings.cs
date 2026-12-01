@@ -10,7 +10,11 @@ namespace Pitrig.SimHub
 
         public double FuelMargin { get; set; } = TelemetryCatalog.ParameterFuelMargin;
 
+        public double FuelMarginLaps { get; set; } = TelemetryCatalog.ParameterFuelMarginLaps;
+
         public int AverageLaps { get; set; } = (int)TelemetryCatalog.ParameterAverageLaps;
+
+        public bool TeamLinq { get; set; }
 
         public List<KnownPort> KnownPorts { get; set; } = new List<KnownPort>();
 
@@ -21,7 +25,9 @@ namespace Pitrig.SimHub
                 Port = Port,
                 Enabled = Enabled,
                 FuelMargin = FuelMargin,
+                FuelMarginLaps = FuelMarginLaps,
                 AverageLaps = AverageLaps,
+                TeamLinq = TeamLinq,
                 KnownPorts = KnownPorts
             };
         }

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cstddef>
+#include <cstdint>
 
 #include "dashboard_composition.hpp"
 
@@ -39,6 +40,17 @@ namespace pitrig::dashboard_composition::screens {
 
 [[nodiscard]] bool attach_slots(const configuration::ApplicationConfiguration& configuration,
                                 Dashboard& dashboard);
+
+[[nodiscard]] std::uint32_t loop_mask(const configuration::ApplicationConfiguration& configuration);
+
+[[nodiscard]] std::size_t create_layers(lv_display_t* display,
+                                        const configuration::ApplicationConfiguration& configuration,
+                                        Dashboard& dashboard);
+
+void attach_layers(const configuration::ApplicationConfiguration& configuration,
+                   Dashboard& dashboard);
+
+void release_layers(Dashboard& dashboard);
 
 void release(Dashboard& dashboard);
 

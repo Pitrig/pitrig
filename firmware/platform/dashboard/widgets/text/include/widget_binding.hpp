@@ -26,6 +26,7 @@ inline constexpr std::size_t kContextsPerInstance = kMaximumSources + 2;
 
 struct WidgetBinding {
   std::array<BoundConfig, kMaximumSources> sources{};
+  std::array<SourceStyle, kMaximumSources> styles{};
   std::size_t count{};
   BoundConfig condition{};
   BoundConfig caption{};
@@ -38,7 +39,8 @@ class Binder final {
                           const telemetry::ITelemetryRegistry& registry,
                           const telemetry::ITelemetryReader& telemetry,
                           const ModifierReaders& modifier_readers,
-                          value_smoothing::Service* smoothing);
+                          value_smoothing::Service* smoothing,
+                          const configuration::DashboardConfiguration* dashboard);
 
   [[nodiscard]] std::span<const WidgetBinding> bindings() const;
 
@@ -47,7 +49,13 @@ class Binder final {
                                   const telemetry::ITelemetryRegistry& registry,
                                   const telemetry::ITelemetryReader& telemetry,
                                   const ModifierReaders& modifier_readers,
-                                  value_smoothing::Service* smoothing, WidgetBinding& binding);
+                                  value_smoothing::Service* smoothing,
+                                  const configuration::DashboardConfiguration* dashboard,
+                                  WidgetBinding& binding);
+
+  void style_sources(const Config& configuration, const telemetry::ITelemetryRegistry& registry,
+                     const configuration::DashboardConfiguration& dashboard,
+                     WidgetBinding& binding);
 
   [[nodiscard]] bool bind_one(std::string_view name, std::uint8_t modifier_count,
                               std::span<const configuration::ValueModifier> modifiers,

@@ -1,3 +1,4 @@
+import { cssColor } from '@shared/color-alpha'
 import { useId } from 'react'
 import { type GradientDirection } from '@shared/configuration-schema'
 import { type ResolvedStyle } from '@shared/widget-style'
@@ -84,12 +85,16 @@ export function WidgetFrameShape({
         <GradientDefinition
           id={gradientId}
           from={background}
-          to={configuration.background_grad_color as string}
+          to={cssColor(configuration.background_grad_color) as string}
           direction={configuration.background_grad_dir}
         />
       ) : null}
       {background !== 'transparent' ? (
-        <rect {...box} {...cornerRadii(box.rx, box.width, box.height)} fill={fill.paint} />
+        <rect
+          {...box}
+          {...cornerRadii(box.rx, box.width, box.height)}
+          fill={fill.paint}
+        />
       ) : null}
       {borderWidth > 0 ? (
         <rect
@@ -103,7 +108,7 @@ export function WidgetFrameShape({
             placement.height - borderWidth
           )}
           fill="none"
-          stroke={style.borderColor ?? DEFAULT_BORDER_COLOR}
+          stroke={cssColor(style.borderColor ?? DEFAULT_BORDER_COLOR)}
           strokeWidth={borderWidth}
         />
       ) : null}

@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using GameReaderCommon;
 
 namespace Pitrig.SimHub
@@ -6,10 +7,13 @@ namespace Pitrig.SimHub
     internal static class FuelComputations
     {
         private const string PerLap = "DataCorePlugin.Computed.Fuel_LitersPerLap";
+        private const string TeamLinqAverage = "LovelyPlugin.TeamLINQ.Fuel.Average5";
+        private const string TeamLinqPerLap = "LovelyPlugin.TeamLINQ.Fuel.PerLap";
+        private const string TeamLinqHeld = "LovelyPlugin.TeamLINQ.Held.FuelPerLap";
 
         public static double? Required(TelemetryState state)
         {
-            return LapsLeft(state) * PerLapFuel(state);
+            return (LapsLeft(state) + state.FuelMarginLaps) * PerLapFuel(state);
         }
 
         public static double? ToAdd(TelemetryState state)
@@ -33,11 +37,19 @@ namespace Pitrig.SimHub
             var status = state.Status;
             var perLap = PerLapFuel(state);
             if (status == null || perLap == null) return null;
-            if (status.IsInPitLane > 0 || status.IsInPit > 0) return false;
+            if (status.IsInPitLane > 0 || status.IsInPit > 0 || status.CompletedLaps < 1) return false;
             var usable = status.Fuel - state.FuelMargin;
             if (usable >= Required(state)) return false;
             var lapToGo = 1 - Math.Max(0, Math.Min(1, status.TrackPositionPercent));
-            return usable / perLap.Value - lapToGo < 1;
+            return usable / perLap.Value - lapToGo < 1 + state.FuelMarginLaps;
+        }
+
+        public static bool? AverageHeld(TelemetryState state)
+        {
+            if (state.Status == null) return null;
+            if (!state.UseTeamLinq) return false;
+            var raw = state.Manager.GetPropertyValue(TeamLinqHeld);
+            return raw is bool held ? held : Number(raw) > 0;
         }
 
         private static double? LapsLeft(TelemetryState state)
@@ -45,7 +57,8 @@ namespace Pitrig.SimHub
             switch (SessionComputations.TimedSession(state))
             {
                 case true:
-                    return TimingComputations.LapsToFlag(state) - LapDriven(state);
+                    return (TimingComputations.LeaderLapsToFlag(state) ?? TimingComputations.LapsToFlag(state)) -
+                           LapDriven(state);
                 case false:
                     return TimingComputations.RaceLapsRemaining(state);
                 default:
@@ -64,8 +77,21 @@ namespace Pitrig.SimHub
 
         private static double? PerLapFuel(TelemetryState state)
         {
+            if (state.UseTeamLinq)
+            {
+                var shared = Number(state.Manager.GetPropertyValue(TeamLinqAverage));
+                if (!(shared > 0)) shared = Number(state.Manager.GetPropertyValue(TeamLinqPerLap));
+                if (shared > 0) return shared;
+            }
             var perLap = Computed.Number(state.Manager.GetPropertyValue(PerLap));
             return perLap > 0 ? perLap : null;
+        }
+
+        private static double? Number(object raw)
+        {
+            if (raw == null) return null;
+            return double.TryParse(Convert.ToString(raw, CultureInfo.InvariantCulture), NumberStyles.Float,
+                CultureInfo.InvariantCulture, out var value) ? value : (double?)null;
         }
 
         private static double Capacity(TelemetryState state)

@@ -119,7 +119,7 @@ bool RgbLeds::paint_output(const std::size_t output, const std::uint64_t now_us)
   for (std::uint8_t slot = 0; slot < painting; ++slot) {
     const std::uint8_t index = order[slot];
     const EffectBinding& binding = bindings_[output * kMaximumEffects + index];
-    const std::optional<double> watched = watched_value(binding);
+    const conditions::Watched watched = watched_value(binding);
     const configuration::LedEffect& effect = device.effects[index];
     EffectState& state = states_[output * kMaximumEffects + index];
     const LayerColors colors = colors_of(effect, watched, state.colors, now_us);
@@ -155,7 +155,8 @@ bool RgbLeds::paint_output(const std::size_t output, const std::uint64_t now_us)
         paint_sprite(panel, binding.sprite, effect, value, colors.tint, elapsed_us);
       } else {
         std::array<char, configuration::kLedTextCapacity + 24> scratch{};
-        paint_text(panel, effect, effect_text(effect, read, scratch), colors.ink, elapsed_us);
+        paint_text(panel, effect, effect_text(effect, binding.labels, read, scratch), colors.ink,
+                   elapsed_us);
       }
       continue;
     }
@@ -187,13 +188,13 @@ std::uint8_t RgbLeds::output_brightness(const std::uint8_t configured) const {
                                    100U);
 }
 
-std::optional<double> RgbLeds::watched_value(const EffectBinding& binding) const {
-  return binding.condition.valid() ? conditions::condition_value(reader_->read(binding.condition))
-                                   : std::nullopt;
+conditions::Watched RgbLeds::watched_value(const EffectBinding& binding) const {
+  return binding.condition.valid() ? conditions::watch(reader_->read(binding.condition))
+                                   : conditions::Watched{};
 }
 
 bool RgbLeds::gate_holds(const std::size_t output, const std::size_t index,
-                         const std::optional<double> watched, const std::uint64_t now_us) {
+                         const conditions::Watched& watched, const std::uint64_t now_us) {
   const configuration::LedEffect& effect = devices_[output]->effects[index];
   EffectState& state = states_[output * kMaximumEffects + index];
   bool matched = true;
@@ -204,19 +205,22 @@ bool RgbLeds::gate_holds(const std::size_t output, const std::size_t index,
     case configuration::LedGate::telemetry_idle: {
       const auto last = static_cast<std::uint64_t>(reader_->last_arrival_us());
       matched = last == 0 ||
-                (now_us > last && now_us - last > configuration::kLedTelemetryIdleMs * 1000ULL);
+                (now_us > last && now_us - last > configuration::kTelemetryIdleMs * 1000ULL);
       break;
     }
     case configuration::LedGate::conditions: {
       matched = false;
-      if (watched.has_value()) {
-        const double margin = state.holding ? effect.hysteresis : 0.0;
-        for (std::uint8_t rule = 0; rule < effect.condition_count; ++rule) {
-          if (holds_within(effect.conditions[rule].op, *watched, effect.conditions[rule].value,
-                           margin)) {
-            matched = true;
-            break;
-          }
+      const double margin = state.holding ? effect.hysteresis : 0.0;
+      for (std::uint8_t rule = 0; rule < effect.condition_count; ++rule) {
+        const configuration::ConditionOperator op = effect.conditions[rule].op;
+        const bool holds =
+            op == configuration::ConditionOperator::unavailable
+                ? !watched.present
+                : watched.number.has_value() &&
+                      holds_within(op, *watched.number, effect.conditions[rule].value, margin);
+        if (holds) {
+          matched = true;
+          break;
         }
       }
       break;

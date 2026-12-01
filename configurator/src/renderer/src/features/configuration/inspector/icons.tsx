@@ -25,7 +25,8 @@ import {
   Tag,
   Type,
   Users,
-  Zap
+  Zap,
+  Table2
 } from 'lucide-react'
 import type { WidgetConfiguration } from '@shared/configuration-schema'
 
@@ -38,7 +39,8 @@ export const WIDGET_ICONS: Record<WidgetConfiguration['type'], LucideIcon> = {
   graph: ChartLine,
   image: Image,
   slot: SquareStack,
-  track_map: Route
+  track_map: Route,
+  table: Table2
 }
 
 export const GROUP_ICONS = {
@@ -59,6 +61,7 @@ export const GROUP_ICONS = {
   rotation: RotateCw,
   screen: Monitor,
   screenChanges: MonitorPlay,
+  sharedLayer: Layers,
   segments: Rows3,
   shape: Square,
   slot: SquareStack,

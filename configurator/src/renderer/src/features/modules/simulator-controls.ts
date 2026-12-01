@@ -2,11 +2,13 @@ import type { HardwareDeviceConfiguration, LedEffect } from '@shared/configurati
 import type { LayerDrive } from '@shared/led-compose'
 import { LED_EFFECT_READS_VALUE } from '@shared/led-render'
 import { TELEMETRY_CATALOG } from '@shared/telemetry-catalog'
+import { labelText } from '@shared/value-labels'
+import { useDeviceStore } from '@/features/device/device-store'
 import { layerName } from './layer-name'
 
 export const GEARS: readonly string[] = ['R', 'N', '1', '2', '3', '4', '5', '6', '7', '8', '9']
 
-const GEAR_BINDINGS: ReadonlySet<string> = new Set(['transmission.gear', 'transmission.gear_number'])
+const GEAR_BINDING = 'transmission.gear_number'
 const SWEEP_MS = 4000
 const SHOWN_NAMES = 2
 
@@ -72,7 +74,7 @@ function controlOf(binding: string, usage: Usage): SimulatorControl | undefined 
     title: `${binding} — ${entry.description}`,
     unit: entry.unit
   }
-  if (GEAR_BINDINGS.has(binding)) {
+  if (binding === GEAR_BINDING) {
     return { ...base, kind: 'gear', minimum: 0, maximum: GEARS.length - 1, step: 1, initial: 3 }
   }
   if (entry.type === 'boolean') {
@@ -123,9 +125,16 @@ export function simulatedValue(
   return values[control.binding] ?? control.initial
 }
 
-export function gearText(control: SimulatorControl, value: number): string {
-  const index = Math.max(0, Math.min(GEARS.length - 1, Math.round(value)))
-  return control.binding === 'transmission.gear_number' ? String(index - 1) : (GEARS[index] ?? '')
+function gearIndex(value: number): number {
+  return Math.max(0, Math.min(GEARS.length - 1, Math.round(value)))
+}
+
+export function gearText(value: number): string {
+  return String(gearIndex(value) - 1)
+}
+
+export function gearName(value: number): string {
+  return GEARS[gearIndex(value)] ?? ''
 }
 
 export function simulatedDrives(
@@ -146,7 +155,10 @@ export function simulatedDrives(
     const value = resolve(binding)
     const control = binding ? byBinding.get(binding) : undefined
     if (control?.kind === 'gear' && value !== undefined) {
-      return { watched, value: Math.round(value) - 1, valueText: gearText(control, value) }
+      const code = gearIndex(value) - 1
+      const shown = { available: true, type: 'int32' as const, number: code }
+      const valueText = labelText(useDeviceStore.getState().draft?.labels, binding, shown) ?? String(code)
+      return { watched, value: code, valueText }
     }
     return { watched, value }
   })

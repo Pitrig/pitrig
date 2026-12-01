@@ -112,6 +112,7 @@ export const CanvasWidgetLayer = memo(function CanvasWidgetLayer({
           values={values}
           clipId={widgetClipId(layerIndex)}
           behind={behind}
+          ancestors={layer.ancestors}
         />
       </g>
       {(id && locked[id]) || activeTool !== 'select' ? null : (

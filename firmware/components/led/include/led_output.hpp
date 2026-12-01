@@ -16,9 +16,11 @@ struct Color {
   std::uint8_t blue{};
 
   [[nodiscard]] static constexpr Color from_rgb(const std::uint32_t value) {
-    return {static_cast<std::uint8_t>((value >> 16) & 0xFFU),
-            static_cast<std::uint8_t>((value >> 8) & 0xFFU),
-            static_cast<std::uint8_t>(value & 0xFFU)};
+    const Color solid{static_cast<std::uint8_t>((value >> 16) & 0xFFU),
+                      static_cast<std::uint8_t>((value >> 8) & 0xFFU),
+                      static_cast<std::uint8_t>(value & 0xFFU)};
+    const auto alpha = static_cast<std::uint8_t>(0xFFU - (value >> 24));
+    return alpha == 0xFFU ? solid : solid.scaled(alpha);
   }
 
   [[nodiscard]] constexpr Color scaled(const std::uint8_t level) const {

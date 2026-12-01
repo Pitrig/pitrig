@@ -20,10 +20,14 @@ bool Worker::attach(AssetControl& control) {
   return true;
 }
 
-bool Worker::start() {
+bool Worker::start(const std::span<char> reply) {
   if (task_ != nullptr) {
     return true;
   }
+  if (reply.size() < kReplyCapacity) {
+    return false;
+  }
+  reply_ = reply.first(kReplyCapacity);
   task_ = xTaskCreateStaticPinnedToCore(&Worker::task_entry, "asset_upload", task_stack_.size(),
                                         this, kTaskPriority, task_stack_.data(), &task_state_,
                                         PITRIG_COMMUNICATION_CORE);

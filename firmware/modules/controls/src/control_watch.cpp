@@ -23,20 +23,29 @@ void Controls::follow_switch() {
         .page = static_cast<std::uint8_t>(position - 1U)});
 }
 
-void Controls::follow_rules() {
+bool Controls::telemetry_idle(const std::uint64_t now_us) const {
+  const auto last = static_cast<std::uint64_t>(reader_->last_arrival_us());
+  return last == 0 ||
+         (now_us > last && now_us - last > configuration::kTelemetryIdleMs * 1000ULL);
+}
+
+void Controls::follow_rules(const std::uint64_t now_us) {
   if (plan_->rule_count == 0) {
     return;
   }
   std::uint8_t wanted = kNone;
   for (std::uint8_t index = 0; index < plan_->rule_count && wanted == kNone; ++index) {
     const Rule& rule = plan_->rules[index];
-    const std::optional<double> value = conditions::condition_value(reader_->read(rule.source));
-    if (!value.has_value()) {
+    if (rule.trigger == configuration::ControlTrigger::telemetry_idle) {
+      if (telemetry_idle(now_us)) {
+        wanted = rule.screen;
+      }
       continue;
     }
+    const conditions::Watched watched = conditions::watch(reader_->read(rule.source));
     for (std::uint8_t condition = 0; condition < rule.condition_count; ++condition) {
-      if (conditions::condition_holds(rule.conditions[condition].op, *value,
-                                      rule.conditions[condition].value)) {
+      if (conditions::condition_matches(rule.conditions[condition].op, watched,
+                                        rule.conditions[condition].value)) {
         wanted = rule.screen;
         break;
       }

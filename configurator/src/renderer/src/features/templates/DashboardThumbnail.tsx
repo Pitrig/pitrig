@@ -39,7 +39,7 @@ export function DashboardThumbnail({
   }
   return (
     <PreviewImageOverrides.Provider value={images}>
-      <ScreenGallery screens={screens} display={display} className={className} />
+      <ScreenGallery screens={screens} display={display} configuration={document} className={className} />
     </PreviewImageOverrides.Provider>
   )
 }

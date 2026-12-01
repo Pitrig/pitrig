@@ -21,6 +21,61 @@ board** does that for you, and nothing is erased. A partition table change needs
 a cable flash and erases the configuration, fonts and images. The first line of
 a release says when either applies.
 
+## Unreleased
+
+The configuration schema rises to 29, and the partition table is the same: after the board update, **Update board** saves the configuration again and nothing is erased. Dashboards with shared layers or a table need the new firmware, and so do dashboards that use the new fields, the `unavailable` rule, a sign-free number, the new clock parts or lap format, a screen out of the swipe order, a rule on silent telemetry, a change step, a following map, a colour with alpha or a slot page kept in the cycle by a rule. The flags and the standings now travel as one number and eight packed rows, so a board and the SimHub plugin must both come from this release: an older board with this plugin shows no flags or standings, and an older plugin leaves them empty on a new board. Telemetry fields are renamed and tidied up: files, templates and dashboards convert themselves when they open, and a board's saved dashboard converts when this configurator connects, with the old copy kept in Configs. Restart SimHub after the update: an older plugin leaves the new and changed fields empty and shows SimHub's °F and gallons as °C and litres. Temperatures reach the board in °C and fuel in litres: choose "as in SimHub" for a number that should follow SimHub's °F or gallons.
+
+**Added**
+
+- **Configurator.** A dashboard template can offer settings: in the editor, add a setting under Template settings, edit each choice on the canvas, and whoever uses the template picks the choices; older configurators open such a template as its base dashboard.
+- **Display boards, Configurator.** Shared layers: widgets that several screens show, such as a centre column or a settings row, are stored once and keep their slot page on every screen.
+- **SimHub plugin.** New fields: the cars one class place ahead and behind, a relative table around the player on track and the session's fastest lap.
+- **Display boards.** A dashboard can hold 240 shapes instead of 128.
+- **SimHub plugin.** New field: places gained in the player's class.
+- **SimHub plugin.** New fields: held tyre values, a pressure state per wheel and the front and rear compounds from the game or TeamLINQ.
+- **Display boards, Configurator.** A table column can take its text colour from a state cell.
+- **SimHub plugin.** Standings and relative rows carry the state of the last and best lap.
+- **Display boards, Configurator.** A slot page can stay in the tap cycle only while a rule holds, so a page for data the game does not send is skipped.
+- **All boards, Configurator.** Colours take an alpha channel, `#AARRGGBB` as in SimHub, and the colour picker gains an alpha slider.
+- **SimHub plugin.** New fields: the game running and a race-start launch state.
+- **SimHub plugin.** New fields: yellow flags by sector, the debris, slow-car, final-lap and double-yellow flags, DRS as one state, flashing headlights, iRacing incidents and their limit, and tyre and brake temperatures graded against one working band.
+- **SimHub plugin.** New fields: the lap time to show as the estimate, what it is based on, and whether the best lap is the session's fastest.
+- **SimHub plugin.** A setting reads the lap estimate and delta, tyre pressures and temperatures and the fuel average from the Lovely Plugin's TeamLINQ data when it sends them.
+- **Display boards, Configurator.** A styling rule, a slot page, a screen rule or a lamp can follow a value the game does not send.
+- **Display boards, Configurator.** A screen can stay out of swipes and open only by a screen rule, and a screen rule can wait for telemetry to stop.
+- **Display boards, Configurator.** A page that appears on a change can wait for a whole step, such as a whole degree.
+- **Display boards, Configurator.** A track map can follow the player, zoom out with speed and write each car's position in its dot.
+- **Display boards, Configurator.** New table widget: rows of packed text fields in columns, with the player's row and class colours, such as a standings table.
+- **Display boards, Configurator.** A number can drop its sign, a clock can show its hours and minutes, its minutes or its seconds on their own, and a lap can keep its minutes under one (0:12.770).
+- **SimHub plugin.** New fields: tyre compound, wheel locking and spinning, weather now and in 10 and 30 minutes, track condition level, last pit stop time, LMU virtual energy per lap, whether a game runs, each sector's gap, whether the map's cars come in race order, the hybrid deployment mode as a number and an eleven-row standings table around the player.
+- **Display boards, Configurator.** Coded values show as words, such as the gear as N and R, and a number can follow SimHub's units ("as in SimHub").
+- **Display boards, Configurator.** A number can keep a set count of digits as it grows: 5.23, 23.5, 235.
+- **SimHub plugin.** New fields: SimHub's units, the current flag as a code and the session kind.
+
+**Changed**
+
+- **Configurator.** A dashboard file brings every image it carries, so a page chosen at Use draws its pictures.
+- **Display boards.** A board keeps about 270 KB less memory for its dashboard and 6 KB less of its internal memory.
+- **Display boards, SimHub plugin, Configurator.** The nine flags and the 35 standings fields are sent as one flag number and eight standings rows; dashboards keep their old field names, which the board and the configurator work out from the new fields.
+- **Display boards, SimHub plugin, Configurator.** A dashboard carries the list of fields it reads, so a new field needs no new firmware.
+- **Configurator.** A dashboard with renamed or retired fields converts itself when it opens, and the message after opening a file names what was removed.
+- **SimHub plugin.** Temperatures reach a board of this release in °C and fuel in litres, whatever unit SimHub shows.
+- **SimHub plugin.** The fuel margin can add reserve laps, and PIT NOW keeps them and waits for the first completed lap.
+- **Display boards.** A board keeps about 63 KB less memory for its dashboards.
+
+**Removed**
+
+- **SimHub plugin, Configurator.** Fields that no game sends: engine power and damage, gearbox shifting and damage, session name and phase, stability control, push to pass, horn, speed limiter, suspension and gearbox damage, virtual safety car, penalty message, tyre surface temperature and flat spots, brake wear and ABS per wheel.
+
+**Fixed**
+
+- **SimHub plugin.** The class position in ACC no longer reads one place behind the overall position.
+- **SimHub plugin.** Practice and qualifying without a lap limit count as timed before the start, so a dashboard shows the session clock.
+- **Display boards.** A value or a lamp strip no longer disappears under its own inset background, as in a lit setting box.
+- **Configurator.** The preview no longer draws what a hidden group or box holds.
+- **SimHub plugin.** A TC, TC cut or ABS level of −1 or below arrives as no value, so the dashboard shows its N/A text.
+- **Development.** Every telemetry field names its wire id and `telemetry/released_wire_ids.json` keeps every id a release sent, so adding a field never renumbers the others.
+
 ## 0.5.1 — 2026-12-01 — firmware 0.5.1
 
 Same schema and partition table: a board update keeps the configuration. A Guition JC1060P470C with the 2026 panel needs firmware 0.5.1, and this configurator to switch a board that already holds a dashboard.
