@@ -98,6 +98,7 @@ namespace Pitrig.SimHub
 
         private static string Format(TelemetryField field, object value, double scale)
         {
+            if (value is double real && !Finite(real) || value is float single && !Finite(single)) return null;
             switch (field.Conversion)
             {
                 case FieldConversion.Boolean:
@@ -114,9 +115,16 @@ namespace Pitrig.SimHub
             }
         }
 
+        private static bool Finite(double number)
+        {
+            return !double.IsNaN(number) && !double.IsInfinity(number);
+        }
+
         private static string Number(TelemetryField field, double number, string format)
         {
-            return Unavailable(field, number) ? null : number.ToString(StepFormat(field, number) ?? format, Culture);
+            return !Finite(number) || Unavailable(field, number)
+                ? null
+                : number.ToString(StepFormat(field, number) ?? format, Culture);
         }
 
         private static string StepFormat(TelemetryField field, double number)

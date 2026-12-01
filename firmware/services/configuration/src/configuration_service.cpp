@@ -61,7 +61,7 @@ bool ConfigurationService::initialize(IConfigurationStorage& storage,
   for (std::size_t index = 0; index < kConfigurationDocumentCount; ++index) {
     const auto document = static_cast<ConfigurationDocument>(index);
     copy_active_to_scratch();
-    const LoadedRecord loaded = load_document(document, (*scratch_));
+    const LoadedRecord loaded = load_document(document, (*scratch_), apply_stored[index]);
     status_.documents[index] = loaded.status;
     if (!loaded.valid) {
       continue;
@@ -134,6 +134,7 @@ bool ConfigurationService::erase(const ConfigurationDocument document) {
 }
 
 bool ConfigurationService::reset() {
+  const std::lock_guard<std::mutex> guard(settings_lock_);
   if (storage_ == nullptr || !status_.storage_available || !storage_->reset()) {
     return false;
   }
@@ -142,11 +143,18 @@ bool ConfigurationService::reset() {
     remember_payload(static_cast<ConfigurationDocument>(index), factory_payloads_[index]);
   }
   settings_ = {};
+  settings_reset_ = true;
   return true;
 }
 
+DeviceSettings ConfigurationService::settings() const {
+  const std::lock_guard<std::mutex> guard(settings_lock_);
+  return settings_;
+}
+
 bool ConfigurationService::save_settings(const DeviceSettings& settings) {
-  if (storage_ == nullptr || !status_.storage_available) {
+  const std::lock_guard<std::mutex> guard(settings_lock_);
+  if (settings_reset_ || storage_ == nullptr || !status_.storage_available) {
     return false;
   }
   const std::array<std::uint8_t, 2> record{kSettingsVersion, settings.display_brightness};
@@ -170,7 +178,8 @@ void ConfigurationService::load_settings() {
 }
 
 ConfigurationService::LoadedRecord ConfigurationService::load_document(
-    const ConfigurationDocument document, ApplicationConfiguration& configuration) {
+    const ConfigurationDocument document, ApplicationConfiguration& configuration,
+    const bool parse) {
   LoadedRecord loaded;
   loaded.status.outcome = DocumentOutcome::absent;
   if (storage_ == nullptr) {
@@ -204,8 +213,9 @@ ConfigurationService::LoadedRecord ConfigurationService::load_document(
     return loaded;
   }
   const ValidationFailure failure =
-      parse_configuration_json(document, payload, validation_profile_, configuration,
-                               *validation_scratch_);
+      parse ? parse_configuration_json(document, payload, validation_profile_, configuration,
+                                       *validation_scratch_)
+            : ValidationFailure{};
   if (!failure.ok()) {
     loaded.status.outcome = DocumentOutcome::rejected;
     loaded.status.failure = failure;

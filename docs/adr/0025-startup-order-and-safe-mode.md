@@ -211,4 +211,6 @@ needs to have produced. A recovery boot never silences at all.
 - Safe mode is invisible without a host. The display is never initialized, so a
   board in it looks the same as a dead one until a cable is attached. That was
   the deliberate choice: LVGL and the panel driver are the likeliest thing to
-  have crashed, and a recovery mode must not repeat the fault it recovers from.
+  have crashed, and a recovery mode must not repeat the fault it recovers from. For
+  the same reason it checks a stored document's record header and CRC and never
+  parses it: a parser that crashes on a stored document would crash safe mode too.

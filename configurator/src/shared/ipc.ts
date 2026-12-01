@@ -26,6 +26,7 @@ import type {
   DeviceState,
   SerialPortSummary
 } from './device'
+import type { DeviceDisplayPanelRequest } from './display-panel'
 import type {
   InstallPluginRequest,
   InstallPluginResult,
@@ -38,9 +39,7 @@ import type {
   BoardUpdateRequest,
   BoardUpdateResult,
   FirmwareSourceSelection,
-  FirmwareUpdateResult,
-  FirmwareUploadProgress,
-  FirmwareUploadRequest
+  FirmwareUpdateResult
 } from './firmware-update'
 import type {
   FirstInstallProgress,
@@ -156,6 +155,7 @@ export interface PitrigApi {
     request?: DeviceConfigurationResetRequest
   ) => Promise<DeviceResult<DeviceConfigurationResetResult>>
   rebootDevice: () => Promise<DeviceResult<DeviceState>>
+  setDisplayPanel: (request: DeviceDisplayPanelRequest) => Promise<DeviceResult<DeviceState>>
   listFontLibrary: () => Promise<FontLibrarySnapshot>
   readFontFaces: (request: FontFacesRequest) => Promise<FontFaceBytes[]>
   importFontFace: (
@@ -172,7 +172,6 @@ export interface PitrigApi {
   cancelFontUpload: () => Promise<FontAssetResult<void>>
   clearFontAssets: () => Promise<DeviceResult<DeviceState>>
   selectFirmwareSource: () => Promise<FirmwareUpdateResult<FirmwareSourceSelection | null>>
-  uploadFirmware: (request: FirmwareUploadRequest) => Promise<FirmwareUpdateResult<void>>
   cancelFirmwareUpload: () => Promise<FirmwareUpdateResult<void>>
   updateBoard: (request: BoardUpdateRequest) => Promise<BoardUpdateResult>
   installPitrig: (request: FirstInstallRequest) => Promise<FirstInstallResult>
@@ -205,9 +204,6 @@ export interface PitrigApi {
   saveDashboardShare: (
     request: DashboardShareRequest
   ) => Promise<DashboardFileResult<DashboardShareSaveValue>>
-  onFirmwareUploadProgress: (
-    listener: (progress: FirmwareUploadProgress) => void
-  ) => () => void
   onBoardUpdateProgress: (listener: (progress: BoardUpdateProgress) => void) => () => void
   onPitrigInstallProgress: (listener: (progress: FirstInstallProgress) => void) => () => void
   onSaveProgress: (listener: (progress: SaveProgress) => void) => () => void

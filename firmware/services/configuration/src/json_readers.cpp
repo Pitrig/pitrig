@@ -75,8 +75,6 @@ void install_json_allocator() {
   return true;
 }
 
-constexpr double kMaximumRealMagnitude = 1.0e9;
-
 [[nodiscard]] bool read_float(const cJSON* const object, const char* const key, float& output,
                               const std::string_view name, ValidationFailure& failure) {
   const cJSON* const value = member(object, key);
@@ -86,7 +84,7 @@ constexpr double kMaximumRealMagnitude = 1.0e9;
   if (!cJSON_IsNumber(value) || !std::isfinite(value->valuedouble)) {
     return reject(failure, ValidationError::malformed, name, key);
   }
-  if (std::abs(value->valuedouble) > kMaximumRealMagnitude) {
+  if (std::abs(value->valuedouble) > static_cast<double>(kMaximumRealMagnitude)) {
     return reject(failure, ValidationError::out_of_range, name, key);
   }
   output = static_cast<float>(value->valuedouble);

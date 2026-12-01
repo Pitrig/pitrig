@@ -36,7 +36,8 @@
         "display": "beim Starten des Displays",
         "assets": "beim Laden von Schriftarten und Bildern",
         "composition": "beim Aufbau des Dashboards",
-        "complete": "nach Abschluss des Starts"
+        "complete": "nach Abschluss des Starts",
+        "other": "in einem Startschritt, den diese Version nicht kennt"
       },
       "lastBoot": "{cause} {phase}",
       "noFailures": "Keine seit dem letzten Einschalten oder Schreiben der Konfiguration",
@@ -90,7 +91,7 @@
     },
     "schemaBanner": {
       "updateTheBoardFirmware": "Firmware des Boards aktualisieren",
-      "explanation": "Seine Firmware liest das Konfigurationsschema {schema}, dieser Konfigurator schreibt das Schema {expected}. Daher lässt sich seine Konfiguration hier lesen, aber nicht darauf speichern. „Board aktualisieren“ auf der Seite „Firmware“ installiert die neue Firmware und spielt die Konfiguration des Boards zurück."
+      "explanation": "Seine Firmware liest das Konfigurationsschema {schema}, dieser Konfigurator schreibt das Schema {expected}. Daher lässt sich seine Konfiguration hier lesen, aber nicht auf dem Board speichern. Eine Aktualisierung auf der Seite „Firmware“ installiert die neue Firmware und spielt die Konfiguration des Boards zurück."
     },
     "newerBoard": {
       "refused": "Eine neuere Pitrig-Version hat die Konfiguration dieses Boards ({documents}) geschrieben, daher schreibt diese Version nichts auf das Board. Aktualisieren Sie zuerst Pitrig."
@@ -336,7 +337,8 @@
         "malformed_record": "fehlerhaft",
         "unsupported_schema": "anderes Schema",
         "corrupt_payload": "beschädigt",
-        "rejected": "abgelehnt"
+        "rejected": "abgelehnt",
+        "other": "unbekannt"
       },
       "schema": "Schema",
       "schemaValue": "{schema} · {storage}",
@@ -1562,7 +1564,9 @@
     "select": "Auswählen",
     "screenNumber": "Bildschirm {number}",
     "pageNumber": "Seite {number}",
-    "traceNumber": "Kurve {number}"
+    "traceNumber": "Kurve {number}",
+    "deviceNumber": "Gerät {number}",
+    "layerNumber": "Ebene {number}"
   },
   "firmware": {
     "firmwarePage": {
@@ -1597,6 +1601,17 @@
       "factoryReset": "Werkszustand",
       "eraseTheSetupOnThe": "Löscht das Setup auf dem Board. Dateien auf diesem PC bleiben erhalten.",
       "resetToFactory": "Auf Werkszustand zurücksetzen"
+    },
+    "displayPanel": {
+      "title": "Display-Panel",
+      "description": "Boards, die seit 2026 verkauft werden, haben ein neueres Panel. Nach einer Änderung startet das Board neu.",
+      "asking": "Das Board zeigt die Panel-Prüfung. Halten Sie dort das Häkchen gedrückt oder wählen Sie das Panel hier.",
+      "needsFirmware": "Aktualisieren Sie die Firmware, um das Display-Panel zu wählen.",
+      "original": "Älteres Panel",
+      "since2026": "Panel ab 2026",
+      "check": "Auf dem Board fragen",
+      "confirm": "Display-Panel wechseln und das Board neu starten?",
+      "switched": "Das Board wurde mit der neuen Panel-Einstellung neu gestartet."
     },
     "boardUpdate": {
       "readingTheBoard": "Inhalt des Boards wird gelesen…",
@@ -1692,7 +1707,9 @@
       "unknownError": "Unbekannter Fehler beim Firmware-Update.",
       "theConnectedDeviceChangedWhile": "Das verbundene Gerät wurde gewechselt, während das Image vorbereitet wurde.",
       "firmwareInstalledIntoTargetRestart": "Die Firmware wurde in {target} installiert. Starten Sie das Gerät neu, um sie auszuführen.",
-      "theInactiveSlot": "den inaktiven Slot"
+      "theInactiveSlot": "den inaktiven Slot",
+      "nameIsNotAPitrigFirmware": "{name} ist kein Pitrig-Firmware-Image. Wählen Sie das Pitrig-Image für dieses Board.",
+      "nameIsTheFirmwareImageFor": "{name} ist das Firmware-Image für das Board {imageBoard}, nicht für dieses Board {board}. Wenn Sie es hier installieren, verliert das Board die Verbindung. Wählen Sie das Image für das Board {board}."
     },
     "firmwarePackage": {
       "theFirmwareImageIsEmpty": "Das Firmware-Image ist leer.",
@@ -1756,7 +1773,7 @@
       "downloading": "Firmware wird heruntergeladen… {progress} %",
       "changesRelease": "Firmware {version}",
       "changesUnreleased": "Noch nicht veröffentlicht",
-      "schemaNote": "Diese Firmware liest ein neueres Konfigurationsformat. „Board aktualisieren“ legt eine Kopie der Board-Konfiguration ab und spielt sie zurück.",
+      "schemaNote": "Diese Firmware liest ein neueres Konfigurationsformat. Die Aktualisierung legt eine Kopie der Board-Konfiguration an und spielt sie danach zurück.",
       "kind": {
         "added": "Neu",
         "changed": "Geändert",
@@ -2433,10 +2450,11 @@
       "theConfigurationDrivesTotalLamps": "Die Konfiguration steuert zu viele Leuchten an: {total}; ein Board steuert höchstens {mAXIMUM_LEDS_TOTAL} an.",
       "spriteId": "Sprite {id}",
       "paletteColours": "Palettenfarben",
-      "layerId": "Ebene {id}",
-      "deviceId": "Gerät {id}",
+      "layerId": "Ebene „{id}“",
+      "deviceId": "Gerät „{id}“",
       "labelNamesPinPinBut": "{label} nennt Pin {pin}, aber dieses Board stellt noch keine freien Pins für LEDs bereit.",
-      "labelNamesPinPinThis": "{label} nennt Pin {pin}; dieses Board bietet {join}."
+      "labelNamesPinPinThis": "{label} nennt Pin {pin}; dieses Board bietet {join}.",
+      "twoDevicesShareTheId": "Zwei Geräte haben dieselbe ID {id}; geben Sie jedem eine eigene."
     },
     "ledValues": {
       "labelMustCarryItsWhat": "Bei {label} müssen die {what} als Liste angegeben sein.",
@@ -2500,7 +2518,8 @@
       "containersAreNestedDepthDeep": "Container sind {depth}-fach verschachtelt; das Gerät erlaubt höchstens {maximum}-fach.",
       "widgetIdSitsEntirelyOff": "Widget „{id}“ liegt vollständig außerhalb des Displays.",
       "twoWidgetsShareTheId": "Zwei Widgets haben dieselbe ID {id}; in einem Dashboard darf jede ID nur einmal vorkommen.",
-      "twoScreensShareTheId": "Zwei Bildschirme haben dieselbe ID {id}; ein Tippziel nennt einen Bildschirm über seine ID."
+      "twoScreensShareTheId": "Zwei Bildschirme haben dieselbe ID {id}; ein Tippziel nennt einen Bildschirm über seine ID.",
+      "widgetId": "Widget „{id}“"
     },
     "transforms": {
       "whatOfLabelIsA": "{what} von {label} ist eine Zeitumwandlung ohne Format; das Gerät braucht eines dieser Formate: „duration_ms“, „compact_duration_ms“, „clock_ms“, „compact_clock_ms“, „split_ms“, „signed_duration_ms“ oder „signed_digits_ms“.",
@@ -2515,7 +2534,8 @@
       "telemetryTransportIdIsId": "„telemetry_transport.id“ ist {id}; das Gerät kennt {join}.",
       "thisBoardHasNoNative": "Dieses Board hat keinen nativen USB-Port; die Telemetrie muss über seinen UART laufen.",
       "thisBoardHasNoUart": "Dieses Board hat keinen UART für Telemetrie; es kommuniziert über seinen nativen USB-Port.",
-      "theUartRunsAtBaudrate": "Der UART läuft mit {baudRate} Bit pro Sekunde; das Gerät akzeptiert {mINIMUM_BAUD_RATE} bis {mAXIMUM_BAUD_RATE}."
+      "theUartRunsAtBaudrate": "Der UART läuft mit {baudRate} Bit pro Sekunde; das Gerät akzeptiert {mINIMUM_BAUD_RATE} bis {mAXIMUM_BAUD_RATE}.",
+      "theUartOnThisBoardIs": "Der UART dieses Boards nutzt Port 0 bis 2, TX-Pin {txPin} und RX-Pin {rxPin}; mit anderen Werten bliebe das Board ohne Verbindung."
     },
     "widgetGeometry": {
       "labelPadsFurtherThanThe": "Der Innenabstand von {label} ist größer als die Breite des Displays.",
@@ -2575,12 +2595,14 @@
       "labelDrawsLengthSourcesThe": "{label} zeichnet zu viele Quellen: {length}; das Gerät zeichnet höchstens {maximum}.",
       "theWindowOfTraceNumber": "Der Wertebereich der Kurve {number}",
       "labelHasSegmentNumberBelow": "Bei {label} liegt Segment {number} unter dem vorherigen; die Schwellenwerte müssen steigen.",
-      "labelHasSegmentNumberOutside": "Bei {label} liegt Segment {number} außerhalb von 0 bis 1; ein Schwellenwert ist ein Anteil des Bereichs, kein Rohwert."
+      "labelHasSegmentNumberOutside": "Bei {label} liegt Segment {number} außerhalb von 0 bis 1; ein Schwellenwert ist ein Anteil des Bereichs, kein Rohwert.",
+      "labelSetsPathToValue": "{label} setzt „{path}“ auf {value}; eine Farbe hat die Form „#RRGGBB“."
     },
     "configuration": {
       "theConfigurationCouldNotBe": "Die Konfiguration konnte nicht gelesen werden{detail}.",
       "configurationMustBeAJson": "Die Konfiguration muss ein JSON-Objekt sein.",
-      "configurationMustTargetASupported": "Die Konfiguration muss für ein unterstütztes Board bestimmt sein."
+      "configurationMustTargetASupported": "Die Konfiguration muss für ein unterstütztes Board bestimmt sein.",
+      "theValueAtPathIs": "Der Wert „{path}“ ist {value}; das Board akzeptiert −{maximum} bis {maximum}."
     },
     "controls": {
       "thePcButtons": "Die PC-Tastenbelegung",
@@ -2596,6 +2618,10 @@
       "ownerHasNoComparison": "{owner} hat keinen Vergleich zum Beobachten.",
       "theSwitchTurnsSlotSlot": "Der Schalter blättert durch Slot „{slot}“, den das Dashboard nicht hat.",
       "theHomeScreenScreenIs": "Der Startbildschirm „{screen}“ ist nicht im Dashboard."
+    },
+    "draftRules": {
+      "labelLeavesNoRoomFor": "{label} ist {width} Pixel breit, aber Linienbreite, Kontur, Innenabstand und Eckenradius brauchen {used}, sodass dem Diagramm weniger als die nötigen {minimum} bleiben.",
+      "labelNamesFrameFrame": "{label} nennt Frame {frame}, die Frames eines Sprite-Sheets sind aber von 0 bis {last} nummeriert."
     }
   },
   "misc": {

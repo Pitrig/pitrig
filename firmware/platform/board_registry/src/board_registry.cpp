@@ -21,17 +21,20 @@ const BoardDefinition& factory_board() {
       .validation =
           {
               .board = configuration::BoardId::guition_jc1060p470c,
-              .display = {.width = 1'024, .height = 600},
+              .display = {.width = 1'024,
+                          .height = 600,
+                          .panel_count = display::driver::panel_count(
+                              display::drivers::guition_jc1060p470c::get())},
               .led = {.pins = {1, 2, 3, 4, 5, 20, 32, 33, 45, 46, 47}, .pin_count = 11},
               .uart_tx_pin = 0,
               .uart_rx_pin = 0,
               .uart_supported = false,
               .native_usb_cdc_supported = true,
+              .default_transport = configuration::TelemetryTransportId::native_usb_cdc,
           },
       .display = &display::drivers::guition_jc1060p470c::get(),
       .input = &input::drivers::guition_jc1060p470c::get(),
       .led = &led::drivers::ws2812_rmt::get(),
-      .default_telemetry_transport = configuration::TelemetryTransportId::native_usb_cdc,
       .factory_configuration_json =
           {
               R"({"board":"guition_jc1060p470c"})",
@@ -51,11 +54,11 @@ const BoardDefinition& factory_board() {
               .uart_rx_pin = 44,
               .uart_supported = true,
               .native_usb_cdc_supported = false,
+              .default_transport = configuration::TelemetryTransportId::uart,
           },
       .display = &display::drivers::guition_esp32_4848s040::get(),
       .input = &input::drivers::guition_esp32_4848s040::get(),
       .led = &led::drivers::ws2812_rmt::get(),
-      .default_telemetry_transport = configuration::TelemetryTransportId::uart,
       .factory_configuration_json =
           {
               R"({"board":"guition_esp32_4848s040"})",
@@ -77,11 +80,11 @@ const BoardDefinition& factory_board() {
               .uart_rx_pin = 44,
               .uart_supported = true,
               .native_usb_cdc_supported = true,
+              .default_transport = configuration::TelemetryTransportId::native_usb_cdc,
           },
       .display = nullptr,
       .input = nullptr,
       .led = &led::drivers::ws2812_rmt::get(),
-      .default_telemetry_transport = configuration::TelemetryTransportId::native_usb_cdc,
       .factory_configuration_json =
           {
               R"({"board":"esp32s3_devkit"})",
@@ -101,11 +104,11 @@ const BoardDefinition& factory_board() {
               .uart_rx_pin = 44,
               .uart_supported = true,
               .native_usb_cdc_supported = true,
+              .default_transport = configuration::TelemetryTransportId::native_usb_cdc,
           },
       .display = &display::drivers::t_display_s3::get(),
       .input = nullptr,
       .led = &led::drivers::ws2812_rmt::get(),
-      .default_telemetry_transport = configuration::TelemetryTransportId::native_usb_cdc,
       .factory_configuration_json =
           {
               R"({"board":"t_display_s3"})",
@@ -127,7 +130,7 @@ configuration::TelemetryTransportId telemetry_transport_id(
                                       ? configured.id
                                       : TelemetryTransportId::board_default;
   if (selected == TelemetryTransportId::board_default) {
-    selected = board.default_telemetry_transport;
+    selected = board.validation.default_transport;
   }
 
   return selected;

@@ -43,7 +43,7 @@ export function parseTemplateDocument(value: unknown): DashboardTemplateDocument
     format_version: record.format_version as number,
     name: (record.name as string).trim(),
     ...(record.description ? { description: record.description as string } : {}),
-    configuration: parseDeviceConfigurationValue(record.configuration)
+    configuration: parseDeviceConfigurationValue(record.configuration, 'stored')
   }
 }
 

@@ -13,6 +13,7 @@ namespace Pitrig.SimHub
         private const double ChangesIntervalMs = 100;
         private const double CostWeight = 0.02;
         private const double SecondMs = 1000;
+        private const int ForgetAfterSilentRuns = 3;
 
         private static readonly Lazy<PluginHub> Instance = new Lazy<PluginHub>(() => new PluginHub());
 
@@ -97,7 +98,7 @@ namespace Pitrig.SimHub
                     linkPort = -1;
                 }
             }
-            boards.Start(KnownPorts, Remember);
+            boards.Start(KnownPorts, Remember, Verdict);
             running = true;
         }
 
@@ -118,7 +119,7 @@ namespace Pitrig.SimHub
             if (Interlocked.Exchange(ref stateStale, 0) == 1) state.Reset();
             PluginSettings current;
             lock (settingsGate) current = settings;
-            state.Update(pluginManager, data, current, now);
+            UpdateState(pluginManager, data, current, now);
             usage.ObserveGame(state.GameName, state.Status != null);
             Array.Clear(wanted, 0, wanted.Length);
             boards.CollectWanted(wanted);
@@ -128,11 +129,42 @@ namespace Pitrig.SimHub
             {
                 if (!wanted[index] || now < due[index]) continue;
                 due[index] = Math.Max(due[index] + IntervalOf(fields[index].Rate), now);
-                values.Set(index, FieldReader.Read(state, fields[index]));
+                values.Set(index, ReadField(fields[index]));
             }
             link.Publish(values);
             boards.WakeAll();
             Measure(started, now);
+        }
+
+        private void UpdateState(PluginManager pluginManager, GameData data, PluginSettings current, double now)
+        {
+            try
+            {
+                state.Update(pluginManager, data, current, now);
+            }
+            catch (Exception exception)
+            {
+                if (PluginLog.FirstTime("state " + exception.GetType().FullName + " " + exception.TargetSite))
+                {
+                    PluginLog.Warn("telemetry state update failed, fields it feeds keep their last values: " + exception);
+                }
+            }
+        }
+
+        private string ReadField(TelemetryField field)
+        {
+            try
+            {
+                return FieldReader.Read(state, field);
+            }
+            catch (Exception exception)
+            {
+                if (PluginLog.FirstTime(field.Name))
+                {
+                    PluginLog.Warn(field.Name + " could not be read and is sent as its fallback: " + exception);
+                }
+                return field.Fallback;
+            }
         }
 
         public bool IsPitrigPort(string port)
@@ -158,15 +190,30 @@ namespace Pitrig.SimHub
             lock (settingsGate)
             {
                 var known = settings.KnownPorts ?? new List<KnownPort>();
-                if (known.Any(entry => string.Equals(entry.Name, port.Name, StringComparison.OrdinalIgnoreCase) &&
-                                       entry.BaudRate == port.BaudRate))
-                {
-                    return;
-                }
+                var same = known.FirstOrDefault(entry => SamePort(entry.Name, port.Name) && entry.BaudRate == port.BaudRate);
+                if (same != null && same.SilentRuns == 0) return;
+                if (same != null) port = same;
+                port.SilentRuns = 0;
                 settings.KnownPorts = known
                     .Where(entry => !string.Equals(entry.Name, port.Name, StringComparison.OrdinalIgnoreCase))
                     .Concat(new[] { port })
                     .ToList();
+            }
+            Interlocked.Exchange(ref settingsDirty, 1);
+        }
+
+        private void Verdict(string port, bool answered)
+        {
+            lock (settingsGate)
+            {
+                var known = settings.KnownPorts?.FirstOrDefault(entry => SamePort(entry.Name, port));
+                if (known == null || (answered && known.SilentRuns == 0)) return;
+                known.SilentRuns = answered ? 0 : known.SilentRuns + 1;
+                if (known.SilentRuns >= ForgetAfterSilentRuns)
+                {
+                    settings.KnownPorts = settings.KnownPorts.Where(entry => entry != known).ToList();
+                    PluginLog.Info(port + " forgotten after " + ForgetAfterSilentRuns + " starts without a Pitrig answer");
+                }
             }
             Interlocked.Exchange(ref settingsDirty, 1);
         }

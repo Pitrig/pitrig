@@ -206,17 +206,13 @@ ValidationFailure validate_configuration(const ApplicationConfiguration& configu
   }
   validator.set_parent_origin(0, 0);
 
-  for (std::size_t index = 0; index < dashboard.text_widget_count; ++index) {
-    const TextWidgetConfiguration& widget = dashboard.text_widgets[index];
-    for (std::size_t source = 0; source < widget.source_count; ++source) {
-      const TextSourceConfiguration& value = widget.sources[source];
-      for (std::size_t modifier = 0; modifier < value.modifier_count; ++modifier) {
-        if (value.modifiers[modifier].type == ValueModifierType::lap_timer) {
-          ++lap_timer_modifier_count;
-        }
+  for_each_dashboard_source(dashboard, [&lap_timer_modifier_count](const auto& value) {
+    for (std::size_t modifier = 0; modifier < value.modifier_count; ++modifier) {
+      if (value.modifiers[modifier].type == ValueModifierType::lap_timer) {
+        ++lap_timer_modifier_count;
       }
     }
-  }
+  });
 
   if (referenced_widgets != total_widget_count(dashboard)) {
     (void)reject(failure, ValidationError::invalid_dashboard, "dashboard");

@@ -293,7 +293,11 @@ A board document that fails validation only on property or telemetry field
 names this configurator does not know was written by a newer Pitrig. The board
 still connects, the document is not adopted into the draft, and every write to
 the board is refused with advice to update Pitrig, while `Reset to factory`
-stays allowed. Any other failure is a damaged reply.
+stays allowed. A document that breaks only a check the board's firmware does not
+make — a lamp ramp out of order, a graph with no room for its plot — still
+opens, and so does such a file or template: the check holds back only the draft,
+so the Configs page names what to fix and `Save to board` waits for it. Any
+other failure is a damaged reply.
 
 The board is asked `@PR:INFO` every five seconds while it is connected and no
 operation is running, which is what notices a document written from elsewhere;

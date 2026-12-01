@@ -63,6 +63,7 @@ export const MAXIMUM_CONTROL_RULES = 4
 export const MAXIMUM_IDLE_RETURN_MS = 600000
 export const MAXIMUM_DISMISS_MS = 600000
 export const LED_TELEMETRY_IDLE_MS = 2000
+export const MAXIMUM_REAL_MAGNITUDE = 1000000000
 
 export type HardwareDeviceType = 'rgb_strip' | 'rgb_matrix'
 export const HARDWARE_DEVICE_TYPE_VALUES: readonly HardwareDeviceType[] = ['rgb_strip', 'rgb_matrix']
@@ -815,6 +816,10 @@ export const CONFIGURATION_DOCUMENTS: Record<
 export type WidgetConfiguration = ArcWidgetConfiguration | BarWidgetConfiguration | GraphWidgetConfiguration | ImageWidgetConfiguration | IndicatorWidgetConfiguration | ShapeWidgetConfiguration | SlotWidgetConfiguration | TextWidgetConfiguration | TrackMapWidgetConfiguration
 
 export const WIDGET_TYPES: readonly string[] = ['text', 'bar', 'arc', 'indicator', 'graph', 'image', 'track_map', 'shape', 'slot']
+
+export const COLOR_FIELD_NAMES: ReadonlySet<string> = new Set(['ahead_color', 'background_color', 'background_grad_color', 'behind_color', 'border_color', 'car_color', 'class_1_color', 'class_2_color', 'class_3_color', 'class_4_color', 'color', 'fill_color', 'fill_grad_color', 'fill_grad_mid_color', 'finish_line_color', 'lapped_color', 'lapping_color', 'line_color', 'off_color', 'pit_car_color', 'pit_lane_color', 'player_border_color', 'player_color', 'recolor', 'sector_mark_color', 'title_color', 'track_color', 'unavailable_color'])
+
+export const REAL_FIELD_NAMES: ReadonlySet<string> = new Set(['at', 'blink_threshold', 'hysteresis', 'maximum', 'minimum', 'origin', 'threshold', 'value'])
 
 export const SCHEMA_OBJECT_KEYS: Record<string, readonly string[]> = {
   BoardConfiguration: ['board'],

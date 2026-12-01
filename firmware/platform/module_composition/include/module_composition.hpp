@@ -79,4 +79,7 @@ struct Modules {
 
 [[nodiscard]] bool lap_timer_used(const configuration::ApplicationConfiguration& configuration);
 
+[[nodiscard]] bool controls_current(const Modules& modules,
+                                    const configuration::ApplicationConfiguration& configuration);
+
 }

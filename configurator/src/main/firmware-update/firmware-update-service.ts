@@ -18,6 +18,7 @@ import {
   type SourceRecord
 } from '../assets/asset-service-base'
 import { DeviceService } from '../device/device-service'
+import { imageBoardProblem } from './firmware-image-board'
 import { buildFirmwarePackage } from './firmware-package'
 import { t } from '@shared/ui-text'
 import { PackageTooLargeError } from '../assets/asset-service-base'
@@ -35,10 +36,7 @@ const kFirmware: AssetKind = {
 }
 
 export class FirmwareUpdateService extends AssetServiceBase {
-  constructor(
-    deviceService: DeviceService,
-    private readonly onProgress: (progress: FirmwareUploadProgress) => void
-  ) {
+  constructor(deviceService: DeviceService) {
     super(deviceService, kFirmware)
   }
 
@@ -58,25 +56,31 @@ export class FirmwareUpdateService extends AssetServiceBase {
   private async register(
     source: SourceRecord
   ): Promise<FirmwareUpdateResult<FirmwareSourceSelection>> {
-    let size: number
-    try {
-      size = (await stat(source.path)).size
-    } catch {
-      return failure('source_unreadable', t('firmware.firmwareUpdateService.cannotReadName', { name: source.name }))
-    }
+    const unreadable = (): FirmwareUpdateResult<FirmwareSourceSelection> =>
+      failure('source_unreadable', t('firmware.firmwareUpdateService.cannotReadName', { name: source.name }))
+    const size = await stat(source.path).then((stats) => stats.size, () => undefined)
+    if (size === undefined) return unreadable()
     if (size === 0 || size > MAXIMUM_FIRMWARE_IMAGE_SIZE) {
       return failure(
         'package_too_large',
         t('firmware.firmwareUpdateService.nameIsSizeBytesWhich', { name: source.name, size: size })
       )
     }
+    const image = await readFile(source.path).catch(() => undefined)
+    if (image === undefined) return unreadable()
+    const problem = imageBoardProblem(
+      image,
+      source.name,
+      this.deviceService.getState().session?.info.boardId
+    )
+    if (problem) return failure('invalid_request', problem)
     this.sources.set(source.id, source)
     return success({ id: source.id, name: source.name, size })
   }
 
   async upload(
     request: FirmwareUploadRequest,
-    onProgress: (progress: FirmwareUploadProgress) => void = this.onProgress
+    onProgress: (progress: FirmwareUploadProgress) => void
   ): Promise<FirmwareUpdateResult<void>> {
     const blocked = this.preflight()
     if (blocked) return blocked
@@ -100,6 +104,11 @@ export class FirmwareUpdateService extends AssetServiceBase {
       })
       const image = await readFile(source.path)
       operation.signal.throwIfAborted()
+      const problem = imageBoardProblem(image, source.name, deviceSession.info.boardId)
+      if (problem) {
+        onProgress({ stage: 'error', completed: 0, total: 0, message: problem })
+        return failure('invalid_request', problem)
+      }
 
       stage = 'building'
       const packageBytes = buildFirmwarePackage(image, deviceSession.info.boardId)

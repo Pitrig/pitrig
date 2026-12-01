@@ -37,7 +37,7 @@ export function documentFromFile(header: DashboardFileHeader, kind: TemplateKind
       configuration: header.configuration
     })
   }
-  const carrier = parseDeviceConfigurationValue(header.configuration)
+  const carrier = parseDeviceConfigurationValue(header.configuration, 'stored')
   return parseWidgetTemplateDocument({
     ...envelope,
     format: WIDGET_TEMPLATE_FORMAT,

@@ -59,7 +59,8 @@ export function insertScreensFromDocument(
   }
 
   const validated = validateConfigurationDocument(candidate, {
-    supportedBoards: PITRIG_BOARD_IDS
+    supportedBoards: PITRIG_BOARD_IDS,
+    rules: 'stored'
   })
   if (!validated.ok) {
     return {

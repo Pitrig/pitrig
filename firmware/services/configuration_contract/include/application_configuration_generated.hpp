@@ -76,6 +76,7 @@ inline constexpr std::size_t kMaximumControlRules = 4;
 inline constexpr std::size_t kMaximumIdleReturnMs = 600000;
 inline constexpr std::size_t kMaximumDismissMs = 600000;
 inline constexpr std::size_t kLedTelemetryIdleMs = 2000;
+inline constexpr std::size_t kMaximumRealMagnitude = 1000000000;
 
 enum class ConfigurationDocument : std::uint8_t {
   dashboard,
@@ -362,10 +363,14 @@ enum class WidgetType : std::uint8_t {
 
 struct BoardConfiguration {
   BoardId id{BoardId::t_display_s3};
+
+  bool operator==(const BoardConfiguration&) const = default;
 };
 
 struct LedPaletteEntry {
   std::uint32_t color{0x000000};
+
+  bool operator==(const LedPaletteEntry&) const = default;
 };
 
 struct LedSpriteConfiguration {
@@ -376,12 +381,16 @@ struct LedSpriteConfiguration {
   std::uint8_t palette_count{};
   std::array<LedPaletteEntry, kLedPaletteSize> palette{};
   std::array<char, kLedSpritePixelCapacity> pixels{};
+
+  bool operator==(const LedSpriteConfiguration&) const = default;
 };
 
 struct LedPart {
   std::uint16_t from{};
   std::uint16_t count{1};
   bool reversed{false};
+
+  bool operator==(const LedPart&) const = default;
 };
 
 struct LedColorRule {
@@ -391,36 +400,50 @@ struct LedColorRule {
   std::uint32_t background_color{kTransparentColor};
   std::uint16_t blink_ms{};
   std::uint16_t hold_ms{};
+
+  bool operator==(const LedColorRule&) const = default;
 };
 
 struct ValueModifier {
   ValueModifierType type{ValueModifierType::lap_timer};
+
+  bool operator==(const ValueModifier&) const = default;
 };
 
 struct ValueSourceConfiguration {
   std::array<char, kValueBindingCapacity> binding{};
   std::uint8_t modifier_count{};
   std::array<ValueModifier, kMaximumValueModifiers> modifiers{};
+
+  bool operator==(const ValueSourceConfiguration&) const = default;
 };
 
 struct ValueRange {
   float minimum{};
   float maximum{1.0F};
+
+  bool operator==(const ValueRange&) const = default;
 };
 
 struct ValueCondition {
   ConditionOperator op{ConditionOperator::at_or_above};
   float value{};
+
+  bool operator==(const ValueCondition&) const = default;
 };
 
 struct ColorStop {
   float at{};
   std::uint32_t color{0xE8E8E8};
+
+  bool operator==(const ColorStop&) const = default;
 };
 
 struct IndicatorSegment {
   float threshold{};
   std::uint32_t color{0x00C853};
+
+  bool operator==(const IndicatorSegment&) const = default;
 };
 
 struct LedEffect {
@@ -458,11 +481,15 @@ struct LedEffect {
   bool sprite_loop{false};
   std::array<char, kLedTextCapacity> text{};
   LedFont font{LedFont::regular_4x6};
+
+  bool operator==(const LedEffect&) const = default;
 };
 
 struct LedSegmentConfiguration {
   std::uint16_t count{1};
   LedSegmentDirection direction{LedSegmentDirection::right};
+
+  bool operator==(const LedSegmentConfiguration&) const = default;
 };
 
 struct HardwareDeviceConfiguration {
@@ -485,6 +512,8 @@ struct HardwareDeviceConfiguration {
   std::array<LedEffect, kMaximumLedEffects> effects{};
   std::uint8_t sprite_count{};
   std::array<LedSpriteConfiguration, kMaximumLedSprites> sprites{};
+
+  bool operator==(const HardwareDeviceConfiguration&) const = default;
 };
 
 struct UartTelemetryConfiguration {
@@ -493,11 +522,15 @@ struct UartTelemetryConfiguration {
   int rx_pin{44};
   std::uint32_t baud_rate{921600};
   bool silence_esp_logs{true};
+
+  bool operator==(const UartTelemetryConfiguration&) const = default;
 };
 
 struct TelemetryTransportConfiguration {
   TelemetryTransportId id{TelemetryTransportId::board_default};
   UartTelemetryConfiguration uart{};
+
+  bool operator==(const TelemetryTransportConfiguration&) const = default;
 };
 
 struct WidgetPlacement {
@@ -505,6 +538,8 @@ struct WidgetPlacement {
   std::int32_t y{};
   std::int32_t width{};
   std::int32_t height{};
+
+  bool operator==(const WidgetPlacement&) const = default;
 };
 
 struct WidgetInsets {
@@ -512,12 +547,16 @@ struct WidgetInsets {
   std::uint16_t top{};
   std::uint16_t right{};
   std::uint16_t bottom{};
+
+  bool operator==(const WidgetInsets&) const = default;
 };
 
 struct WidgetBorder {
   std::uint32_t color{0xAEAEAE};
   std::uint16_t width_px{};
   std::uint16_t radius_px{};
+
+  bool operator==(const WidgetBorder&) const = default;
 };
 
 struct WidgetValueStyle {
@@ -526,6 +565,8 @@ struct WidgetValueStyle {
   TextAlignment alignment{TextAlignment::center};
   std::array<char, kUnavailableTextCapacity> unavailable_text{};
   std::uint32_t unavailable_color{kTransparentColor};
+
+  bool operator==(const WidgetValueStyle&) const = default;
 };
 
 struct ValueTransform {
@@ -534,6 +575,8 @@ struct ValueTransform {
   transformers::number_transform::Config number{};
   std::array<char, kValueAffixCapacity> prefix{};
   std::array<char, kValueAffixCapacity> suffix{};
+
+  bool operator==(const ValueTransform&) const = default;
 };
 
 struct WidgetTitleStyle {
@@ -546,17 +589,23 @@ struct WidgetTitleStyle {
   std::int16_t offset_y_px{};
   bool border_gap{true};
   std::uint16_t gap_padding_px{4};
+
+  bool operator==(const WidgetTitleStyle&) const = default;
 };
 
 struct ColorRamp {
   ColorRampTarget target{ColorRampTarget::content};
   std::uint8_t stop_count{};
   std::array<ColorStop, kMaximumColorStops> stops{};
+
+  bool operator==(const ColorRamp&) const = default;
 };
 
 struct WidgetAction {
   WidgetActionType type{WidgetActionType::none};
   std::array<char, kWidgetIdCapacity> screen{};
+
+  bool operator==(const WidgetAction&) const = default;
 };
 
 struct WidgetCondition {
@@ -569,12 +618,16 @@ struct WidgetCondition {
   bool hidden{false};
   std::uint16_t blink_ms{};
   std::uint16_t hold_ms{};
+
+  bool operator==(const WidgetCondition&) const = default;
 };
 
 struct WidgetReference {
   WidgetType type{WidgetType::text};
   std::uint8_t index{};
   std::int16_t z_index{};
+
+  bool operator==(const WidgetReference&) const = default;
 };
 
 struct TextSourceConfiguration {
@@ -582,6 +635,8 @@ struct TextSourceConfiguration {
   std::uint8_t modifier_count{};
   std::array<ValueModifier, kMaximumValueModifiers> modifiers{};
   ValueTransform transform{};
+
+  bool operator==(const TextSourceConfiguration&) const = default;
 };
 
 struct WidgetFrame {
@@ -604,6 +659,8 @@ struct WidgetFrame {
   std::uint8_t parent_index{};
   WidgetParentKind parent_kind{WidgetParentKind::screen};
   std::array<WidgetCondition, kMaximumWidgetConditions> conditions{};
+
+  bool operator==(const WidgetFrame&) const = default;
 };
 
 struct TextWidgetConfiguration {
@@ -611,6 +668,8 @@ struct TextWidgetConfiguration {
   std::uint8_t source_count{};
   std::array<TextSourceConfiguration, kMaximumTextSources> sources{};
   WidgetValueStyle value{};
+
+  bool operator==(const TextWidgetConfiguration&) const = default;
 };
 
 struct BarWidgetConfiguration {
@@ -624,6 +683,8 @@ struct BarWidgetConfiguration {
   std::uint32_t fill_color{0x38BDF8};
   std::uint32_t fill_grad_color{kTransparentColor};
   std::uint32_t fill_grad_mid_color{kTransparentColor};
+
+  bool operator==(const BarWidgetConfiguration&) const = default;
 };
 
 struct ArcWidgetConfiguration {
@@ -643,6 +704,8 @@ struct ArcWidgetConfiguration {
   std::uint32_t fill_grad_mid_color{kTransparentColor};
   ArcMark mark{ArcMark::ring};
   bool inverted{false};
+
+  bool operator==(const ArcWidgetConfiguration&) const = default;
 };
 
 struct IndicatorWidgetConfiguration {
@@ -666,12 +729,16 @@ struct IndicatorWidgetConfiguration {
   std::uint16_t blink_ms{};
   std::uint8_t segment_count{};
   std::array<IndicatorSegment, kMaximumIndicatorSegments> segments{};
+
+  bool operator==(const IndicatorWidgetConfiguration&) const = default;
 };
 
 struct GraphTraceConfiguration {
   ValueSourceConfiguration source{};
   ValueRange range{};
   std::uint32_t line_color{0x38BDF8};
+
+  bool operator==(const GraphTraceConfiguration&) const = default;
 };
 
 struct GraphWidgetConfiguration {
@@ -685,6 +752,8 @@ struct GraphWidgetConfiguration {
   bool sweep{false};
   std::uint8_t trace_count{};
   std::array<GraphTraceConfiguration, kMaximumGraphTraces> traces{};
+
+  bool operator==(const GraphWidgetConfiguration&) const = default;
 };
 
 struct ImageWidgetConfiguration {
@@ -695,6 +764,8 @@ struct ImageWidgetConfiguration {
   bool sprite_frame_source_present{false};
   std::uint32_t recolor{kTransparentColor};
   std::uint8_t recolor_opa{255};
+
+  bool operator==(const ImageWidgetConfiguration&) const = default;
 };
 
 struct TrackMapWidgetConfiguration {
@@ -721,6 +792,8 @@ struct TrackMapWidgetConfiguration {
   bool fit_rotation{true};
   std::uint16_t rotation_deg{};
   std::uint16_t refresh_ms{25};
+
+  bool operator==(const TrackMapWidgetConfiguration&) const = default;
 };
 
 struct ShapeWidgetConfiguration {
@@ -729,6 +802,8 @@ struct ShapeWidgetConfiguration {
   bool clip_children{true};
   std::uint8_t widget_count{};
   std::array<WidgetReference, kMaximumWidgetsPerContainer> widgets{};
+
+  bool operator==(const ShapeWidgetConfiguration&) const = default;
 };
 
 struct SlotPageConfiguration {
@@ -742,6 +817,8 @@ struct SlotPageConfiguration {
   std::array<ValueCondition, kMaximumWidgetConditions> conditions{};
   std::uint8_t widget_count{};
   std::array<WidgetReference, kMaximumWidgetsPerContainer> widgets{};
+
+  bool operator==(const SlotPageConfiguration&) const = default;
 };
 
 struct SlotWidgetConfiguration {
@@ -750,6 +827,8 @@ struct SlotWidgetConfiguration {
   std::uint32_t home_after_ms{};
   std::uint8_t page_count{};
   std::array<SlotPageConfiguration, kMaximumSlotPages> pages{};
+
+  bool operator==(const SlotWidgetConfiguration&) const = default;
 };
 
 struct ScreenConfiguration {
@@ -757,6 +836,8 @@ struct ScreenConfiguration {
   std::uint32_t background_color{0x000000};
   std::uint8_t widget_count{};
   std::array<WidgetReference, kMaximumWidgetsPerScreen> widgets{};
+
+  bool operator==(const ScreenConfiguration&) const = default;
 };
 
 struct ControlBinding {
@@ -767,10 +848,14 @@ struct ControlBinding {
   std::uint8_t page{1};
   bool wrap{true};
   bool repeat{false};
+
+  bool operator==(const ControlBinding&) const = default;
 };
 
 struct ControlSwitch {
   std::array<char, kWidgetIdCapacity> slot{};
+
+  bool operator==(const ControlSwitch&) const = default;
 };
 
 struct ControlRule {
@@ -778,6 +863,8 @@ struct ControlRule {
   ValueSourceConfiguration source{};
   std::uint8_t condition_count{};
   std::array<ValueCondition, kMaximumWidgetConditions> conditions{};
+
+  bool operator==(const ControlRule&) const = default;
 };
 
 struct ControlsConfiguration {
@@ -788,6 +875,8 @@ struct ControlsConfiguration {
   std::array<ControlRule, kMaximumControlRules> rules{};
   std::array<char, kWidgetIdCapacity> home_screen{};
   std::uint32_t home_after_ms{};
+
+  bool operator==(const ControlsConfiguration&) const = default;
 };
 
 struct DashboardConfiguration {
@@ -814,6 +903,8 @@ struct DashboardConfiguration {
   std::array<SlotWidgetConfiguration, kMaximumSlotWidgets> slot_widgets{};
   std::uint8_t track_map_widget_count{};
   std::array<TrackMapWidgetConfiguration, kMaximumTrackMapWidgets> track_map_widgets{};
+
+  bool operator==(const DashboardConfiguration&) const = default;
 };
 
 struct ApplicationConfiguration {
@@ -823,6 +914,8 @@ struct ApplicationConfiguration {
   bool telemetry_transport_present{false};
   TelemetryTransportConfiguration telemetry_transport{};
   DashboardConfiguration dashboard{};
+
+  bool operator==(const ApplicationConfiguration&) const = default;
 };
 
 inline constexpr std::array<std::string_view, 2> kHardwareDeviceTypeNames{{

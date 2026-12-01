@@ -20,7 +20,7 @@ import type { TelemetryBridgeService } from './telemetry-bridge/bridge-service'
 import { BundledTemplateLibrary } from './templates/bundled-template-library'
 import { TemplateService } from './templates/template-service'
 import type { DeviceState } from '../shared/device'
-import type { BoardUpdateProgress, FirmwareUploadProgress } from '../shared/firmware-update'
+import type { BoardUpdateProgress } from '../shared/firmware-update'
 import type { FirstInstallProgress } from '../shared/first-install'
 import type { FontLibrarySnapshot } from '../shared/font-library'
 import type { ImageLibrarySnapshot } from '../shared/image-library'
@@ -29,7 +29,6 @@ import type { SerialTrafficLog } from '../shared/serial-traffic'
 
 export interface AppServiceBroadcasts {
   onDeviceState: (state: DeviceState) => void
-  onFirmwareUploadProgress: (progress: FirmwareUploadProgress) => void
   onBoardUpdateProgress: (progress: BoardUpdateProgress) => void
   onFirstInstallProgress: (progress: FirstInstallProgress) => void
   onSaveProgress: (progress: SaveProgress) => void
@@ -83,10 +82,7 @@ export function createAppServices(broadcasts: AppServiceBroadcasts): AppServices
     { imageAssets: imageAssetService, library: imageLibraryService },
     broadcasts.onSaveProgress
   )
-  const firmwareUpdateService = new FirmwareUpdateService(
-    deviceService,
-    broadcasts.onFirmwareUploadProgress
-  )
+  const firmwareUpdateService = new FirmwareUpdateService(deviceService)
   const recentConfigurations = new RecentConfigurations(
     join(userData, 'recent-configurations.json')
   )

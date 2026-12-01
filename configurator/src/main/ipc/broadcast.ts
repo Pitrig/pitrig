@@ -3,9 +3,7 @@ import { BrowserWindow } from 'electron'
 import { DEVICE_STATE_CHANGED_CHANNEL, type DeviceState } from '../../shared/device'
 import {
   BOARD_UPDATE_PROGRESS_CHANNEL,
-  FIRMWARE_UPLOAD_PROGRESS_CHANNEL,
-  type BoardUpdateProgress,
-  type FirmwareUploadProgress
+  type BoardUpdateProgress
 } from '../../shared/firmware-update'
 import {
   FIRST_INSTALL_PROGRESS_CHANNEL,
@@ -37,10 +35,6 @@ export function broadcastFontLibraryChanged(snapshot: FontLibrarySnapshot): void
 
 export function broadcastImageLibraryChanged(snapshot: ImageLibrarySnapshot): void {
   broadcastToWindows(IMAGE_LIBRARY_CHANGED_CHANNEL, snapshot)
-}
-
-export function broadcastFirmwareUploadProgress(progress: FirmwareUploadProgress): void {
-  broadcastToWindows(FIRMWARE_UPLOAD_PROGRESS_CHANNEL, progress)
 }
 
 export function broadcastBoardUpdateProgress(progress: BoardUpdateProgress): void {

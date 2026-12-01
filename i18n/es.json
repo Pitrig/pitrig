@@ -36,7 +36,8 @@
         "display": "mientras activaba la pantalla",
         "assets": "mientras cargaba fuentes e imágenes",
         "composition": "mientras construía el dashboard",
-        "complete": "después de terminar de arrancar"
+        "complete": "después de terminar de arrancar",
+        "other": "en un paso del arranque que esta versión no conoce"
       },
       "lastBoot": "{cause} {phase}",
       "noFailures": "Ninguno desde el último encendido o la última escritura de configuración",
@@ -91,7 +92,7 @@
     },
     "schemaBanner": {
       "updateTheBoardFirmware": "Actualizar el firmware de la placa",
-      "explanation": "Su firmware lee el esquema de configuración {schema} y este configurador escribe el esquema {expected}, así que aquí se puede leer su configuración, pero no guardarla en la placa. «Actualizar placa», en la página «Firmware», instala el firmware nuevo y restaura la configuración de la placa."
+      "explanation": "Su firmware lee el esquema de configuración {schema} y este configurador escribe el esquema {expected}, así que aquí se puede leer su configuración, pero no guardarla en la placa. Al actualizar la placa en la página «Firmware» se instala el firmware nuevo y se restaura su configuración."
     },
     "newerBoard": {
       "refused": "Una versión más reciente de Pitrig escribió la configuración de esta placa ({documents}), así que esta versión no escribe nada en la placa. Primero actualiza Pitrig."
@@ -340,7 +341,8 @@
         "malformed_record": "con formato incorrecto",
         "unsupported_schema": "otro esquema",
         "corrupt_payload": "dañado",
-        "rejected": "rechazado"
+        "rejected": "rechazado",
+        "other": "desconocido"
       },
       "schema": "Esquema",
       "schemaValue": "{schema} · {storage}",
@@ -1574,7 +1576,9 @@
     "select": "Seleccionar",
     "screenNumber": "Pantalla {number}",
     "pageNumber": "Página {number}",
-    "traceNumber": "Curva {number}"
+    "traceNumber": "Curva {number}",
+    "deviceNumber": "Dispositivo {number}",
+    "layerNumber": "Capa {number}"
   },
   "firmware": {
     "firmwarePage": {
@@ -1609,6 +1613,17 @@
       "factoryReset": "Restablecimiento de fábrica",
       "eraseTheSetupOnThe": "Borra la configuración de la placa. Los archivos de este PC se conservan.",
       "resetToFactory": "Restablecer de fábrica"
+    },
+    "displayPanel": {
+      "title": "Panel LCD",
+      "description": "Las placas vendidas desde 2026 llevan un panel más reciente. Tras un cambio, la placa se reinicia.",
+      "asking": "La placa muestra la comprobación del panel. Mantén pulsada la marca allí o elige el panel aquí.",
+      "needsFirmware": "Actualiza el firmware para elegir el panel LCD.",
+      "original": "Panel original",
+      "since2026": "Panel desde 2026",
+      "check": "Preguntar en la placa",
+      "confirm": "¿Cambiar de panel LCD y reiniciar la placa?",
+      "switched": "La placa se reinició con el nuevo ajuste del panel."
     },
     "boardUpdate": {
       "readingTheBoard": "Leyendo lo que contiene la placa…",
@@ -1669,7 +1684,7 @@
       "moveCable": "Pitrig está instalado. Pasa el cable al otro conector USB de la placa; el configurador se conecta cuando Pitrig responda allí.",
       "bootHint": "La placa no entró en modo de instalación. Mantén pulsado BOOT, pulsa y suelta RST y después suelta BOOT. Si el puerto cambió, vuelve a elegirlo y pulsa «Reintentar».",
       "alreadyPitrig": "Esta placa ya ejecuta Pitrig y se actualiza sola. Conéctala y actualízala en la página «Firmware».",
-      "otherPort": "No hubo respuesta en este puerto, pero la conexión de Pitrig de esta placa está en su otro conector USB, así que puede que Pitrig ya funcione allí. La instalación borra todo el chip, con su dashboard, sus fuentes y sus imágenes. Para conservarlos, conecta ese conector y actualiza la placa en la página «Firmware».",
+      "otherPort": "No hubo respuesta en este puerto, pero la conexión de Pitrig de esta placa está en su otro conector USB, así que puede que Pitrig ya funcione allí. La instalación borra todo el chip, con su dashboard, sus fuentes y sus imágenes. Para conservarlos, conecta la placa por ese conector y actualízala en la página «Firmware».",
       "installAnyway": "Instalar de todos modos",
       "chipMismatch": "Esta placa tiene un chip {found}, pero este firmware necesita un {expected}.",
       "revisionUnsupported": "Este {chip} es de la revisión v{revision}. Este firmware solo funciona en v{minimum} a v{maximum}.",
@@ -1704,7 +1719,9 @@
       "unknownError": "Error desconocido al actualizar el firmware.",
       "theConnectedDeviceChangedWhile": "El dispositivo conectado cambió mientras se preparaba la imagen.",
       "firmwareInstalledIntoTargetRestart": "Firmware instalado en {target}. Reinicia el dispositivo para ejecutarlo.",
-      "theInactiveSlot": "la ranura inactiva"
+      "theInactiveSlot": "la ranura inactiva",
+      "nameIsNotAPitrigFirmware": "{name} no es una imagen de firmware de Pitrig. Elige la imagen de Pitrig para esta placa.",
+      "nameIsTheFirmwareImageFor": "{name} es la imagen de firmware para la placa {imageBoard}, no para esta placa {board}. Instalada aquí, dejaría la placa sin conexión. Elige la imagen para la placa {board}."
     },
     "firmwarePackage": {
       "theFirmwareImageIsEmpty": "La imagen de firmware está vacía.",
@@ -1768,7 +1785,7 @@
       "downloading": "Descargando el firmware… {progress}%",
       "changesRelease": "Firmware {version}",
       "changesUnreleased": "Aún no publicado",
-      "schemaNote": "Este firmware lee un formato de configuración más reciente. «Actualizar placa» guarda una copia de la configuración de la placa y la restaura.",
+      "schemaNote": "Este firmware lee un formato de configuración más reciente. La actualización guarda una copia de la configuración de la placa y la restaura.",
       "kind": {
         "added": "Añadido",
         "changed": "Cambiado",
@@ -2455,10 +2472,11 @@
       "theConfigurationDrivesTotalLamps": "La configuración controla {total} luces; una placa admite como máximo {mAXIMUM_LEDS_TOTAL}.",
       "spriteId": "Sprite {id}",
       "paletteColours": "colores de la paleta",
-      "layerId": "Capa {id}",
-      "deviceId": "Dispositivo {id}",
+      "layerId": "Capa «{id}»",
+      "deviceId": "Dispositivo «{id}»",
       "labelNamesPinPinBut": "{label} indica el pin {pin}, pero esta placa todavía no ofrece pines libres para LED.",
-      "labelNamesPinPinThis": "{label} indica el pin {pin}; esta placa ofrece {join}."
+      "labelNamesPinPinThis": "{label} indica el pin {pin}; esta placa ofrece {join}.",
+      "twoDevicesShareTheId": "Dos dispositivos comparten el ID {id}; dale a cada uno el suyo."
     },
     "ledValues": {
       "labelMustCarryItsWhat": "{label} debe llevar sus {what} como lista.",
@@ -2522,7 +2540,8 @@
       "containersAreNestedDepthDeep": "Hay contenedores anidados a {depth} niveles de profundidad; el dispositivo admite {maximum}.",
       "widgetIdSitsEntirelyOff": "El widget «{id}» queda totalmente fuera de la pantalla.",
       "twoWidgetsShareTheId": "Dos widgets comparten el ID {id}; un dashboard solo puede tener uno de cada ID.",
-      "twoScreensShareTheId": "Dos pantallas comparten el ID {id}; un elemento táctil nombra una pantalla por su ID."
+      "twoScreensShareTheId": "Dos pantallas comparten el ID {id}; un elemento táctil nombra una pantalla por su ID.",
+      "widgetId": "Widget «{id}»"
     },
     "transforms": {
       "whatOfLabelIsA": "{what} de {label} es una conversión de tiempo sin formato; el dispositivo necesita uno de estos: «duration_ms», «compact_duration_ms», «clock_ms», «compact_clock_ms», «split_ms», «signed_duration_ms» o «signed_digits_ms».",
@@ -2537,7 +2556,8 @@
       "telemetryTransportIdIsId": "«telemetry_transport.id» es {id}; el dispositivo conoce {join}.",
       "thisBoardHasNoNative": "Esta placa no tiene puerto USB nativo; la telemetría tiene que ir por su UART.",
       "thisBoardHasNoUart": "Esta placa no tiene UART para la telemetría; se comunica por su puerto USB nativo.",
-      "theUartRunsAtBaudrate": "El UART funciona a {baudRate} bits por segundo; el dispositivo acepta de {mINIMUM_BAUD_RATE} a {mAXIMUM_BAUD_RATE}."
+      "theUartRunsAtBaudrate": "El UART funciona a {baudRate} bits por segundo; el dispositivo acepta de {mINIMUM_BAUD_RATE} a {mAXIMUM_BAUD_RATE}.",
+      "theUartOnThisBoardIs": "El UART de esta placa usa un puerto de 0 a 2, el pin TX {txPin} y el pin RX {rxPin}; con otros valores la placa se quedaría sin conexión."
     },
     "widgetGeometry": {
       "labelPadsFurtherThanThe": "{label} tiene un margen interior mayor que el ancho de la pantalla.",
@@ -2597,12 +2617,14 @@
       "labelDrawsLengthSourcesThe": "{label} dibuja {length} orígenes; el dispositivo dibuja {maximum}.",
       "theWindowOfTraceNumber": "La ventana de la curva {number}",
       "labelHasSegmentNumberBelow": "{label} tiene el segmento {number} por debajo del anterior; los umbrales van en aumento.",
-      "labelHasSegmentNumberOutside": "{label} tiene el segmento {number} fuera de 0 a 1; un umbral es una fracción del rango, no un valor en bruto."
+      "labelHasSegmentNumberOutside": "{label} tiene el segmento {number} fuera de 0 a 1; un umbral es una fracción del rango, no un valor en bruto.",
+      "labelSetsPathToValue": "{label} asigna {value} a «{path}»; un color se escribe «#RRGGBB»."
     },
     "configuration": {
       "theConfigurationCouldNotBe": "No se pudo leer la configuración{detail}.",
       "configurationMustBeAJson": "La configuración debe ser un objeto JSON.",
-      "configurationMustTargetASupported": "La configuración debe ser para una placa compatible."
+      "configurationMustTargetASupported": "La configuración debe ser para una placa compatible.",
+      "theValueAtPathIs": "El valor de «{path}» es {value}; la placa acepta de −{maximum} a {maximum}."
     },
     "controls": {
       "thePcButtons": "Los botones del PC",
@@ -2618,6 +2640,10 @@
       "ownerHasNoComparison": "{owner} no tiene ninguna comparación que vigilar.",
       "theSwitchTurnsSlotSlot": "El selector controla el slot «{slot}», que el dashboard no tiene.",
       "theHomeScreenScreenIs": "La pantalla de inicio «{screen}» no está en el dashboard."
+    },
+    "draftRules": {
+      "labelLeavesNoRoomFor": "{label} mide {width} px de ancho, pero el ancho de línea, el borde, el margen interior y el radio de esquina necesitan {used}, así que al trazado le quedan menos de los {minimum} que necesita.",
+      "labelNamesFrameFrame": "{label} indica el fotograma {frame}, pero los fotogramas de una hoja de sprites van del 0 al {last}."
     }
   },
   "misc": {

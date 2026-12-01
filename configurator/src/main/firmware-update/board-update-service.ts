@@ -176,6 +176,7 @@ export class BoardUpdateService {
     if (!read.ok || !read.value.session) return false
     const { info, configuration } = read.value.session
     return (
+      info.health?.safeMode !== true &&
       backup.documents.every((document) => info.documents[document].outcome === 'valid') &&
       documentsDiffering(backup.configuration, configuration).every(
         (document) => !backup.documents.includes(document)

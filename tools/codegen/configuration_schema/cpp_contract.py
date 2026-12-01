@@ -56,6 +56,8 @@ def generate_cpp_contract(document: dict[str, Any]) -> str:
             lines.append(
                 f"  {field_type} {field['name']}{cpp_default(field, document)};"
             )
+        lines.append("")
+        lines.append(f"  bool operator==(const {name}&) const = default;")
         lines.append("};")
         lines.append("")
 

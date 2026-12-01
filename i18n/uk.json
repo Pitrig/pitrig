@@ -36,7 +36,8 @@
         "display": "під час запуску дисплея",
         "assets": "під час завантаження шрифтів і зображень",
         "composition": "під час побудови дашборда",
-        "complete": "після завершення запуску"
+        "complete": "після завершення запуску",
+        "other": "на етапі запуску, якого ця версія не знає"
       },
       "lastBoot": "{cause} {phase}",
       "noFailures": "Жодного збою після останнього ввімкнення живлення або запису конфігурації",
@@ -92,7 +93,7 @@
     },
     "schemaBanner": {
       "updateTheBoardFirmware": "Оновіть прошивку плати",
-      "explanation": "Прошивка плати читає схему конфігурації {schema}, а цей конфігуратор записує схему {expected}, тому конфігурацію плати можна прочитати тут, але не можна зберегти на неї. Команда «Оновити плату» на сторінці «Прошивка» встановить нову прошивку й поверне конфігурацію плати на місце."
+      "explanation": "Прошивка плати читає схему конфігурації {schema}, а цей конфігуратор записує схему {expected}, тому конфігурацію плати можна прочитати тут, але не можна зберегти на неї. Оновлення плати на сторінці «Прошивка» встановить нову прошивку й поверне конфігурацію плати на місце."
     },
     "newerBoard": {
       "refused": "Конфігурацію цієї плати ({documents}) записала новіша версія Pitrig, тому ця версія нічого не записує на плату. Спершу оновіть Pitrig."
@@ -344,7 +345,8 @@
         "malformed_record": "неправильний формат",
         "unsupported_schema": "інша схема",
         "corrupt_payload": "пошкоджено",
-        "rejected": "відхилено"
+        "rejected": "відхилено",
+        "other": "невідомо"
       },
       "schema": "Схема",
       "schemaValue": "{schema} · {storage}",
@@ -1586,7 +1588,9 @@
     "select": "Вибрати",
     "screenNumber": "Екран {number}",
     "pageNumber": "Сторінка {number}",
-    "traceNumber": "Крива {number}"
+    "traceNumber": "Крива {number}",
+    "deviceNumber": "Пристрій {number}",
+    "layerNumber": "Шар {number}"
   },
   "firmware": {
     "firmwarePage": {
@@ -1621,6 +1625,17 @@
       "factoryReset": "Скидання до заводських налаштувань",
       "eraseTheSetupOnThe": "Стерти конфігурацію на платі. Файли на цьому комп’ютері залишаться.",
       "resetToFactory": "Скинути до заводських"
+    },
+    "displayPanel": {
+      "title": "Панель дисплея",
+      "description": "Плати, продані з 2026 року, мають новішу панель. Після зміни плата перезапуститься.",
+      "asking": "Плата показує перевірку панелі. Утримуйте там галочку або виберіть панель тут.",
+      "needsFirmware": "Оновіть прошивку, щоб вибрати панель дисплея.",
+      "original": "Оригінальна панель",
+      "since2026": "Панель із 2026 року",
+      "check": "Запитати на платі",
+      "confirm": "Змінити панель дисплея й перезапустити плату?",
+      "switched": "Плату перезапущено з новим налаштуванням панелі."
     },
     "boardUpdate": {
       "readingTheBoard": "Читання вмісту плати…",
@@ -1716,7 +1731,9 @@
       "unknownError": "Невідома помилка оновлення прошивки.",
       "theConnectedDeviceChangedWhile": "Під’єднаний пристрій змінився під час підготовки образу.",
       "firmwareInstalledIntoTargetRestart": "Прошивку встановлено в {target}. Перезапустіть пристрій, щоб запустити її.",
-      "theInactiveSlot": "неактивний слот"
+      "theInactiveSlot": "неактивний слот",
+      "nameIsNotAPitrigFirmware": "{name} — не образ прошивки Pitrig. Виберіть образ Pitrig для цієї плати.",
+      "nameIsTheFirmwareImageFor": "{name} — образ прошивки для плати {imageBoard}, а не для цієї плати {board}. Якщо встановити його тут, плата залишиться без з’єднання. Виберіть образ для плати {board}."
     },
     "firmwarePackage": {
       "theFirmwareImageIsEmpty": "Образ прошивки порожній.",
@@ -1780,7 +1797,7 @@
       "downloading": "Завантаження прошивки… {progress}%",
       "changesRelease": "Прошивка {version}",
       "changesUnreleased": "Ще не випущено",
-      "schemaNote": "Ця прошивка читає новіший формат конфігурації. Команда «Оновити плату» зберігає копію конфігурації плати й повертає її на місце.",
+      "schemaNote": "Ця прошивка читає новіший формат конфігурації. Оновлення зберігає копію конфігурації плати й повертає її на місце.",
       "kind": {
         "added": "Додано",
         "changed": "Змінено",
@@ -2477,10 +2494,11 @@
       "theConfigurationDrivesTotalLamps": "У конфігурації ламп — {total}, а плата підтримує щонайбільше {mAXIMUM_LEDS_TOTAL}.",
       "spriteId": "Спрайт {id}",
       "paletteColours": "кольорів палітри",
-      "layerId": "Шар {id}",
-      "deviceId": "Пристрій {id}",
+      "layerId": "Шар «{id}»",
+      "deviceId": "Пристрій «{id}»",
       "labelNamesPinPinBut": "{label} вказує пін {pin}, але ця плата поки не надає вільних пінів для LED.",
-      "labelNamesPinPinThis": "{label} вказує пін {pin}; ця плата пропонує: {join}."
+      "labelNamesPinPinThis": "{label} вказує пін {pin}; ця плата пропонує: {join}.",
+      "twoDevicesShareTheId": "Два пристрої мають однаковий id {id}; задайте кожному власний id."
     },
     "ledValues": {
       "labelMustCarryItsWhat": "{label}: потрібен список {what}.",
@@ -2544,7 +2562,8 @@
       "containersAreNestedDepthDeep": "Контейнери вкладено на глибину {depth}, а пристрій підтримує {maximum}.",
       "widgetIdSitsEntirelyOff": "Віджет «{id}» повністю розташований за межами дисплея.",
       "twoWidgetsShareTheId": "Два віджети мають однаковий id {id}; у дашборді кожен id може мати лише один віджет.",
-      "twoScreensShareTheId": "Два екрани мають однаковий id {id}; ціль дотику вказує екран за його id."
+      "twoScreensShareTheId": "Два екрани мають однаковий id {id}; ціль дотику вказує екран за його id.",
+      "widgetId": "Віджет «{id}»"
     },
     "transforms": {
       "whatOfLabelIsA": "{what} ({label}) — перетворення типу time без формату; пристрою потрібен один із форматів: «duration_ms», «compact_duration_ms», «clock_ms», «compact_clock_ms», «split_ms», «signed_duration_ms» або «signed_digits_ms».",
@@ -2559,7 +2578,8 @@
       "telemetryTransportIdIsId": "Значення «telemetry_transport.id» — {id}; пристрій підтримує: {join}.",
       "thisBoardHasNoNative": "Ця плата не має власного порту USB; телеметрія має йти через її UART.",
       "thisBoardHasNoUart": "Ця плата не має UART для телеметрії; вона обмінюється даними через власний порт USB.",
-      "theUartRunsAtBaudrate": "UART працює на швидкості {baudRate} біт/с; пристрій приймає від {mINIMUM_BAUD_RATE} до {mAXIMUM_BAUD_RATE}."
+      "theUartRunsAtBaudrate": "UART працює на швидкості {baudRate} біт/с; пристрій приймає від {mINIMUM_BAUD_RATE} до {mAXIMUM_BAUD_RATE}.",
+      "theUartOnThisBoardIs": "UART цієї плати — порт від 0 до 2, пін TX {txPin} і пін RX {rxPin}; з іншими значеннями плата залишиться без з’єднання."
     },
     "widgetGeometry": {
       "labelPadsFurtherThanThe": "{label}: відступи більші за ширину дисплея.",
@@ -2619,12 +2639,14 @@
       "labelDrawsLengthSourcesThe": "{label}: джерел — {length}, а пристрій малює щонайбільше {maximum}.",
       "theWindowOfTraceNumber": "Діапазон кривої {number}",
       "labelHasSegmentNumberBelow": "{label}: сегмент {number} нижчий за попередній, а пороги мають зростати.",
-      "labelHasSegmentNumberOutside": "{label}: сегмент {number} поза межами від 0 до 1; поріг — це частка діапазону, а не сире значення."
+      "labelHasSegmentNumberOutside": "{label}: сегмент {number} поза межами від 0 до 1; поріг — це частка діапазону, а не сире значення.",
+      "labelSetsPathToValue": "{label} задає для «{path}» значення {value}; колір записують як «#RRGGBB»."
     },
     "configuration": {
       "theConfigurationCouldNotBe": "Не вдалося прочитати конфігурацію{detail}.",
       "configurationMustBeAJson": "Конфігурація має бути об’єктом JSON.",
-      "configurationMustTargetASupported": "Конфігурація має бути призначена для підтримуваної плати."
+      "configurationMustTargetASupported": "Конфігурація має бути призначена для підтримуваної плати.",
+      "theValueAtPathIs": "Значення «{path}» — {value}; плата приймає від −{maximum} до {maximum}."
     },
     "controls": {
       "thePcButtons": "Кнопки на комп’ютері",
@@ -2640,6 +2662,10 @@
       "ownerHasNoComparison": "{owner} не має порівняння для відстеження.",
       "theSwitchTurnsSlotSlot": "Перемикач гортає слот «{slot}», якого немає в дашборді.",
       "theHomeScreenScreenIs": "Головного екрана «{screen}» немає в дашборді."
+    },
+    "draftRules": {
+      "labelLeavesNoRoomFor": "{label} має ширину {width} px, але товщина лінії, рамка, відступи й радіус кутів потребують {used} px, тож графіку лишається менше потрібних {minimum} px.",
+      "labelNamesFrameFrame": "{label} вказує кадр {frame}, але кадри аркуша спрайтів мають номери від 0 до {last}."
     }
   },
   "misc": {

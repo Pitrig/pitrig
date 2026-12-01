@@ -7,7 +7,8 @@ import { markupId } from './canvas-geometry'
 import { DEFAULT_FILL_COLOR } from './preview-theme'
 import { type PreviewStyle, type PreviewValues, normalizeColor } from './preview-values'
 import { TrackGradientDefinition, WidgetFrameShape } from './frame-shape'
-import { contentArea, cornerRadii, cornerReserve, gradientPaint, paintedColor, squareFill } from './preview-geometry-paint'
+import { contentArea, cornerRadii, gradientPaint, paintedColor, squareFill } from './preview-geometry-paint'
+import { graphPlotReserve } from '@shared/widget-box'
 import { deviceFloat } from '@shared/contract-number'
 import { gradientArcSegments } from './arc-gradient'
 
@@ -29,7 +30,7 @@ export function BarPreview({
   const inner = contentArea(placement, borderWidth, configuration.padding)
   const horizontal = (configuration.orientation ?? 'horizontal') === 'horizontal'
   const span = horizontal ? inner.width : inner.height
-  const fraction = rangeFraction(values.numberFor(configuration.source), configuration.minimum, configuration.maximum)
+  const fraction = rangeFraction(values.numberFor(configuration.source) ?? 0, configuration.minimum, configuration.maximum)
   const originFraction = configuration.origin === undefined
     ? 0
     : rangeFraction(deviceFloat(configuration.origin), configuration.minimum, configuration.maximum)
@@ -95,7 +96,7 @@ export function ArcPreview({
   const track = normalizeColor(configuration.track_color)
   const value = values.numberFor(configuration.source)
   const inverted = configuration.inverted ?? false
-  const fraction = rangeFraction(value, configuration.minimum, configuration.maximum)
+  const fraction = rangeFraction(value ?? 0, configuration.minimum, configuration.maximum)
   const swept = sector * fraction
   const fillStart = inverted ? start + sector - swept : start
   const needle = (configuration.mark ?? 'ring') === 'needle'
@@ -157,7 +158,7 @@ export function GraphPreview({
   if (!placement) return null
   const width = configuration.line_width_px ?? 2
   const border = configuration.border?.width_px ?? 0
-  const reserve = Math.ceil(width / 2) + cornerReserve(configuration.border?.radius_px ?? 0, border)
+  const reserve = graphPlotReserve(configuration)
   const content = contentArea(placement, border, configuration.padding)
   const plot = {
     x: content.x + reserve,

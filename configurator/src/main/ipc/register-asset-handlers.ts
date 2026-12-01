@@ -2,7 +2,6 @@ import { BrowserWindow, ipcMain } from 'electron'
 
 import {
   isBoardUpdateRequest,
-  isFirmwareUploadRequest,
   isFontCatalogPreviewRequest,
   isFontFacesRequest,
   isFontLibraryAddRequest,
@@ -19,9 +18,7 @@ import {
   BOARD_UPDATE_CHANNEL,
   FIRMWARE_CANCEL_UPLOAD_CHANNEL,
   FIRMWARE_SELECT_SOURCE_CHANNEL,
-  FIRMWARE_UPLOAD_CHANNEL,
-  type BoardUpdateResult,
-  type FirmwareUpdateResult
+  type BoardUpdateResult
 } from '../../shared/firmware-update'
 import {
   FIRST_INSTALL_CANCEL_CHANNEL,
@@ -125,16 +122,6 @@ export function registerAssetHandlers(
     firmwareUpdateService.selectSource(BrowserWindow.fromWebContents(event.sender) ?? undefined)
   )
   ipcMain.handle(FIRMWARE_CANCEL_UPLOAD_CHANNEL, () => firmwareUpdateService.cancel())
-  ipcMain.handle(FIRMWARE_UPLOAD_CHANNEL, (_event, request: unknown) => {
-    if (!isFirmwareUploadRequest(request)) {
-      const result: FirmwareUpdateResult<void> = {
-        ok: false,
-        error: { code: 'invalid_request', message: t('ipc.registerAssetHandlers.invalidFirmwareUploadRequest') }
-      }
-      return result
-    }
-    return firmwareUpdateService.upload(request)
-  })
   ipcMain.handle(BOARD_UPDATE_CHANNEL, (_event, request: unknown) => {
     if (!isBoardUpdateRequest(request)) {
       const result: BoardUpdateResult = {

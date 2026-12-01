@@ -39,7 +39,7 @@ export function adoptDashboard(
         : transferred.configuration
     )
   )
-  const validated = validateConfigurationDocument(adopted, { supportedBoards: PITRIG_BOARD_IDS })
+  const validated = validateConfigurationDocument(adopted, { supportedBoards: PITRIG_BOARD_IDS, rules: 'stored' })
   if (!validated.ok) return { ok: false, error: validated.error }
   return { ok: true, configuration: validated.configuration, report: transferred }
 }

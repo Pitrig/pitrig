@@ -14,6 +14,7 @@ using WidgetDestroy = void (*)(void* context);
 using WidgetRootObject = lv_obj_t* (*)(void* context, std::uint8_t index);
 using WidgetCaptionObject = lv_obj_t* (*)(void* context, std::uint8_t index);
 using WidgetUpdateInstance = bool (*)(void* context, std::uint8_t index);
+using WidgetRebind = bool (*)(void* context);
 using WidgetSyncCount = bool (*)(void* context, std::uint8_t count);
 using WidgetWake = void (*)(void* context);
 
@@ -25,6 +26,7 @@ struct WidgetDescriptor {
   WidgetRootObject root_object{};
   WidgetCaptionObject caption_object{};
   WidgetUpdateInstance update_instance{};
+  WidgetRebind rebind{};
   WidgetSyncCount sync_count{};
   WidgetWake wake{};
   void* context{};
@@ -48,6 +50,7 @@ class WidgetManager final {
   [[nodiscard]] lv_obj_t* root_object(configuration::WidgetType type, std::uint8_t index) const;
   [[nodiscard]] lv_obj_t* caption_object(configuration::WidgetType type, std::uint8_t index) const;
   [[nodiscard]] bool update_instance(configuration::WidgetType type, std::uint8_t index) const;
+  [[nodiscard]] bool rebind(configuration::WidgetType type) const;
   [[nodiscard]] std::size_t type_count() const { return count_; }
   [[nodiscard]] configuration::WidgetType type_at(std::size_t index) const;
   [[nodiscard]] bool sync_count(configuration::WidgetType type, std::uint8_t count);

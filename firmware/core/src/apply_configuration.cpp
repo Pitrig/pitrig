@@ -45,6 +45,13 @@ bool restart_module(Application& application, const module_composition::Module m
                                      application.services.configuration.current());
 }
 
+void refresh_controls(Application& application,
+                      const configuration::ApplicationConfiguration& candidate) {
+  if (!module_composition::controls_current(application.modules, candidate)) {
+    (void)restart_module(application, module_composition::Module::controls);
+  }
+}
+
 bool create_dashboard(Application& application) {
   const configuration::ApplicationConfiguration& configuration =
       application.services.configuration.current();
@@ -83,7 +90,7 @@ configuration::ValidationFailure apply_dashboard_document(
     const configuration::ApplicationConfiguration& previous,
     const configuration::ApplicationConfiguration& candidate) {
   if (application.display == nullptr) {
-    (void)restart_module(application, module_composition::Module::controls);
+    refresh_controls(application, candidate);
     return {};
   }
   const bool modules_change =
@@ -95,7 +102,7 @@ configuration::ValidationFailure apply_dashboard_document(
       dashboard_composition::apply_incremental(previous, candidate,
                                                dashboard_composition::instance())) {
     dashboard_composition::dismiss_startup_screen(candidate, false);
-    (void)restart_module(application, module_composition::Module::controls);
+    refresh_controls(application, candidate);
     return {};
   }
   dashboard_composition::destroy(dashboard_composition::instance());

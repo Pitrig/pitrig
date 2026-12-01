@@ -36,7 +36,8 @@
         "display": "podczas uruchamiania wyświetlacza",
         "assets": "podczas wczytywania czcionek i obrazów",
         "composition": "podczas budowania dashboardu",
-        "complete": "po zakończeniu uruchamiania"
+        "complete": "po zakończeniu uruchamiania",
+        "other": "na etapie uruchamiania, którego ta wersja nie zna"
       },
       "lastBoot": "{cause} {phase}",
       "noFailures": "Brak od ostatniego włączenia zasilania lub zapisu konfiguracji",
@@ -92,7 +93,7 @@
     },
     "schemaBanner": {
       "updateTheBoardFirmware": "Zaktualizuj firmware płytki",
-      "explanation": "Firmware płytki odczytuje schemat konfiguracji {schema}, a ten konfigurator zapisuje schemat {expected}, więc jej konfigurację można tu odczytać, ale nie można jej zapisać na płytce. „Zaktualizuj płytkę” na stronie Firmware instaluje nowy firmware i przywraca konfigurację płytki."
+      "explanation": "Firmware płytki odczytuje schemat konfiguracji {schema}, a ten konfigurator zapisuje schemat {expected}, więc jej konfigurację można tu odczytać, ale nie można jej zapisać na płytce. Aktualizacja płytki na stronie Firmware instaluje nowy firmware i przywraca konfigurację płytki."
     },
     "newerBoard": {
       "refused": "Konfigurację tej płytki ({documents}) zapisała nowsza wersja Pitrig, więc ta wersja nic nie zapisuje na płytce. Najpierw zaktualizuj Pitrig."
@@ -344,7 +345,8 @@
         "malformed_record": "błędny rekord",
         "unsupported_schema": "inny schemat",
         "corrupt_payload": "uszkodzone dane",
-        "rejected": "odrzucono"
+        "rejected": "odrzucono",
+        "other": "nieznany stan"
       },
       "schema": "Schemat",
       "schemaValue": "{schema} · {storage}",
@@ -1586,7 +1588,9 @@
     "select": "Wybierz",
     "screenNumber": "Ekran {number}",
     "pageNumber": "Strona {number}",
-    "traceNumber": "Przebieg {number}"
+    "traceNumber": "Przebieg {number}",
+    "deviceNumber": "Urządzenie {number}",
+    "layerNumber": "Warstwa {number}"
   },
   "firmware": {
     "firmwarePage": {
@@ -1621,6 +1625,17 @@
       "factoryReset": "Przywracanie ustawień fabrycznych",
       "eraseTheSetupOnThe": "Wymaż konfigurację z płytki. Pliki na tym komputerze zostają.",
       "resetToFactory": "Przywróć ustawienia fabryczne"
+    },
+    "displayPanel": {
+      "title": "Panel wyświetlacza",
+      "description": "Płytki sprzedawane od 2026 roku mają nowszy panel. Po zmianie płytka uruchamia się ponownie.",
+      "asking": "Płytka pokazuje sprawdzenie panelu. Przytrzymaj tam znacznik albo wybierz panel tutaj.",
+      "needsFirmware": "Zaktualizuj firmware, aby wybrać panel wyświetlacza.",
+      "original": "Oryginalny panel",
+      "since2026": "Panel od 2026 roku",
+      "check": "Zapytaj na płytce",
+      "confirm": "Zmienić panel wyświetlacza i uruchomić płytkę ponownie?",
+      "switched": "Płytka uruchomiła się ponownie z nowym ustawieniem panelu."
     },
     "boardUpdate": {
       "readingTheBoard": "Odczytywanie zawartości płytki…",
@@ -1716,7 +1731,9 @@
       "unknownError": "Nieznany błąd aktualizacji firmware.",
       "theConnectedDeviceChangedWhile": "Połączone urządzenie zmieniło się podczas przygotowywania obrazu.",
       "firmwareInstalledIntoTargetRestart": "Firmware zainstalowano w {target}. Uruchom urządzenie ponownie, aby z niego korzystać.",
-      "theInactiveSlot": "nieaktywnym slocie"
+      "theInactiveSlot": "nieaktywnym slocie",
+      "nameIsNotAPitrigFirmware": "{name} nie jest obrazem firmware Pitrig. Wybierz obraz Pitrig dla tej płytki.",
+      "nameIsTheFirmwareImageFor": "{name} to obraz firmware dla płytki {imageBoard}, a nie dla tej płytki {board}. Zainstalowany tutaj zostawi płytkę bez połączenia. Wybierz obraz dla płytki {board}."
     },
     "firmwarePackage": {
       "theFirmwareImageIsEmpty": "Obraz firmware jest pusty.",
@@ -1780,7 +1797,7 @@
       "downloading": "Pobieranie firmware… {progress}%",
       "changesRelease": "Firmware {version}",
       "changesUnreleased": "Jeszcze nie wydano",
-      "schemaNote": "Ten firmware odczytuje nowszy format konfiguracji. „Zaktualizuj płytkę” zachowa kopię konfiguracji płytki i ją przywróci.",
+      "schemaNote": "Ten firmware odczytuje nowszy format konfiguracji. Aktualizacja zachowa kopię konfiguracji płytki i ją przywróci.",
       "kind": {
         "added": "Dodano",
         "changed": "Zmieniono",
@@ -2477,10 +2494,11 @@
       "theConfigurationDrivesTotalLamps": "Konfiguracja steruje {total} lampkami; płytka obsługuje najwyżej {mAXIMUM_LEDS_TOTAL}.",
       "spriteId": "Sprite {id}",
       "paletteColours": "kolorów palety",
-      "layerId": "Warstwa {id}",
-      "deviceId": "Urządzenie {id}",
+      "layerId": "Warstwa „{id}”",
+      "deviceId": "Urządzenie „{id}”",
       "labelNamesPinPinBut": "{label} wskazuje pin {pin}, ale ta płytka nie udostępnia jeszcze wolnych pinów dla diod LED.",
-      "labelNamesPinPinThis": "{label} wskazuje pin {pin}; ta płytka oferuje: {join}."
+      "labelNamesPinPinThis": "{label} wskazuje pin {pin}; ta płytka oferuje: {join}.",
+      "twoDevicesShareTheId": "Dwa urządzenia mają ten sam identyfikator {id}; nadaj każdemu własny."
     },
     "ledValues": {
       "labelMustCarryItsWhat": "{label} musi podawać listę {what}.",
@@ -2544,7 +2562,8 @@
       "containersAreNestedDepthDeep": "Kontenery są zagnieżdżone na głębokość {depth}; urządzenie obsługuje najwyżej {maximum}.",
       "widgetIdSitsEntirelyOff": "Widżet „{id}” leży całkowicie poza wyświetlaczem.",
       "twoWidgetsShareTheId": "Dwa widżety mają ten sam identyfikator {id}; w jednym dashboardzie każdy identyfikator może wystąpić tylko raz.",
-      "twoScreensShareTheId": "Dwa ekrany mają ten sam identyfikator {id}; obszar dotyku wskazuje ekran po jego identyfikatorze."
+      "twoScreensShareTheId": "Dwa ekrany mają ten sam identyfikator {id}; obszar dotyku wskazuje ekran po jego identyfikatorze.",
+      "widgetId": "Widżet „{id}”"
     },
     "transforms": {
       "whatOfLabelIsA": "{what} ({label}) ma przekształcenie czasu bez formatu; urządzenie wymaga jednego z formatów: „duration_ms”, „compact_duration_ms”, „clock_ms”, „compact_clock_ms”, „split_ms”, „signed_duration_ms” lub „signed_digits_ms”.",
@@ -2559,7 +2578,8 @@
       "telemetryTransportIdIsId": "„telemetry_transport.id” ma wartość {id}; urządzenie zna: {join}.",
       "thisBoardHasNoNative": "Ta płytka nie ma natywnego portu USB; telemetria musi przechodzić przez jej UART.",
       "thisBoardHasNoUart": "Ta płytka nie ma UART dla telemetrii; komunikuje się przez natywny port USB.",
-      "theUartRunsAtBaudrate": "UART działa z szybkością {baudRate} bit/s; urządzenie przyjmuje od {mINIMUM_BAUD_RATE} do {mAXIMUM_BAUD_RATE}."
+      "theUartRunsAtBaudrate": "UART działa z szybkością {baudRate} bit/s; urządzenie przyjmuje od {mINIMUM_BAUD_RATE} do {mAXIMUM_BAUD_RATE}.",
+      "theUartOnThisBoardIs": "UART tej płytki to port od 0 do 2, pin TX {txPin} i pin RX {rxPin}; z innymi wartościami płytka zostałaby bez połączenia."
     },
     "widgetGeometry": {
       "labelPadsFurtherThanThe": "{label} ma margines wewnętrzny większy niż szerokość wyświetlacza.",
@@ -2619,12 +2639,14 @@
       "labelDrawsLengthSourcesThe": "{label}: liczba rysowanych źródeł to {length}, a urządzenie rysuje najwyżej {maximum}.",
       "theWindowOfTraceNumber": "Przedział przebiegu {number}",
       "labelHasSegmentNumberBelow": "{label} ma segment {number} poniżej poprzedniego; progi muszą rosnąć.",
-      "labelHasSegmentNumberOutside": "{label} ma segment {number} poza przedziałem od 0 do 1; próg to ułamek zakresu, a nie surowa wartość."
+      "labelHasSegmentNumberOutside": "{label} ma segment {number} poza przedziałem od 0 do 1; próg to ułamek zakresu, a nie surowa wartość.",
+      "labelSetsPathToValue": "{label} ustawia „{path}” na {value}; kolor ma postać „#RRGGBB”."
     },
     "configuration": {
       "theConfigurationCouldNotBe": "Nie udało się odczytać konfiguracji{detail}.",
       "configurationMustBeAJson": "Konfiguracja musi być obiektem JSON.",
-      "configurationMustTargetASupported": "Konfiguracja musi być przeznaczona dla obsługiwanej płytki."
+      "configurationMustTargetASupported": "Konfiguracja musi być przeznaczona dla obsługiwanej płytki.",
+      "theValueAtPathIs": "Wartość „{path}” to {value}; płytka przyjmuje od −{maximum} do {maximum}."
     },
     "controls": {
       "thePcButtons": "Sekcja przycisków na komputerze",
@@ -2640,6 +2662,10 @@
       "ownerHasNoComparison": "{owner} nie ma porównania do obserwowania.",
       "theSwitchTurnsSlotSlot": "Przełącznik zmienia strony slotu „{slot}”, którego nie ma w dashboardzie.",
       "theHomeScreenScreenIs": "Ekranu głównego „{screen}” nie ma w dashboardzie."
+    },
+    "draftRules": {
+      "labelLeavesNoRoomFor": "{label} ma {width} px szerokości, ale grubość linii, obramowanie, margines wewnętrzny i promień narożników wymagają {used} px, więc na wykres zostaje mniej niż potrzebne {minimum} px.",
+      "labelNamesFrameFrame": "{label} wskazuje klatkę {frame}, ale klatki arkusza sprite’ów mają numery od 0 do {last}."
     }
   },
   "misc": {

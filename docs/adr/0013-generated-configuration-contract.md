@@ -59,7 +59,14 @@ protocol appends them after the existing token so current hosts still parse the
 reason. Add `unknown_property` and `duplicate_property` as distinct reasons.
 
 Use one validation implementation in the configurator, driven by the generated
-allow-lists, shared by the renderer, the main process, and file import.
+allow-lists, shared by the renderer, the main process, and file import. It runs
+at two levels: a document read from a board, a file, a template or the clipboard
+passes only the checks an earlier release already made of what it wrote, and the
+draft passes every check before `Save to board` or live apply. A check the
+firmware does not repeat, or one added after a release, belongs to the draft
+level (`shared/validate/draft-rules.ts`). A check of property or telemetry
+names stays at the stored level, because an unknown name is how a document a
+newer Pitrig wrote is recognised.
 
 Extend "shape" to include the bound on a single numeric property. A field may
 state `minimum` and `maximum` — a literal, or the name of a limit already
@@ -90,6 +97,9 @@ generating it would mean describing logic in JSON.
 - The configurator rejects what the device rejects, before transmitting —
   including a value outside its range, which it previously passed on for the
   device to refuse.
+- A new check never makes a board, a file or a template unreadable: what an
+  earlier release stored still opens, and the check holds back only the draft,
+  naming what to fix.
 - A rejection identifies the widget and property that caused it.
 - Adding a widget type no longer touches roughly nineteen sites.
 - A document of an unsupported version is rejected rather than guessed at, so a

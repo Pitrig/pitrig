@@ -75,7 +75,7 @@ export class ConfigurationFileService {
 
     let configuration: DeviceConfiguration
     try {
-      configuration = parseDeviceConfigurationJson(bytes.toString('utf8'))
+      configuration = parseDeviceConfigurationJson(bytes.toString('utf8'), 'stored')
     } catch (error) {
       return failure(
         'invalid_configuration',
@@ -92,7 +92,7 @@ export class ConfigurationFileService {
   ): Promise<ConfigurationFileResult<ConfigurationFileSaveValue>> {
     let content: string
     try {
-      const configuration = parseDeviceConfigurationJson(json)
+      const configuration = parseDeviceConfigurationJson(json, 'stored')
       content = `${JSON.stringify(configuration, null, 2)}\n`
     } catch (error) {
       return failure(

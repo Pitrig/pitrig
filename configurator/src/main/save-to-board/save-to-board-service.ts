@@ -67,7 +67,7 @@ export class SaveToBoardService {
     if (!clicked) return noBoard()
     let configuration: DeviceConfiguration
     try {
-      configuration = applyBoardTransportDefaults(parseDeviceConfigurationJson(submitted.json))
+      configuration = applyBoardTransportDefaults(parseDeviceConfigurationJson(submitted.json, 'draft'))
     } catch (error) {
       return saveFailure(
         'invalid_configuration',

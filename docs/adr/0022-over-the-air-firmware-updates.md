@@ -119,7 +119,10 @@ boots and drives the wrong display. So an application image travels inside the
 same 32-byte package header the other two kinds use — magic `SCFW`, format
 version, sizes, manifest CRC, payload CRC, header CRC — with a manifest of one
 entry holding the `BoardId`. The header is validated **before** `esp_ota_begin`
-is called, so an image for the wrong board never reaches flash.
+is called, and the configurator takes the `BoardId` it writes from the image
+itself: the factory configuration literal `{"board":"<id>"}` of every build
+must name the connected board and no other, or the image is refused. So an image
+for the wrong board never reaches flash.
 
 The board identity is passed into the service rather than read from
 `board_registry`, which is platform code a service may not depend on.

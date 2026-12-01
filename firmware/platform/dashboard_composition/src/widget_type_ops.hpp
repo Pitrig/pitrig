@@ -93,10 +93,16 @@ struct ValueWidgetOps : WidgetOpsCommon<Storage> {
     return created ? true : Common::report_create_failure();
   }
 
+  [[nodiscard]] static bool rebind(void* const context) {
+    Storage& widgets = Common::storage(context);
+    return Common::rebind(widgets, Common::configurations(widgets)) ||
+           Common::report_bind_failure();
+  }
+
   [[nodiscard]] static bool update_instance(void* const context, const std::uint8_t index) {
     Storage& widgets = Common::storage(context);
     const auto configurations = Common::configurations(widgets);
-    if (index >= configurations.size() || !Common::rebind(widgets, configurations)) {
+    if (index >= configurations.size() || index >= widgets.binder.bindings().size()) {
       return false;
     }
     if constexpr (requires { widgets.images; }) {
@@ -158,6 +164,9 @@ template <typename Ops, typename Storage>
   };
   if constexpr (requires { &Ops::wake; }) {
     descriptor.wake = &Ops::wake;
+  }
+  if constexpr (requires { &Ops::rebind; }) {
+    descriptor.rebind = &Ops::rebind;
   }
   return descriptor;
 }

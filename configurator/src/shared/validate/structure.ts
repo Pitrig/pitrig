@@ -19,12 +19,12 @@ import {
 } from '../configuration-access'
 import { BOARD_PROFILES, type PitrigBoardId } from '../device'
 import {
-  countLapTimers,
+  countTextLapTimers,
   findActionError,
   findModifierError,
   findSlotError
 } from './widget-rules'
-import { badColors, badEnum, type UnknownNames } from './values'
+import { badColors, badEnum, widgetLabel, type UnknownNames } from './values'
 import { findWidgetGeometryError } from './widget-geometry'
 import { findWidgetValueError } from './widget-values'
 import { t } from '../ui-text'
@@ -114,7 +114,7 @@ export function findScreenError(
       return t('validation.structure.containersAreNestedDepthDeep', { depth: depth + 1, maximum: MAXIMUM_NESTING_DEPTH })
     }
     for (const widget of widgets) {
-      const label = `widget "${widget.id ?? ''}"`
+      const label = widgetLabel(widget)
       const modifierError = findModifierError(widget, label)
       if (modifierError) return modifierError
       const valueError = findWidgetValueError(widget, label, unknownNames)
@@ -122,7 +122,7 @@ export function findScreenError(
       const geometryError = findWidgetGeometryError(widget, label, display)
       if (geometryError) return geometryError
       widgetIds.push(widget.id)
-      lapTimers += countLapTimers(widget)
+      lapTimers += countTextLapTimers(widget)
       const error = findActionError(widget.action, screenIds, label)
       if (error) return error
       if (widget.action && widget.action.type !== 'none') actions += 1

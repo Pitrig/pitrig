@@ -16,10 +16,10 @@ import {
 import type { DeviceSession } from '@shared/device'
 import { compareVersions } from '@shared/version-compare'
 import { checkForUpdates, installSimHubPlugin, useUpdateStore } from './update-store'
-import { t } from '@shared/ui-text'
+import { t, UI_LANGUAGE } from '@shared/ui-text'
 
 const MINUTE_MS = 60_000
-const RELATIVE = new Intl.RelativeTimeFormat('en', { numeric: 'always' })
+const RELATIVE = new Intl.RelativeTimeFormat(UI_LANGUAGE, { numeric: 'always' })
 const ACTION = 'h-7 flex-none px-2.5'
 
 function Chip({ tone, children }: { tone: 'green' | 'grey' | 'amber'; children: React.ReactNode }): React.JSX.Element {

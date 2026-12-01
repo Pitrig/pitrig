@@ -38,7 +38,8 @@
         "display": "while bringing up the display",
         "assets": "while loading fonts and images",
         "composition": "while building the dashboard",
-        "complete": "after it had finished starting"
+        "complete": "after it had finished starting",
+        "other": "at a startup step this version does not know"
       },
       "lastBoot": "{cause} {phase}",
       "noFailures": "None since the last power-on or configuration write",
@@ -93,7 +94,7 @@
     },
     "schemaBanner": {
       "updateTheBoardFirmware": "Update the board's firmware",
-      "explanation": "Its firmware reads configuration schema {schema} and this configurator writes schema {expected}, so its configuration can be read here but not saved to it. Update board on the Firmware page installs the new firmware and puts the board's configuration back."
+      "explanation": "Its firmware reads configuration schema {schema} and this configurator writes schema {expected}, so its configuration can be read here but not saved to it. Updating the board on the Firmware page installs the new firmware and puts the board's configuration back."
     },
     "newerBoard": {
       "refused": "A newer Pitrig wrote this board's configuration ({documents}), so this version does not write to the board. Update Pitrig first."
@@ -339,7 +340,8 @@
         "malformed_record": "malformed",
         "unsupported_schema": "other schema",
         "corrupt_payload": "corrupt",
-        "rejected": "refused"
+        "rejected": "refused",
+        "other": "unknown"
       },
       "schema": "Schema",
       "schemaValue": "{schema} · {storage}",
@@ -1567,7 +1569,9 @@
     "select": "Select",
     "screenNumber": "Screen {number}",
     "pageNumber": "Page {number}",
-    "traceNumber": "Trace {number}"
+    "traceNumber": "Trace {number}",
+    "deviceNumber": "Device {number}",
+    "layerNumber": "Layer {number}"
   },
   "firmware": {
     "firmwarePage": {
@@ -1602,6 +1606,17 @@
       "factoryReset": "Factory reset",
       "eraseTheSetupOnThe": "Erase the setup on the board. Files on this PC stay.",
       "resetToFactory": "Reset to factory"
+    },
+    "displayPanel": {
+      "title": "Display panel",
+      "description": "Boards sold since 2026 carry a newer panel. The board restarts after a change.",
+      "asking": "The board is showing its panel check. Hold the tick there, or choose the panel here.",
+      "needsFirmware": "Update the firmware to choose the display panel.",
+      "original": "Original panel",
+      "since2026": "Panel sold since 2026",
+      "check": "Ask on the board",
+      "confirm": "Switch the display panel and restart the board?",
+      "switched": "The board restarted with the new panel setting."
     },
     "boardUpdate": {
       "readingTheBoard": "Reading what the board holds…",
@@ -1661,8 +1676,8 @@
       "waitingForPitrig": "Waiting for Pitrig to start…",
       "moveCable": "Pitrig is installed. Move the cable to the board's other USB connector; the configurator connects once Pitrig answers there.",
       "bootHint": "The board did not enter install mode. Hold BOOT, press and release RST, then release BOOT. Choose its port again if it changed, then press Try again.",
-      "alreadyPitrig": "This board already runs Pitrig and updates itself. Connect it and use Update on the Firmware page.",
-      "otherPort": "Nothing answered on this port, but this board's Pitrig link is on its other USB connector, so it may already run Pitrig there. Installing erases the whole chip, with its dashboard, fonts and images. To keep them, plug in that connector and use Update on the Firmware page.",
+      "alreadyPitrig": "This board already runs Pitrig and updates itself. Connect it and update it on the Firmware page.",
+      "otherPort": "Nothing answered on this port, but this board's Pitrig link is on its other USB connector, so it may already run Pitrig there. Installing erases the whole chip, with its dashboard, fonts and images. To keep them, plug in that connector and update the board on the Firmware page.",
       "installAnyway": "Install anyway",
       "chipMismatch": "This board has an {found} chip, but this firmware needs an {expected}.",
       "revisionUnsupported": "This {chip} is revision v{revision}. This firmware runs on v{minimum} to v{maximum} only.",
@@ -1697,7 +1712,9 @@
       "unknownError": "Unknown firmware update error.",
       "theConnectedDeviceChangedWhile": "The connected device changed while the image was prepared.",
       "firmwareInstalledIntoTargetRestart": "Firmware installed into {target}. Restart the device to run it.",
-      "theInactiveSlot": "the inactive slot"
+      "theInactiveSlot": "the inactive slot",
+      "nameIsNotAPitrigFirmware": "{name} is not a Pitrig firmware image. Choose the Pitrig image for this board.",
+      "nameIsTheFirmwareImageFor": "{name} is the firmware image for the {imageBoard}, not for this {board}. Installed here, it would leave the board without a link. Choose the image for the {board}."
     },
     "firmwarePackage": {
       "theFirmwareImageIsEmpty": "The firmware image is empty.",
@@ -1761,7 +1778,7 @@
       "downloading": "Downloading the firmware… {progress}%",
       "changesRelease": "Firmware {version}",
       "changesUnreleased": "Not released yet",
-      "schemaNote": "This firmware reads a newer configuration format. Update board keeps a copy of the board's configuration and puts it back.",
+      "schemaNote": "This firmware reads a newer configuration format. The update keeps a copy of the board's configuration and puts it back.",
       "kind": {
         "added": "Added",
         "changed": "Changed",
@@ -2443,10 +2460,11 @@
       "theConfigurationDrivesTotalLamps": "The configuration drives {total} lamps; a board carries at most {mAXIMUM_LEDS_TOTAL}.",
       "spriteId": "Sprite {id}",
       "paletteColours": "palette colours",
-      "layerId": "Layer {id}",
-      "deviceId": "Device {id}",
+      "layerId": "Layer \"{id}\"",
+      "deviceId": "Device \"{id}\"",
       "labelNamesPinPinBut": "{label} names pin {pin}, but this board publishes no free pins for LEDs yet.",
-      "labelNamesPinPinThis": "{label} names pin {pin}; this board offers {join}."
+      "labelNamesPinPinThis": "{label} names pin {pin}; this board offers {join}.",
+      "twoDevicesShareTheId": "Two devices share the id {id}; give each its own."
     },
     "ledValues": {
       "labelMustCarryItsWhat": "{label} must carry its {what} as a list.",
@@ -2510,7 +2528,8 @@
       "containersAreNestedDepthDeep": "Containers are nested {depth} deep; the device nests {maximum}.",
       "widgetIdSitsEntirelyOff": "Widget \"{id}\" sits entirely off the display.",
       "twoWidgetsShareTheId": "Two widgets share the id {id}; one dashboard holds one of each id.",
-      "twoScreensShareTheId": "Two screens share the id {id}; a tap target names a screen by its id."
+      "twoScreensShareTheId": "Two screens share the id {id}; a tap target names a screen by its id.",
+      "widgetId": "Widget \"{id}\""
     },
     "transforms": {
       "whatOfLabelIsA": "{what} of {label} is a time transform with no format; the device needs one of \"duration_ms\", \"compact_duration_ms\", \"clock_ms\", \"compact_clock_ms\", \"split_ms\", \"signed_duration_ms\" or \"signed_digits_ms\".",
@@ -2525,7 +2544,8 @@
       "telemetryTransportIdIsId": "\"telemetry_transport.id\" is {id}; the device knows {join}.",
       "thisBoardHasNoNative": "This board has no native USB port; telemetry has to run over its UART.",
       "thisBoardHasNoUart": "This board has no UART for telemetry; it talks over its native USB port.",
-      "theUartRunsAtBaudrate": "The UART runs at {baudRate} bits per second; the device accepts {mINIMUM_BAUD_RATE} to {mAXIMUM_BAUD_RATE}."
+      "theUartRunsAtBaudrate": "The UART runs at {baudRate} bits per second; the device accepts {mINIMUM_BAUD_RATE} to {mAXIMUM_BAUD_RATE}.",
+      "theUartOnThisBoardIs": "The UART on this board is port 0 to 2, TX pin {txPin} and RX pin {rxPin}; other values would leave the board without a link."
     },
     "widgetGeometry": {
       "labelPadsFurtherThanThe": "{label} pads further than the display is wide.",
@@ -2585,12 +2605,14 @@
       "labelDrawsLengthSourcesThe": "{label} draws {length} sources; the device draws {maximum}.",
       "theWindowOfTraceNumber": "The window of trace {number}",
       "labelHasSegmentNumberBelow": "{label} has segment {number} below the one before it; thresholds climb.",
-      "labelHasSegmentNumberOutside": "{label} has segment {number} outside 0 to 1; a threshold is a fraction of the range, not a raw value."
+      "labelHasSegmentNumberOutside": "{label} has segment {number} outside 0 to 1; a threshold is a fraction of the range, not a raw value.",
+      "labelSetsPathToValue": "{label} sets \"{path}\" to {value}; a colour is \"#RRGGBB\"."
     },
     "configuration": {
       "theConfigurationCouldNotBe": "The configuration could not be read{detail}.",
       "configurationMustBeAJson": "Configuration must be a JSON object.",
-      "configurationMustTargetASupported": "Configuration must target a supported board."
+      "configurationMustTargetASupported": "Configuration must target a supported board.",
+      "theValueAtPathIs": "The value at \"{path}\" is {value}; the board accepts −{maximum} to {maximum}."
     },
     "controls": {
       "thePcButtons": "The PC buttons",
@@ -2606,6 +2628,10 @@
       "ownerHasNoComparison": "{owner} has no comparison to watch.",
       "theSwitchTurnsSlotSlot": "The switch turns slot \"{slot}\", which the dashboard does not have.",
       "theHomeScreenScreenIs": "The home screen \"{screen}\" is not on the dashboard."
+    },
+    "draftRules": {
+      "labelLeavesNoRoomFor": "{label} is {width} pixels wide, but its line width, border, padding and corner radius need {used}, so its plot gets less than the {minimum} it needs.",
+      "labelNamesFrameFrame": "{label} names frame {frame}, but sprite sheet frames are numbered 0 to {last}."
     }
   },
   "misc": {

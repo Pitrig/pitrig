@@ -6,21 +6,30 @@ import {
 import { documentPayloadBytes } from './configuration-documents'
 import { t } from './ui-text'
 import { findControlsError } from './validate/controls'
+import { findDraftError } from './validate/draft-rules'
 import { findFontError } from './validate/fonts'
 import { findHardwareError } from './validate/hardware'
 import { findRangeError } from './validate/ranges'
 import { findUnknownProperty } from './validate/schema-keys'
 import { findScreenError } from './validate/structure'
 import { findTransportError } from './validate/transport'
-import type { UnknownNames } from './validate/values'
+import { type DocumentRules, type UnknownNames } from './validate/values'
+
+export type { DocumentRules }
 
 export interface ValidateOptions {
   supportedBoards: readonly string[]
+  rules: DocumentRules
 }
 
 export type ValidationResult =
   | { ok: true; configuration: ApplicationConfiguration }
   | { ok: false; error: string }
+
+export interface DraftValidation {
+  stored: ValidationResult
+  draft: ValidationResult
+}
 
 export function validateConfigurationDocument(
   value: unknown,
@@ -29,11 +38,30 @@ export function validateConfigurationDocument(
   return validateCatching(value, options, 'reject')
 }
 
+export function validateDraft(
+  value: unknown,
+  supportedBoards: readonly string[]
+): DraftValidation {
+  const stored = validateCatching(value, { supportedBoards, rules: 'stored' }, 'reject')
+  if (!stored.ok) return { stored, draft: stored }
+  try {
+    const error = findDraftError(stored.configuration)
+    return { stored, draft: error ? { ok: false, error } : stored }
+  } catch (error) {
+    return { stored, draft: unreadable(error) }
+  }
+}
+
 export function onlyUnknownNames(value: unknown, options: ValidateOptions): boolean {
   return (
     !validateCatching(value, options, 'reject').ok &&
     validateCatching(value, options, 'accept').ok
   )
+}
+
+function unreadable(error: unknown): ValidationResult {
+  const detail = error instanceof Error && error.message ? ` (${error.message})` : ''
+  return { ok: false, error: t('validation.configuration.theConfigurationCouldNotBe', { detail }) }
 }
 
 function validateCatching(
@@ -44,8 +72,7 @@ function validateCatching(
   try {
     return validate(value, options, unknownNames)
   } catch (error) {
-    const detail = error instanceof Error && error.message ? ` (${error.message})` : ''
-    return { ok: false, error: t('validation.configuration.theConfigurationCouldNotBe', { detail }) }
+    return unreadable(error)
   }
 }
 
@@ -67,7 +94,7 @@ function validate(
   const unknown = findUnknownProperty(value, 'ApplicationConfiguration', '', unknownNames)
   if (unknown) return { ok: false, error: unknown }
 
-  const hardwareError = findHardwareError(configuration)
+  const hardwareError = findHardwareError(configuration, unknownNames)
   if (hardwareError) return { ok: false, error: hardwareError }
 
   const screenError = findScreenError(configuration, unknownNames)
@@ -96,6 +123,8 @@ function validate(
       }
     }
   }
+  const draftError = options.rules === 'draft' ? findDraftError(configuration) : undefined
+  if (draftError) return { ok: false, error: draftError }
   return { ok: true, configuration }
 }
 

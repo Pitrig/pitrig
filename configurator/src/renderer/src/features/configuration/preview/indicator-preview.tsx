@@ -27,7 +27,7 @@ export function IndicatorPreview({
   const off = normalizeColor(configuration.off_color)
   const unlitPainted = off !== undefined && off !== 'transparent'
   const value = values.numberFor(configuration.source)
-  const fraction = rangeFraction(value, configuration.minimum, configuration.maximum)
+  const fraction = rangeFraction(value ?? 0, configuration.minimum, configuration.maximum)
   const inverted = configuration.inverted ?? false
   const blinkMs = configuration.blink_ms ?? 0
   const blinking =

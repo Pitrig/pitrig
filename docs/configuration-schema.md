@@ -77,6 +77,7 @@ The configuration is transferred and stored as three independent documents. Each
 | `kMaximumIdleReturnMs` | 600000 | Longest wait without a press before a dashboard or a slot goes back home: ten minutes. |
 | `kMaximumDismissMs` | 600000 | Longest a dismissed slot page stays away when its dismissal is timed: ten minutes. |
 | `kLedTelemetryIdleMs` | 2000 | Silence after which the telemetry_idle gate starts holding. Long enough that a pause between lines is not an outage, short enough that a closed game is noticed before the lamps look stuck. |
+| `kMaximumRealMagnitude` | 1000000000 | Largest magnitude a real number in a document may carry; a larger one is refused as out of range. |
 
 ## Enumerations
 

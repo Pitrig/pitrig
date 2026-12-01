@@ -94,6 +94,7 @@ function isPasteable(widgets: readonly unknown[]): boolean {
     }
   }
   return validateConfigurationDocument(probe, {
-    supportedBoards: Object.keys(BOARD_PROFILES)
+    supportedBoards: Object.keys(BOARD_PROFILES),
+    rules: 'stored'
   }).ok
 }

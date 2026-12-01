@@ -206,18 +206,22 @@ jobs:
       matrix:
         include:
           - board: t-display-s3
+            id: t_display_s3
             directory: t-display
             target: esp32s3
             defaults: sdkconfig.defaults;sdkconfig.defaults.t-display-s3
           - board: guition-4848s040
+            id: guition_esp32_4848s040
             directory: guition
             target: esp32s3
             defaults: sdkconfig.defaults;sdkconfig.defaults.guition-esp32-4848s040
           - board: jc1060p470c
+            id: guition_jc1060p470c
             directory: jc1060p470c
             target: esp32p4
             defaults: sdkconfig.defaults;sdkconfig.defaults.guition-jc1060p470c
           - board: esp32s3-devkit
+            id: esp32s3_devkit
             directory: devkit
             target: esp32s3
             defaults: sdkconfig.defaults;sdkconfig.defaults.esp32s3-devkit
@@ -242,6 +246,9 @@ jobs:
             reconfigure
           idf.py -B "$build" reconfigure
           idf.py -B "$build" build
+
+      - name: Board identity
+        run: python3 tools/check_image_board.py "firmware/build-${{ matrix.directory }}/pitrig.bin" ${{ matrix.id }}
 
       - name: Memory budget
         shell: bash

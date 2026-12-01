@@ -8,6 +8,26 @@
 #include "value_rules.hpp"
 
 namespace pitrig::configuration::validation {
+namespace {
+
+template <typename Source>
+[[nodiscard]] bool valid_modifiers(const Source& config, const std::string_view binding,
+                                   const telemetry::Handle handle) {
+  if (config.modifier_count > config.modifiers.size()) {
+    return false;
+  }
+  bool lap_timer_modifier{};
+  for (std::size_t index = 0; index < config.modifier_count; ++index) {
+    if (config.modifiers[index].type != ValueModifierType::lap_timer || lap_timer_modifier) {
+      return false;
+    }
+    lap_timer_modifier = true;
+  }
+  return !lap_timer_modifier || (binding == telemetry::fields::kCurrentLapTime &&
+                                 handle.type == telemetry::ValueType::uint32);
+}
+
+}
 
 bool Validator::text_source(const TextSourceConfiguration& config) {
   const std::string_view binding = value_binding_view(config.binding);
@@ -15,19 +35,7 @@ bool Validator::text_source(const TextSourceConfiguration& config) {
   if (!handle.valid()) {
     return reject(failure_, ValidationError::invalid_widget, "binding");
   }
-  if (config.modifier_count > config.modifiers.size()) {
-    return reject(failure_, ValidationError::invalid_widget, "modifiers");
-  }
-
-  bool lap_timer_modifier{};
-  for (std::size_t index = 0; index < config.modifier_count; ++index) {
-    if (config.modifiers[index].type != ValueModifierType::lap_timer || lap_timer_modifier) {
-      return reject(failure_, ValidationError::invalid_widget, "modifiers");
-    }
-    lap_timer_modifier = true;
-  }
-  if (lap_timer_modifier && (binding != telemetry::fields::kCurrentLapTime ||
-                             handle.type != telemetry::ValueType::uint32)) {
+  if (!valid_modifiers(config, binding, handle)) {
     return reject(failure_, ValidationError::invalid_widget, "modifiers");
   }
 
@@ -144,8 +152,9 @@ bool Validator::frame(const WidgetFrame& config) {
 
 bool Validator::value_source(const ValueSourceConfiguration& config, const std::string_view path,
                              const ValidationError error) {
-  if (!registry_.resolve(value_binding_view(config.binding)).valid() ||
-      config.modifier_count > config.modifiers.size()) {
+  const std::string_view binding = value_binding_view(config.binding);
+  const telemetry::Handle handle = registry_.resolve(binding);
+  if (!handle.valid() || !valid_modifiers(config, binding, handle)) {
     return reject(failure_, error, path);
   }
   return true;

@@ -31,7 +31,9 @@ from SimHub's start so that a running configurator can claim its board first. A
 port behind a USB-UART bridge (`1A86:7523`, `1A86:55D4`, `10C4:EA60`) is opened
 only once the configurator has handed it back as a Pitrig board; the plugin
 remembers it with its baud rate. A port that does not answer `@PR:INFO` is left
-alone until it disappears and comes back. SimHub's own Arduino scan skips every
+alone until it disappears and comes back, and a remembered port that stays silent
+for three plugin starts in a row is forgotten; a hand-back or an answer resets
+that count. SimHub's own Arduino scan skips every
 port the plugin feeds, the configurator has claimed or the plugin remembers, and
 its log names Pitrig as the reason, so it cannot reset such a board into the ROM
 download mode.

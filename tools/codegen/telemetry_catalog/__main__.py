@@ -5,8 +5,8 @@ from pathlib import Path
 from typing import Any
 
 from ..common import write_or_check
-from . import OUTPUTS
-from .catalog import load_catalog, load_simhub_mappings
+from . import OUTPUTS, WIRE_LOCK
+from .catalog import generate_wire_lock, load_catalog, load_simhub_mappings
 from .cpp import generate_cpp
 from .csharp import generate_csharp
 from .errors import LABEL, fail
@@ -38,6 +38,7 @@ def expected_outputs(
             )
         else:
             outputs[path] = generators[kind](document, fields)
+    outputs[WIRE_LOCK] = generate_wire_lock(fields)
     return outputs
 
 

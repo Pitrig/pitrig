@@ -21,6 +21,47 @@ board** does that for you, and nothing is erased. A partition table change needs
 a cable flash and erases the configuration, fonts and images. The first line of
 a release says when either applies.
 
+## 0.5.1 — 2026-12-01 — firmware 0.5.1
+
+Same schema and partition table: a board update keeps the configuration. A Guition JC1060P470C with the 2026 panel needs firmware 0.5.1, and this configurator to switch a board that already holds a dashboard.
+
+**Added**
+
+- **Guition JC1060P470C.** Boards with the panel sold since 2026 work; a board without a saved dashboard asks you to hold a tick on the picture that looks right.
+- **Configurator.** The Firmware page sets which screen panel a Guition JC1060P470C drives.
+
+**Changed**
+
+- **Configurator.** The Firmware page lists what a board update changes without a click.
+
+**Fixed**
+
+- **Guition JC1060P470C.** The screen is reset through its own pin at start, no longer through the RS485 port's receive line.
+- **Configurator.** A long label in an update's list of changes no longer runs into its text.
+- **Configurator.** Install from a file refuses a firmware image made for another board, which would leave the board without a link.
+- **Configurator.** A board whose newer firmware reports a value this version does not know still connects.
+- **Configurator.** An ESP32-S3 DevKitC-1 takes four LED outputs, as its firmware does.
+- **Configurator.** The time of the last update check is written in the interface language.
+- **SimHub plugin.** A value that is not a number is no longer sent as the text "NaN".
+- **SimHub plugin.** A field that fails to read no longer stops the stream to every board; the plugin logs it once.
+- **Guition ESP32-4848S040, Configurator.** Save to board refuses UART pins or a port the board cannot use instead of storing them and losing the link.
+- **All boards.** Safe mode no longer reads the stored dashboard and modules, so a document that crashes the board cannot keep it out of safe mode too.
+- **All boards.** A live dashboard edit no longer resets held buttons, screen rules and the return-home timer unless the controls changed.
+- **SimHub plugin.** A port a board once used is forgotten after three starts without a Pitrig answer, so another USB serial device there goes back to SimHub's Arduino scan.
+- **Configurator.** Messages no longer name the removed Update board button.
+- **Configurator.** A board whose newer firmware names fonts or images in a new way still connects.
+- **Development.** Telemetry wire ids are locked in `telemetry/wire_ids.json`, so adding a field never renumbers the others.
+- **All boards.** A live dashboard edit no longer makes a widget briefly draw another widget's field.
+- **All boards.** A brightness step pressed just before Reset to factory is no longer stored again after the reset.
+- **All boards.** A lap timer on a caption or an image frame now runs, and a lap timer on any field but the lap time is refused on every widget, as the configurator does.
+- **Configurator.** A board, file or template holding a document an earlier version let through opens again; the Configs page names what to fix and Save to board waits for it.
+- **Configurator.** A graph with no room for its plot, an image frame past the last and a lamp bound to an unknown field are caught before Save to board.
+- **Configurator.** Two outputs with one id, a colour in another format, a number beyond one billion or a fractional serial speed is caught before Save to board, not refused by the board.
+- **Configurator.** A gauge or indicator without a value is drawn at 0, as the board draws it.
+- **Configurator.** An upload the board refuses fails at once instead of five seconds later.
+- **Configurator.** Template thumbnails no longer restart the blinking and held styles of the live canvas.
+- **Configurator.** Support details name a document state this version does not know as the board reported it.
+
 ## 0.5.0 — 2026-11-26 — firmware 0.5.0
 
 Same schema and partition table: a board update keeps the configuration. Dashboards with the new field or a sweeping graph need firmware 0.5.0, and the 0.4.1 configurator cannot open a board that holds one. An older configurator does not list the templates this one saves.

@@ -20,7 +20,7 @@ import { BOARD_PROFILES, type PitrigBoardId } from '../device'
 import { isMatrix, lampsOf } from '../led-render'
 import { findEffectError } from './led-values'
 import { findBoundError } from './ranges'
-import { badColors, badEnum, badList } from './values'
+import { badColors, badEnum, badList, type UnknownNames } from './values'
 import { t } from '../ui-text'
 
 function findListError(device: HardwareDeviceConfiguration, label: string): string | undefined {
@@ -98,13 +98,18 @@ function findSpriteError(device: HardwareDeviceConfiguration, label: string): st
   return undefined
 }
 
-function labelOfEffect(effect: LedEffect, index: number, label: string): string {
-  const layer = effect?.id ? t('validation.hardware.layerId', { id: JSON.stringify(effect.id) }) : `Layer ${index + 1}`
+export function labelOfDevice(device: HardwareDeviceConfiguration | undefined, index: number): string {
+  return device?.id ? t('validation.hardware.deviceId', { id: device.id }) : t('common.deviceNumber', { number: index + 1 })
+}
+
+export function labelOfEffect(effect: LedEffect, index: number, label: string): string {
+  const layer = effect?.id ? t('validation.hardware.layerId', { id: effect.id }) : t('common.layerNumber', { number: index + 1 })
   return t('validation.hardware.layerOfLabel', { layer: layer, label: label })
 }
 
 export function findHardwareError(
-  configuration: ApplicationConfiguration
+  configuration: ApplicationConfiguration,
+  unknownNames: UnknownNames
 ): string | undefined {
   const devices = configuration.hardware
   if (devices === undefined) return undefined
@@ -117,7 +122,7 @@ export function findHardwareError(
   const pins = new Set<number>()
   let total = 0
   for (const [index, device] of devices.entries()) {
-    const label = device?.id ? t('validation.hardware.deviceId', { id: JSON.stringify(device.id) }) : `Device ${index + 1}`
+    const label = labelOfDevice(device, index)
     if (device?.type === undefined) {
       return t('validation.hardware.labelNamesNoTypeSo', { label: label })
     }
@@ -150,7 +155,7 @@ export function findHardwareError(
     const spriteError = findSpriteError(device, label)
     if (spriteError) return spriteError
     for (const [order, effect] of (device.effects ?? []).entries()) {
-      const effectError = findEffectError(device, effect, labelOfEffect(effect, order, label))
+      const effectError = findEffectError(device, effect, labelOfEffect(effect, order, label), unknownNames)
       if (effectError) return effectError
     }
     total += lamps

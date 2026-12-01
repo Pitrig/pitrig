@@ -42,7 +42,11 @@ banner.
   `configurator/src/shared/telemetry-catalog.ts`,
   `configurator/src/shared/simhub-data.ts`, `docs/telemetry-catalog.md`,
   `simhub/plugin/Pitrig.SimHub/TelemetryCatalog.g.cs`. Regenerate all consumers
-  together. The mappings' `profile.link` block is the wire contract shared by
+  together. `telemetry/wire_ids.json` is both input and output: a name keeps the
+  wire id it got first, a removed name keeps its id reserved, and a new field
+  takes the next free one, so no field's id moves between releases; to rename a
+  field and keep its id, rename it in that file too. The mappings'
+  `profile.link` block is the wire contract shared by
   the plugin and the configurator, and a field the plugin works out names its C#
   computation with `computed`; mappings hold no formulas. A mapping's `games`
   lists which tracked games send the field and gives a game its raw

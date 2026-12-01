@@ -61,6 +61,7 @@ LED brightness and the all-off switch last until the next restart.
 
 - The catalog holds 254 of 256 fields, and buttons come from the plugin.
 - A dashboard with controls costs one more task with a 3 KB stack.
-- `RESET` erases the brightness with the documents, and a board on firmware
-  older than schema 27 refuses `controls` like any unknown property.
+- `RESET` erases the brightness with the documents and stores none until the
+  board restarts, and a board on firmware older than schema 27 refuses
+  `controls` like any unknown property.
 - Hold and repeat timings are fixed in firmware rather than configured.

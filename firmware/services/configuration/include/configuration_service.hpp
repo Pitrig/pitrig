@@ -3,6 +3,8 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <mutex>
+#include <optional>
 #include <span>
 #include <string_view>
 
@@ -10,6 +12,7 @@
 #include "configuration_json.hpp"
 #include "configuration_storage.hpp"
 #include "device_settings.hpp"
+#include "display_panel.hpp"
 
 namespace pitrig::configuration {
 
@@ -101,8 +104,14 @@ class ConfigurationService {
   [[nodiscard]] bool erase(ConfigurationDocument document);
   [[nodiscard]] bool reset();
 
-  [[nodiscard]] DeviceSettings settings() const { return settings_; }
+  [[nodiscard]] DeviceSettings settings() const;
   [[nodiscard]] bool save_settings(const DeviceSettings& settings);
+
+  [[nodiscard]] std::uint8_t panel_count() const { return validation_profile_.display.panel_count; }
+  [[nodiscard]] std::optional<PanelChoice> panel() const;
+  [[nodiscard]] bool choose_panel(PanelChoice choice);
+  [[nodiscard]] bool confirm_panel(std::uint8_t panel);
+  [[nodiscard]] bool try_next_panel();
 
   [[nodiscard]] ValidationFailure stage(ConfigurationDocument document,
                                         std::span<const std::uint8_t> payload);
@@ -127,7 +136,8 @@ class ConfigurationService {
   }
 
   [[nodiscard]] LoadedRecord load_document(ConfigurationDocument document,
-                                           ApplicationConfiguration& configuration);
+                                           ApplicationConfiguration& configuration,
+                                           bool parse = true);
   [[nodiscard]] bool build_record(std::span<const std::uint8_t> payload, std::uint32_t generation,
                                   std::span<std::uint8_t> output, std::size_t& size) const;
   void remember_payload(ConfigurationDocument document, std::span<const std::uint8_t> payload);
@@ -137,6 +147,9 @@ class ConfigurationService {
   void load_settings();
 
   IConfigurationStorage* storage_{};
+  mutable std::mutex panel_lock_;
+  mutable std::mutex settings_lock_;
+  bool settings_reset_{};
   FactoryPayloads factory_payloads_{};
   ValidationContext validation_profile_{};
   ApplicationConfiguration* active_{};

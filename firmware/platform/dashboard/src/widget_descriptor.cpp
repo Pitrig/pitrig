@@ -78,6 +78,17 @@ bool WidgetManager::update_instance(const configuration::WidgetType type,
   return false;
 }
 
+bool WidgetManager::rebind(const configuration::WidgetType type) const {
+  for (std::size_t entry = 0; entry < count_; ++entry) {
+    const Entry& candidate = entries_[entry];
+    if (candidate.created && candidate.descriptor.type == type) {
+      return candidate.descriptor.rebind == nullptr ||
+             candidate.descriptor.rebind(candidate.descriptor.context);
+    }
+  }
+  return false;
+}
+
 configuration::WidgetType WidgetManager::type_at(const std::size_t index) const {
   return index < count_ ? entries_[index].descriptor.type : configuration::WidgetType{};
 }

@@ -130,3 +130,13 @@ def validate_schema(document: dict[str, Any]) -> None:
     orphans = [section for section in sections if section not in claimed]
     if orphans:
         fail(f"no document carries root section(s): {', '.join(orphans)}")
+    kinds_by_name: dict[str, set[str]] = {}
+    for body in structs.values():
+        for field in body.get("fields", []):
+            kinds_by_name.setdefault(field["name"], set()).add(field["kind"])
+    for name, kinds in sorted(kinds_by_name.items()):
+        if "float" in kinds and kinds & set(SCALAR_RANGES):
+            fail(
+                f"field '{name}' is a float in one struct and an integer in another; "
+                "the configurator bounds reals by field name"
+            )

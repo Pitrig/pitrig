@@ -171,7 +171,7 @@ export class DashboardFileService {
 
     let dashboard: DeviceConfiguration
     try {
-      dashboard = documentOf(parseDeviceConfigurationValue(content.configuration), 'dashboard')
+      dashboard = documentOf(parseDeviceConfigurationValue(content.configuration, 'stored'), 'dashboard')
     } catch (error) {
       if (this.isNewer(content.createdWith)) {
         return failure('newer_file', t('share.file.newerVersion', { version: content.createdWith?.app ?? '?' }))
@@ -198,7 +198,7 @@ export class DashboardFileService {
 
   private dashboardOf(json: string): DashboardFileResult<DeviceConfiguration> {
     try {
-      return { ok: true, value: documentOf(parseDeviceConfigurationJson(json), 'dashboard') }
+      return { ok: true, value: documentOf(parseDeviceConfigurationJson(json, 'stored'), 'dashboard') }
     } catch (error) {
       return failure('invalid_request', error instanceof Error ? error.message : t('share.errors.notSaved'))
     }

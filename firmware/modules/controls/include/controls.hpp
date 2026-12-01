@@ -34,6 +34,8 @@ class Controls final {
   void stop();
 
   [[nodiscard]] bool running() const { return running_.load(); }
+  [[nodiscard]] bool plan_matches(const telemetry::ITelemetryRegistry& registry,
+                                  const configuration::ApplicationConfiguration& configuration) const;
 
  private:
   static void task_entry(void* context);
