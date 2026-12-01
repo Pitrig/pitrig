@@ -21,9 +21,9 @@ board** does that for you, and nothing is erased. A partition table change needs
 a cable flash and erases the configuration, fonts and images. The first line of
 a release says when either applies.
 
-## Unreleased
+## 0.5.1 — 2026-12-01 — firmware 0.5.1
 
-Same schema and partition table: a board update keeps the configuration. A Guition JC1060P470C with the 2026 panel needs this firmware, and this configurator to switch a board that already holds a dashboard.
+Same schema and partition table: a board update keeps the configuration. A Guition JC1060P470C with the 2026 panel needs firmware 0.5.1, and this configurator to switch a board that already holds a dashboard.
 
 **Added**
 
