@@ -112,9 +112,8 @@ namespace Pitrig.SimHub
             var cars = opponents.Where(car => Place(car) > 0).OrderBy(Place).ToList();
             var indices = ClassIndices(cars);
             overall = Build(cars, player, Place, indices, racing, false);
-            var classmates = cars.Where(car => car.CarClass == player.CarClass && car.PositionInClass > 0)
-                .OrderBy(car => car.PositionInClass).ToList();
-            inClass = Build(classmates, player, car => car.PositionInClass, indices, racing, true);
+            var classmates = RacePlaces.Classmates(cars, player);
+            inClass = Build(classmates, player, car => RacePlaces.PlaceIn(classmates, car), indices, racing, true);
             fastest = Fastest(cars, player, indices);
             table = Table(cars, player, indices, racing);
             relative = Relative(cars, player, indices);

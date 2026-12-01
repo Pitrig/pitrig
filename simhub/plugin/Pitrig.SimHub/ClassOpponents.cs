@@ -47,7 +47,9 @@ namespace Pitrig.SimHub
             refreshedAt = state.Now;
             var player = state.Player;
             var opponents = state.Status?.Opponents;
-            if (player == null || opponents == null || player.PositionInClass <= 0)
+            var classmates = RacePlaces.Classmates(opponents, player);
+            var place = RacePlaces.PlaceIn(classmates, player);
+            if (place <= 0)
             {
                 aheadRow = behindRow = null;
                 trend = null;
@@ -55,13 +57,12 @@ namespace Pitrig.SimHub
                 return;
             }
             var racing = state.Status.SessionTypeName?.IndexOf(RaceSession, StringComparison.OrdinalIgnoreCase) >= 0;
-            var classmates = opponents.Where(car => car.CarClass == player.CarClass && car.PositionInClass > 0).ToList();
-            var ahead = classmates.FirstOrDefault(car => car.PositionInClass == player.PositionInClass - 1);
-            var behind = classmates.FirstOrDefault(car => car.PositionInClass == player.PositionInClass + 1);
+            var ahead = RacePlaces.Neighbour(classmates, player, -1);
+            var behind = RacePlaces.Neighbour(classmates, player, 1);
             var sessionBest = opponents.Select(car => Computed.Seconds(car.BestLapTime)).Where(time => time > 0).Min();
-            var indices = Standings.ClassIndices(opponents.Where(car => Standings.Place(car) > 0).ToList());
-            aheadRow = Row(ahead, player, racing, true, sessionBest, indices);
-            behindRow = Row(behind, player, racing, false, sessionBest, indices);
+            var indices = Standings.ClassIndices(RacePlaces.Overall(opponents));
+            aheadRow = Row(ahead, place - 1, player, racing, true, sessionBest, indices);
+            behindRow = Row(behind, place + 1, player, racing, false, sessionBest, indices);
             UpdateTrend(state.Now, ahead, behind);
         }
 
@@ -86,7 +87,7 @@ namespace Pitrig.SimHub
             lastShare = share;
         }
 
-        private static string Row(Opponent car, Opponent player, bool racing, bool isAhead, double? sessionBest,
+        private static string Row(Opponent car, int place, Opponent player, bool racing, bool isAhead, double? sessionBest,
             Dictionary<string, int> indices)
         {
             if (car == null) return null;
@@ -97,7 +98,7 @@ namespace Pitrig.SimHub
                 : best - Computed.Seconds(player.BestLapTime);
             var columns = new[]
             {
-                car.PositionInClass.ToString(CultureInfo.InvariantCulture),
+                place.ToString(CultureInfo.InvariantCulture),
                 Standings.ShortClass(car.CarClass),
                 Name(car.Name),
                 Gap(gap, isAhead),
