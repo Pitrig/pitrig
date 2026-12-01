@@ -34,12 +34,13 @@ namespace Pitrig.SimHub
             var classmates = RacePlaces.Classmates(status.Opponents, player);
             var ahead = RacePlaces.Neighbour(classmates, player, -1);
             var behind = RacePlaces.Neighbour(classmates, player, 1);
+            var here = player?.TrackPositionPercent ?? status.TrackPositionPercent;
             var entries = opponents
                 .OrderBy(car => Standings.Place(car) > 0 ? 0 : 1)
                 .ThenBy(Standings.Place)
                 .ThenBy(car => car.Id, StringComparer.Ordinal)
                 .Select(car => Encode(car.TrackPositionPercent.Value, car.IsCarInPitLane,
-                    car.IsPlayer ? Player : Role(car, player, racing, ahead, behind), ClassOf(car, classes)))
+                    car.IsPlayer ? Player : Role(car, player, racing, ahead, behind, here), ClassOf(car, classes)))
                 .ToList();
             var playerMissing = player?.IsCarInGarage != true && !opponents.Any(car => car.IsPlayer);
             if (playerMissing)
@@ -56,15 +57,22 @@ namespace Pitrig.SimHub
             return fields;
         }
 
-        private static int Role(Opponent car, Opponent player, bool racing, Opponent ahead, Opponent behind)
+        private static int Role(Opponent car, Opponent player, bool racing, Opponent ahead, Opponent behind, double here)
         {
             if (player == null) return Car;
             if (ReferenceEquals(car, ahead)) return Ahead;
             if (ReferenceEquals(car, behind)) return Behind;
             if (!racing || !car.CurrentLapHighPrecision.HasValue || !player.CurrentLapHighPrecision.HasValue) return Car;
-            var laps = car.CurrentLapHighPrecision.Value - player.CurrentLapHighPrecision.Value;
+            var laps = LapsAway(car.CurrentLapHighPrecision.Value - player.CurrentLapHighPrecision.Value,
+                car.TrackPositionPercent.Value - here);
             if (laps >= 1) return Lapping;
             return laps <= -1 ? Lapped : Car;
+        }
+
+        private static double LapsAway(double distance, double spacing)
+        {
+            var nearest = spacing - Math.Floor(spacing + 0.5);
+            return Math.Round(distance - nearest);
         }
 
         private static int ClassOf(Opponent car, Dictionary<string, int> classes)

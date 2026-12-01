@@ -73,7 +73,9 @@ track is 15 pieces, under a second at 20 Hz.
 shifted left by one, with the pit lane flag in the low bit; the third is the
 role times eight plus the class. Roles: 1 the player, 2 a car on the player's
 lap, 3 one place ahead and 4 one place behind in the player's class, 5 a lap or
-more ahead in distance run, 6 a lap or more behind. Classes: 0 when one class
+more ahead and 6 a lap or more behind, counted from where the car is on track:
+the distance run minus the nearer way round the lap to the player, rounded, so
+a car a lap up just behind the player is 5. Classes: 0 when one class
 is on track, else 1 to 4 by best lap, the fourth and slower sharing 4. The
 plugin decides roles; the board only paints them.
 

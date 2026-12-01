@@ -71,6 +71,7 @@ The configuration schema rises to 29, and the partition table is the same: after
 
 - **SimHub plugin.** The class position in ACC no longer reads one place behind the overall position.
 - **SimHub plugin.** Class standings, class rivals, the track map's ahead and behind cars and the gaps follow the live order, so they no longer name the wrong neighbour mid-lap.
+- **SimHub plugin.** On the track map, a car a lap up or down is coloured so even when it is just behind or ahead of you on track.
 - **SimHub plugin.** Practice and qualifying without a lap limit count as timed before the start, so a dashboard shows the session clock.
 - **Display boards.** A value or a lamp strip no longer disappears under its own inset background, as in a lit setting box.
 - **Configurator.** The preview no longer draws what a hidden group or box holds.
