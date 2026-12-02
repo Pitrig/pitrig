@@ -138,7 +138,8 @@ draft's bindings, or every field while the catalog table is mounted or the board
 holds a document from a newer Pitrig — and with
 it whether the Controls page (`features/controls/`) wants the plugin's
 `@PT:INPUT` reports and the draft's `inputs`, which `PluginHandover` sends as
-`button`/`position` lines while it holds a board.
+`button`/`position` lines while it holds a board, with `described`, `name`,
+`does` and `turns` lines for the plugin's Buttons tab.
 
 In the renderer the table lives outside React in
 `features/telemetry/live-telemetry.ts`; a snapshot bumps a revision at most once

@@ -266,19 +266,22 @@ list picks several layers to edit together, and `Cmd`/`Ctrl` with `Z`,
 `Shift+Z` and `D`, `Delete` and `Escape` undo, redo, duplicate, remove and
 deselect there.
 
-The **Controls** workspace lists the PC's buttons — on the rim, a button box, a
-gamepad or the keyboard — one row each: its name, the inputs SimHub reports for
-it and what it does on the open dashboard. **Assign** takes the next input
-SimHub reports; the page asks the plugin for every input change while it is open
-and lights each button and input as it is held. A row is logical button N of
-[ADR 0038](adr/0038-pc-buttons-drive-the-board.md): the wiring goes into the
-modules document's `inputs` and the actions into `dashboard.controls`, so a
-template's action for a button this board has not wired shows as not assigned
-yet. On a board with a display the page also lists the positions of one rotary
-switch and the slot it turns. The screen rules and the idle return home need no
-button and sit in the canvas inspector with nothing selected, under **Automatic
-screen changes**. While the configurator holds a board, the plugin uses the
-draft's wiring for it, so a new assignment works before it is saved.
+The **Controls** workspace works like a game's controls screen: the actions of
+the open dashboard on the left, the button that does each on the right. **Assign**
+on an action takes the next input SimHub reports, **Assign the main actions one
+by one** walks through the basic ones, and a button that does something
+already asks before it is replaced. The page asks the plugin for every input
+change while it is open and lights each action and input as it is held; on a
+board with a display a small screen shows where the action acts. An action is
+logical button N of [ADR 0038](adr/0038-pc-buttons-drive-the-board.md): the
+wiring goes into the modules document's `inputs` and the actions into
+`dashboard.controls`, so a template's action for a button this board has not
+wired shows as not assigned yet. Button numbers, names and the rotary switch's
+positions sit below; the screen rules and the idle return home need no button
+and sit in the canvas inspector with nothing selected, under **Automatic screen
+changes**. When a dashboard is replaced, the actions that still apply to it are
+kept. While the configurator holds a board, the plugin uses the draft's wiring
+for it, so a new assignment works before it is saved.
 
 ### Keeping the draft and the board together
 

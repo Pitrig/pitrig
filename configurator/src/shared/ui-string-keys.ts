@@ -195,13 +195,7 @@ export type UiStringKey =
   | 'contact.section.description'
   | 'contact.section.form'
   | 'contact.section.title'
-  | 'controls.actionLine.action'
-  | 'controls.actionLine.page'
-  | 'controls.actionLine.pageNumber'
-  | 'controls.actionLine.removeAction'
   | 'controls.actionLine.repeatWhileHeld'
-  | 'controls.actionLine.screen'
-  | 'controls.actionLine.slot'
   | 'controls.actionLine.wrap'
   | 'controls.actions.dismiss_page'
   | 'controls.actions.display_brighter'
@@ -218,35 +212,87 @@ export type UiStringKey =
   | 'controls.actions.previous_screen'
   | 'controls.actions.show_page'
   | 'controls.actions.show_screen'
+  | 'controls.assign.actionsFull'
+  | 'controls.assign.addAnother'
+  | 'controls.assign.alreadyDoes'
+  | 'controls.assign.alreadySwitch'
+  | 'controls.assign.both'
+  | 'controls.assign.buttonsFull'
+  | 'controls.assign.finish'
+  | 'controls.assign.freeButton'
+  | 'controls.assign.give'
+  | 'controls.assign.guidePress'
+  | 'controls.assign.guideStart'
+  | 'controls.assign.guideStep'
+  | 'controls.assign.holdOnly'
+  | 'controls.assign.notNow'
+  | 'controls.assign.number'
+  | 'controls.assign.options'
+  | 'controls.assign.otherAction'
+  | 'controls.assign.pressOnWheel'
+  | 'controls.assign.replace'
+  | 'controls.assign.skip'
+  | 'controls.assign.waiting'
+  | 'controls.blocks.brakes_suspension'
+  | 'controls.blocks.electronics_state'
+  | 'controls.blocks.engine'
+  | 'controls.blocks.flags_messages'
+  | 'controls.blocks.fuel_energy'
+  | 'controls.blocks.laps_sectors'
+  | 'controls.blocks.motion_physics'
+  | 'controls.blocks.other'
+  | 'controls.blocks.session_position'
+  | 'controls.blocks.speed_control'
+  | 'controls.blocks.track_weather'
+  | 'controls.blocks.transmission'
+  | 'controls.blocks.tyres'
   | 'controls.buttonList.addButton'
   | 'controls.buttonList.allButtonsUsed'
-  | 'controls.buttonList.alsoDoSomethingElse'
-  | 'controls.buttonList.chooseWhatItDoes'
   | 'controls.buttonList.fourInputsAtMost'
-  | 'controls.buttonList.noButtonsYet'
-  | 'controls.buttonList.notAssignedYet'
   | 'controls.buttonList.pressAssignThenTheButton'
   | 'controls.buttonList.removeName'
   | 'controls.buttonList.startSimhubToAssign'
-  | 'controls.controlsPage.alsoInSimhub'
-  | 'controls.controlsPage.buttons'
+  | 'controls.controlsPage.chooseAnAction'
   | 'controls.controlsPage.controls'
-  | 'controls.controlsPage.down'
   | 'controls.controlsPage.eachPositionShowsOne'
-  | 'controls.controlsPage.lastInput'
-  | 'controls.controlsPage.pressAddButtonThen'
-  | 'controls.controlsPage.pressAnyButton'
-  | 'controls.controlsPage.pressTheButtonToAssign'
   | 'controls.controlsPage.rotarySwitch'
   | 'controls.controlsPage.startANewSetupOn'
   | 'controls.controlsPage.startSimhubWithThePlugin'
-  | 'controls.controlsPage.up'
-  | 'controls.controlsPage.whatTheButtonsOnYour'
   | 'controls.document.buttonNumber'
+  | 'controls.experts.controlsAndEvents'
+  | 'controls.experts.description'
+  | 'controls.experts.noAction'
+  | 'controls.experts.noButtons'
+  | 'controls.experts.title'
+  | 'controls.groups.blocks'
+  | 'controls.groups.brightness'
+  | 'controls.groups.gone'
+  | 'controls.groups.leds'
+  | 'controls.groups.popups'
+  | 'controls.groups.screens'
   | 'controls.hints.switchSlot'
   | 'controls.inputParts.assign'
   | 'controls.inputParts.pressAButton'
   | 'controls.inputParts.removeInput'
+  | 'controls.link.board'
+  | 'controls.link.connectedSaved'
+  | 'controls.link.connectedUnsaved'
+  | 'controls.link.lastButton'
+  | 'controls.link.notAnswering'
+  | 'controls.link.notConnected'
+  | 'controls.link.pressAnyButton'
+  | 'controls.link.running'
+  | 'controls.link.wheel'
+  | 'controls.miniScreen.screen'
+  | 'controls.rows.blockBack'
+  | 'controls.rows.blockNamedPage'
+  | 'controls.rows.blockPage'
+  | 'controls.rows.gone'
+  | 'controls.rows.hideBlock'
+  | 'controls.rows.onePage'
+  | 'controls.rows.oneScreen'
+  | 'controls.rows.screen'
+  | 'controls.rows.turnsPages'
   | 'controls.switchSection.addPosition'
   | 'controls.switchSection.morePositionsThanPages'
   | 'controls.switchSection.noPositionsYet'
@@ -2312,14 +2358,31 @@ export interface UiStringParameters {
   'configs.recentList.deleteTheSavedCopyName': { name: string | number }
   'configs.recentList.forgetFilename': { fileName: string | number }
   'configs.recentList.unreadableCopies': { count: number }
-  'controls.actionLine.pageNumber': { number: string | number }
-  'controls.actionLine.removeAction': { action: string | number }
+  'controls.assign.actionsFull': { count: number }
+  'controls.assign.addAnother': { action: string | number }
+  'controls.assign.alreadyDoes': { actions: string | number, button: string | number }
+  'controls.assign.alreadySwitch': { button: string | number, number: string | number }
+  'controls.assign.buttonsFull': { count: number }
+  'controls.assign.freeButton': { button: string | number }
+  'controls.assign.give': { button: string | number }
+  'controls.assign.guidePress': { action: string | number }
+  'controls.assign.guideStep': { step: string | number, total: string | number }
+  'controls.assign.number': { number: string | number }
+  'controls.assign.options': { action: string | number }
+  'controls.assign.waiting': { number: string | number }
   'controls.buttonList.allButtonsUsed': { count: number }
   'controls.buttonList.fourInputsAtMost': { count: number }
   'controls.buttonList.removeName': { name: string | number }
-  'controls.controlsPage.lastInput': { input: string | number, state: string | number }
   'controls.document.buttonNumber': { number: string | number }
   'controls.inputParts.removeInput': { input: string | number }
+  'controls.link.lastButton': { button: string | number }
+  'controls.miniScreen.screen': { screen: string | number }
+  'controls.rows.blockBack': { block: string | number }
+  'controls.rows.blockNamedPage': { block: string | number, page: string | number }
+  'controls.rows.blockPage': { block: string | number, page: string | number }
+  'controls.rows.hideBlock': { block: string | number }
+  'controls.rows.screen': { screen: string | number }
+  'controls.rows.turnsPages': { count: number }
   'controls.switchSection.morePositionsThanPages': { pages: string | number, positions: string | number }
   'controls.switchSection.removePositionNumber': { number: string | number }
   'dashboard.boardLabels.boardNodisplay': { board: string | number, noDisplay: string | number }

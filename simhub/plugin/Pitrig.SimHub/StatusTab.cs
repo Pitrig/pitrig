@@ -12,11 +12,11 @@ namespace Pitrig.SimHub
     internal sealed class StatusTab
     {
         private readonly PitrigPlugin plugin;
-        private readonly SHToggleCheckbox enabled = new SHToggleCheckbox { Content = UiText.StatusSendTelemetry };
+        private readonly SHToggleCheckbox enabled = new SHToggleCheckbox();
         private readonly SHInlineInfo notice = new SHInlineInfo { Margin = PageParts.BlockMargin };
         private readonly StackPanel boards = new StackPanel();
         private readonly StackPanel configurator = new StackPanel();
-        private readonly TextBlock shifts = PageParts.Text(string.Empty);
+        private readonly TextBlock shifts = new TextBlock { TextWrapping = TextWrapping.Wrap };
         private string boardsShown;
         private string configuratorShown;
 
@@ -25,14 +25,18 @@ namespace Pitrig.SimHub
             this.plugin = plugin;
             enabled.IsChecked = plugin.Settings.Enabled;
             enabled.Click += (sender, arguments) => change(settings => settings.Enabled = enabled.IsChecked == true);
-            Content = PageParts.Stack(
-                PageParts.Section(UiText.StatusTelemetry,
-                    enabled,
-                    PageParts.Caption(UiText.StatusSwitchOffHint),
-                    notice),
-                PageParts.Section(UiText.StatusBoards, boards),
-                PageParts.Section(UiText.StatusConfigurator, configurator),
-                PageParts.Section(UiText.StatusCurrentCar, shifts));
+            Content = AdaptivePanel.Columns(
+                PageParts.Stack(
+                    PageParts.Section(UiText.StatusTelemetry,
+                        AdaptivePanel.Row(
+                            SettingRows.Label(UiText.StatusSendTelemetry, PageParts.Caption(UiText.StatusSwitchOffHint)),
+                            enabled),
+                        notice),
+                    PageParts.Section(UiText.StatusBoards, boards)),
+                PageParts.Stack(
+                    PageParts.Section(UiText.StatusConfigurator, configurator),
+                    PageParts.Section(UiText.StatusCurrentCar,
+                        AdaptivePanel.Row(SettingRows.Label(UiText.StatusShiftPoints), shifts))));
         }
 
         public UIElement Content { get; }
@@ -45,7 +49,7 @@ namespace Pitrig.SimHub
             notice.Visibility = hub.Error == null ? Visibility.Collapsed : Visibility.Visible;
             Replace(boards, ref boardsShown, on ? BoardLines(hub) : SwitchedOff(UiText.StatusLeavesPortsAlone));
             Replace(configurator, ref configuratorShown, on ? ConfiguratorLines(hub.Link) : SwitchedOff(null));
-            shifts.Text = UiText.StatusShiftSource(hub.ShiftSource);
+            shifts.Text = hub.ShiftSource;
         }
 
         private static List<StatusLine> SwitchedOff(string detail)

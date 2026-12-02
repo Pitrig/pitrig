@@ -2819,15 +2819,11 @@
       "removeInput": "Remove {input}"
     },
     "buttonList": {
-      "noButtonsYet": "No buttons yet. Press Add button, then the button on your wheel or button box.",
       "addButton": "Add button",
       "allButtonsUsed": "All {count} buttons are in use.",
       "startSimhubToAssign": "Start SimHub with the Pitrig plugin to assign buttons.",
       "fourInputsAtMost": "A button takes {count} inputs at most.",
       "pressAssignThenTheButton": "Press Assign, then the button on your wheel, button box, gamepad or keyboard.",
-      "notAssignedYet": "Not assigned yet",
-      "chooseWhatItDoes": "Choose what it does…",
-      "alsoDoSomethingElse": "+ Also do something else",
       "removeName": "Remove {name}"
     },
     "switchSection": {
@@ -2836,37 +2832,106 @@
       "turnTheSwitchToThe": "Press Add position, then turn the switch to the next position.",
       "noPositionsYet": "No positions yet. Press Add position and turn the switch, one position at a time.",
       "turnsThePagesOf": "Turns the pages of",
-      "noSlot": "No slot",
-      "morePositionsThanPages": "The switch has {positions} positions but the slot only {pages} pages; the extra positions do nothing."
+      "noSlot": "No block",
+      "morePositionsThanPages": "The switch has {positions} positions but the block only {pages} pages; the extra positions do nothing."
     },
     "actionLine": {
-      "action": "Action",
-      "screen": "Screen",
-      "slot": "Slot",
-      "page": "Page",
-      "pageNumber": "Page {number}",
       "wrap": "Wrap around",
-      "repeatWhileHeld": "Repeat while held",
-      "removeAction": "Remove {action}"
+      "repeatWhileHeld": "Repeat while held"
     },
     "controlsPage": {
       "controls": "Controls",
-      "whatTheButtonsOnYour": "What the buttons on your wheel, button box and keyboard do on the board.",
-      "buttons": "Buttons",
-      "pressAddButtonThen": "Press Add button, press the button on your wheel, then choose what it does.",
       "rotarySwitch": "Rotary switch",
-      "eachPositionShowsOne": "Each position shows one page of a slot.",
-      "alsoInSimhub": "You can also map PitrigPlugin.Button1 to Button16 in SimHub under Controls and events.",
+      "eachPositionShowsOne": "Each position shows one page of a block.",
       "startANewSetupOn": "Start a new setup or open a file on the Configs tab.",
       "startSimhubWithThePlugin": "SimHub is not answering. Start SimHub with the Pitrig plugin to read your buttons.",
-      "pressTheButtonToAssign": "Press the button to assign, or Esc to cancel.",
-      "pressAnyButton": "Press any button to see it here.",
-      "lastInput": "Last input: {input}, {state}",
-      "down": "pressed",
-      "up": "released"
+      "chooseAnAction": "Choose an action, then press a button on your wheel, button box, gamepad or keyboard."
     },
     "hints": {
-      "switchSlot": "The slot whose pages the switch turns: position 1 shows its first page."
+      "switchSlot": "The block whose pages the switch turns: position 1 shows its first page."
+    },
+    "link": {
+      "wheel": "Wheel",
+      "pressAnyButton": "press any button",
+      "lastButton": "last pressed: {button}",
+      "running": "running",
+      "notAnswering": "not answering",
+      "board": "Board",
+      "connectedSaved": "connected, everything is saved",
+      "connectedUnsaved": "connected, unsaved changes",
+      "notConnected": "not connected"
+    },
+    "groups": {
+      "screens": "Screens",
+      "blocks": "Blocks on the screen",
+      "brightness": "Brightness",
+      "leds": "LEDs",
+      "popups": "Pop-ups",
+      "gone": "No longer on this dashboard"
+    },
+    "rows": {
+      "screen": "Show screen {screen}",
+      "blockBack": "{block}: back",
+      "blockPage": "{block}: page {page}",
+      "blockNamedPage": "{block}: {page}",
+      "hideBlock": "Hide pop-up: {block}",
+      "turnsPages": {
+        "$plural": {
+          "one": "turns {count} page",
+          "other": "turns {count} pages"
+        }
+      },
+      "oneScreen": "this dashboard has one screen",
+      "onePage": "this block has one page",
+      "gone": "the dashboard has no such screen or block"
+    },
+    "blocks": {
+      "speed_control": "Speed and pedals",
+      "engine": "Engine",
+      "transmission": "Gear",
+      "laps_sectors": "Lap times",
+      "session_position": "Race positions",
+      "fuel_energy": "Fuel and energy",
+      "electronics_state": "Car electronics",
+      "flags_messages": "Flags and messages",
+      "track_weather": "Track and weather",
+      "motion_physics": "Car motion",
+      "tyres": "Tyres",
+      "brakes_suspension": "Brakes and suspension",
+      "other": "Block"
+    },
+    "assign": {
+      "pressOnWheel": "Press a button on your wheel…",
+      "give": "Use {button}",
+      "addAnother": "Add another button: {action}",
+      "number": "No. {number}",
+      "waiting": "This action waits for button number {number}. Press Assign, or assign Button{number} in SimHub.",
+      "alreadyDoes": "{button} already does: {actions}.",
+      "alreadySwitch": "{button} is position {number} of the rotary switch.",
+      "replace": "Replace",
+      "both": "Do both",
+      "freeButton": "{button} does nothing yet. Choose an action for it in the list.",
+      "notNow": "Not now",
+      "guideStart": "Assign the main actions one by one",
+      "guidePress": "Press the button for “{action}”.",
+      "guideStep": "{step} of {total}",
+      "skip": "Skip",
+      "finish": "Finish",
+      "otherAction": "Add another action…",
+      "buttonsFull": "All {count} buttons are in use. Remove one first.",
+      "actionsFull": "A dashboard holds {count} actions at most. Remove one first.",
+      "holdOnly": "Only while held",
+      "options": "Options: {action}"
+    },
+    "miniScreen": {
+      "screen": "Screen {screen}"
+    },
+    "experts": {
+      "title": "For experts",
+      "description": "Button numbers, their names, and Controls and events in SimHub.",
+      "controlsAndEvents": "You can also assign PitrigPlugin.Button1 to Button16 in SimHub under Controls and events. The action still comes from this page.",
+      "noAction": "no action",
+      "noButtons": "No buttons yet."
     }
   },
   "telemetry": {
@@ -2977,7 +3042,6 @@
       "switchOffHint": "Switch it off to leave the boards' ports to other programs.",
       "notListeningFor": "Not listening for the configurator: {error}",
       "leavesPortsAlone": "The plugin leaves every port alone until you switch it on.",
-      "shiftSource": "Shift points come from: {source}.",
       "switchedOff": "Switched off",
       "inConfigurator": "In the Pitrig configurator, which passes this telemetry on.",
       "portBusy": "Used by another program, perhaps a SimHub Custom Serial device. Remove that device.",
@@ -2994,7 +3058,8 @@
       "nothingToSend": "Nothing to send yet",
       "nothingToSendTo": "Nothing to send yet to {host}",
       "sending": "Sending {count} values",
-      "sendingTo": "Sending {count} values to {host}"
+      "sendingTo": "Sending {count} values to {host}",
+      "shiftPoints": "Shift points"
     },
     "shifts": {
       "noGame": "No game",
@@ -3007,52 +3072,61 @@
       "f1RevLights": "F1 rev lights"
     },
     "buttons": {
-      "buttons": "BUTTONS",
-      "switch": "SWITCH",
-      "lastPress": "LAST PRESS",
-      "wiring": "Buttons are wired on the Controls page of the Pitrig configurator, or in SimHub under Controls and events as PitrigPlugin.Button1 to Button16 and SwitchPosition1 to SwitchPosition12.",
-      "notWired": "No buttons are wired yet.",
       "position": "Position {position}",
       "noPosition": "No position yet.",
-      "nothingPressed": "Nothing pressed yet. Press a button on the wheel, a button box or the keyboard.",
       "button": "button {number}",
       "switchPosition": "switch position {position}",
-      "notWiredToButton": "not wired to a button"
+      "test": "TEST",
+      "pressAny": "Press any button on your wheel",
+      "doesNothing": "{button} → no action",
+      "yours": "YOUR BUTTONS",
+      "none": "No buttons yet. Open the configurator and assign the first one.",
+      "change": "Change buttons in the configurator",
+      "noAction": "no action",
+      "experts": "For experts: Controls and events",
+      "expertsText": "A button can also be assigned in SimHub: PitrigPlugin.Button1–16 and SwitchPosition1–12. Choose its action in the configurator.",
+      "rotary": "ROTARY SWITCH",
+      "turns": "turns: {block}"
     },
     "settings": {
       "fuel": "FUEL",
       "averages": "AVERAGES",
       "advanced": "ADVANCED",
-      "fuelMargin": "Fuel margin, litres or gallons",
-      "fuelMarginLaps": "Fuel margin, laps",
-      "averageLaps": "Tyre and brake averages over, laps",
-      "fuelHint": "The fuel margin is added to the fuel to add, in the fuel unit SimHub shows, and a negative one takes fuel off.",
-      "fuelLapsHint": "The lap margin adds fuel for that many extra laps at the average consumption.",
-      "averagesHint": "The averages take a sample every three seconds outside the pits and last until SimHub restarts.",
+      "fuelMargin": "Extra fuel",
+      "fuelMarginLaps": "Extra laps",
+      "averageLaps": "Laps in the averages",
+      "fuelHint": "Added to the fuel to add, in litres or gallons as in SimHub. A minus takes fuel off.",
+      "fuelLapsHint": "Adds fuel for this many more laps.",
+      "averagesHint": "How many laps the tyre and brake averages cover.",
       "temperatures": "TEMPERATURE WINDOWS",
-      "temperaturesHint": "Set the window where each temperature works well, in °C. Dashboards grade a value against it: 0.5 at the lower edge, 1 in the middle, 1.5 at the upper edge, 0 far below and 2 far above.",
+      "temperaturesHint": "Below the first number counts as too cold, above the second as too hot.",
       "dryTyres": "Dry tyres",
-      "dryTyresHint": "The dry tyre window comes from the ACC physics notes by Kunos (v1.9): 70 to 100 °C at the tyre core.",
-      "wetTyres": "Wet tyres (ACC wet compound)",
+      "wetTyres": "Wet tyres (ACC)",
       "frontBrakes": "Front brakes",
       "rearBrakes": "Rear brakes",
-      "from": "From, °C",
-      "to": "To, °C",
-      "guideHint": "The wet tyre and brake windows are a starting guide, not official figures. Set them for your car and series.",
+      "guideHint": "Dry tyres: figures from Kunos for ACC (v1.9). The others are a starting point, so set them for your car.",
       "listenPort": "Listen port",
       "listenPortHint": "The configurator sends its requests to this port; its Plugin port must match.",
       "portRange": "The port must be a number between {minimum} and {maximum}.",
       "thisMachine": "This machine: {addresses}",
       "dataSource": "DATA SOURCE",
-      "teamLinq": "Use the Lovely Plugin's TeamLINQ values when it sends them",
-      "teamLinqHint": "With the Lovely Plugin installed, the lap estimate and delta, tyre pressures and temperatures and the fuel average come from its TeamLINQ data, as Lovely dashboards show them. A value it does not send comes from SimHub as before.",
-      "lovelyMissing": "The Lovely Plugin is not installed in SimHub",
-      "lovelyInstall": "Get the Lovely Plugin"
+      "lovelyMissing": "Not installed. These numbers come from SimHub.",
+      "lovelyInstall": "Get the Lovely Plugin",
+      "windowProblem": "The first number must be smaller than the second.",
+      "restore": "Restore {value}",
+      "lovely": "Lovely Plugin data",
+      "lovelyHint": "Lap estimate and delta, tyre pressures and temperatures, and fuel.",
+      "lovelyUse": "Use",
+      "lovelyDisabled": "Turned off in SimHub under Add/remove features. These numbers come from SimHub.",
+      "lovelyOff": "Not used. These numbers come from SimHub.",
+      "lovelyIdle": "Ready. These numbers come from Lovely when you drive.",
+      "lovelyEmpty": "Lovely sends nothing right now. These numbers come from SimHub.",
+      "lovelyWorking": "Working. What Lovely does not send comes from SimHub."
     },
     "about": {
       "title": "Pitrig telemetry for SimHub",
       "version": "Version {version}",
-      "intro": "Pitrig finds its boards by itself and sends each one the telemetry its dashboard uses. While the Pitrig configurator is connected to a board it takes the board over and passes this telemetry on, and the board comes back here when it lets go.",
+      "intro": "Pitrig finds its boards by itself and sends each one the telemetry its dashboard uses. While the configurator is connected to a board, it passes the telemetry on.",
       "updates": "UPDATES",
       "updatesText": "Updates come with the Pitrig configurator: it checks for a new version and replaces this plugin in SimHub.",
       "links": "LINKS",
@@ -3070,6 +3144,23 @@
       "readLicense": "Read the license",
       "technical": "TECHNICAL",
       "technicalText": "{cost} ms per update, {rate} updates a second. Configurator link: {packets} packets, {errors} errors."
+    },
+    "actions": {
+      "nextScreen": "Next screen",
+      "previousScreen": "Previous screen",
+      "showScreen": "Show screen {screen}",
+      "holdScreen": "Screen {screen} while held",
+      "homeScreen": "Home screen",
+      "nextPage": "{block}: next page",
+      "previousPage": "{block}: back",
+      "showPage": "{block}: page {page}",
+      "holdPage": "{block}: page {page} while held",
+      "dismissPage": "Hide pop-up: {block}",
+      "displayBrighter": "Display brighter",
+      "displayDimmer": "Display dimmer",
+      "ledsBrighter": "LEDs brighter",
+      "ledsDimmer": "LEDs dimmer",
+      "ledsToggle": "LEDs on or off"
     }
   },
   "templateSettings": {

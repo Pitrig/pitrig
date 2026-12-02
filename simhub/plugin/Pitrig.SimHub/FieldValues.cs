@@ -3,7 +3,7 @@ using System.Threading;
 
 namespace Pitrig.SimHub
 {
-    internal sealed class FieldValues
+    internal sealed class FieldValues : IFieldSource
     {
         private readonly string[] current = new string[TelemetryCatalog.Fields.Length];
 

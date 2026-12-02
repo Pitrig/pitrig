@@ -36,7 +36,7 @@ namespace Pitrig.SimHub
         private const string BusyReply = ControlProtocol.ControlPrefix + "ERR:busy";
         private const string ErrorReply = ControlProtocol.ControlPrefix + "ERR:";
 
-        private readonly FieldValues values;
+        private readonly PortValues values;
         private readonly InputState inputs;
         private readonly PortMemory ports;
         private readonly int[] handedFields;
@@ -65,7 +65,7 @@ namespace Pitrig.SimHub
             BaudRate = baudRate;
             this.handedFields = handedFields;
             this.rememberedFields = rememberedFields;
-            this.values = values;
+            this.values = new PortValues(values, inputs, portName);
             this.inputs = inputs;
             thread = new Thread(Run) { IsBackground = true, Name = "Pitrig " + portName };
         }

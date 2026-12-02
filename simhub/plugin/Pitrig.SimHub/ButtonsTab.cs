@@ -1,44 +1,41 @@
+using System;
 using System.Collections.Generic;
-using System.Globalization;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Controls.Primitives;
-using System.Windows.Documents;
 using System.Windows.Media;
+using System.Windows.Shapes;
 
 namespace Pitrig.SimHub
 {
     internal sealed class ButtonsTab
     {
-        private const int Columns = 8;
-        private const long RecentPressMs = 300;
-        private const double TileHeight = 56;
-        private const double GridMaxWidth = 680;
-        private const double NumberSize = 16;
-        private const double NameSize = 11;
-
-        private static readonly Brush IdleBorder = Frozen(new SolidColorBrush(Color.FromArgb(0x60, 0x9E, 0x9E, 0x9E)));
+        private const double TestSize = 20;
+        private const double LabelGap = 16;
+        private const double MutedOpacity = 0.55;
 
         private readonly InputState inputs;
-        private readonly Border[] tiles = new Border[InputState.ButtonCount];
-        private readonly TextBlock[] names = new TextBlock[InputState.ButtonCount];
-        private readonly TextBlock position = PageParts.Text(string.Empty);
-        private readonly TextBlock last = PageParts.Text(string.Empty);
-        private readonly TextBlock wiring = PageParts.Caption(string.Empty);
+        private readonly Func<List<BoardStatus>> boards;
+        private readonly TextBlock test = new TextBlock { FontSize = TestSize, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap };
+        private readonly StackPanel yours = new StackPanel();
+        private readonly TextBlock position = new TextBlock { TextWrapping = TextWrapping.Wrap };
+        private readonly TextBlock turns = new TextBlock { TextWrapping = TextWrapping.Wrap };
+        private readonly FrameworkElement rotary;
+        private readonly List<KeyValuePair<PortRows, List<Ellipse>>> lamps = new List<KeyValuePair<PortRows, List<Ellipse>>>();
+        private string signature;
 
-        public ButtonsTab(InputState inputs)
+        public ButtonsTab(InputState inputs, Func<List<BoardStatus>> boards)
         {
             this.inputs = inputs;
-            var grid = new UniformGrid { Columns = Columns };
-            for (var index = 0; index < tiles.Length; index += 1) grid.Children.Add(Tile(index));
-            var frame = new Grid { Margin = PageParts.RowMargin };
-            frame.ColumnDefinitions.Add(new ColumnDefinition { MaxWidth = GridMaxWidth });
-            frame.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            frame.Children.Add(grid);
-            Content = PageParts.Stack(
-                PageParts.Section(UiText.ButtonsButtons, frame, wiring),
-                PageParts.Section(UiText.ButtonsSwitch, position),
-                PageParts.Section(UiText.ButtonsLastPress, last));
+            this.boards = boards;
+            test.Margin = PageParts.RowMargin;
+            turns.Margin = PageParts.RowMargin;
+            position.Margin = PageParts.RowMargin;
+            rotary = PageParts.Section(UiText.ButtonsRotary, position, turns);
+            var experts = PageParts.Section(UiText.ButtonsExperts, PageParts.Caption(UiText.ButtonsExpertsText));
+            Content = AdaptivePanel.Columns(
+                PageParts.Stack(PageParts.Section(UiText.ButtonsTest, test), PageParts.Section(UiText.ButtonsYours, yours)),
+                PageParts.Stack(rotary, experts));
         }
 
         public UIElement Content { get; }
@@ -46,73 +43,104 @@ namespace Pitrig.SimHub
         public void Show()
         {
             var snapshot = inputs.Snapshot();
-            var recent = snapshot.LastAgeMs <= RecentPressMs ? snapshot.LastButtons : 0;
-            for (var index = 0; index < tiles.Length; index += 1)
+            ShowTest(snapshot);
+            ShowRotary(snapshot);
+            var ports = ButtonRows.Build(snapshot);
+            var names = ports.Count > 1 ? Captions() : new Dictionary<string, string>();
+            Func<string, string> caption = port => names.TryGetValue(port, out var text) ? text : port;
+            var next = ButtonRows.Signature(ports, caption);
+            if (next != signature)
             {
-                Light(tiles[index], ((snapshot.Held | recent) & (1u << index)) != 0);
-                names[index].Text = snapshot.Names[index] ?? string.Empty;
+                signature = next;
+                Rebuild(ports, caption);
             }
+            foreach (var pair in lamps) Update(pair.Key, pair.Value, ports);
+        }
+
+        private void ShowTest(InputSnapshot snapshot)
+        {
+            var line = ButtonTest.Of(snapshot);
+            test.Text = line.Text;
+            if (line.Tone.HasValue) test.Foreground = PageParts.ToneBrush(line.Tone.Value);
+            else test.ClearValue(TextBlock.ForegroundProperty);
+        }
+
+        private void ShowRotary(InputSnapshot snapshot)
+        {
+            var block = snapshot.Ports.Select(port => port.Mapping.Turns).FirstOrDefault(text => !string.IsNullOrEmpty(text));
+            var present = snapshot.Position > 0 || snapshot.Ports.Any(port => port.Mapping.Positions.Count > 0);
+            rotary.Visibility = present ? Visibility.Visible : Visibility.Collapsed;
             position.Text = snapshot.Position > 0 ? UiText.ButtonsPosition(snapshot.Position) : UiText.ButtonsNoPosition;
-            last.Text = LastPress(snapshot);
-            wiring.Text = snapshot.Wired ? UiText.ButtonsWiring : UiText.ButtonsNotWired + " " + UiText.ButtonsWiring;
+            turns.Text = block == null ? string.Empty : UiText.ButtonsTurns(block);
+            turns.Visibility = block == null ? Visibility.Collapsed : Visibility.Visible;
         }
 
-        private UIElement Tile(int index)
+        private Dictionary<string, string> Captions()
         {
-            names[index] = new TextBlock
+            var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var board in boards())
             {
-                FontSize = NameSize,
-                TextTrimming = TextTrimming.CharacterEllipsis,
-                HorizontalAlignment = HorizontalAlignment.Center
-            };
-            var number = new TextBlock
-            {
-                Text = (index + 1).ToString(CultureInfo.InvariantCulture),
-                FontSize = NumberSize,
-                FontWeight = FontWeights.SemiBold,
-                HorizontalAlignment = HorizontalAlignment.Center
-            };
-            tiles[index] = new Border
-            {
-                Height = TileHeight,
-                Margin = new Thickness(0, 0, 6, 6),
-                Padding = new Thickness(4),
-                CornerRadius = new CornerRadius(4),
-                BorderThickness = new Thickness(1),
-                Child = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { number, names[index] } }
-            };
-            Light(tiles[index], false);
-            return tiles[index];
-        }
-
-        private static void Light(Border tile, bool on)
-        {
-            tile.Background = on ? PageParts.AccentBrush : Brushes.Transparent;
-            tile.BorderBrush = on ? PageParts.AccentBrush : IdleBorder;
-            if (on) tile.SetValue(TextElement.ForegroundProperty, Brushes.White);
-            else tile.ClearValue(TextElement.ForegroundProperty);
-        }
-
-        private static string LastPress(InputSnapshot snapshot)
-        {
-            if (snapshot.LastInput.Length == 0) return UiText.ButtonsNothingPressed;
-            var targets = new List<string>();
-            for (var index = 0; index < InputState.ButtonCount; index += 1)
-            {
-                if ((snapshot.LastButtons & (1u << index)) == 0) continue;
-                var name = snapshot.Names[index];
-                var button = UiText.ButtonsButton(index + 1);
-                targets.Add(string.IsNullOrEmpty(name) ? button : button + " (" + name + ")");
+                if (!string.IsNullOrEmpty(board.Board)) result[board.Port] = board.Board + " · " + board.Port;
             }
-            if (snapshot.LastPosition > 0) targets.Add(UiText.ButtonsSwitchPosition(snapshot.LastPosition));
-            var pressed = targets.Count == 0 ? UiText.ButtonsNotWiredToButton : string.Join(", ", targets);
-            return snapshot.LastInput + " → " + pressed;
+            return result;
         }
 
-        private static Brush Frozen(Brush brush)
+        private void Rebuild(List<PortRows> ports, Func<string, string> caption)
         {
-            brush.Freeze();
-            return brush;
+            yours.Children.Clear();
+            lamps.Clear();
+            if (ports.Count == 0) yours.Children.Add(PageParts.Text(UiText.ButtonsNone));
+            foreach (var port in ports)
+            {
+                if (ports.Count > 1) yours.Children.Add(PageParts.Caption(caption(port.Port)));
+                var list = new List<Ellipse>();
+                foreach (var row in port.Rows) yours.Children.Add(Row(row, list));
+                lamps.Add(new KeyValuePair<PortRows, List<Ellipse>>(port, list));
+            }
+            yours.Children.Add(Spaced(PageParts.ConfiguratorButton(UiText.ButtonsChange)));
+        }
+
+        private static void Update(PortRows built, List<Ellipse> dots, List<PortRows> current)
+        {
+            var port = current.FirstOrDefault(item => item.Port == built.Port);
+            for (var index = 0; index < dots.Count; index += 1)
+            {
+                var lit = port != null && ((port.Held | port.Recent) & built.Rows[index].Bit) != 0;
+                dots[index].Fill = PageParts.ToneBrush(lit ? Tone.Good : Tone.Idle);
+            }
+        }
+
+        private static FrameworkElement Spaced(FrameworkElement element)
+        {
+            element.Margin = PageParts.BlockMargin;
+            return element;
+        }
+
+        private static FrameworkElement Row(ButtonRow row, List<Ellipse> dots)
+        {
+            var line = new Grid { Margin = PageParts.RowMargin };
+            line.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            line.ColumnDefinitions.Add(new ColumnDefinition());
+            line.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            var dot = PageParts.Dot();
+            dot.Margin = new Thickness(0, 4, 10, 0);
+            dot.Fill = PageParts.ToneBrush(Tone.Idle);
+            dots.Add(dot);
+            var action = new TextBlock { Text = row.Text, TextWrapping = TextWrapping.Wrap, Opacity = row.Muted ? MutedOpacity : 1 };
+            var label = new TextBlock
+            {
+                Text = row.Label,
+                TextWrapping = TextWrapping.Wrap,
+                Margin = new Thickness(LabelGap, 0, 0, 0),
+                MaxWidth = 220,
+                Opacity = 0.7
+            };
+            Grid.SetColumn(action, 1);
+            Grid.SetColumn(label, 2);
+            line.Children.Add(dot);
+            line.Children.Add(action);
+            line.Children.Add(label);
+            return line;
         }
     }
 }

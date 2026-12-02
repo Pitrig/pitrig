@@ -210,7 +210,7 @@ namespace Pitrig.SimHub
                 case FieldComputation.InputButtons:
                     return state.Inputs.TakeButtons();
                 case FieldComputation.InputSwitch:
-                    return state.Inputs.Position;
+                    return state.Inputs.Position(null);
                 default:
                     return null;
             }

@@ -35,9 +35,9 @@ namespace Pitrig.SimHub
             Solid(0x9E, 0x9E, 0x9E)
         };
 
-        public static Brush ProblemBrush => ToneBrushes[(int)Tone.Problem];
+        public static Brush ProblemBrush => ToneBrush(Tone.Problem);
 
-        public static Brush AccentBrush => ToneBrushes[(int)Tone.Elsewhere];
+        public static Brush AccentBrush => ToneBrush(Tone.Elsewhere);
 
         public static TabItem Tab(string header, UIElement content)
         {
@@ -81,29 +81,33 @@ namespace Pitrig.SimHub
             return caption;
         }
 
+        public static Brush ToneBrush(Tone tone)
+        {
+            return ToneBrushes[(int)tone];
+        }
+
+        public static Ellipse Dot()
+        {
+            return new Ellipse { Width = DotSize, Height = DotSize, VerticalAlignment = VerticalAlignment.Top };
+        }
+
         public static FrameworkElement Row(Tone tone, string title, string detail, UIElement action = null)
         {
-            var row = new Grid { Margin = RowMargin };
-            row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            row.ColumnDefinitions.Add(new ColumnDefinition());
-            row.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            row.Children.Add(new Ellipse
-            {
-                Width = DotSize,
-                Height = DotSize,
-                Fill = ToneBrushes[(int)tone],
-                Margin = new Thickness(0, 4, 10, 0),
-                VerticalAlignment = VerticalAlignment.Top
-            });
+            var line = new Grid();
+            line.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            line.ColumnDefinitions.Add(new ColumnDefinition());
+            var dot = Dot();
+            dot.Fill = ToneBrush(tone);
+            dot.Margin = new Thickness(0, 4, 10, 0);
+            line.Children.Add(dot);
             var text = new StackPanel();
             text.Children.Add(new TextBlock { Text = title, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap });
             if (!string.IsNullOrEmpty(detail)) text.Children.Add(Caption(detail));
             Grid.SetColumn(text, 1);
-            row.Children.Add(text);
-            if (action == null) return row;
-            Grid.SetColumn(action, 2);
-            row.Children.Add(action);
-            return row;
+            line.Children.Add(text);
+            if (action != null) return AdaptivePanel.Row(line, action);
+            line.Margin = RowMargin;
+            return line;
         }
 
         public static Button Link(string text, string address)
@@ -119,16 +123,19 @@ namespace Pitrig.SimHub
             return link;
         }
 
-        public static Button ConfiguratorButton()
+        public static Button ConfiguratorButton(string label = null)
         {
             var button = new SHButtonSecondary
             {
                 HorizontalAlignment = HorizontalAlignment.Left,
                 VerticalAlignment = VerticalAlignment.Center,
-                Margin = new Thickness(12, 0, 0, 0)
+                Content = label
             };
-            button.Loaded += (sender, arguments) =>
-                button.Content = ConfiguratorApp.Find() == null ? UiText.PartsGetConfigurator : UiText.PartsOpenConfigurator;
+            if (label == null)
+            {
+                button.Loaded += (sender, arguments) =>
+                    button.Content = ConfiguratorApp.Find() == null ? UiText.PartsGetConfigurator : UiText.PartsOpenConfigurator;
+            }
             button.Click += (sender, arguments) => ConfiguratorApp.Open(ConfiguratorApp.Find());
             return button;
         }

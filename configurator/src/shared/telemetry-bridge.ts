@@ -46,12 +46,21 @@ export interface TelemetryBridgeStartRequest {
   simhubHost: string
 }
 
+export const BUTTON_TEXT_LIMIT = 80
+
+export interface ButtonAction {
+  button: number
+  text: string
+}
+
 export interface TelemetryInterest {
   running: string[] | null
   draft: string[]
   all: boolean
   inputs: boolean
   wiring: InputsConfiguration | null
+  does: ButtonAction[]
+  turns: string | null
 }
 
 export interface PluginInput {

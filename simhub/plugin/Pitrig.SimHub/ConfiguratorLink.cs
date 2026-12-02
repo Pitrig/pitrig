@@ -34,6 +34,8 @@ namespace Pitrig.SimHub
         private double holdsAt;
         private double inputsAt = double.NegativeInfinity;
         private InputMapping wiring;
+        private PortValues published;
+        private string publishedPort;
         private long sequence;
         private string status = string.Empty;
         private double nextStatus;
@@ -149,13 +151,25 @@ namespace Pitrig.SimHub
             SendText(InputMarker + text, destination);
         }
 
-        public void Publish(FieldValues values)
+        public void Publish(FieldValues values, InputState inputs)
         {
             if (socket == null) return;
             if (TakeNewSubscriber()) stream.Restart();
             if (!Ready) return;
-            stream.Collect(values, clock.Elapsed.TotalMilliseconds, this);
+            stream.Collect(ValuesFor(values, inputs), clock.Elapsed.TotalMilliseconds, this);
             Flush();
+        }
+
+        private PortValues ValuesFor(FieldValues values, InputState inputs)
+        {
+            var held = HeldPorts();
+            var port = held.Count > 0 ? held[0] : null;
+            if (published == null || !string.Equals(publishedPort, port, StringComparison.OrdinalIgnoreCase))
+            {
+                published = new PortValues(values, inputs, port);
+                publishedPort = port;
+            }
+            return published;
         }
 
         public void Add(string wireId, string value)

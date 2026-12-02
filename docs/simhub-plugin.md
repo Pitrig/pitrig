@@ -50,9 +50,8 @@ counts as lost only once a write has waited two seconds. A board in safe mode is
 shown and left alone. The plugin's page in SimHub has four tabs: Status lists
 each board, what it is sent and how many bytes a second, the ports the
 configurator holds and the shift-light source of the current car; Settings
-applies each change as it is made and saves it a second later; Buttons shows the
-logical buttons and the switch position live, with the last input pressed and
-what it pressed; About carries the version, the links, the licence and what the
+applies each change as it is made and saves it a second later; Buttons tests the last
+press and lists what each button does; About carries the version, the links, the licence and what the
 plugin costs SimHub per update.
 
 ## Shift lights
@@ -87,11 +86,12 @@ mapping's `unit_property` names the property that carries that unit, and the plu
 into the catalog unit through the `local_units` table, sending an unknown unit empty. SimHub's
 rounding sets the step: 0.01 bar is about 0.15 psi, so SimHub set to psi gives the finest pressure.
 
-With **Use the Lovely Plugin's TeamLINQ values** on, a field whose mapping lists `teamlinq` sources
+With **Lovely Plugin data** on, a field whose mapping lists `teamlinq` sources
 reads them first and falls back to its own source when they hold nothing, zero included ([ADR 0052](adr/0052-teamlinq-field-source.md)).
 The lap estimate and delta, with the delta's status, the fuel left in laps and time and the tyre
-temperature grades are computed from the same values.
-The setting can be turned on only while SimHub has loaded the Lovely Plugin; otherwise the tab links to it.
+temperature grades are computed from the same values. SimHub's session estimate counts only once
+the session has a best lap.
+The Settings tab says where these values come from now; while SimHub has not loaded the Lovely Plugin it offers the download instead of the switch.
 
 Damage, weather, the track's grip, electronics, energy and penalties come from
 each game's own data where SimHub's generic data has nothing
@@ -187,13 +187,19 @@ The plugin adds `Button1` to `Button16` and `SwitchPosition1` to
 **Controls and events** — and watches every input SimHub reports. The modules
 document's `inputs` names the inputs behind each logical button and switch
 position ([ADR 0038](adr/0038-pc-buttons-drive-the-board.md)); the plugin keeps
-it from the last read of each board, and the wiring of several boards adds up.
-A bit of `input.buttons` is set while a named input or an action is held, and a
+it, and the actions of `dashboard.controls`, from the last read of each board.
+Each board hears only the inputs its own wiring names; a board with no wiring
+hears every board's. A bit of `input.buttons` is set, for that board, while a
+named input or an action is held, and a
 press shorter than 60 ms still lasts 60 ms on the board. SimHub fires an action
 from an event or its web API without a release, so an action counts as held
 only while some input is down, and as a tap otherwise. `input.switch` keeps the
 last position pressed. A dashboard with `controls` is sent both, and
-`session.time_elapsed`.
+`session.time_elapsed`. The Buttons tab shows a test line for the last press
+with what it does, then each button's actions by board and the rotary switch.
+While the configurator holds a board it also tells the plugin the button names
+and the actions in the user's language; without them the plugin keeps what it
+read from the board.
 
 ## The configurator link
 
@@ -220,6 +226,10 @@ of `key=value`.
 | `wiring` | `1` when the `button` and `position` lines are the wiring of the ports it holds |
 | `button` | `<n>:<SimHub input>`, an input of logical button n; one line each |
 | `position` | `<n>:<SimHub input>`, the input of switch position n |
+| `described` | `1` when `name`, `does` and `turns` follow the wiring |
+| `name` | `<n>:<text>`, the name of logical button n |
+| `does` | `<n>:<text>`, one action of button n; one line each |
+| `turns` | the name of the block the switch turns |
 
 `hold`, `release`, `inputs` and `wiring` count only from `127.0.0.1`. A port
 missing from the latest request is free again, and so is every port after three

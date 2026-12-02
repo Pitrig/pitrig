@@ -55,6 +55,10 @@ The configuration schema rises to 29, and the partition table is the same: after
 
 **Changed**
 
+- **Configurator.** The Controls page works like a game's controls screen: choose an action and press a button, with a question before a button is reused and a guide through the main actions.
+- **Configurator.** Using another dashboard keeps the button actions that still apply to it.
+- **SimHub plugin.** The Buttons tab tests a press and lists what each button does.
+- **SimHub plugin.** The plugin's tabs are tidier and fit narrow and wide windows, and Settings says where the Lovely Plugin's values come from now.
 - **Configurator.** The anonymous usage statistics also say which starter dashboard, display and settings a board uses; the switch on the Info page still turns them off.
 - **Configurator.** Endurance shows sector and race flags, an idle screen, class pace, launch, DRS, iRacing incidents and the track wetness in percent, colours tyres by the plugin's temperature windows and brake cells only when warm or hot, shows tyre wear as a bar that turns orange below 50 % and red below 25 %, hides tyre wear, brake temperatures and the weather forecast a game does not send, skips the battery page without a hybrid, no longer swaps the weather row for the water and oil cells when the engine runs hot, and its TC, TC CUT, ABS, BB and MAP cells show NA and change to another setting on a tap.
 - **Configurator.** The Endurance race page puts the class place first, with the overall place under it.
@@ -75,6 +79,8 @@ The configuration schema rises to 29, and the partition table is the same: after
 
 **Fixed**
 
+- **SimHub plugin.** With two boards, each board hears only its own buttons.
+- **SimHub plugin.** The lap estimate no longer uses SimHub's session estimate before the session has a best lap.
 - **SimHub plugin.** The class position in ACC no longer reads one place behind the overall position.
 - **SimHub plugin.** Class standings, class rivals, the track map's ahead and behind cars and the gaps follow the live order, so they no longer name the wrong neighbour mid-lap.
 - **SimHub plugin.** On the track map, a car a lap up or down is coloured so even when it is just behind or ahead of you on track.

@@ -12,6 +12,7 @@ import {
   type LayoutFit,
   type LayoutTransferResult
 } from '@shared/layout-transfer'
+import { carryControls } from './carry-controls'
 
 export type AdoptedDashboard =
   | { ok: true; configuration: DeviceConfiguration; report: LayoutTransferResult }
@@ -32,12 +33,13 @@ export function adoptDashboard(
     display: target.display,
     fit: target.fit
   })
+  const merged = withWidgetIds(
+    target.draft
+      ? mergeDocument(target.draft, 'dashboard', transferred.configuration)
+      : transferred.configuration
+  )
   const adopted = applyBoardTransportDefaults(
-    withWidgetIds(
-      target.draft
-        ? mergeDocument(target.draft, 'dashboard', transferred.configuration)
-        : transferred.configuration
-    )
+    target.draft ? carryControls(target.draft, merged) : merged
   )
   const validated = validateConfigurationDocument(adopted, { supportedBoards: PITRIG_BOARD_IDS, rules: 'stored' })
   if (!validated.ok) return { ok: false, error: validated.error }

@@ -16,7 +16,7 @@ namespace Pitrig.SimHub
 
         public static double? Seconds(TelemetryState state)
         {
-            if (state.Status == null) return null;
+            if (Computed.Seconds(state.Status?.BestLapTime) == null) return null;
             return Computed.Seconds(state.Manager.GetPropertyValue(SessionBestBased) as TimeSpan?);
         }
 

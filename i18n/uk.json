@@ -2853,15 +2853,11 @@
       "removeInput": "Вилучити {input}"
     },
     "buttonList": {
-      "noButtonsYet": "Кнопок ще немає. Натисніть «Додати кнопку», а потім кнопку на кермі або блоці кнопок.",
       "addButton": "Додати кнопку",
       "allButtonsUsed": "Усі кнопки ({count}) уже використано.",
       "startSimhubToAssign": "Запустіть SimHub із плагіном Pitrig, щоб призначати кнопки.",
       "fourInputsAtMost": "Максимальна кількість входів для однієї кнопки — {count}.",
       "pressAssignThenTheButton": "Натисніть «Призначити», а потім кнопку на кермі, блоці кнопок, геймпаді чи клавіатурі.",
-      "notAssignedYet": "Ще не призначено",
-      "chooseWhatItDoes": "Виберіть, що вона робить…",
-      "alsoDoSomethingElse": "+ Ще одна дія",
       "removeName": "Вилучити кнопку «{name}»"
     },
     "switchSection": {
@@ -2870,37 +2866,108 @@
       "turnTheSwitchToThe": "Натисніть «Додати положення», а потім поверніть перемикач у наступне положення.",
       "noPositionsYet": "Положень ще немає. Натисніть «Додати положення» й повертайте перемикач по одному положенню.",
       "turnsThePagesOf": "Гортає сторінки",
-      "noSlot": "Немає слота",
-      "morePositionsThanPages": "Положень у перемикача: {positions}, а сторінок у слоті лише {pages}; зайві положення нічого не роблять."
+      "noSlot": "Немає блока",
+      "morePositionsThanPages": "Положень у перемикача: {positions}, а сторінок у блоці лише {pages}; зайві положення нічого не роблять."
     },
     "actionLine": {
-      "action": "Дія",
-      "screen": "Екран",
-      "slot": "Слот",
-      "page": "Сторінка",
-      "pageNumber": "Сторінка {number}",
       "wrap": "По колу",
-      "repeatWhileHeld": "Повторювати під час утримання",
-      "removeAction": "Вилучити дію «{action}»"
+      "repeatWhileHeld": "Повторювати під час утримання"
     },
     "controlsPage": {
       "controls": "Керування",
-      "whatTheButtonsOnYour": "Що роблять на платі кнопки вашого керма, блока кнопок і клавіатури.",
-      "buttons": "Кнопки",
-      "pressAddButtonThen": "Натисніть «Додати кнопку», натисніть кнопку на кермі, а потім виберіть, що вона робить.",
       "rotarySwitch": "Поворотний перемикач",
-      "eachPositionShowsOne": "Кожне положення показує одну сторінку слота.",
-      "alsoInSimhub": "Також кнопки від PitrigPlugin.Button1 до Button16 можна призначити в SimHub у розділі «Controls and events».",
+      "eachPositionShowsOne": "Кожне положення показує одну сторінку блока.",
       "startANewSetupOn": "Створіть нову конфігурацію або відкрийте файл на вкладці «Конфігурації».",
       "startSimhubWithThePlugin": "SimHub не відповідає. Запустіть SimHub із плагіном Pitrig, щоб зчитувати ваші кнопки.",
-      "pressTheButtonToAssign": "Натисніть кнопку, яку треба призначити, або Esc, щоб скасувати.",
-      "pressAnyButton": "Натисніть будь-яку кнопку, щоб побачити її тут.",
-      "lastInput": "Останній вхід: {input}, {state}",
-      "down": "натиснуто",
-      "up": "відпущено"
+      "chooseAnAction": "Виберіть дію й натисніть кнопку на кермі, блоці кнопок, геймпаді чи клавіатурі."
     },
     "hints": {
-      "switchSlot": "Слот, сторінки якого гортає перемикач: положення 1 показує його першу сторінку."
+      "switchSlot": "Блок, сторінки якого гортає перемикач: положення 1 показує його першу сторінку."
+    },
+    "link": {
+      "wheel": "Кермо",
+      "pressAnyButton": "натисніть будь-яку кнопку",
+      "lastButton": "останньою була {button}",
+      "running": "працює",
+      "notAnswering": "не відповідає",
+      "board": "Плата",
+      "connectedSaved": "підключена, усе збережено",
+      "connectedUnsaved": "підключена, є незбережені зміни",
+      "notConnected": "не підключена"
+    },
+    "groups": {
+      "screens": "Екрани",
+      "blocks": "Блоки на екрані",
+      "brightness": "Яскравість",
+      "leds": "Світлодіоди",
+      "popups": "Спливні вікна",
+      "gone": "Цього вже немає на дашборді"
+    },
+    "rows": {
+      "screen": "Показати екран {screen}",
+      "blockBack": "{block}: назад",
+      "blockPage": "{block}: сторінка {page}",
+      "blockNamedPage": "{block}: {page}",
+      "hideBlock": "Сховати спливне вікно: {block}",
+      "turnsPages": {
+        "$plural": {
+          "one": "гортає {count} сторінку",
+          "few": "гортає {count} сторінки",
+          "many": "гортає {count} сторінок",
+          "other": "гортає {count} сторінки"
+        }
+      },
+      "oneScreen": "на цьому дашборді один екран",
+      "onePage": "у цьому блоці одна сторінка",
+      "gone": "такого екрана чи блока немає на дашборді"
+    },
+    "blocks": {
+      "speed_control": "Швидкість і педалі",
+      "engine": "Двигун",
+      "transmission": "Передача",
+      "laps_sectors": "Час кола",
+      "session_position": "Позиції в гонці",
+      "fuel_energy": "Пальне й енергія",
+      "electronics_state": "Електроніка авто",
+      "flags_messages": "Прапори й повідомлення",
+      "track_weather": "Траса й погода",
+      "motion_physics": "Рух авто",
+      "tyres": "Шини",
+      "brakes_suspension": "Гальма й підвіска",
+      "other": "Блок"
+    },
+    "assign": {
+      "pressOnWheel": "Натисніть кнопку на кермі…",
+      "give": "Дати кнопку {button}",
+      "addAnother": "Додати ще одну кнопку: {action}",
+      "number": "№ {number}",
+      "waiting": "Ця дія чекає на кнопку номер {number}. Натисніть «Призначити» або призначте Button{number} у SimHub.",
+      "alreadyDoes": "Кнопка {button} уже робить: {actions}.",
+      "alreadySwitch": "Кнопка {button} — це положення {number} поворотного перемикача.",
+      "replace": "Замінити",
+      "both": "Нехай робить обидві дії",
+      "freeButton": "Кнопка {button} ще нічого не робить. Виберіть для неї дію в списку.",
+      "notNow": "Не зараз",
+      "guideStart": "Призначити головні дії по черзі",
+      "guidePress": "Натисніть на кермі кнопку для дії «{action}».",
+      "guideStep": "{step} з {total}",
+      "skip": "Пропустити",
+      "finish": "Закінчити",
+      "otherAction": "Додати іншу дію…",
+      "buttonsFull": "Усі кнопки ({count}) уже зайняті. Спершу приберіть одну.",
+      "actionsFull": "На дашборді може бути не більше дій: {count}. Спершу приберіть одну.",
+      "holdOnly": "Тільки поки тримаю",
+      "options": "Параметри: {action}"
+    },
+    "miniScreen": {
+      "screen": "Екран {screen}"
+    },
+    "experts": {
+      "title": "Для досвідчених",
+      "description": "Номери кнопок, їхні назви та Controls and events у SimHub.",
+      "controlsAndEvents": "Кнопку можна призначити й у SimHub у розділі Controls and events: від PitrigPlugin.Button1 до Button16. Дію для неї все одно вибирають на цій сторінці.",
+      "noAction": "дії немає",
+      "noButtons": "Кнопок ще немає."
     }
   },
   "telemetry": {
@@ -3009,7 +3076,6 @@
       "switchOffHint": "Вимкніть, щоб звільнити порти плат для інших програм.",
       "notListeningFor": "Плагін не слухає конфігуратор: {error}",
       "leavesPortsAlone": "Плагін не чіпає жодного порту, доки ви його не ввімкнете.",
-      "shiftSource": "Джерело точок перемикання: {source}.",
       "switchedOff": "Вимкнено",
       "inConfigurator": "У конфігураторі Pitrig, який передає цю телеметрію далі.",
       "portBusy": "Порт зайнятий іншою програмою, можливо пристроєм SimHub Custom Serial. Вилучіть цей пристрій.",
@@ -3026,7 +3092,8 @@
       "nothingToSend": "Поки нічого надсилати",
       "nothingToSendTo": "Поки нічого надсилати на {host}",
       "sending": "Надсилається значень: {count}",
-      "sendingTo": "Надсилається значень: {count}, на {host}"
+      "sendingTo": "Надсилається значень: {count}, на {host}",
+      "shiftPoints": "Точки перемикання"
     },
     "shifts": {
       "noGame": "Немає гри",
@@ -3039,52 +3106,61 @@
       "f1RevLights": "Індикатори обертів F1"
     },
     "buttons": {
-      "buttons": "КНОПКИ",
-      "switch": "ПЕРЕМИКАЧ",
-      "lastPress": "ОСТАННЄ НАТИСКАННЯ",
-      "wiring": "Кнопки призначають на сторінці «Керування» конфігуратора Pitrig або в SimHub у розділі Controls and events як PitrigPlugin.Button1–Button16 і SwitchPosition1–SwitchPosition12.",
-      "notWired": "Жодної кнопки ще не призначено.",
       "position": "Положення {position}",
       "noPosition": "Положення ще немає.",
-      "nothingPressed": "Ще нічого не натиснуто. Натисніть кнопку на кермі, блоці кнопок або клавіатурі.",
       "button": "кнопка {number}",
       "switchPosition": "положення перемикача {position}",
-      "notWiredToButton": "не призначено жодній кнопці"
+      "test": "ПЕРЕВІРКА",
+      "pressAny": "Натисніть будь-яку кнопку на кермі",
+      "doesNothing": "{button} → дії немає",
+      "yours": "ВАШІ КНОПКИ",
+      "none": "Кнопок ще немає. Відкрийте конфігуратор і призначте першу.",
+      "change": "Змінити кнопки в конфігураторі",
+      "noAction": "дії немає",
+      "experts": "Для досвідчених: Controls and events",
+      "expertsText": "Кнопку можна призначити й у SimHub: PitrigPlugin.Button1–16 та SwitchPosition1–12. Дію для неї виберіть у конфігураторі.",
+      "rotary": "ПОВОРОТНИЙ ПЕРЕМИКАЧ",
+      "turns": "гортає: {block}"
     },
     "settings": {
       "fuel": "ПАЛЬНЕ",
       "averages": "СЕРЕДНІ ЗНАЧЕННЯ",
       "advanced": "ДОДАТКОВО",
-      "fuelMargin": "Запас пального, літри або галони",
-      "fuelMarginLaps": "Запас пального, кола",
-      "averageLaps": "Середні значення шин і гальм, кіл",
-      "fuelHint": "Запас додається до пального для дозаправлення, в одиницях, які показує SimHub. Від’ємний запас зменшує пальне.",
-      "fuelLapsHint": "Запас у колах додає пальне ще на стільки кіл за середньою витратою.",
-      "averagesHint": "Середні значення беруть вимір кожні три секунди поза піт-лейном і зберігаються до перезапуску SimHub.",
+      "fuelMargin": "Додаткове пальне",
+      "fuelMarginLaps": "Додаткові кола",
+      "averageLaps": "Кіл у середньому",
+      "fuelHint": "Додається до дозаправлення, у літрах або галонах, як у SimHub. Мінус зменшує пальне.",
+      "fuelLapsHint": "Додає пальне ще на стільки кіл.",
+      "averagesHint": "За скільки кіл рахувати середні значення шин і гальм.",
       "temperatures": "ВІКНА ТЕМПЕРАТУРИ",
-      "temperaturesHint": "Задайте вікно, у якому кожна температура працює добре, у °C. Дашборди оцінюють значення за ним: 0,5 на нижній межі, 1 посередині, 1,5 на верхній межі, 0 далеко нижче і 2 далеко вище.",
+      "temperaturesHint": "Нижче першого числа — холодно, вище другого — гаряче.",
       "dryTyres": "Сухі шини",
-      "dryTyresHint": "Вікно сухих шин узято з приміток Kunos до фізики ACC (v1.9): від 70 до 100 °C у глибині шини.",
-      "wetTyres": "Мокрі шини (дощова гума ACC)",
+      "wetTyres": "Мокрі шини (ACC)",
       "frontBrakes": "Передні гальма",
       "rearBrakes": "Задні гальма",
-      "from": "Від, °C",
-      "to": "До, °C",
-      "guideHint": "Вікна мокрих шин і гальм — це орієнтир для початку, а не офіційні значення. Налаштуйте їх для свого авто й серії.",
+      "guideHint": "Сухі шини: дані Kunos для ACC (v1.9). Решта — лише початкові значення, налаштуйте їх для свого авто.",
       "listenPort": "Порт для прослуховування",
       "listenPortHint": "Конфігуратор надсилає запити на цей порт; його «Порт плагіна» має збігатися.",
       "portRange": "Порт має бути числом від {minimum} до {maximum}.",
       "thisMachine": "Цей комп’ютер: {addresses}",
       "dataSource": "ДЖЕРЕЛО ДАНИХ",
-      "teamLinq": "Брати значення TeamLINQ з Lovely Plugin, коли він їх надсилає",
-      "teamLinqHint": "Коли Lovely Plugin встановлено, оцінка кола й дельта, тиск і температура шин та середня витрата пального беруться з його даних TeamLINQ, як на дашбордах Lovely. Значення, якого він не надсилає, береться з SimHub, як раніше.",
-      "lovelyMissing": "Lovely Plugin не встановлено в SimHub",
-      "lovelyInstall": "Завантажити Lovely Plugin"
+      "lovelyMissing": "Не встановлено. Ці числа беруться з SimHub.",
+      "lovelyInstall": "Завантажити Lovely Plugin",
+      "windowProblem": "Перше число має бути меншим за друге.",
+      "restore": "Повернути {value}",
+      "lovely": "Дані Lovely Plugin",
+      "lovelyHint": "Оцінка кола й дельта, тиск і температура шин, пальне.",
+      "lovelyUse": "Використовувати",
+      "lovelyDisabled": "Вимкнено в SimHub у розділі Add/remove features. Ці числа беруться з SimHub.",
+      "lovelyOff": "Не використовується. Ці числа беруться з SimHub.",
+      "lovelyIdle": "Готово. Ці числа братимуться з Lovely, коли ви їдете.",
+      "lovelyEmpty": "Lovely зараз нічого не надсилає. Ці числа беруться з SimHub.",
+      "lovelyWorking": "Працює. Чого Lovely не надсилає, береться з SimHub."
     },
     "about": {
       "title": "Телеметрія Pitrig для SimHub",
       "version": "Версія {version}",
-      "intro": "Pitrig сам знаходить свої плати й надсилає кожній телеметрію, яку використовує її дашборд. Коли конфігуратор Pitrig під’єднаний до плати, він бере її на себе й передає цю телеметрію далі, а коли відпускає, плата повертається сюди.",
+      "intro": "Pitrig сам знаходить свої плати й надсилає кожній телеметрію, яку використовує її дашборд. Поки до плати під’єднано конфігуратор, телеметрію передає він.",
       "updates": "ОНОВЛЕННЯ",
       "updatesText": "Оновлення приходять разом із конфігуратором Pitrig: він перевіряє нову версію й замінює цей плагін у SimHub.",
       "links": "ПОСИЛАННЯ",
@@ -3102,6 +3178,23 @@
       "readLicense": "Прочитати ліцензію",
       "technical": "ТЕХНІЧНІ ДАНІ",
       "technicalText": "Оновлення: {cost} мс, {rate} за секунду. Зв’язок із конфігуратором: пакетів — {packets}, помилок — {errors}."
+    },
+    "actions": {
+      "nextScreen": "Наступний екран",
+      "previousScreen": "Попередній екран",
+      "showScreen": "Показати екран {screen}",
+      "holdScreen": "Екран {screen}, поки тримаю",
+      "homeScreen": "Головний екран",
+      "nextPage": "{block}: наступна сторінка",
+      "previousPage": "{block}: назад",
+      "showPage": "{block}: сторінка {page}",
+      "holdPage": "{block}: сторінка {page}, поки тримаю",
+      "dismissPage": "Сховати спливне вікно: {block}",
+      "displayBrighter": "Дисплей яскравіше",
+      "displayDimmer": "Дисплей тьмяніше",
+      "ledsBrighter": "LED яскравіше",
+      "ledsDimmer": "LED тьмяніше",
+      "ledsToggle": "LED: увімкнути або вимкнути"
     }
   },
   "templateSettings": {

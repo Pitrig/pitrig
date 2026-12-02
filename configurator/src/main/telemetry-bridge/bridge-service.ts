@@ -119,7 +119,12 @@ export class TelemetryBridgeService {
         ? EVERY_FIELD
         : wireIdsOf([...interest.running, ...interest.draft]).join(',')
     const fieldsChanged = this.handover.setInterest(fields, running, schema)
-    const inputsChanged = this.handover.setInputs(interest.inputs, interest.wiring)
+    const inputsChanged = this.handover.setInputs(
+      interest.inputs,
+      interest.wiring,
+      interest.does,
+      interest.turns
+    )
     if (fieldsChanged || inputsChanged) void this.listener?.requestNow()
   }
 

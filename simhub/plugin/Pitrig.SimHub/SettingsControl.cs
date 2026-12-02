@@ -24,10 +24,11 @@ namespace Pitrig.SimHub
         {
             this.plugin = plugin;
             var status = new StatusTab(plugin, Change);
-            var buttons = new ButtonsTab(plugin.Hub.Inputs);
+            var settings = new SettingsTab(plugin, Change);
+            var buttons = new ButtonsTab(plugin.Hub.Inputs, plugin.Hub.Boards.Describe);
             var about = new AboutTab(plugin.Hub);
             Add(UiText.TabsStatus, status.Content, status.Show);
-            Add(UiText.TabsSettings, new SettingsTab(plugin, Change).Content, null);
+            Add(UiText.TabsSettings, settings.Content, settings.Show);
             buttonsTab = Add(UiText.TabsButtons, buttons.Content, buttons.Show);
             Add(UiText.TabsAbout, about.Content, about.Show);
             AddDiagnostics();

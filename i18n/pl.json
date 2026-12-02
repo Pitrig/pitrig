@@ -2853,15 +2853,11 @@
       "removeInput": "Usuń {input}"
     },
     "buttonList": {
-      "noButtonsYet": "Nie ma jeszcze przycisków. Naciśnij „Dodaj przycisk”, a potem przycisk na kierownicy lub panelu przycisków.",
       "addButton": "Dodaj przycisk",
       "allButtonsUsed": "Wszystkie przyciski ({count}) są w użyciu.",
       "startSimhubToAssign": "Uruchom SimHub z wtyczką Pitrig, aby przypisać przyciski.",
       "fourInputsAtMost": "Przycisk przyjmuje do {count} wejść.",
       "pressAssignThenTheButton": "Naciśnij „Przypisz”, a potem przycisk na kierownicy, panelu przycisków, gamepadzie lub klawiaturze.",
-      "notAssignedYet": "Jeszcze nie przypisano",
-      "chooseWhatItDoes": "Wybierz, co robi…",
-      "alsoDoSomethingElse": "+ Zrób też coś innego",
       "removeName": "Usuń {name}"
     },
     "switchSection": {
@@ -2869,38 +2865,109 @@
       "removePositionNumber": "Usuń pozycję {number}",
       "turnTheSwitchToThe": "Naciśnij „Dodaj pozycję”, a potem przekręć przełącznik do następnej pozycji.",
       "noPositionsYet": "Nie ma jeszcze pozycji. Naciśnij „Dodaj pozycję” i przekręcaj przełącznik, po jednej pozycji naraz.",
-      "turnsThePagesOf": "Przełącza strony slotu",
-      "noSlot": "Brak slotu",
-      "morePositionsThanPages": "Przełącznik ma więcej pozycji ({positions}) niż slot stron ({pages}); nadmiarowe pozycje nic nie robią."
+      "turnsThePagesOf": "Przełącza strony bloku",
+      "noSlot": "Brak bloku",
+      "morePositionsThanPages": "Przełącznik ma więcej pozycji ({positions}) niż blok stron ({pages}); nadmiarowe pozycje nic nie robią."
     },
     "actionLine": {
-      "action": "Akcja",
-      "screen": "Ekran",
-      "slot": "Slot",
-      "page": "Strona",
-      "pageNumber": "Strona {number}",
       "wrap": "Zapętlaj",
-      "repeatWhileHeld": "Powtarzaj podczas przytrzymania",
-      "removeAction": "Usuń akcję „{action}”"
+      "repeatWhileHeld": "Powtarzaj podczas przytrzymania"
     },
     "controlsPage": {
       "controls": "Sterowanie",
-      "whatTheButtonsOnYour": "Co robią na płytce przyciski kierownicy, panelu przycisków i klawiatury.",
-      "buttons": "Przyciski",
-      "pressAddButtonThen": "Naciśnij „Dodaj przycisk”, naciśnij przycisk na kierownicy, a potem wybierz, co ma robić.",
       "rotarySwitch": "Przełącznik obrotowy",
-      "eachPositionShowsOne": "Każda pozycja pokazuje jedną stronę slotu.",
-      "alsoInSimhub": "W SimHub możesz też przypisać przyciski od PitrigPlugin.Button1 do Button16 w sekcji Controls and events.",
+      "eachPositionShowsOne": "Każda pozycja pokazuje jedną stronę bloku.",
       "startANewSetupOn": "Utwórz nową konfigurację lub otwórz plik na karcie Konfiguracje.",
       "startSimhubWithThePlugin": "SimHub nie odpowiada. Uruchom SimHub z wtyczką Pitrig, aby odczytać przyciski.",
-      "pressTheButtonToAssign": "Naciśnij przycisk do przypisania lub Esc, aby anulować.",
-      "pressAnyButton": "Naciśnij dowolny przycisk, aby zobaczyć go tutaj.",
-      "lastInput": "Ostatnie wejście: {input}, {state}",
-      "down": "naciśnięty",
-      "up": "zwolniony"
+      "chooseAnAction": "Wybierz działanie, a potem naciśnij przycisk na kierownicy, panelu przycisków, gamepadzie lub klawiaturze."
     },
     "hints": {
-      "switchSlot": "Slot, którego strony przełącza przełącznik: pozycja 1 pokazuje jego pierwszą stronę."
+      "switchSlot": "Blok, którego strony przełącza przełącznik: pozycja 1 pokazuje jego pierwszą stronę."
+    },
+    "link": {
+      "wheel": "Kierownica",
+      "pressAnyButton": "naciśnij dowolny przycisk",
+      "lastButton": "ostatnio naciśnięty: {button}",
+      "running": "działa",
+      "notAnswering": "nie odpowiada",
+      "board": "Płytka",
+      "connectedSaved": "połączona, wszystko zapisane",
+      "connectedUnsaved": "połączona, są niezapisane zmiany",
+      "notConnected": "niepołączona"
+    },
+    "groups": {
+      "screens": "Ekrany",
+      "blocks": "Bloki na ekranie",
+      "brightness": "Jasność",
+      "leds": "Diody LED",
+      "popups": "Okna wyskakujące",
+      "gone": "Tego już nie ma w tym dashboardzie"
+    },
+    "rows": {
+      "screen": "Pokaż ekran {screen}",
+      "blockBack": "{block}: wstecz",
+      "blockPage": "{block}: strona {page}",
+      "blockNamedPage": "{block}: {page}",
+      "hideBlock": "Ukryj okno wyskakujące: {block}",
+      "turnsPages": {
+        "$plural": {
+          "one": "przewija {count} stronę",
+          "few": "przewija {count} strony",
+          "many": "przewija {count} stron",
+          "other": "przewija {count} strony"
+        }
+      },
+      "oneScreen": "ten dashboard ma jeden ekran",
+      "onePage": "ten blok ma jedną stronę",
+      "gone": "w dashboardzie nie ma takiego ekranu ani bloku"
+    },
+    "blocks": {
+      "speed_control": "Prędkość i pedały",
+      "engine": "Silnik",
+      "transmission": "Bieg",
+      "laps_sectors": "Czasy okrążeń",
+      "session_position": "Pozycje w wyścigu",
+      "fuel_energy": "Paliwo i energia",
+      "electronics_state": "Elektronika auta",
+      "flags_messages": "Flagi i komunikaty",
+      "track_weather": "Tor i pogoda",
+      "motion_physics": "Ruch auta",
+      "tyres": "Opony",
+      "brakes_suspension": "Hamulce i zawieszenie",
+      "other": "Blok"
+    },
+    "assign": {
+      "pressOnWheel": "Naciśnij przycisk na kierownicy…",
+      "give": "Użyj przycisku {button}",
+      "addAnother": "Dodaj kolejny przycisk: {action}",
+      "number": "Nr {number}",
+      "waiting": "To działanie czeka na przycisk numer {number}. Naciśnij „Przypisz” albo przypisz Button{number} w SimHub.",
+      "alreadyDoes": "Przycisk {button} już robi: {actions}.",
+      "alreadySwitch": "Przycisk {button} to pozycja {number} przełącznika obrotowego.",
+      "replace": "Zamień",
+      "both": "Zrób obie rzeczy",
+      "freeButton": "Przycisk {button} jeszcze nic nie robi. Wybierz dla niego działanie z listy.",
+      "notNow": "Nie teraz",
+      "guideStart": "Przypisz główne działania po kolei",
+      "guidePress": "Naciśnij przycisk dla działania „{action}”.",
+      "guideStep": "{step} z {total}",
+      "skip": "Pomiń",
+      "finish": "Zakończ",
+      "otherAction": "Dodaj kolejne działanie…",
+      "buttonsFull": "Wszystkie przyciski ({count}) są w użyciu. Najpierw usuń jeden.",
+      "actionsFull": "Dashboard może mieć najwyżej {count} działań. Najpierw usuń jedno.",
+      "holdOnly": "Tylko podczas przytrzymania",
+      "options": "Opcje: {action}"
+    },
+    "miniScreen": {
+      "screen": "Ekran {screen}"
+    },
+    "experts": {
+      "title": "Dla zaawansowanych",
+      "description": "Numery przycisków, ich nazwy i Controls and events w SimHub.",
+      "controlsAndEvents": "Możesz też przypisać PitrigPlugin.Button1 do Button16 w SimHub w sekcji Controls and events. Działanie nadal wybierasz na tej stronie.",
+      "noAction": "brak działania",
+      "noButtons": "Nie ma jeszcze przycisków."
     }
   },
   "telemetry": {
@@ -3009,7 +3076,6 @@
       "switchOffHint": "Wyłącz, aby zostawić porty płytek innym programom.",
       "notListeningFor": "Wtyczka nie nasłuchuje konfiguratora: {error}",
       "leavesPortsAlone": "Wtyczka nie używa żadnego portu, dopóki jej nie włączysz.",
-      "shiftSource": "Źródło punktów zmiany biegów: {source}.",
       "switchedOff": "Wyłączono",
       "inConfigurator": "W konfiguratorze Pitrig, który przekazuje tę telemetrię dalej.",
       "portBusy": "Używany przez inny program, może urządzenie SimHub Custom Serial. Usuń to urządzenie.",
@@ -3026,7 +3092,8 @@
       "nothingToSend": "Na razie nic do wysłania",
       "nothingToSendTo": "Na razie nic do wysłania do {host}",
       "sending": "Wysyłane wartości: {count}",
-      "sendingTo": "Wysyłane wartości: {count}, do {host}"
+      "sendingTo": "Wysyłane wartości: {count}, do {host}",
+      "shiftPoints": "Punkty zmiany biegów"
     },
     "shifts": {
       "noGame": "Brak gry",
@@ -3039,52 +3106,61 @@
       "f1RevLights": "Kontrolki obrotów F1"
     },
     "buttons": {
-      "buttons": "PRZYCISKI",
-      "switch": "PRZEŁĄCZNIK",
-      "lastPress": "OSTATNIE NACIŚNIĘCIE",
-      "wiring": "Przyciski przypisuje się na stronie „Sterowanie” konfiguratora Pitrig albo w SimHub w sekcji Controls and events jako PitrigPlugin.Button1–Button16 i SwitchPosition1–SwitchPosition12.",
-      "notWired": "Nie przypisano jeszcze żadnego przycisku.",
       "position": "Pozycja {position}",
       "noPosition": "Brak pozycji.",
-      "nothingPressed": "Nic jeszcze nie naciśnięto. Naciśnij przycisk na kierownicy, panelu przycisków lub klawiaturze.",
       "button": "przycisk {number}",
       "switchPosition": "pozycja przełącznika {position}",
-      "notWiredToButton": "nieprzypisane do przycisku"
+      "test": "TEST",
+      "pressAny": "Naciśnij dowolny przycisk na kierownicy",
+      "doesNothing": "{button} → brak działania",
+      "yours": "TWOJE PRZYCISKI",
+      "none": "Nie ma jeszcze przycisków. Otwórz konfigurator i przypisz pierwszy.",
+      "change": "Zmień przyciski w konfiguratorze",
+      "noAction": "brak działania",
+      "experts": "Dla zaawansowanych: Controls and events",
+      "expertsText": "Przycisk można też przypisać w SimHub: PitrigPlugin.Button1–16 i SwitchPosition1–12. Działanie wybierz w konfiguratorze.",
+      "rotary": "PRZEŁĄCZNIK OBROTOWY",
+      "turns": "przewija: {block}"
     },
     "settings": {
       "fuel": "PALIWO",
       "averages": "ŚREDNIE",
       "advanced": "ZAAWANSOWANE",
-      "fuelMargin": "Zapas paliwa, litry lub galony",
-      "fuelMarginLaps": "Zapas paliwa, okrążenia",
-      "averageLaps": "Średnie opon i hamulców, okrążenia",
-      "fuelHint": "Zapas dodaje się do paliwa do zatankowania, w jednostce, którą pokazuje SimHub; ujemny zapas odejmuje paliwo.",
-      "fuelLapsHint": "Zapas w okrążeniach dodaje paliwo na tyle dodatkowych okrążeń przy średnim zużyciu.",
-      "averagesHint": "Średnie pobierają próbkę co trzy sekundy poza aleją serwisową i obowiązują do ponownego uruchomienia SimHub.",
+      "fuelMargin": "Dodatkowe paliwo",
+      "fuelMarginLaps": "Dodatkowe okrążenia",
+      "averageLaps": "Okrążenia w średniej",
+      "fuelHint": "Dodawane do tankowania, w litrach lub galonach jak w SimHub. Minus odejmuje paliwo.",
+      "fuelLapsHint": "Dodaje paliwo na tyle dodatkowych okrążeń.",
+      "averagesHint": "Z ilu okrążeń liczyć średnie opon i hamulców.",
       "temperatures": "OKNA TEMPERATUR",
-      "temperaturesHint": "Ustaw okno, w którym każda temperatura działa dobrze, w °C. Dashboardy oceniają wartość względem niego: 0,5 na dolnej granicy, 1 pośrodku, 1,5 na górnej granicy, 0 daleko poniżej i 2 daleko powyżej.",
+      "temperaturesHint": "Poniżej pierwszej liczby jest za zimno, powyżej drugiej za gorąco.",
       "dryTyres": "Opony suche",
-      "dryTyresHint": "Okno suchych opon pochodzi z notatek Kunos o fizyce ACC (v1.9): od 70 do 100 °C we wnętrzu opony.",
-      "wetTyres": "Opony deszczowe (mieszanka deszczowa ACC)",
+      "wetTyres": "Opony deszczowe (ACC)",
       "frontBrakes": "Przednie hamulce",
       "rearBrakes": "Tylne hamulce",
-      "from": "Od, °C",
-      "to": "Do, °C",
-      "guideHint": "Okna opon deszczowych i hamulców to punkt wyjścia, a nie oficjalne wartości. Ustaw je dla swojego auta i serii.",
+      "guideHint": "Opony suche: dane Kunos dla ACC (v1.9). Reszta to wartości początkowe, ustaw je dla swojego auta.",
       "listenPort": "Port nasłuchu",
       "listenPortHint": "Konfigurator wysyła żądania na ten port; jego „Port wtyczki” musi się zgadzać.",
       "portRange": "Port musi być liczbą od {minimum} do {maximum}.",
       "thisMachine": "Ten komputer: {addresses}",
       "dataSource": "ŹRÓDŁO DANYCH",
-      "teamLinq": "Używaj wartości TeamLINQ z Lovely Plugin, gdy je wysyła",
-      "teamLinqHint": "Gdy Lovely Plugin jest zainstalowany, szacowany czas okrążenia i delta, ciśnienie i temperatura opon oraz średnie zużycie paliwa pochodzą z jego danych TeamLINQ, tak jak na dashboardach Lovely. Wartość, której nie wysyła, pochodzi z SimHub jak dotąd.",
-      "lovelyMissing": "Lovely Plugin nie jest zainstalowany w SimHub",
-      "lovelyInstall": "Pobierz Lovely Plugin"
+      "lovelyMissing": "Nie zainstalowano. Te liczby pochodzą z SimHub.",
+      "lovelyInstall": "Pobierz Lovely Plugin",
+      "windowProblem": "Pierwsza liczba musi być mniejsza od drugiej.",
+      "restore": "Przywróć {value}",
+      "lovely": "Dane Lovely Plugin",
+      "lovelyHint": "Szacowany czas okrążenia i delta, ciśnienie i temperatura opon oraz paliwo.",
+      "lovelyUse": "Używaj",
+      "lovelyDisabled": "Wyłączone w SimHub w Add/remove features. Te liczby pochodzą z SimHub.",
+      "lovelyOff": "Nieużywane. Te liczby pochodzą z SimHub.",
+      "lovelyIdle": "Gotowe. Te liczby będą z Lovely podczas jazdy.",
+      "lovelyEmpty": "Lovely nic teraz nie wysyła. Te liczby pochodzą z SimHub.",
+      "lovelyWorking": "Działa. Czego Lovely nie wysyła, pochodzi z SimHub."
     },
     "about": {
       "title": "Telemetria Pitrig dla SimHub",
       "version": "Wersja {version}",
-      "intro": "Pitrig sam znajduje swoje płytki i wysyła każdej telemetrię, której używa jej dashboard. Gdy konfigurator Pitrig jest połączony z płytką, przejmuje ją i przekazuje tę telemetrię dalej, a płytka wraca tutaj, gdy ją zwolni.",
+      "intro": "Pitrig sam znajduje swoje płytki i wysyła każdej telemetrię, której używa jej dashboard. Gdy z płytką połączony jest konfigurator, to on przekazuje telemetrię.",
       "updates": "AKTUALIZACJE",
       "updatesText": "Aktualizacje przychodzą z konfiguratorem Pitrig: sprawdza on nową wersję i wymienia tę wtyczkę w SimHub.",
       "links": "LINKI",
@@ -3102,6 +3178,23 @@
       "readLicense": "Przeczytaj licencję",
       "technical": "DANE TECHNICZNE",
       "technicalText": "Aktualizacja: {cost} ms, {rate} na sekundę. Połączenie z konfiguratorem: pakiety — {packets}, błędy — {errors}."
+    },
+    "actions": {
+      "nextScreen": "Następny ekran",
+      "previousScreen": "Poprzedni ekran",
+      "showScreen": "Pokaż ekran {screen}",
+      "holdScreen": "Ekran {screen} podczas przytrzymania",
+      "homeScreen": "Ekran główny",
+      "nextPage": "{block}: następna strona",
+      "previousPage": "{block}: wstecz",
+      "showPage": "{block}: strona {page}",
+      "holdPage": "{block}: strona {page} podczas przytrzymania",
+      "dismissPage": "Ukryj okno wyskakujące: {block}",
+      "displayBrighter": "Jaśniejszy wyświetlacz",
+      "displayDimmer": "Ciemniejszy wyświetlacz",
+      "ledsBrighter": "Jaśniejsze diody LED",
+      "ledsDimmer": "Ciemniejsze diody LED",
+      "ledsToggle": "Włącz lub wyłącz diody LED"
     }
   },
   "templateSettings": {

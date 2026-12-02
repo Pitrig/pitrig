@@ -2787,15 +2787,11 @@
       "removeInput": "{input} 제거"
     },
     "buttonList": {
-      "noButtonsYet": "아직 버튼이 없습니다. “버튼 추가”를 누른 다음 휠이나 버튼 박스의 버튼을 누르십시오.",
       "addButton": "버튼 추가",
       "allButtonsUsed": "버튼 {count}개를 모두 사용 중입니다.",
       "startSimhubToAssign": "버튼을 할당하려면 Pitrig 플러그인이 있는 SimHub를 시작하십시오.",
       "fourInputsAtMost": "버튼 하나에는 입력을 최대 {count}개까지 지정할 수 있습니다.",
       "pressAssignThenTheButton": "“할당”을 누른 다음 휠, 버튼 박스, 게임패드 또는 키보드의 버튼을 누르십시오.",
-      "notAssignedYet": "아직 할당되지 않음",
-      "chooseWhatItDoes": "동작 선택…",
-      "alsoDoSomethingElse": "+ 다른 동작도 추가",
       "removeName": "{name} 제거"
     },
     "switchSection": {
@@ -2803,38 +2799,106 @@
       "removePositionNumber": "위치 {number} 제거",
       "turnTheSwitchToThe": "“위치 추가”를 누른 다음 스위치를 다음 위치로 돌리십시오.",
       "noPositionsYet": "아직 위치가 없습니다. “위치 추가”를 누르고 스위치를 한 칸씩 돌리십시오.",
-      "turnsThePagesOf": "페이지를 넘길 슬롯",
-      "noSlot": "슬롯 없음",
-      "morePositionsThanPages": "스위치의 위치는 {positions}개인데 슬롯의 페이지는 {pages}개뿐이어서, 남는 위치는 아무 동작도 하지 않습니다."
+      "turnsThePagesOf": "페이지를 넘길 블록",
+      "noSlot": "블록 없음",
+      "morePositionsThanPages": "스위치의 위치는 {positions}개인데 블록의 페이지는 {pages}개뿐이어서, 남는 위치는 아무 동작도 하지 않습니다."
     },
     "actionLine": {
-      "action": "동작",
-      "screen": "화면",
-      "slot": "슬롯",
-      "page": "페이지",
-      "pageNumber": "페이지 {number}",
       "wrap": "끝에서 처음으로 순환",
-      "repeatWhileHeld": "누르는 동안 반복",
-      "removeAction": "{action} 제거"
+      "repeatWhileHeld": "누르는 동안 반복"
     },
     "controlsPage": {
       "controls": "컨트롤",
-      "whatTheButtonsOnYour": "휠, 버튼 박스, 키보드의 버튼이 보드에서 하는 일입니다.",
-      "buttons": "버튼",
-      "pressAddButtonThen": "“버튼 추가”를 누르고 휠의 버튼을 누른 다음 동작을 선택하십시오.",
       "rotarySwitch": "로터리 스위치",
-      "eachPositionShowsOne": "각 위치는 슬롯의 페이지 하나를 표시합니다.",
-      "alsoInSimhub": "SimHub의 “Controls and events”에서 PitrigPlugin.Button1~Button16 항목을 매핑할 수도 있습니다.",
+      "eachPositionShowsOne": "각 위치는 블록의 페이지 하나를 표시합니다.",
       "startANewSetupOn": "“구성” 탭에서 새 구성을 시작하거나 파일을 여십시오.",
       "startSimhubWithThePlugin": "SimHub가 응답하지 않습니다. 버튼을 읽으려면 Pitrig 플러그인이 있는 SimHub를 시작하십시오.",
-      "pressTheButtonToAssign": "할당할 버튼을 누르거나, 취소하려면 Esc를 누르십시오.",
-      "pressAnyButton": "아무 버튼이나 누르면 여기에 표시됩니다.",
-      "lastInput": "마지막 입력: {input}, {state}",
-      "down": "누름",
-      "up": "뗌"
+      "chooseAnAction": "동작을 선택한 다음 휠, 버튼 박스, 게임패드 또는 키보드의 버튼을 누르십시오."
     },
     "hints": {
-      "switchSlot": "스위치로 페이지를 넘길 슬롯입니다. 위치 1은 첫 페이지를 표시합니다."
+      "switchSlot": "스위치로 페이지를 넘길 블록입니다. 위치 1은 첫 페이지를 표시합니다."
+    },
+    "link": {
+      "wheel": "휠",
+      "pressAnyButton": "아무 버튼이나 누르십시오",
+      "lastButton": "마지막으로 누른 버튼: {button}",
+      "running": "실행 중",
+      "notAnswering": "응답 없음",
+      "board": "보드",
+      "connectedSaved": "연결됨, 모두 저장됨",
+      "connectedUnsaved": "연결됨, 저장하지 않은 변경 사항 있음",
+      "notConnected": "연결되지 않음"
+    },
+    "groups": {
+      "screens": "화면",
+      "blocks": "화면의 블록",
+      "brightness": "밝기",
+      "leds": "LED",
+      "popups": "팝업",
+      "gone": "이 대시보드에 더 이상 없음"
+    },
+    "rows": {
+      "screen": "화면 {screen} 표시",
+      "blockBack": "{block}: 뒤로",
+      "blockPage": "{block}: 페이지 {page}",
+      "blockNamedPage": "{block}: {page}",
+      "hideBlock": "팝업 숨기기: {block}",
+      "turnsPages": {
+        "$plural": {
+          "other": "페이지 {count}개를 넘김"
+        }
+      },
+      "oneScreen": "이 대시보드에는 화면이 하나 있습니다",
+      "onePage": "이 블록에는 페이지가 하나 있습니다",
+      "gone": "대시보드에 해당 화면 또는 블록이 없습니다"
+    },
+    "blocks": {
+      "speed_control": "속도와 페달",
+      "engine": "엔진",
+      "transmission": "기어",
+      "laps_sectors": "랩 타임",
+      "session_position": "레이스 순위",
+      "fuel_energy": "연료와 에너지",
+      "electronics_state": "차량 전자 장치",
+      "flags_messages": "플래그와 메시지",
+      "track_weather": "트랙과 날씨",
+      "motion_physics": "차량 움직임",
+      "tyres": "타이어",
+      "brakes_suspension": "브레이크와 서스펜션",
+      "other": "블록"
+    },
+    "assign": {
+      "pressOnWheel": "휠의 버튼을 누르십시오…",
+      "give": "{button} 사용",
+      "addAnother": "버튼 추가: {action}",
+      "number": "번호 {number}",
+      "waiting": "이 동작은 {number}번 버튼을 기다리고 있습니다. “할당”을 누르거나 SimHub에서 Button{number}을 할당하십시오.",
+      "alreadyDoes": "{button}은(는) 이미 다음을 합니다: {actions}.",
+      "alreadySwitch": "{button}은(는) 로터리 스위치의 {number}번 위치입니다.",
+      "replace": "바꾸기",
+      "both": "둘 다 하기",
+      "freeButton": "{button}은(는) 아직 아무 동작도 하지 않습니다. 목록에서 동작을 선택하십시오.",
+      "notNow": "나중에",
+      "guideStart": "주요 동작을 차례로 할당",
+      "guidePress": "“{action}” 동작의 버튼을 누르십시오.",
+      "guideStep": "{step} / {total}",
+      "skip": "건너뛰기",
+      "finish": "완료",
+      "otherAction": "다른 동작 추가…",
+      "buttonsFull": "버튼 {count}개를 모두 사용 중입니다. 먼저 하나를 제거하십시오.",
+      "actionsFull": "대시보드에는 동작을 최대 {count}개까지 둘 수 있습니다. 먼저 하나를 제거하십시오.",
+      "holdOnly": "누르는 동안만",
+      "options": "옵션: {action}"
+    },
+    "miniScreen": {
+      "screen": "화면 {screen}"
+    },
+    "experts": {
+      "title": "고급 사용자용",
+      "description": "버튼 번호, 이름, SimHub의 Controls and events.",
+      "controlsAndEvents": "SimHub의 “Controls and events”에서 PitrigPlugin.Button1~Button16 항목을 매핑할 수도 있습니다. 동작은 계속 이 페이지에서 선택합니다.",
+      "noAction": "동작 없음",
+      "noButtons": "아직 버튼이 없습니다."
     }
   },
   "telemetry": {
@@ -2943,7 +3007,6 @@
       "switchOffHint": "끄면 보드 포트를 다른 프로그램이 사용할 수 있습니다.",
       "notListeningFor": "Configurator의 요청을 받지 못하고 있습니다: {error}",
       "leavesPortsAlone": "켜기 전까지 플러그인은 어떤 포트도 사용하지 않습니다.",
-      "shiftSource": "시프트 포인트 출처: {source}",
       "switchedOff": "꺼짐",
       "inConfigurator": "Pitrig Configurator가 사용 중이며 이 텔레메트리를 보드로 전달합니다.",
       "portBusy": "다른 프로그램이 사용 중입니다. SimHub Custom Serial 장치일 수 있습니다. 그 장치를 제거하십시오.",
@@ -2960,7 +3023,8 @@
       "nothingToSend": "아직 보낼 값이 없습니다",
       "nothingToSendTo": "아직 {host}(으)로 보낼 값이 없습니다",
       "sending": "값 {count}개 전송 중",
-      "sendingTo": "{host}(으)로 값 {count}개 전송 중"
+      "sendingTo": "{host}(으)로 값 {count}개 전송 중",
+      "shiftPoints": "시프트 포인트"
     },
     "shifts": {
       "noGame": "게임 없음",
@@ -2973,52 +3037,61 @@
       "f1RevLights": "F1 RPM 라이트"
     },
     "buttons": {
-      "buttons": "버튼",
-      "switch": "스위치",
-      "lastPress": "마지막 입력",
-      "wiring": "버튼은 Pitrig Configurator의 “컨트롤” 페이지에서 연결하거나, SimHub의 Controls and events에서 PitrigPlugin.Button1~Button16과 SwitchPosition1~SwitchPosition12로 연결합니다.",
-      "notWired": "아직 연결된 버튼이 없습니다.",
       "position": "위치 {position}",
       "noPosition": "아직 위치가 없습니다.",
-      "nothingPressed": "아직 누른 버튼이 없습니다. 휠, 버튼 박스 또는 키보드의 버튼을 누르십시오.",
       "button": "버튼 {number}",
       "switchPosition": "스위치 위치 {position}",
-      "notWiredToButton": "버튼에 연결되지 않음"
+      "test": "테스트",
+      "pressAny": "휠의 아무 버튼이나 누르십시오",
+      "doesNothing": "{button} → 동작 없음",
+      "yours": "내 버튼",
+      "none": "아직 버튼이 없습니다. Configurator를 열어 첫 버튼을 할당하십시오.",
+      "change": "Configurator에서 버튼 변경",
+      "noAction": "동작 없음",
+      "experts": "고급 사용자용: Controls and events",
+      "expertsText": "SimHub에서도 버튼을 할당할 수 있습니다: PitrigPlugin.Button1–16 및 SwitchPosition1–12. 동작은 Configurator에서 선택하십시오.",
+      "rotary": "로터리 스위치",
+      "turns": "넘김: {block}"
     },
     "settings": {
       "fuel": "연료",
       "averages": "평균",
       "advanced": "고급",
-      "fuelMargin": "연료 여유분, 리터 또는 갤런",
-      "fuelMarginLaps": "연료 여유분, 랩",
-      "averageLaps": "타이어·브레이크 평균 기간, 랩",
-      "fuelHint": "연료 여유분은 SimHub가 표시하는 연료 단위로 보충할 연료에 더해집니다. 음수이면 연료를 줄입니다.",
-      "fuelLapsHint": "랩 여유분은 평균 소비량으로 그만큼의 추가 랩에 필요한 연료를 더합니다.",
-      "averagesHint": "평균은 피트 밖에서 3초마다 표본을 하나 수집하며 SimHub를 다시 시작할 때까지 유지됩니다.",
+      "fuelMargin": "추가 연료",
+      "fuelMarginLaps": "추가 랩",
+      "averageLaps": "평균에 쓰는 랩 수",
+      "fuelHint": "보충할 연료에 더합니다. 단위는 SimHub처럼 리터 또는 갤런이며, 음수는 연료를 줄입니다.",
+      "fuelLapsHint": "이 랩 수만큼 연료를 더합니다.",
+      "averagesHint": "타이어와 브레이크 평균을 몇 랩으로 계산할지 정합니다.",
       "temperatures": "온도 범위",
-      "temperaturesHint": "각 온도가 잘 작동하는 범위를 °C로 정하세요. 대시보드는 값을 이 범위로 평가합니다: 아래 경계 0.5, 가운데 1, 위 경계 1.5, 훨씬 아래 0, 훨씬 위 2.",
+      "temperaturesHint": "첫 번째 숫자보다 낮으면 차가움, 두 번째 숫자보다 높으면 뜨거움으로 봅니다.",
       "dryTyres": "드라이 타이어",
-      "dryTyresHint": "드라이 타이어 범위는 Kunos의 ACC 물리 노트(v1.9)에서 가져왔습니다: 타이어 코어 70~100 °C.",
-      "wetTyres": "웻 타이어 (ACC 웻 컴파운드)",
+      "wetTyres": "웻 타이어 (ACC)",
       "frontBrakes": "앞 브레이크",
       "rearBrakes": "뒤 브레이크",
-      "from": "부터, °C",
-      "to": "까지, °C",
-      "guideHint": "웻 타이어와 브레이크 범위는 시작용 기준이며 공식 값이 아닙니다. 차와 시리즈에 맞게 정하세요.",
+      "guideHint": "드라이 타이어: Kunos의 ACC 자료(v1.9) 값입니다. 나머지는 시작 값이므로 차에 맞게 정하세요.",
       "listenPort": "수신 포트",
       "listenPortHint": "Configurator는 이 포트로 요청을 보냅니다. Configurator의 플러그인 포트와 같아야 합니다.",
       "portRange": "포트는 {minimum}에서 {maximum} 사이의 숫자여야 합니다.",
       "thisMachine": "이 컴퓨터: {addresses}",
       "dataSource": "데이터 소스",
-      "teamLinq": "Lovely Plugin이 보낼 때 TeamLINQ 값을 사용",
-      "teamLinqHint": "Lovely Plugin이 설치되어 있으면 예상 랩과 델타, 타이어 압력과 온도, 평균 연료 소비량을 Lovely 대시보드처럼 TeamLINQ 데이터에서 가져옵니다. 보내지 않는 값은 이전처럼 SimHub에서 가져옵니다.",
-      "lovelyMissing": "SimHub에 Lovely Plugin이 설치되어 있지 않습니다",
-      "lovelyInstall": "Lovely Plugin 받기"
+      "lovelyMissing": "설치되어 있지 않습니다. 이 값은 SimHub에서 가져옵니다.",
+      "lovelyInstall": "Lovely Plugin 받기",
+      "windowProblem": "첫 번째 숫자는 두 번째보다 작아야 합니다.",
+      "restore": "{value} 복원",
+      "lovely": "Lovely Plugin 데이터",
+      "lovelyHint": "예상 랩과 델타, 타이어 압력과 온도, 연료.",
+      "lovelyUse": "사용",
+      "lovelyDisabled": "SimHub의 Add/remove features에서 꺼져 있습니다. 이 값은 SimHub에서 가져옵니다.",
+      "lovelyOff": "사용하지 않습니다. 이 값은 SimHub에서 가져옵니다.",
+      "lovelyIdle": "준비되었습니다. 주행 중에는 이 값을 Lovely에서 가져옵니다.",
+      "lovelyEmpty": "Lovely가 지금 아무것도 보내지 않습니다. 이 값은 SimHub에서 가져옵니다.",
+      "lovelyWorking": "작동 중입니다. Lovely가 보내지 않는 값은 SimHub에서 가져옵니다."
     },
     "about": {
       "title": "SimHub용 Pitrig 텔레메트리",
       "version": "버전 {version}",
-      "intro": "Pitrig는 보드를 스스로 찾아 각 보드의 대시보드가 사용하는 텔레메트리를 보냅니다. Pitrig Configurator가 보드에 연결되어 있는 동안에는 Configurator가 보드를 맡아 이 텔레메트리를 전달하고, 연결을 놓으면 보드가 다시 여기로 돌아옵니다.",
+      "intro": "Pitrig는 보드를 스스로 찾아 각 보드의 대시보드가 사용하는 텔레메트리를 보냅니다. Configurator가 보드에 연결되어 있는 동안에는 Configurator가 텔레메트리를 전달합니다.",
       "updates": "업데이트",
       "updatesText": "업데이트는 Pitrig Configurator와 함께 제공됩니다. Configurator가 새 버전을 확인하고 SimHub의 이 플러그인을 교체합니다.",
       "links": "링크",
@@ -3036,6 +3109,23 @@
       "readLicense": "라이선스 읽기",
       "technical": "기술 정보",
       "technicalText": "업데이트당 {cost} ms, 초당 {rate}회. Configurator 연결: 패킷 {packets}개, 오류 {errors}개."
+    },
+    "actions": {
+      "nextScreen": "다음 화면",
+      "previousScreen": "이전 화면",
+      "showScreen": "화면 {screen} 표시",
+      "holdScreen": "누르는 동안 화면 {screen} 표시",
+      "homeScreen": "홈 화면",
+      "nextPage": "{block}: 다음 페이지",
+      "previousPage": "{block}: 뒤로",
+      "showPage": "{block}: 페이지 {page}",
+      "holdPage": "누르는 동안 {block}: 페이지 {page}",
+      "dismissPage": "팝업 숨기기: {block}",
+      "displayBrighter": "디스플레이 밝게",
+      "displayDimmer": "디스플레이 어둡게",
+      "ledsBrighter": "LED 밝게",
+      "ledsDimmer": "LED 어둡게",
+      "ledsToggle": "LED 켜기/끄기"
     }
   },
   "templateSettings": {

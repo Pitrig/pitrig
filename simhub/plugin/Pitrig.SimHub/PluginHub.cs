@@ -131,7 +131,7 @@ namespace Pitrig.SimHub
                 due[index] = Math.Max(due[index] + IntervalOf(fields[index].Rate), now);
                 values.Set(index, ReadField(fields[index]));
             }
-            link.Publish(values);
+            link.Publish(values, state.Inputs);
             boards.WakeAll();
             Measure(started, now);
         }

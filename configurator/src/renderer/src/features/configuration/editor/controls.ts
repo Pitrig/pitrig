@@ -1,20 +1,10 @@
 import {
-  MAXIMUM_CONTROL_BINDINGS,
   MAXIMUM_CONTROL_RULES,
-  type ControlAction,
-  type ControlBinding,
   type ControlRule,
   type ControlsConfiguration,
   type ControlTrigger
 } from '@shared/configuration-schema'
 import { allWidgetsOf, arrayOf, pagesOf, screensOf } from '@shared/configuration-access'
-import {
-  PAGE_ACTIONS,
-  REPEAT_ACTIONS,
-  SCREEN_ACTIONS,
-  SLOT_ACTIONS,
-  WRAP_ACTIONS
-} from '@shared/control-actions'
 import type { DeviceConfiguration } from '@shared/device'
 import { mutateDraftConfiguration } from './document'
 
@@ -49,60 +39,29 @@ function prunedControls(controls: ControlsConfiguration): ControlsConfiguration 
   return Object.keys(pruned).length > 0 ? pruned : undefined
 }
 
+export function ensureControls(configuration: DeviceConfiguration): ControlsConfiguration {
+  const dashboard = configuration.dashboard ?? {}
+  const controls: ControlsConfiguration = dashboard.controls ?? {}
+  dashboard.controls = controls
+  configuration.dashboard = dashboard
+  return controls
+}
+
+export function tidyControls(configuration: DeviceConfiguration): void {
+  const dashboard = configuration.dashboard ?? {}
+  const pruned = prunedControls(dashboard.controls ?? {})
+  if (pruned) dashboard.controls = pruned
+  else delete dashboard.controls
+  if (Object.keys(dashboard).length > 0) configuration.dashboard = dashboard
+  else delete configuration.dashboard
+}
+
 function mutateControls(
   mutation: (controls: ControlsConfiguration, draft: DeviceConfiguration) => void
 ): void {
   mutateDraftConfiguration((configuration) => {
-    const dashboard = configuration.dashboard ?? {}
-    const controls: ControlsConfiguration = dashboard.controls ?? {}
-    mutation(controls, configuration)
-    const pruned = prunedControls(controls)
-    if (pruned) dashboard.controls = pruned
-    else delete dashboard.controls
-    if (Object.keys(dashboard).length > 0) configuration.dashboard = dashboard
-    else delete configuration.dashboard
-  })
-}
-
-export function applyAction(
-  binding: ControlBinding,
-  action: ControlAction,
-  draft: DeviceConfiguration
-): void {
-  binding.action = action
-  if (SCREEN_ACTIONS.has(action)) binding.screen = binding.screen || (screenIdsOf(draft)[0] ?? '')
-  else delete binding.screen
-  if (SLOT_ACTIONS.has(action)) binding.slot = binding.slot || (slotChoicesOf(draft)[0]?.id ?? '')
-  else delete binding.slot
-  if (!PAGE_ACTIONS.has(action)) delete binding.page
-  if (!WRAP_ACTIONS.has(action)) delete binding.wrap
-  if (!REPEAT_ACTIONS.has(action)) delete binding.repeat
-}
-
-export function addBinding(button: number, action: ControlAction): void {
-  mutateControls((controls, draft) => {
-    const bindings = controls.bindings ?? []
-    if (bindings.length >= MAXIMUM_CONTROL_BINDINGS) return
-    const binding: ControlBinding = { button }
-    applyAction(binding, action, draft)
-    bindings.push(binding)
-    controls.bindings = bindings
-  })
-}
-
-export function changeBinding(
-  index: number,
-  mutation: (binding: ControlBinding, draft: DeviceConfiguration) => void
-): void {
-  mutateControls((controls, draft) => {
-    const binding = controls.bindings?.[index]
-    if (binding) mutation(binding, draft)
-  })
-}
-
-export function removeBinding(index: number): void {
-  mutateControls((controls) => {
-    controls.bindings = arrayOf(controls.bindings).filter((_, at) => at !== index)
+    mutation(ensureControls(configuration), configuration)
+    tidyControls(configuration)
   })
 }
 
