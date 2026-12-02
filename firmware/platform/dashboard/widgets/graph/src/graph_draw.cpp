@@ -18,7 +18,7 @@ void fill_plain(lv_layer_t& layer, const State& state, lv_obj_t* const plot, con
   lv_draw_fill_dsc_t descriptor;
   lv_draw_fill_dsc_init(&descriptor);
   descriptor.color = lv_color_hex(state.background_rgb);
-  descriptor.opa = opa;
+  descriptor.opa = LV_OPA_MIX2(opa, configuration::color_alpha(state.background_rgb));
   descriptor.base.obj = plot;
   descriptor.base.part = LV_PART_MAIN;
   lv_draw_fill(&layer, &descriptor, &plot->coords);

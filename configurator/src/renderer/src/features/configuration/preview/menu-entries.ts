@@ -6,15 +6,17 @@ import type { CanvasTool } from '../editor/store'
 import { useSnapStore } from '../editor/snap-store'
 import { useTemplatesStore } from '@/features/templates/templates-store'
 import { useInsertScreenStore } from '@/features/templates/insert-screen-store'
+import { copyStyle, hasCopiedStyle, pasteStyle } from '../editor/widget-style'
 import { createWidget, defaultToolBox } from './widget-creation'
 import { outermostOf } from './selection-tree'
+import { surfaceMoveEntries } from './layer-menu-entries'
 import { useDeviceStore } from '@/features/device/device-store'
 import { withEditGroup } from '@/features/device/edit-group'
 import { t } from '@shared/ui-text'
 
 export type MenuEntry =
   | { kind: 'item'; label: string; hint?: string; disabled?: boolean; run: () => void }
-  | { kind: 'toggle'; label: string; checked: boolean; run: () => void }
+  | { kind: 'toggle'; label: string; hint?: string; checked: boolean; run: () => void }
   | { kind: 'submenu'; label: string; items: MenuEntry[] }
   | { kind: 'separator' }
 
@@ -59,7 +61,7 @@ export function widgetMenuEntries(
     unwrapTarget?.type === 'shape' && widgetsOf(unwrapTarget).length > 0
       ? unwrapCandidate
       : undefined
-  const many = ids.length > 1
+  const counted = (label: string): string => (ids.length > 1 ? `${label} (${ids.length})` : label)
   const restack = (move: Parameters<typeof restackWidget>[1]): void => {
     withEditGroup(() => {
       for (const id of restackOrder(configuration, ids, move)) restackWidget(id, move)
@@ -68,7 +70,7 @@ export function widgetMenuEntries(
   return [
     {
       kind: 'item',
-      label: many ? `Duplicate ${ids.length} widgets` : 'Duplicate',
+      label: counted(t('canvas.displayPreview.duplicate')),
       hint: t('shortcuts.cmdCtrlD'),
       run: () => {
         withEditGroup(() => {
@@ -91,10 +93,23 @@ export function widgetMenuEntries(
       hint: t('shortcuts.cmdCtrlV'),
       run: () => void pasteWidget(display).then((added) => added && editor.select(added))
     },
+    {
+      kind: 'item',
+      label: t('canvas.menuEntries.copyStyle'),
+      hint: t('shortcuts.cmdCtrlAltC'),
+      run: () => void copyStyle(widget)
+    },
+    {
+      kind: 'item',
+      label: t('canvas.menuEntries.pasteStyle'),
+      hint: t('shortcuts.cmdCtrlAltV'),
+      disabled: !hasCopiedStyle(),
+      run: () => void pasteStyle(ids)
+    },
     { kind: 'separator' },
     {
       kind: 'item',
-      label: many ? `Wrap ${ids.length} in a container` : 'Wrap in a container',
+      label: counted(t('canvas.menuEntries.wrapInAContainer')),
       hint: t('shortcuts.cmdCtrlG'),
       run: () => {
         const created = wrapInShape(ids)
@@ -112,6 +127,7 @@ export function widgetMenuEntries(
         if (released.length > 0) editor.selectMany(released)
       }
     },
+    ...surfaceMoveEntries(configuration, ids),
     { kind: 'separator' },
     { kind: 'item', label: t('canvas.menuEntries.bringToFront'), hint: t('shortcuts.cmdCtrlForward'), run: () => restack('front') },
     { kind: 'item', label: t('canvas.menuEntries.bringForward'), run: () => restack('forward') },
@@ -121,6 +137,7 @@ export function widgetMenuEntries(
     {
       kind: 'toggle',
       label: t('canvas.menuEntries.locked'),
+      hint: t('shortcuts.cmdCtrlL'),
       checked: Boolean(editor.locked[widgetId]),
       run: () => {
         const next = !editor.locked[widgetId]
@@ -156,7 +173,7 @@ export function widgetMenuEntries(
     { kind: 'separator' },
     {
       kind: 'item',
-      label: many ? `Delete ${ids.length} widgets` : 'Delete',
+      label: counted(t('common.delete')),
       hint: t('shortcuts.del'),
       run: () => deleteSelection(ids)
     }

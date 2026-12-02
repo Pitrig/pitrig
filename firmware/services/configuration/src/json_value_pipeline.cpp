@@ -59,13 +59,16 @@ namespace {
   if (!valid_object(object, schema::kValueTransformKeys, kName, failure) ||
       !read_enum(object, "type", transform.type, value_transform_type_from_name, kName, failure) ||
       !read_text(object, "prefix", transform.prefix, kName, failure) ||
-      !read_text(object, "suffix", transform.suffix, kName, failure)) {
+      !read_text(object, "suffix", transform.suffix, kName, failure) ||
+      !read_text(object, "unit", transform.unit, kName, failure)) {
     return false;
   }
   if (transform.type == ValueTransformType::number) {
     return read_integer(object, "decimals", transform.number.decimals, kName, failure) &&
            read_float(object, "scale", transform.number.scale, kName, failure) &&
-           read_float(object, "offset", transform.number.offset, kName, failure);
+           read_float(object, "offset", transform.number.offset, kName, failure) &&
+           read_boolean(object, "absolute", transform.number.absolute, kName, failure) &&
+           read_integer(object, "significant", transform.number.significant, kName, failure);
   }
   if (transform.type != ValueTransformType::time) {
     return true;
@@ -89,6 +92,14 @@ namespace {
     transform.time.format = transformers::time_transform::Format::signed_digits_ms;
   } else if (value == "split_ms") {
     transform.time.format = transformers::time_transform::Format::split_ms;
+  } else if (value == "hours_minutes_ms") {
+    transform.time.format = transformers::time_transform::Format::hours_minutes_ms;
+  } else if (value == "minutes_ms") {
+    transform.time.format = transformers::time_transform::Format::minutes_ms;
+  } else if (value == "seconds_ms") {
+    transform.time.format = transformers::time_transform::Format::seconds_ms;
+  } else if (value == "lap_ms") {
+    transform.time.format = transformers::time_transform::Format::lap_ms;
   } else {
     return reject(failure, ValidationError::unknown_value, kName, "format");
   }
@@ -117,6 +128,7 @@ namespace {
     TextSourceConfiguration& parsed = config.sources[index];
     if (!valid_object(source, schema::kTextSourceConfigurationKeys, kName, failure) ||
         !read_text(source, "binding", parsed.binding, kName, failure) ||
+        !read_boolean(source, "smooth", parsed.smooth, kName, failure) ||
         !parse_modifiers(source, parsed, kName, failure)) {
       return false;
     }

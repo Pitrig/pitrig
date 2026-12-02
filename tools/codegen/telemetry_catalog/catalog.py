@@ -3,12 +3,14 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from . import SIMHUB_MAPPINGS_SOURCE, SOURCE, WIRE_LOCK
+from pathlib import Path
+
+from . import RELEASED_IDS_SOURCE, SIMHUB_MAPPINGS_SOURCE, SOURCE, V1_MAPPINGS_SOURCE, V1_SOURCE
+from .labels import validate_labels
 from .constants import UNSIGNED_UNAVAILABLE, VALID_RATES, WHEEL_LABELS
 from .errors import fail
 from .game_sources import validate_games_table
 from .validate import (
-    automatic_identifier,
     report_key_mismatch,
     validate_field,
     validate_identifier,
@@ -17,27 +19,34 @@ from .validate import (
     validate_parameters,
     validate_simhub_mapping,
 )
+from .derived import validate_derived
 
 
 def load_catalog() -> tuple[dict[str, Any], list[dict[str, str]]]:
-    document = json.loads(SOURCE.read_text(encoding="utf-8"))
+    document, sent = read_catalog(SOURCE)
+    v1_document, _ = read_catalog(V1_SOURCE)
+    validate_released_identifiers(document["_all"], v1_document["_all"])
+    validate_labels(document)
+    document["_v1"] = v1_document
+    return document, sent
+
+
+def read_catalog(source: Path) -> tuple[dict[str, Any], list[dict[str, str]]]:
+    document = json.loads(source.read_text(encoding="utf-8"))
     fields = [dict(field) for field in document["fields"]]
     wheels = document["wheels"]
     for family in document["wheel_families"]:
         for wheel in wheels:
             expanded = dict(family)
+            expanded.pop("wire_ids", None)
+            identifier = family.get("wire_ids", {}).get(wheel)
+            if identifier is not None:
+                expanded["wire_id"] = identifier
             expanded["name"] = family["name"].format(wheel=wheel)
             expanded["description"] = family["description"].format(
                 wheel_label=WHEEL_LABELS[wheel]
             )
             fields.append(expanded)
-
-    expected = document["expected_field_count"]
-    maximum = document["maximum_fields"]
-    if len(fields) != expected:
-        fail(f"expected {expected} fields, expanded {len(fields)}")
-    if len(fields) > maximum:
-        fail(f"expanded catalog exceeds maximum field count {maximum}")
 
     names: set[str] = set()
     identifiers: set[str] = set()
@@ -48,71 +57,57 @@ def load_catalog() -> tuple[dict[str, Any], list[dict[str, str]]]:
             fail(f"duplicate canonical field name: {name}")
         names.add(name)
         identifier = field.get("wire_id")
-        if identifier is not None:
-            validate_identifier(identifier)
-            if identifier in identifiers:
-                fail(f"duplicate SimHub wire identifier: {identifier}")
-            identifiers.add(identifier)
-
-    locked = load_wire_lock()
-    owners = {identifier: name for name, identifier in locked.items()}
-    for field in fields:
-        identifier = field.get("wire_id")
-        owner = owners.get(identifier)
-        if identifier is not None and owner is not None and owner != field["name"]:
-            fail(f"{field['name']} claims wire_id {identifier}, which {WIRE_LOCK.name} keeps for "
-                 f"{owner}; a released id never changes owner")
-        if identifier is not None and locked.get(field["name"], identifier) != identifier:
-            fail(f"{field['name']} has wire_id {identifier}, but {WIRE_LOCK.name} holds "
-                 f"{locked[field['name']]}; a wire id never changes")
-    explicit = set(identifiers)
-    for field in fields:
-        identifier = locked.get(field["name"])
-        if "wire_id" in field or identifier is None:
-            continue
-        if identifier in explicit:
-            fail(f"{field['name']} is locked to {identifier}, which another field claims")
-        field["wire_id"] = identifier
+        if identifier is None:
+            fail(f"field has no wire_id; give it one no release has used: {name}")
+        validate_identifier(identifier)
+        if identifier in identifiers:
+            fail(f"duplicate SimHub wire identifier: {identifier}")
         identifiers.add(identifier)
-    reserved = identifiers | set(locked.values())
-    next_identifier = 0
-    for field in fields:
-        if "wire_id" in field:
+
+    derived = [field for field in fields if "derived" in field]
+    sent = [field for field in fields if "derived" not in field]
+    expected = document["expected_field_count"]
+    maximum = document["maximum_fields"]
+    if len(sent) != expected:
+        fail(f"expected {expected} sent fields, expanded {len(sent)}")
+    if len(sent) > maximum:
+        fail(f"expanded catalog exceeds maximum field count {maximum}")
+    validate_derived(derived, sent)
+    document["_derived"] = derived
+    document["_all"] = fields
+    document["_sent"] = sent
+    return document, sent
+
+
+def validate_released_identifiers(
+    fields: list[dict[str, Any]], v1_fields: list[dict[str, Any]]
+) -> None:
+    released = json.loads(RELEASED_IDS_SOURCE.read_text(encoding="utf-8"))
+    current = {field["wire_id"]: field for field in fields}
+    served_to_v1 = {field["wire_id"]: field["name"] for field in v1_fields}
+    for identifier, entry in released.items():
+        if served_to_v1.get(identifier) != entry["name"]:
+            fail(f"wire id {identifier} was released for {entry['name']}, which the v1 catalog must keep")
+        field = current.get(identifier)
+        if field is None:
             continue
-        while True:
-            identifier = automatic_identifier(next_identifier)
-            next_identifier += 1
-            if identifier not in reserved:
-                break
-        field["wire_id"] = identifier
-        identifiers.add(identifier)
-        reserved.add(identifier)
-
-    return document, fields
-
-
-def load_wire_lock() -> dict[str, str]:
-    if not WIRE_LOCK.exists():
-        return {}
-    locked = json.loads(WIRE_LOCK.read_text(encoding="utf-8"))
-    if len(set(locked.values())) != len(locked):
-        fail(f"{WIRE_LOCK.name} gives one wire id to two names")
-    return locked
-
-
-def generate_wire_lock(fields: list[dict[str, str]]) -> str:
-    locked = load_wire_lock()
+        if entry["name"] not in (field["name"], field.get("released_as")):
+            fail(f"wire id {identifier} was released for {entry['name']} and now names {field['name']}")
     for field in fields:
-        locked.setdefault(field["name"], field["wire_id"])
-    lines = [f"  {json.dumps(name)}: {json.dumps(identifier)}" for name, identifier in locked.items()]
-    return "{\n" + ",\n".join(lines) + "\n}\n"
+        if "released_as" in field and released.get(field["wire_id"], {}).get("name") != field["released_as"]:
+            fail(f"{field['name']} names {field['released_as']} as its released name, which its wire id never had")
+
+
+def load_v1_mappings(document: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    v1 = document["_v1"]
+    return load_simhub_mappings(v1, v1["_sent"], V1_MAPPINGS_SOURCE)[1]
 
 
 def load_simhub_mappings(
-    document: dict[str, Any], fields: list[dict[str, str]]
+    document: dict[str, Any], fields: list[dict[str, str]], source: Path = SIMHUB_MAPPINGS_SOURCE
 ) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
-    mappings = json.loads(SIMHUB_MAPPINGS_SOURCE.read_text(encoding="utf-8"))
-    scalar_names = {field["name"] for field in document["fields"]}
+    mappings = json.loads(source.read_text(encoding="utf-8"))
+    scalar_names = {field["name"] for field in document["fields"] if "derived" not in field}
     family_names = {family["name"] for family in document["wheel_families"]}
     if set(mappings["fields"]) != scalar_names:
         report_key_mismatch("SimHub scalar mappings", scalar_names, set(mappings["fields"]))
@@ -129,7 +124,7 @@ def load_simhub_mappings(
         report_key_mismatch("SimHub frequencies", VALID_RATES, set(frequencies))
     if not isinstance(profile["baud_rate"], int) or not 9_600 <= profile["baud_rate"] <= 2_000_000:
         fail("SimHub profile baud_rate must be an integer from 9600 to 2000000")
-    validate_link(profile["link"])
+    validate_link(profile["link"], frozen=source != SIMHUB_MAPPINGS_SOURCE)
     parameters = profile.setdefault("parameters", {})
     validate_parameters(parameters)
     local_units = mappings["local_units"]
@@ -147,6 +142,7 @@ def load_simhub_mappings(
         "{short_corner}": mappings["wheel_short_corners"],
         "{inner_side}": mappings["wheel_inner_sides"],
         "{outer_side}": mappings["wheel_outer_sides"],
+        "{code}": mappings.get("wheel_codes", mappings["wheel_short_corners"]),
     }
     for label, table in placeholders.items():
         if set(table) != set(document["wheels"]):
@@ -181,6 +177,10 @@ def wheel_mapping(
     for key in ("property", "computed"):
         if key in expanded:
             expanded[key] = substitute(expanded[key], wheel, placeholders)
+    if isinstance(mapping.get("teamlinq"), list):
+        expanded["teamlinq"] = [
+            {**source, "property": substitute(source["property"], wheel, placeholders)} for source in mapping["teamlinq"]
+        ]
     if isinstance(mapping.get("games"), dict):
         expanded["games"] = {
             game: source

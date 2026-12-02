@@ -1,4 +1,5 @@
 import type { ColorStop, RgbColor } from './configuration-schema'
+import { formatColor, parseColor } from './color-alpha'
 import { deviceFloat } from './contract-number'
 
 export function rampColor(
@@ -43,20 +44,14 @@ export function blendColor(
   to: RgbColor | undefined,
   ratio: number
 ): RgbColor | undefined {
-  const start = channels(from)
-  const end = channels(to)
+  const start = parseColor(from)
+  const end = parseColor(to)
   if (!start || !end) return from ?? to
-  const mixed = start.map((value, index) =>
-    Math.round(value + ((end[index] ?? value) - value) * ratio)
-  )
-  return `#${mixed.map((value) => value.toString(16).padStart(2, '0')).join('')}` as RgbColor
-}
-
-function channels(color: RgbColor | undefined): [number, number, number] | undefined {
-  if (typeof color !== 'string' || !/^#[0-9a-fA-F]{6}$/.test(color)) return undefined
-  return [
-    Number.parseInt(color.slice(1, 3), 16),
-    Number.parseInt(color.slice(3, 5), 16),
-    Number.parseInt(color.slice(5, 7), 16)
-  ]
+  const mix = (low: number, high: number): number => low + (high - low) * ratio
+  return formatColor({
+    r: mix(start.r, end.r),
+    g: mix(start.g, end.g),
+    b: mix(start.b, end.b),
+    a: mix(start.a, end.a)
+  }).toLowerCase() as RgbColor
 }

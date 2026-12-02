@@ -71,7 +71,11 @@ def generate_typescript_documents(document: dict[str, Any]) -> list[str]:
     )
     for name in ids:
         body = document["documents"][name]
-        sections = ", ".join(f"'{section}'" for section in body["sections"])
+        sections = ", ".join(
+            f"'{json_key(field)}'"
+            for field in document_fields(document, name)
+            if json_key(field) != "board"
+        )
         keys = ", ".join(f"'{key}'" for key in document_keys(document, name))
         lines.append(
             f"  {name}: {{ id: '{name}', sections: [{sections}], keys: [{keys}], "

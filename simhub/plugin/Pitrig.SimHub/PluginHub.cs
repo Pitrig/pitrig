@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using System.Net.Sockets;
 using System.Threading;
 using GameReaderCommon;
 using SimHub.Plugins;
@@ -14,6 +15,7 @@ namespace Pitrig.SimHub
         private const double CostWeight = 0.02;
         private const double SecondMs = 1000;
         private const int ForgetAfterSilentRuns = 3;
+        private const int LinkRetryMs = 5000;
 
         private static readonly Lazy<PluginHub> Instance = new Lazy<PluginHub>(() => new PluginHub());
 
@@ -26,6 +28,10 @@ namespace Pitrig.SimHub
         private readonly ConfiguratorLink link;
         private readonly BoardManager boards;
         private readonly UsageReporter usage;
+        private readonly object linkGate = new object();
+        private Timer linkRetry;
+        private volatile string error;
+        private volatile bool portInUse;
         private PitrigPlugin owner;
         private PluginSettings settings = new PluginSettings();
         private int settingsDirty;
@@ -48,7 +54,13 @@ namespace Pitrig.SimHub
 
         public static PluginHub Shared => Instance.Value;
 
-        public string Error { get; private set; }
+        public string Error => error;
+
+        public bool PortInUse => portInUse;
+
+        public int LinkPort => linkPort;
+
+        public string RunningGame => state.Status != null ? state.GameName : null;
 
         public ConfiguratorLink Link => link;
 
@@ -78,36 +90,64 @@ namespace Pitrig.SimHub
         public void Apply(PluginSettings next)
         {
             lock (settingsGate) settings = next;
-            Error = null;
             if (!next.Enabled)
             {
                 Shutdown();
                 return;
             }
             if (!running) Interlocked.Exchange(ref stateStale, 1);
-            if (linkPort != next.Port || !link.IsOpen)
+            TryOpenLink();
+            boards.Start(KnownPorts, Remember, Verdict);
+            running = true;
+        }
+
+        private void TryOpenLink()
+        {
+            lock (linkGate)
             {
+                int wanted;
+                lock (settingsGate) wanted = settings.Port;
+                if (linkPort == wanted && link.IsOpen) return;
                 try
                 {
-                    link.Start(next.Port, boards.Nudge);
-                    linkPort = next.Port;
+                    link.Start(wanted, boards.Nudge);
+                    linkPort = wanted;
+                    error = null;
+                    portInUse = false;
+                    linkRetry?.Dispose();
+                    linkRetry = null;
                 }
                 catch (Exception exception)
                 {
-                    Error = exception.Message;
                     linkPort = -1;
+                    portInUse = exception is SocketException socket && socket.SocketErrorCode == SocketError.AddressAlreadyInUse;
+                    error = exception.Message;
+                    if (linkRetry == null) linkRetry = new Timer(RetryLink, null, LinkRetryMs, LinkRetryMs);
                 }
             }
-            boards.Start(KnownPorts, Remember, Verdict);
-            running = true;
+        }
+
+        private void RetryLink(object unused)
+        {
+            lock (linkGate)
+            {
+                if (running) TryOpenLink();
+            }
         }
 
         public void Shutdown()
         {
             running = false;
             boards.Stop();
-            link.Close();
-            linkPort = -1;
+            lock (linkGate)
+            {
+                linkRetry?.Dispose();
+                linkRetry = null;
+                link.Close();
+                linkPort = -1;
+                error = null;
+                portInUse = false;
+            }
         }
 
         public void Update(PluginManager pluginManager, GameData data)
@@ -131,7 +171,7 @@ namespace Pitrig.SimHub
                 due[index] = Math.Max(due[index] + IntervalOf(fields[index].Rate), now);
                 values.Set(index, ReadField(fields[index]));
             }
-            link.Publish(values);
+            link.Publish(values, state.Inputs);
             boards.WakeAll();
             Measure(started, now);
         }

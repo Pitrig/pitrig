@@ -58,7 +58,8 @@ const TYPE_PIXEL_FIELDS: Partial<Record<WidgetType, readonly PixelField[]>> = {
   track_map: [
     { path: 'line_width_px', kind: 'uint16', floorWhenPositive: true },
     { path: 'car_size_px', kind: 'uint16', floorWhenPositive: true },
-    { path: 'player_size_px', kind: 'uint16', floorWhenPositive: true }
+    { path: 'player_size_px', kind: 'uint16', floorWhenPositive: true },
+    { path: 'position_font.size_px', kind: 'uint16', minimum: 1, maximum: MAXIMUM_FONT_SIZE_PX }
   ]
 }
 

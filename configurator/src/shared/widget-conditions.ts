@@ -7,8 +7,8 @@ export {
   MAXIMUM_HOLD_MS
 } from './configuration-schema'
 
-export const BOOLEAN_OPERATORS: readonly ConditionOperator[] = ['equal', 'not_equal']
-export const BITMASK_OPERATORS: readonly ConditionOperator[] = ['bit_set', 'equal', 'not_equal']
+export const BOOLEAN_OPERATORS: readonly ConditionOperator[] = ['equal', 'not_equal', 'unavailable']
+export const BITMASK_OPERATORS: readonly ConditionOperator[] = ['bit_set', 'equal', 'not_equal', 'unavailable']
 export const NUMBER_OPERATORS: readonly ConditionOperator[] = CONDITION_OPERATOR_VALUES.filter(
   (operator) => operator !== 'bit_set'
 )

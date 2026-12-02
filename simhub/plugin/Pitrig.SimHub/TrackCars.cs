@@ -29,15 +29,26 @@ namespace Pitrig.SimHub
             var opponents = (status.Opponents ?? new List<Opponent>())
                 .Where(car => car.TrackPositionPercent.HasValue && car.IsConnected && car.IsCarInGarage != true)
                 .ToList();
-            var classes = Standings.ClassIndices(opponents.Where(car => car.Position > 0).ToList());
+            var classes = Standings.ClassIndices(RacePlaces.Overall(opponents));
             var racing = status.SessionTypeName?.IndexOf(RaceSession, StringComparison.OrdinalIgnoreCase) >= 0;
+            var classmates = RacePlaces.Classmates(status.Opponents, player);
+            var ahead = RacePlaces.Neighbour(classmates, player, -1);
+            var behind = RacePlaces.Neighbour(classmates, player, 1);
+            var here = player?.TrackPositionPercent ?? status.TrackPositionPercent;
             var entries = opponents
-                .OrderBy(car => car.Id, StringComparer.Ordinal)
+                .OrderBy(car => Standings.Place(car) > 0 ? 0 : 1)
+                .ThenBy(Standings.Place)
+                .ThenBy(car => car.Id, StringComparer.Ordinal)
                 .Select(car => Encode(car.TrackPositionPercent.Value, car.IsCarInPitLane,
-                    car.IsPlayer ? Player : Role(car, player, racing), ClassOf(car, classes)))
+                    car.IsPlayer ? Player : Role(car, player, racing, ahead, behind, here), ClassOf(car, classes)))
                 .ToList();
             var playerMissing = player?.IsCarInGarage != true && !opponents.Any(car => car.IsPlayer);
-            if (playerMissing) entries.Add(Encode(status.TrackPositionPercent, status.IsInPitLane > 0, Player, 0));
+            if (playerMissing)
+            {
+                var standing = player == null ? 0 : Standings.Place(player);
+                var place = standing > 0 ? Math.Min(entries.Count, standing - 1) : entries.Count;
+                entries.Insert(place, Encode(status.TrackPositionPercent, status.IsInPitLane > 0, Player, 0));
+            }
             for (var field = 0; field < FieldCount; field += 1)
             {
                 var text = string.Concat(entries.Skip(field * CarsPerField).Take(CarsPerField));
@@ -46,19 +57,22 @@ namespace Pitrig.SimHub
             return fields;
         }
 
-        private static int Role(Opponent car, Opponent player, bool racing)
+        private static int Role(Opponent car, Opponent player, bool racing, Opponent ahead, Opponent behind, double here)
         {
             if (player == null) return Car;
-            var sameClass = string.Equals(car.CarClass, player.CarClass, StringComparison.Ordinal);
-            if (sameClass && car.PositionInClass > 0 && player.PositionInClass > 0)
-            {
-                if (car.PositionInClass == player.PositionInClass - 1) return Ahead;
-                if (car.PositionInClass == player.PositionInClass + 1) return Behind;
-            }
+            if (ReferenceEquals(car, ahead)) return Ahead;
+            if (ReferenceEquals(car, behind)) return Behind;
             if (!racing || !car.CurrentLapHighPrecision.HasValue || !player.CurrentLapHighPrecision.HasValue) return Car;
-            var laps = car.CurrentLapHighPrecision.Value - player.CurrentLapHighPrecision.Value;
+            var laps = LapsAway(car.CurrentLapHighPrecision.Value - player.CurrentLapHighPrecision.Value,
+                car.TrackPositionPercent.Value - here);
             if (laps >= 1) return Lapping;
             return laps <= -1 ? Lapped : Car;
+        }
+
+        private static double LapsAway(double distance, double spacing)
+        {
+            var nearest = spacing - Math.Floor(spacing + 0.5);
+            return Math.Round(distance - nearest);
         }
 
         private static int ClassOf(Opponent car, Dictionary<string, int> classes)

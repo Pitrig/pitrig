@@ -14,6 +14,13 @@ export function stepFailure<T>(code: SaveToBoardError['code'], message: string):
   return { ok: false, result: saveFailure(code, message) }
 }
 
+export function uploadFailure<T>(
+  code: 'font_upload_failed' | 'image_upload_failed',
+  error: { code: string; message: string }
+): SaveStep<T> {
+  return stepFailure(error.code === 'cancelled' ? 'cancelled' : code, error.message)
+}
+
 export function withMessage(result: SaveToBoardResult, message: string): SaveToBoardResult {
   return result.ok ? result : { ok: false, error: { ...result.error, message } }
 }

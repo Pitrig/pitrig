@@ -1,5 +1,8 @@
+import { MAXIMUM_CONTROL_BINDINGS, MAXIMUM_INPUT_BUTTONS } from '@shared/configuration-schema'
 import {
+  BUTTON_TEXT_LIMIT,
   SIMULATION_PAYLOAD_LIMIT,
+  type ButtonAction,
   type TelemetryBridgeStartRequest,
   type TelemetryInterest,
   type TelemetrySimulation
@@ -230,7 +233,30 @@ export function isTelemetryInterest(value: unknown): value is TelemetryInterest 
     typeof interest.inputs === 'boolean' &&
     (interest.running === null || isBindingList(interest.running)) &&
     isBindingList(interest.draft) &&
-    isWiring(interest.wiring)
+    isWiring(interest.wiring) &&
+    isButtonActions(interest.does) &&
+    (interest.turns === null || isButtonText(interest.turns))
+  )
+}
+
+function isButtonText(value: unknown): value is string {
+  return typeof value === 'string' && value.length <= BUTTON_TEXT_LIMIT
+}
+
+function isButtonActions(value: unknown): boolean {
+  return (
+    Array.isArray(value) &&
+    value.length <= MAXIMUM_CONTROL_BINDINGS &&
+    value.every((entry: Partial<ButtonAction> | null) => {
+      const button = entry?.button
+      return (
+        typeof button === 'number' &&
+        Number.isInteger(button) &&
+        button >= 1 &&
+        button <= MAXIMUM_INPUT_BUTTONS &&
+        isButtonText(entry?.text)
+      )
+    })
   )
 }
 

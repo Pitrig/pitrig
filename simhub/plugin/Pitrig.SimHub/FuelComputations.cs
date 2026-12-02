@@ -6,10 +6,16 @@ namespace Pitrig.SimHub
     internal static class FuelComputations
     {
         private const string PerLap = "DataCorePlugin.Computed.Fuel_LitersPerLap";
+        private const string LapsRemainingProperty = "DataCorePlugin.Computed.Fuel_RemainingLaps";
+        private const string TimeRemainingProperty = "DataCorePlugin.Computed.Fuel_RemainingTime";
+        private const string TeamLinqAverage = "Fuel.Average5";
+        private const string TeamLinqPerLap = "Fuel.PerLap";
+        private const string TeamLinqAverageHeld = "Held.FuelAverage5";
+        private const string TeamLinqPerLapHeld = "Held.FuelPerLap";
 
         public static double? Required(TelemetryState state)
         {
-            return LapsLeft(state) * PerLapFuel(state);
+            return (LapsLeft(state) + state.FuelMarginLaps) * PerLapFuel(state);
         }
 
         public static double? ToAdd(TelemetryState state)
@@ -33,11 +39,37 @@ namespace Pitrig.SimHub
             var status = state.Status;
             var perLap = PerLapFuel(state);
             if (status == null || perLap == null) return null;
-            if (status.IsInPitLane > 0 || status.IsInPit > 0) return false;
+            if (status.IsInPitLane > 0 || status.IsInPit > 0 || status.CompletedLaps < 1) return false;
             var usable = status.Fuel - state.FuelMargin;
             if (usable >= Required(state)) return false;
             var lapToGo = 1 - Math.Max(0, Math.Min(1, status.TrackPositionPercent));
-            return usable / perLap.Value - lapToGo < 1;
+            return usable / perLap.Value - lapToGo < 1 + state.FuelMarginLaps;
+        }
+
+        public static bool? AverageHeld(TelemetryState state)
+        {
+            if (state.Status == null) return null;
+            return TeamLinq.Flag(state,
+                TeamLinq.Positive(state, TeamLinqAverage) != null ? TeamLinqAverageHeld : TeamLinqPerLapHeld);
+        }
+
+        public static object LapsRemaining(TelemetryState state)
+        {
+            return state.Status?.Fuel / SharedPerLap(state) ?? state.Manager.GetPropertyValue(LapsRemainingProperty);
+        }
+
+        public static object TimeRemaining(TelemetryState state)
+        {
+            var reported = state.Manager.GetPropertyValue(TimeRemainingProperty);
+            var shared = SharedPerLap(state);
+            if (state.Status == null || shared == null) return reported;
+            var own = Computed.Number(state.Manager.GetPropertyValue(PerLap));
+            if (own > 0 && reported is TimeSpan time && time > TimeSpan.Zero)
+            {
+                return TimeSpan.FromSeconds(time.TotalSeconds * own.Value / shared.Value);
+            }
+            var seconds = state.Status.Fuel / shared * TimingComputations.LapSeconds(state);
+            return seconds == null ? reported : TimeSpan.FromSeconds(seconds.Value);
         }
 
         private static double? LapsLeft(TelemetryState state)
@@ -45,7 +77,8 @@ namespace Pitrig.SimHub
             switch (SessionComputations.TimedSession(state))
             {
                 case true:
-                    return TimingComputations.LapsToFlag(state) - LapDriven(state);
+                    return (TimingComputations.LeaderLapsToFlag(state) ?? TimingComputations.LapsToFlag(state)) -
+                           LapDriven(state);
                 case false:
                     return TimingComputations.RaceLapsRemaining(state);
                 default:
@@ -64,8 +97,15 @@ namespace Pitrig.SimHub
 
         private static double? PerLapFuel(TelemetryState state)
         {
+            var shared = SharedPerLap(state);
+            if (shared != null) return shared;
             var perLap = Computed.Number(state.Manager.GetPropertyValue(PerLap));
             return perLap > 0 ? perLap : null;
+        }
+
+        private static double? SharedPerLap(TelemetryState state)
+        {
+            return TeamLinq.Positive(state, TeamLinqAverage) ?? TeamLinq.Positive(state, TeamLinqPerLap);
         }
 
         private static double Capacity(TelemetryState state)

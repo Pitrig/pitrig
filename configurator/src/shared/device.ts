@@ -1,3 +1,4 @@
+import type { DeviceError } from './device-error'
 import type { DisplayPanel, SessionDisplayPanel } from './display-panel'
 import type { FirmwareUpdateState } from './firmware-update'
 import type { ImageAssetState } from './image-assets'
@@ -11,6 +12,8 @@ import type {
   BoardId,
   ConfigurationDocumentId
 } from './configuration-schema'
+
+export type { DeviceBoardChoice, DeviceError, DeviceErrorCode } from './device-error'
 
 export const DEVICE_LIST_PORTS_CHANNEL = 'device:list-ports' as const
 export const DEVICE_GET_STATE_CHANNEL = 'device:get-state' as const
@@ -61,29 +64,6 @@ export type DeviceStatus =
   | 'connected'
   | 'disconnecting'
   | 'error'
-
-export type DeviceErrorCode =
-  | 'board_busy'
-  | 'board_refused'
-  | 'busy'
-  | 'cancelled'
-  | 'configuration_rejected'
-  | 'damaged_reply'
-  | 'invalid_request'
-  | 'multiple_devices'
-  | 'no_answer'
-  | 'no_device'
-  | 'not_pitrig'
-  | 'permission_denied'
-  | 'port_busy'
-  | 'port_missing'
-  | 'serial_error'
-
-export interface DeviceError {
-  code: DeviceErrorCode
-  message: string
-  token?: string
-}
 
 export const DEVICE_ACTIVITIES = [
   'connect',

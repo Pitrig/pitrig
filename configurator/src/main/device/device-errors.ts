@@ -1,4 +1,5 @@
 import type {
+  DeviceBoardChoice,
   DeviceError,
   DeviceErrorCode,
   DeviceResult
@@ -9,7 +10,9 @@ export class DeviceServiceError extends Error {
   constructor(
     readonly code: DeviceErrorCode,
     message: string,
-    readonly token?: string
+    readonly token?: string,
+    readonly boards?: DeviceBoardChoice[],
+    readonly port?: string
   ) {
     super(message)
   }
@@ -23,12 +26,20 @@ export function failure<T>(error: DeviceError): DeviceResult<T> {
   return { ok: false, error }
 }
 
+export function toPortError(error: unknown, port: string): DeviceError {
+  const deviceError = toDeviceError(error)
+  if (deviceError.code !== 'port_busy') return deviceError
+  return { ...deviceError, port, message: t('device.deviceScan.portInUse', { port }) }
+}
+
 export function toDeviceError(error: unknown): DeviceError {
   if (error instanceof DeviceServiceError) {
     return {
       code: error.code,
       message: error.message,
-      ...(error.token === undefined ? {} : { token: error.token })
+      ...(error.token === undefined ? {} : { token: error.token }),
+      ...(error.boards === undefined ? {} : { boards: error.boards }),
+      ...(error.port === undefined ? {} : { port: error.port })
     }
   }
 

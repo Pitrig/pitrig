@@ -1,19 +1,17 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { Copy, Redo2, Trash2, Undo2 } from 'lucide-react'
-import { BOARD_PROFILES, type PitrigBoardId } from '@shared/device'
-import { useWorkspaceStore } from '@/app/workspace/workspace-store'
-import {
-  createConfiguration,
-  openConfigurationFile
-} from '@/features/configuration/configuration-actions'
-import { BoardChoice } from './BoardPicker'
+import { BOARD_PROFILES } from '@shared/device'
+import { EmptyCanvas } from './EmptyCanvas'
+import { StarterOverlay } from './StarterOverlay'
+import { useStartStore } from './start-store'
+import { isEmptyDashboard } from '@/features/templates/empty-dashboard'
 import { duplicateWidget, findWidget, useDashboardEditorStore } from '../dashboard-editor'
 import { documentFonts } from '@shared/document-fonts'
 import { useFontFaceStore } from '@/features/font-library/font-face-store'
 import { deleteSelection } from './menu-entries'
 import { usePreviewAssetStore } from './preview-assets'
 import { Widgets } from './PreviewCanvas'
-import { ArrangeToolbar } from './PreviewChrome'
+import { ArrangeToolbar, ToolbarTabs } from './PreviewChrome'
 import { CanvasStatusBar } from './CanvasStatusBar'
 import { ToolPalette } from './ToolPalette'
 import { Button } from '@/components/ui/button'
@@ -64,15 +62,20 @@ export function DisplayPreview(): React.JSX.Element {
   const selectedExists =
     liveSelection.length > 0 ||
     (selection?.type === 'widget' && Boolean(findWidget(configuration, selection.id)))
-  const displayRatio = display
-    ? display.width / display.height
-    : 16 / 9
+  const dismissed = useStartStore((state) => state.dismissed)
+  const resetStart = useStartStore((state) => state.reset)
+  const hasConfiguration = Boolean(configuration)
+  useEffect(() => {
+    if (!hasConfiguration) resetStart()
+  }, [hasConfiguration, resetStart])
+  const showStarters = Boolean(display && configuration) && !dismissed && isEmptyDashboard(configuration)
 
   return (
     <Card className="flex h-full w-full flex-col bg-background/70">
       <CardHeader className="flex-none gap-2 py-3">
-        <div className="flex items-center justify-between gap-3">
-          <CardTitle>{t('canvas.displayPreview.displayPreview')}</CardTitle>
+        <CardTitle className="sr-only">{t('canvas.displayPreview.displayPreview')}</CardTitle>
+        <div className="flex h-8 items-center gap-3">
+          {configuration ? <ToolbarTabs /> : <div className="flex-1" />}
           <div className="flex flex-none gap-1">
             <Button className="size-8 p-0" variant="outline" disabled={!canUndo} title={t('canvas.displayPreview.undoCmdCtrlZ')} onClick={() => undo()}>
               <Undo2 className="size-4" aria-hidden />
@@ -117,7 +120,7 @@ export function DisplayPreview(): React.JSX.Element {
         </div>
         {configuration ? <ArrangeToolbar /> : null}
       </CardHeader>
-      <CardContent className="flex min-h-0 flex-1 flex-col gap-2 px-4 pb-4">
+      <CardContent className="@container/preview flex min-h-0 flex-1 flex-col gap-2 px-4 pb-4">
         <div className="flex min-h-0 flex-1 gap-2">
           <ToolPalette enabled={Boolean(display && configuration)} />
           <div
@@ -126,68 +129,28 @@ export function DisplayPreview(): React.JSX.Element {
           >
             <div
               className="relative overflow-hidden rounded-md border bg-black shadow-2xl"
-              style={{
-                width: `min(100cqw, calc(100cqh * ${displayRatio}))`,
-                aspectRatio: display
-                  ? `${display.width} / ${display.height}`
-                  : '16 / 9'
-              }}
+              style={
+                display && configuration
+                  ? {
+                      width: `min(100cqw, calc(100cqh * ${display.width / display.height}))`,
+                      aspectRatio: `${display.width} / ${display.height}`
+                    }
+                  : { width: '100%', height: '100%' }
+              }
             >
               {display && configuration ? (
                 <Widgets configuration={configuration} display={display} />
               ) : (
                 <EmptyCanvas />
               )}
+              {showStarters && display && configuration ? (
+                <StarterOverlay board={configuration.board} display={display} />
+              ) : null}
             </div>
           </div>
         </div>
         {display && configuration ? <CanvasStatusBar display={display} /> : null}
       </CardContent>
     </Card>
-  )
-}
-
-
-function EmptyCanvas(): React.JSX.Element {
-  const session = useDeviceStore((state) => state.session)
-  const offlineBoard = useDeviceStore((state) => state.offlineBoard)
-  const setOfflineBoard = useDeviceStore((state) => state.setOfflineBoard)
-  const setDashboardView = useWorkspaceStore((state) => state.setDashboardView)
-  const [message, setMessage] = useState<string>()
-  const board = session?.info.boardId ?? offlineBoard ?? ''
-
-  return (
-    <div className="flex size-full flex-col items-center justify-center gap-3 p-4 text-center">
-      <p className="text-sm text-zinc-400">{t('canvas.displayPreview.noDashboardOpen')}</p>
-      {session ? (
-        <p className="max-w-xs text-[11px] text-zinc-500">
-          {t('canvas.displayPreview.authoringForTheConnectedBoardid', { boardId: session.info.boardId })}
-        </p>
-      ) : (
-        <BoardChoice
-          value={board as PitrigBoardId | ''}
-          onChange={(next) => {
-            setOfflineBoard(next || undefined)
-            setMessage(undefined)
-          }}
-        />
-      )}
-      <div className="flex flex-wrap items-center justify-center gap-2">
-        <Button
-          disabled={!board}
-          title={board ? undefined : t('canvas.displayPreview.chooseABoardFirst')}
-          onClick={() => void createConfiguration(board as PitrigBoardId).then((feedback) => setMessage(feedback.message))}
-        >
-          {t('canvas.displayPreview.newDashboard')}</Button>
-        <Button
-          variant="outline"
-          onClick={() => void openConfigurationFile().then((result) => setMessage(result?.message))}
-        >
-          {t('modules.noConfiguration.openFile')}</Button>
-        <Button variant="outline" onClick={() => setDashboardView('templates')}>
-          {t('canvas.displayPreview.browseTemplates')}</Button>
-      </div>
-      {message ? <p className="max-w-xs text-[11px] text-zinc-500">{message}</p> : null}
-    </div>
   )
 }

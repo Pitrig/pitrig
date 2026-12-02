@@ -181,7 +181,7 @@ export function InsertScreenDialog(): React.JSX.Element | null {
                     >
                       <span className="h-16 w-24 flex-none overflow-hidden rounded border bg-black/40 p-1">
                         <PreviewImageOverrides.Provider value={images}>
-                          <ScreenView screen={screen} display={display} />
+                          <ScreenView screen={screen} display={display} configuration={document} />
                         </PreviewImageOverrides.Provider>
                       </span>
                       <span className="min-w-0 flex-1">

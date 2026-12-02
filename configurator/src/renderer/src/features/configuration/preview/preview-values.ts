@@ -1,9 +1,11 @@
+import { colorAlpha, cssColor } from '@shared/color-alpha'
 import { type FontSpec, type TextAlignment, type WidgetConfiguration } from '@shared/configuration-schema'
 import { type TelemetryValue, UNAVAILABLE, conditionValue } from '@shared/telemetry-value'
 import { type AuthoredStyle, type ResolvedStyle, type StyledFrame, blinkVisible, matchedCondition, resolveWidgetStyle } from '@shared/widget-style'
 import { previewFontFamily } from '@/features/font-library/font-face-store'
 import { liveElapsedMs, readLiveValue, telemetryIsLive } from '@/features/telemetry/live-telemetry'
 import { DEFAULT_BORDER_COLOR, DEFAULT_FILL_COLOR, DEFAULT_TEXT_COLOR } from './preview-theme'
+import { readSampleValue } from './sample-values'
 import { type GlyphMetrics, measureGlyphs } from './text-metrics'
 
 export const DEFAULT_CAPTION_FONT_SIZE_PX = 12
@@ -27,6 +29,18 @@ export function createLiveValues(revision: number): PreviewValues {
   return valuesFrom(revision, readLiveValue, telemetryIsLive, liveElapsedMs, liveRuleStates)
 }
 
+export const SAMPLE_PREVIEW_VALUES: PreviewValues = valuesFrom(
+  0,
+  readSampleValue,
+  () => false,
+  () => 0,
+  undefined
+)
+
+export function canvasValues(revision: number, sampled: boolean): PreviewValues {
+  return sampled && !telemetryIsLive() ? SAMPLE_PREVIEW_VALUES : createLiveValues(revision)
+}
+
 interface RuleState {
   held?: ResolvedStyle
   holdUntilMs: number
@@ -43,13 +57,14 @@ function heldStyle(
   frame: StyledFrame,
   authored: AuthoredStyle,
   value: number | undefined,
-  nowMs: number
+  nowMs: number,
+  present: boolean
 ): { style: ResolvedStyle; blinkStartedMs: number } {
-  const resolved = resolveWidgetStyle(frame, authored, value)
+  const resolved = resolveWidgetStyle(frame, authored, value, present)
   const id = frame.id
   if (id === undefined || states === undefined) return { style: resolved, blinkStartedMs: 0 }
   const previous = states.get(id)
-  const rule = matchedCondition(frame, value)
+  const rule = matchedCondition(frame, value, present)
   const held =
     rule === undefined && previous?.held !== undefined && nowMs < previous.holdUntilMs
       ? previous.held
@@ -81,9 +96,10 @@ function valuesFrom(
     elapsedMs,
     numberFor: (source) => conditionValue(read(source?.binding)),
     styleFor: (frame, authored) => {
-      const watched = conditionValue(read(frame.condition_source?.binding))
+      const reading = read(frame.condition_source?.binding)
+      const watched = conditionValue(reading)
       const nowMs = elapsedMs()
-      const { style, blinkStartedMs } = heldStyle(states, frame, authored, watched, nowMs)
+      const { style, blinkStartedMs } = heldStyle(states, frame, authored, watched, nowMs, reading.available)
       return { ...style, visible: blinkVisible(style, nowMs - blinkStartedMs) }
     }
   }
@@ -155,7 +171,7 @@ export function centerOffset(available: number, size: number): number {
 }
 
 export function normalizeColor(color: string | undefined): string | undefined {
-  return color === '#00000000' ? 'transparent' : color
+  return colorAlpha(color) === 0 ? 'transparent' : cssColor(color)
 }
 
 interface Box {

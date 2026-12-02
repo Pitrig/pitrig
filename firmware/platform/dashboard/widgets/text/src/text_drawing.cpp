@@ -106,7 +106,9 @@ void draw_value(lv_event_t* const event) {
   dsc.font = state->font;
   const bool unavailable_painted =
       state->showing_unavailable && state->unavailable_color != configuration::kTransparentColor;
-  dsc.color = lv_color_hex(unavailable_painted ? state->unavailable_color : state->color);
+  const std::uint32_t painted = unavailable_painted ? state->unavailable_color : state->color;
+  dsc.color = lv_color_hex(painted);
+  dsc.opa = configuration::color_alpha(painted);
   dsc.align = state->full_width ? lv_text_alignment(state->alignment) : LV_TEXT_ALIGN_LEFT;
   dsc.flag = LV_TEXT_FLAG_EXPAND;
   const lv_area_t area = value_area(*state, content);

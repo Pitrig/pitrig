@@ -10,6 +10,7 @@
 #include "led_geometry.hpp"
 #include "led_output.hpp"
 #include "rgb_leds.hpp"
+#include "value_conditions.hpp"
 
 namespace pitrig::rgb_leds {
 
@@ -84,7 +85,7 @@ struct ColorRuleState {
 };
 
 [[nodiscard]] LayerColors colors_of(const configuration::LedEffect& effect,
-                                    std::optional<double> watched, ColorRuleState& state,
+                                    const conditions::Watched& watched, ColorRuleState& state,
                                     std::uint64_t now_us);
 
 [[nodiscard]] Surface surface_of(led::Output& output, const led::Matrix& matrix, const Area& area,

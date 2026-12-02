@@ -16,6 +16,8 @@ namespace pitrig::dashboard_composition {
 namespace {
 
 constexpr char kTag[] = "dashboard";
+constexpr std::array<char, 11> kPositionDigits{"0123456789"};
+constexpr std::array<char, 48> kTableCharacters{"0123456789+-.:/ ABCDEFGHIJKLMNOPQRSTUVWXYZ LAPS"};
 
 using ReferencedImages =
     std::array<const image_assets::ImageAsset*, configuration::kMaximumImageWidgets>;
@@ -84,6 +86,18 @@ void for_each_configured_font(const configuration::ApplicationConfiguration& con
       visit_font(widget.value.font, widget.sources[source].transform.suffix, visit);
     }
   }
+  for (std::size_t index = 0; index < dashboard.track_map_widget_count; ++index) {
+    const configuration::TrackMapWidgetConfiguration& map = dashboard.track_map_widgets[index];
+    if (map.position_color != configuration::kTransparentColor) {
+      visit_font(map.position_font, kPositionDigits, visit);
+    }
+  }
+  for (std::size_t index = 0; index < dashboard.table_widget_count; ++index) {
+    const configuration::TableWidgetConfiguration& table = dashboard.table_widgets[index];
+    for (std::size_t column = 0; column < table.column_count; ++column) {
+      visit_font(table.columns[column].font, kTableCharacters, visit);
+    }
+  }
   for_each_caption(dashboard, [&visit](const configuration::WidgetTitleStyle& title) {
     visit_font(title.font, title.text, visit);
   });
@@ -98,6 +112,20 @@ void for_each_configured_font(const configuration::ApplicationConfiguration& con
   for (std::size_t index = 0; index < dashboard.text_widget_count; ++index) {
     if (!installed(dashboard.text_widgets[index].value.font)) {
       return false;
+    }
+  }
+  for (std::size_t index = 0; index < dashboard.track_map_widget_count; ++index) {
+    const configuration::TrackMapWidgetConfiguration& map = dashboard.track_map_widgets[index];
+    if (map.position_color != configuration::kTransparentColor && !installed(map.position_font)) {
+      return false;
+    }
+  }
+  for (std::size_t index = 0; index < dashboard.table_widget_count; ++index) {
+    const configuration::TableWidgetConfiguration& table = dashboard.table_widgets[index];
+    for (std::size_t column = 0; column < table.column_count; ++column) {
+      if (!installed(table.columns[column].font)) {
+        return false;
+      }
     }
   }
   bool complete = true;

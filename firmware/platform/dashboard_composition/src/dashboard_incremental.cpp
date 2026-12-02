@@ -105,6 +105,9 @@ bool apply_incremental(const configuration::ApplicationConfiguration& previous,
   if (after.screen_count < before.screen_count) {
     return decline("screen removed");
   }
+  if (after.shared_layer_count != before.shared_layer_count) {
+    return decline("shared layers added or removed");
+  }
   if (after.screen_count > before.screen_count && !add_screens(before, next, dashboard)) {
     return decline("screen could not be added");
   }
@@ -119,6 +122,8 @@ bool apply_incremental(const configuration::ApplicationConfiguration& previous,
   }
   dashboard.navigation.clear_actions();
   dashboard.navigation.set_transition(after.transition);
+  dashboard.navigation.set_loop(screens::loop_mask(next));
+  screens::attach_layers(next, dashboard);
   if (had_slots) {
     dashboard.slots.clear();
   }
@@ -186,6 +191,22 @@ bool apply_incremental(const configuration::ApplicationConfiguration& previous,
   assets::release_unused_fonts(next, dashboard.fonts);
   display::restart_frame_mode_choice(dashboard.slot.layout.display);
   return true;
+}
+
+void follow_configuration(const configuration::ApplicationConfiguration& from,
+                          const configuration::ApplicationConfiguration& to, Dashboard& dashboard) {
+  if (&from == &to || !lvgl_port_lock(0)) {
+    return;
+  }
+  dashboard.widgets.follow(reinterpret_cast<std::uintptr_t>(&from),
+                           reinterpret_cast<std::uintptr_t>(&to),
+                           sizeof(configuration::ApplicationConfiguration));
+  for (WidgetStorage* const storage : storages(dashboard)) {
+    if (storage->dashboard == &from.dashboard) {
+      storage->dashboard = &to.dashboard;
+    }
+  }
+  lvgl_port_unlock();
 }
 
 }

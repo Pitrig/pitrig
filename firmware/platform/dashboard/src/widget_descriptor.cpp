@@ -108,6 +108,16 @@ bool WidgetManager::sync_count(const configuration::WidgetType type, const std::
   return false;
 }
 
+void WidgetManager::follow(const std::uintptr_t from, const std::uintptr_t to,
+                           const std::size_t size) const {
+  for (std::size_t entry = 0; entry < count_; ++entry) {
+    const Entry& candidate = entries_[entry];
+    if (candidate.created && candidate.descriptor.follow != nullptr) {
+      candidate.descriptor.follow(candidate.descriptor.context, from, to, size);
+    }
+  }
+}
+
 void WidgetManager::wake_all() const {
   for (std::size_t entry = 0; entry < count_; ++entry) {
     const Entry& candidate = entries_[entry];

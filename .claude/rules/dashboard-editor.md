@@ -5,13 +5,15 @@ paths:
 
 # Dashboard editor guidance
 
-`features/configuration/` is split five ways, each with its own directory.
+`features/configuration/` is split six ways, each with its own directory.
 
 - `preview/` draws the canvas: `PreviewCanvas` and its chrome, the pure
   geometry in `canvas-geometry.ts`, one renderer per widget type, and the parts
   a gesture needs — `snapping.ts`, where a move, a resize and a drawn corner
   all resolve (a neighbour's edge first, then a gap the row already has, then
-  the grid, within the level the box lives in); `ToolPalette` and
+  the grid, which pulls only near a line, within the level the box lives in);
+  `press-frame.ts`, which reads the client-to-logical scale and origin once at
+  the press and holds the 4 px threshold, so a click writes nothing; `ToolPalette` and
   `widget-creation.ts`, which turn a drawn box into a widget; `CanvasStatusBar`
   for the zoom and the snapping switches; and `ContextMenu` with its entries in
   `menu-entries.ts`, shared with the layer list.
@@ -37,6 +39,12 @@ paths:
   the geometry helpers are not in it, so `panel-store`, `snap-store`,
   `placement`, `geometry-commands` and `insert-template` are imported from their
   own modules.
+- `settings/` is the template-settings authoring: the inspector section, the
+  canvas banner and the cards, over `editor/template-settings*.ts`. A choice is
+  edited by showing it on the canvas; `template-settings-focus.ts` keeps the base
+  document aside, records the diff (`shared/template-settings.ts`) into the
+  choice and gives each choice its own undo history. Whatever replaces the
+  document clears it through `resetEditorState`.
 - `layers/` holds the layer list's parts under `LayersPanel.tsx`; `configs/`
   holds the Configs page's parts under `ConfigsPage.tsx` — the recent list
   (files and the library's copies in one list), the board line with `Load from
@@ -66,8 +74,10 @@ the selection and `goto_screen` at once. The canvas draws live telemetry
 whenever the SimHub plugin answers the bridge (`createLiveValues`, ADR
 0034), the widget's
 `unavailable_text` only for a value that stream lacks (`started`, as the board
-does after its first line), and each source's placeholder when it is not;
-template thumbnails and the insert ghost keep `createPreviewValues` and stay
-static. The
+does after its first line), and, with no bridge, the static
+`SAMPLE_PREVIEW_VALUES` (`sample-values.ts`) while the "Sample values" switch is
+on, else each source's placeholder;
+template thumbnails draw the sample values through `SampledPreview`, the insert
+ghost keeps `createPreviewValues`; all stay static. The
 user-facing behaviour is in `docs/device-configuration.md` under "Authoring in
 the configurator".

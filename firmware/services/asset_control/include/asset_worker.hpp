@@ -18,7 +18,7 @@ class Worker final {
   ~Worker();
 
   [[nodiscard]] bool attach(AssetControl& control);
-  [[nodiscard]] bool start();
+  [[nodiscard]] bool start(std::span<char> reply);
   void stop();
 
   [[nodiscard]] bool running() const { return task_ != nullptr; }
@@ -39,7 +39,7 @@ class Worker final {
   TaskHandle_t task_{};
   StaticTask_t task_state_{};
   std::array<StackType_t, kTaskStackSize / sizeof(StackType_t)> task_stack_{};
-  std::array<char, kReplyCapacity> reply_{};
+  std::span<char> reply_{};
 };
 
 }

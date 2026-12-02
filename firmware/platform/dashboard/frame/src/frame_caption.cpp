@@ -15,13 +15,14 @@ void Painter::bind_caption(const ValueReadCallback read, void* const context) {
 }
 
 void Painter::place_caption() {
-  const std::int32_t width = internal::caption_width(caption_layout_.font, caption_text_.data());
-  const Rect position = internal::caption_position(caption_layout_, width);
-  const bool masked = caption_mask_.present;
-  caption_mask_ = internal::caption_mask_for(caption_layout_, width, caption_mask_.rgb);
+  const CaptionLayout& layout = box_.caption_layout;
+  const std::int32_t width = internal::caption_width(layout.font, caption_text_.data());
+  const Rect position = internal::caption_position(layout, width);
+  const bool masked = box_.caption_mask.present;
+  box_.caption_mask = internal::caption_mask_for(layout, width, box_.caption_mask.rgb);
   lv_label_set_text_static(box_.caption, caption_text_.data());
   lv_obj_set_pos(box_.caption, position.x, position.y);
-  if (masked || caption_mask_.present) {
+  if (masked || box_.caption_mask.present) {
     lv_obj_invalidate(box_.container);
   }
 }
@@ -40,7 +41,7 @@ void Painter::render_caption() {
   caption_rendered_ = true;
   value_text::Buffer next{};
   if (!value_text::transform_value(kPlainText, value, next) || next.front() == '\0') {
-    value_text::copy_text(next, caption_fallback_);
+    value_text::copy_text(next, config_->title.text);
   }
   if (next == caption_text_) {
     return;

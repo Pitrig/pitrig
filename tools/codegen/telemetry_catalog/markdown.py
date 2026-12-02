@@ -30,7 +30,7 @@ def generate_markdown(
         "",
     ]
     current_category = None
-    for field in fields:
+    for field in document.get("_all", fields):
         category = field["category"]
         if category != current_category:
             current_category = category
@@ -43,8 +43,14 @@ def generate_markdown(
                 ]
             )
         description = field["description"].replace("|", "\\|")
+        source = field["name"]
+        if "derived" in field:
+            source = field["derived"]["from"]
+            rule = field["derived"]
+            part = f"bit {rule['bit']}" if "bit" in rule else f"column {rule['column']}"
+            description += f" Derived from `{source}`, {part}; never sent."
         lines.append(
-            f"| `{field['name']}` | `{field['wire_id']}` | `{field['type']}` | `{field['unit']}` | `{field['rate']}` | `{field['availability']}` | {games_cell(mappings[field['name']], games)} | {description} |"
+            f"| `{field['name']}` | `{field['wire_id']}` | `{field['type']}` | `{field['unit']}` | `{field['rate']}` | `{field['availability']}` | {games_cell(mappings[source], games)} | {description} |"
         )
     lines.append("")
     return "\n".join(lines)

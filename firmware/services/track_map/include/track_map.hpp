@@ -26,9 +26,12 @@ inline constexpr std::size_t kPieceDigits = 59;
 inline constexpr std::int32_t kGridSize = 4096;
 inline constexpr std::uint32_t kLapUnits = 4096;
 
-inline constexpr std::string_view kOutlineField = "track.map.outline";
+inline constexpr std::string_view kOutlineField = telemetry::system_fields::kTrackMapOutline.wire;
+inline constexpr std::string_view kOrderField =
+    telemetry::system_fields::kTrackMapCarsByPosition.wire;
 inline constexpr std::array<std::string_view, kCarFields> kCarFieldNames{
-    "track.map.cars_1", "track.map.cars_2", "track.map.cars_3", "track.map.cars_4"};
+    telemetry::system_fields::kTrackMapCars1.wire, telemetry::system_fields::kTrackMapCars2.wire,
+    telemetry::system_fields::kTrackMapCars3.wire, telemetry::system_fields::kTrackMapCars4.wire};
 
 struct Point {
   std::int16_t x{};
@@ -108,6 +111,7 @@ class Service final {
   }
   [[nodiscard]] std::uint32_t copy_outline(Outline& destination) const;
   [[nodiscard]] std::size_t read_cars(std::span<Car> destination) const;
+  [[nodiscard]] bool ordered() const { return ordered_.load(std::memory_order_acquire); }
 
  private:
   static void on_telemetry_updated(const events::Event& event, void* context);
@@ -119,11 +123,13 @@ class Service final {
   const telemetry::ITelemetryReader& telemetry_;
   events::EventBus& event_bus_;
   telemetry::Handle outline_handle_{};
+  telemetry::Handle order_handle_{};
   std::array<telemetry::Handle, kCarFields> car_handles_{};
   events::Subscription subscription_{};
   Storage* storage_{};
   mutable std::mutex mutex_;
   std::atomic<std::uint32_t> generation_{0};
+  std::atomic<bool> ordered_{false};
 };
 
 }

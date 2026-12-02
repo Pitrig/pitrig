@@ -10,8 +10,26 @@
       "disconnect": "Rozłącz",
       "disconnecting": "Rozłączanie…",
       "connectedAt": "{displayName} z szybkością {baudRate}",
-      "scanningAt": "Skanowanie {displayName} z szybkością {baudRate}",
-      "disconnected": "Urządzenie rozłączone"
+      "disconnected": "Urządzenie rozłączone",
+      "lookingOn": "Szukam na {port} ({attempt} z {total})…",
+      "lookingOnPort": "Szukam na {port}…",
+      "notice": {
+        "noBoard": "Płytka nie odpowiedziała",
+        "noBoardDetail": "Nowa płytka? Najpierw zainstaluj na niej Pitrig.",
+        "noPort": "Żadna płytka nie jest podłączona",
+        "noPortDetail": "Podłącz ją kablem USB do danych.",
+        "portBusy": "{port} jest zajęty",
+        "portBusyDetail": "Zamknij program, który go używa.",
+        "permission": "Brak uprawnień do portu",
+        "permissionLinux": "Dodaj użytkownika do grupy dialout i zaloguj się ponownie.",
+        "permissionOther": "Odłącz i podłącz płytkę ponownie. Zamknij inne programy, które jej używają.",
+        "tryAgain": "Spróbuj ponownie",
+        "installPitrig": "Zainstaluj Pitrig…"
+      },
+      "choice": {
+        "two": "Podłączono dwie płytki",
+        "many": "Podłączone płytki: {count}"
+      }
     },
     "status": {
       "disconnected": "rozłączono",
@@ -51,20 +69,19 @@
       }
     },
     "boardSyncDialog": {
-      "boardAndDraftDiffer": "Płytka i wersja robocza różnią się",
-      "showTheDraftOnThe": "Pokaż wersję roboczą na płytce",
-      "saveTheDraftToThe": "Zapisz wersję roboczą na płytce",
-      "decideLaterTheBoardKeeps": "Zdecyduj później — płytka zostaje przy tym, co ma",
-      "onBoardid": " na płytce {boardId}",
-      "takeTheBoardSConfiguration": "Przejmij konfigurację płytki",
-      "explanation": "{reason} Jeszcze nic nie zapisano ani nie zastosowano{board}. Wybierz, której wersji mają się trzymać obie strony.",
+      "showTheDraftOnThe": "Pokaż moją wersję roboczą na płytce, zapisz później",
+      "saveTheDraftToThe": "Zapisz moją wersję roboczą na płytce",
+      "takeTheBoardSConfiguration": "Użyj ustawień płytki",
       "reason": {
-        "connected": "Płytka ma inną konfigurację niż otwarta wersja robocza.",
-        "board_changed": "Zawartość płytki zmieniła się w trakcie edycji."
+        "connected": "Twoja wersja robocza różni się od tego, co ma {board}.",
+        "board_changed": "To, co ma {board}, zmieniło się podczas edycji."
       },
-      "documentDiffers": "Różnice: {label}",
       "mirrorTheDraftOnThe": "Pokaż wersję roboczą na płytce bez zapisywania jej",
-      "writeTheDraftToThe": "Zapisz wersję roboczą na płytce na stałe"
+      "writeTheDraftToThe": "Zapisz wersję roboczą na płytce na stałe",
+      "title": "Płytka ma inne ustawienia",
+      "theBoard": "płytka",
+      "canBringBack": "Możesz przywrócić swoją wersję roboczą",
+      "decideLater": "Zdecyduj później (Esc)"
     },
     "infoPage": {
       "info": "Informacje",
@@ -89,11 +106,17 @@
       "applyingToTheBoard": "Stosowanie na płytce…",
       "sendingToTheBoard": "Wysyłanie na płytkę…",
       "livePreviewFailedError": "Podgląd na żywo nie powiódł się: {error}",
-      "theBoardIsNotFollowing": "Płytka nie śledzi wersji roboczej. {liveApplyBlockedReason}"
+      "theBoardIsNotFollowing": "Płytka nie śledzi wersji roboczej. {liveApplyBlockedReason}",
+      "oneProblem": "1 problem",
+      "show": "Pokaż",
+      "boardNotFollowing": "Płytka nie nadąża",
+      "livePreviewFailed": "Podgląd na żywo nie działa"
     },
     "schemaBanner": {
       "updateTheBoardFirmware": "Zaktualizuj firmware płytki",
-      "explanation": "Firmware płytki odczytuje schemat konfiguracji {schema}, a ten konfigurator zapisuje schemat {expected}, więc jej konfigurację można tu odczytać, ale nie można jej zapisać na płytce. Aktualizacja płytki na stronie Firmware instaluje nowy firmware i przywraca konfigurację płytki."
+      "explanation": "Firmware płytki odczytuje schemat konfiguracji {schema}, a ten konfigurator zapisuje schemat {expected}, więc jej konfigurację można tu odczytać, ale nie można jej zapisać na płytce. Aktualizacja płytki na stronie Firmware instaluje nowy firmware i przywraca konfigurację płytki.",
+      "boardNewerTitle": "Ta płytka jest nowsza niż Pitrig",
+      "boardNewerExplanation": "Zaktualizuj Pitrig, aby zapisywać na niej."
     },
     "newerBoard": {
       "refused": "Konfigurację tej płytki ({documents}) zapisała nowsza wersja Pitrig, więc ta wersja nic nie zapisuje na płytce. Najpierw zaktualizuj Pitrig."
@@ -105,7 +128,10 @@
     "safeModeBanner": {
       "boardIsInSafeMode": "Płytka jest w trybie awaryjnym",
       "theLastOnePhase": ", ostatnie {phase}",
-      "explanation": "{failures}{phase}, więc płytka uruchomiła tylko połączenie szeregowe: bez dashboardu, bez modułów i bez przesyłania czcionek ani obrazów. Podgląd na żywo jest wyłączony. Zapisz na niej konfigurację — to wyzeruje licznik i uruchomi ją ponownie w zwykłym trybie."
+      "explanation": "{failures}{phase}, więc płytka uruchomiła tylko połączenie szeregowe: bez dashboardu, bez modułów i bez przesyłania czcionek ani obrazów. Podgląd na żywo jest wyłączony. Zapisz na niej konfigurację — to wyzeruje licznik i uruchomi ją ponownie w zwykłym trybie.",
+      "saveAndRestart": "Zapisz i uruchom ponownie",
+      "endedTitle": "Płytka wyszła z trybu awaryjnego",
+      "endedText": "Uruchomiła się z Twoją konfiguracją."
     },
     "assetInfoParsers": {
       "imageStatus": "stan obrazów",
@@ -146,7 +172,7 @@
       "noUsbSerialPortsWere": "Nie znaleziono portów szeregowych USB.",
       "noCompatiblePitrigDeviceResponded": "Nie odpowiedziała żadna zgodna płytka Pitrig.",
       "multiplePitrigDevicesWereFound": "Znaleziono kilka urządzeń Pitrig. Wybierz port ręcznie.",
-      "noPitrigDeviceWasFound": "Nie znaleziono urządzenia Pitrig."
+      "portInUse": "{port} jest zajęty. Zamknij program, który go używa."
     },
     "deviceService": {
       "font": "czcionek",
@@ -248,6 +274,7 @@
       "updateBoard": "Zaktualizuj płytkę"
     },
     "draftState": {
+      "boardIsNewer": "Ta płytka jest nowsza niż Pitrig. Zaktualizuj Pitrig, aby zapisywać na niej.",
       "theBoardFirmwareReadsSchema": "Firmware płytki odczytuje schemat konfiguracji {schema}, a ten konfigurator zapisuje {expected}. Najpierw zaktualizuj firmware płytki na stronie Firmware.",
       "connectAPitrigBoardTo": "Podłącz płytkę Pitrig, aby pokazać na niej wersję roboczą.",
       "theBoardIsInSafe": "Płytka jest w trybie awaryjnym. Nic nie wyświetla, dopóki nie zostanie naprawiona i uruchomiona ponownie.",
@@ -255,7 +282,12 @@
       "theDraftTargetsBoardThe": "Wersja robocza jest dla {board}, a płytka to {boardId}.",
       "theBoardLacksJoinSaving": "Na płytce brakuje czcionek {join}. Zapisanie zainstaluje czcionki.",
       "noLocalConfiguration": "Brak lokalnej konfiguracji.",
-      "theBoardLacksImages": "Na płytce nie ma jeszcze obrazów {images}. Zapisanie zainstaluje obrazy."
+      "theBoardLacksImages": "Na płytce nie ma jeszcze obrazów {images}. Zapisanie zainstaluje obrazy.",
+      "connectBeforeSaving": "Połącz płytkę Pitrig, aby zapisać.",
+      "localTargetsOtherBoard": "Ta wersja robocza jest dla: {board}, a połączona płytka to {boardId}. Przekształć wersję roboczą, aby przenieść układ.",
+      "anotherBoard": "innej płytki",
+      "noStorage": "Ta płytka nie może przechowywać konfiguracji.",
+      "alreadyMatches": "Wersja robocza jest taka sama jak na płytce."
     },
     "documentStatus": {
       "newer": "{label} — z nowszej wersji Pitrig",
@@ -636,14 +668,24 @@
         "playerRing": "Kolor jednopikselowej obwódki wokół kropki gracza. Bez ustawienia obwódka ma kolor tła, jak przy każdym innym samochodzie.",
         "ahead": "Samochód o jedno miejsce przed graczem w jego klasie. Bez ustawienia jest rysowany jak każdy inny.",
         "behind": "Samochód o jedno miejsce za graczem w jego klasie. Bez ustawienia jest rysowany jak każdy inny.",
-        "lapping": "Samochód, który przejechał co najmniej o okrążenie więcej niż gracz. Bez ustawienia jest rysowany jak każdy inny.",
-        "lapped": "Samochód, który przejechał co najmniej o okrążenie mniej niż gracz. Bez ustawienia jest rysowany jak każdy inny.",
+        "lapping": "Samochód co najmniej o okrążenie przed graczem, licząc od jego miejsca na torze. Bez ustawienia jest rysowany jak każdy inny.",
+        "lapped": "Samochód co najmniej o okrążenie za graczem, licząc od jego miejsca na torze. Bez ustawienia jest rysowany jak każdy inny.",
         "pitCar": "Samochód w alei serwisowej inny niż gracz. Bez ustawienia jest rysowany w kolorze, jaki miałby na torze, z połową intensywności.",
         "classes": "Gdy na torze jest więcej niż jedna klasa, wtyczka szereguje klasy według ich najlepszego okrążenia: klasa 1 jest najszybsza, a czwarta i każda wolniejsza dzielą klasę 4. Przy jednej klasie na torze kolory klas nie są stosowane.",
         "classColor": "Kolor samochodów w tej klasie. Kolor roli ma nad nim pierwszeństwo, a bez ustawienia zostaje kolor samochodu.",
         "fitRotation": "Obraca tor do kąta, przy którym najlepiej wypełnia obszar, sprawdzając co 5° od 0 do 175. Po wyłączeniu zostają osie samej gry.",
         "rotation": "Dodatkowy obrót zgodnie z ruchem wskazówek zegara po dopasowaniu. Potem tor jest ponownie dopasowywany do obszaru.",
-        "refresh": "Najkrótszy czas między dwoma przerysowaniami samochodów na płytce. Każdy samochód płynnie przesuwa się po okrążeniu między dwiema aktualizacjami z wtyczki, więc krótszy interwał porusza samochody płynniej; każde przerysowanie odświeża fragment, który zajmują samochody, więc dłuższy interwał kosztuje mniej czasu klatki na zatłoczonym ekranie."
+        "refresh": "Najkrótszy czas między dwoma przerysowaniami samochodów na płytce. Każdy samochód płynnie przesuwa się po okrążeniu między dwiema aktualizacjami z wtyczki, więc krótszy interwał porusza samochody płynniej; każde przerysowanie odświeża fragment, który zajmują samochody, więc dłuższy interwał kosztuje mniej czasu klatki na zatłoczonym ekranie.",
+        "view": "Cały tor dopasowany do pola albo bliższy widok, który trzyma gracza pośrodku i przesuwa się z nim. Linia i kropki mają w obu ten sam rozmiar.",
+        "zoom": "O ile widok za samochodem jest bliższy niż cały tor: 300% pokazuje jedną trzecią jego szerokości.",
+        "speed": "Prędkość, która oddala widok za samochodem, żeby przy szybkiej jeździe było widać więcej toru przed nim. Puste zostawia jedno powiększenie.",
+        "zoomOut": "Część powiększenia oddawana przy pełnej prędkości. 0 nigdy nie oddala.",
+        "zoomOutFrom": "Prędkość w jednostce źródła, do której powiększenie zostaje pełne.",
+        "zoomOutTo": "Prędkość, przy której działa całe oddalenie; pomiędzy rośnie równo.",
+        "positions": "Wpisuje w kropkę pozycję każdego samochodu w klasyfikacji ogólnej. Wtyczka musi wysyłać samochody w kolejności klasyfikacji, co robi wtyczka z tego wydania; ze starszą numery się nie pojawią. Ustaw kropki na tyle duże, by zmieściły dwie cyfry.",
+        "positionColor": "Kolor numerów. Puste nie wpisuje pozycji.",
+        "playerPositionColor": "Kolor numeru gracza. Puste używa koloru numerów.",
+        "positionFont": "Czcionka pozycji; na płytkę trafiają tylko cyfry."
       },
       "shape": {
         "kind": "Linia to cienki prostokąt: nadaj jej małą wysokość lub szerokość. Kształt jest też kontenerem, w którym umieszcza się inne widżety."
@@ -651,10 +693,12 @@
       "slot": {
         "pages": "Dotknięcie na płytce przełącza kolejno strony, które są w pętli. Kolejność stron to priorytet: gdy dwie zostaną wyzwolone naraz, urządzenie pokaże wcześniejszą.",
         "loop": "Czy dotknięcie slotu może przełączyć na tę stronę. Stronę spoza pętli wywołuje wyłącznie jej wyzwalacz.",
+        "loopWhile": "Zostawia tę stronę w pętli tylko wtedy, gdy spełniona jest jedna z jej reguł, więc strona z danymi, których gra nie wysyła, wypada z pętli. Inna strona musi zostać w pętli bez tej opcji.",
         "trigger": "Co samo wywołuje tę stronę ponad pętlą. Bez wyzwalacza na tę stronę można przejść tylko przez dotknięcie slotu.",
         "duration": "Jak długo strona pozostaje widoczna. Wyzwalacz zmiany wartości wymaga tego ustawienia; przy regułach zero pokazuje stronę tylko, dopóki reguła jest spełniona.",
         "homeAfter": "Jak długo bez dotknięcia ani przycisku sterującego tym slotem, zanim wróci on do swojej pierwszej strony w pętli. 0 oznacza, że nigdy nie wraca.",
-        "dismiss": "Jak długo ta strona pozostaje ukryta, gdy przycisk ją ukryje: do ponownego zadziałania jej wyzwalacza (next_event), przez ustalony czas (timed) albo do ponownego rozpoczęcia sesji (session)."
+        "dismiss": "Jak długo ta strona pozostaje ukryta, gdy przycisk ją ukryje: do ponownego zadziałania jej wyzwalacza (next_event), przez ustalony czas (timed) albo do ponownego rozpoczęcia sesji (session).",
+        "changeStep": "Co liczy się jako zmiana: obserwowana wartość musi przejść do innego kroku tej wielkości, więc 1 śledzi pełne stopnie temperatury podawanej w dziesiątych. 0 liczy każdą zmianę."
       },
       "dashboard": {
         "transition": "Jak płytka zamienia jeden ekran na drugi — zarówno po przesunięciu palcem, jak i po dotknięciu. slide to animacja przesuwania; none podmienia ekran w jednej klatce. Animacja slide rysuje oba ekrany w każdej swojej klatce, więc najbardziej odczuwa się ją na ekranie pełnym widżetów — ustaw none, jeśli przesuwanie się zacina.",
@@ -664,7 +708,8 @@
       },
       "screen": {
         "name": "To, na co wskazuje akcja „przejdź do ekranu”. Zmiana nazwy przekierowuje każdą akcję, która wskazuje ten ekran.",
-        "background": "Kolor za wszystkimi widżetami na tym ekranie."
+        "background": "Kolor za wszystkimi widżetami na tym ekranie.",
+        "inLoop": "Przesunięcia palcem oraz następny i poprzedni ekran przechodzą przez ekrany w tej kolejności. Ekran spoza niej otwiera tylko reguła ekranu, dotknięcie, które go wskazuje, albo powrót do ekranu głównego, a przesunięcie na nim nic nie robi. Dzięki temu ekran oczekiwania nie przeszkadza w wyścigu. Pierwszy ekran i ekran główny zostają w kolejności."
       },
       "widget": {
         "id": "Nazwa, pod którą ten widżet występuje na liście warstw, w JSON-ie i dla wszystkiego, co się do niego odwołuje. Urządzenie ją przechowuje, ale nigdy jej nie rysuje."
@@ -673,7 +718,34 @@
         "group": "Wysuwa ekran na pierwszy plan, dopóki wartość spełnia warunek, na przykład ekran pit stopu w alei serwisowej. Gdy warunek przestaje być spełniony, dashboard wraca, chyba że w międzyczasie przełączył go przycisk.",
         "watch": "Wartość telemetrii, którą obserwuje reguła.",
         "homeScreen": "Ekran, który pokazuje akcja powrotu do ekranu głównego i automatyczny powrót po bezczynności.",
-        "homeAfter": "Jak długo bez zmiany ekranu, zanim dashboard wróci do ekranu głównego. 0 oznacza, że nigdy nie wraca."
+        "homeAfter": "Jak długo bez zmiany ekranu, zanim dashboard wróci do ekranu głównego. 0 oznacza, że nigdy nie wraca.",
+        "trigger": "Co wysuwa ekran na wierzch. „Wartość spełnia warunek”: dopóki zachodzi porównanie poniżej. „Telemetria ustaje”: dopóki telemetria nie przychodzi przez 2 sekundy albo nie przyszła od startu płytki, jak wtedy, gdy gra lub SimHub są zamknięte albo PC jest odłączony."
+      },
+      "sharedLayer": {
+        "name": "Nazwa warstwy w edytorze. Warstwa i ekran nigdy nie mają tej samej nazwy.",
+        "screens": "Płytka rysuje tę warstwę nad widżetami każdego zaznaczonego ekranu. Jej widżety istnieją raz, więc slot zachowuje swoją stronę na każdym z tych ekranów.",
+        "offset": "Przesuwa całą warstwę na tym ekranie, w pikselach. Warstwa przeskakuje na swoje miejsce, gdy zaczyna się zmiana ekranu."
+      },
+      "table": {
+        "rows": "Każdy wiersz czyta jedno spakowane pole tekstowe z komórkami rozdzielonymi znakiem |, np. session.standings.table_1 … _11 z wtyczki SimHub. Wiersz z pustym polem nie jest rysowany.",
+        "row": "Pole, które pokazuje ten wiersz.",
+        "rowHeight": "Wysokość każdego wiersza.",
+        "rowGap": "Odstęp między dwoma wierszami.",
+        "rowColor": "Tło każdego rysowanego wiersza. Puste zostawia tło tabeli.",
+        "highlight": "Jak wyróżnia się wiersz gracza i plakietki klas.",
+        "playerCell": "Komórka z 1 w wierszu gracza, licząc od 1. 0 nie oznacza żadnego wiersza.",
+        "playerRow": "Tło wiersza gracza.",
+        "playerText": "Kolor tekstu w wierszu gracza.",
+        "classCell": "Komórka z numerem klasy, 1 to najszybsza klasa. 0 nic nie wypełnia.",
+        "columns": "Którą komórkę pokazuje każda kolumna i gdzie leży w wierszu.",
+        "cell": "Komórka wiersza, licząc od 1.",
+        "left": "Lewa krawędź kolumny w tabeli.",
+        "width": "Szerokość kolumny.",
+        "alignment": "Gdzie tekst leży w kolumnie; liczy się tylko lewo, środek i prawo.",
+        "color": "Kolor tekstu kolumny.",
+        "classFill": "Maluje komórkę kolorem klasy wiersza, wybranym przez komórkę klasy.",
+        "stateCell": "Komórka z 0, 1 lub 2, która wybiera kolor tekstu kolumny, także w wierszu gracza. 0 nie wybiera nic.",
+        "stateColor": "Kolor tekstu, gdy komórka stanu ma tę liczbę. Puste zostawia kolor kolumny."
       }
     },
     "actionEditor": {
@@ -735,6 +807,7 @@
       "pages": "Strony",
       "addPage": "Dodaj stronę",
       "inLoop": "W pętli",
+      "loopWhile": "Tylko gdy reguła jest spełniona",
       "trigger": "Wyzwalacz",
       "duration": "Czas trwania",
       "threshold": "Próg",
@@ -742,7 +815,8 @@
       "editPagesOnTheCanvas": "Edytuj strony na płótnie",
       "lengthPageS": "Strony: {length}",
       "addActivationRule": "Dodaj regułę aktywacji",
-      "deletePageNumber": "Usuń stronę {number}"
+      "deletePageNumber": "Usuń stronę {number}",
+      "changeStep": "Krok zmiany"
     },
     "sourceEditor": {
       "removeThisSource": "Usuń to źródło",
@@ -760,7 +834,11 @@
     },
     "telemetryBindingField": {
       "unknownTelemetryBinding": "Nieznane powiązanie telemetrii",
-      "fieldSummary": "{category} · {type} · {unit} · {rate} · ID {wireId}"
+      "fieldSummary": "{category} · {type} · {unit} · {rate} · ID {wireId}",
+      "nothingFound": "Nic nie znaleziono. Spróbuj innego słowa.",
+      "values": "Wartości telemetrii",
+      "choose": "Wybierz wartość",
+      "noValue": "Bez wartości"
     },
     "widgetInspector": {
       "selectAnExistingWidgetOn": "Zaznacz istniejący widżet na wyświetlaczu.",
@@ -775,7 +853,8 @@
       "newWidgets": "Nowe widżety",
       "applyToEveryWidget": "Zastosuj do każdego widżetu",
       "fontBudget": "Budżet czcionek",
-      "idNotInTheLibrary": "{id} — brak w bibliotece"
+      "idNotInTheLibrary": "{id} — brak w bibliotece",
+      "inSwipeOrder": "W kolejności przesuwania"
     },
     "fields": {
       "notSet": "Nie ustawiono",
@@ -947,7 +1026,18 @@
       "refresh": "Odświeżanie",
       "fitted": "Dopasowany",
       "fittedRotation": "Dopasowany, potem {rotation}°",
-      "fixedRotation": "{rotation}°"
+      "fixedRotation": "{rotation}°",
+      "view": "Widok",
+      "viewWhole": "Cały tor",
+      "viewFollow": "Za samochodem",
+      "zoom": "Powiększenie",
+      "speed": "Prędkość",
+      "zoomOut": "Oddalenie",
+      "zoomOutFrom": "Oddalaj od",
+      "zoomOutTo": "W pełni przy",
+      "positions": "Pozycje",
+      "positionColor": "Numer",
+      "playerPositionColor": "Numer gracza"
     },
     "infoHint": {
       "aboutLabel": "Opis: {label}",
@@ -993,7 +1083,48 @@
           "many": "{count} reguł",
           "other": "{count} reguły"
         }
-      }
+      },
+      "when": "Kiedy",
+      "aValueHolds": "Wartość spełnia warunek",
+      "telemetryStops": "Telemetria ustaje"
+    },
+    "sharedLayer": {
+      "showOn": "Na {screen}",
+      "offsetX": "Przesunięcie X",
+      "offsetY": "Przesunięcie Y",
+      "delete": "Usuń tę warstwę wspólną i jej widżety"
+    },
+    "tableEditor": {
+      "rows": "Wiersze",
+      "rowNumber": "Wiersz {number}",
+      "removeRowNumber": "Usuń wiersz {number}",
+      "addRow": "Dodaj wiersz",
+      "rowHeight": "Wysokość wiersza",
+      "rowGap": "Odstęp wierszy",
+      "rowColor": "Tło wiersza",
+      "highlight": "Gracz i klasy",
+      "playerCell": "Komórka gracza",
+      "playerRow": "Wiersz gracza",
+      "playerText": "Tekst gracza",
+      "classCell": "Komórka klasy",
+      "columns": "Kolumny",
+      "columnNumber": "Kolumna {number}",
+      "removeColumnNumber": "Usuń kolumnę {number}",
+      "addColumn": "Dodaj kolumnę",
+      "cell": "Komórka",
+      "left": "Lewa krawędź",
+      "width": "Szerokość",
+      "alignment": "Wyrównanie",
+      "color": "Kolor",
+      "classFill": "Wypełnij kolorem klasy",
+      "stateCell": "Komórka stanu",
+      "stateColor": "Tekst stanu {number}"
+    },
+    "numberLimit": {
+      "upTo": "Do {max}",
+      "between": "Od {min} do {max}",
+      "atLeast": "Co najmniej {min}",
+      "zeroOrBetween": "0 lub od {min} do {max}"
     }
   },
   "modules": {
@@ -1079,7 +1210,8 @@
     },
     "effectRow": {
       "lampsOfName": "{name}: lampki {lamps}. Kliknij, aby edytować; kliknięcie z Ctrl lub Shift zaznacza kilka.",
-      "duplicateName": "Duplikuj {name}"
+      "duplicateName": "Duplikuj {name}",
+      "dragToReorder": "Przeciągnij, aby zmienić kolejność"
     },
     "layerGroups": {
       "whenTelemetryStops": "Gdy telemetria ustanie",
@@ -1122,18 +1254,21 @@
       "noLayerReadsTelemetry": "Żadna warstwa nie odczytuje telemetrii, więc nie ma czego symulować."
     },
     "ledPreview": {
-      "preview": "Podgląd",
       "everyLampAsTheBoard": "Każda lampka jest ponumerowana i rozmieszczona tak, jak jest zamontowana, i świeci tak, jak zapala ją płytka: na podstawie danych z SimHub, gdy ten wysyła telemetrię, a w przeciwnym razie z symulatora poniżej. Przycisk odtwarzania warstwy pokazuje ją osobno.",
-      "dragAcrossLampsToSet": "Klikaj lampki, aby dodać je do warstwy {name} lub z niej usunąć, albo przeciągnij po odcinku. Kliknięcie z Alt wybiera wierzchnią warstwę.",
-      "clickALampToPick": "Kliknij lampkę, aby wybrać jej wierzchnią warstwę.",
+      "clickOrDragLamps": "Klikaj lub przeciągaj lampki. Escape kończy.",
+      "clickALampToPick": "Kliknij lampkę, aby zobaczyć jej warstwę.",
+      "newLayerLamps": "Klikaj lub przeciągaj lampki nowej warstwy.",
       "clickLampsForTheNewLayer": "Klikaj lampki, aby wybrać miejsce nowej warstwy, albo przeciągnij po odcinku; pierwsze kliknięcie zaczyna od nowa. Kliknięcie z Alt wybiera wierzchnią warstwę.",
-      "clickPixelsToShowName": "Klikaj piksele, aby pokazać na nich warstwę {name} lub ją z nich zdjąć, albo przeciągnij po kilku. Kliknięcie z Alt wybiera wierzchnią warstwę.",
+      "clickOrDragPixels": "Klikaj lub przeciągaj piksele. Escape kończy.",
       "lampNumberNoLayer": "Lampka {number}: nie obejmuje jej żadna warstwa.",
       "lampNumberLayers": "Lampka {number}: {names}. Żadna z nich teraz nie świeci.",
       "lampNumberLayersOnTop": "Lampka {number}: {names}. Teraz na wierzchu: {top}.",
       "nameOnItsOwnOver": "{name} osobno, w pętli.{note} Naciśnij ponownie ten sam przycisk, aby zatrzymać.",
       "namesTogetherOverAndOver": "{names} razem, w pętli. Gdy dzielą lampkę, przejmuje ją ta odtworzona jako ostatnia — tak samo rozstrzyga to płytka.",
-      "pictureSprite": "Obrazek {sprite}"
+      "pictureSprite": "Obrazek {sprite}",
+      "pickLamps": "Wybierz lampki",
+      "pickLampsHelp": "Włącz, aby kliknięciem lub przeciągnięciem dodawać i usuwać lampki wybranej warstwy. Escape wyłącza.",
+      "colourFromName": "Kolor daje warstwa „{name}”"
     },
     "modulesPage": {
       "peripheralsBeyondTheDisplayEach": "Urządzenia peryferyjne poza wyświetlaczem, każde na własnym pinie danych.",
@@ -1229,7 +1364,8 @@
       "straightLine": "Linia prosta",
       "lengthRunS": "Odcinki: {length}",
       "removeRunNumber": "Usuń odcinek {number}",
-      "runNumber": "Odcinek {number}"
+      "runNumber": "Odcinek {number}",
+      "oneLampCannotSplit": "Odcinka z jednej lampki nie można podzielić."
     },
     "spriteEditor": {
       "fitPanel": "Dopasuj do panelu",
@@ -1342,8 +1478,7 @@
     "previewStatus": {
       "boardRefusedThePreview": "Płytka odrzuciła podgląd",
       "previewingHereOnly": "Podgląd tylko tutaj",
-      "previewingOnTheBoard": "Podgląd na płytce",
-      "theBoardIsLitBy": "To wyjście pokazuje tylko to, co jest odtwarzane. Warstwa powiązana z telemetrią podąża tam za grą, a nie za przemiataniem widocznym tutaj."
+      "previewingOnTheBoard": "Podgląd na płytce"
     },
     "flags": {
       "raceFlags": "Flagi wyścigowe",
@@ -1363,7 +1498,11 @@
       "dRS": "DRS",
       "dimGreenWhenAvailableBright": "Przygaszona zieleń, gdy DRS jest dostępny, jasna — gdy jest otwarty.",
       "linkLost": "Utrata połączenia",
-      "aSlowRainbowOnceTelemetry": "Powolna tęcza, gdy telemetria milczy od dwóch sekund."
+      "aSlowRainbowOnceTelemetry": "Powolna tęcza, gdy telemetria milczy od dwóch sekund.",
+      "lowFuel": "Mało paliwa",
+      "lowFuelDescription": "Bursztynowy, gdy paliwa starczy na mniej niż dwa okrążenia. Liczbę okrążeń zmienisz w warstwie.",
+      "pitNow": "Zjazd do boksu",
+      "pitNowDescription": "Miga na czerwono, gdy paliwo wymaga zjazdu do boksu na końcu tego okrążenia."
     },
     "previewValues": {
       "liveValues": " Wartości pochodzą z bieżącej telemetrii.",
@@ -1377,6 +1516,62 @@
     },
     "devicePreview": {
       "lampNumber": "lampka {number}"
+    },
+    "history": {
+      "undo": "Cofnij",
+      "redo": "Ponów"
+    },
+    "lamps": {
+      "layerName": "„{name}”",
+      "layersCount": "Warstwy: {count}",
+      "added": "Lampkę {lamp} dodano do {layers}",
+      "addedMany": "Dodano lampki ({count}) do {layers}",
+      "removed": "Lampkę {lamp} usunięto z {layers}",
+      "removedMany": "Usunięto lampki ({count}) z {layers}",
+      "undo": "Cofnij"
+    },
+    "lampMap": {
+      "lamps": "Lampki"
+    },
+    "deviceCard": {
+      "matrixNumber": "Matryca {number}",
+      "stripNumber": "Rząd {number}",
+      "size": "{width}×{height}",
+      "lamps": "Lampki: {count}",
+      "pinAndSize": "Pin {pin} · {size}",
+      "change": "Zmień"
+    },
+    "copyLayers": {
+      "copied": "Skopiowano warstwy ({count}) na {name}",
+      "cut": "Lampki po {lamps}. obcięto.",
+      "failed": "Nie udało się skopiować warstw na {name}",
+      "noOtherDevice": "Brak innego urządzenia tego rodzaju.",
+      "copySelected": "Kopiuj ({count}) na…",
+      "copyAll": "Kopiuj warstwy na…"
+    },
+    "wiring": {
+      "zigzag": "Zygzakiem",
+      "sameDirection": "W jedną stronę",
+      "topLeft": "Lewy górny",
+      "topRight": "Prawy górny",
+      "bottomLeft": "Lewy dolny",
+      "bottomRight": "Prawy dolny"
+    },
+    "wiringTest": {
+      "show": "Pokaż test okablowania",
+      "stop": "Zatrzymaj test okablowania",
+      "all": "Sprawdź wszystkie lampki",
+      "stopAll": "Zatrzymaj sprawdzanie lampek",
+      "matrixPattern": "Pierwsza lampka czerwona, pierwszy rząd zielony, reszta przygaszona biała.",
+      "stripPattern": "Pierwsza lampka czerwona, ostatnia niebieska, reszta przygaszona biała.",
+      "onBoard": "Płytka pokazuje to samo co ekran.",
+      "noBoard": "Test widać tylko na ekranie.",
+      "allPattern": "Wszystkie lampki: czerwone, zielone, niebieskie, białe, po jednej sekundzie."
+    },
+    "current": {
+      "warning": "Do {amps} A przy pełnej bieli i tej jasności. USB daje około {usb} A.",
+      "ownSupply": "Przy własnym zasilaczu ustaw jego limit.",
+      "limitTo": "Limit {current_limit_ma} mA"
     }
   },
   "documents": {
@@ -1590,7 +1785,8 @@
     "pageNumber": "Strona {number}",
     "traceNumber": "Przebieg {number}",
     "deviceNumber": "Urządzenie {number}",
-    "layerNumber": "Warstwa {number}"
+    "layerNumber": "Warstwa {number}",
+    "sharedLayerNumber": "Warstwa wspólna {number}"
   },
   "firmware": {
     "firmwarePage": {
@@ -1598,8 +1794,7 @@
       "connectABoardToSee": "Podłącz płytkę, aby zobaczyć jej firmware.",
       "restartBoard": "Uruchom ponownie płytkę",
       "percent": " · {percent}%",
-      "image": "Obraz",
-      "slots": "Sloty"
+      "image": "Obraz"
     },
     "firmwareStatus": {
       "boardRuns": "{board} działa na",
@@ -1824,15 +2019,12 @@
       "tryAShorterWordThe": "Spróbuj krótszego słowa — wyszukiwanie obejmuje nazwę, ID transmisji, jednostkę, kategorię i właściwość SimHub.",
       "noFieldMatches": "Żadne pole nie pasuje",
       "field": "Pole",
-      "wire": "ID",
-      "type": "Typ",
-      "unit": "Jednostka",
-      "simHubProperty": "Właściwość SimHub",
-      "lengthOfLength2FieldsA": "Pola: {length} z {length2}. Widżet ma powiązanie z jedną z tych nazw, a faktycznie przesyłane jest ID transmisji.",
+      "lengthOfLength2FieldsA": "Pola: {length} z {length2}. Widżet pokazuje jedną z tych wartości; zielony oznacza gry, w których wtyczka ją odczytuje, czerwony gry, które jej nie wysyłają.",
       "value": "Wartość",
       "live": "Na żywo",
       "games": "Gry",
-      "anyGame": "dowolna"
+      "anyGame": "dowolna",
+      "description": "Opis"
     },
     "protocolPage": {
       "whereTelemetryComesFromHow": "Skąd pochodzi telemetria, jak trafia na płytkę i jak nazywają się pola.",
@@ -2048,6 +2240,21 @@
       "open": "Otwórz otrzymany plik Pitrig i dodaj go do tej biblioteki",
       "openTitle": "Dodaj do biblioteki szablonów",
       "added": "Dodano „{name}” do biblioteki."
+    },
+    "partsDialog": {
+      "label": "Wybór stron",
+      "title": "Strony {name}",
+      "hint": "Umieść każdą stronę na lewym lub prawym panelu albo ją pomiń; do {maximum} stron na stronę. Wyskakujące okno otwiera się nad wybranym panelem.",
+      "pages": "Strony",
+      "popUps": "Powiadomienia",
+      "settings": "Ustawienia",
+      "left": "Lewy",
+      "right": "Prawy",
+      "off": "Bez",
+      "sideNeedsAPage": "Panel „{side}” potrzebuje co najmniej jednej strony.",
+      "sideHoldsTooManyPages": "Panel „{side}” ma więcej niż {maximum} strony.",
+      "sideHoldsTooManyInAll": "Panel „{side}” ma {count} stron z powiadomieniami; panel mieści {maximum}. Przenieś powiadomienie na drugą stronę.",
+      "titleSettings": "Wybierz wersję {name}"
     }
   },
   "app": {
@@ -2059,7 +2266,8 @@
     },
     "panelResizer": {
       "resizeThePropertyPanel": "Zmień rozmiar panelu właściwości",
-      "resizeTheLayerList": "Zmień rozmiar listy warstw"
+      "resizeTheLayerList": "Zmień rozmiar listy warstw",
+      "dragOrUseArrowKeys": "Przeciągnij lub użyj strzałek. Dwukrotne kliknięcie przywraca."
     },
     "workspaceRail": {
       "workspace": "Obszar roboczy",
@@ -2099,11 +2307,11 @@
     },
     "dashboardWorkspace": {
       "dashboardPages": "Strony dashboardu",
-      "restart": "Uruchom ponownie",
       "canvas": "Płótno",
       "templates": "Szablony",
       "restartTheConnectedBoard": "Uruchom ponownie podłączoną płytkę",
-      "connectABoardToRestart": "Podłącz płytkę, aby uruchomić ją ponownie"
+      "connectABoardToRestart": "Podłącz płytkę, aby uruchomić ją ponownie",
+      "restartBoard": "Uruchom płytkę ponownie"
     },
     "layersPanel": {
       "noWidgetsYet": "Brak widżetów.",
@@ -2257,7 +2465,10 @@
       "configurationFileMustNotExceed": "Plik konfiguracji nie może przekraczać {mAXIMUM_CONFIGURATION_TEXT_SIZE} B.",
       "failedToLoadTheConfiguration": "Nie udało się wczytać pliku konfiguracji.",
       "invalidConfigurationJson": "Nieprawidłowy JSON konfiguracji.",
-      "failedToSaveTheConfiguration": "Nie udało się zapisać pliku konfiguracji."
+      "noFolder": "Ten folder nie istnieje. Wybierz inny folder.",
+      "notAllowed": "System nie pozwala zapisywać w tym folderze. Wybierz inny folder.",
+      "diskFull": "Na dysku nie ma miejsca. Zwolnij miejsce lub wybierz inny dysk.",
+      "notWritten": "Nie udało się zapisać pliku. Wybierz inny folder."
     },
     "configLibraryService": {
       "failedToReadTheConfiguration": "Nie udało się odczytać folderu konfiguracji.",
@@ -2291,11 +2502,16 @@
       "showInTheEditor": "Pokaż w edytorze",
       "hideInTheEditorOnly": "Ukryj tylko w edytorze",
       "fold": "Zwiń",
-      "unfold": "Rozwiń"
+      "unfold": "Rozwiń",
+      "widgetsHeld": "Widżetów w środku: {count}"
     },
     "slotPages": {
       "drawThisPageOnThe": "Pokaż tę stronę na płótnie",
       "pageNumberNotInLoop": "Strona {number}*"
+    },
+    "panel": {
+      "findALayer": "Znajdź warstwę",
+      "noLayerFound": "Nie znaleziono warstwy"
     }
   },
   "canvas": {
@@ -2331,7 +2547,11 @@
       "grid": "Siatka",
       "gaps": "Odstępy",
       "reach": "Zasięg",
-      "scaleContents": "Skaluj zawartość"
+      "scaleContents": "Skaluj zawartość",
+      "sampleValues": "Przykładowe wartości",
+      "liveValues": "Wartości na żywo",
+      "sampleValuesTitle": "Pokazuj wiarygodne wartości zamiast zer, gdy gra nie działa. Zmienia się tylko podgląd.",
+      "liveValuesTitle": "Gra wysyła wartości, więc płótno je pokazuje."
     },
     "displayPreview": {
       "displayPreview": "Podgląd wyświetlacza",
@@ -2344,7 +2564,6 @@
       "deleteTheSelectionDelete": "Usuń zaznaczenie (Delete)",
       "noDashboardOpen": "Brak otwartego dashboardu",
       "newDashboard": "Nowy dashboard",
-      "browseTemplates": "Przeglądaj szablony",
       "authoringForTheConnectedBoardid": "Tworzenie dla podłączonej płytki {boardId}.",
       "chooseABoardFirst": "Najpierw wybierz płytkę"
     },
@@ -2352,11 +2571,9 @@
       "dashboardDisplayPreview": "Podgląd wyświetlacza dashboardu"
     },
     "previewChrome": {
-      "wrap": "Opakuj",
       "wrapTheSelectionInA": "Opakuj zaznaczenie w kontener (Cmd/Ctrl+G)",
       "spaceEvenlyAcross": "Rozmieść równomiernie w poziomie",
       "spaceEvenlyDown": "Rozmieść równomiernie w pionie",
-      "lengthSelected": "Zaznaczono: {length}",
       "alignLeftEdges": "Wyrównaj lewe krawędzie",
       "alignHorizontalCentres": "Wyrównaj środki w poziomie",
       "alignRightEdges": "Wyrównaj prawe krawędzie",
@@ -2370,6 +2587,18 @@
       "nameDoubleClickToRename": "{name} · kliknij dwukrotnie, aby zmienić nazwę · przeciągnij, aby zmienić kolejność",
       "nameDoubleClickToRename2": "{name} · kliknij dwukrotnie, aby zmienić nazwę",
       "deleteActivescreenindexAndEverythingOn": "Usuń {activeScreenIndex} i wszystko, co się na nim znajduje"
+    },
+    "slots": {
+      "slots": "Sloty",
+      "onlyInLayers": "Pokaż na liście warstw tylko sloty",
+      "selectASlot": "Wybierz slot",
+      "selectOne": "Wybierz slot na płótnie lub na liście",
+      "pageByTap": "Strona {number}, przechodzi się do niej dotknięciem",
+      "pageNotShown": "Strona {number}, nic jej nie pokazuje",
+      "empty": "pusta",
+      "firstPages": "Wszystkie na pierwszą",
+      "firstPagesTitle": "Pokaż pierwszą stronę w każdym slocie",
+      "moreSlots": "Więcej slotów:"
     },
     "slotTabs": {
       "addAPageToThis": "Dodaj stronę do tego slotu",
@@ -2400,12 +2629,15 @@
       "tapZone": "Strefa dotyku",
       "anInvisibleRectangleThatTakes": "Niewidoczny prostokąt reagujący na dotknięcie",
       "theDashboardAlreadyHoldsAs": "Dashboard ma już tyle widżetów typu „{label}”, ile mieści płytka.",
-      "labelHintDragABox": "{label} — {hint}. Przeciągnij na wyświetlaczu, aby narysować obszar, lub kliknij, aby go umieścić."
+      "labelHintDragABox": "{label} — {hint}. Przeciągnij na wyświetlaczu, aby narysować obszar, lub kliknij, aby go umieścić.",
+      "doubleClickKeepsIt": "Dwukrotne kliknięcie utrzymuje narzędzie do Esc.",
+      "keptOn": "{label}, utrzymane"
     },
     "menuEntries": {
       "copy": "Kopiuj",
       "paste": "Wklej",
       "unwrapTheContainer": "Rozpakuj kontener",
+      "wrapInAContainer": "Zapakuj w kontener",
       "bringToFront": "Przesuń na wierzch",
       "bringForward": "Przesuń do przodu",
       "sendBackward": "Przesuń do tyłu",
@@ -2424,7 +2656,9 @@
       "snapToWidgets": "Przyciągaj do widżetów",
       "snapToEqualGaps": "Przyciągaj do równych odstępów",
       "resizingScalesContents": "Zmiana rozmiaru skaluje zawartość",
-      "widthHeight": "{width} × {height}"
+      "widthHeight": "{width} × {height}",
+      "copyStyle": "Kopiuj styl",
+      "pasteStyle": "Wklej styl"
     },
     "canvasOverlays": {
       "selectedWidgetsBounds": "Granice zaznaczonych widżetów",
@@ -2432,6 +2666,23 @@
     },
     "imagePreview": {
       "noImage": "brak obrazu"
+    },
+    "layerTabs": {
+      "sharedLayers": "Warstwy wspólne",
+      "editLayer": "Edytuj {name}: widżety rysowane na kilku ekranach",
+      "addSharedLayer": "Dodaj warstwę wspólną"
+    },
+    "layerMenu": {
+      "moveToScreen": "Przenieś na ekran {screen}",
+      "moveToSharedLayer": "Przenieś do warstwy wspólnej"
+    },
+    "gesture": {
+      "keysMove": "{key} swobodnie · Shift jedna oś · Alt kopia",
+      "keysResize": "{key} swobodnie · Shift zachowuje proporcje · Alt od środka",
+      "regroupedIn": "„{widget}” jest teraz w „{group}”",
+      "regroupedOut": "„{widget}” opuścił „{group}”",
+      "undo": "Cofnij",
+      "unlock": "Odblokuj {widget}"
     }
   },
   "shortcuts": {
@@ -2445,7 +2696,10 @@
     "cmdCtrlForward": "Cmd/Ctrl+]",
     "doubleClick": "Dwukrotne kliknięcie",
     "del": "Delete",
-    "cmdCtrlA": "Cmd/Ctrl+A"
+    "cmdCtrlA": "Cmd/Ctrl+A",
+    "cmdCtrlL": "Cmd/Ctrl+L",
+    "cmdCtrlAltC": "Cmd/Ctrl+Alt+C",
+    "cmdCtrlAltV": "Cmd/Ctrl+Alt+V"
   },
   "ipc": {
     "registerAssetHandlers": {
@@ -2563,16 +2817,24 @@
       "widgetIdSitsEntirelyOff": "Widżet „{id}” leży całkowicie poza wyświetlaczem.",
       "twoWidgetsShareTheId": "Dwa widżety mają ten sam identyfikator {id}; w jednym dashboardzie każdy identyfikator może wystąpić tylko raz.",
       "twoScreensShareTheId": "Dwa ekrany mają ten sam identyfikator {id}; obszar dotyku wskazuje ekran po jego identyfikatorze.",
-      "widgetId": "Widżet „{id}”"
+      "widgetId": "Widżet „{id}”",
+      "theFirstScreenLeavesTheLoop": "Płytka startuje od pierwszego ekranu, więc musi on zostać w kolejności przesuwania."
     },
     "transforms": {
-      "whatOfLabelIsA": "{what} ({label}) ma przekształcenie czasu bez formatu; urządzenie wymaga jednego z formatów: „duration_ms”, „compact_duration_ms”, „clock_ms”, „compact_clock_ms”, „split_ms”, „signed_duration_ms” lub „signed_digits_ms”.",
+      "whatOfLabelIsA": "{what} ({label}) ma przekształcenie czasu bez formatu; urządzenie wymaga jednego z formatów: „duration_ms”, „compact_duration_ms”, „clock_ms”, „compact_clock_ms”, „split_ms”, „hours_minutes_ms”, „minutes_ms”, „seconds_ms”, „lap_ms”, „signed_duration_ms” lub „signed_digits_ms”.",
       "whatOfLabelTimesBinding": "{what} ({label}) formatuje jako czas pole „{binding}”, które urządzenie przechowuje jako {type}; {_ms} to liczba całkowita {counted}, wyrażona w milisekundach.",
       "whatOfLabelPutsA": "{what} ({label}) stosuje przekształcenie liczbowe do pola „{binding}”, które ma wartość prawda lub fałsz, więc nie ma czego skalować.",
       "whatOfLabelAsksFor": "{what} ({label}): liczba miejsc po przecinku to {decimals}, a urządzenie wypisuje najwyżej {mAXIMUM_TRANSFORM_DECIMALS}.",
       "whatOfLabelScalesBinding": "{what} ({label}) skaluje pole „{binding}” współczynnikiem, który nie jest skończoną liczbą.",
       "aSigned": "ze znakiem",
-      "anUnsigned": "bez znaku"
+      "anUnsigned": "bez znaku",
+      "significantOutOfRange": "{what} ({label}) zostawia {significant} cyfr; urządzenie zostawia od 0 do 9.",
+      "unitIsNotAUnitsField": "{what} ({label}) bierze jednostki z „{unit}”, a to nie jest pole jednostek.",
+      "unitDoesNotFit": "{what} ({label}) bierze jednostki z „{unit}”: może to tylko format liczbowy pola w tych jednostkach, a „{binding}” nim nie jest."
+    },
+    "labels": {
+      "tooManySets": "Dokument ma {length} zestawów słów dla pól z kodami; płytka przechowuje najwyżej {count}.",
+      "badLabelSet": "Słów dla „{field}” nie można wysłać na płytkę: pole musi wysyłać liczby całkowite, ma jeden zestaw, a zestaw ma najwyżej {count} różnych kodów ze słowem do 15 bajtów każde."
     },
     "transport": {
       "telemetryTransportIdIsId": "„telemetry_transport.id” ma wartość {id}; urządzenie zna: {join}.",
@@ -2598,9 +2860,11 @@
       "labelIsASlotAnd": "{label} to slot, który dodatkowo nawiguje; jego dotknięcie już oznacza „następną stronę”.",
       "labelIsASlotWith2": "{label} to slot bez stron.",
       "labelHasLengthPagesThe": "{label}: liczba stron to {length}, a urządzenie mieści {mAXIMUM_SLOT_PAGES}.",
-      "labelHasNoPageIn": "{label} nie ma żadnej strony w pętli, więc po zdarzeniu nic nie przywróciłoby strony.",
+      "labelHasNoPageIn": "{label} nie ma żadnej strony, która jest zawsze w pętli, więc po zdarzeniu nic nie przywróciłoby strony.",
       "whereStaysUpForDuration": "{where}: czas wyświetlania to {duration} ms, a urządzenie utrzymuje najwyżej {mAXIMUM_HOLD_MS} ms.",
       "whereHasNoTriggerSo": "{where}: brak wyzwalacza, więc telemetria, reguły i czas trwania nigdy nie zostałyby odczytane.",
+      "whereLoopsWhileNeedsRules": "{where}: strona zostaje w pętli tylko wtedy, gdy reguła jest spełniona, więc potrzebuje telemetrii, co najmniej jednej reguły i zerowego czasu trwania.",
+      "whereLoopsWhileOutOfLoop": "{where}: strona wychodzi z pętli według reguły, więc musi być w pętli i nie mieć wyzwalacza.",
       "whereHasATriggerBut": "{where} ma wyzwalacz, ale nie obserwuje telemetrii.",
       "whereAppearsOnAChange": "{where} pojawia się przy zmianie, ale na zerowy czas; ustaw czas trwania.",
       "whereAppearsOnAChange2": "{where} pojawia się przy zmianie, więc reguły porównania nigdy nie zostałyby odczytane.",
@@ -2612,7 +2876,9 @@
       "sourceOfLabelHasLengthModifiers": "Źródło {number} ({label}): liczba modyfikatorów to {length}, a urządzenie mieści {maximum}.",
       "sourceOfLabelUsesTheLap": "Źródło {number} ({label}) używa stopera okrążeń {lapTimers} razy; sens ma tylko jedno użycie.",
       "sourceOfLabelUsesTheLap2": "Źródło {number} ({label}) używa stopera okrążeń z polem „{binding}”, a stoper zastępuje pole „{lapTimer}”.",
-      "whereDismissesForATime": "{where} wymaga dismiss_ms przy ukrywaniu po czasie, a w innym przypadku nie może mieć dismiss_ms."
+      "whereDismissesForATime": "{where} wymaga dismiss_ms przy ukrywaniu po czasie, a w innym przypadku nie może mieć dismiss_ms.",
+      "whereCountsANegativeStep": "{where} ustawia krok zmiany poniżej 0.",
+      "whereStepsWithoutAChange": "{where} ustawia krok zmiany, ale czyta go tylko strona, która pojawia się przy zmianie."
     },
     "widgetValues": {
       "labelSetsAMiddleGradient": "{label} ustawia środkowy kolor gradientu bez koloru końcowego; najpierw włącz gradient.",
@@ -2640,7 +2906,9 @@
       "theWindowOfTraceNumber": "Przedział przebiegu {number}",
       "labelHasSegmentNumberBelow": "{label} ma segment {number} poniżej poprzedniego; progi muszą rosnąć.",
       "labelHasSegmentNumberOutside": "{label} ma segment {number} poza przedziałem od 0 do 1; próg to ułamek zakresu, a nie surowa wartość.",
-      "labelSetsPathToValue": "{label} ustawia „{path}” na {value}; kolor ma postać „#RRGGBB”."
+      "labelSetsPathToValue": "{label} ustawia „{path}” na {value}; kolor ma postać „#RRGGBB”.",
+      "theFollowSpeed": "Prędkość widoku za samochodem",
+      "labelZoomsOutBackwards": "{label} oddala widok, ale jego pełna prędkość nie jest większa od początkowej."
     },
     "configuration": {
       "theConfigurationCouldNotBe": "Nie udało się odczytać konfiguracji{detail}.",
@@ -2661,11 +2929,24 @@
       "ownerWatchesALapTimer": "{owner} obserwuje stoper okrążeń, a reguła ekranu nie może tego robić.",
       "ownerHasNoComparison": "{owner} nie ma porównania do obserwowania.",
       "theSwitchTurnsSlotSlot": "Przełącznik zmienia strony slotu „{slot}”, którego nie ma w dashboardzie.",
-      "theHomeScreenScreenIs": "Ekranu głównego „{screen}” nie ma w dashboardzie."
+      "theHomeScreenScreenIs": "Ekranu głównego „{screen}” nie ma w dashboardzie.",
+      "ownerWaitsForSilence": "{owner} czeka, aż telemetria ustanie, więc nie przyjmuje ani wartości telemetrii, ani porównania.",
+      "theHomeScreenLeavesTheLoop": "Ekran główny „{screen}” jest poza kolejnością przesuwania. Ekran główny musi w niej zostać."
     },
     "draftRules": {
       "labelLeavesNoRoomFor": "{label} ma {width} px szerokości, ale grubość linii, obramowanie, margines wewnętrzny i promień narożników wymagają {used} px, więc na wykres zostaje mniej niż potrzebne {minimum} px.",
       "labelNamesFrameFrame": "{label} wskazuje klatkę {frame}, ale klatki arkusza sprite’ów mają numery od 0 do {last}."
+    },
+    "sharedLayers": {
+      "mustBeAnArray": "„dashboard.shared_layers” musi być tablicą warstw wspólnych.",
+      "tooMany": "Dashboard ma najwyżej {maximum} warstwy wspólne; ten ma {length}.",
+      "needsId": "Warstwa wspólna {number} potrzebuje nazwy.",
+      "duplicateId": "Dwie warstwy wspólne mają tę samą nazwę {id}.",
+      "idIsScreen": "Warstwa wspólna {id} ma nazwę ekranu. Nadaj jej inną nazwę.",
+      "noScreens": "Warstwa wspólna {id} nie jest pokazana na żadnym ekranie.",
+      "unknownScreen": "Warstwa wspólna {id} wskazuje ekran „{screen}”, którego ten dashboard nie ma.",
+      "screenTwice": "Warstwa wspólna {id} wskazuje ekran „{screen}” dwa razy.",
+      "offsetOffDisplay": "Na ekranie „{screen}” warstwa wspólna {id} wychodzi poza wyświetlacz. Podaj liczbę całkowitą mniejszą niż wyświetlacz."
     }
   },
   "misc": {
@@ -2678,7 +2959,8 @@
       "whatTheConnectedBoardIs": "Informacje o podłączonej płytce"
     },
     "valueTransform": {
-      "rpmThousands": "tysiące rpm"
+      "rpmThousands": "tysiące rpm",
+      "asInSimHub": "jak w SimHub"
     }
   },
   "assets": {
@@ -2714,15 +2996,11 @@
       "removeInput": "Usuń {input}"
     },
     "buttonList": {
-      "noButtonsYet": "Nie ma jeszcze przycisków. Naciśnij „Dodaj przycisk”, a potem przycisk na kierownicy lub panelu przycisków.",
       "addButton": "Dodaj przycisk",
       "allButtonsUsed": "Wszystkie przyciski ({count}) są w użyciu.",
       "startSimhubToAssign": "Uruchom SimHub z wtyczką Pitrig, aby przypisać przyciski.",
       "fourInputsAtMost": "Przycisk przyjmuje do {count} wejść.",
       "pressAssignThenTheButton": "Naciśnij „Przypisz”, a potem przycisk na kierownicy, panelu przycisków, gamepadzie lub klawiaturze.",
-      "notAssignedYet": "Jeszcze nie przypisano",
-      "chooseWhatItDoes": "Wybierz, co robi…",
-      "alsoDoSomethingElse": "+ Zrób też coś innego",
       "removeName": "Usuń {name}"
     },
     "switchSection": {
@@ -2730,38 +3008,109 @@
       "removePositionNumber": "Usuń pozycję {number}",
       "turnTheSwitchToThe": "Naciśnij „Dodaj pozycję”, a potem przekręć przełącznik do następnej pozycji.",
       "noPositionsYet": "Nie ma jeszcze pozycji. Naciśnij „Dodaj pozycję” i przekręcaj przełącznik, po jednej pozycji naraz.",
-      "turnsThePagesOf": "Przełącza strony slotu",
-      "noSlot": "Brak slotu",
-      "morePositionsThanPages": "Przełącznik ma więcej pozycji ({positions}) niż slot stron ({pages}); nadmiarowe pozycje nic nie robią."
+      "turnsThePagesOf": "Przełącza strony bloku",
+      "noSlot": "Brak bloku",
+      "morePositionsThanPages": "Przełącznik ma więcej pozycji ({positions}) niż blok stron ({pages}); nadmiarowe pozycje nic nie robią."
     },
     "actionLine": {
-      "action": "Akcja",
-      "screen": "Ekran",
-      "slot": "Slot",
-      "page": "Strona",
-      "pageNumber": "Strona {number}",
       "wrap": "Zapętlaj",
-      "repeatWhileHeld": "Powtarzaj podczas przytrzymania",
-      "removeAction": "Usuń akcję „{action}”"
+      "repeatWhileHeld": "Powtarzaj podczas przytrzymania"
     },
     "controlsPage": {
       "controls": "Sterowanie",
-      "whatTheButtonsOnYour": "Co robią na płytce przyciski kierownicy, panelu przycisków i klawiatury.",
-      "buttons": "Przyciski",
-      "pressAddButtonThen": "Naciśnij „Dodaj przycisk”, naciśnij przycisk na kierownicy, a potem wybierz, co ma robić.",
       "rotarySwitch": "Przełącznik obrotowy",
-      "eachPositionShowsOne": "Każda pozycja pokazuje jedną stronę slotu.",
-      "alsoInSimhub": "W SimHub możesz też przypisać przyciski od PitrigPlugin.Button1 do Button16 w sekcji Controls and events.",
+      "eachPositionShowsOne": "Każda pozycja pokazuje jedną stronę bloku.",
       "startANewSetupOn": "Utwórz nową konfigurację lub otwórz plik na karcie Konfiguracje.",
       "startSimhubWithThePlugin": "SimHub nie odpowiada. Uruchom SimHub z wtyczką Pitrig, aby odczytać przyciski.",
-      "pressTheButtonToAssign": "Naciśnij przycisk do przypisania lub Esc, aby anulować.",
-      "pressAnyButton": "Naciśnij dowolny przycisk, aby zobaczyć go tutaj.",
-      "lastInput": "Ostatnie wejście: {input}, {state}",
-      "down": "naciśnięty",
-      "up": "zwolniony"
+      "chooseAnAction": "Wybierz działanie, a potem naciśnij przycisk na kierownicy, panelu przycisków, gamepadzie lub klawiaturze."
     },
     "hints": {
-      "switchSlot": "Slot, którego strony przełącza przełącznik: pozycja 1 pokazuje jego pierwszą stronę."
+      "switchSlot": "Blok, którego strony przełącza przełącznik: pozycja 1 pokazuje jego pierwszą stronę."
+    },
+    "link": {
+      "wheel": "Kierownica",
+      "pressAnyButton": "naciśnij dowolny przycisk",
+      "lastButton": "ostatnio naciśnięty: {button}",
+      "running": "działa",
+      "notAnswering": "nie odpowiada",
+      "board": "Płytka",
+      "connectedSaved": "połączona, wszystko zapisane",
+      "connectedUnsaved": "połączona, są niezapisane zmiany",
+      "notConnected": "niepołączona"
+    },
+    "groups": {
+      "screens": "Ekrany",
+      "blocks": "Bloki na ekranie",
+      "brightness": "Jasność",
+      "leds": "Diody LED",
+      "popups": "Okna wyskakujące",
+      "gone": "Tego już nie ma w tym dashboardzie"
+    },
+    "rows": {
+      "screen": "Pokaż ekran {screen}",
+      "blockBack": "{block}: wstecz",
+      "blockPage": "{block}: strona {page}",
+      "blockNamedPage": "{block}: {page}",
+      "hideBlock": "Ukryj okno wyskakujące: {block}",
+      "turnsPages": {
+        "$plural": {
+          "one": "przewija {count} stronę",
+          "few": "przewija {count} strony",
+          "many": "przewija {count} stron",
+          "other": "przewija {count} strony"
+        }
+      },
+      "oneScreen": "ten dashboard ma jeden ekran",
+      "onePage": "ten blok ma jedną stronę",
+      "gone": "w dashboardzie nie ma takiego ekranu ani bloku"
+    },
+    "blocks": {
+      "speed_control": "Prędkość i pedały",
+      "engine": "Silnik",
+      "transmission": "Bieg",
+      "laps_sectors": "Czasy okrążeń",
+      "session_position": "Pozycje w wyścigu",
+      "fuel_energy": "Paliwo i energia",
+      "electronics_state": "Elektronika auta",
+      "flags_messages": "Flagi i komunikaty",
+      "track_weather": "Tor i pogoda",
+      "motion_physics": "Ruch auta",
+      "tyres": "Opony",
+      "brakes_suspension": "Hamulce i zawieszenie",
+      "other": "Blok"
+    },
+    "assign": {
+      "pressOnWheel": "Naciśnij przycisk na kierownicy…",
+      "give": "Użyj przycisku {button}",
+      "addAnother": "Dodaj kolejny przycisk: {action}",
+      "number": "Nr {number}",
+      "waiting": "To działanie czeka na przycisk numer {number}. Naciśnij „Przypisz” albo przypisz Button{number} w SimHub.",
+      "alreadyDoes": "Przycisk {button} już robi: {actions}.",
+      "alreadySwitch": "Przycisk {button} to pozycja {number} przełącznika obrotowego.",
+      "replace": "Zamień",
+      "both": "Zrób obie rzeczy",
+      "freeButton": "Przycisk {button} jeszcze nic nie robi. Wybierz dla niego działanie z listy.",
+      "notNow": "Nie teraz",
+      "guideStart": "Przypisz główne działania po kolei",
+      "guidePress": "Naciśnij przycisk dla działania „{action}”.",
+      "guideStep": "{step} z {total}",
+      "skip": "Pomiń",
+      "finish": "Zakończ",
+      "otherAction": "Dodaj kolejne działanie…",
+      "buttonsFull": "Wszystkie przyciski ({count}) są w użyciu. Najpierw usuń jeden.",
+      "actionsFull": "Dashboard może mieć najwyżej {count} działań. Najpierw usuń jedno.",
+      "holdOnly": "Tylko podczas przytrzymania",
+      "options": "Opcje: {action}"
+    },
+    "miniScreen": {
+      "screen": "Ekran {screen}"
+    },
+    "experts": {
+      "title": "Dla zaawansowanych",
+      "description": "Numery przycisków, ich nazwy i Controls and events w SimHub.",
+      "controlsAndEvents": "Możesz też przypisać PitrigPlugin.Button1 do Button16 w SimHub w sekcji Controls and events. Działanie nadal wybierasz na tej stronie.",
+      "noAction": "brak działania",
+      "noButtons": "Nie ma jeszcze przycisków."
     }
   },
   "telemetry": {
@@ -2773,11 +3122,11 @@
   "usage": {
     "section": {
       "title": "Anonimowe statystyki użytkowania",
-      "description": "Pomagają zdecydować, co budować dalej. Konfigurator i wtyczka Pitrig w SimHub wysyłają losowy numer instalacji, informację, czy Pitrig był już używany na tym komputerze, swoje wersje, system, model płytki i firmware, gry uruchamiane w SimHub oraz moment zakończenia zapisu lub awarii aplikacji. Nie są wysyłane żadne nazwy, pliki, dashboardy ani adresy. Ten przełącznik obejmuje też wtyczkę SimHub na tym komputerze.",
+      "description": "Pomagają zdecydować, co budować dalej. Konfigurator i wtyczka Pitrig w SimHub wysyłają losowy numer instalacji, informację, czy Pitrig był już używany na tym komputerze, swoje wersje, system, model płytki i firmware, wyświetlacz wybrany dla płytki 7-calowej, który gotowy dashboard jest na płytce lub że jest własny i czy został zmieniony, liczbę ekranów, widżetów, diod i przycisków, rodzaje widżetów, ustawienia z gotowych list, język, gry uruchamiane w SimHub oraz moment zakończenia zapisu lub awarii aplikacji. Nie są wysyłane żadne nazwy, pliki ani adresy, ani teksty, obrazy i wartości z twoich dashboardów. Ten przełącznik obejmuje też wtyczkę SimHub na tym komputerze.",
       "enabled": "Włączone",
       "disabled": "Wyłączone",
       "developmentBuild": "Wersja deweloperska: bez sprawdzania aktualizacji i bez statystyk.",
-      "noNamesFilesOrDashboards": "Bez nazw, plików i dashboardów.",
+      "noNamesFilesOrContents": "Bez nazw, plików i zawartości dashboardów.",
       "whatIsSent": "Co jest wysyłane"
     }
   },
@@ -2788,8 +3137,7 @@
       "system": "Systemowy ({language})",
       "machineTranslated": "To tłumaczenie powstało z pomocą AI. Jeśli zauważysz błąd, napisz do nas: dane kontaktowe są poniżej.",
       "restartToApply": "Nowy język zacznie działać po ponownym uruchomieniu Pitrig.",
-      "restartNow": "Uruchom ponownie teraz",
-      "restartClosesDraft": "Ponowne uruchomienie zamknie bieżącą wersję roboczą. Zmiany, których nie ma na płytce ani w pliku, zostaną utracone. Uruchomić ponownie teraz?"
+      "restartNow": "Uruchom ponownie teraz"
     }
   },
   "contact": {
@@ -2844,6 +3192,8 @@
       "renamed": "Zmieniono nazwy, aby zachować własne kopie tego komputera: {names}.",
       "imagesMissing": "Obrazy, których nie ma w pliku ani na tym komputerze: {images}.",
       "fontsMissing": "Nie znaleziono czcionek: {fonts}. Połącz się z internetem, aby pobrać czcionki Google, lub dodaj je na stronie Czcionki.",
+      "fieldsRemoved": "Żadna gra nie wysyła już {fields}, więc usunięto części, które je pokazywały.",
+      "fieldsToCheck": "Sprawdź, co pokazuje {fields}: te pola wysyłają teraz wartość w innej postaci.",
       "scaled": "Dashboard utworzono dla innego rozmiaru ekranu, więc go przeskalowano; obrazy zachowują swój rozmiar.",
       "next": "„Zapisz na płytce” zainstaluje wszystko, czego potrzebuje."
     }
@@ -2868,13 +3218,11 @@
       "switchOffHint": "Wyłącz, aby zostawić porty płytek innym programom.",
       "notListeningFor": "Wtyczka nie nasłuchuje konfiguratora: {error}",
       "leavesPortsAlone": "Wtyczka nie używa żadnego portu, dopóki jej nie włączysz.",
-      "shiftSource": "Źródło punktów zmiany biegów: {source}.",
       "switchedOff": "Wyłączono",
       "inConfigurator": "W konfiguratorze Pitrig, który przekazuje tę telemetrię dalej.",
       "portBusy": "Używany przez inny program, może urządzenie SimHub Custom Serial. Usuń to urządzenie.",
       "noBoard": "Nie znaleziono płytki Pitrig",
       "noBoardHint": "Podłącz ją przez USB. Płytka Guition ESP32-4848S040 zostanie znaleziona, gdy konfigurator połączy się z nią choć raz.",
-      "streaming": "Połączono · firmware {firmware} · wartości: {values} · {speed} kB/s",
       "safeMode": "Tryb awaryjny. Otwórz konfigurator, aby naprawić płytkę.",
       "connecting": "Łączenie…",
       "notListening": "Nie nasłuchuje",
@@ -2885,7 +3233,21 @@
       "nothingToSend": "Na razie nic do wysłania",
       "nothingToSendTo": "Na razie nic do wysłania do {host}",
       "sending": "Wysyłane wartości: {count}",
-      "sendingTo": "Wysyłane wartości: {count}, do {host}"
+      "sendingTo": "Wysyłane wartości: {count}, do {host}",
+      "shiftPoints": "Punkty zmiany biegów",
+      "connectedFirmware": "Połączono · firmware {firmware}",
+      "ready": "Płytka gotowa. Uruchom grę, a wartości pojawią się na niej.",
+      "playing": "{game}: wysyłam wartości: {values}, {speed} kB/s",
+      "silent": "{port}: płytka nie odpowiedziała",
+      "retryIn": "Następna próba za {seconds} s. Nie pomaga? Wyjmij kabel i włóż go ponownie.",
+      "unplug": "Wyjmij kabel i włóż go ponownie albo spróbuj teraz.",
+      "trying": "Próbuję teraz…",
+      "tryNow": "Spróbuj teraz",
+      "firmwareOld": "Firmware {firmware} jest starsze, niż oczekuje ta wtyczka ({expected}).",
+      "firmwareOldHint": "Zaktualizuj płytkę w konfiguratorze.",
+      "portUsed": "Port {port} jest zajęty przez inny program. Próbuję ponownie co 5 s.",
+      "portUsedHint": "Konfigurator nie połączy się z wtyczką, dopóki port nie będzie wolny.",
+      "changePort": "Zmień port"
     },
     "shifts": {
       "noGame": "Brak gry",
@@ -2898,35 +3260,61 @@
       "f1RevLights": "Kontrolki obrotów F1"
     },
     "buttons": {
-      "buttons": "PRZYCISKI",
-      "switch": "PRZEŁĄCZNIK",
-      "lastPress": "OSTATNIE NACIŚNIĘCIE",
-      "wiring": "Przyciski przypisuje się na stronie „Sterowanie” konfiguratora Pitrig albo w SimHub w sekcji Controls and events jako PitrigPlugin.Button1–Button16 i SwitchPosition1–SwitchPosition12.",
-      "notWired": "Nie przypisano jeszcze żadnego przycisku.",
       "position": "Pozycja {position}",
       "noPosition": "Brak pozycji.",
-      "nothingPressed": "Nic jeszcze nie naciśnięto. Naciśnij przycisk na kierownicy, panelu przycisków lub klawiaturze.",
       "button": "przycisk {number}",
       "switchPosition": "pozycja przełącznika {position}",
-      "notWiredToButton": "nieprzypisane do przycisku"
+      "test": "TEST",
+      "pressAny": "Naciśnij dowolny przycisk na kierownicy",
+      "doesNothing": "{button} → brak działania",
+      "yours": "TWOJE PRZYCISKI",
+      "none": "Nie ma jeszcze przycisków. Otwórz konfigurator i przypisz pierwszy.",
+      "change": "Zmień przyciski w konfiguratorze",
+      "noAction": "brak działania",
+      "experts": "Dla zaawansowanych: Controls and events",
+      "expertsText": "Przycisk można też przypisać w SimHub: PitrigPlugin.Button1–16 i SwitchPosition1–12. Działanie wybierz w konfiguratorze.",
+      "rotary": "PRZEŁĄCZNIK OBROTOWY",
+      "turns": "przewija: {block}"
     },
     "settings": {
       "fuel": "PALIWO",
       "averages": "ŚREDNIE",
       "advanced": "ZAAWANSOWANE",
-      "fuelMargin": "Zapas paliwa, litry lub galony",
-      "averageLaps": "Średnie opon i hamulców, okrążenia",
-      "fuelHint": "Zapas dodaje się do paliwa do zatankowania, w jednostce, którą pokazuje SimHub; ujemny zapas odejmuje paliwo.",
-      "averagesHint": "Średnie pobierają próbkę co trzy sekundy poza aleją serwisową i obowiązują do ponownego uruchomienia SimHub.",
+      "fuelMargin": "Dodatkowe paliwo",
+      "fuelMarginLaps": "Dodatkowe okrążenia",
+      "averageLaps": "Okrążenia w średniej",
+      "fuelHint": "Dodawane do tankowania, w litrach lub galonach jak w SimHub. Minus odejmuje paliwo.",
+      "fuelLapsHint": "Dodaje paliwo na tyle dodatkowych okrążeń.",
+      "averagesHint": "Z ilu okrążeń liczyć średnie opon i hamulców.",
+      "temperatures": "OKNA TEMPERATUR",
+      "temperaturesHint": "Poniżej pierwszej liczby jest za zimno, powyżej drugiej za gorąco.",
+      "dryTyres": "Opony suche",
+      "wetTyres": "Opony deszczowe (ACC)",
+      "frontBrakes": "Przednie hamulce",
+      "rearBrakes": "Tylne hamulce",
+      "guideHint": "Opony suche: dane Kunos dla ACC (v1.9). Reszta to wartości początkowe, ustaw je dla swojego auta.",
       "listenPort": "Port nasłuchu",
       "listenPortHint": "Konfigurator wysyła żądania na ten port; jego „Port wtyczki” musi się zgadzać.",
-      "portRange": "Port musi być liczbą od {minimum} do {maximum}.",
-      "thisMachine": "Ten komputer: {addresses}"
+      "thisMachine": "Ten komputer: {addresses}",
+      "dataSource": "ŹRÓDŁO DANYCH",
+      "lovelyMissing": "Nie zainstalowano. Te liczby pochodzą z SimHub.",
+      "lovelyInstall": "Pobierz Lovely Plugin",
+      "windowProblem": "Pierwsza liczba musi być mniejsza od drugiej.",
+      "restore": "Przywróć {value}",
+      "lovely": "Dane Lovely Plugin",
+      "lovelyHint": "Szacowany czas okrążenia i delta, ciśnienie i temperatura opon oraz paliwo.",
+      "lovelyUse": "Używaj",
+      "lovelyDisabled": "Wyłączone w SimHub w Add/remove features. Te liczby pochodzą z SimHub.",
+      "lovelyOff": "Nieużywane. Te liczby pochodzą z SimHub.",
+      "lovelyIdle": "Gotowe. Te liczby będą z Lovely podczas jazdy.",
+      "lovelyEmpty": "Lovely nic teraz nie wysyła. Te liczby pochodzą z SimHub.",
+      "lovelyWorking": "Działa. Czego Lovely nie wysyła, pochodzi z SimHub.",
+      "limits": "Od {minimum} do {maximum}"
     },
     "about": {
       "title": "Telemetria Pitrig dla SimHub",
       "version": "Wersja {version}",
-      "intro": "Pitrig sam znajduje swoje płytki i wysyła każdej telemetrię, której używa jej dashboard. Gdy konfigurator Pitrig jest połączony z płytką, przejmuje ją i przekazuje tę telemetrię dalej, a płytka wraca tutaj, gdy ją zwolni.",
+      "intro": "Pitrig sam znajduje swoje płytki i wysyła każdej telemetrię, której używa jej dashboard. Gdy z płytką połączony jest konfigurator, to on przekazuje telemetrię.",
       "updates": "AKTUALIZACJE",
       "updatesText": "Aktualizacje przychodzą z konfiguratorem Pitrig: sprawdza on nową wersję i wymienia tę wtyczkę w SimHub.",
       "links": "LINKI",
@@ -2944,6 +3332,157 @@
       "readLicense": "Przeczytaj licencję",
       "technical": "DANE TECHNICZNE",
       "technicalText": "Aktualizacja: {cost} ms, {rate} na sekundę. Połączenie z konfiguratorem: pakiety — {packets}, błędy — {errors}."
+    },
+    "actions": {
+      "nextScreen": "Następny ekran",
+      "previousScreen": "Poprzedni ekran",
+      "showScreen": "Pokaż ekran {screen}",
+      "holdScreen": "Ekran {screen} podczas przytrzymania",
+      "homeScreen": "Ekran główny",
+      "nextPage": "{block}: następna strona",
+      "previousPage": "{block}: wstecz",
+      "showPage": "{block}: strona {page}",
+      "holdPage": "{block}: strona {page} podczas przytrzymania",
+      "dismissPage": "Ukryj okno wyskakujące: {block}",
+      "displayBrighter": "Jaśniejszy wyświetlacz",
+      "displayDimmer": "Ciemniejszy wyświetlacz",
+      "ledsBrighter": "Jaśniejsze diody LED",
+      "ledsDimmer": "Ciemniejsze diody LED",
+      "ledsToggle": "Włącz lub wyłącz diody LED"
+    }
+  },
+  "templateSettings": {
+    "section": {
+      "title": "Ustawienia szablonu",
+      "summary": "Ustawień: {count}",
+      "hint": "Ustawienie daje osobie używającej tego szablonu kilka wariantów. Pierwszy wariant to dashboard bez zmian. Aby zrobić inny wariant, edytuj go: zmieniaj widżety na płótnie jak zwykle, a Pitrig zachowa tylko różnice.",
+      "empty": "Brak ustawień. Ustawienie pozwala wybrać między wersjami dashboardu przy użyciu szablonu.",
+      "add": "Dodaj ustawienie",
+      "check": "Sprawdź wszystkie warianty",
+      "checked": "Wszystkie warianty są poprawne."
+    },
+    "card": {
+      "newSetting": "Ustawienie {number}",
+      "baseChoice": "Jak zaprojektowano",
+      "newChoice": "Wariant {number}",
+      "base": "Bez zmian",
+      "changes": "Zmian: {count}",
+      "baseHint": "Dashboard bez zmian",
+      "edit": "Edytuj ten wariant",
+      "show": "Pokaż",
+      "deleteSetting": "Usuń ustawienie {name}",
+      "deleteChoice": "Usuń wariant {name}",
+      "confirmDelete": "Usunąć ustawienie {name} wraz ze wszystkimi wariantami?",
+      "startPages": "Strony startowe",
+      "startsOn": "{slot} zaczyna od",
+      "firstPage": "Pierwsza strona",
+      "page": "Strona {number}",
+      "addChoice": "Dodaj wariant"
+    },
+    "banner": {
+      "editing": "Edycja {setting}: {choice}",
+      "hint": "Płótno pokazuje ten wariant. Edytuj jak zwykle: w wariancie zostają tylko różnice względem dashboardu.",
+      "switch": "Zmień wariant",
+      "back": "Wróć do dashboardu",
+      "lost": "Tych zmian nie może zawierać wariant i znikną po jego opuszczeniu: {changes}.",
+      "added": "nowe widżety {ids}",
+      "removed": "usunięte widżety {ids}",
+      "other": "zmienione ekrany lub strony slotu"
+    },
+    "problem": {
+      "missing": "{setting}, {choice}: te widżety już nie istnieją: {widgets}.",
+      "invalid": "{setting}, {choice}: płytka odrzuci ten dashboard: {error}"
+    },
+    "save": {
+      "invalid": "Ustawienia szablonu są nieprawidłowe.",
+      "carries": "Szablon zawiera ustawień: {count}.",
+      "blocked": "Najpierw popraw ustawienia szablonu. {problems}"
+    }
+  },
+  "problems": {
+    "name": {
+      "empty": "Nazwa nie może być pusta.",
+      "tooLong": "Nazwa jest za długa. Użyj najwyżej {maximum} bajtów.",
+      "taken": "Inny widżet ma już nazwę „{name}”.",
+      "rejected": "Tej nazwy nie można użyć."
+    }
+  },
+  "start": {
+    "empty": {
+      "hasPitrig": "Moja płytka ma już Pitrig",
+      "hasPitrigHint": "Połącz ją przez USB.",
+      "connect": "Połącz",
+      "connecting": "Łączenie…",
+      "newBoard": "Mam nową płytkę",
+      "newBoardHint": "Najpierw zainstaluj na niej Pitrig.",
+      "install": "Zainstaluj Pitrig…",
+      "justLooking": "Tylko oglądam",
+      "justLookingHint": "Gotowe dashboardy.",
+      "templates": "Szablony"
+    },
+    "overlay": {
+      "title": "Wybierz dashboard dla {board} ({width} × {height})",
+      "all": "Wszystkie szablony",
+      "startEmpty": "Zacznij od pustego"
+    },
+    "templates": {
+      "madeFor": "Dla {board} ({size})",
+      "others": "Inne rozmiary"
+    }
+  },
+  "notices": {
+    "dismiss": "Zamknij",
+    "moreCount": "Więcej komunikatów: {count}",
+    "tryAgain": "Spróbuj ponownie",
+    "moreMenu": {
+      "label": "Więcej",
+      "saveToFile": "Zapisz do pliku…"
+    },
+    "save": {
+      "starting": "Rozpoczynam zapis",
+      "stagePercent": "{stage} · {percent} %",
+      "notSaved": "Nie zapisano na płytce",
+      "workIsHere": "Twoja praca jest nadal tutaj.",
+      "savedBoardMissing": "Zapisano, ale płytka nie wróciła",
+      "saved": "Zapisano na płytce",
+      "savingPercent": "Zapisywanie… {percent} %",
+      "savedLabel": "Zapisano ✓",
+      "notSavedLabel": "Nie zapisano",
+      "cancelled": "Zapis anulowano"
+    },
+    "saveError": {
+      "busy": "Płytka jest zajęta.",
+      "storage": "Płytka nie mogła zapisać ustawień.",
+      "unsupported": "Płytka nie obsługuje tego żądania.",
+      "link": "Połączenie z płytką było niestabilne.",
+      "rejected": "Płytka nie przyjęła konfiguracji."
+    },
+    "file": {
+      "notSaved": "Nie zapisano do pliku",
+      "aFile": "plik",
+      "saved": "Zapisano w {file}",
+      "boardOld": "Na płytce nadal jest stara wersja."
+    }
+  },
+  "draft": {
+    "replaced": {
+      "title": "Twoja wersja robocza została zastąpiona",
+      "detail": "Stara wersja robocza nie była zapisana. Możesz ją przywrócić.",
+      "bringBack": "Przywróć moją wersję roboczą"
+    },
+    "restored": {
+      "title": "Przywrócono niezapisaną pracę",
+      "today": "Ostatnia zmiana dziś o {time}.",
+      "other": "Ostatnia zmiana {date} o {time}.",
+      "discard": "Odrzuć"
+    },
+    "unreadable": {
+      "title": "Nie można odczytać zapisanej wersji roboczej",
+      "detail": "Odłożono ją jako draft-recovery.unreadable.json."
+    },
+    "keepFailed": {
+      "title": "Nie można zachować wersji roboczej",
+      "detail": "Zapisz ją do pliku przed zamknięciem okna."
     }
   }
 }

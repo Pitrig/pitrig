@@ -1,8 +1,10 @@
 import {
+  CONTROL_TRIGGER_VALUES,
   MAXIMUM_CONTROL_RULES,
   MAXIMUM_IDLE_RETURN_MS,
   type ConditionOperator,
   type ControlRule,
+  type ControlTrigger,
   type ValueCondition
 } from '@shared/configuration-schema'
 import { arrayOf } from '@shared/configuration-access'
@@ -17,7 +19,8 @@ import {
   removeRule,
   screenIdsOf,
   setHomeAfter,
-  setHomeScreen
+  setHomeScreen,
+  setRuleTrigger
 } from '../dashboard-editor'
 import { CONTROL, NumberField, NumberInput, SelectInput } from './fields'
 import { Group } from './Group'
@@ -28,6 +31,11 @@ import { AddButton, RemoveButton } from './widget-editors'
 
 const SECOND_MS = 1000
 
+const TRIGGER_LABELS = {
+  conditions: 'inspector.screenChanges.aValueHolds',
+  telemetry_idle: 'inspector.screenChanges.telemetryStops'
+} as const satisfies Record<ControlTrigger, string>
+
 function setFirstCondition(index: number, patch: ValueCondition): void {
   changeRule(index, (next) => {
     const conditions = [...(next.conditions ?? [{}])]
@@ -36,33 +44,11 @@ function setFirstCondition(index: number, patch: ValueCondition): void {
   })
 }
 
-function RuleCard({
-  rule,
-  index,
-  screens
-}: {
-  rule: ControlRule
-  index: number
-  screens: readonly string[]
-}): React.JSX.Element {
+function RuleComparison({ rule, index }: { rule: ControlRule; index: number }): React.JSX.Element {
   const binding = rule.source?.binding ?? ''
   const condition = rule.conditions?.[0] ?? {}
   return (
-    <div className="space-y-1.5 rounded-md border p-2">
-      <div className="flex items-center gap-2">
-        <span className="flex-none text-muted-foreground">{t('inspector.screenChanges.show')}</span>
-        <Select
-          className={CONTROL}
-          aria-label={t('inspector.screenChanges.screen')}
-          value={rule.screen ?? ''}
-          options={screens.map((screen) => ({ value: screen, label: screen }))}
-          onChange={(screen) => changeRule(index, (next) => { next.screen = screen })}
-        />
-        <RemoveButton
-          label={t('inspector.screenChanges.removeRuleNumber', { number: index + 1 })}
-          onClick={() => removeRule(index)}
-        />
-      </div>
+    <>
       <TelemetryBindingField
         label={t('inspector.screenChanges.while')}
         hint={t('inspector.hints.screenChanges.watch')}
@@ -94,6 +80,44 @@ function RuleCard({
           {t('inspector.screenChanges.moreConditions', { count: (rule.conditions?.length ?? 1) - 1 })}
         </p>
       ) : null}
+    </>
+  )
+}
+
+function RuleCard({
+  rule,
+  index,
+  screens
+}: {
+  rule: ControlRule
+  index: number
+  screens: readonly string[]
+}): React.JSX.Element {
+  return (
+    <div className="space-y-1.5 rounded-md border p-2">
+      <div className="flex items-center gap-2">
+        <span className="flex-none text-muted-foreground">{t('inspector.screenChanges.show')}</span>
+        <Select
+          className={CONTROL}
+          aria-label={t('inspector.screenChanges.screen')}
+          value={rule.screen ?? ''}
+          options={screens.map((screen) => ({ value: screen, label: screen }))}
+          onChange={(screen) => changeRule(index, (next) => { next.screen = screen })}
+        />
+        <RemoveButton
+          label={t('inspector.screenChanges.removeRuleNumber', { number: index + 1 })}
+          onClick={() => removeRule(index)}
+        />
+      </div>
+      <PropertyRow label={t('inspector.screenChanges.when')} hint={t('inspector.hints.screenChanges.trigger')}>
+        <Select
+          className={CONTROL}
+          value={rule.trigger ?? 'conditions'}
+          options={CONTROL_TRIGGER_VALUES.map((value) => ({ value, label: t(TRIGGER_LABELS[value]) }))}
+          onChange={(value) => setRuleTrigger(index, value as ControlTrigger)}
+        />
+      </PropertyRow>
+      {rule.trigger === 'telemetry_idle' ? null : <RuleComparison rule={rule} index={index} />}
     </div>
   )
 }

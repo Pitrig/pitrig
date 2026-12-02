@@ -22,12 +22,17 @@ link and a telemetry catalog capped at 256 fields, 252 of which were taken.
 switch, in the ordinary line format. It sets them from its SimHub actions
 `ButtonN` and `SwitchPositionN` and from the PC inputs the modules document
 names, so the board never sees a device, and the catalog grows by two fields
-rather than seventeen. A tap shorter than 60 ms still lasts 60 ms, and an
+rather than seventeen. An input the wiring of a board names reaches only that
+board; a board with no wiring hears every input, and a SimHub action reaches
+all. A tap shorter than 60 ms still lasts 60 ms, and an
 action SimHub fires with no input held — an event, the web API — is a tap,
 since no release follows it. While the configurator holds a board it sends the
 draft's wiring with its request and the plugin uses that for the board, the
-way live apply shows the draft's dashboard. A condition's `bit_set` reads one
-logical button out of `input.buttons`, so a widget or a lamp can follow one.
+way live apply shows the draft's dashboard. The request also carries the button
+names and the actions in the user's language, for the plugin's Buttons tab;
+without them the plugin keeps the last ones it was told or reads both from the
+board's documents. A condition's `bit_set` reads one logical button out of
+`input.buttons`, so a widget or a lamp can follow one.
 
 **The wiring and the actions live apart.** Which PC input is logical button N,
 its name and the switch positions are the modules document's `inputs`, a
@@ -36,7 +41,8 @@ the stored payload and generates no structure for it. What the buttons do on a
 dashboard is `dashboard.controls` — the actions, the slot the switch drives,
 the rules that bring a screen forward on a game event and the idle return home
 — with a return-home time per slot and a dismissal behaviour per slot page.
-Changing the dashboard keeps the wiring, and a template brings its own actions.
+Changing the dashboard keeps the wiring. A template brings its own actions; one
+without any keeps the previous actions that still apply to it.
 
 **The board does the timing.** The `controls` module samples both fields every
 10 ms on its own task, runs only while a dashboard has controls, and turns edges
@@ -44,7 +50,9 @@ into actions: one step per press, a repeat after 400 ms and then every 150 ms
 for a binding that asks for it, held screens and pages until release. Telemetry
 silent for 1.5 s releases every button, so a stopped plugin never leaves one
 down. Rules take the first that holds and go back when it ends unless the
-screen was moved meanwhile; the dashboard returns home after its idle time,
+screen was moved meanwhile, and a rule with `trigger: telemetry_idle` holds
+while no telemetry has arrived for `kTelemetryIdleMs` (2 s, the lamps' idle gate)
+or none since start, which is the idle screen of a closed game; the dashboard returns home after its idle time,
 where any screen change counts as activity; a session that starts again, seen as
 `session.time_elapsed` running backwards, clears session dismissals.
 

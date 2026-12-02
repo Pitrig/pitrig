@@ -1,4 +1,5 @@
 import { createWidgetId } from './configuration-access'
+import { convertTelemetryNames, type TelemetryConversionReport } from './telemetry-conversion'
 
 const LEGACY_SLOT_KEYS = [
   'slot',
@@ -14,14 +15,18 @@ const LEGACY_LED_FONTS: Record<string, string> = {
   bold_5x8: 'bold_6x8'
 }
 
-const LAP_DELTA_BINDING = 'session.lap.delta'
+const LAP_DELTA_BINDING = 'session.lap.delta_best'
+const DEFAULT_TEXT_BINDING = 'vehicle.speed'
 
 const DEFAULT_FASTER_COLOR = '#00C853'
 const DEFAULT_SLOWER_COLOR = '#D50000'
 const DEFAULT_NEUTRAL_COLOR = '#E8E8E8'
 const DEFAULT_SCALE_RANGE_MS = 2000
 
-export function migrateConfigurationDocument(document: unknown): unknown {
+export function migrateConfigurationDocument(
+  document: unknown,
+  report?: TelemetryConversionReport
+): unknown {
   if (!isObject(document)) return document
   if (Array.isArray(document.hardware)) {
     for (const device of document.hardware) {
@@ -51,7 +56,25 @@ export function migrateConfigurationDocument(document: unknown): unknown {
     }
   }
   delete document.delta_time
+  bindDefaultTextSources(document.dashboard)
+  const converted = convertTelemetryNames(document)
+  report?.removed.push(...converted.removed)
+  report?.review.push(...converted.review)
   return document
+}
+
+function bindDefaultTextSources(node: unknown): void {
+  if (Array.isArray(node)) {
+    node.forEach(bindDefaultTextSources)
+    return
+  }
+  if (!isObject(node)) return
+  if (node.type === 'text' && Array.isArray(node.sources)) {
+    for (const source of node.sources) {
+      if (isObject(source) && source.binding === undefined) source.binding = DEFAULT_TEXT_BINDING
+    }
+  }
+  Object.values(node).forEach(bindDefaultTextSources)
 }
 
 function migrateLedArea(device: Record<string, unknown>, effect: Record<string, unknown>): void {

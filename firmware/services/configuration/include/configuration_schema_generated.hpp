@@ -88,10 +88,12 @@ inline constexpr std::array<std::string_view, 1> kTimeTransformConfigKeys{{
     "format",
 }};
 
-inline constexpr std::array<std::string_view, 3> kNumberTransformConfigKeys{{
+inline constexpr std::array<std::string_view, 5> kNumberTransformConfigKeys{{
     "decimals",
     "scale",
     "offset",
+    "absolute",
+    "significant",
 }};
 
 inline constexpr std::array<std::string_view, 1> kBoardConfigurationKeys{{
@@ -224,14 +226,17 @@ inline constexpr std::array<std::string_view, 5> kWidgetValueStyleKeys{{
     "unavailable_color",
 }};
 
-inline constexpr std::array<std::string_view, 7> kValueTransformKeys{{
+inline constexpr std::array<std::string_view, 10> kValueTransformKeys{{
     "type",
     "format",
     "decimals",
     "scale",
     "offset",
+    "absolute",
+    "significant",
     "prefix",
     "suffix",
+    "unit",
 }};
 
 inline constexpr std::array<std::string_view, 1> kValueModifierKeys{{
@@ -287,10 +292,11 @@ inline constexpr std::array<std::string_view, 2> kValueConditionKeys{{
     "value",
 }};
 
-inline constexpr std::array<std::string_view, 3> kTextSourceConfigurationKeys{{
+inline constexpr std::array<std::string_view, 4> kTextSourceConfigurationKeys{{
     "binding",
     "modifiers",
     "transform",
+    "smooth",
 }};
 
 inline constexpr std::array<std::string_view, 15> kWidgetFrameKeys{{
@@ -502,7 +508,57 @@ inline constexpr std::array<std::string_view, 21> kImageWidgetConfigurationKeys{
     "recolor_opa",
 }};
 
-inline constexpr std::array<std::string_view, 38> kTrackMapWidgetConfigurationKeys{{
+inline constexpr std::array<std::string_view, 1> kTableRowSourceKeys{{
+    "binding",
+}};
+
+inline constexpr std::array<std::string_view, 11> kTableColumnKeys{{
+    "cell",
+    "x_px",
+    "width_px",
+    "alignment",
+    "font",
+    "color",
+    "class_fill",
+    "state_cell",
+    "state_0_color",
+    "state_1_color",
+    "state_2_color",
+}};
+
+inline constexpr std::array<std::string_view, 29> kTableWidgetConfigurationKeys{{
+    "type",
+    "id",
+    "placement",
+    "z_index",
+    "padding",
+    "border",
+    "title",
+    "background_color",
+    "background_grad_color",
+    "background_grad_dir",
+    "background_inset_px",
+    "fill_corners",
+    "action",
+    "condition_source",
+    "color_ramp",
+    "conditions",
+    "rows",
+    "columns",
+    "row_height_px",
+    "row_gap_px",
+    "row_color",
+    "player_cell",
+    "player_row_color",
+    "player_text_color",
+    "class_cell",
+    "class_1_color",
+    "class_2_color",
+    "class_3_color",
+    "class_4_color",
+}};
+
+inline constexpr std::array<std::string_view, 47> kTrackMapWidgetConfigurationKeys{{
     "type",
     "id",
     "placement",
@@ -541,6 +597,15 @@ inline constexpr std::array<std::string_view, 38> kTrackMapWidgetConfigurationKe
     "fit_rotation",
     "rotation_deg",
     "refresh_ms",
+    "view",
+    "follow_zoom_percent",
+    "source",
+    "zoom_out_from",
+    "zoom_out_to",
+    "zoom_out_percent",
+    "position_color",
+    "player_position_color",
+    "position_font",
 }};
 
 inline constexpr std::array<std::string_view, 19> kShapeWidgetConfigurationKeys{{
@@ -565,11 +630,13 @@ inline constexpr std::array<std::string_view, 19> kShapeWidgetConfigurationKeys{
     "widgets",
 }};
 
-inline constexpr std::array<std::string_view, 8> kSlotPageConfigurationKeys{{
+inline constexpr std::array<std::string_view, 10> kSlotPageConfigurationKeys{{
     "in_loop",
+    "loop_while",
     "trigger",
     "source",
     "duration_ms",
+    "change_step",
     "dismiss",
     "dismiss_ms",
     "conditions",
@@ -598,9 +665,22 @@ inline constexpr std::array<std::string_view, 19> kSlotWidgetConfigurationKeys{{
     "pages",
 }};
 
-inline constexpr std::array<std::string_view, 3> kScreenConfigurationKeys{{
+inline constexpr std::array<std::string_view, 4> kScreenConfigurationKeys{{
     "id",
     "background_color",
+    "in_loop",
+    "widgets",
+}};
+
+inline constexpr std::array<std::string_view, 3> kLayerScreenKeys{{
+    "screen",
+    "x",
+    "y",
+}};
+
+inline constexpr std::array<std::string_view, 3> kSharedLayerConfigurationKeys{{
+    "id",
+    "screens",
     "widgets",
 }};
 
@@ -618,8 +698,9 @@ inline constexpr std::array<std::string_view, 1> kControlSwitchKeys{{
     "slot",
 }};
 
-inline constexpr std::array<std::string_view, 3> kControlRuleKeys{{
+inline constexpr std::array<std::string_view, 4> kControlRuleKeys{{
     "screen",
+    "trigger",
     "source",
     "conditions",
 }};
@@ -632,16 +713,52 @@ inline constexpr std::array<std::string_view, 5> kControlsConfigurationKeys{{
     "home_after_ms",
 }};
 
-inline constexpr std::array<std::string_view, 4> kDashboardConfigurationKeys{{
+inline constexpr std::array<std::string_view, 6> kTelemetryFieldEntryKeys{{
+    "wire",
+    "type",
+    "derived",
+    "argument",
+    "source",
+    "binding",
+}};
+
+inline constexpr std::array<std::string_view, 2> kFieldLabelKeys{{
+    "code",
+    "text",
+}};
+
+inline constexpr std::array<std::string_view, 2> kFieldLabelSetKeys{{
+    "field",
+    "labels",
+}};
+
+inline constexpr std::array<std::string_view, 2> kUnitChoiceKeys{{
+    "scale",
+    "offset",
+}};
+
+inline constexpr std::array<std::string_view, 2> kUnitSetKeys{{
+    "field",
+    "choices",
+}};
+
+inline constexpr std::array<std::string_view, 8> kDashboardConfigurationKeys{{
     "transition",
     "smoothing",
     "controls",
     "screens",
+    "shared_layers",
+    "fields",
+    "labels",
+    "units",
 }};
 
-inline constexpr std::array<std::string_view, 4> kApplicationConfigurationKeys{{
+inline constexpr std::array<std::string_view, 7> kApplicationConfigurationKeys{{
     "board",
     "hardware",
+    "inputs",
+    "fields",
+    "labels",
     "telemetry_transport",
     "dashboard",
 }};
@@ -651,10 +768,12 @@ inline constexpr std::array<std::string_view, 2> kDashboardDocumentKeys{{
     "dashboard",
 }};
 
-inline constexpr std::array<std::string_view, 3> kModulesDocumentKeys{{
+inline constexpr std::array<std::string_view, 5> kModulesDocumentKeys{{
     "board",
     "hardware",
     "inputs",
+    "fields",
+    "labels",
 }};
 
 inline constexpr std::array<std::string_view, 2> kProtocolDocumentKeys{{
@@ -881,6 +1000,38 @@ inline constexpr std::array<std::string_view, 2> kProtocolDocumentKeys{{
   return {};
 }
 
+[[nodiscard]] inline std::string_view range_error(const TableColumn& config) {
+  if (config.cell < 1 || config.cell > 16) {
+    return "cell";
+  }
+  if (config.x_px > 2048) {
+    return "x_px";
+  }
+  if (config.width_px < 1 || config.width_px > 2048) {
+    return "width_px";
+  }
+  if (config.state_cell > 16) {
+    return "state_cell";
+  }
+  return {};
+}
+
+[[nodiscard]] inline std::string_view range_error(const TableWidgetConfiguration& config) {
+  if (config.row_height_px < 4 || config.row_height_px > 400) {
+    return "row_height_px";
+  }
+  if (config.row_gap_px > 200) {
+    return "row_gap_px";
+  }
+  if (config.player_cell > 16) {
+    return "player_cell";
+  }
+  if (config.class_cell > 16) {
+    return "class_cell";
+  }
+  return {};
+}
+
 [[nodiscard]] inline std::string_view range_error(const TrackMapWidgetConfiguration& config) {
   if (config.line_width_px < 1 || config.line_width_px > 16) {
     return "line_width_px";
@@ -896,6 +1047,12 @@ inline constexpr std::array<std::string_view, 2> kProtocolDocumentKeys{{
   }
   if (config.refresh_ms < 20 || config.refresh_ms > 1000) {
     return "refresh_ms";
+  }
+  if (config.follow_zoom_percent < 100 || config.follow_zoom_percent > 600) {
+    return "follow_zoom_percent";
+  }
+  if (config.zoom_out_percent > 90) {
+    return "zoom_out_percent";
   }
   return {};
 }
@@ -930,6 +1087,13 @@ inline constexpr std::array<std::string_view, 2> kProtocolDocumentKeys{{
 [[nodiscard]] inline std::string_view range_error(const ControlsConfiguration& config) {
   if (config.home_after_ms > kMaximumIdleReturnMs) {
     return "home_after_ms";
+  }
+  return {};
+}
+
+[[nodiscard]] inline std::string_view range_error(const TelemetryFieldEntry& config) {
+  if (config.argument > 63) {
+    return "argument";
   }
   return {};
 }

@@ -2,13 +2,16 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <limits>
+#include <optional>
 #include <span>
 
 #include "logger.hpp"
 #include "lvgl_private.h"
 #include "track_map_drawing.hpp"
 #include "track_map_projection.hpp"
+#include "value_conditions.hpp"
 #include "widget_draw_buffer.hpp"
 #include "widget_inner_box.hpp"
 
@@ -19,6 +22,9 @@ constexpr char kTag[] = "track_map_widget";
 constexpr std::int32_t kMinimumSidePx = 16;
 constexpr std::uint32_t kNoGeneration = std::numeric_limits<std::uint32_t>::max();
 constexpr std::size_t kInvalidAreaShare = LV_INV_BUF_SIZE / 2;
+constexpr float kPercent = 100.0F;
+constexpr float kFocusStepPx = 0.25F;
+constexpr float kMagnifyStep = 0.002F;
 
 void apply_line_color(void* const context, const std::uint32_t rgb) {
   auto& state = *static_cast<State*>(context);
@@ -46,6 +52,13 @@ void apply_line_color(void* const context, const std::uint32_t rgb) {
       .rotation_deg = config.rotation_deg,
       .refresh_ms = config.refresh_ms,
       .fit_rotation = config.fit_rotation,
+      .follow = config.view == configuration::TrackMapView::follow,
+      .zoom = static_cast<float>(config.follow_zoom_percent) / kPercent,
+      .zoom_out_from = static_cast<float>(config.zoom_out_from),
+      .zoom_out_to = static_cast<float>(config.zoom_out_to),
+      .zoom_out_share = static_cast<float>(config.zoom_out_percent) / kPercent,
+      .position_rgb = config.position_color,
+      .player_position_rgb = config.player_position_color,
   };
   style.role_rgb.fill(configuration::kTransparentColor);
   style.role_rgb[static_cast<std::size_t>(track_map::CarRole::ahead)] = config.ahead_color;
@@ -79,6 +92,16 @@ void release_sprites(lv_event_t* const event) {
   }
 }
 
+[[nodiscard]] float magnify_at(const Style& style, const std::optional<double> speed) {
+  if (!speed.has_value() || style.zoom_out_share <= 0.0F || style.zoom_out_to <= style.zoom_out_from) {
+    return style.zoom;
+  }
+  const float share = std::clamp((static_cast<float>(*speed) - style.zoom_out_from) /
+                                     (style.zoom_out_to - style.zoom_out_from),
+                                 0.0F, 1.0F);
+  return std::max(style.zoom * (1.0F - style.zoom_out_share * share), 1.0F);
+}
+
 [[nodiscard]] std::size_t damage_budget(lv_obj_t* const canvas) {
   const lv_display_t* const display = lv_obj_get_display(canvas);
   const std::size_t used = display != nullptr ? display->inv_p : 0;
@@ -100,6 +123,13 @@ bool Collection::build(State& state, const Layout& layout, const Config& config,
   state.container = box.container;
   state.service = service;
   state.style = style_of(config);
+  state.speed_read = binding.read;
+  state.speed_context = binding.read_context;
+  state.position_font = config.position_color != configuration::kTransparentColor
+                            ? fonts.resolve(config.position_font)
+                            : nullptr;
+  state.focus = {};
+  state.magnify = state.style.zoom;
   state.override_rgb = configuration::kTransparentColor;
   state.background_rgb = config.frame.background_color == configuration::kTransparentColor
                              ? frame::background_behind(parent)
@@ -212,11 +242,20 @@ void Collection::refresh_cars(State& state) {
   }
   state.refreshed_at = now;
   const std::size_t car_count = state.service != nullptr ? state.service->read_cars(cars_) : 0;
-  const std::size_t dot_count =
-      drawing::place_cars(state, std::span{cars_}.first(car_count), placed_);
+  const std::span<const track_map::Car> cars = std::span{cars_}.first(car_count);
+  if (state.style.follow) {
+    follow_player(state, cars);
+  }
+  const std::size_t dot_count = drawing::place_cars(state, cars, placed_);
   const std::span<const Dot> next{placed_.data(), dot_count};
   const std::span<const Dot> shown{state.dots.data(), state.dot_count};
   if (std::ranges::equal(next, shown)) {
+    return;
+  }
+  if (state.style.follow) {
+    std::ranges::copy(next, state.dots.begin());
+    state.dot_count = dot_count;
+    lv_obj_invalidate(state.canvas);
     return;
   }
   lv_area_t origin{};
@@ -230,6 +269,26 @@ void Collection::refresh_cars(State& state) {
   for (const lv_area_t& area : std::span{areas}.first(area_count)) {
     lv_obj_invalidate_area(state.canvas, &area);
   }
+}
+
+void Collection::follow_player(State& state, const std::span<const track_map::Car> cars) {
+  const auto player = std::ranges::find(cars, track_map::CarRole::player, &track_map::Car::role);
+  const ScreenPoint focus =
+      player != cars.end() ? drawing::car_place(state, *player) : state.focus;
+  const float magnify =
+      state.speed_read != nullptr
+          ? magnify_at(state.style, conditions::condition_value(state.speed_read(state.speed_context)))
+          : state.style.zoom;
+  const bool moved = std::abs(focus.x - state.focus.x) >= kFocusStepPx ||
+                     std::abs(focus.y - state.focus.y) >= kFocusStepPx ||
+                     std::abs(magnify - state.magnify) >= kMagnifyStep;
+  if (!moved) {
+    return;
+  }
+  state.focus = focus;
+  state.magnify = magnify;
+  drawing::draw_outline(state);
+  lv_obj_invalidate(state.canvas);
 }
 
 }

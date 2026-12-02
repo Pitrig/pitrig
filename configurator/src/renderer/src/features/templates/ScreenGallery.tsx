@@ -2,10 +2,12 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useMemo, useRef, useState } from 'react'
 
 import type { ScreenConfiguration } from '@shared/configuration-schema'
+import type { DeviceConfiguration } from '@shared/device'
 
 import { flattenScreen } from '@/features/configuration/preview/preview-layers'
 import { SCREEN_BACKGROUND } from '@/features/configuration/preview/preview-theme'
 import { WidgetLayers } from '@/features/configuration/preview/WidgetLayers'
+import { screenWithLayers } from '@/features/configuration/preview/shared-layer-preview'
 import { t } from '@shared/ui-text'
 
 const SWIPE_THRESHOLD_PX = 32
@@ -13,10 +15,12 @@ const SWIPE_THRESHOLD_PX = 32
 export function ScreenGallery({
   screens,
   display,
+  configuration,
   className
 }: {
   screens: readonly ScreenConfiguration[]
   display: { width: number; height: number }
+  configuration?: DeviceConfiguration
   className?: string
 }): React.JSX.Element {
   const [index, setIndex] = useState(0)
@@ -31,6 +35,7 @@ export function ScreenGallery({
       <ScreenView
         screen={screens[shown]}
         display={display}
+        configuration={configuration}
         onPointerDown={(event) => {
           if (count < 2) return
           swipe.current = { pointerId: event.pointerId, startX: event.clientX }
@@ -72,20 +77,25 @@ export function ScreenGallery({
 export function ScreenView({
   screen,
   display,
+  configuration,
   onPointerDown,
   onPointerUp,
   onPointerLeave
 }: {
   screen: ScreenConfiguration | undefined
   display: { width: number; height: number }
+  configuration?: DeviceConfiguration
   onPointerDown?: (event: React.PointerEvent) => void
   onPointerUp?: (event: React.PointerEvent) => void
   onPointerLeave?: () => void
 }): React.JSX.Element {
   const background = screen?.background_color ?? SCREEN_BACKGROUND
   const layers = useMemo(
-    () => flattenScreen(screen, {}, screen?.background_color ?? SCREEN_BACKGROUND),
-    [screen]
+    () => [
+      ...flattenScreen(screen, {}, background),
+      ...screenWithLayers(configuration, screen?.id, {}, background)
+    ],
+    [screen, configuration, background]
   )
 
   return (

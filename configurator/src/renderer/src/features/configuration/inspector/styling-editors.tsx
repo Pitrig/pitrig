@@ -129,7 +129,7 @@ export function BoxEditor({ widget, update }: {
     .filter(Boolean)
     .join(' · ')
   return (
-    <Group id="Box" title={t('inspector.stylingEditors.box')} icon={GROUP_ICONS.box} summary={summary}>
+    <Group id="Box" title={t('inspector.stylingEditors.box')} icon={GROUP_ICONS.box} summary={summary} defaultOpen={Boolean(widget.background_color) || borderWidth > 0 || detailed}>
       <OptionalColorField label={t('modules.effectColors.background')} hint={t('inspector.hints.box.background')} value={widget.background_color} onChange={(value) => update((next) => {
         if (value) {
           next.background_color = value

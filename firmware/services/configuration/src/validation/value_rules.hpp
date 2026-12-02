@@ -14,8 +14,6 @@
 
 namespace pitrig::configuration::validation {
 
-[[nodiscard]] bool valid_color(std::uint32_t color);
-[[nodiscard]] bool valid_optional_color(std::uint32_t color);
 [[nodiscard]] bool valid_transform(const ValueTransform& transform, telemetry::ValueType type);
 [[nodiscard]] bool valid_font(const font_assets::FontSpec& font);
 

@@ -1,5 +1,5 @@
 import { FIELD_RANGES, WIDGET_TYPES, type FieldRange } from '../configuration-schema'
-import { pagesOf, screensOf, widgetsOf, type WidgetParent } from '../configuration-access'
+import { pagesOf, surfacesOf, widgetsOf, type WidgetParent } from '../configuration-access'
 import type { ApplicationConfiguration, WidgetConfiguration } from '../configuration-schema'
 import { t } from '../ui-text'
 import { widgetLabel } from './values'
@@ -132,7 +132,7 @@ export function findRangeError(
     }
     return undefined
   }
-  for (const screen of screensOf(configuration)) {
+  for (const screen of surfacesOf(configuration)) {
     const error = walk(screen)
     if (error) return error
   }

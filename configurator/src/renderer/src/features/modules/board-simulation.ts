@@ -14,7 +14,7 @@ function entryOf(binding: string): (typeof TELEMETRY_CATALOG)[number] | undefine
 
 function textOf(control: SimulatorControl, value: number): string {
   if (control.kind === 'toggle') return value >= 1 ? '1' : '0'
-  if (control.kind === 'gear') return gearText(control, value)
+  if (control.kind === 'gear') return gearText(value)
   const type = entryOf(control.binding)?.type
   if (type === 'uint32' || type === 'int32') return String(Math.round(value))
   return String(Number(value.toFixed(DECIMALS)))

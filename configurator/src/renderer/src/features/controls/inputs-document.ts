@@ -66,13 +66,18 @@ function prunedInputs(inputs: InputsConfiguration): InputsConfiguration | undefi
   return Object.keys(pruned).length > 0 ? pruned : undefined
 }
 
+export function tidyInputs(configuration: DeviceConfiguration): void {
+  const pruned = prunedInputs(configuration.inputs ?? {})
+  if (pruned) configuration.inputs = pruned
+  else delete configuration.inputs
+}
+
 function mutateInputs(mutation: (inputs: InputsConfiguration) => void): void {
   mutateDraftConfiguration((configuration) => {
     const inputs: InputsConfiguration = configuration.inputs ?? {}
     mutation(inputs)
-    const pruned = prunedInputs(inputs)
-    if (pruned) configuration.inputs = pruned
-    else delete configuration.inputs
+    configuration.inputs = inputs
+    tidyInputs(configuration)
   })
 }
 

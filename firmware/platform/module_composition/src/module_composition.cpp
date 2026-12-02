@@ -128,7 +128,7 @@ bool start(Modules& modules, events::EventBus& event_bus,
       .module = &modules.lap_timer,
       .event_bus = &event_bus,
       .telemetry = &telemetry,
-      .handle = telemetry_registry.resolve(telemetry::fields::kCurrentLapTime),
+      .handle = telemetry_registry.resolve(telemetry::system_fields::kSessionLapCurrentTime.wire),
       .started = &modules.lap_timer_started,
   };
   const bool registered = modules.manager.add({

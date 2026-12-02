@@ -3,14 +3,14 @@ import { findWidget } from '../dashboard-editor'
 import { outermostOf } from './selection-tree'
 import type { ScaleSubject } from '../editor/geometry-commands'
 import { contentArea } from './preview-geometry-paint'
-import { containerAt, type Follower, type Placement } from './canvas-geometry'
+import { containerAt, intersects, type Follower, type Placement } from './canvas-geometry'
 import type { SnapField, SnapPreferences } from './snapping'
 import { snapMode, type CanvasContext } from './canvas-gesture-context'
 import { useDeviceStore } from '@/features/device/device-store'
 
 export function preferences(
   context: CanvasContext,
-  event: { metaKey: boolean; ctrlKey: boolean; shiftKey: boolean }
+  event: { metaKey: boolean; ctrlKey: boolean }
 ): SnapPreferences {
   return {
     grid: context.snap.snapToGrid ? context.gridSize : 0,
@@ -82,14 +82,26 @@ export function excludedFrom(movedId: string, followers: readonly Follower[]): S
   return excluded
 }
 
-export function dropTargetFor(
+function holds(box: Placement | undefined, point: { x: number; y: number }): boolean {
+  return (
+    box !== undefined &&
+    point.x >= box.x &&
+    point.y >= box.y &&
+    point.x <= box.x + box.width &&
+    point.y <= box.y + box.height
+  )
+}
+
+export function landingLevel(
   context: CanvasContext,
   box: Placement | undefined,
   excluded: ReadonlySet<string>,
-  followers: number
+  followers: number,
+  parent: string | undefined,
+  pointer: { x: number; y: number }
 ): string | undefined {
-  if (!box || followers > 0) return undefined
-  return containerAt(
+  if (!box || followers > 0) return parent
+  const found = containerAt(
     context.layers,
     context.placements,
     box,
@@ -97,6 +109,9 @@ export function dropTargetFor(
     context.locked,
     context.hidden
   )
+  if (found !== undefined) return holds(context.placements.get(found), pointer) ? found : parent
+  const parentBox = parent === undefined ? undefined : context.placements.get(parent)
+  return parentBox !== undefined && intersects(box, parentBox) ? parent : undefined
 }
 
 export function resizeSubjects(

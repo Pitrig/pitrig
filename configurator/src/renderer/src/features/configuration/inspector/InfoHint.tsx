@@ -54,7 +54,7 @@ export function InfoHint({ text, label }: { text: string; label?: string }): Rea
         type="button"
         aria-expanded={open}
         aria-label={label ? t('inspector.infoHint.aboutLabel', { label: label }) : t('inspector.infoHint.aboutThisProperty')}
-        className={`shrink-0 rounded-sm ${open ? 'text-foreground' : 'text-muted-foreground/60 hover:text-foreground'}`}
+        className={`-m-1 flex size-5 shrink-0 items-center justify-center rounded-sm ${open ? 'text-foreground' : 'text-muted-foreground/60 hover:text-foreground'}`}
         onClick={(event) => {
           event.preventDefault()
           event.stopPropagation()

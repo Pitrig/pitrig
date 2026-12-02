@@ -1,12 +1,7 @@
+import { useState } from 'react'
 import { Cable } from 'lucide-react'
 
-import {
-  LED_CHIP_VALUES,
-  MATRIX_ORDER_VALUES,
-  MATRIX_ORIGIN_VALUES,
-  type HardwareDeviceConfiguration
-} from '@shared/configuration-schema'
-import { fieldBounds } from '@shared/validate/ranges'
+import { LED_CHIP_VALUES, type HardwareDeviceConfiguration } from '@shared/configuration-schema'
 import { isMatrix, lampsOf } from '@shared/led-render'
 import { authored } from '@/features/configuration/inspector/authored'
 import { Advanced, Group } from '@/features/configuration/inspector/Group'
@@ -22,12 +17,14 @@ import {
   TextField
 } from '@/features/configuration/inspector/fields'
 import { t } from '@shared/ui-text'
+import { CurrentLine } from './CurrentLine'
+import { limitsOf } from './field-limits'
+import { MatrixWiring } from './MatrixWiring'
 import { carryGeometry, drawnOf, freePins, mutateDevice } from './modules-document'
-import { fromPercent, percentValue, wholeValue } from './field-values'
+import { WiringTest } from './WiringTest'
+import { fromPercent, percentValue } from './field-values'
 import type { DeviceConfiguration } from '@shared/device'
 
-const MILLIAMPS_PER_LAMP = 60
-const ROTATIONS = ['0', '90', '180', '270'] as const
 const DEVICE_FIELDS = 'HardwareDeviceConfiguration'
 
 function mutateGeometry(
@@ -44,21 +41,11 @@ function mutateGeometry(
 
 function sizeGeometry(
   index: number,
-  key: string,
   value: number,
   change: (device: HardwareDeviceConfiguration, value: number) => void
 ): void {
   if (!Number.isFinite(value)) return
-  mutateGeometry(index, (next) => change(next, wholeValue(DEVICE_FIELDS, key, value)))
-}
-
-function rotateGeometry(index: number, degrees: number): void {
-  mutateDevice(index, (next) => {
-    const before = drawnOf(next)
-    const turns = (((degrees - (next.rotation_deg ?? 0)) / 90) % 4 + 4) % 4
-    next.rotation_deg = degrees
-    carryGeometry(next, before, turns)
-  })
+  mutateGeometry(index, (next) => change(next, value))
 }
 
 export function OutputEditor({
@@ -75,8 +62,11 @@ export function OutputEditor({
     .sort((left, right) => left - right)
     .map(String)
   const lamps = lampsOf(device)
-  const peak = Math.round((lamps * MILLIAMPS_PER_LAMP * (device.brightness ?? 128)) / 255)
   const matrix = isMatrix(device)
+  const advancedNow = authored(device.gamma, true) || authored(device.current_limit_ma, 0)
+  const [seed, setSeed] = useState({ index, active: advancedNow })
+  if (seed.index !== index) setSeed({ index, active: advancedNow })
+  const advancedAtOpen = seed.index === index ? seed.active : advancedNow
 
   return (
     <Group
@@ -112,51 +102,26 @@ export function OutputEditor({
       {matrix ? (
         <>
           <PropertyRow label={t('modules.outputEditor.size')} hint={t('modules.hints.device.size')}>
+            <div className="grid grid-cols-2 gap-1 pb-0.5 text-xs text-muted-foreground">
+              <span>{t('modules.outputEditor.columns')}</span>
+              <span>{t('modules.outputEditor.rows')}</span>
+            </div>
             <div className="grid grid-cols-2 gap-1">
               <NumberInput
                 title={t('modules.outputEditor.columns')}
                 value={device.width ?? 8}
-                {...fieldBounds('HardwareDeviceConfiguration', 'width')}
-                onChange={(width) => sizeGeometry(index, 'width', width, (next, value) => { next.width = value })}
+                {...limitsOf(DEVICE_FIELDS, 'width')}
+                onChange={(width) => sizeGeometry(index, width, (next, value) => { next.width = value })}
               />
               <NumberInput
                 title={t('modules.outputEditor.rows')}
                 value={device.height ?? 8}
-                {...fieldBounds('HardwareDeviceConfiguration', 'height')}
-                onChange={(height) => sizeGeometry(index, 'height', height, (next, value) => { next.height = value })}
+                {...limitsOf(DEVICE_FIELDS, 'height')}
+                onChange={(height) => sizeGeometry(index, height, (next, value) => { next.height = value })}
               />
-            </div>
-            <div className="grid grid-cols-2 gap-1 pt-0.5 text-[10px] text-muted-foreground">
-              <span>{t('modules.outputEditor.columns')}</span>
-              <span>{t('modules.outputEditor.rows')}</span>
             </div>
           </PropertyRow>
-          <PropertyRow label={t('modules.modulesPage.wiring')} hint={t('modules.hints.device.wiring')}>
-            <div className="grid grid-cols-3 gap-1">
-              <SelectInput
-                value={device.order ?? 'serpentine'}
-                options={MATRIX_ORDER_VALUES}
-                onChange={(order) => mutateDevice(index, (next) => { next.order = order })}
-              />
-              <SelectInput
-                value={device.origin ?? 'top_left'}
-                options={MATRIX_ORIGIN_VALUES}
-                onChange={(origin) => mutateDevice(index, (next) => { next.origin = origin })}
-              />
-              <SelectInput
-                value={String(device.rotation_deg ?? 0)}
-                options={ROTATIONS}
-                onChange={(value) =>
-                  rotateGeometry(index, Number(value))
-                }
-              />
-            </div>
-            <div className="grid grid-cols-3 gap-1 pt-0.5 text-[10px] text-muted-foreground">
-              <span>{t('modules.outputEditor.rows')}</span>
-              <span>{t('modules.outputEditor.firstLamp')}</span>
-              <span>{t('modules.outputEditor.turn')}</span>
-            </div>
-          </PropertyRow>
+          <MatrixWiring index={index} device={device} />
         </>
       ) : (device.segments ?? []).length > 0 ? (
         <PropertyRow label={t('modules.outputEditor.lamps')} hint={t('modules.hints.device.count')}>
@@ -169,9 +134,9 @@ export function OutputEditor({
           label={t('modules.outputEditor.lamps')}
           hint={t('modules.hints.device.count')}
           value={device.count ?? 1}
-          {...fieldBounds('HardwareDeviceConfiguration', 'count')}
+          {...limitsOf(DEVICE_FIELDS, 'count')}
           modified={authored(device.count, 1)}
-          onChange={(count) => sizeGeometry(index, 'count', count, (next, value) => { next.count = value })}
+          onChange={(count) => sizeGeometry(index, count, (next, value) => { next.count = value })}
         />
       )}
       <SelectField
@@ -198,7 +163,7 @@ export function OutputEditor({
       />
       <Advanced
         id={matrix ? 'LedMatrixDevice' : 'LedStripDevice'}
-        active={authored(device.gamma, true) || authored(device.current_limit_ma, 0)}
+        active={advancedAtOpen}
       >
         <CheckboxField
           label={t('modules.outputEditor.gamma')}
@@ -212,19 +177,22 @@ export function OutputEditor({
           suffix="mA"
           hint={t('modules.hints.output.current')}
           value={device.current_limit_ma ?? 0}
-          {...fieldBounds('HardwareDeviceConfiguration', 'current_limit_ma')}
+          {...limitsOf(DEVICE_FIELDS, 'current_limit_ma')}
           modified={authored(device.current_limit_ma, 0)}
           onChange={(value) =>
             mutateDevice(index, (next) => {
-              next.current_limit_ma = wholeValue(DEVICE_FIELDS, 'current_limit_ma', value)
+              next.current_limit_ma = value
             })
           }
         />
       </Advanced>
-      <p className="text-[10px] text-muted-foreground">
-        {t('modules.outputEditor.currentEstimate', { lamps, peak })}
-        {device.current_limit_ma ? t('modules.outputEditor.theCapHoldsItTo', { current_limit_ma: device.current_limit_ma }) : ''}
-      </p>
+      <CurrentLine
+        index={index}
+        lamps={lamps}
+        brightness={device.brightness ?? 128}
+        limit={device.current_limit_ma ?? 0}
+      />
+      <WiringTest index={index} device={device} />
     </Group>
   )
 }

@@ -1,4 +1,4 @@
-import { screensOf, type WidgetParent } from '@shared/configuration-access'
+import { surfacesOf, type WidgetParent } from '@shared/configuration-access'
 import type { WidgetConfiguration, WidgetPlacement } from '@shared/configuration-schema'
 import { type DeviceConfiguration } from '@shared/device'
 import { ancestorsOf, findWidget } from './document'
@@ -50,7 +50,7 @@ export function absolutePlacements(
       }
     }
   }
-  for (const screen of screensOf(configuration)) {
+  for (const screen of surfacesOf(configuration)) {
     if (screen) visit(screen, { x: 0, y: 0 })
   }
   return placements

@@ -7,100 +7,88 @@ using System.Net.Sockets;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
-using SimHub.Plugins.UI;
+using System.Windows.Threading;
+using SimHub.Plugins.Styles;
 
 namespace Pitrig.SimHub
 {
     internal sealed class SettingsTab
     {
-        private const double FuelMarginLimit = 10;
-        private const double FuelMarginStep = 0.1;
-        private const int FuelMarginDecimals = 1;
-        private const int MinimumAverageLaps = 1;
-        private const int MaximumAverageLaps = 10;
+        private static readonly NumberLimits Margin = new NumberLimits(-10, 10, 0.1, 1);
+        private static readonly NumberLimits MarginLaps = new NumberLimits(0, 5, 0.1, 1);
+        private static readonly NumberLimits AverageLaps = new NumberLimits(1, 10, 1);
+
         private const int MinimumPort = 1024;
         private const int MaximumPort = 65535;
         private const double PortWidth = 120;
 
         private readonly PitrigPlugin plugin;
         private readonly Action<Action<PluginSettings>> change;
-        private readonly TitledSlider fuelMargin;
-        private readonly TitledSlider averageLaps;
+        private readonly LovelySettings lovely;
         private readonly TextBox port = new TextBox { Width = PortWidth, HorizontalAlignment = HorizontalAlignment.Left };
-        private readonly TextBlock portProblem = PageParts.Text(UiText.SettingsPortRange(minimum: MinimumPort, maximum: MaximumPort));
+        private readonly TextBlock portLimits = PageParts.Caption(UiText.SettingsLimits(minimum: MinimumPort, maximum: MaximumPort));
+        private readonly SHSection advanced;
         private readonly TextBlock addresses = PageParts.Caption(string.Empty);
 
         public SettingsTab(PitrigPlugin plugin, Action<Action<PluginSettings>> change)
         {
             this.plugin = plugin;
             this.change = change;
-            fuelMargin = Slider(UiText.SettingsFuelMargin, -FuelMarginLimit, FuelMarginLimit, FuelMarginStep,
-                "0.0", TelemetryCatalog.ParameterFuelMargin, plugin.Settings.FuelMargin);
-            averageLaps = Slider(UiText.SettingsAverageLaps, MinimumAverageLaps, MaximumAverageLaps, 1, "0",
-                TelemetryCatalog.ParameterAverageLaps, plugin.Settings.AverageLaps);
-            PageParts.Watch(fuelMargin, TitledSlider.ValueProperty, ChangeFuelMargin);
-            PageParts.Watch(averageLaps, TitledSlider.ValueProperty, ChangeAverageLaps);
+            lovely = new LovelySettings(plugin, change);
             port.Text = plugin.Settings.Port.ToString(CultureInfo.InvariantCulture);
             port.KeyDown += (sender, arguments) =>
             {
                 if (arguments.Key == Key.Enter) ChangePort();
             };
             port.LostFocus += (sender, arguments) => ChangePort();
-            portProblem.Foreground = PageParts.ProblemBrush;
-            portProblem.Visibility = Visibility.Collapsed;
-            var advanced = PageParts.Section(UiText.SettingsAdvanced,
-                PageParts.Text(UiText.SettingsListenPort),
-                port,
-                portProblem,
-                PageParts.Caption(UiText.SettingsListenPortHint),
-                addresses);
+            advanced = PageParts.Section(UiText.SettingsAdvanced,
+                AdaptivePanel.Row(
+                    SettingRows.Label(UiText.SettingsListenPort, PageParts.Caption(UiText.SettingsListenPortHint), addresses),
+                    PageParts.Stack(port, portLimits)));
             advanced.Expandable = true;
             advanced.IsExpanded = false;
-            Content = PageParts.Stack(
-                PageParts.Section(UiText.SettingsFuel, fuelMargin, PageParts.Caption(UiText.SettingsFuelHint)),
-                PageParts.Section(UiText.SettingsAverages, averageLaps, PageParts.Caption(UiText.SettingsAveragesHint)),
-                advanced);
+            var rows = new SettingRows(plugin, change);
+            Content = AdaptivePanel.Columns(
+                PageParts.Stack(
+                    lovely.Section,
+                    PageParts.Section(UiText.SettingsFuel,
+                        rows.Number(UiText.SettingsFuelMargin, UiText.SettingsFuelHint, Margin,
+                            TelemetryCatalog.ParameterFuelMargin, settings => settings.FuelMargin,
+                            (settings, value) => settings.FuelMargin = value),
+                        rows.Number(UiText.SettingsFuelMarginLaps, UiText.SettingsFuelLapsHint, MarginLaps,
+                            TelemetryCatalog.ParameterFuelMarginLaps, settings => settings.FuelMarginLaps,
+                            (settings, value) => settings.FuelMarginLaps = value)),
+                    PageParts.Section(UiText.SettingsAverages,
+                        rows.Number(UiText.SettingsAverageLaps, UiText.SettingsAveragesHint, AverageLaps,
+                            TelemetryCatalog.ParameterAverageLaps, settings => settings.AverageLaps,
+                            (settings, value) => settings.AverageLaps = (int)value))),
+                PageParts.Stack(TemperatureSettings.Section(rows), advanced));
             addresses.Loaded += (sender, arguments) => addresses.Text = UiText.SettingsThisMachine(LocalAddresses());
         }
 
         public UIElement Content { get; }
 
-        private static TitledSlider Slider(string title, double minimum, double maximum, double step, string format,
-            double reset, double value)
+        public void RevealPort()
         {
-            return new TitledSlider
+            advanced.IsExpanded = true;
+            port.Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
             {
-                Title = title,
-                Minimum = minimum,
-                Maximum = maximum,
-                Value = value,
-                TickFrequency = step,
-                InputInterval = step,
-                IsSnapToTickEnabled = true,
-                StringFormat = format,
-                ShowResetButton = true,
-                ResetValue = reset,
-                Margin = PageParts.RowMargin
-            };
+                port.BringIntoView();
+                port.Focus();
+                port.SelectAll();
+            }));
         }
 
-        private void ChangeFuelMargin()
+        public void Show()
         {
-            var margin = Math.Round(fuelMargin.Value, FuelMarginDecimals);
-            if (margin != plugin.Settings.FuelMargin) change(settings => settings.FuelMargin = margin);
-        }
-
-        private void ChangeAverageLaps()
-        {
-            var laps = (int)Math.Round(averageLaps.Value);
-            if (laps != plugin.Settings.AverageLaps) change(settings => settings.AverageLaps = laps);
+            lovely.Show();
         }
 
         private void ChangePort()
         {
             var valid = int.TryParse(port.Text.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var number) &&
                         number >= MinimumPort && number <= MaximumPort;
-            portProblem.Visibility = valid ? Visibility.Collapsed : Visibility.Visible;
+            NumberField.Flag(portLimits, !valid);
             if (valid && number != plugin.Settings.Port) change(settings => settings.Port = number);
         }
 

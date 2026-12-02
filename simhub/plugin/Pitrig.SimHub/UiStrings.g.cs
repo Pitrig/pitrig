@@ -24,68 +24,121 @@ namespace Pitrig.SimHub
         public static string AboutUpdatesText => Pick(17);
         public static string AboutVersion(object version) => Fill(Pick(18), "version", version);
         public static string AboutWebsite => Pick(19);
-        public static string ButtonsButton(object number) => Fill(Pick(20), "number", number);
-        public static string ButtonsButtons => Pick(21);
-        public static string ButtonsLastPress => Pick(22);
-        public static string ButtonsNoPosition => Pick(23);
-        public static string ButtonsNotWired => Pick(24);
-        public static string ButtonsNotWiredToButton => Pick(25);
-        public static string ButtonsNothingPressed => Pick(26);
-        public static string ButtonsPosition(object position) => Fill(Pick(27), "position", position);
-        public static string ButtonsSwitch => Pick(28);
-        public static string ButtonsSwitchPosition(object position) => Fill(Pick(29), "position", position);
-        public static string ButtonsWiring => Pick(30);
-        public static string PartsGetConfigurator => Pick(31);
-        public static string PartsOpenConfigurator => Pick(32);
-        public static string SettingsAdvanced => Pick(33);
-        public static string SettingsAverageLaps => Pick(34);
-        public static string SettingsAverages => Pick(35);
-        public static string SettingsAveragesHint => Pick(36);
-        public static string SettingsFuel => Pick(37);
-        public static string SettingsFuelHint => Pick(38);
-        public static string SettingsFuelMargin => Pick(39);
-        public static string SettingsListenPort => Pick(40);
-        public static string SettingsListenPortHint => Pick(41);
-        public static string SettingsPortRange(object maximum, object minimum) => Fill(Pick(42), "maximum", maximum, "minimum", minimum);
-        public static string SettingsThisMachine(object addresses) => Fill(Pick(43), "addresses", addresses);
-        public static string ShiftsF1RevLights => Pick(44);
-        public static string ShiftsIracingCar => Pick(45);
-        public static string ShiftsIracingGear => Pick(46);
-        public static string ShiftsMaximumRpm => Pick(47);
-        public static string ShiftsNoGame => Pick(48);
-        public static string ShiftsNoShiftData => Pick(49);
-        public static string ShiftsRaceroomUpshift => Pick(50);
-        public static string ShiftsSimhubCarSettings => Pick(51);
-        public static string StatusBoards => Pick(52);
-        public static string StatusCannotReach => Pick(53);
-        public static string StatusConfigurator => Pick(54);
-        public static string StatusConnected => Pick(55);
-        public static string StatusConnecting => Pick(56);
-        public static string StatusCurrentCar => Pick(57);
-        public static string StatusInConfigurator => Pick(58);
-        public static string StatusLeavesPortsAlone => Pick(59);
-        public static string StatusNoBoard => Pick(60);
-        public static string StatusNoBoardHint => Pick(61);
-        public static string StatusNotConnected => Pick(62);
-        public static string StatusNotListening => Pick(63);
-        public static string StatusNotListeningFor(object error) => Fill(Pick(64), "error", error);
-        public static string StatusNothingToSend => Pick(65);
-        public static string StatusNothingToSendTo(object host) => Fill(Pick(66), "host", host);
-        public static string StatusOpenToChange => Pick(67);
-        public static string StatusPortBusy => Pick(68);
-        public static string StatusSafeMode => Pick(69);
-        public static string StatusSendTelemetry => Pick(70);
-        public static string StatusSending(object count) => Fill(Pick(71), "count", count);
-        public static string StatusSendingTo(object count, object host) => Fill(Pick(72), "count", count, "host", host);
-        public static string StatusShiftSource(object source) => Fill(Pick(73), "source", source);
-        public static string StatusStreaming(object firmware, object speed, object values) => Fill(Pick(74), "firmware", firmware, "speed", speed, "values", values);
-        public static string StatusSwitchOffHint => Pick(75);
-        public static string StatusSwitchedOff => Pick(76);
-        public static string StatusTelemetry => Pick(77);
-        public static string TabsAbout => Pick(78);
-        public static string TabsButtons => Pick(79);
-        public static string TabsSettings => Pick(80);
-        public static string TabsStatus => Pick(81);
+        public static string ActionsDismissPage(object block) => Fill(Pick(20), "block", block);
+        public static string ActionsDisplayBrighter => Pick(21);
+        public static string ActionsDisplayDimmer => Pick(22);
+        public static string ActionsHoldPage(object block, object page) => Fill(Pick(23), "block", block, "page", page);
+        public static string ActionsHoldScreen(object screen) => Fill(Pick(24), "screen", screen);
+        public static string ActionsHomeScreen => Pick(25);
+        public static string ActionsLedsBrighter => Pick(26);
+        public static string ActionsLedsDimmer => Pick(27);
+        public static string ActionsLedsToggle => Pick(28);
+        public static string ActionsNextPage(object block) => Fill(Pick(29), "block", block);
+        public static string ActionsNextScreen => Pick(30);
+        public static string ActionsPreviousPage(object block) => Fill(Pick(31), "block", block);
+        public static string ActionsPreviousScreen => Pick(32);
+        public static string ActionsShowPage(object block, object page) => Fill(Pick(33), "block", block, "page", page);
+        public static string ActionsShowScreen(object screen) => Fill(Pick(34), "screen", screen);
+        public static string ButtonsButton(object number) => Fill(Pick(35), "number", number);
+        public static string ButtonsChange => Pick(36);
+        public static string ButtonsDoesNothing(object button) => Fill(Pick(37), "button", button);
+        public static string ButtonsExperts => Pick(38);
+        public static string ButtonsExpertsText => Pick(39);
+        public static string ButtonsNoAction => Pick(40);
+        public static string ButtonsNoPosition => Pick(41);
+        public static string ButtonsNone => Pick(42);
+        public static string ButtonsPosition(object position) => Fill(Pick(43), "position", position);
+        public static string ButtonsPressAny => Pick(44);
+        public static string ButtonsRotary => Pick(45);
+        public static string ButtonsSwitchPosition(object position) => Fill(Pick(46), "position", position);
+        public static string ButtonsTest => Pick(47);
+        public static string ButtonsTurns(object block) => Fill(Pick(48), "block", block);
+        public static string ButtonsYours => Pick(49);
+        public static string PartsGetConfigurator => Pick(50);
+        public static string PartsOpenConfigurator => Pick(51);
+        public static string SettingsAdvanced => Pick(52);
+        public static string SettingsAverageLaps => Pick(53);
+        public static string SettingsAverages => Pick(54);
+        public static string SettingsAveragesHint => Pick(55);
+        public static string SettingsDataSource => Pick(56);
+        public static string SettingsDryTyres => Pick(57);
+        public static string SettingsFrontBrakes => Pick(58);
+        public static string SettingsFuel => Pick(59);
+        public static string SettingsFuelHint => Pick(60);
+        public static string SettingsFuelLapsHint => Pick(61);
+        public static string SettingsFuelMargin => Pick(62);
+        public static string SettingsFuelMarginLaps => Pick(63);
+        public static string SettingsGuideHint => Pick(64);
+        public static string SettingsLimits(object maximum, object minimum) => Fill(Pick(65), "maximum", maximum, "minimum", minimum);
+        public static string SettingsListenPort => Pick(66);
+        public static string SettingsListenPortHint => Pick(67);
+        public static string SettingsLovely => Pick(68);
+        public static string SettingsLovelyDisabled => Pick(69);
+        public static string SettingsLovelyEmpty => Pick(70);
+        public static string SettingsLovelyHint => Pick(71);
+        public static string SettingsLovelyIdle => Pick(72);
+        public static string SettingsLovelyInstall => Pick(73);
+        public static string SettingsLovelyMissing => Pick(74);
+        public static string SettingsLovelyOff => Pick(75);
+        public static string SettingsLovelyUse => Pick(76);
+        public static string SettingsLovelyWorking => Pick(77);
+        public static string SettingsRearBrakes => Pick(78);
+        public static string SettingsRestore(object value) => Fill(Pick(79), "value", value);
+        public static string SettingsTemperatures => Pick(80);
+        public static string SettingsTemperaturesHint => Pick(81);
+        public static string SettingsThisMachine(object addresses) => Fill(Pick(82), "addresses", addresses);
+        public static string SettingsWetTyres => Pick(83);
+        public static string SettingsWindowProblem => Pick(84);
+        public static string ShiftsF1RevLights => Pick(85);
+        public static string ShiftsIracingCar => Pick(86);
+        public static string ShiftsIracingGear => Pick(87);
+        public static string ShiftsMaximumRpm => Pick(88);
+        public static string ShiftsNoGame => Pick(89);
+        public static string ShiftsNoShiftData => Pick(90);
+        public static string ShiftsRaceroomUpshift => Pick(91);
+        public static string ShiftsSimhubCarSettings => Pick(92);
+        public static string StatusBoards => Pick(93);
+        public static string StatusCannotReach => Pick(94);
+        public static string StatusChangePort => Pick(95);
+        public static string StatusConfigurator => Pick(96);
+        public static string StatusConnected => Pick(97);
+        public static string StatusConnectedFirmware(object firmware) => Fill(Pick(98), "firmware", firmware);
+        public static string StatusConnecting => Pick(99);
+        public static string StatusCurrentCar => Pick(100);
+        public static string StatusFirmwareOld(object expected, object firmware) => Fill(Pick(101), "expected", expected, "firmware", firmware);
+        public static string StatusFirmwareOldHint => Pick(102);
+        public static string StatusInConfigurator => Pick(103);
+        public static string StatusLeavesPortsAlone => Pick(104);
+        public static string StatusNoBoard => Pick(105);
+        public static string StatusNoBoardHint => Pick(106);
+        public static string StatusNotConnected => Pick(107);
+        public static string StatusNotListening => Pick(108);
+        public static string StatusNotListeningFor(object error) => Fill(Pick(109), "error", error);
+        public static string StatusNothingToSend => Pick(110);
+        public static string StatusNothingToSendTo(object host) => Fill(Pick(111), "host", host);
+        public static string StatusOpenToChange => Pick(112);
+        public static string StatusPlaying(object game, object speed, object values) => Fill(Pick(113), "game", game, "speed", speed, "values", values);
+        public static string StatusPortBusy => Pick(114);
+        public static string StatusPortUsed(object port) => Fill(Pick(115), "port", port);
+        public static string StatusPortUsedHint => Pick(116);
+        public static string StatusReady => Pick(117);
+        public static string StatusRetryIn(object seconds) => Fill(Pick(118), "seconds", seconds);
+        public static string StatusSafeMode => Pick(119);
+        public static string StatusSendTelemetry => Pick(120);
+        public static string StatusSending(object count) => Fill(Pick(121), "count", count);
+        public static string StatusSendingTo(object count, object host) => Fill(Pick(122), "count", count, "host", host);
+        public static string StatusShiftPoints => Pick(123);
+        public static string StatusSilent(object port) => Fill(Pick(124), "port", port);
+        public static string StatusSwitchOffHint => Pick(125);
+        public static string StatusSwitchedOff => Pick(126);
+        public static string StatusTelemetry => Pick(127);
+        public static string StatusTryNow => Pick(128);
+        public static string StatusTrying => Pick(129);
+        public static string StatusUnplug => Pick(130);
+        public static string TabsAbout => Pick(131);
+        public static string TabsButtons => Pick(132);
+        public static string TabsSettings => Pick(133);
+        public static string TabsStatus => Pick(134);
 
         private static bool IsLanguage(string code)
         {
@@ -128,7 +181,7 @@ namespace Pitrig.SimHub
             "Contact form",
             "A question, a board that will not start or an idea goes straight to the developer.",
             "Guides",
-            "Pitrig finds its boards by itself and sends each one the telemetry its dashboard uses. While the Pitrig configurator is connected to a board it takes the board over and passes this telemetry on, and the board comes back here when it lets go.",
+            "Pitrig finds its boards by itself and sends each one the telemetry its dashboard uses. While the configurator is connected to a board, it passes the telemetry on.",
             "LICENSE",
             "The plugin is open source under the Apache License 2.0.",
             "LINKS",
@@ -144,30 +197,71 @@ namespace Pitrig.SimHub
             "Updates come with the Pitrig configurator: it checks for a new version and replaces this plugin in SimHub.",
             "Version {version}",
             "Website",
+            "Hide pop-up: {block}",
+            "Display brighter",
+            "Display dimmer",
+            "{block}: page {page} while held",
+            "Screen {screen} while held",
+            "Home screen",
+            "LEDs brighter",
+            "LEDs dimmer",
+            "LEDs on or off",
+            "{block}: next page",
+            "Next screen",
+            "{block}: back",
+            "Previous screen",
+            "{block}: page {page}",
+            "Show screen {screen}",
             "button {number}",
-            "BUTTONS",
-            "LAST PRESS",
+            "Change buttons in the configurator",
+            "{button} → no action",
+            "For experts: Controls and events",
+            "A button can also be assigned in SimHub: PitrigPlugin.Button1–16 and SwitchPosition1–12. Choose its action in the configurator.",
+            "no action",
             "No position yet.",
-            "No buttons are wired yet.",
-            "not wired to a button",
-            "Nothing pressed yet. Press a button on the wheel, a button box or the keyboard.",
+            "No buttons yet. Open the configurator and assign the first one.",
             "Position {position}",
-            "SWITCH",
+            "Press any button on your wheel",
+            "ROTARY SWITCH",
             "switch position {position}",
-            "Buttons are wired on the Controls page of the Pitrig configurator, or in SimHub under Controls and events as PitrigPlugin.Button1 to Button16 and SwitchPosition1 to SwitchPosition12.",
+            "TEST",
+            "turns: {block}",
+            "YOUR BUTTONS",
             "Get the configurator",
             "Open Pitrig configurator",
             "ADVANCED",
-            "Tyre and brake averages over, laps",
+            "Laps in the averages",
             "AVERAGES",
-            "The averages take a sample every three seconds outside the pits and last until SimHub restarts.",
+            "How many laps the tyre and brake averages cover.",
+            "DATA SOURCE",
+            "Dry tyres",
+            "Front brakes",
             "FUEL",
-            "The fuel margin is added to the fuel to add, in the fuel unit SimHub shows, and a negative one takes fuel off.",
-            "Fuel margin, litres or gallons",
+            "Added to the fuel to add, in litres or gallons as in SimHub. A minus takes fuel off.",
+            "Adds fuel for this many more laps.",
+            "Extra fuel",
+            "Extra laps",
+            "Dry tyres: figures from Kunos for ACC (v1.9). The others are a starting point, so set them for your car.",
+            "From {minimum} to {maximum}",
             "Listen port",
             "The configurator sends its requests to this port; its Plugin port must match.",
-            "The port must be a number between {minimum} and {maximum}.",
+            "Lovely Plugin data",
+            "Turned off in SimHub under Add/remove features. These numbers come from SimHub.",
+            "Lovely sends nothing right now. These numbers come from SimHub.",
+            "Lap estimate and delta, tyre pressures and temperatures, and fuel.",
+            "Ready. These numbers come from Lovely when you drive.",
+            "Get the Lovely Plugin",
+            "Not installed. These numbers come from SimHub.",
+            "Not used. These numbers come from SimHub.",
+            "Use",
+            "Working. What Lovely does not send comes from SimHub.",
+            "Rear brakes",
+            "Restore {value}",
+            "TEMPERATURE WINDOWS",
+            "Below the first number counts as too cold, above the second as too hot.",
             "This machine: {addresses}",
+            "Wet tyres (ACC)",
+            "The first number must be smaller than the second.",
             "F1 rev lights",
             "iRacing, this car",
             "iRacing, this gear",
@@ -178,10 +272,14 @@ namespace Pitrig.SimHub
             "SimHub car settings",
             "BOARDS",
             "The configurator cannot reach the plugin.",
+            "Change port",
             "CONFIGURATOR",
             "Connected",
+            "Connected · firmware {firmware}",
             "Connecting…",
             "CURRENT CAR",
+            "Firmware {firmware} is older than this plugin expects ({expected}).",
+            "Update the board in the configurator.",
             "In the Pitrig configurator, which passes this telemetry on.",
             "The plugin leaves every port alone until you switch it on.",
             "No Pitrig board found",
@@ -192,16 +290,24 @@ namespace Pitrig.SimHub
             "Nothing to send yet",
             "Nothing to send yet to {host}",
             "Open it to change what a board shows. It takes the board over while it runs.",
+            "{game}: sending {values} values, {speed} kB/s",
             "Used by another program, perhaps a SimHub Custom Serial device. Remove that device.",
+            "Port {port} is used by another program. Trying again every 5 s.",
+            "The configurator cannot reach the plugin until the port is free.",
+            "Board ready. Start a game and the values appear on it.",
+            "Next try in {seconds} s. Not working? Unplug the cable and plug it in again.",
             "In safe mode. Open the configurator to repair it.",
             "Send telemetry to boards",
             "Sending {count} values",
             "Sending {count} values to {host}",
-            "Shift points come from: {source}.",
-            "Connected · firmware {firmware} · {values} values · {speed} kB/s",
+            "Shift points",
+            "{port}: the board did not answer",
             "Switch it off to leave the boards' ports to other programs.",
             "Switched off",
             "TELEMETRY",
+            "Try now",
+            "Trying now…",
+            "Unplug the cable and plug it in again, or try now.",
             "About",
             "Buttons",
             "Settings",
@@ -214,7 +320,7 @@ namespace Pitrig.SimHub
             "Kontaktformular",
             "Eine Frage, ein Board, das nicht startet, oder eine Idee – Ihre Nachricht geht direkt an den Entwickler.",
             "Anleitungen",
-            "Pitrig findet seine Boards selbst und sendet jedem die Telemetrie, die sein Dashboard nutzt. Solange der Pitrig-Konfigurator mit einem Board verbunden ist, übernimmt er das Board und gibt diese Telemetrie weiter; gibt er das Board frei, kommt es hierher zurück.",
+            "Pitrig findet seine Boards selbst und sendet jedem die Telemetrie, die sein Dashboard nutzt. Solange der Konfigurator mit einem Board verbunden ist, gibt er die Telemetrie weiter.",
             "LIZENZ",
             "Das Plugin ist Open Source unter der Apache License 2.0.",
             "LINKS",
@@ -230,30 +336,71 @@ namespace Pitrig.SimHub
             "Updates kommen mit dem Pitrig-Konfigurator: Er sucht nach einer neuen Version und ersetzt dieses Plugin in SimHub.",
             "Version {version}",
             "Website",
+            "Pop-up ausblenden: {block}",
+            "Display heller",
+            "Display dunkler",
+            "{block}: Seite {page} beim Halten",
+            "Bildschirm {screen} beim Halten",
+            "Startbildschirm",
+            "LEDs heller",
+            "LEDs dunkler",
+            "LEDs ein/aus",
+            "{block}: nächste Seite",
+            "Nächster Bildschirm",
+            "{block}: zurück",
+            "Vorheriger Bildschirm",
+            "{block}: Seite {page}",
+            "Bildschirm {screen} zeigen",
             "Taste {number}",
-            "TASTEN",
-            "LETZTER TASTENDRUCK",
+            "Tasten im Konfigurator ändern",
+            "{button} → keine Funktion",
+            "Für Fortgeschrittene: Controls and events",
+            "Eine Taste lässt sich auch in SimHub zuweisen: PitrigPlugin.Button1–16 und SwitchPosition1–12. Die Funktion wählst du im Konfigurator.",
+            "keine Funktion",
             "Noch keine Position.",
-            "Noch keine Tasten zugewiesen.",
-            "keiner Taste zugewiesen",
-            "Noch nichts gedrückt. Drücken Sie eine Taste am Lenkrad, an einer Button-Box oder auf der Tastatur.",
+            "Noch keine Tasten. Öffne den Konfigurator und weise die erste zu.",
             "Position {position}",
-            "SCHALTER",
+            "Drücke eine beliebige Taste am Lenkrad",
+            "DREHSCHALTER",
             "Schalterposition {position}",
-            "Tasten werden auf der Seite „Steuerung“ des Pitrig-Konfigurators zugewiesen oder in SimHub unter „Controls and events“ als PitrigPlugin.Button1 bis Button16 und SwitchPosition1 bis SwitchPosition12.",
+            "TEST",
+            "blättert: {block}",
+            "DEINE TASTEN",
             "Konfigurator herunterladen",
             "Pitrig-Konfigurator öffnen",
             "ERWEITERT",
-            "Durchschnitt für Reifen und Bremsen, Runden",
+            "Runden im Durchschnitt",
             "DURCHSCHNITTSWERTE",
-            "Die Durchschnittswerte erfassen außerhalb der Boxengasse alle drei Sekunden einen Messwert und gelten bis zum Neustart von SimHub.",
+            "Über wie viele Runden Reifen und Bremsen gemittelt werden.",
+            "DATENQUELLE",
+            "Trockenreifen",
+            "Bremsen vorne",
             "KRAFTSTOFF",
-            "Die Kraftstoffreserve wird zur nachzutankenden Menge addiert, in der Kraftstoffeinheit, die SimHub anzeigt; ein negativer Wert zieht Kraftstoff ab.",
-            "Kraftstoffreserve, Liter oder Gallonen",
+            "Wird zur Tankmenge addiert, in Litern oder Gallonen wie in SimHub. Ein Minus zieht ab.",
+            "Fügt Kraftstoff für so viele weitere Runden hinzu.",
+            "Zusätzlicher Kraftstoff",
+            "Zusätzliche Runden",
+            "Trockenreifen: Werte von Kunos für ACC (v1.9). Die übrigen sind Startwerte. Passe sie an dein Auto an.",
+            "Von {minimum} bis {maximum}",
             "Empfangsport",
             "Der Konfigurator sendet seine Anfragen an diesen Port; sein Plugin-Port muss übereinstimmen.",
-            "Der Port muss eine Zahl zwischen {minimum} und {maximum} sein.",
+            "Daten des Lovely Plugins",
+            "In SimHub unter Add/remove features ausgeschaltet. Diese Werte kommen von SimHub.",
+            "Lovely sendet gerade nichts. Diese Werte kommen von SimHub.",
+            "Rundenprognose und Delta, Reifendruck und -temperatur sowie Kraftstoff.",
+            "Bereit. Beim Fahren kommen diese Werte von Lovely.",
+            "Lovely Plugin herunterladen",
+            "Nicht installiert. Diese Werte kommen von SimHub.",
+            "Nicht verwendet. Diese Werte kommen von SimHub.",
+            "Verwenden",
+            "Läuft. Was Lovely nicht sendet, kommt von SimHub.",
+            "Bremsen hinten",
+            "{value} wiederherstellen",
+            "TEMPERATURFENSTER",
+            "Unter der ersten Zahl gilt als zu kalt, über der zweiten als zu heiß.",
             "Dieser Rechner: {addresses}",
+            "Regenreifen (ACC)",
+            "Die erste Zahl muss kleiner sein als die zweite.",
             "F1-Drehzahlleuchten",
             "iRacing, dieses Fahrzeug",
             "iRacing, dieser Gang",
@@ -264,10 +411,14 @@ namespace Pitrig.SimHub
             "SimHub-Fahrzeugeinstellungen",
             "BOARDS",
             "Der Konfigurator kann das Plugin nicht erreichen.",
+            "Port ändern",
             "KONFIGURATOR",
             "Verbunden",
+            "Verbunden · Firmware {firmware}",
             "Wird verbunden…",
             "AKTUELLES FAHRZEUG",
+            "Firmware {firmware} ist älter, als dieses Plugin erwartet ({expected}).",
+            "Aktualisiere das Board im Konfigurator.",
             "Im Pitrig-Konfigurator, der diese Telemetrie weitergibt.",
             "Das Plugin lässt alle Ports in Ruhe, bis Sie die Option einschalten.",
             "Kein Pitrig-Board gefunden",
@@ -278,16 +429,24 @@ namespace Pitrig.SimHub
             "Noch nichts zu senden",
             "Noch nichts an {host} zu senden",
             "Öffnen Sie ihn, um zu ändern, was ein Board zeigt. Solange er läuft, übernimmt er das Board.",
+            "{game}: sende {values} Werte, {speed} kB/s",
             "Von einem anderen Programm belegt, vielleicht von einem „Custom Serial“-Gerät in SimHub. Entfernen Sie dieses Gerät.",
+            "Port {port} wird von einem anderen Programm benutzt. Neuer Versuch alle 5 s.",
+            "Der Konfigurator erreicht das Plugin erst, wenn der Port frei ist.",
+            "Board bereit. Starte ein Spiel, dann erscheinen die Werte darauf.",
+            "Nächster Versuch in {seconds} s. Hilft das nicht? Ziehe das Kabel ab und stecke es wieder ein.",
             "Im abgesicherten Modus. Öffnen Sie den Konfigurator, um das Board zu reparieren.",
             "Telemetrie an Boards senden",
             "Werte werden gesendet: {count}",
             "Werte werden an {host} gesendet: {count}",
-            "Schaltpunkte stammen aus: {source}.",
-            "Verbunden · Firmware {firmware} · Werte: {values} · {speed} kB/s",
+            "Schaltpunkte",
+            "{port}: Das Board hat nicht geantwortet",
             "Schalten Sie die Option aus, um die Ports der Boards anderen Programmen zu überlassen.",
             "Ausgeschaltet",
             "TELEMETRIE",
+            "Jetzt versuchen",
+            "Versuche es jetzt…",
+            "Ziehe das Kabel ab und stecke es wieder ein, oder versuche es jetzt.",
             "Über",
             "Tasten",
             "Einstellungen",
@@ -300,7 +459,7 @@ namespace Pitrig.SimHub
             "Formulario de contacto",
             "Una pregunta, una placa que no arranca o una idea llegan directamente al desarrollador.",
             "Guías",
-            "Pitrig encuentra sus placas por sí solo y envía a cada una la telemetría que usa su dashboard. Mientras el configurador de Pitrig está conectado a una placa, toma el control de ella y le reenvía esta telemetría; cuando la suelta, la placa vuelve aquí.",
+            "Pitrig encuentra sus placas por sí solo y envía a cada una la telemetría que usa su dashboard. Mientras el configurador está conectado a una placa, es él quien la reenvía.",
             "LICENCIA",
             "El plugin es de código abierto con la licencia Apache License 2.0.",
             "ENLACES",
@@ -316,30 +475,71 @@ namespace Pitrig.SimHub
             "Las actualizaciones llegan con el configurador de Pitrig: busca una versión nueva y reemplaza este plugin en SimHub.",
             "Versión {version}",
             "Sitio web",
+            "Ocultar ventana emergente: {block}",
+            "Pantalla más brillante",
+            "Pantalla más tenue",
+            "{block}: página {page} al mantener",
+            "Pantalla {screen} al mantener",
+            "Pantalla de inicio",
+            "LED más brillantes",
+            "LED más tenues",
+            "Encender/apagar LED",
+            "{block}: página siguiente",
+            "Pantalla siguiente",
+            "{block}: atrás",
+            "Pantalla anterior",
+            "{block}: página {page}",
+            "Mostrar pantalla {screen}",
             "botón {number}",
-            "BOTONES",
-            "ÚLTIMA PULSACIÓN",
+            "Cambiar botones en el configurador",
+            "{button} → sin acción",
+            "Para expertos: Controls and events",
+            "Un botón también se puede asignar en SimHub: PitrigPlugin.Button1–16 y SwitchPosition1–12. Elige su acción en el configurador.",
+            "sin acción",
             "Aún sin posición.",
-            "Aún no hay botones asignados.",
-            "sin asignar a un botón",
-            "Aún no se ha pulsado nada. Pulsa un botón del volante, de una botonera o del teclado.",
+            "Aún no hay botones. Abre el configurador y asigna el primero.",
             "Posición {position}",
-            "SELECTOR",
+            "Pulsa cualquier botón de tu volante",
+            "SELECTOR ROTATIVO",
             "posición {position} del selector",
-            "Los botones se asignan en la página «Controles» del configurador de Pitrig, o en SimHub, en «Controls and events», con los nombres de PitrigPlugin.Button1 a Button16 y de SwitchPosition1 a SwitchPosition12.",
+            "PRUEBA",
+            "pasa: {block}",
+            "TUS BOTONES",
             "Obtener el configurador",
             "Abrir el configurador de Pitrig",
             "AVANZADO",
-            "Promedios de neumáticos y frenos, en vueltas",
+            "Vueltas del promedio",
             "PROMEDIOS",
-            "Los promedios toman una muestra cada tres segundos fuera de boxes y duran hasta que SimHub se reinicia.",
+            "Cuántas vueltas abarcan los promedios de neumáticos y frenos.",
+            "FUENTE DE DATOS",
+            "Neumáticos de seco",
+            "Frenos delanteros",
             "COMBUSTIBLE",
-            "El margen de combustible se suma al combustible que hay que añadir, en la unidad de combustible que muestra SimHub; un margen negativo resta combustible.",
-            "Margen de combustible, litros o galones",
+            "Se suma al combustible que hay que añadir, en litros o galones como en SimHub. Un menos lo reduce.",
+            "Añade combustible para estas vueltas más.",
+            "Combustible extra",
+            "Vueltas extra",
+            "Neumáticos de seco: datos de Kunos para ACC (v1.9). Los demás son valores iniciales: ajústalos a tu coche.",
+            "De {minimum} a {maximum}",
             "Puerto de escucha",
             "El configurador envía sus solicitudes a este puerto; su «Puerto del plugin» debe coincidir.",
-            "El puerto debe ser un número entre {minimum} y {maximum}.",
+            "Datos del Lovely Plugin",
+            "Desactivado en SimHub en Add/remove features. Estos valores vienen de SimHub.",
+            "Lovely no envía nada ahora. Estos valores vienen de SimHub.",
+            "Vuelta estimada y delta, presión y temperatura de neumáticos, y combustible.",
+            "Listo. Estos valores vendrán de Lovely al conducir.",
+            "Descargar el Lovely Plugin",
+            "No instalado. Estos valores vienen de SimHub.",
+            "No se usa. Estos valores vienen de SimHub.",
+            "Usar",
+            "Funciona. Lo que Lovely no envía viene de SimHub.",
+            "Frenos traseros",
+            "Restaurar {value}",
+            "VENTANAS DE TEMPERATURA",
+            "Por debajo del primer número se considera frío; por encima del segundo, caliente.",
             "Este PC: {addresses}",
+            "Neumáticos de lluvia (ACC)",
+            "El primer número debe ser menor que el segundo.",
             "Luces de RPM de F1",
             "iRacing, este auto",
             "iRacing, esta marcha",
@@ -350,10 +550,14 @@ namespace Pitrig.SimHub
             "Ajustes del auto en SimHub",
             "PLACAS",
             "El configurador no puede comunicarse con el plugin.",
+            "Cambiar puerto",
             "CONFIGURADOR",
             "Conectado",
+            "Conectada · firmware {firmware}",
             "Conectando…",
             "AUTO ACTUAL",
+            "El firmware {firmware} es anterior al que espera este plugin ({expected}).",
+            "Actualiza la placa en el configurador.",
             "En el configurador de Pitrig, que le reenvía esta telemetría.",
             "El plugin no toca ningún puerto hasta que lo actives.",
             "No se encontró ninguna placa Pitrig",
@@ -364,16 +568,24 @@ namespace Pitrig.SimHub
             "Nada que enviar todavía",
             "Nada que enviar todavía a {host}",
             "Ábrelo para cambiar lo que muestra una placa. Mientras se ejecuta, toma el control de la placa.",
+            "{game}: enviando {values} valores, {speed} kB/s",
             "Lo usa otro programa, quizá un dispositivo Custom Serial de SimHub. Quita ese dispositivo.",
+            "El puerto {port} lo usa otro programa. Reintentando cada 5 s.",
+            "El configurador no puede llegar al plugin hasta que el puerto esté libre.",
+            "Placa lista. Inicia un juego y los valores aparecerán en ella.",
+            "Próximo intento en {seconds} s. ¿No funciona? Desconecta el cable y vuelve a conectarlo.",
             "En modo seguro. Abre el configurador para repararla.",
             "Enviar telemetría a las placas",
             "Enviando valores: {count}",
             "Enviando valores a {host}: {count}",
-            "Los puntos de cambio vienen de: {source}.",
-            "Conectada · firmware {firmware} · valores: {values} · {speed} kB/s",
+            "Puntos de cambio",
+            "{port}: la placa no respondió",
             "Desactívalo para dejar los puertos de las placas a otros programas.",
             "Desactivado",
             "TELEMETRÍA",
+            "Probar ahora",
+            "Probando ahora…",
+            "Desconecta el cable y vuelve a conectarlo, o inténtalo ahora.",
             "Acerca de",
             "Botones",
             "Ajustes",
@@ -386,7 +598,7 @@ namespace Pitrig.SimHub
             "문의 양식",
             "질문, 시작되지 않는 보드, 아이디어는 개발자에게 바로 전달됩니다.",
             "가이드",
-            "Pitrig는 보드를 스스로 찾아 각 보드의 대시보드가 사용하는 텔레메트리를 보냅니다. Pitrig Configurator가 보드에 연결되어 있는 동안에는 Configurator가 보드를 맡아 이 텔레메트리를 전달하고, 연결을 놓으면 보드가 다시 여기로 돌아옵니다.",
+            "Pitrig는 보드를 스스로 찾아 각 보드의 대시보드가 사용하는 텔레메트리를 보냅니다. Configurator가 보드에 연결되어 있는 동안에는 Configurator가 텔레메트리를 전달합니다.",
             "라이선스",
             "이 플러그인은 Apache License 2.0에 따른 오픈 소스입니다.",
             "링크",
@@ -402,30 +614,71 @@ namespace Pitrig.SimHub
             "업데이트는 Pitrig Configurator와 함께 제공됩니다. Configurator가 새 버전을 확인하고 SimHub의 이 플러그인을 교체합니다.",
             "버전 {version}",
             "웹사이트",
+            "팝업 숨기기: {block}",
+            "디스플레이 밝게",
+            "디스플레이 어둡게",
+            "누르는 동안 {block}: 페이지 {page}",
+            "누르는 동안 화면 {screen} 표시",
+            "홈 화면",
+            "LED 밝게",
+            "LED 어둡게",
+            "LED 켜기/끄기",
+            "{block}: 다음 페이지",
+            "다음 화면",
+            "{block}: 뒤로",
+            "이전 화면",
+            "{block}: 페이지 {page}",
+            "화면 {screen} 표시",
             "버튼 {number}",
-            "버튼",
-            "마지막 입력",
+            "Configurator에서 버튼 변경",
+            "{button} → 동작 없음",
+            "고급 사용자용: Controls and events",
+            "SimHub에서도 버튼을 할당할 수 있습니다: PitrigPlugin.Button1–16 및 SwitchPosition1–12. 동작은 Configurator에서 선택하십시오.",
+            "동작 없음",
             "아직 위치가 없습니다.",
-            "아직 연결된 버튼이 없습니다.",
-            "버튼에 연결되지 않음",
-            "아직 누른 버튼이 없습니다. 휠, 버튼 박스 또는 키보드의 버튼을 누르십시오.",
+            "아직 버튼이 없습니다. Configurator를 열어 첫 버튼을 할당하십시오.",
             "위치 {position}",
-            "스위치",
+            "휠의 아무 버튼이나 누르십시오",
+            "로터리 스위치",
             "스위치 위치 {position}",
-            "버튼은 Pitrig Configurator의 “컨트롤” 페이지에서 연결하거나, SimHub의 Controls and events에서 PitrigPlugin.Button1~Button16과 SwitchPosition1~SwitchPosition12로 연결합니다.",
+            "테스트",
+            "넘김: {block}",
+            "내 버튼",
             "Configurator 받기",
             "Pitrig Configurator 열기",
             "고급",
-            "타이어·브레이크 평균 기간, 랩",
+            "평균에 쓰는 랩 수",
             "평균",
-            "평균은 피트 밖에서 3초마다 표본을 하나 수집하며 SimHub를 다시 시작할 때까지 유지됩니다.",
+            "타이어와 브레이크 평균을 몇 랩으로 계산할지 정합니다.",
+            "데이터 소스",
+            "드라이 타이어",
+            "앞 브레이크",
             "연료",
-            "연료 여유분은 SimHub가 표시하는 연료 단위로 보충할 연료에 더해집니다. 음수이면 연료를 줄입니다.",
-            "연료 여유분, 리터 또는 갤런",
+            "보충할 연료에 더합니다. 단위는 SimHub처럼 리터 또는 갤런이며, 음수는 연료를 줄입니다.",
+            "이 랩 수만큼 연료를 더합니다.",
+            "추가 연료",
+            "추가 랩",
+            "드라이 타이어: Kunos의 ACC 자료(v1.9) 값입니다. 나머지는 시작 값이므로 차에 맞게 정하세요.",
+            "{minimum}에서 {maximum}까지",
             "수신 포트",
             "Configurator는 이 포트로 요청을 보냅니다. Configurator의 플러그인 포트와 같아야 합니다.",
-            "포트는 {minimum}에서 {maximum} 사이의 숫자여야 합니다.",
+            "Lovely Plugin 데이터",
+            "SimHub의 Add/remove features에서 꺼져 있습니다. 이 값은 SimHub에서 가져옵니다.",
+            "Lovely가 지금 아무것도 보내지 않습니다. 이 값은 SimHub에서 가져옵니다.",
+            "예상 랩과 델타, 타이어 압력과 온도, 연료.",
+            "준비되었습니다. 주행 중에는 이 값을 Lovely에서 가져옵니다.",
+            "Lovely Plugin 받기",
+            "설치되어 있지 않습니다. 이 값은 SimHub에서 가져옵니다.",
+            "사용하지 않습니다. 이 값은 SimHub에서 가져옵니다.",
+            "사용",
+            "작동 중입니다. Lovely가 보내지 않는 값은 SimHub에서 가져옵니다.",
+            "뒤 브레이크",
+            "{value} 복원",
+            "온도 범위",
+            "첫 번째 숫자보다 낮으면 차가움, 두 번째 숫자보다 높으면 뜨거움으로 봅니다.",
             "이 컴퓨터: {addresses}",
+            "웻 타이어 (ACC)",
+            "첫 번째 숫자는 두 번째보다 작아야 합니다.",
             "F1 RPM 라이트",
             "iRacing, 현재 차량",
             "iRacing, 현재 기어",
@@ -436,10 +689,14 @@ namespace Pitrig.SimHub
             "SimHub 차량 설정",
             "보드",
             "Configurator가 플러그인에 연결할 수 없습니다.",
+            "포트 변경",
             "Configurator",
             "연결됨",
+            "연결됨 · 펌웨어 {firmware}",
             "연결 중…",
             "현재 차량",
+            "펌웨어 {firmware}은(는) 이 플러그인이 기대하는 버전({expected})보다 오래되었습니다.",
+            "구성 도구에서 보드를 업데이트하세요.",
             "Pitrig Configurator가 사용 중이며 이 텔레메트리를 보드로 전달합니다.",
             "켜기 전까지 플러그인은 어떤 포트도 사용하지 않습니다.",
             "Pitrig 보드를 찾지 못했습니다",
@@ -450,16 +707,24 @@ namespace Pitrig.SimHub
             "아직 보낼 값이 없습니다",
             "아직 {host}(으)로 보낼 값이 없습니다",
             "보드가 표시하는 내용을 바꾸려면 Configurator를 여십시오. 실행 중에는 Configurator가 보드를 맡습니다.",
+            "{game}: 값 {values}개 전송 중, {speed} kB/s",
             "다른 프로그램이 사용 중입니다. SimHub Custom Serial 장치일 수 있습니다. 그 장치를 제거하십시오.",
+            "포트 {port}을(를) 다른 프로그램이 사용 중입니다. 5초마다 다시 시도합니다.",
+            "포트가 비워질 때까지 구성 도구가 플러그인에 연결할 수 없습니다.",
+            "보드가 준비되었습니다. 게임을 시작하면 값이 표시됩니다.",
+            "{seconds}초 후 다시 시도합니다. 안 되면 케이블을 뺐다가 다시 꽂으세요.",
             "안전 모드입니다. Configurator를 열어 보드를 복구하십시오.",
             "보드로 텔레메트리 전송",
             "값 {count}개 전송 중",
             "{host}(으)로 값 {count}개 전송 중",
-            "시프트 포인트 출처: {source}",
-            "연결됨 · 펌웨어 {firmware} · 값 {values}개 · {speed} kB/s",
+            "시프트 포인트",
+            "{port}: 보드가 응답하지 않았습니다",
             "끄면 보드 포트를 다른 프로그램이 사용할 수 있습니다.",
             "꺼짐",
             "텔레메트리",
+            "지금 시도",
+            "지금 시도하는 중…",
+            "케이블을 뺐다가 다시 꽂거나 지금 시도하세요.",
             "정보",
             "버튼",
             "설정",
@@ -472,7 +737,7 @@ namespace Pitrig.SimHub
             "Formularz kontaktowy",
             "Pytanie, płytka, która się nie uruchamia, albo pomysł trafia prosto do twórcy.",
             "Poradniki",
-            "Pitrig sam znajduje swoje płytki i wysyła każdej telemetrię, której używa jej dashboard. Gdy konfigurator Pitrig jest połączony z płytką, przejmuje ją i przekazuje tę telemetrię dalej, a płytka wraca tutaj, gdy ją zwolni.",
+            "Pitrig sam znajduje swoje płytki i wysyła każdej telemetrię, której używa jej dashboard. Gdy z płytką połączony jest konfigurator, to on przekazuje telemetrię.",
             "LICENCJA",
             "Wtyczka ma otwarty kod na licencji Apache License 2.0.",
             "LINKI",
@@ -488,30 +753,71 @@ namespace Pitrig.SimHub
             "Aktualizacje przychodzą z konfiguratorem Pitrig: sprawdza on nową wersję i wymienia tę wtyczkę w SimHub.",
             "Wersja {version}",
             "Strona internetowa",
+            "Ukryj okno wyskakujące: {block}",
+            "Jaśniejszy wyświetlacz",
+            "Ciemniejszy wyświetlacz",
+            "{block}: strona {page} podczas przytrzymania",
+            "Ekran {screen} podczas przytrzymania",
+            "Ekran główny",
+            "Jaśniejsze diody LED",
+            "Ciemniejsze diody LED",
+            "Włącz lub wyłącz diody LED",
+            "{block}: następna strona",
+            "Następny ekran",
+            "{block}: wstecz",
+            "Poprzedni ekran",
+            "{block}: strona {page}",
+            "Pokaż ekran {screen}",
             "przycisk {number}",
-            "PRZYCISKI",
-            "OSTATNIE NACIŚNIĘCIE",
+            "Zmień przyciski w konfiguratorze",
+            "{button} → brak działania",
+            "Dla zaawansowanych: Controls and events",
+            "Przycisk można też przypisać w SimHub: PitrigPlugin.Button1–16 i SwitchPosition1–12. Działanie wybierz w konfiguratorze.",
+            "brak działania",
             "Brak pozycji.",
-            "Nie przypisano jeszcze żadnego przycisku.",
-            "nieprzypisane do przycisku",
-            "Nic jeszcze nie naciśnięto. Naciśnij przycisk na kierownicy, panelu przycisków lub klawiaturze.",
+            "Nie ma jeszcze przycisków. Otwórz konfigurator i przypisz pierwszy.",
             "Pozycja {position}",
-            "PRZEŁĄCZNIK",
+            "Naciśnij dowolny przycisk na kierownicy",
+            "PRZEŁĄCZNIK OBROTOWY",
             "pozycja przełącznika {position}",
-            "Przyciski przypisuje się na stronie „Sterowanie” konfiguratora Pitrig albo w SimHub w sekcji Controls and events jako PitrigPlugin.Button1–Button16 i SwitchPosition1–SwitchPosition12.",
+            "TEST",
+            "przewija: {block}",
+            "TWOJE PRZYCISKI",
             "Pobierz konfigurator",
             "Otwórz konfigurator Pitrig",
             "ZAAWANSOWANE",
-            "Średnie opon i hamulców, okrążenia",
+            "Okrążenia w średniej",
             "ŚREDNIE",
-            "Średnie pobierają próbkę co trzy sekundy poza aleją serwisową i obowiązują do ponownego uruchomienia SimHub.",
+            "Z ilu okrążeń liczyć średnie opon i hamulców.",
+            "ŹRÓDŁO DANYCH",
+            "Opony suche",
+            "Przednie hamulce",
             "PALIWO",
-            "Zapas dodaje się do paliwa do zatankowania, w jednostce, którą pokazuje SimHub; ujemny zapas odejmuje paliwo.",
-            "Zapas paliwa, litry lub galony",
+            "Dodawane do tankowania, w litrach lub galonach jak w SimHub. Minus odejmuje paliwo.",
+            "Dodaje paliwo na tyle dodatkowych okrążeń.",
+            "Dodatkowe paliwo",
+            "Dodatkowe okrążenia",
+            "Opony suche: dane Kunos dla ACC (v1.9). Reszta to wartości początkowe, ustaw je dla swojego auta.",
+            "Od {minimum} do {maximum}",
             "Port nasłuchu",
             "Konfigurator wysyła żądania na ten port; jego „Port wtyczki” musi się zgadzać.",
-            "Port musi być liczbą od {minimum} do {maximum}.",
+            "Dane Lovely Plugin",
+            "Wyłączone w SimHub w Add/remove features. Te liczby pochodzą z SimHub.",
+            "Lovely nic teraz nie wysyła. Te liczby pochodzą z SimHub.",
+            "Szacowany czas okrążenia i delta, ciśnienie i temperatura opon oraz paliwo.",
+            "Gotowe. Te liczby będą z Lovely podczas jazdy.",
+            "Pobierz Lovely Plugin",
+            "Nie zainstalowano. Te liczby pochodzą z SimHub.",
+            "Nieużywane. Te liczby pochodzą z SimHub.",
+            "Używaj",
+            "Działa. Czego Lovely nie wysyła, pochodzi z SimHub.",
+            "Tylne hamulce",
+            "Przywróć {value}",
+            "OKNA TEMPERATUR",
+            "Poniżej pierwszej liczby jest za zimno, powyżej drugiej za gorąco.",
             "Ten komputer: {addresses}",
+            "Opony deszczowe (ACC)",
+            "Pierwsza liczba musi być mniejsza od drugiej.",
             "Kontrolki obrotów F1",
             "iRacing, ten samochód",
             "iRacing, ten bieg",
@@ -522,10 +828,14 @@ namespace Pitrig.SimHub
             "Ustawienia samochodu w SimHub",
             "PŁYTKI",
             "Konfigurator nie może połączyć się z wtyczką.",
+            "Zmień port",
             "KONFIGURATOR",
             "Połączono",
+            "Połączono · firmware {firmware}",
             "Łączenie…",
             "BIEŻĄCY SAMOCHÓD",
+            "Firmware {firmware} jest starsze, niż oczekuje ta wtyczka ({expected}).",
+            "Zaktualizuj płytkę w konfiguratorze.",
             "W konfiguratorze Pitrig, który przekazuje tę telemetrię dalej.",
             "Wtyczka nie używa żadnego portu, dopóki jej nie włączysz.",
             "Nie znaleziono płytki Pitrig",
@@ -536,16 +846,24 @@ namespace Pitrig.SimHub
             "Na razie nic do wysłania",
             "Na razie nic do wysłania do {host}",
             "Otwórz go, aby zmienić to, co pokazuje płytka. Gdy działa, przejmuje płytkę.",
+            "{game}: wysyłam wartości: {values}, {speed} kB/s",
             "Używany przez inny program, może urządzenie SimHub Custom Serial. Usuń to urządzenie.",
+            "Port {port} jest zajęty przez inny program. Próbuję ponownie co 5 s.",
+            "Konfigurator nie połączy się z wtyczką, dopóki port nie będzie wolny.",
+            "Płytka gotowa. Uruchom grę, a wartości pojawią się na niej.",
+            "Następna próba za {seconds} s. Nie pomaga? Wyjmij kabel i włóż go ponownie.",
             "Tryb awaryjny. Otwórz konfigurator, aby naprawić płytkę.",
             "Wysyłaj telemetrię do płytek",
             "Wysyłane wartości: {count}",
             "Wysyłane wartości: {count}, do {host}",
-            "Źródło punktów zmiany biegów: {source}.",
-            "Połączono · firmware {firmware} · wartości: {values} · {speed} kB/s",
+            "Punkty zmiany biegów",
+            "{port}: płytka nie odpowiedziała",
             "Wyłącz, aby zostawić porty płytek innym programom.",
             "Wyłączono",
             "TELEMETRIA",
+            "Spróbuj teraz",
+            "Próbuję teraz…",
+            "Wyjmij kabel i włóż go ponownie albo spróbuj teraz.",
             "O wtyczce",
             "Przyciski",
             "Ustawienia",
@@ -558,7 +876,7 @@ namespace Pitrig.SimHub
             "Форма зворотного зв’язку",
             "Запитання, плата, що не запускається, чи ідея — усе це надходить безпосередньо розробникові.",
             "Посібники",
-            "Pitrig сам знаходить свої плати й надсилає кожній телеметрію, яку використовує її дашборд. Коли конфігуратор Pitrig під’єднаний до плати, він бере її на себе й передає цю телеметрію далі, а коли відпускає, плата повертається сюди.",
+            "Pitrig сам знаходить свої плати й надсилає кожній телеметрію, яку використовує її дашборд. Поки до плати під’єднано конфігуратор, телеметрію передає він.",
             "ЛІЦЕНЗІЯ",
             "Плагін має відкритий код за ліцензією Apache License 2.0.",
             "ПОСИЛАННЯ",
@@ -574,30 +892,71 @@ namespace Pitrig.SimHub
             "Оновлення приходять разом із конфігуратором Pitrig: він перевіряє нову версію й замінює цей плагін у SimHub.",
             "Версія {version}",
             "Сайт",
+            "Сховати спливне вікно: {block}",
+            "Дисплей яскравіше",
+            "Дисплей тьмяніше",
+            "{block}: сторінка {page}, поки тримаю",
+            "Екран {screen}, поки тримаю",
+            "Головний екран",
+            "LED яскравіше",
+            "LED тьмяніше",
+            "LED: увімкнути або вимкнути",
+            "{block}: наступна сторінка",
+            "Наступний екран",
+            "{block}: назад",
+            "Попередній екран",
+            "{block}: сторінка {page}",
+            "Показати екран {screen}",
             "кнопка {number}",
-            "КНОПКИ",
-            "ОСТАННЄ НАТИСКАННЯ",
+            "Змінити кнопки в конфігураторі",
+            "{button} → дії немає",
+            "Для досвідчених: Controls and events",
+            "Кнопку можна призначити й у SimHub: PitrigPlugin.Button1–16 та SwitchPosition1–12. Дію для неї виберіть у конфігураторі.",
+            "дії немає",
             "Положення ще немає.",
-            "Жодної кнопки ще не призначено.",
-            "не призначено жодній кнопці",
-            "Ще нічого не натиснуто. Натисніть кнопку на кермі, блоці кнопок або клавіатурі.",
+            "Кнопок ще немає. Відкрийте конфігуратор і призначте першу.",
             "Положення {position}",
-            "ПЕРЕМИКАЧ",
+            "Натисніть будь-яку кнопку на кермі",
+            "ПОВОРОТНИЙ ПЕРЕМИКАЧ",
             "положення перемикача {position}",
-            "Кнопки призначають на сторінці «Керування» конфігуратора Pitrig або в SimHub у розділі Controls and events як PitrigPlugin.Button1–Button16 і SwitchPosition1–SwitchPosition12.",
+            "ПЕРЕВІРКА",
+            "гортає: {block}",
+            "ВАШІ КНОПКИ",
             "Отримати конфігуратор",
             "Відкрити конфігуратор Pitrig",
             "ДОДАТКОВО",
-            "Середні значення шин і гальм, кіл",
+            "Кіл у середньому",
             "СЕРЕДНІ ЗНАЧЕННЯ",
-            "Середні значення беруть вимір кожні три секунди поза піт-лейном і зберігаються до перезапуску SimHub.",
+            "За скільки кіл рахувати середні значення шин і гальм.",
+            "ДЖЕРЕЛО ДАНИХ",
+            "Сухі шини",
+            "Передні гальма",
             "ПАЛЬНЕ",
-            "Запас додається до пального для дозаправлення, в одиницях, які показує SimHub. Від’ємний запас зменшує пальне.",
-            "Запас пального, літри або галони",
+            "Додається до дозаправлення, у літрах або галонах, як у SimHub. Мінус зменшує пальне.",
+            "Додає пальне ще на стільки кіл.",
+            "Додаткове пальне",
+            "Додаткові кола",
+            "Сухі шини: дані Kunos для ACC (v1.9). Решта — лише початкові значення, налаштуйте їх для свого авто.",
+            "Від {minimum} до {maximum}",
             "Порт для прослуховування",
             "Конфігуратор надсилає запити на цей порт; його «Порт плагіна» має збігатися.",
-            "Порт має бути числом від {minimum} до {maximum}.",
+            "Дані Lovely Plugin",
+            "Вимкнено в SimHub у розділі Add/remove features. Ці числа беруться з SimHub.",
+            "Lovely зараз нічого не надсилає. Ці числа беруться з SimHub.",
+            "Оцінка кола й дельта, тиск і температура шин, пальне.",
+            "Готово. Ці числа братимуться з Lovely, коли ви їдете.",
+            "Завантажити Lovely Plugin",
+            "Не встановлено. Ці числа беруться з SimHub.",
+            "Не використовується. Ці числа беруться з SimHub.",
+            "Використовувати",
+            "Працює. Чого Lovely не надсилає, береться з SimHub.",
+            "Задні гальма",
+            "Повернути {value}",
+            "ВІКНА ТЕМПЕРАТУРИ",
+            "Нижче першого числа — холодно, вище другого — гаряче.",
             "Цей комп’ютер: {addresses}",
+            "Мокрі шини (ACC)",
+            "Перше число має бути меншим за друге.",
             "Індикатори обертів F1",
             "iRacing, цей автомобіль",
             "iRacing, ця передача",
@@ -608,10 +967,14 @@ namespace Pitrig.SimHub
             "Налаштування автомобіля в SimHub",
             "ПЛАТИ",
             "Конфігуратор не може зв’язатися з плагіном.",
+            "Змінити порт",
             "КОНФІГУРАТОР",
             "Під’єднано",
+            "Під’єднано · прошивка {firmware}",
             "Під’єднання…",
             "ПОТОЧНИЙ АВТОМОБІЛЬ",
+            "Прошивка {firmware} стара. Цей плагін зроблено для {expected}.",
+            "Оновіть плату в конфігураторі.",
             "У конфігураторі Pitrig, який передає цю телеметрію далі.",
             "Плагін не чіпає жодного порту, доки ви його не ввімкнете.",
             "Плату Pitrig не знайдено",
@@ -622,16 +985,24 @@ namespace Pitrig.SimHub
             "Поки нічого надсилати",
             "Поки нічого надсилати на {host}",
             "Відкрийте його, щоб змінити те, що показує плата. Поки конфігуратор працює, він бере плату на себе.",
+            "{game}: надсилаю значень: {values}, {speed} кБ/с",
             "Порт зайнятий іншою програмою, можливо пристроєм SimHub Custom Serial. Вилучіть цей пристрій.",
+            "Порт {port} зайнятий іншою програмою. Пробую ще раз кожні 5 с.",
+            "Конфігуратор не бачить плагін, поки порт не вільний.",
+            "Плата готова. Запустіть гру, і на ній з’являться значення.",
+            "Наступна спроба через {seconds} с. Не допомогло? Вийміть і вставте кабель.",
             "Безпечний режим. Відкрийте конфігуратор, щоб відновити плату.",
             "Надсилати телеметрію на плати",
             "Надсилається значень: {count}",
             "Надсилається значень: {count}, на {host}",
-            "Джерело точок перемикання: {source}.",
-            "Під’єднано · прошивка {firmware} · значень: {values} · {speed} кБ/с",
+            "Точки перемикання",
+            "{port}: плата не відповіла",
             "Вимкніть, щоб звільнити порти плат для інших програм.",
             "Вимкнено",
             "ТЕЛЕМЕТРІЯ",
+            "Спробувати зараз",
+            "Пробую зараз…",
+            "Вийміть і вставте кабель або спробуйте зараз.",
             "Про плагін",
             "Кнопки",
             "Налаштування",

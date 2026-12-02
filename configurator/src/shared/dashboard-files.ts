@@ -1,4 +1,5 @@
 import type { DeviceConfiguration } from './device'
+import type { TemplateParts } from './template-parts'
 
 export const DASHBOARD_FILE_INSPECT_CHANNEL = 'dashboard-file:inspect' as const
 export const DASHBOARD_FILE_SAVE_CHANNEL = 'dashboard-file:save' as const
@@ -43,6 +44,8 @@ export interface DashboardOpenReport {
   fontsAdded: string[]
   fontsRenamed: RenamedAsset[]
   fontsMissing: string[]
+  fieldsRemoved: string[]
+  fieldsToCheck: string[]
   failures: string[]
 }
 
@@ -50,6 +53,7 @@ export interface OpenedDashboard {
   name: string
   description?: string
   configuration: DeviceConfiguration
+  parts?: TemplateParts
   report: DashboardOpenReport
 }
 
@@ -70,6 +74,8 @@ export function emptyOpenReport(): DashboardOpenReport {
     fontsAdded: [],
     fontsRenamed: [],
     fontsMissing: [],
+    fieldsRemoved: [],
+    fieldsToCheck: [],
     failures: []
   }
 }

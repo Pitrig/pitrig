@@ -8,15 +8,18 @@ namespace Pitrig.SimHub
         private const string Lmu = "LMU";
         private const string VirtualEnergy = "DataCorePlugin.GameRawData.PlayerNativeTelemetry.mVirtualEnergy";
         private const int Window = 3;
+        private const double Percent = 100;
 
         private readonly Queue<double> perLap = new Queue<double>();
         private double? lapStart;
+        private double? lastLap;
         private bool lapTouchedPit;
 
         public void Reset()
         {
             perLap.Clear();
             lapStart = null;
+            lastLap = null;
             lapTouchedPit = true;
         }
 
@@ -33,6 +36,7 @@ namespace Pitrig.SimHub
             var used = lapStart - energy;
             if (used > 0 && !lapTouchedPit)
             {
+                lastLap = used.Value;
                 perLap.Enqueue(used.Value);
                 while (perLap.Count > Window) perLap.Dequeue();
             }
@@ -45,6 +49,11 @@ namespace Pitrig.SimHub
             if (state.GameName != Lmu || perLap.Count == 0) return null;
             var average = perLap.Average();
             return average > 0 ? Read(state) / average : null;
+        }
+
+        public double? LastLapPercent(TelemetryState state)
+        {
+            return state.GameName == Lmu ? lastLap * Percent : null;
         }
 
         private static double? Read(TelemetryState state)

@@ -1,3 +1,4 @@
+import type { TemplateParts } from './template-parts'
 import type { BoardId, WidgetConfiguration } from './configuration-schema'
 import { MAXIMUM_CONFIGURATION_TEXT_SIZE } from './configuration-documents'
 import type { DeviceConfiguration } from './device'
@@ -27,6 +28,7 @@ export interface DashboardTemplateDocument {
   name: string
   description?: string
   configuration: DeviceConfiguration
+  parts?: TemplateParts
 }
 
 export interface WidgetTemplateDocument {
@@ -52,6 +54,7 @@ export interface TemplateVariant {
   label: string
   name: string
   description?: string
+  parts?: TemplateParts
 }
 
 export interface DashboardTemplateSummary {
@@ -65,6 +68,7 @@ export interface DashboardTemplateSummary {
   widgetCount: number
   credit?: TemplateCredit
   variants?: TemplateVariant[]
+  parts?: TemplateParts
 }
 
 export interface WidgetTemplateSummary {
@@ -91,7 +95,7 @@ export interface TemplateLibrary {
 }
 
 export type TemplateSaveRequest =
-  | { kind: 'dashboard'; name: string; description?: string; json: string }
+  | { kind: 'dashboard'; name: string; description?: string; json: string; settings?: TemplateParts }
   | { kind: 'widget'; name: string; description?: string; json: string; board: BoardId }
 
 export interface TemplateIdRequest {

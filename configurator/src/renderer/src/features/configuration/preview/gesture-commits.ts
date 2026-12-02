@@ -1,7 +1,6 @@
 import { moveSelection, scaleWidgets } from '../editor/geometry-commands'
-import { type Draw, type Interaction, containerAt, intersects } from './canvas-geometry'
-import { absolutePlacement, moveWidgetInto, parentContainerId } from '../dashboard-editor'
-import { useDeviceStore } from '@/features/device/device-store'
+import { type Draw, type Interaction, containerAt } from './canvas-geometry'
+import { useDashboardEditorStore } from '../dashboard-editor'
 import { useSnapStore } from '../editor/snap-store'
 import { resolveResize } from './snap-resize'
 import { resolveMove } from './snapping'
@@ -13,17 +12,26 @@ import {
   drawnBox,
   minimumDrawnSize
 } from './canvas-gesture-context'
-import { dropTargetFor, excludedFrom, preferences, snapField } from './gesture-fields'
+import { excludedFrom, landingLevel, preferences, snapField } from './gesture-fields'
+
+function heldAxis(modifiers: Modifiers, dx: number, dy: number): 'x' | 'y' | undefined {
+  if (!modifiers.shiftKey) return undefined
+  return Math.abs(dx) >= Math.abs(dy) ? 'y' : 'x'
+}
 
 export function commitMove(
   context: CanvasContext,
   gesture: Interaction,
-  dx: number,
-  dy: number,
+  pulledX: number,
+  pulledY: number,
   modifiers: Modifiers,
+  pointer: { x: number; y: number },
   setFeedback: (feedback: Feedback) => void,
   setDropContainer: (id: string | undefined) => void
 ): void {
+  const held = heldAxis(modifiers, pulledX, pulledY)
+  const dx = held === 'x' ? 0 : pulledX
+  const dy = held === 'y' ? 0 : pulledY
   const movedId = gesture.target.type === 'widget' ? gesture.target.id : ''
   const excluded = excludedFrom(movedId, gesture.followers)
   const keeping = modifiers.metaKey || modifiers.ctrlKey
@@ -32,21 +40,17 @@ export function commitMove(
     x: gesture.placement.x + dx,
     y: gesture.placement.y + dy
   }
-  const inside =
-    keeping || gesture.followers.length > 0
-      ? gesture.level
-      : dropTargetFor(context, loose, excluded, gesture.followers.length)
-  const parentBox = gesture.level === undefined ? undefined : context.placements.get(gesture.level)
-  const overhangs =
-    inside === undefined && parentBox !== undefined && intersects(loose, parentBox)
-  const level = keeping || overhangs ? gesture.level : inside
+  const level = keeping
+    ? gesture.level
+    : landingLevel(context, loose, excluded, gesture.followers.length, gesture.level, pointer)
   const resolved = resolveMove(
     gesture.placement,
     dx,
     dy,
     snapField(context, level, excluded),
     context.display,
-    preferences(context, modifiers)
+    preferences(context, modifiers),
+    held
   )
   setFeedback({
     guides: resolved.guides,
@@ -123,34 +127,5 @@ export function finishDraw(context: CanvasContext, pending: Draw): void {
         'screen')
   const added = createWidget(pending.tool, context.display, { placement: drawn, into })
   if (added) context.select(added)
-  context.setActiveTool('select')
-}
-
-export function settleDropAfterMove(
-  context: CanvasContext,
-  interaction: Interaction,
-  event: { metaKey: boolean; ctrlKey: boolean; button: number },
-  moved: boolean
-): void {
-  if (!moved || event.button === 2) return
-  if (interaction.mode !== 'move' || interaction.target.type !== 'widget') return
-  if (interaction.followers.length > 0) return
-  if (event.metaKey || event.ctrlKey) return
-  const movedId = interaction.target.id
-  const draft = useDeviceStore.getState().draft
-  const box = absolutePlacement(draft, movedId)
-  const landing = dropTargetFor(
-    context,
-    box,
-    excludedFrom(movedId, interaction.followers),
-    interaction.followers.length
-  )
-  const parent = parentContainerId(draft, interaction.target)
-  const parentBox = parent === undefined ? undefined : absolutePlacement(draft, parent)
-  const overhangs =
-    landing === undefined && box !== undefined && parentBox !== undefined &&
-    intersects(box, parentBox)
-  if (!overhangs && landing !== parent) {
-    moveWidgetInto(movedId, landing)
-  }
+  if (!useDashboardEditorStore.getState().toolSticky) context.setActiveTool('select')
 }

@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight, Copy, Pause, Play, Plus } from 'lucide-react
 import type { LedSpriteConfiguration } from '@shared/configuration-schema'
 import { frameOf, inkAt, inkColor, maxFramesFor, spriteGeometry } from '@shared/led-sprite'
 import { PropertyRow } from '@/features/configuration/inspector/PropertyRow'
-import { RemoveButton } from '@/features/configuration/inspector/widget-editors'
+import { RemoveButton } from './RemoveButton'
 import { t } from '@shared/ui-text'
 import { addFrame, dropFrame, reorderFrame } from './sprite-document'
 
@@ -74,7 +74,7 @@ export function SpriteFrames({
           aria-pressed={playing}
           aria-label={playing ? t('modules.spriteFrames.stopPlayingTheFrames') : t('modules.spriteFrames.playTheFrames')}
           disabled={frames < 2}
-          className={`ml-auto rounded p-1 hover:bg-white/5 disabled:opacity-30 ${
+          className={`ml-auto flex size-7 items-center justify-center rounded hover:bg-white/5 disabled:opacity-30 ${
             playing ? 'bg-sky-500/25 text-sky-300' : ''
           }`}
           onClick={onPlay}
@@ -85,7 +85,7 @@ export function SpriteFrames({
           type="button"
           aria-label={t('modules.spriteFrames.moveThisFrameEarlier')}
           disabled={frame === 0}
-          className="rounded p-1 hover:bg-white/5 disabled:opacity-30"
+          className="flex size-7 items-center justify-center rounded hover:bg-white/5 disabled:opacity-30"
           onClick={() => move(frame - 1)}
         >
           <ChevronLeft className="size-3.5" />
@@ -94,7 +94,7 @@ export function SpriteFrames({
           type="button"
           aria-label={t('modules.spriteFrames.moveThisFrameLater')}
           disabled={frame >= frames - 1}
-          className="rounded p-1 hover:bg-white/5 disabled:opacity-30"
+          className="flex size-7 items-center justify-center rounded hover:bg-white/5 disabled:opacity-30"
           onClick={() => move(frame + 1)}
         >
           <ChevronRight className="size-3.5" />
@@ -104,7 +104,7 @@ export function SpriteFrames({
           aria-label={t('modules.spriteFrames.duplicateThisFrame')}
           title={t('modules.spriteFrames.copiesThisFrameAfterIt')}
           disabled={full}
-          className="rounded p-1 hover:bg-white/5 disabled:opacity-30"
+          className="flex size-7 items-center justify-center rounded hover:bg-white/5 disabled:opacity-30"
           onClick={() => {
             addFrame(output, at, frame, true)
             onSelect(frame + 1)
@@ -117,7 +117,7 @@ export function SpriteFrames({
           aria-label={t('modules.spriteFrames.addAnEmptyFrame')}
           disabled={full}
           title={full ? t('modules.spriteFrames.aWidthByHeightPicture', { width: width, height: height, ceiling: ceiling }) : undefined}
-          className="rounded p-1 hover:bg-white/5 disabled:opacity-30"
+          className="flex size-7 items-center justify-center rounded hover:bg-white/5 disabled:opacity-30"
           onClick={() => {
             addFrame(output, at, frame, false)
             onSelect(frame + 1)
@@ -142,7 +142,7 @@ export function SpriteFrames({
             aria-pressed={index === frame}
             aria-label={t('modules.spriteFrames.frameNumber', { number: index + 1 })}
             className={`rounded border p-0.5 ${
-              index === frame ? 'border-sky-500/70 bg-sky-500/10' : 'border-white/10'
+              index === frame ? 'border-sky-500/70! bg-sky-500/10' : 'border-white/10'
             }`}
             onClick={() => onSelect(index)}
           >

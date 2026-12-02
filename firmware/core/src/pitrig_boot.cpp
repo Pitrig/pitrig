@@ -88,7 +88,8 @@ ConfigurationBuffers reserve_configuration_memory(Application& application) {
       configuration::ConfigurationService::kPayloadBufferSize +
       configuration::ConfigurationService::kConfigurationBufferSize +
       configuration::ConfigurationControl::kIoBufferSize +
-      communication::Router::kBusyLineBufferSize;
+      communication::Router::kBusyLineBufferSize + asset_control::kMaximumFrameSize +
+      asset_control::kReplyCapacity;
   if (!application.platform.configuration_memory.initialize(kConfigurationMemorySize)) {
     log::error(kTag,
                "Configuration memory needs %lu bytes of external RAM and did "
@@ -97,6 +98,9 @@ ConfigurationBuffers reserve_configuration_memory(Application& application) {
     return {};
   }
   std::span<std::uint8_t> memory = application.platform.configuration_memory.bytes();
+  const auto as_text = [](const std::span<std::uint8_t> bytes) {
+    return std::span<char>(reinterpret_cast<char*>(bytes.data()), bytes.size());
+  };
   const auto take = [&memory](const std::size_t size) {
     const std::span<std::uint8_t> buffer = memory.first(size);
     memory = memory.subspan(size);
@@ -110,6 +114,8 @@ ConfigurationBuffers reserve_configuration_memory(Application& application) {
       .control_io = control_io,
       .busy_line = take(communication::Router::kBusyLineBufferSize),
       .configuration = take(configuration::ConfigurationService::kConfigurationBufferSize),
+      .upload_frame = take(asset_control::kMaximumFrameSize),
+      .upload_reply = as_text(take(asset_control::kReplyCapacity)),
   };
 }
 

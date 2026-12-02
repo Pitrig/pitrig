@@ -202,6 +202,13 @@ export function transferConfiguration(
     if (!screen) continue
     visit(widgetsOf(screen), screenIndex, { x: 0, y: 0 }, 0)
   }
+  for (const [layerIndex, layer] of (next.dashboard?.shared_layers ?? []).entries()) {
+    for (const entry of layer.screens ?? []) {
+      if (entry.x !== undefined) entry.x = Math.round(entry.x * scale.x)
+      if (entry.y !== undefined) entry.y = Math.round(entry.y * scale.y)
+    }
+    visit(widgetsOf(layer), screens.length + layerIndex, { x: 0, y: 0 }, 0)
+  }
   return { configuration: next, fit, scale, offset, from, to, notes, blocking: blockedBy(notes) }
 }
 

@@ -5,7 +5,7 @@
 #include <cstdint>
 #include <string_view>
 
-#include "telemetry_registry.hpp"
+#include "validation/field_rules.hpp"
 #include "validation/value_rules.hpp"
 #include "validation_failure.hpp"
 
@@ -75,16 +75,22 @@ constexpr std::size_t kAbsent = SIZE_MAX;
 }
 
 [[nodiscard]] bool rule_valid(const DashboardConfiguration& dashboard, const ControlRule& rule,
-                              const telemetry::TelemetryRegistry& registry) {
+                              const FieldTable& fields) {
   if (!terminated(rule.screen) || screen_of(dashboard, text_view(rule.screen)) == kAbsent ||
-      rule.condition_count == 0 || rule.condition_count > rule.conditions.size() ||
-      rule.source.modifier_count != 0 ||
-      !registry.resolve(value_binding_view(rule.source.binding)).valid()) {
+      rule.trigger > ControlTrigger::telemetry_idle ||
+      rule.condition_count > rule.conditions.size() || rule.source.modifier_count != 0) {
+    return false;
+  }
+  if (rule.trigger == ControlTrigger::telemetry_idle) {
+    return rule.condition_count == 0 && value_binding_view(rule.source.binding).empty();
+  }
+  if (rule.condition_count == 0 ||
+      !fields.resolve(value_binding_view(rule.source.binding)).valid()) {
     return false;
   }
   for (std::size_t index = 0; index < rule.condition_count; ++index) {
     const ValueCondition& condition = rule.conditions[index];
-    if (!std::isfinite(condition.value) || condition.op > ConditionOperator::bit_set) {
+    if (!std::isfinite(condition.value) || condition.op > ConditionOperator::unavailable) {
       return false;
     }
   }
@@ -114,12 +120,15 @@ bool validate_controls(const DashboardConfiguration& dashboard, ValidationFailur
     return reject(failure, ValidationError::invalid_control, "dashboard.controls.switch");
   }
   const std::string_view home = text_view(controls.home_screen);
-  if (!home.empty() && screen_of(dashboard, home) == kAbsent) {
-    return reject(failure, ValidationError::invalid_control, "dashboard.controls.home_screen");
+  if (!home.empty()) {
+    const std::size_t screen = screen_of(dashboard, home);
+    if (screen == kAbsent || !dashboard.screens[screen].in_loop) {
+      return reject(failure, ValidationError::invalid_control, "dashboard.controls.home_screen");
+    }
   }
-  const telemetry::TelemetryRegistry registry{};
+  const FieldTable fields(dashboard_fields(dashboard));
   for (std::size_t index = 0; index < controls.rule_count; ++index) {
-    if (!rule_valid(dashboard, controls.rules[index], registry)) {
+    if (!rule_valid(dashboard, controls.rules[index], fields)) {
       return reject(failure, ValidationError::invalid_control, "dashboard.controls.rules");
     }
   }

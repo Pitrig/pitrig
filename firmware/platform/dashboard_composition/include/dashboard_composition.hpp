@@ -99,6 +99,9 @@ using PanelCheckPostpone = bool (*)(void* context);
                                      const configuration::ApplicationConfiguration& next,
                                      Dashboard& dashboard);
 
+void follow_configuration(const configuration::ApplicationConfiguration& from,
+                          const configuration::ApplicationConfiguration& to, Dashboard& dashboard);
+
 void destroy(Dashboard& dashboard);
 
 [[nodiscard]] controls::DashboardTarget* control_target();

@@ -23,7 +23,7 @@ template <typename Source>
     }
     lap_timer_modifier = true;
   }
-  return !lap_timer_modifier || (binding == telemetry::fields::kCurrentLapTime &&
+  return !lap_timer_modifier || (binding == telemetry::system_fields::kSessionLapCurrentTime.wire &&
                                  handle.type == telemetry::ValueType::uint32);
 }
 
@@ -31,7 +31,7 @@ template <typename Source>
 
 bool Validator::text_source(const TextSourceConfiguration& config) {
   const std::string_view binding = value_binding_view(config.binding);
-  const telemetry::Handle handle = registry_.resolve(binding);
+  const telemetry::Handle handle = fields_.resolve(binding);
   if (!handle.valid()) {
     return reject(failure_, ValidationError::invalid_widget, "binding");
   }
@@ -59,7 +59,7 @@ bool Validator::conditions(const WidgetFrame& config) {
   float previous = -std::numeric_limits<float>::infinity();
   for (std::size_t index = 0; index < config.color_ramp.stop_count; ++index) {
     const ColorStop& stop = config.color_ramp.stops[index];
-    if (!std::isfinite(stop.at) || stop.at <= previous || !valid_color(stop.color)) {
+    if (!std::isfinite(stop.at) || stop.at <= previous) {
       return reject(failure_, ValidationError::invalid_widget, "color_ramp");
     }
     previous = stop.at;
@@ -76,10 +76,8 @@ bool Validator::conditions(const WidgetFrame& config) {
   }
   for (std::size_t index = 0; index < config.condition_count; ++index) {
     const WidgetCondition& rule = config.conditions[index];
-    if (rule.op < ConditionOperator::above || rule.op > ConditionOperator::bit_set ||
-        !std::isfinite(rule.value) || !valid_optional_color(rule.color) ||
-        !valid_optional_color(rule.background_color) || !valid_optional_color(rule.border_color) ||
-        !valid_optional_color(rule.title_color)) {
+    if (rule.op < ConditionOperator::above || rule.op > ConditionOperator::unavailable ||
+        !std::isfinite(rule.value)) {
       return reject(failure_, ValidationError::invalid_widget, "conditions");
     }
     if (const std::string_view out_of_range = schema::range_error(rule); !out_of_range.empty()) {
@@ -100,9 +98,6 @@ bool Validator::frame(const WidgetFrame& config) {
       config.padding.bottom > profile_.display.height) {
     return reject(failure_, ValidationError::invalid_widget, "padding");
   }
-  if (!valid_color(config.border.color)) {
-    return reject(failure_, ValidationError::invalid_widget, "border");
-  }
   if (const std::string_view out_of_range = schema::range_error(config); !out_of_range.empty()) {
     return reject(failure_, ValidationError::invalid_widget, out_of_range);
   }
@@ -119,21 +114,17 @@ bool Validator::frame(const WidgetFrame& config) {
   if (padded_width >= config.placement.width || padded_height >= config.placement.height) {
     return reject(failure_, ValidationError::invalid_widget, "padding");
   }
-  if (!valid_optional_color(config.background_grad_color) ||
-      config.background_grad_dir < GradientDirection::horizontal ||
+  if (config.background_grad_dir < GradientDirection::horizontal ||
       config.background_grad_dir > GradientDirection::vertical) {
     return reject(failure_, ValidationError::invalid_widget, "background_grad_color");
   }
   if (config.fill_corners < FillCorners::rounded || config.fill_corners > FillCorners::square) {
     return reject(failure_, ValidationError::invalid_widget, "fill_corners");
   }
-  if (!valid_optional_color(config.background_color)) {
-    return reject(failure_, ValidationError::invalid_widget, "background_color");
-  }
   if (!terminated(config.id)) {
     return reject(failure_, ValidationError::invalid_widget, "id");
   }
-  if (!terminated(config.title.text) || !valid_color(config.title.color) ||
+  if (!terminated(config.title.text) ||
       config.title.alignment < TextAlignment::top_left ||
       config.title.alignment > TextAlignment::bottom_right ||
       (config.title.text.front() != '\0' && !valid_font(config.title.font))) {
@@ -153,7 +144,7 @@ bool Validator::frame(const WidgetFrame& config) {
 bool Validator::value_source(const ValueSourceConfiguration& config, const std::string_view path,
                              const ValidationError error) {
   const std::string_view binding = value_binding_view(config.binding);
-  const telemetry::Handle handle = registry_.resolve(binding);
+  const telemetry::Handle handle = fields_.resolve(binding);
   if (!handle.valid() || !valid_modifiers(config, binding, handle)) {
     return reject(failure_, error, path);
   }

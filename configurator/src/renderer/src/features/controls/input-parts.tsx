@@ -2,8 +2,9 @@ import { X } from 'lucide-react'
 
 import { cn } from '@/lib/utils'
 import { t } from '@shared/ui-text'
-import { inputLabel, type InputTarget } from './inputs-document'
-import { armCapture, sameTarget, useInputTester } from './input-tester'
+import { inputLabel } from './inputs-document'
+import { armOther, cancel } from './assign-store'
+import { useInputTester, type InputCapture } from './input-tester'
 
 export function Lamp({ lit }: { lit: boolean }): React.JSX.Element {
   return (
@@ -48,17 +49,17 @@ export function InputChip({
 }
 
 export function CaptureButton({
-  target,
+  capture,
   disabled,
   title,
   label = t('controls.inputParts.assign')
 }: {
-  target: InputTarget
+  capture: InputCapture
   disabled?: boolean
   title?: string
   label?: string
 }): React.JSX.Element {
-  const armed = useInputTester((state) => sameTarget(state.capture, target))
+  const armed = useInputTester((state) => state.capture?.key === capture.key)
   return (
     <button
       type="button"
@@ -70,7 +71,7 @@ export function CaptureButton({
           ? 'animate-pulse border-sky-400 bg-sky-400/10 text-sky-300'
           : 'text-muted-foreground hover:bg-white/5 hover:text-foreground'
       )}
-      onClick={() => armCapture(armed ? undefined : target)}
+      onClick={() => (armed ? cancel() : armOther(capture))}
     >
       {armed ? t('controls.inputParts.pressAButton') : label}
     </button>

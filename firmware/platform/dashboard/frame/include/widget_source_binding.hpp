@@ -143,6 +143,16 @@ class ConditionBinder final {
         count_ = 0;
         return false;
       }
+      if constexpr (kBindsSource) {
+        if (configuration.source_present &&
+            !bind_source(configuration::value_binding_view(configuration.source.binding),
+                         configuration.source.modifier_count, configuration.source.modifiers,
+                         registry, telemetry, modifier_readers, nullptr, value_contexts_[count_],
+                         binding.read, binding.read_context, binding.fast_updates)) {
+          count_ = 0;
+          return false;
+        }
+      }
       bindings_[count_] = binding;
       ++count_;
     }
@@ -154,6 +164,11 @@ class ConditionBinder final {
   }
 
  private:
+  static constexpr bool kBindsSource = requires(const WidgetConfig& config) {
+    config.source_present;
+  };
+
+  std::array<SourceContext, kBindsSource ? Capacity : 0> value_contexts_{};
   std::array<SourceContext, Capacity> condition_contexts_{};
   std::array<SourceContext, Capacity> caption_contexts_{};
   std::array<ValueBinding, Capacity> bindings_{};

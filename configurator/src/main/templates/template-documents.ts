@@ -93,7 +93,8 @@ export function dashboardSummary(
     board: document.configuration.board,
     origin,
     screenCount: screensOf(document.configuration).length,
-    widgetCount: allWidgetsOf(document.configuration).length
+    widgetCount: allWidgetsOf(document.configuration).length,
+    ...(document.parts ? { parts: document.parts } : {})
   }
 }
 

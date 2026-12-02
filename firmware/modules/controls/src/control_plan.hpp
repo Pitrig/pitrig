@@ -26,6 +26,7 @@ struct Binding {
 
 struct Rule {
   std::uint8_t screen{kNone};
+  configuration::ControlTrigger trigger{};
   telemetry::Handle source{};
   std::uint8_t condition_count{};
   std::array<configuration::ValueCondition, configuration::kMaximumWidgetConditions> conditions{};

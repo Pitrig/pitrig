@@ -36,7 +36,8 @@ constexpr std::int32_t kIndicatorInvalidateMarginPx = 2;
   if (first == second) {
     return true;
   }
-  return lv_display_get_color_format(lv_obj_get_display(object)) == LV_COLOR_FORMAT_RGB565 &&
+  return configuration::color_alpha(first) == configuration::color_alpha(second) &&
+         lv_display_get_color_format(lv_obj_get_display(object)) == LV_COLOR_FORMAT_RGB565 &&
          lv_color_to_u16(lv_color_hex(first)) == lv_color_to_u16(lv_color_hex(second));
 }
 
@@ -70,6 +71,7 @@ void apply_indicator_color(void* const context, const std::uint32_t rgb) {
   auto& state = *static_cast<State*>(context);
   if (state.gradient != nullptr) {
     lv_obj_set_style_arc_color(state.arc, lv_color_hex(rgb), LV_PART_INDICATOR);
+    lv_obj_set_style_arc_opa(state.arc, configuration::color_alpha(rgb), LV_PART_INDICATOR);
     lv_obj_set_style_arc_image_src(state.arc, rgb == state.fill_rgb ? state.gradient : nullptr,
                                    LV_PART_INDICATOR);
     return;
@@ -79,6 +81,9 @@ void apply_indicator_color(void* const context, const std::uint32_t rgb) {
   lv_display_t* const display = lv_obj_get_display(state.arc);
   lv_display_enable_invalidation(display, false);
   lv_obj_set_style_arc_color(state.arc, lv_color_hex(rgb), LV_PART_INDICATOR);
+  if (!state.needle) {
+    lv_obj_set_style_arc_opa(state.arc, configuration::color_alpha(rgb), LV_PART_INDICATOR);
+  }
   lv_display_enable_invalidation(display, true);
   if (!same_on_display(state.arc, drawn, rgb)) {
     invalidate_indicator(state);
@@ -171,7 +176,7 @@ void draw_needle(lv_event_t* const event) {
   dsc.base.layer = layer;
   dsc.color = lv_color_hex(state->needle_rgb);
   dsc.width = state->needle_width;
-  dsc.opa = LV_OPA_COVER;
+  dsc.opa = configuration::color_alpha(state->needle_rgb);
   dsc.round_start = 1;
   dsc.round_end = 1;
   dsc.p1 = needle_point(coords, state->centre_x, state->centre_y);
@@ -240,11 +245,13 @@ bool Collection::build(State& state, const Layout& layout, const Config& config,
   lv_obj_set_style_arc_width(state.arc, config.thickness_px, LV_PART_MAIN);
   lv_obj_set_style_arc_width(state.arc, config.thickness_px, LV_PART_INDICATOR);
   lv_obj_set_style_arc_color(state.arc, lv_color_hex(config.fill_color), LV_PART_INDICATOR);
-  lv_obj_set_style_arc_opa(state.arc, LV_OPA_COVER, LV_PART_INDICATOR);
+  lv_obj_set_style_arc_opa(state.arc, configuration::color_alpha(config.fill_color),
+                           LV_PART_INDICATOR);
   const bool has_track = config.track_color != configuration::kTransparentColor;
   lv_obj_set_style_arc_color(state.arc, lv_color_hex(has_track ? config.track_color : 0x000000),
                              LV_PART_MAIN);
-  lv_obj_set_style_arc_opa(state.arc, has_track ? LV_OPA_COVER : LV_OPA_TRANSP, LV_PART_MAIN);
+  lv_obj_set_style_arc_opa(state.arc, configuration::color_alpha(config.track_color),
+                           LV_PART_MAIN);
   state.drawn_per_mille = -1;
   const bool ring_mark = config.mark == configuration::ArcMark::ring;
   if (ring_mark && config.fill_grad_color != configuration::kTransparentColor &&

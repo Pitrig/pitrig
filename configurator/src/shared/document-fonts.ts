@@ -16,8 +16,11 @@ function widgetFonts(widget: WidgetConfiguration): (FontSpec | undefined)[] {
     case 'indicator':
     case 'graph':
     case 'image':
-    case 'track_map':
       return caption
+    case 'track_map':
+      return widget.position_color !== undefined ? [...caption, widget.position_font] : caption
+    case 'table':
+      return [...caption, ...(widget.columns ?? []).map((column) => column.font)]
     case 'slot':
       return []
     default: {
@@ -33,15 +36,18 @@ export function primaryFonts(
   return allWidgetsOf(configuration).flatMap(widgetFonts)
 }
 
+function withFallback(font: FontSpec | undefined): (FontSpec | undefined)[] {
+  return font?.fallback ? [font, { family: font.fallback, size_px: font.size_px }] : [font]
+}
+
+export function fontsOfWidget(widget: WidgetConfiguration): (FontSpec | undefined)[] {
+  return widgetFonts(widget).flatMap(withFallback)
+}
+
 export function documentFonts(
   configuration: ApplicationConfiguration | undefined
 ): (FontSpec | undefined)[] {
-  return primaryFonts(configuration)
-    .flatMap((font) =>
-      font?.fallback
-        ? [font, { family: font.fallback, size_px: font.size_px }]
-        : [font]
-    )
+  return primaryFonts(configuration).flatMap(withFallback)
 }
 
 export function applyFontFamily(widget: WidgetConfiguration, family: string): void {
@@ -51,5 +57,11 @@ export function applyFontFamily(widget: WidgetConfiguration, family: string): vo
   }
   if (widget.type === 'text' && widget.value?.font) {
     widget.value = { ...widget.value, font: { ...widget.value.font, family } }
+  }
+  if (widget.type === 'table' && widget.columns) {
+    widget.columns = widget.columns.map((column) => (column.font ? { ...column, font: { ...column.font, family } } : column))
+  }
+  if (widget.type === 'track_map' && widget.position_font) {
+    widget.position_font = { ...widget.position_font, family }
   }
 }

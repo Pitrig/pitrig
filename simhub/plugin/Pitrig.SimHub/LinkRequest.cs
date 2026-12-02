@@ -41,8 +41,14 @@ namespace Pitrig.SimHub
         {
             var request = new LinkRequest();
             var wired = false;
+            var described = false;
+            string turns = null;
+            string fields = null;
+            var catalog = FieldBoards.V1;
             var buttons = new List<KeyValuePair<int, string>>();
             var positions = new List<KeyValuePair<int, string>>();
+            var names = new List<KeyValuePair<int, string>>();
+            var does = new List<KeyValuePair<int, string>>();
             foreach (var raw in Encoding.UTF8.GetString(buffer, offset, count).Split('\n'))
             {
                 var separator = raw.IndexOf('=');
@@ -56,7 +62,14 @@ namespace Pitrig.SimHub
                         request.Sequence = number;
                         break;
                     case "fields":
-                        request.Fields = CatalogIndex.OfWireIds(value);
+                        fields = value;
+                        break;
+                    case "schema":
+                        if (int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var schema) &&
+                            schema >= TelemetryCatalog.LinkFieldTablesSchema)
+                        {
+                            catalog = FieldBoards.V2;
+                        }
                         break;
                     case "hold":
                         if (value.Length > 0) request.Holds.Add(value);
@@ -73,13 +86,26 @@ namespace Pitrig.SimHub
                     case "position":
                         Numbered(value, positions);
                         break;
+                    case "described":
+                        described = value == "1";
+                        break;
+                    case "name":
+                        Numbered(value, names);
+                        break;
+                    case "does":
+                        Numbered(value, does);
+                        break;
+                    case "turns":
+                        turns = value;
+                        break;
                     case "release":
                         var release = Release(value);
                         if (release != null) request.Releases.Add(release);
                         break;
                 }
             }
-            if (wired) request.Wiring = InputMapping.Of(buttons, positions);
+            if (wired) request.Wiring = InputMapping.Of(buttons, positions, described ? names : null, described ? does : null, turns);
+            if (fields != null) request.Fields = CatalogIndex.OfWireIds(fields, catalog);
             return request;
         }
 

@@ -5,6 +5,7 @@ import { operationErrorMessage } from '@/features/device/bridge-errors'
 import { confirmAction } from '@/components/ui/confirm-store'
 import { useFirmwareUpdateStore } from '@/features/firmware-update/firmware-update-store'
 import { updateBoard } from '@/features/firmware-update/board-update-store'
+import { flushKeptDraft } from '@/features/device/use-draft-keeper'
 import { t } from '@shared/ui-text'
 
 interface UpdateStore {
@@ -22,6 +23,11 @@ export const useUpdateStore = create<UpdateStore>((set) => ({
   dismissed: [],
   dismiss: (key) => set((current) => ({ dismissed: [...current.dismissed, key] }))
 }))
+
+export async function installAppUpdate(): Promise<boolean> {
+  flushKeptDraft()
+  return window.pitrig.installAppUpdate()
+}
 
 export function subscribeToUpdates(): () => void {
   let active = true

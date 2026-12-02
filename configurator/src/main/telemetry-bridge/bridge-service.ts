@@ -14,6 +14,8 @@ import {
   type TelemetrySnapshot
 } from '@shared/telemetry-bridge'
 import type { DeviceError, DeviceResult } from '@shared/device'
+import { SIMHUB_LINK } from '@shared/simhub-data'
+import { CONFIGURATION_SCHEMA_VERSION } from '@shared/configuration-schema'
 import { failure, success, toDeviceError } from '../device/device-errors'
 import type { DeviceService } from '../device/device-service'
 import { BridgeMetrics } from './bridge-metrics'
@@ -108,13 +110,21 @@ export class TelemetryBridgeService {
   }
 
   setInterest(interest: TelemetryInterest): void {
+    const schema =
+      this.deviceService.getState().session?.info.schemaVersion ?? CONFIGURATION_SCHEMA_VERSION
+    const named = schema < SIMHUB_LINK.fieldTablesSchema
     const running = interest.running === null ? null : wireIdsOf(interest.running).join(',')
     const fields =
-      interest.all || interest.running === null
+      interest.all || interest.running === null || named
         ? EVERY_FIELD
         : wireIdsOf([...interest.running, ...interest.draft]).join(',')
-    const fieldsChanged = this.handover.setInterest(fields, running)
-    const inputsChanged = this.handover.setInputs(interest.inputs, interest.wiring)
+    const fieldsChanged = this.handover.setInterest(fields, running, schema)
+    const inputsChanged = this.handover.setInputs(
+      interest.inputs,
+      interest.wiring,
+      interest.does,
+      interest.turns
+    )
     if (fieldsChanged || inputsChanged) void this.listener?.requestNow()
   }
 

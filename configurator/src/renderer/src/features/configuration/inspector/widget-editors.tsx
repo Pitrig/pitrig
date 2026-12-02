@@ -126,7 +126,7 @@ export function SlotEditor({ selection, widget }: { selection: WidgetSelection; 
         count={pages.reduce((total, page) => total + widgetsOf(page).length, 0)}
         summary={t('inspector.widgetEditors.theSlotDrawsNothingItself')}
       />
-      {widget.id ? <SlotPagesEditor slotId={widget.id} pages={pages} /> : null}
+      {widget.id ? <SlotPagesEditor slot={widget} /> : null}
       <SlotHomeField widget={widget} update={update} />
     </>
   )

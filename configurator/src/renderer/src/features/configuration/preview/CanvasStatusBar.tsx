@@ -6,7 +6,9 @@ import { MAXIMUM_ZOOM, MINIMUM_ZOOM, absolutePlacement, useDashboardEditorStore 
 import { clamp } from '../editor/placement'
 import { MAXIMUM_GRID_PX, MAXIMUM_TOLERANCE_PX, MINIMUM_GRID_PX, MINIMUM_TOLERANCE_PX, resolveGridSize, useSnapStore } from '../editor/snap-store'
 import { BoardPicker } from './BoardPicker'
-import { clampPan, viewForBox } from './canvas-geometry'
+import { useSampleValuesStore } from './sample-values-store'
+import { telemetryIsLive, useSlowRevision } from '@/features/telemetry/live-telemetry'
+import { type Placement, clampPan, viewForBox } from './canvas-geometry'
 import { useDeviceStore } from '@/features/device/device-store'
 import { t } from '@shared/ui-text'
 
@@ -20,6 +22,11 @@ export function CanvasStatusBar({ display }: { display: DisplayDescriptor }): Re
   const gridSize = resolveGridSize(snap, display)
   const box =
     selection?.type === 'widget' ? absolutePlacement(configuration, selection.id) : undefined
+
+  const sampled = useSampleValuesStore((state) => state.enabled)
+  const setSampled = useSampleValuesStore((state) => state.setEnabled)
+  useSlowRevision()
+  const live = telemetryIsLive()
 
   const [zoomDraft, setZoomDraft] = useState<string>()
 
@@ -149,17 +156,38 @@ export function CanvasStatusBar({ display }: { display: DisplayDescriptor }): Re
         />
         {t('canvas.canvasStatusBar.scaleContents')}</label>
 
-      <span className="ml-auto flex items-center gap-3">
-        {box ? (
-          <span className="tabular-nums">
-            {selectedIds.length > 1 ? t('canvas.canvasStatusBar.lengthSelected', { length: selectedIds.length }) : ''}
-            {t('canvas.canvasStatusBar.xXYYW', { x: box.x, y: box.y, width: box.width, height: box.height })}
-          </span>
-        ) : null}
+      <span className="h-4 w-px bg-border" />
+
+      <label
+        className="flex items-center gap-1"
+        title={live ? t('canvas.canvasStatusBar.liveValuesTitle') : t('canvas.canvasStatusBar.sampleValuesTitle')}
+      >
+        <input
+          type="checkbox"
+          checked={live || sampled}
+          disabled={live}
+          onChange={(event) => setSampled(event.target.checked)}
+        />
+        <span className="grid">
+          <span className={`col-start-1 row-start-1 ${live ? 'invisible' : ''}`}>{t('canvas.canvasStatusBar.sampleValues')}</span>
+          <span className={`col-start-1 row-start-1 ${live ? '' : 'invisible'}`} aria-hidden={!live}>{t('canvas.canvasStatusBar.liveValues')}</span>
+        </span>
+      </label>
+
+      <span className="ml-auto flex min-w-0 flex-wrap items-center justify-end gap-x-3 gap-y-1">
+        <span className="w-40 flex-none truncate text-right tabular-nums @max-[34rem]/preview:hidden" title={box ? describeBox(box, selectedIds.length) : undefined}>
+          {box ? `${selectedIds.length > 1 ? `${selectedIds.length} · ` : ''}${box.x}, ${box.y} · ${box.width} × ${box.height}` : null}
+        </span>
         <BoardPicker />
       </span>
     </div>
   )
+}
+
+function describeBox(box: Placement, count: number): string {
+  const { x, y, width, height } = box
+  const place = t('canvas.canvasStatusBar.xXYYW', { x, y, width, height })
+  return count > 1 ? `${t('canvas.canvasStatusBar.lengthSelected', { length: count })}${place}` : place
 }
 
 function IconButton({

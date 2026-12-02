@@ -3,33 +3,13 @@ import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { ModalDialog } from '@/components/ui/modal-dialog'
 import { formatConfiguration, useDeviceStore } from '@/features/device/device-store'
-import { useDraftState } from '@/features/device/draft-state'
 import { kilobytes } from '@/features/font-library/font-library-store'
 import { DEFAULT_CONFIGURATION_FILE_NAME } from '@shared/configuration-files'
 import type { DashboardShareSummary } from '@shared/dashboard-files'
 import { MAXIMUM_TEMPLATE_DESCRIPTION, MAXIMUM_TEMPLATE_NAME } from '@shared/templates'
 import { t } from '@shared/ui-text'
 
-export function ShareDashboardButton({ className }: { className?: string }): React.JSX.Element {
-  const [open, setOpen] = useState(false)
-  const { stored } = useDraftState()
-  return (
-    <>
-      <Button
-        className={className}
-        variant="outline"
-        disabled={!stored.ok}
-        title={t('share.button.title')}
-        onClick={() => setOpen(true)}
-      >
-        {t('share.button.label')}
-      </Button>
-      {open ? <ShareDashboardDialog onClose={() => setOpen(false)} /> : null}
-    </>
-  )
-}
-
-function ShareDashboardDialog({ onClose }: { onClose: () => void }): React.JSX.Element {
+export function ShareDashboardDialog({ onClose }: { onClose: () => void }): React.JSX.Element {
   const draft = useDeviceStore((state) => state.draft)
   const draftFileName = useDeviceStore((state) => state.draftFileName)
   const [name, setName] = useState(() => defaultName(draftFileName))

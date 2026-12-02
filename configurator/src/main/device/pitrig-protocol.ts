@@ -11,6 +11,7 @@ import {
   CONFIGURATION_DOCUMENT_IDS,
   type ConfigurationDocumentId
 } from '@shared/configuration-schema'
+import { fromBoardDocument } from '@shared/board-form'
 import { mergeDocuments } from '@shared/configuration-documents'
 import { NewerConfigurationError, parseDeviceConfigurationJson } from './configuration-json'
 import { t } from '@shared/ui-text'
@@ -41,13 +42,12 @@ function writeTimeout(port: SerialPort, payloadBytes: number): number {
   return configurationTimeout(port, payloadBytes) + COMPOSITION_HOLD_MS
 }
 
-async function readConfigurationDocument(
+export async function readDocumentText(
   port: SerialPort,
   document: ConfigurationDocumentId,
-  expectedBoard: PitrigBoardId,
   onTraffic: TrafficCallback,
   rejectionCode: DeviceErrorCode = 'configuration_rejected'
-): Promise<DeviceConfiguration> {
+): Promise<string> {
   const prefix = `${CONFIGURATION_RESPONSE_PREFIX}${document}:`
   const line = await requestResponse(
     port,
@@ -57,9 +57,20 @@ async function readConfigurationDocument(
     onTraffic,
     rejectionCode
   )
+  return line.slice(prefix.length)
+}
+
+async function readConfigurationDocument(
+  port: SerialPort,
+  document: ConfigurationDocumentId,
+  expectedBoard: PitrigBoardId,
+  onTraffic: TrafficCallback,
+  rejectionCode: DeviceErrorCode = 'configuration_rejected'
+): Promise<DeviceConfiguration> {
+  const text = await readDocumentText(port, document, onTraffic, rejectionCode)
   let configuration: DeviceConfiguration
   try {
-    configuration = parseDeviceConfigurationJson(line.slice(prefix.length), 'stored')
+    configuration = parseDeviceConfigurationJson(fromBoardDocument(text), 'stored')
   } catch (error) {
     if (error instanceof NewerConfigurationError) {
       expectBoard(error.board, expectedBoard, rejectionCode)
@@ -112,6 +123,32 @@ export async function readConfiguration(
     }
   }
   return { configuration: mergeDocuments(documents), newerDocuments }
+}
+
+export interface StoredDocument {
+  schema: number
+  json: string
+}
+
+export async function readStoredDocument(
+  port: SerialPort,
+  document: ConfigurationDocumentId,
+  onTraffic: TrafficCallback
+): Promise<StoredDocument | undefined> {
+  const prefix = `${CONTROL_PREFIX}OK:STORED:${document}:`
+  const line = await requestResponse(
+    port,
+    `${CONTROL_PREFIX}STORED:${document}\n`,
+    prefix,
+    configurationTimeout(port, CONFIGURATION_DOCUMENTS[document].maxPayload),
+    onTraffic,
+    'configuration_rejected'
+  )
+  const rest = line.slice(prefix.length)
+  const separator = rest.indexOf(':')
+  const schema = Number(rest.slice(0, separator))
+  if (rest === 'absent' || separator < 0 || !Number.isInteger(schema)) return undefined
+  return { schema, json: rest.slice(separator + 1) }
 }
 
 export async function applyConfiguration(

@@ -7,6 +7,18 @@ namespace Pitrig.SimHub
     {
         private const string Iracing = "IRacing";
         private const string IracingTimeLimited = "DataCorePlugin.GameRawData.CurrentSessionInfo.IsLimitedTime";
+        private const double Unknown = 0;
+        private const double Practice = 1;
+        private const double Qualifying = 2;
+        private const double Race = 3;
+        private const double WarmUp = 4;
+        private const double LaunchSpeedKmh = 10;
+        private const double LaunchClutchPercent = 50;
+        private const string Reverse = "R";
+
+        private static readonly string[] GameCodes = { "AssettoCorsaCompetizione", Iracing, "LMU", "AssettoCorsa", "AssettoCorsaEVO" };
+
+        private static readonly string[] PracticeWords = { "PRACTICE", "TEST", "HOT", "TIME ATTACK" };
 
         public static string SessionType(TelemetryState state)
         {
@@ -15,6 +27,16 @@ namespace Pitrig.SimHub
             if (words == null || words.Length == 0) return null;
             var first = words.Length > 1 && Initials(state.GameName).StartsWith(words[0], StringComparison.Ordinal) ? 1 : 0;
             return string.Join(" ", words, first, words.Length - first);
+        }
+
+        public static double? Kind(TelemetryState state)
+        {
+            if (state.Status == null) return null;
+            var type = SessionType(state) ?? string.Empty;
+            if (type.Contains("RACE")) return Race;
+            if (type.Contains("QUALIF") || type.Contains("SUPERPOLE")) return Qualifying;
+            if (type.Contains("WARM")) return WarmUp;
+            return PracticeWords.Any(type.Contains) ? Practice : Unknown;
         }
 
         public static bool? TimedSession(TelemetryState state)
@@ -28,6 +50,30 @@ namespace Pitrig.SimHub
             }
             if (status.TotalLaps > 0) return false;
             return status.SessionTimeLeft > TimeSpan.Zero ? true : (bool?)null;
+        }
+
+        public static bool? ShownAsTimed(TelemetryState state)
+        {
+            var timed = TimedSession(state);
+            if (timed != null) return timed;
+            var kind = Kind(state);
+            return kind == Practice || kind == Qualifying ? true : (bool?)null;
+        }
+
+        public static int? GameCode(TelemetryState state)
+        {
+            if (state.Status == null) return null;
+            return Array.IndexOf(GameCodes, state.GameName) + 1;
+        }
+
+        public static int? LaunchState(TelemetryState state)
+        {
+            var status = state.Status;
+            if (status == null) return null;
+            var waiting = Kind(state) == Race && status.CompletedLaps == 0 && status.IsInPitLane <= 0 && status.IsInPit <= 0 &&
+                          status.SpeedKmh <= LaunchSpeedKmh && status.Clutch > LaunchClutchPercent &&
+                          status.Rpms > 0 && status.Gear != Reverse;
+            return waiting ? 1 : 0;
         }
 
         private static string Initials(string game)

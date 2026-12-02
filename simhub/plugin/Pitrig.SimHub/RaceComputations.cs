@@ -10,23 +10,23 @@ namespace Pitrig.SimHub
         private const string RaceSession = "race";
         public static int? ClassPosition(TelemetryState state)
         {
-            var opponents = state.Status?.Opponents;
-            if (opponents == null) return null;
-            var row = state.Status.PlayerLeaderboardPosition - 1;
-            return row >= 0 && row < opponents.Count ? opponents[row].PositionInClass : (int?)null;
+            var place = RacePlaces.PlaceIn(RacePlaces.Classmates(state.Status?.Opponents, state.Player), state.Player);
+            return place > 0 ? place : (int?)null;
         }
 
         public static double? NeighbourGap(TelemetryState state, int offset)
         {
-            var position = state.Player?.Position;
-            return position == null ? null : Gap(state, position + offset);
+            var ordered = RacePlaces.Overall(state.Status?.Opponents);
+            if (RacePlaces.PlaceIn(ordered, state.Player) <= 0) return null;
+            return Gap(state, RacePlaces.Neighbour(ordered, state.Player, offset));
         }
 
         public static double? LeaderGap(TelemetryState state)
         {
-            var position = state.Player?.Position;
-            if (position == null) return null;
-            return position == LeaderPosition ? 0 : Gap(state, LeaderPosition);
+            var ordered = RacePlaces.Overall(state.Status?.Opponents);
+            var place = RacePlaces.PlaceIn(ordered, state.Player);
+            if (place <= 0) return null;
+            return place == LeaderPosition ? 0 : Gap(state, ordered[0]);
         }
 
         public static int? StartingPosition(TelemetryState state)
@@ -38,13 +38,23 @@ namespace Pitrig.SimHub
         public static int? PositionsGained(TelemetryState state)
         {
             var start = StartingPosition(state);
-            var position = state.Player?.Position;
-            return start == null || !(position > 0) ? null : start - position;
+            var position = RacePlaces.PlaceIn(RacePlaces.Overall(state.Status?.Opponents), state.Player);
+            return start == null || position <= 0 ? null : start - position;
         }
 
-        private static double? Gap(TelemetryState state, int? position)
+        public static int? ClassPositionsGained(TelemetryState state)
         {
-            var opponent = state.Status.Opponents.FirstOrDefault(candidate => candidate.Position == position);
+            var player = state.Player;
+            var opponents = state.Status?.Opponents;
+            var place = RacePlaces.PlaceIn(RacePlaces.Classmates(opponents, player), player);
+            if (place <= 0 || !(player.StartPosition > 0)) return null;
+            var startedAhead = opponents.Count(car => !car.IsPlayer && car.CarClass == player.CarClass &&
+                car.StartPosition > 0 && car.StartPosition < player.StartPosition);
+            return startedAhead - (place - 1);
+        }
+
+        private static double? Gap(TelemetryState state, Opponent opponent)
+        {
             if (opponent == null) return null;
             var gap = Racing(state.Status)
                 ? opponent.GaptoPlayer

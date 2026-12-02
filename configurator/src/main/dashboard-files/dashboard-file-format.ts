@@ -29,6 +29,7 @@ import { t } from '@shared/ui-text'
 
 const MAXIMUM_FONTS = 16
 const MAXIMUM_DECODED_BYTES = 96 * 1024 * 1024
+const MAXIMUM_SETTINGS_SIZE = 4 * 1024 * 1024
 
 export interface FileImage {
   id: string
@@ -52,6 +53,7 @@ export interface DashboardFileContent {
   createdWith?: { app?: string; schema?: number }
   template?: DashboardFileTemplate
   configuration: unknown
+  settings?: unknown
   images: FileImage[]
   fonts: FileFont[]
 }
@@ -82,6 +84,10 @@ export async function encodeDashboardFile(content: DashboardFileContent): Promis
       ? { id: font.id, source: font.source, name: font.name, blob: blobOf(font.bytes) }
       : font
   )
+  const settings =
+    content.settings === undefined
+      ? undefined
+      : blobOf(Buffer.from(JSON.stringify(content.settings), 'utf8'))
   return packContainer(
     {
       format: TEMPLATE_FORMAT,
@@ -91,6 +97,7 @@ export async function encodeDashboardFile(content: DashboardFileContent): Promis
       ...(content.createdWith ? { created_with: content.createdWith } : {}),
       ...(content.template === 'widget' ? { template: content.template } : {}),
       configuration: { blob: 0 },
+      ...(settings !== undefined ? { settings: { blob: settings } } : {}),
       images,
       fonts
     },
@@ -135,12 +142,25 @@ async function readHeader(container: OpenedContainer): Promise<DashboardFileHead
   } catch {
     throw damaged()
   }
+  const settings = await readSettings(container)
   return {
     name,
     ...(description ? { description } : {}),
     ...(createdWith ? { createdWith } : {}),
     ...(header.template === 'widget' ? { template: 'widget' as const } : {}),
-    configuration
+    configuration,
+    ...(settings !== undefined ? { settings } : {})
+  }
+}
+
+async function readSettings(container: OpenedContainer): Promise<unknown> {
+  const entry = container.header.settings
+  if (!isRecord(entry)) return undefined
+  try {
+    const text = await container.blob(entry.blob, MAXIMUM_SETTINGS_SIZE)
+    return JSON.parse(text.toString('utf8'))
+  } catch {
+    return undefined
   }
 }
 

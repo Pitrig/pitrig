@@ -75,7 +75,8 @@ export class ConfigLibraryService {
   }
 
   async save(
-    request: ConfigurationSaveRequest
+    request: ConfigurationSaveRequest,
+    keepOriginal = false
   ): Promise<ConfigLibraryResult<SavedConfigurationSummary>> {
     const name = request.name.trim()
     if (name.length === 0 || name.length > MAXIMUM_CONFIGURATION_NAME) {
@@ -91,7 +92,8 @@ export class ConfigLibraryService {
 
     let content: string
     try {
-      content = `${JSON.stringify(parseDeviceConfigurationJson(request.json, 'stored'), null, 2)}\n`
+      const parsed = parseDeviceConfigurationJson(request.json, 'stored')
+      content = `${JSON.stringify(keepOriginal ? JSON.parse(request.json) : parsed, null, 2)}\n`
     } catch (error) {
       return failure(
         'invalid_configuration',

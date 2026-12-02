@@ -24,7 +24,7 @@ constexpr double kBitmaskLimit = 4294967296.0;
 
 std::uint32_t blend_color(const std::uint32_t from, const std::uint32_t to, const double ratio) {
   std::uint32_t blended{};
-  for (int shift = 16; shift >= 0; shift -= 8) {
+  for (int shift = 24; shift >= 0; shift -= 8) {
     const auto start = static_cast<double>((from >> shift) & 0xFFU);
     const auto end = static_cast<double>((to >> shift) & 0xFFU);
     const auto channel = static_cast<std::uint32_t>(start + (end - start) * ratio + 0.5);
@@ -50,8 +50,18 @@ bool condition_holds(const configuration::ConditionOperator op, const double val
       return value != threshold;
     case configuration::ConditionOperator::bit_set:
       return bit_set(value, threshold);
+    case configuration::ConditionOperator::unavailable:
+      return false;
   }
   return false;
+}
+
+bool condition_matches(const configuration::ConditionOperator op, const Watched& value,
+                       const double threshold) {
+  if (op == configuration::ConditionOperator::unavailable) {
+    return !value.present;
+  }
+  return value.number.has_value() && condition_holds(op, *value.number, threshold);
 }
 
 float range_fraction(const double value, const configuration::ValueRange& range) {
@@ -90,13 +100,14 @@ std::optional<double> condition_value(const telemetry::TelemetryRead& value) {
   return std::nullopt;
 }
 
+Watched watch(const telemetry::TelemetryRead& value) {
+  return {.number = condition_value(value), .present = value.available};
+}
+
 Resolution resolve(const std::span<const configuration::WidgetCondition> rules,
-                   const std::optional<double> value, const ResolvedStyle& fallback) {
-  if (!value.has_value()) {
-    return {.style = fallback};
-  }
+                   const Watched& value, const ResolvedStyle& fallback) {
   for (const configuration::WidgetCondition& rule : rules) {
-    if (!condition_holds(rule.op, *value, static_cast<double>(rule.value))) {
+    if (!condition_matches(rule.op, value, static_cast<double>(rule.value))) {
       continue;
     }
     ResolvedStyle style = fallback;

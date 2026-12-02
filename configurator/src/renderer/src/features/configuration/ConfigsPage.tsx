@@ -7,14 +7,10 @@ import { Select } from '@/components/ui/select'
 import { PageSection, PageShell } from '@/app/workspace/PageShell'
 import { useDeviceStore } from '@/features/device/device-store'
 import { useDraftState } from '@/features/device/draft-state'
-import {
-  SaveFeedbackNote,
-  SaveProgressBar,
-  SaveToBoardButton
-} from '@/features/device/save-to-board-ui'
+import { SaveToBoardButton } from '@/features/device/save-to-board-ui'
 import { useSaveToBoardStore } from '@/features/device/save-to-board-store'
 import { transferReportLines } from '@/features/configuration/transfer-report'
-import { ShareDashboardButton } from '@/features/dashboard-files/ShareDashboardDialog'
+import { ShareDashboardButton } from '@/features/dashboard-files/ShareDashboardButton'
 import { useEditorPanelStore } from './editor/panel-store'
 import { BoardPicker } from './preview/BoardPicker'
 import { BOARD_NAMES, boardName, fitOutcome } from './board-labels'
@@ -78,9 +74,6 @@ export function ConfigsPage(): React.JSX.Element {
         </>
       }
     >
-      <SaveProgressBar />
-      <SaveFeedbackNote />
-
       <PageSection
         title={
           draftFileName ??

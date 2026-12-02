@@ -36,12 +36,25 @@ constexpr char kTag[] = "text_widget";
   return true;
 }
 
-void source_text_for(const configuration::ValueTransform& transform,
-                     const telemetry::TelemetryRead& value,
+void source_text_for(const configuration::ValueTransform& written, const SourceStyle& style,
+                     const telemetry::TelemetryRead& unit, const telemetry::TelemetryRead& value,
                      std::array<char, telemetry::kTelemetryTextCapacity>& output) {
+  if (style.labels != nullptr && value_text::label_value(written, *style.labels, value, output)) {
+    return;
+  }
+  configuration::ValueTransform transform = written;
+  if (style.units != nullptr) {
+    value_text::convert_unit(*style.units, unit, transform);
+  }
   if (!value_text::transform_value(transform, value, output)) {
     value_text::placeholder_value(transform, output);
   }
+}
+
+[[nodiscard]] telemetry::TelemetryRead unit_of(const State& state, const Source& source) {
+  return source.style.units != nullptr && state.telemetry != nullptr
+             ? state.telemetry->read(source.style.unit)
+             : telemetry::TelemetryRead{};
 }
 
 void unavailable_text(const Config& config,
@@ -91,11 +104,11 @@ bool Collection::build(State& state, const Layout& layout, const Config& config,
     state.sources[index] = {
         .read = binding.sources[index].read,
         .read_context = binding.sources[index].read_context,
-        .transform = config.sources[index].transform,
+        .style = binding.styles[index],
         .free_running = binding.sources[index].fast_updates,
     };
   }
-  state.unavailable_text = unavailable;
+  state.config = &config;
   state.telemetry = binding.telemetry;
   state.container = box.container;
 
@@ -109,12 +122,24 @@ bool Collection::build(State& state, const Layout& layout, const Config& config,
 #if PITRIG_DISPLAY_RENDER_FULL_STRIPS
   state.full_width = true;
 #endif
-  lv_obj_add_event_cb(state.container, &drawing::draw_value, LV_EVENT_DRAW_MAIN_END, &state);
+  const lv_event_code_t draw_phase =
+      box.background_fill != nullptr ? LV_EVENT_DRAW_POST_END : LV_EVENT_DRAW_MAIN_END;
+  lv_obj_add_event_cb(state.container, &drawing::draw_value, draw_phase, &state);
 
   state.painter.configure(frame, box, config.value.color, &drawing::apply_value_color, &state);
   state.painter.bind(binding.condition.read, binding.condition.read_context);
   state.painter.bind_caption(binding.caption.read, binding.caption.read_context);
   return true;
+}
+
+void Collection::follow_state(State& state, const std::uintptr_t from, const std::uintptr_t to,
+                              const std::size_t size) {
+  state.painter.follow(from, to, size);
+  frame::follow_pointer(state.config, from, to, size);
+  for (Source& source : state.sources) {
+    frame::follow_pointer(source.style.labels, from, to, size);
+    frame::follow_pointer(source.style.units, from, to, size);
+  }
 }
 
 void Collection::render_state(State& state) {
@@ -127,13 +152,15 @@ void Collection::render_state(State& state) {
   for (std::size_t index = 0; index < state.source_count; ++index) {
     Source& source = state.sources[index];
     values[index] = source.read(source.read_context);
-    const bool revised = values[index].revision != source.rendered_revision;
+    const std::uint64_t revision =
+        std::max(values[index].revision, unit_of(state, source).revision);
+    const bool revised = revision != source.rendered_revision;
     changed = changed || source.free_running || revised ||
               values[index].available != source.rendered_available;
 #if PITRIG_DEBUG
     performance::value_source_read(index, revised, values[index].last_change_us);
 #endif
-    source.rendered_revision = values[index].revision;
+    source.rendered_revision = revision;
     source.rendered_available = values[index].available;
     any_available = any_available || values[index].available;
   }
@@ -147,7 +174,9 @@ void Collection::render_state(State& state) {
   transformers::TextWriter writer(next);
   for (std::size_t index = 0; index < state.source_count; ++index) {
     std::array<char, telemetry::kTelemetryTextCapacity> part{};
-    source_text_for(state.sources[index].transform, values[index], part);
+    const Source& source = state.sources[index];
+    source_text_for(state.config->sources[index].transform, source.style, unit_of(state, source),
+                    values[index], part);
     if (!writer.append(transformers::text_view(part))) {
       break;
     }
@@ -155,7 +184,8 @@ void Collection::render_state(State& state) {
   state.initialized = true;
   const bool unavailable = !any_available && started;
   if (unavailable) {
-    next = state.unavailable_text;
+    next = {};
+    unavailable_text(*state.config, next);
   }
   if (!first_render && state.displayed_text == next && state.showing_unavailable == unavailable) {
     return;

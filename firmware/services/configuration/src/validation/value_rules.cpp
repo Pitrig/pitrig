@@ -8,12 +8,6 @@
 
 namespace pitrig::configuration::validation {
 
-[[nodiscard]] bool valid_color(const std::uint32_t color) { return color <= 0x00FF'FFFFU; }
-
-[[nodiscard]] bool valid_optional_color(const std::uint32_t color) {
-  return color == kTransparentColor || valid_color(color);
-}
-
 [[nodiscard]] bool valid_transform(const ValueTransform& transform,
                                    const telemetry::ValueType type) {
   switch (transform.type) {
@@ -26,6 +20,8 @@ namespace pitrig::configuration::validation {
     case ValueTransformType::number:
       return type != telemetry::ValueType::boolean &&
              transform.number.decimals <= transformers::number_transform::kMaximumDecimals &&
+             transform.number.significant <=
+                 transformers::number_transform::kMaximumSignificantDigits &&
              std::isfinite(transform.number.scale) && std::isfinite(transform.number.offset);
   }
   return false;

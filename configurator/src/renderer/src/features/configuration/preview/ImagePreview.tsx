@@ -1,3 +1,4 @@
+import { cssColor } from '@shared/color-alpha'
 import { useContext, useId } from 'react'
 import { type ImageWidgetConfiguration } from '@shared/configuration-schema'
 import { completePlacement } from '../dashboard-editor'
@@ -38,7 +39,7 @@ export function ImagePreview({
           rx={configuration.border?.radius_px ?? 0}
           fill={tint && tint !== 'transparent' ? tint : '#334155'}
           fillOpacity={tint && tint !== 'transparent' ? 0.5 : 0.35}
-          stroke={style.borderColor ?? DEFAULT_BORDER_COLOR}
+          stroke={cssColor(style.borderColor ?? DEFAULT_BORDER_COLOR)}
           strokeOpacity={0.6}
           strokeDasharray="4 3"
           strokeWidth={configuration.border?.width_px || 1}

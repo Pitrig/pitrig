@@ -4,16 +4,20 @@ import { create } from 'zustand'
 import type { InputButton, InputSource } from '@shared/configuration-schema'
 import type { PluginInput } from '@shared/telemetry-bridge'
 import { telemetryBridge } from '@/features/telemetry/bridge-store'
-import { assignInput, type InputTarget } from './inputs-document'
 
 const HIT_MS = 300
+
+export interface InputCapture {
+  key: string
+  take: (input: string) => void
+}
 
 interface InputTesterState {
   latest: PluginInput | undefined
   lastInput: { name: string; down: boolean } | undefined
   hits: Readonly<Record<string, number>>
   actionHits: Readonly<Record<number, number>>
-  capture: InputTarget | undefined
+  capture: InputCapture | undefined
   watchers: number
   tick: number
 }
@@ -28,26 +32,22 @@ export const useInputTester = create<InputTesterState>(() => ({
   tick: 0
 }))
 
-export function armCapture(target: InputTarget | undefined): void {
-  useInputTester.setState({ capture: target })
+export function armCapture(capture: InputCapture | undefined): void {
+  useInputTester.setState({ capture })
 }
 
-export function sameTarget(left: InputTarget | undefined, right: InputTarget): boolean {
-  return left?.kind === right.kind && left.index === right.index
-}
-
-export function useInputTesterFeed(): void {
+export function useInputTesterFeed(onPress: (input: string) => void): void {
   useEffect(() => {
     useInputTester.setState((state) => ({ watchers: state.watchers + 1 }))
-    const unsubscribe = telemetryBridge().onInput(receive)
+    const unsubscribe = telemetryBridge().onInput((input) => receive(input, onPress))
     return () => {
       unsubscribe()
       useInputTester.setState((state) => ({ watchers: state.watchers - 1, capture: undefined }))
     }
-  }, [])
+  }, [onPress])
 }
 
-function receive(input: PluginInput): void {
+function receive(input: PluginInput, onPress: (input: string) => void): void {
   const now = performance.now()
   const state = useInputTester.getState()
   const next: Partial<InputTesterState> = { latest: input }
@@ -58,11 +58,14 @@ function receive(input: PluginInput): void {
   if (input.action !== undefined && input.down) {
     next.actionHits = { ...state.actionHits, [input.action]: now }
   }
-  if (state.capture && input.input !== undefined && input.down) {
-    assignInput(state.capture, input.input)
-    next.capture = undefined
-  }
+  const pressed = input.input !== undefined && input.down ? input.input : undefined
+  const capture = pressed !== undefined ? state.capture : undefined
+  if (capture) next.capture = undefined
   useInputTester.setState(next)
+  if (pressed !== undefined) {
+    if (capture) capture.take(pressed)
+    else onPress(pressed)
+  }
   window.setTimeout(() => useInputTester.setState((current) => ({ tick: current.tick + 1 })), HIT_MS)
 }
 

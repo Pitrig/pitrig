@@ -149,7 +149,7 @@ bool start_communication(Application& application, const ConfigurationBuffers& b
           application.services.font_assets, application.services.image_assets,
           application.services.telemetry_provider, *application.telemetry_transport,
           recovery ? nullptr : &apply_configuration, &application, buffers.control_io,
-          buffers.busy_line,
+          buffers.busy_line, buffers.upload_frame, buffers.upload_reply,
           recovery ? communication::Composition::Surface::recovery
                    : communication::Composition::Surface::full)) {
     log::error(kTag, "Communication composition is incomplete");
@@ -211,7 +211,13 @@ void run() {
 #endif
   if (!application.platform.telemetry_memory.initialize(
           telemetry::TelemetryStateService::kStorageBytes) ||
-      !application.services.telemetry_state.attach(application.platform.telemetry_memory.bytes())) {
+      !application.services.telemetry_state.attach(application.platform.telemetry_memory.bytes()) ||
+      !application.platform.telemetry_registry_memory.initialize(
+          telemetry::TelemetryRegistry::kStorageBytes) ||
+      !application.services.telemetry_registry.attach(
+          application.platform.telemetry_registry_memory.bytes()) ||
+      !application.services.telemetry_registry.assign(
+          application.services.configuration.current())) {
     log::error(kTag, "Telemetry storage is unavailable");
   }
   boot_guard::reached(boot_guard::Phase::link);

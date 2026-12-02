@@ -72,6 +72,11 @@ void settle_layout(const Dashboard& dashboard) {
       lv_obj_update_layout(screen);
     }
   }
+  for (lv_obj_t* const layer : dashboard.layers) {
+    if (layer != nullptr) {
+      lv_obj_update_layout(layer);
+    }
+  }
 }
 
 void settle(const Dashboard& dashboard, lv_obj_t* const container, std::int32_t& overflow,

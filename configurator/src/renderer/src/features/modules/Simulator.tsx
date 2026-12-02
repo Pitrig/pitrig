@@ -3,16 +3,16 @@ import { Pause, Play, RotateCcw } from 'lucide-react'
 import type { HardwareDeviceConfiguration } from '@shared/configuration-schema'
 import { useDeviceStore } from '@/features/device/device-store'
 import { t } from '@shared/ui-text'
-import { gearText, simulatedValue, type SimulatorControl } from './simulator-controls'
+import { gearName, simulatedValue, type SimulatorControl } from './simulator-controls'
 import { followsSimHub, useSimulatorStore, type TelemetryState } from './simulator-store'
 
 
 const CHIP = 'rounded border px-2 py-1 text-[11px]'
-const CHIP_ON = 'border-sky-500/50 bg-sky-500/20 text-sky-200'
+const CHIP_ON = 'border-sky-500/50! bg-sky-500/20 text-sky-200'
 const CHIP_OFF = 'hover:bg-white/5'
 
 function shown(control: SimulatorControl, value: number): string {
-  if (control.kind === 'gear') return gearText(control, value)
+  if (control.kind === 'gear') return gearName(value)
   const digits = control.step >= 1 ? 0 : Math.min(3, Math.ceil(-Math.log10(control.step)))
   const suffix = control.unit === 'percent' ? ' %' : ''
   return `${value.toFixed(digits)}${suffix}`
@@ -30,7 +30,7 @@ function Slider({
   const setSweeping = useSimulatorStore((state) => state.setSweeping)
   return (
     <div className="flex items-center gap-2" title={control.title}>
-      <span className="w-40 flex-none truncate text-[11px]">{control.label}</span>
+      <span className="w-[38%] max-w-40 flex-none truncate text-[11px]">{control.label}</span>
       <input
         type="range"
         aria-label={control.label}
@@ -50,13 +50,13 @@ function Slider({
           aria-pressed={sweeping}
           aria-label={sweeping ? t('modules.simulator.stopSweeping') : t('modules.simulator.sweep')}
           title={t('modules.simulator.sweepsTheValueUpAnd')}
-          className={`rounded p-1 ${sweeping ? 'bg-sky-500/25 text-sky-300' : 'text-muted-foreground hover:bg-white/5'}`}
+          className={`flex size-7 items-center justify-center rounded ${sweeping ? 'bg-sky-500/25 text-sky-300' : 'text-muted-foreground hover:bg-white/5'}`}
           onClick={() => setSweeping(sweeping ? null : control.binding)}
         >
           {sweeping ? <Pause className="size-3.5" /> : <Play className="size-3.5" />}
         </button>
       ) : (
-        <span className="w-[22px] flex-none" />
+        <span className="w-7 flex-none" />
       )}
     </div>
   )
@@ -86,6 +86,18 @@ export function Simulator({
   const connected = useDeviceStore((state) => state.status === 'connected' && state.session !== undefined)
   const live = telemetry !== 'none'
   const following = followsSimHub(source, telemetry)
+  const shownOnBoard = !following && onBoard && connected
+  const status = following
+    ? telemetry === 'game'
+      ? t('modules.simulator.theLampsFollowTheGame')
+      : t('modules.simulator.simHubSendsNoValuesDark')
+    : shownOnBoard
+      ? t('modules.simulator.theBoardFollowsTheseValues')
+      : telemetry === 'game'
+        ? t('modules.simulator.simHubIsSendingTelemetry')
+        : telemetry === 'idle'
+          ? t('modules.simulator.simHubSendsNoValues')
+          : t('modules.simulator.noTelemetryFromSimHub')
   const toggles = controls.filter((control) => control.kind === 'toggle')
   const sliders = controls.filter((control) => control.kind !== 'toggle')
   const idleLayer = (device.effects ?? []).some((effect) => effect.gate === 'telemetry_idle')
@@ -114,17 +126,6 @@ export function Simulator({
             {t('modules.simulator.simulator')}
           </button>
         </div>
-        <span className="min-w-0 flex-1 text-[10px] text-muted-foreground">
-          {following
-            ? telemetry === 'game'
-              ? t('modules.simulator.theLampsFollowTheGame')
-              : t('modules.simulator.simHubSendsNoValuesDark')
-            : telemetry === 'game'
-              ? t('modules.simulator.simHubIsSendingTelemetry')
-              : telemetry === 'idle'
-                ? t('modules.simulator.simHubSendsNoValues')
-                : t('modules.simulator.noTelemetryFromSimHub')}
-        </span>
         {!following ? (
           <button
             type="button"
@@ -142,17 +143,21 @@ export function Simulator({
         {!following ? (
           <button
             type="button"
+            aria-label={t('modules.simulator.reset')}
             title={t('modules.simulator.resetEveryValue')}
-            className="flex items-center gap-1 rounded px-1.5 py-1 text-[11px] text-muted-foreground hover:bg-white/5"
+            className="flex size-7 flex-none items-center justify-center rounded text-muted-foreground hover:bg-white/5"
             onClick={reset}
           >
-            <RotateCcw className="size-3" /> {t('modules.simulator.reset')}
+            <RotateCcw aria-hidden="true" className="size-3.5" />
           </button>
         ) : null}
+        <p
+          className={`line-clamp-2 h-7 basis-full text-[10px] leading-3.5 ${shownOnBoard ? 'text-sky-200/80' : 'text-muted-foreground'}`}
+          title={status}
+        >
+          {status}
+        </p>
       </div>
-      {!following && onBoard && connected ? (
-        <p className="text-[10px] text-sky-200/80">{t('modules.simulator.theBoardFollowsTheseValues')}</p>
-      ) : null}
       {following ? null : (
         <>
           {toggles.length > 0 || idleLayer ? (

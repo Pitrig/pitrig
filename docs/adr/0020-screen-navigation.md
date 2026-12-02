@@ -3,12 +3,14 @@
 Status: Accepted; completes the seam ADR 0014 left open. Amended in schema 7:
 any widget may carry a tap that navigates, which narrows — but does not
 remove — the rule that navigation is unauthored. Amended in schema 15: whether
-the transition animates is authored too. Amended by
+the transition animates is authored too. Amended in schema 27: a screen can
+leave the swipe loop. Amended by
 [ADR 0027](0027-partial-render-buffers-and-unsynchronized-scan-out.md): the
 controller now also switches the display into its tear-free rendering mode for
 the duration of every transition and back one refresh after the new screen
 settles, so the frame-rate trade the amendment below describes still holds but
-the drawing underneath it changed.
+the drawing underneath it changed. Extended by [ADR 0048](0048-shared-layers.md): a shared layer
+on the display's top layer is shown, hidden or moved when a screen is shown.
 
 ## Context
 
@@ -45,11 +47,14 @@ of them correct without a second mechanism. Teardown loads screen zero before
 deleting the screens it owns, because LVGL will not delete the screen that is
 loaded.
 
-Navigation is behaviour of the composition, not a property in the document. A
-screen carries no navigation configuration: the order is the order the screens
-are authored in, movement wraps at both ends, and the gesture is the same on
-every screen. There is nothing to author, so there is nothing to get wrong, and
-the contract does not grow a field that only one input device can satisfy.
+Navigation is behaviour of the composition, and a screen carries one
+navigation property, `in_loop`. The order is the order the screens are authored
+in, movement wraps at both ends, and the gesture is the same on every screen. A
+screen with `in_loop: false` is passed by: swipes and next or previous screen
+skip it, a swipe on it does nothing, and only a screen rule, a `goto_screen` tap
+or the return home shows it, which is what keeps an idle screen out of reach
+mid-race. The first screen and the home screen stay in the loop, so the board
+always starts and returns somewhere a swipe can leave.
 
 The transition is LVGL's own animated screen load, which does not delete the
 screen it leaves. Screens outlive navigation; only a configuration replacement

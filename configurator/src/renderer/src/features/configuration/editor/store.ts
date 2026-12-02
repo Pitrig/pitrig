@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 
 import type { WidgetConfiguration } from '@shared/configuration-schema'
+import { useTemplateSettingsStore } from './template-settings'
 
 export type WidgetSelection =
   | { type: 'screen' }
@@ -32,15 +33,18 @@ interface DashboardEditorStore {
   selection?: WidgetSelection
   selectedIds: string[]
   activeScreenIndex: number
+  activeLayerIndex?: number
   view: EditorView
   locked: Record<string, boolean>
   hidden: Record<string, boolean>
   collapsed: Record<string, boolean>
   slotPage: Record<string, number>
+  lastSlot?: string
   drillIn?: string
   defaultFontFamily?: string
   activeTool: CanvasTool
-  setActiveTool: (tool: CanvasTool) => void
+  toolSticky: boolean
+  setActiveTool: (tool: CanvasTool, sticky?: boolean) => void
   pendingInsert?: PendingInsert
   beginInsert: (insert: PendingInsert) => void
   cancelInsert: () => void
@@ -49,7 +53,9 @@ interface DashboardEditorStore {
   extendSelection: (id: string) => void
   selectMany: (ids: readonly string[]) => void
   setActiveScreen: (index: number) => void
+  setActiveLayer: (index: number) => void
   setSlotPage: (slotId: string, page: number) => void
+  resetSlotPages: (ids: readonly string[]) => void
   setDrillIn: (containerId?: string) => void
   setView: (patch: Partial<EditorView>) => void
   toggleLocked: (id: string) => void
@@ -69,8 +75,10 @@ export const useDashboardEditorStore = create<DashboardEditorStore>((set) => ({
   collapsed: {},
   slotPage: {},
   activeTool: 'select',
-  setActiveTool: (tool) => set({ activeTool: tool, pendingInsert: undefined }),
-  beginInsert: (pendingInsert) => set({ pendingInsert, activeTool: 'select' }),
+  toolSticky: false,
+  setActiveTool: (tool, sticky = false) =>
+    set({ activeTool: tool, toolSticky: sticky && tool !== 'select', pendingInsert: undefined }),
+  beginInsert: (pendingInsert) => set({ pendingInsert, activeTool: 'select', toolSticky: false }),
   cancelInsert: () => set({ pendingInsert: undefined }),
   setDefaultFontFamily: (family) => set({ defaultFontFamily: family }),
   select: (selection) =>
@@ -99,12 +107,29 @@ export const useDashboardEditorStore = create<DashboardEditorStore>((set) => ({
   setActiveScreen: (index) =>
     set({
       activeScreenIndex: Math.max(index, 0),
+      activeLayerIndex: undefined,
       selection: undefined,
       selectedIds: [],
       drillIn: undefined
     }),
+  setActiveLayer: (index) =>
+    set({
+      activeLayerIndex: Math.max(index, 0),
+      selection: { type: 'screen' },
+      selectedIds: [],
+      drillIn: undefined
+    }),
   setSlotPage: (slotId, page) =>
-    set((current) => ({ slotPage: { ...current.slotPage, [slotId]: Math.max(page, 0) } })),
+    set((current) => ({
+      slotPage: { ...current.slotPage, [slotId]: Math.max(page, 0) },
+      lastSlot: slotId
+    })),
+  resetSlotPages: (ids) =>
+    set((current) => {
+      const slotPage = { ...current.slotPage }
+      for (const id of ids) delete slotPage[id]
+      return { slotPage }
+    }),
   setDrillIn: (containerId) =>
     set(
       containerId === undefined
@@ -150,22 +175,28 @@ export const useDashboardEditorStore = create<DashboardEditorStore>((set) => ({
         hidden: move(current.hidden),
         collapsed: move(current.collapsed),
         slotPage: move(current.slotPage),
+        lastSlot: current.lastSlot === from ? to : current.lastSlot,
         drillIn: current.drillIn === from ? to : current.drillIn
       }
     }),
-  resetEditorState: () =>
+  resetEditorState: () => {
+    useTemplateSettingsStore.getState().reset()
     set({
       selection: undefined,
       selectedIds: [],
       activeScreenIndex: 0,
+      activeLayerIndex: undefined,
       locked: {},
       hidden: {},
       collapsed: {},
       slotPage: {},
+      lastSlot: undefined,
       drillIn: undefined,
       defaultFontFamily: undefined,
       activeTool: 'select',
+      toolSticky: false,
       pendingInsert: undefined,
       view: DEFAULT_EDITOR_VIEW,
     })
+  }
 }))

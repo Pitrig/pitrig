@@ -102,6 +102,11 @@ def validate_schema(document: dict[str, Any]) -> None:
         if "value" not in body:
             fail(f"constant {name} has no value")
 
+    for name, body in limits.items():
+        host = body.get("host_value")
+        if host is not None and (not isinstance(host, int) or host < body["value"]):
+            fail(f"limit {name}: host_value must be an integer at least its value")
+
     sections = [
         field["name"]
         for field in structs[roots[0]].get("fields", [])

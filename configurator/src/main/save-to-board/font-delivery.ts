@@ -6,7 +6,7 @@ import type { FontAssetService } from '../font-assets/font-asset-service'
 import type { BuiltFontPackage } from '../font-assets/font-package'
 import type { FontCatalogService } from '../font-library/font-catalog-service'
 import type { FontLibraryService } from '../font-library/font-library-service'
-import { stepFailure, type RestartOutcome, type SaveStep } from './save-results'
+import { stepFailure, uploadFailure, type RestartOutcome, type SaveStep } from './save-results'
 import { t } from '@shared/ui-text'
 
 export interface FontSources {
@@ -90,7 +90,7 @@ export async function deliverFonts(input: {
     input.onProgress,
     input.fontPackage
   )
-  if (!uploaded.ok) return stepFailure('font_upload_failed', uploaded.error.message)
+  if (!uploaded.ok) return uploadFailure('font_upload_failed', uploaded.error)
   return { ok: true, value: true }
 }
 

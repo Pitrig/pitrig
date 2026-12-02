@@ -7,7 +7,11 @@ import {
   selectedWidget,
   useDashboardEditorStore
 } from '@/features/configuration/dashboard-editor'
-import { draftText, useDeviceStore } from '@/features/device/device-store'
+import { formatConfiguration, useDeviceStore } from '@/features/device/device-store'
+import { useTemplateSettingsStore, settingsForSave } from '@/features/configuration/editor/template-settings'
+import { dashboardForSave } from '@/features/configuration/editor/template-settings-focus'
+import { describeProblem } from '@/features/configuration/settings/settings-text'
+import { settingsProblems } from '@shared/template-settings'
 import {
   MAXIMUM_TEMPLATE_DESCRIPTION,
   MAXIMUM_TEMPLATE_NAME,
@@ -16,30 +20,14 @@ import {
 } from '@shared/templates'
 import { screensOf } from '@shared/configuration-access'
 import { BOARD_PROFILES, type DeviceConfiguration } from '@shared/device'
+import type { TemplateParts } from '@shared/template-parts'
 import { ScreenGallery } from './ScreenGallery'
 import { useTemplatesStore } from './templates-store'
 import { WidgetThumbnail } from './WidgetThumbnail'
 import { t } from '@shared/ui-text'
 import { confirmAction } from '@/components/ui/confirm-store'
 
-export function SaveToTemplatesButton(): React.JSX.Element {
-  const [open, setOpen] = useState(false)
-  const hasLocalDraft = useDeviceStore((state) => state.hasLocalDraft)
-  return (
-    <>
-      <Button
-        variant="outline"
-        disabled={!hasLocalDraft}
-        title={t('templates.saveToTemplates.keepThisDashboardOrThe')}
-        onClick={() => setOpen(true)}
-      >
-        {t('templates.dashboardSection.saveToTemplates')}</Button>
-      {open ? <SaveToTemplatesDialog onClose={() => setOpen(false)} /> : null}
-    </>
-  )
-}
-
-function SaveToTemplatesDialog({ onClose }: { onClose: () => void }): React.JSX.Element {
+export function SaveToTemplatesDialog({ onClose }: { onClose: () => void }): React.JSX.Element {
   const draft = useDeviceStore((state) => state.draft)
   const selection = useDashboardEditorStore((state) => state.selection)
   const refresh = useTemplatesStore((state) => state.refresh)
@@ -49,6 +37,8 @@ function SaveToTemplatesDialog({ onClose }: { onClose: () => void }): React.JSX.
   const [description, setDescription] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string>()
+  const settingCount = useTemplateSettingsStore((state) => state.options.length)
+  const shown = useTemplateSettingsStore((state) => (state.focus ? state.base : undefined)) ?? draft
 
   const widget = selectedWidget(draft, selection)
   const box =
@@ -65,6 +55,15 @@ function SaveToTemplatesDialog({ onClose }: { onClose: () => void }): React.JSX.
         : library?.widgets.some((entry) => entry.id === id)
     if (existing && !(await confirmAction(t('templates.saveToTemplates.replaceTheSavedKindId', { kind: kind, id: id })))) return
 
+    const dashboard = kind === 'dashboard' ? dashboardForSave() : undefined
+    const settings = kind === 'dashboard' ? settingsForSave() : undefined
+    if (dashboard && settings?.options?.length) {
+      const problems = settingsProblems(dashboard, settings.options)
+      if (problems.length > 0) {
+        setError(t('templateSettings.save.blocked', { problems: problems.map(describeProblem).join(' ') }))
+        return
+      }
+    }
     setBusy(true)
     setError(undefined)
     try {
@@ -75,7 +74,8 @@ function SaveToTemplatesDialog({ onClose }: { onClose: () => void }): React.JSX.
               kind: 'dashboard',
               name: name.trim(),
               ...(trimmed ? { description: trimmed } : {}),
-              json: draftText({ draft })
+              json: formatConfiguration(dashboard ?? draft),
+              ...(settings ? { settings: settings as TemplateParts } : {})
             }
           : {
               kind: 'widget',
@@ -89,6 +89,7 @@ function SaveToTemplatesDialog({ onClose }: { onClose: () => void }): React.JSX.
         setError(result.error.message)
         return
       }
+      if (kind === 'dashboard') useTemplateSettingsStore.getState().markSaved()
       forget(id, kind)
       await refresh()
       onClose()
@@ -113,7 +114,7 @@ function SaveToTemplatesDialog({ onClose }: { onClose: () => void }): React.JSX.
             {kind === 'widget' && widget && box ? (
               <WidgetThumbnail widget={{ ...widget, placement: box }} className="size-full" />
             ) : draft && draftDisplay ? (
-              <ScreenGallery screens={screensOf(draft)} display={draftDisplay} />
+              <ScreenGallery screens={screensOf(shown)} display={draftDisplay} configuration={shown} />
             ) : null}
           </div>
           <div className="min-w-0 flex-1 space-y-2">
@@ -162,6 +163,9 @@ function SaveToTemplatesDialog({ onClose }: { onClose: () => void }): React.JSX.
           </div>
         </div>
 
+        {kind === 'dashboard' && settingCount > 0 ? (
+          <p className="text-muted-foreground">{t('templateSettings.save.carries', { count: settingCount })}</p>
+        ) : null}
         {error ? <p className="text-red-400">{error}</p> : null}
         {name.trim().length > 0 && !id ? (
           <p className="text-amber-400">{t('templates.saveToTemplates.aNameNeedsAtLeast')}</p>

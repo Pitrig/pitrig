@@ -55,7 +55,9 @@ class Composition final {
                            transport::ITransport& transport,
                            configuration::ConfigurationControl::ApplyHandler apply_handler,
                            void* apply_context, std::span<std::uint8_t> control_io_buffer,
-                           std::span<std::uint8_t> busy_line_buffer, Surface surface);
+                           std::span<std::uint8_t> busy_line_buffer,
+                           std::span<std::uint8_t> upload_frame_buffer,
+                           std::span<char> upload_reply_buffer, Surface surface);
   void stop();
 
   void mark_composed();
@@ -83,7 +85,7 @@ class Composition final {
   image_assets::ImageAssetControl image_asset_control_;
   binary_session::Claim binary_claim_;
   asset_control::Worker asset_worker_;
-  std::array<std::uint8_t, asset_control::kMaximumFrameSize> upload_frame_{};
+  std::span<std::uint8_t> upload_frame_{};
   Link link_;
   telemetry::TelemetryProvider* telemetry_{};
   bool started_{};

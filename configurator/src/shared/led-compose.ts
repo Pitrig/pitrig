@@ -67,11 +67,10 @@ function gateMatches(
     case 'telemetry_idle':
       return idle
     default:
-      return (
-        watched !== undefined &&
-        (effect.conditions ?? []).some((rule) =>
-          holdsWithin(rule.op, watched, rule.value ?? 0, margin)
-        )
+      return (effect.conditions ?? []).some((rule) =>
+        rule.op === 'unavailable'
+          ? watched === undefined
+          : watched !== undefined && holdsWithin(rule.op, watched, rule.value ?? 0, margin)
       )
   }
 }

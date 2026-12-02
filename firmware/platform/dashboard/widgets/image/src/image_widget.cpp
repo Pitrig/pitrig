@@ -20,6 +20,8 @@ void apply_recolor(void* const context, const std::uint32_t rgb) {
   lv_obj_set_style_image_recolor(state.image, lv_color_hex(rgb), LV_PART_MAIN);
   lv_obj_set_style_image_recolor_opa(state.image, authored ? state.authored_opa : state.rule_opa,
                                      LV_PART_MAIN);
+  const std::uint32_t paint = authored && !state.tinted ? configuration::color_rgb(rgb) : rgb;
+  lv_obj_set_style_image_opa(state.image, configuration::color_alpha(paint), LV_PART_MAIN);
 }
 
 }
@@ -103,6 +105,10 @@ bool Collection::build(State& state, const Layout& layout, const Config& config,
   state.rule_opa = alpha_only ? kOpaqueCover : config.recolor_opa;
   lv_obj_set_style_image_recolor(state.image, lv_color_hex(state.authored_color), LV_PART_MAIN);
   lv_obj_set_style_image_recolor_opa(state.image, state.authored_opa, LV_PART_MAIN);
+  state.tinted = recolored || alpha_only;
+  const std::uint32_t paint =
+      state.tinted ? state.authored_color : configuration::color_rgb(state.authored_color);
+  lv_obj_set_style_image_opa(state.image, configuration::color_alpha(paint), LV_PART_MAIN);
 
   state.painter.configure(config.frame, box, state.authored_color, &apply_recolor, &state);
   state.painter.bind(binding.condition_read, binding.condition_context);

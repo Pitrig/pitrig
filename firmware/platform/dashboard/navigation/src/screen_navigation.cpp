@@ -65,7 +65,9 @@ void Controller::detach() {
   }
   sync_phase_ = SyncPhase::idle;
   clear_actions();
+  release_layers();
   screens_ = {};
+  loop_mask_ = ~0U;
   active_ = 0;
 }
 
@@ -76,6 +78,39 @@ void Controller::set_screen_shown(const ScreenShown callback, void* const contex
 
 void Controller::set_transition(const configuration::ScreenTransition transition) {
   transition_ = transition;
+}
+
+void Controller::set_layers(const std::span<const LayerView> layers) {
+  release_layers();
+  for (const LayerView& layer : layers) {
+    if (layer.root == nullptr || layer_count_ >= layers_.size()) {
+      continue;
+    }
+    layers_[layer_count_++] = layer;
+    lv_obj_add_event_cb(layer.root, on_gesture, LV_EVENT_GESTURE, this);
+  }
+  show_layers(active_);
+}
+
+void Controller::release_layers() {
+  for (std::size_t index = 0; index < layer_count_; ++index) {
+    (void)lv_obj_remove_event_cb_with_user_data(layers_[index].root, on_gesture, this);
+  }
+  layers_ = {};
+  layer_count_ = 0;
+}
+
+void Controller::show_layers(const std::size_t index) const {
+  for (std::size_t layer = 0; layer < layer_count_; ++layer) {
+    const LayerView& view = layers_[layer];
+    const bool shown = index < view.x.size() && ((view.screens >> index) & 1U) != 0;
+    if (!shown) {
+      lv_obj_add_flag(view.root, LV_OBJ_FLAG_HIDDEN);
+      continue;
+    }
+    lv_obj_set_pos(view.root, view.x[index], view.y[index]);
+    lv_obj_remove_flag(view.root, LV_OBJ_FLAG_HIDDEN);
+  }
 }
 
 void Controller::clear_actions() {
@@ -164,8 +199,10 @@ void Controller::on_refresh_ready(lv_event_t* const event) {
   }
 }
 
-void Controller::load(lv_obj_t* const screen, const bool forward) {
+void Controller::load(const std::size_t index, const bool forward) {
+  lv_obj_t* const screen = screens_[index];
   begin_tear_free();
+  show_layers(index);
   if (transition_ == configuration::ScreenTransition::none) {
     lv_screen_load(screen);
   } else {
@@ -182,11 +219,10 @@ void Controller::show(const std::size_t index) {
   if (index >= screens_.size() || index == active_) {
     return;
   }
-  lv_obj_t* const screen = screens_[index];
-  if (screen == nullptr) {
+  if (screens_[index] == nullptr) {
     return;
   }
-  load(screen, index > active_);
+  load(index, index > active_);
   active_ = index;
 }
 
@@ -206,16 +242,21 @@ void Controller::on_gesture(lv_event_t* const event) {
 
 void Controller::step(const int delta, const bool wrap) {
   const std::size_t count = screens_.size();
-  if (count < 2 || (!wrap && (delta > 0 ? active_ + 1 >= count : active_ == 0))) {
+  if (count < 2 || !in_loop(active_)) {
     return;
   }
-  const std::size_t next = delta > 0 ? (active_ + 1) % count : (active_ + count - 1) % count;
-  lv_obj_t* const screen = screens_[next];
-  if (screen == nullptr) {
-    return;
+  for (std::size_t moved = 1; moved < count; ++moved) {
+    if (!wrap && (delta > 0 ? active_ + moved >= count : moved > active_)) {
+      return;
+    }
+    const std::size_t next =
+        delta > 0 ? (active_ + moved) % count : (active_ + count - moved) % count;
+    if (in_loop(next) && screens_[next] != nullptr) {
+      load(next, delta > 0);
+      active_ = next;
+      return;
+    }
   }
-  load(screen, delta > 0);
-  active_ = next;
 }
 
 }

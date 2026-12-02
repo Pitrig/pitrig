@@ -31,11 +31,18 @@ export function pickingHint(
   effect: number
 ): string {
   const strip = device.type === 'rgb_strip'
-  if (zone && strip) return t('modules.ledPreview.clickLampsForTheNewLayer')
-  const primary = (device.effects ?? [])[effect]
-  if (!editing || !primary) return t('modules.ledPreview.clickALampToPick')
-  const name = layerName(primary, effect)
+  if (zone && strip) return t('modules.ledPreview.newLayerLamps')
+  if (!editing || !(device.effects ?? [])[effect]) return t('modules.ledPreview.clickALampToPick')
   return strip
-    ? t('modules.ledPreview.dragAcrossLampsToSet', { name })
-    : t('modules.ledPreview.clickPixelsToShowName', { name })
+    ? t('modules.ledPreview.clickOrDragLamps')
+    : t('modules.ledPreview.clickOrDragPixels')
+}
+
+export function hintHelp(device: HardwareDeviceConfiguration, zone: boolean, hint: string): string {
+  return zone && device.type === 'rgb_strip' ? t('modules.ledPreview.clickLampsForTheNewLayer') : hint
+}
+
+export function shownText(device: HardwareDeviceConfiguration, effect: number): string {
+  const layer = (device.effects ?? [])[effect]
+  return t('modules.ledPreview.colourFromName', { name: layer ? layerName(layer, effect) : '' })
 }

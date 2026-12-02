@@ -58,6 +58,20 @@ void ConfigurationControl::handle(const std::span<const std::uint8_t> line) {
     return;
   }
 
+  constexpr std::string_view kStored = "STORED:";
+  if (command.size() >= kStored.size() &&
+      std::equal(kStored.begin(), kStored.end(), command.begin())) {
+    if (take_document(command.subspan(kStored.size()), false, document, payload)) {
+      const ConfigurationService::StoredPayload stored = service_->stored_payload(document);
+      if (!stored.readable) {
+        (void)send_text(PITRIG_CONTROL_PREFIX "ERR:storage\n");
+      } else {
+        (void)send_stored(document, stored);
+      }
+    }
+    return;
+  }
+
   constexpr std::string_view kApply = "APPLY:";
   if (command.size() >= kApply.size() &&
       std::equal(kApply.begin(), kApply.end(), command.begin())) {
@@ -214,6 +228,29 @@ bool ConfigurationControl::send_document_reply(const char* const prefix,
                     trailer == nullptr ? "" : ":", trailer == nullptr ? "" : trailer);
   return written > 0 && static_cast<std::size_t>(written) < io_buffer_.size() &&
          write_reply(std::span<const std::uint8_t>(io_buffer_.data(), written));
+}
+
+bool ConfigurationControl::send_stored(const ConfigurationDocument document,
+                                       const ConfigurationService::StoredPayload& stored) {
+  const std::string_view name = configuration_document_name(document);
+  if (!stored.present) {
+    return send_document_reply(PITRIG_CONTROL_PREFIX "OK:STORED", document, "absent");
+  }
+  std::array<char, 48> prefix{};
+  const int written =
+      std::snprintf(prefix.data(), prefix.size(), PITRIG_CONTROL_PREFIX "OK:STORED:%.*s:%u:",
+                    static_cast<int>(name.size()), name.data(),
+                    static_cast<unsigned>(stored.schema_version));
+  if (written <= 0 || static_cast<std::size_t>(written) >= prefix.size() ||
+      static_cast<std::size_t>(written) + stored.payload.size() + 1U > io_buffer_.size()) {
+    return send_text(PITRIG_CONTROL_PREFIX "ERR:storage\n");
+  }
+  const auto prefix_size = static_cast<std::size_t>(written);
+  std::memmove(io_buffer_.data() + prefix_size, stored.payload.data(), stored.payload.size());
+  std::copy_n(prefix.data(), prefix_size, io_buffer_.data());
+  io_buffer_[prefix_size + stored.payload.size()] = '\n';
+  return write_reply(std::span<const std::uint8_t>(io_buffer_.data(),
+                                                   prefix_size + stored.payload.size() + 1U));
 }
 
 bool ConfigurationControl::send_payload(const ConfigurationDocument document,

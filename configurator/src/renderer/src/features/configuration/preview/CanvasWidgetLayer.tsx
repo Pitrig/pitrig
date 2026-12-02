@@ -1,11 +1,9 @@
 import { memo } from 'react'
 
 import type { DeviceConfiguration } from '@shared/device'
-import { isContainer } from '@shared/configuration-access'
 import {
   type WidgetSelection,
   completePlacement,
-  findWidget,
   selectionTarget,
   useDashboardEditorStore
 } from '../dashboard-editor'
@@ -18,6 +16,7 @@ import {
 } from './canvas-geometry'
 import type { PreviewValues } from './preview-values'
 import { HitArea } from './CanvasOverlays'
+import { isMacPlatform } from './platform-keys'
 import { WidgetBody } from './WidgetBody'
 
 export const CanvasWidgetLayer = memo(function CanvasWidgetLayer({
@@ -49,8 +48,6 @@ export const CanvasWidgetLayer = memo(function CanvasWidgetLayer({
   ) => void
 }): React.JSX.Element | null {
   const drillIn = useDashboardEditorStore((state) => state.drillIn)
-  const setDrillIn = useDashboardEditorStore((state) => state.setDrillIn)
-  const select = useDashboardEditorStore((state) => state.select)
   const locked = useDashboardEditorStore((state) => state.locked)
   const activeTool = useDashboardEditorStore((state) => state.activeTool)
   const id = layer.configuration.id
@@ -63,8 +60,9 @@ export const CanvasWidgetLayer = memo(function CanvasWidgetLayer({
     : undefined
   return (
     <g
+      data-layer={id}
       opacity={dimmed ? 0.25 : undefined}
-      pointerEvents={dimmed ? 'none' : undefined}
+      pointerEvents={dimmed || (id && locked[id]) ? 'none' : undefined}
       transform={
         layer.offsetX || layer.offsetY
           ? `translate(${layer.offsetX} ${layer.offsetY})`
@@ -74,7 +72,7 @@ export const CanvasWidgetLayer = memo(function CanvasWidgetLayer({
         if (!id) return
         const target = selectionTarget(configuration, id, {
           entered: drillIn,
-          deep: event.metaKey || event.ctrlKey,
+          deep: event.metaKey || (event.ctrlKey && !isMacPlatform()),
           blocked: (candidate) => Boolean(locked[candidate])
         })
         if (target) openMenu(event, target)
@@ -91,15 +89,6 @@ export const CanvasWidgetLayer = memo(function CanvasWidgetLayer({
         if (!target || !placement) return
         beginMove(event, { type: 'widget', id: target }, 'move', placement)
       }}
-      onDoubleClick={() => {
-        if (!id) return
-        const target = selectionTarget(configuration, id, { entered: drillIn })
-        const opening = target ? findWidget(configuration, target)?.widget : undefined
-        if (!target || !opening || !isContainer(opening)) return
-        setDrillIn(target)
-        const inside = selectionTarget(configuration, id, { entered: target })
-        if (inside && inside !== target) select({ type: 'widget', id: inside })
-      }}
     >
       {clip ? (
         <clipPath id={containerClipId(layerIndex)}>
@@ -112,6 +101,7 @@ export const CanvasWidgetLayer = memo(function CanvasWidgetLayer({
           values={values}
           clipId={widgetClipId(layerIndex)}
           behind={behind}
+          ancestors={layer.ancestors}
         />
       </g>
       {(id && locked[id]) || activeTool !== 'select' ? null : (

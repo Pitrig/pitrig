@@ -22,6 +22,13 @@ struct ResolvedStyle {
 
 [[nodiscard]] std::optional<double> condition_value(const telemetry::TelemetryRead& value);
 
+struct Watched {
+  std::optional<double> number;
+  bool present{};
+};
+
+[[nodiscard]] Watched watch(const telemetry::TelemetryRead& value);
+
 struct Resolution {
   ResolvedStyle style{};
   std::uint16_t hold_ms{};
@@ -38,7 +45,10 @@ struct Resolution {
 [[nodiscard]] bool condition_holds(configuration::ConditionOperator op, double value,
                                    double threshold);
 
+[[nodiscard]] bool condition_matches(configuration::ConditionOperator op, const Watched& value,
+                                     double threshold);
+
 [[nodiscard]] Resolution resolve(std::span<const configuration::WidgetCondition> rules,
-                                 std::optional<double> value, const ResolvedStyle& fallback);
+                                 const Watched& value, const ResolvedStyle& fallback);
 
 }

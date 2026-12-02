@@ -1,181 +1,141 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { ChevronsUpDown } from 'lucide-react'
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { TELEMETRY_CATALOG, type TelemetryCatalogEntry } from '@shared/telemetry-catalog'
+import { usePopoverAnchor } from '@/components/ui/popover-anchor'
 import { GameMarks } from '@/features/telemetry/GameMarks'
 import { t } from '@shared/ui-text'
 import { PropertyRow } from './PropertyRow'
+import { TelemetryPickerList } from './TelemetryPickerList'
+import { groupByCategory, humanLabel, optionId, searchCatalog } from './telemetry-search'
 
-const MARGIN = 4
-const MINIMUM_POPUP_PX = 160
-const MAXIMUM_POPUP_PX = 256
+const MINIMUM_WIDTH_PX = 320
+const HEIGHT_PX = 360
 
 export function TelemetryBindingField({ value, onChange, onReset, label = 'Binding', hint = t('inspector.hints.data.binding') }: { value: string; onChange: (value: string) => void; onReset?: () => void; label?: string; hint?: string }): React.JSX.Element {
-  const inputId = useId()
-  const inputRef = useRef<HTMLInputElement>(null)
-  const listRef = useRef<HTMLUListElement>(null)
-  const [draft, setDraft] = useState<{ from: string; text: string }>()
+  const buttonId = useId()
+  const listId = useId()
+  const searchRef = useRef<HTMLInputElement>(null)
   const [open, setOpen] = useState(false)
-  const [active, setActive] = useState(0)
-  const [anchor, setAnchor] = useState<{
-    left: number
-    top?: number
-    bottom?: number
-    width: number
-    maxHeight: number
-  }>()
-
-  const text = draft?.from === value ? draft.text : value
-  const selected = TELEMETRY_CATALOG.find(({ name }) => name === text)
-  const needle = text.trim().toLowerCase()
-  const matches =
-    needle === '' || selected
-      ? TELEMETRY_CATALOG
-      : TELEMETRY_CATALOG.filter(
-          (entry) =>
-            entry.name.toLowerCase().includes(needle) ||
-            entry.categoryLabel.toLowerCase().includes(needle)
-        )
+  const [query, setQuery] = useState('')
+  const [active, setActive] = useState<string>()
+  const [width, setWidth] = useState(MINIMUM_WIDTH_PX)
+  const selected = TELEMETRY_CATALOG.find(({ name }) => name === value)
+  const wasOpen = useRef(false)
+  const close = useCallback(() => setOpen(false), [])
+  const { trigger, popover, anchor } = usePopoverAnchor(open, width, close, HEIGHT_PX)
+  const matches = useMemo(() => searchCatalog(query), [query])
+  const groups = useMemo(() => groupByCategory(matches), [matches])
+  const current = matches.some(({ name }) => name === active) ? active : matches[0]?.name
 
   useEffect(() => {
-    if (!open) return undefined
-    const place = (): void => {
-      const rect = inputRef.current?.getBoundingClientRect()
-      if (!rect) return
-      const below = window.innerHeight - rect.bottom - MARGIN * 2
-      const above = rect.top - MARGIN * 2
-      const upward = below < MINIMUM_POPUP_PX && above > below
-      setAnchor({
-        left: Math.max(MARGIN, Math.min(rect.left, window.innerWidth - rect.width - MARGIN)),
-        top: upward ? undefined : rect.bottom + MARGIN,
-        bottom: upward ? window.innerHeight - rect.top + MARGIN : undefined,
-        width: rect.width,
-        maxHeight: Math.max(MINIMUM_POPUP_PX, Math.min(MAXIMUM_POPUP_PX, upward ? above : below))
-      })
-    }
-    place()
-    window.addEventListener('scroll', place, true)
-    window.addEventListener('resize', place)
-    return () => {
-      window.removeEventListener('scroll', place, true)
-      window.removeEventListener('resize', place)
-    }
-  }, [open])
+    if (!open && wasOpen.current) trigger.current?.focus()
+    wasOpen.current = open
+  }, [open, trigger])
+
+  const shown = open && anchor !== undefined
+  useEffect(() => {
+    if (!shown) return
+    searchRef.current?.focus({ preventScroll: true })
+    searchRef.current?.select()
+  }, [shown])
 
   useEffect(() => {
-    if (!open) return
-    listRef.current?.children[active]?.scrollIntoView({ block: 'nearest' })
-  }, [active, open])
+    if (shown && current) document.getElementById(optionId(listId, current))?.scrollIntoView({ block: 'nearest' })
+  }, [current, listId, shown])
 
-  const commit = (name: string): void => {
-    setDraft(undefined)
-    setOpen(false)
+  const openPicker = (): void => {
+    setWidth(Math.max(MINIMUM_WIDTH_PX, trigger.current?.offsetWidth ?? 0))
+    setQuery('')
+    setActive(value)
+    setOpen(true)
+  }
+
+  const pick = (name: string): void => {
+    close()
     if (name !== value) onChange(name)
   }
 
-  const settle = (): void => {
-    setDraft(undefined)
-    setOpen(false)
-    if (text !== value && (text === '' || selected)) onChange(text)
+  const step = (delta: number): void => {
+    const index = matches.findIndex(({ name }) => name === current)
+    const next = matches[Math.min(Math.max(index + delta, 0), matches.length - 1)]
+    if (next) setActive(next.name)
   }
 
   return (
-    <PropertyRow label={label} controlId={inputId} hint={hint} modified={value !== ''} onReset={onReset} block>
+    <PropertyRow label={label} controlId={buttonId} hint={hint} modified={value !== ''} onReset={onReset} block>
       <div className="space-y-1 text-muted-foreground">
-      <input
-        id={inputId}
-        ref={inputRef}
-        type="search"
-        role="combobox"
-        aria-expanded={open}
-        aria-controls="telemetry-binding-list"
-        className="h-7 w-full rounded-md border bg-background px-2 text-foreground"
-        placeholder={t('protocol.catalogSection.searchTelemetryFields')}
-        value={text}
-        onFocus={() => {
-          setActive(0)
-          setOpen(true)
-        }}
-        onBlur={settle}
-        onChange={(event) => {
-          setDraft({ from: value, text: event.target.value })
-          setActive(0)
-          setOpen(true)
-        }}
-        onKeyDown={(event) => {
-          if (event.key === 'Escape') {
-            event.preventDefault()
-            setDraft(undefined)
-            setOpen(false)
-            return
-          }
-          if (!open && (event.key === 'ArrowDown' || event.key === 'ArrowUp')) {
-            setOpen(true)
-            return
-          }
-          if (event.key === 'ArrowDown') {
-            event.preventDefault()
-            setActive((index) => Math.min(index + 1, matches.length - 1))
-          } else if (event.key === 'ArrowUp') {
-            event.preventDefault()
-            setActive((index) => Math.max(index - 1, 0))
-          } else if (event.key === 'Enter' && open) {
-            const entry = matches[active]
-            if (entry) {
-              event.preventDefault()
-              commit(entry.name)
-            }
-          }
-        }}
-      />
-      {open && anchor && matches.length > 0
-        ? createPortal(
-            <ul
-              id="telemetry-binding-list"
-              ref={listRef}
-              role="listbox"
-              className="fixed z-50 overflow-y-auto rounded-md border bg-background text-xs shadow-lg"
-              style={{
-                left: anchor.left,
-                top: anchor.top,
-                bottom: anchor.bottom,
-                width: anchor.width,
-                maxHeight: anchor.maxHeight
-              }}
-              onPointerDown={(event) => event.preventDefault()}
-            >
-              {matches.map((entry, index) => (
-                <li key={entry.name}>
+        <button
+          id={buttonId}
+          ref={trigger}
+          type="button"
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          className="flex min-h-7 w-full items-center gap-1 rounded-md border bg-background px-2 py-1 text-left text-foreground"
+          onClick={() => (open ? close() : openPicker())}
+        >
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-xs">
+              {selected ? humanLabel(selected) : value || t('inspector.telemetryBindingField.choose')}
+            </span>
+            {selected ? <span className="block truncate text-[10px] text-muted-foreground">{selected.name}</span> : null}
+          </span>
+          <ChevronsUpDown aria-hidden className="size-3 flex-none text-muted-foreground" />
+        </button>
+        {shown
+          ? createPortal(
+              <div
+                ref={popover}
+                role="dialog"
+                aria-label={label}
+                className="fixed z-50 flex flex-col rounded-md border bg-popover shadow-md"
+                style={{ left: anchor.left, top: anchor.top, bottom: anchor.bottom, width, height: Math.min(anchor.maxHeight, HEIGHT_PX) }}
+              >
+                <input
+                  ref={searchRef}
+                  type="search"
+                  role="combobox"
+                  aria-expanded
+                  aria-controls={listId}
+                  aria-activedescendant={current ? optionId(listId, current) : undefined}
+                  aria-label={t('protocol.catalogSection.searchTelemetryFields')}
+                  className="m-2 h-7 flex-none rounded-md border bg-background px-2 text-xs text-foreground"
+                  placeholder={t('protocol.catalogSection.searchTelemetryFields')}
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                      event.preventDefault()
+                      step(event.key === 'ArrowDown' ? 1 : -1)
+                    } else if (event.key === 'Enter' && current) {
+                      event.preventDefault()
+                      pick(current)
+                    }
+                  }}
+                />
+                <TelemetryPickerList id={listId} groups={groups} value={value} active={current} onActive={setActive} onPick={pick} />
+                {value !== '' ? (
                   <button
                     type="button"
-                    role="option"
-                    aria-selected={entry.name === value}
-                    className={`block w-full px-2 py-1 text-left ${index === active ? 'bg-muted' : ''} hover:bg-muted`}
-                    onPointerEnter={() => setActive(index)}
-                    onClick={() => commit(entry.name)}
+                    className="min-h-7 flex-none border-t px-2 text-left text-xs text-muted-foreground hover:bg-muted"
+                    onClick={() => pick('')}
                   >
-                    <span className="flex items-center gap-1">
-                      <span className="truncate text-foreground">{entry.name}</span>
-                      <GameMarks entry={entry as TelemetryCatalogEntry} />
-                    </span>
-                    <span className="block truncate text-[10px] text-muted-foreground">
-                      {entry.categoryLabel} — {entry.description}
-                    </span>
+                    {t('inspector.telemetryBindingField.noValue')}
                   </button>
-                </li>
-              ))}
-            </ul>,
-            document.body
-          )
-        : null}
-      {selected ? (
-        <span className="block text-[11px] leading-4">
-          {t('inspector.telemetryBindingField.fieldSummary', { category: selected.categoryLabel, type: selected.type, unit: selected.unit, rate: selected.rate, wireId: selected.wireId })}
-          {' '}
-          <GameMarks entry={selected as TelemetryCatalogEntry} />
-        </span>
-      ) : text ? (
-        <span className="block text-[11px] leading-4 text-amber-400">{t('inspector.telemetryBindingField.unknownTelemetryBinding')}</span>
-      ) : null}
+                ) : null}
+              </div>,
+              document.body
+            )
+          : null}
+        {selected ? (
+          <span className="block text-[11px] leading-4">
+            {t('inspector.telemetryBindingField.fieldSummary', { category: selected.categoryLabel, type: selected.type, unit: selected.unit, rate: selected.rate, wireId: selected.wireId })}
+            {' '}
+            <GameMarks entry={selected as TelemetryCatalogEntry} />
+          </span>
+        ) : value ? (
+          <span role="status" className="block text-[11px] leading-4 text-amber-400">{t('inspector.telemetryBindingField.unknownTelemetryBinding')}</span>
+        ) : null}
       </div>
     </PropertyRow>
   )

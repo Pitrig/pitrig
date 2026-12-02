@@ -64,10 +64,10 @@ retained, while `duration_ms` and `signed_duration_ms` time transforms use typed
 millisecond values. The Lap Timer module consumes `L` and exposes its smoothly
 extrapolated `current_time` output separately from the raw telemetry slot.
 
-The identifier-to-field mapping remains private to the SimHub protocol. During
-startup, every identifier is resolved to a protocol-neutral telemetry handle,
-such as `engine.rpm` or `session.lap.delta`. Modules and widgets never consume
-SimHub identifiers directly.
+The identifier-to-field mapping remains private to the SimHub protocol. Each
+identifier resolves through the running documents' field tables to a telemetry
+handle (ADR 0051); modules and widgets never consume SimHub identifiers
+directly.
 
 An empty value invalidates the field:
 

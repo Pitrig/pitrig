@@ -92,6 +92,14 @@ bool apply_z_order(const configuration::ApplicationConfiguration& configuration,
       return false;
     }
   }
+  for (std::size_t index = 0; index < dashboard_configuration.shared_layer_count; ++index) {
+    const configuration::SharedLayerConfiguration& layer =
+        dashboard_configuration.shared_layers[index];
+    if (!apply_parent_z_order(layer.widgets, layer.widget_count, dashboard.layers[index],
+                              dashboard)) {
+      return false;
+    }
+  }
   for (std::size_t index = 0; index < dashboard_configuration.shape_widget_count; ++index) {
     const configuration::ShapeWidgetConfiguration& shape =
         dashboard_configuration.shape_widgets[index];

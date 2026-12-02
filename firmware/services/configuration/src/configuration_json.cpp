@@ -5,11 +5,14 @@
 #include <memory>
 #include <span>
 #include <string_view>
+#include <type_traits>
 
 #include "cJSON.h"
 #include "configuration_schema_generated.hpp"
 #include "json_controls.hpp"
+#include "json_fields.hpp"
 #include "json_hardware.hpp"
+#include "json_layers.hpp"
 #include "json_readers.hpp"
 #include "json_value_pipeline.hpp"
 #include "json_widgets.hpp"
@@ -23,6 +26,12 @@ using Json = std::unique_ptr<cJSON, decltype(&cJSON_Delete)>;
 
 [[nodiscard]] bool owns(const KeyList keys, const std::string_view section) {
   return std::find(keys.begin(), keys.end(), section) != keys.end();
+}
+
+template <typename Section>
+void reset_section(Section& section) {
+  static_assert(std::is_trivially_destructible_v<Section>);
+  std::construct_at(&section);
 }
 
 [[nodiscard]] bool parse_uart(const cJSON* const object, UartTelemetryConfiguration& uart,
@@ -54,7 +63,8 @@ using Json = std::unique_ptr<cJSON, decltype(&cJSON_Delete)>;
   constexpr std::string_view kName = "screen";
   if (!valid_object(object, schema::kScreenConfigurationKeys, kName, failure) ||
       !read_text(object, "id", screen.id, kName, failure) ||
-      !read_color(object, "background_color", screen.background_color, kName, failure)) {
+      !read_color(object, "background_color", screen.background_color, kName, failure) ||
+      !read_boolean(object, "in_loop", screen.in_loop, kName, failure)) {
     return false;
   }
 
@@ -92,13 +102,25 @@ using Json = std::unique_ptr<cJSON, decltype(&cJSON_Delete)>;
                  failure)) {
     return false;
   }
+  if (!parse_fields(object, dashboard.fields, dashboard.field_count, "dashboard.fields",
+                    failure) ||
+      !parse_label_sets(object, dashboard.label_sets, dashboard.label_set_count,
+                        "dashboard.labels", failure) ||
+      !read_array(object, "units", dashboard.unit_sets, dashboard.unit_set_count,
+                  "dashboard.units", ValidationError::out_of_range, failure,
+                  [&failure](const cJSON* const item, UnitSet& set) {
+                    return parse_unit_set(item, set, failure);
+                  },
+                  "units")) {
+    return false;
+  }
   const cJSON* const controls = member(object, "controls");
   if (controls != nullptr && !parse_controls(controls, dashboard.controls, failure)) {
     return false;
   }
   const cJSON* const screens = member(object, "screens");
   if (screens == nullptr) {
-    return true;
+    return parse_shared_layers(member(object, "shared_layers"), dashboard, failure);
   }
   if (!cJSON_IsArray(screens) ||
       cJSON_GetArraySize(screens) > static_cast<int>(dashboard.screens.size())) {
@@ -113,7 +135,7 @@ using Json = std::unique_ptr<cJSON, decltype(&cJSON_Delete)>;
     }
   }
   dashboard.screen_count = static_cast<std::uint8_t>(count);
-  return true;
+  return parse_shared_layers(member(object, "shared_layers"), dashboard, failure);
 }
 
 [[nodiscard]] ValidationFailure parse_root(const cJSON* const root, const KeyList keys,
@@ -134,7 +156,7 @@ using Json = std::unique_ptr<cJSON, decltype(&cJSON_Delete)>;
   }
 
   if (owns(keys, "hardware")) {
-    configuration.hardware = {};
+    reset_section(configuration.hardware);
     configuration.device_count = 0;
     const cJSON* const hardware = member(root, "hardware");
     if (hardware != nullptr && !parse_hardware(hardware, configuration, failure)) {
@@ -142,8 +164,26 @@ using Json = std::unique_ptr<cJSON, decltype(&cJSON_Delete)>;
     }
   }
 
+  if (owns(keys, "fields")) {
+    reset_section(configuration.module_fields);
+    configuration.module_field_count = 0;
+    if (!parse_fields(root, configuration.module_fields, configuration.module_field_count,
+                      "fields", failure)) {
+      return failure;
+    }
+  }
+
+  if (owns(keys, "labels")) {
+    reset_section(configuration.module_label_sets);
+    configuration.module_label_set_count = 0;
+    if (!parse_label_sets(root, configuration.module_label_sets,
+                          configuration.module_label_set_count, "labels", failure)) {
+      return failure;
+    }
+  }
+
   if (owns(keys, "telemetry_transport")) {
-    configuration.telemetry_transport = {};
+    reset_section(configuration.telemetry_transport);
     configuration.telemetry_transport_present = false;
     const cJSON* const transport = member(root, "telemetry_transport");
     if (transport != nullptr) {
@@ -155,7 +195,7 @@ using Json = std::unique_ptr<cJSON, decltype(&cJSON_Delete)>;
   }
 
   if (owns(keys, "dashboard")) {
-    configuration.dashboard = {};
+    reset_section(configuration.dashboard);
     const cJSON* const dashboard = member(root, "dashboard");
     if (dashboard != nullptr && !parse_dashboard(dashboard, configuration.dashboard, failure)) {
       return failure;

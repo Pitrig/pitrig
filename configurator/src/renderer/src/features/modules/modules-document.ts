@@ -14,6 +14,7 @@ import {
   type PitrigBoardId
 } from '@shared/device'
 import { documentPayloadBytes } from '@shared/configuration-documents'
+import { withLabelSets } from '@shared/value-labels'
 import {
   deviceShape,
   drawnSize,
@@ -141,6 +142,14 @@ export function freePins(
   return ledPinsOf(draft).filter((pin) => !taken.has(pin))
 }
 
+function shownFields(devices: readonly HardwareDeviceConfiguration[]): string[] {
+  return devices.flatMap((device) =>
+    (device.effects ?? []).flatMap((effect) =>
+      effect.type === 'text' && effect.source?.binding ? [effect.source.binding] : []
+    )
+  )
+}
+
 export function mutateDevices(
   mutation: (devices: HardwareDeviceConfiguration[]) => void
 ): void {
@@ -149,6 +158,8 @@ export function mutateDevices(
     mutation(devices)
     if (devices.length === 0) delete configuration.hardware
     else configuration.hardware = devices
+    const labels = withLabelSets(configuration.labels, shownFields(devices))
+    if (labels) configuration.labels = labels
   })
 }
 
@@ -164,7 +175,8 @@ export function mutateDevice(
 
 export function growDevice(
   index: number,
-  mutation: (device: HardwareDeviceConfiguration) => void
+  mutation: (device: HardwareDeviceConfiguration) => void,
+  shown: readonly string[] = []
 ): boolean {
   const store = useDeviceStore.getState()
   if (!store.draft) return false
@@ -172,6 +184,8 @@ export function growDevice(
   const device = (next.hardware ?? [])[index]
   if (!device) return false
   mutation(device)
+  const labels = withLabelSets(next.labels, [...shown, ...shownFields(next.hardware ?? [])])
+  if (labels) next.labels = labels
   if (documentPayloadBytes(next, 'modules') > MODULES_PAYLOAD_LIMIT) return false
   store.setDraft(next)
   return true
@@ -234,12 +248,19 @@ export function profileFits(
 }
 
 export function addProfile(device: number, parts: ProfileParts): void {
-  growDevice(device, (entry) => {
-    if (!profileFits(entry, parts)) return
-    const missing = missingSprites(entry, parts)
-    entry.effects = [...(entry.effects ?? []), ...parts.effects]
-    if (missing.length > 0) entry.sprites = [...(entry.sprites ?? []), ...missing]
-  })
+  const shown = parts.effects.flatMap((effect) =>
+    effect.type === 'text' && effect.source?.binding ? [effect.source.binding] : []
+  )
+  growDevice(
+    device,
+    (entry) => {
+      if (!profileFits(entry, parts)) return
+      const missing = missingSprites(entry, parts)
+      entry.effects = [...(entry.effects ?? []), ...parts.effects]
+      if (missing.length > 0) entry.sprites = [...(entry.sprites ?? []), ...missing]
+    },
+    shown
+  )
 }
 
 export function moveEffect(device: number, from: number, to: number): void {

@@ -3,7 +3,9 @@ import { create } from 'zustand'
 import { configurationsEqual, withWidgetIds } from '@shared/configuration-access'
 import { CONFIGURATION_DOCUMENT_IDS } from '@shared/configuration-schema'
 import type { ConfigurationDocumentId } from '@shared/configuration-schema'
-import { documentOf, mergeDocument } from '@shared/configuration-documents'
+import { documentOf, documentsDiffering, mergeDocument } from '@shared/configuration-documents'
+import { useTemplateSettingsStore } from '@/features/configuration/editor/template-settings'
+import { adoptedDraft, isUnsaved, replaceDraft, stepHistory, withoutDraft } from './draft-history'
 import type {
   DeviceActivity,
   DeviceConfiguration,
@@ -22,6 +24,7 @@ const MAXIMUM_HISTORY_ENTRIES = 100
 interface DeviceStore {
   status: DeviceStatus
   session?: DeviceSession
+  heldSession?: DeviceSession
   connection?: DeviceConnection
   scan?: DeviceScanProgress
   error?: DeviceError
@@ -30,6 +33,9 @@ interface DeviceStore {
   activeConfiguration?: DeviceConfiguration
   runningConfiguration?: DeviceConfiguration
   draft?: DeviceConfiguration
+  savedDraft?: DeviceConfiguration
+  savedBoard?: DeviceConfiguration
+  replacement?: { draft?: DeviceConfiguration }
   hasLocalDraft: boolean
   draftFileName?: string
   offlineBoard?: PitrigBoardId
@@ -41,10 +47,13 @@ interface DeviceStore {
   editRecorded: boolean
   applyDeviceState: (state: DeviceState) => void
   setDraft: (configuration: DeviceConfiguration) => void
-  replaceLocalDraft: (configuration: DeviceConfiguration, fileName?: string) => void
+  replaceLocalDraft: (
+    configuration: DeviceConfiguration,
+    fileName?: string,
+    options?: { unsaved?: boolean }
+  ) => void
   reloadDraft: (session: DeviceSession) => void
-  saveFeedback?: { kind: 'success' | 'error'; message: string }
-  setSaveFeedback: (feedback?: { kind: 'success' | 'error'; message: string }) => void
+  discardDraft: () => void
   markConfigurationSaved: (
     configuration: DeviceConfiguration,
     applied: boolean,
@@ -52,6 +61,7 @@ interface DeviceStore {
   ) => void
   markConfigurationReset: (configuration: DeviceConfiguration) => void
   setDraftFileName: (fileName?: string) => void
+  markDraftWritten: (written: DeviceConfiguration, fileName?: string) => void
   markLiveApplied: (
     configuration: DeviceConfiguration,
     documents?: readonly ConfigurationDocumentId[]
@@ -69,15 +79,15 @@ function sameGenerations(left: DeviceInfo, right: DeviceInfo): boolean {
   )
 }
 
+export function boardReturns(activity: DeviceActivity | undefined): boolean {
+  return activity === 'save' || activity === 'restart' || activity === 'update'
+}
+
 function adopt(configuration: DeviceConfiguration): DeviceConfiguration {
   return withWidgetIds(configuration)
 }
 
-function clearedHistory(): Partial<DeviceStore> {
-  return { past: [], future: [], editDepth: 0, editRecorded: false }
-}
-
-export const useDeviceStore = create<DeviceStore>((set) => ({
+export const useDeviceStore = create<DeviceStore>((set, get) => ({
   status: 'disconnected',
   connectionRevision: 0,
   hasLocalDraft: false,
@@ -99,6 +109,9 @@ export const useDeviceStore = create<DeviceStore>((set) => ({
           ...link,
           status: state.status,
           session: undefined,
+          heldSession: boardReturns(state.activity)
+            ? (current.session ?? current.heldSession)
+            : undefined,
           activeConfiguration: undefined,
           runningConfiguration: undefined,
           rebootRequired: false
@@ -131,11 +144,7 @@ export const useDeviceStore = create<DeviceStore>((set) => ({
         ...(freshConnection ? { runningConfiguration: activeConfiguration } : {}),
         ...(current.hasLocalDraft || state.session.newerDocuments.length > 0
           ? {}
-          : {
-              draft: adopt(activeConfiguration),
-              hasLocalDraft: true,
-              ...clearedHistory()
-            }),
+          : adoptedDraft(current, adopt(activeConfiguration), activeConfiguration)),
         rebootRequired: state.session.fontAssets?.rebootRequired ?? false
       }
     }),
@@ -145,25 +154,43 @@ export const useDeviceStore = create<DeviceStore>((set) => ({
       hasLocalDraft: true,
       ...recordHistory(current)
     })),
-  replaceLocalDraft: (configuration, draftFileName) =>
-    set({
-      draft: adopt(configuration),
-      hasLocalDraft: true,
+  replaceLocalDraft: (configuration, draftFileName, options) => {
+    const draft = adopt(configuration)
+    const replaced = replaceDraft(get(), {
+      draft,
       draftFileName,
-      ...clearedHistory()
-    }),
-  reloadDraft: (session) =>
-    set((current) => ({
+      savedDraft: options?.unsaved ? undefined : draft
+    })
+    set({ ...replaced.change, ...(replaced.lostWork ? { replacement: { draft } } : {}) })
+  },
+  reloadDraft: (session) => {
+    const draft = adopt(session.configuration)
+    const current = get()
+    const replaced = replaceDraft(current, {
+      draft,
+      savedDraft: draft,
+      savedBoard: session.configuration
+    })
+    set({
+      ...replaced.change,
+      ...(replaced.lostWork ? { replacement: { draft } } : {}),
       session,
       activeConfiguration: session.configuration,
-      draft: adopt(session.configuration),
-      hasLocalDraft: true,
-      draftFileName: undefined,
-      rebootRequired: current.rebootRequired || (session.fontAssets?.rebootRequired ?? false),
-      ...clearedHistory()
-    })),
+      rebootRequired: current.rebootRequired || (session.fontAssets?.rebootRequired ?? false)
+    })
+  },
+  discardDraft: () => {
+    const { session, reloadDraft } = get()
+    if (session && session.newerDocuments.length === 0) {
+      reloadDraft(session)
+      return
+    }
+    const lostWork = isUnsaved(get())
+    const change = withoutDraft(get())
+    if (!change) return
+    set({ ...change, ...(lostWork ? { replacement: {} } : {}) })
+  },
   setOfflineBoard: (offlineBoard) => set({ offlineBoard }),
-  setSaveFeedback: (saveFeedback) => set({ saveFeedback }),
   markConfigurationSaved: (configuration, applied, documents) =>
     set((current) => {
       const held = (base: DeviceConfiguration | undefined): DeviceConfiguration =>
@@ -171,8 +198,17 @@ export const useDeviceStore = create<DeviceStore>((set) => ({
           (merged, id) => mergeDocument(merged, id, documentOf(configuration, id)),
           base ?? configuration
         )
+      const activeConfiguration = held(current.activeConfiguration)
+      const stored =
+        current.draft && documentsDiffering(current.draft, activeConfiguration).length === 0
+          ? current.draft
+          : undefined
+      const inFile = stored === current.savedDraft && current.savedBoard === undefined
       return {
-        activeConfiguration: held(current.activeConfiguration),
+        activeConfiguration,
+        ...(stored
+          ? { savedDraft: stored, savedBoard: inFile ? undefined : activeConfiguration }
+          : {}),
         runningConfiguration: applied
           ? held(current.runningConfiguration)
           : current.runningConfiguration,
@@ -182,6 +218,8 @@ export const useDeviceStore = create<DeviceStore>((set) => ({
   markConfigurationReset: (configuration) =>
     set({ activeConfiguration: configuration, rebootRequired: true }),
   setDraftFileName: (draftFileName) => set({ draftFileName }),
+  markDraftWritten: (written, draftFileName) =>
+    set({ draftFileName, savedDraft: written, savedBoard: undefined }),
   markLiveApplied: (configuration, documents) =>
     set((current) => {
       const base = current.runningConfiguration
@@ -197,29 +235,20 @@ export const useDeviceStore = create<DeviceStore>((set) => ({
   beginEdit: () =>
     set((current) => ({ editDepth: current.editDepth + 1, editRecorded: false })),
   endEdit: () => set((current) => ({ editDepth: Math.max(0, current.editDepth - 1) })),
-  undo: () =>
-    set((current) => {
-      const previous = current.past.at(-1)
-      if (previous === undefined || current.draft === undefined) return {}
-      return {
-        draft: previous,
-        hasLocalDraft: true,
-        past: current.past.slice(0, -1),
-        future: [current.draft, ...current.future]
-      }
-    }),
-  redo: () =>
-    set((current) => {
-      const [next, ...rest] = current.future
-      if (next === undefined || current.draft === undefined) return {}
-      return {
-        draft: next,
-        hasLocalDraft: true,
-        past: [...current.past, current.draft],
-        future: rest
-      }
-    })
+  undo: () => {
+    const step = stepHistory(get(), 'undo')
+    if (step) takeStep(step)
+  },
+  redo: () => {
+    const step = stepHistory(get(), 'redo')
+    if (step) takeStep(step)
+  }
 }))
+
+function takeStep({ change, settings }: NonNullable<ReturnType<typeof stepHistory>>): void {
+  useDeviceStore.setState(change)
+  if (settings) useTemplateSettingsStore.getState().restore(settings)
+}
 
 function recordHistory(current: DeviceStore): Partial<DeviceStore> {
   const grouped = current.editDepth > 0 && current.editRecorded

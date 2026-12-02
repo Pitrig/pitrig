@@ -10,6 +10,13 @@
 
 namespace pitrig::dashboard::navigation {
 
+struct LayerView {
+  lv_obj_t* root{};
+  std::uint32_t screens{};
+  std::array<std::int16_t, configuration::kMaximumScreens> x{};
+  std::array<std::int16_t, configuration::kMaximumScreens> y{};
+};
+
 class Controller final {
  public:
   Controller() = default;
@@ -28,6 +35,8 @@ class Controller final {
 
   void set_transition(configuration::ScreenTransition transition);
 
+  void set_layers(std::span<const LayerView> layers);
+
   void detach();
 
   void clear_actions();
@@ -35,8 +44,12 @@ class Controller final {
   void step(int delta, bool wrap = true);
   void show(std::size_t index);
   [[nodiscard]] std::size_t active() const { return active_; }
+  [[nodiscard]] bool attached() const { return !screens_.empty(); }
+  void set_loop(std::uint32_t mask) { loop_mask_ = mask; }
 
  private:
+  [[nodiscard]] bool in_loop(std::size_t index) const { return ((loop_mask_ >> index) & 1U) != 0; }
+
   struct Binding {
     Controller* controller{};
     lv_obj_t* object{};
@@ -56,9 +69,12 @@ class Controller final {
   static void on_refresh_ready(lv_event_t* event);
   void begin_tear_free();
   void end_tear_free();
-  void load(lv_obj_t* screen, bool forward);
+  void load(std::size_t index, bool forward);
+  void show_layers(std::size_t index) const;
+  void release_layers();
 
   std::span<lv_obj_t* const> screens_{};
+  std::uint32_t loop_mask_{~0U};
   std::size_t active_{};
   ScreenShown screen_shown_{};
   void* screen_shown_context_{};
@@ -67,6 +83,8 @@ class Controller final {
   configuration::ScreenTransition transition_{configuration::ScreenTransition::slide};
   std::array<Binding, configuration::kMaximumActions> actions_{};
   std::size_t action_count_{};
+  std::array<LayerView, configuration::kMaximumSharedLayers> layers_{};
+  std::size_t layer_count_{};
 };
 
 }

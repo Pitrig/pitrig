@@ -35,6 +35,7 @@ struct State {
   std::uint32_t authored_color{};
   std::uint8_t authored_opa{};
   std::uint8_t rule_opa{};
+  bool tinted{};
 };
 
 class Binder final {

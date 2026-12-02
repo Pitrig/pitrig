@@ -4,6 +4,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <optional>
+#include <span>
 
 #include "application_configuration.hpp"
 #include "dashboard_fonts.hpp"
@@ -65,6 +66,15 @@ struct Box {
 
 using ApplyContentColor = void (*)(void* context, std::uint32_t rgb);
 
+template <typename Value>
+void follow_pointer(const Value*& pointer, const std::uintptr_t from, const std::uintptr_t to,
+                    const std::size_t size) {
+  const auto address = reinterpret_cast<std::uintptr_t>(pointer);
+  if (pointer != nullptr && address >= from && address - from < size) {
+    pointer = reinterpret_cast<const Value*>(to + (address - from));
+  }
+}
+
 class Painter {
  public:
   void configure(const Config& config, const Box& box, std::uint32_t content_color,
@@ -76,26 +86,27 @@ class Painter {
   }
   void render();
   void release();
+  void follow(std::uintptr_t from, std::uintptr_t to, std::size_t size);
   void paint_caption_mask(lv_layer_t* layer) const;
   [[nodiscard]] lv_obj_t* caption_object() const { return box_.caption; }
 
  private:
+  [[nodiscard]] std::span<const configuration::WidgetCondition> conditions() const;
+  [[nodiscard]] std::span<const configuration::ColorStop> ramp_stops() const;
   [[nodiscard]] conditions::ResolvedStyle ramped(std::optional<double> value) const;
+  void evaluate(const telemetry::TelemetryRead& value);
   void apply_style(const conditions::ResolvedStyle& style);
   void apply_blink();
   void apply_visibility();
   void render_caption();
   void place_caption();
 
-  std::array<configuration::WidgetCondition, configuration::kMaximumWidgetConditions> conditions_{};
-  std::size_t condition_count_{};
-  std::array<configuration::ColorStop, configuration::kMaximumColorStops> ramp_stops_{};
-  std::size_t ramp_stop_count_{};
-  configuration::ColorRampTarget ramp_target_{};
+  const Config* config_{};
   ValueReadCallback read_{};
   void* read_context_{};
   std::uint64_t rendered_revision_{};
   bool rendered_available_{};
+  bool evaluated_{};
   conditions::ResolvedStyle static_style_{};
   conditions::ResolvedStyle applied_style_{};
   conditions::ResolvedStyle held_style_{};
@@ -108,10 +119,7 @@ class Painter {
   Box box_{};
   std::array<lv_obj_t*, kMaximumAttachments> attachments_{};
   std::size_t attachment_count_{};
-  CaptionMask caption_mask_{};
   std::uint32_t caption_mask_rgb_{};
-  CaptionLayout caption_layout_{};
-  std::array<char, configuration::kWidgetTitleCapacity> caption_fallback_{};
   std::array<char, telemetry::kTelemetryTextCapacity> caption_text_{};
   ValueReadCallback caption_read_{};
   void* caption_context_{};

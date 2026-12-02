@@ -1,7 +1,9 @@
 import { useDashboardEditorStore } from '@/features/configuration/dashboard-editor'
+import { useTemplateSettingsStore } from '@/features/configuration/editor/template-settings'
 import { useEditorPanelStore } from '@/features/configuration/editor/panel-store'
 import { usePreviewAssetStore } from '@/features/configuration/preview/preview-assets'
 import { useDeviceStore } from '@/features/device/device-store'
+import { hasUnsavedWorkOutsideDashboard } from '@/features/device/unsaved-work'
 import { useImageLibraryStore } from '@/features/image-assets/image-library-store'
 import { adoptDashboard } from '@/features/templates/adopt-dashboard'
 import type { DashboardOpenReport, OpenedDashboard } from '@shared/dashboard-files'
@@ -30,8 +32,11 @@ export function adoptOpenedDashboard(opened: OpenedDashboard, fileName: string):
       })
     }
   }
-  device.replaceLocalDraft(adopted.configuration, fileName)
+  device.replaceLocalDraft(adopted.configuration, fileName, {
+    unsaved: hasUnsavedWorkOutsideDashboard()
+  })
   useDashboardEditorStore.getState().resetEditorState()
+  useTemplateSettingsStore.getState().load(opened.parts)
   void useImageLibraryStore.getState().refresh()
   void usePreviewAssetStore.getState().refresh()
   const { from, to } = adopted.report
@@ -65,6 +70,12 @@ export function describeAssets(report: DashboardOpenReport): string[] {
   }
   if (report.fontsMissing.length > 0) {
     parts.push(t('share.open.fontsMissing', { fonts: report.fontsMissing.join(', ') }))
+  }
+  if (report.fieldsRemoved.length > 0) {
+    parts.push(t('share.open.fieldsRemoved', { fields: report.fieldsRemoved.join(', ') }))
+  }
+  if (report.fieldsToCheck.length > 0) {
+    parts.push(t('share.open.fieldsToCheck', { fields: report.fieldsToCheck.join(', ') }))
   }
   parts.push(...report.failures)
   return parts

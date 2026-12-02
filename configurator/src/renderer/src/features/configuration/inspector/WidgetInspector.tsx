@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { WIDGET_ID_CAPACITY, type WidgetConfiguration } from '@shared/configuration-schema'
 import { ActionEditor } from './ActionEditor'
+import { nameProblem } from './widget-name-problem'
 import { completePlacement, mutateSelectedWidget, renameWidget, selectedWidget, useDashboardEditorStore } from '../dashboard-editor'
 import { Hint } from './fields'
 import { t } from '@shared/ui-text'
@@ -8,10 +9,13 @@ import { WIDGET_ICONS } from './icons'
 import { InfoHint } from './InfoHint'
 import { DashboardSection, ScreenEditor } from './document-sections'
 import { ScreenChangesSection } from './ScreenChangesSection'
+import { TemplateSettingsSection } from '../settings/TemplateSettingsSection'
+import { SharedLayerEditor } from './shared-layer-editor'
 import { GeometryEditor } from './section-editors'
 import { ArcEditor, BarEditor, GraphEditor } from './gauge-editors'
 import { IndicatorEditor } from './indicator-editor'
 import { ImageEditor, ShapeEditor, SlotEditor, TextEditor } from './widget-editors'
+import { TableEditor } from './table-editor'
 import { TrackMapEditor } from './track-map-editor'
 import { Card } from '@/components/ui/card'
 import { useDeviceStore } from '@/features/device/device-store'
@@ -20,6 +24,7 @@ export function WidgetInspector(): React.JSX.Element {
   const configuration = useDeviceStore((state) => state.draft)
   const selection = useDashboardEditorStore((state) => state.selection)
   const activeScreenIndex = useDashboardEditorStore((state) => state.activeScreenIndex)
+  const editingLayer = useDashboardEditorStore((state) => state.activeLayerIndex !== undefined)
   const widget = selectedWidget(configuration, selection)
   const body = useRef<HTMLDivElement>(null)
 
@@ -31,13 +36,15 @@ export function WidgetInspector(): React.JSX.Element {
   return (
     <Card className="flex h-full min-h-0 flex-col">
       {configuration ? (
-        <header className="flex-none border-b px-3 py-2 text-xs">
+        <header className="flex min-h-[45px] flex-none flex-col justify-center border-b px-3 py-2 text-xs">
           {widget ? (
             <WidgetIdentity key={widget.id ?? ''} widget={widget} />
           ) : (
             <span className="font-semibold">
               {selection?.type === 'screen'
-                ? t('common.screenNumber', { number: activeScreenIndex + 1 })
+                ? editingLayer
+                  ? t('canvas.layerTabs.sharedLayers')
+                  : t('common.screenNumber', { number: activeScreenIndex + 1 })
                 : t('documents.label.dashboard')}
             </span>
           )}
@@ -48,10 +55,15 @@ export function WidgetInspector(): React.JSX.Element {
           <>
             <DashboardSection configuration={configuration} />
             <ScreenChangesSection configuration={configuration} />
+            <TemplateSettingsSection configuration={configuration} />
           </>
         ) : null}
         {configuration && selection?.type === 'screen' ? (
-          <ScreenEditor configuration={configuration} />
+          editingLayer ? (
+            <SharedLayerEditor configuration={configuration} />
+          ) : (
+            <ScreenEditor configuration={configuration} />
+          )
         ) : null}
         {configuration && selection?.type === 'widget' && !widget ? (
           <Hint>{t('inspector.widgetInspector.selectAnExistingWidgetOn')}</Hint>
@@ -70,6 +82,8 @@ export function WidgetInspector(): React.JSX.Element {
               <ImageEditor selection={selection} widget={widget} />
             ) : widget.type === 'track_map' ? (
               <TrackMapEditor selection={selection} widget={widget} />
+            ) : widget.type === 'table' ? (
+              <TableEditor selection={selection} widget={widget} />
             ) : widget.type === 'shape' ? (
               <ShapeEditor selection={selection} widget={widget} />
             ) : widget.type === 'slot' ? (
@@ -106,16 +120,22 @@ function WidgetIdentity({ widget }: { widget: WidgetConfiguration }): React.JSX.
   const Icon = WIDGET_ICONS[widget.type]
   const id = widget.id ?? ''
   const [draft, setDraft] = useState(id)
-  const [rejected, setRejected] = useState(false)
+  const [rejection, setRejection] = useState<string>()
+  const rejected = rejection !== undefined
   const commit = (): void => {
-    if (draft === id) return
-    if (!renameWidget(id, draft)) {
-      setRejected(true)
+    if (draft.trim() === id) {
       setDraft(id)
+      return
     }
+    const reason = nameProblem(draft, id)
+    if (reason) {
+      setRejection(reason)
+      return
+    }
+    if (!renameWidget(id, draft)) setRejection(t('problems.name.rejected'))
   }
   return (
-    <div className="flex items-center gap-2">
+    <div className="relative flex items-center gap-2">
       <Icon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
       <input
         aria-label={t('inspector.widgetInspector.widgetName')}
@@ -124,13 +144,25 @@ function WidgetIdentity({ widget }: { widget: WidgetConfiguration }): React.JSX.
         className={`h-7 min-w-0 flex-1 rounded-md border bg-background px-2 font-medium text-foreground ${rejected ? 'border-red-500' : ''}`}
         onChange={(event) => {
           setDraft(event.target.value)
-          setRejected(false)
+          setRejection(undefined)
         }}
         onBlur={commit}
         onKeyDown={(event) => {
           if (event.key === 'Enter') commit()
+          if (event.key === 'Escape' && rejected) {
+            setDraft(id)
+            setRejection(undefined)
+          }
         }}
       />
+      {rejection ? (
+        <p
+          role="alert"
+          className="absolute left-6 top-full z-10 mt-1 rounded-md border border-red-500/40 bg-popover px-2 py-1 text-red-300 shadow-md"
+        >
+          {rejection}
+        </p>
+      ) : null}
       <span className="flex-none text-muted-foreground">{widget.type}</span>
       <InfoHint text={t('inspector.hints.widget.id')} label={t('inspector.widgetInspector.widgetName')} />
     </div>

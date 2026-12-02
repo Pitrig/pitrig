@@ -2,7 +2,7 @@ import { SIMHUB_MINIMUM_VERSION, boardBehind, type UpdateStatus } from '@shared/
 import { CONFIGURATION_SCHEMA_VERSION } from '@shared/configuration-schema'
 import type { DeviceSession } from '@shared/device'
 import { useWorkspaceStore } from '@/app/workspace/workspace-store'
-import { installSimHubPlugin } from './update-store'
+import { installAppUpdate, installSimHubPlugin } from './update-store'
 import { t } from '@shared/ui-text'
 
 export interface UpdateItem {
@@ -26,7 +26,7 @@ function appItem({ app }: UpdateStatus): UpdateItem | undefined {
       key: `app-${app.latest}`,
       message: t('updates.banner.appReady', { version: app.latest }),
       label: t('updates.banner.restartAndUpdate'),
-      act: () => void window.pitrig.installAppUpdate()
+      act: () => void installAppUpdate()
     }
   }
   if (app.state !== 'available') return undefined

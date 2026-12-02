@@ -1,3 +1,4 @@
+import { cssColor } from '@shared/color-alpha'
 import { type ShapeWidgetConfiguration } from '@shared/configuration-schema'
 import { transformedBody } from '@shared/value-format'
 import { useFontFaceStore } from '@/features/font-library/font-face-store'
@@ -56,7 +57,7 @@ export function CaptionPreview({
       <text
         x={geometry.x}
         y={geometry.y + metrics.ascent}
-        fill={style.titleColor ?? configuration.title?.color ?? DEFAULT_TEXT_COLOR}
+        fill={cssColor(style.titleColor ?? configuration.title?.color ?? DEFAULT_TEXT_COLOR)}
         fontFamily={font.family}
         fontSize={font.sizePx}
         fontWeight={font.weight}

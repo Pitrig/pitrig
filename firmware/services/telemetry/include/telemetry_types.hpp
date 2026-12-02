@@ -9,7 +9,7 @@
 
 namespace pitrig::telemetry {
 
-inline constexpr std::size_t kMaximumFields = 350;
+inline constexpr std::size_t kMaximumFields = 330;
 inline constexpr std::size_t kTelemetryTextCapacity = 64;
 inline constexpr std::size_t kMaximumTelemetryLineLength = 127;
 using TextValue = std::array<char, kTelemetryTextCapacity>;
@@ -22,18 +22,33 @@ enum class ValueType : std::uint8_t {
   boolean,
 };
 
+enum class DerivedKind : std::uint8_t {
+  none,
+  bit,
+  column,
+};
+
 struct Handle {
   static constexpr std::uint16_t kInvalidIndex = UINT16_MAX;
 
   std::uint16_t index{kInvalidIndex};
   ValueType type{ValueType::text};
+  std::uint8_t generation{};
 
   [[nodiscard]] constexpr bool valid() const { return index != kInvalidIndex; }
 };
 
 [[nodiscard]] constexpr bool operator==(const Handle left, const Handle right) {
-  return left.index == right.index && left.type == right.type;
+  return left.index == right.index && left.type == right.type &&
+         left.generation == right.generation;
 }
+
+struct SlotAssignment {
+  ValueType type{ValueType::text};
+  DerivedKind derived{DerivedKind::none};
+  std::uint8_t argument{};
+  Handle source{};
+};
 
 union TypedValue {
   std::uint32_t uint32_value{};
@@ -74,6 +89,27 @@ struct TelemetryRead {
 #endif
   bool available{};
 };
+
+[[nodiscard]] constexpr bool integer_code(const TelemetryRead& read, std::int64_t& code) {
+  if (!read.available) {
+    return false;
+  }
+  switch (read.handle.type) {
+    case ValueType::int32:
+      code = read.value.typed.int32_value;
+      return true;
+    case ValueType::uint32:
+      code = read.value.typed.uint32_value;
+      return true;
+    case ValueType::boolean:
+      code = read.value.typed.boolean_value ? 1 : 0;
+      return true;
+    case ValueType::text:
+    case ValueType::float32:
+      return false;
+  }
+  return false;
+}
 
 struct CommitResult {
   Handle handle{};

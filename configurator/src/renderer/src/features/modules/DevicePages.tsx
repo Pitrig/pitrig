@@ -1,0 +1,126 @@
+import { Cable, Images, Layers } from 'lucide-react'
+
+import { PageSection } from '@/app/workspace/PageShell'
+import { SubTabs } from '@/app/workspace/SubTabs'
+import type { HardwareDeviceConfiguration } from '@shared/configuration-schema'
+import type { DeviceConfiguration } from '@shared/device'
+import { t } from '@shared/ui-text'
+import { EffectEditor } from './EffectEditor'
+import { EffectList } from './EffectList'
+import { MultiEffectEditor } from './MultiEffectEditor'
+import { OutputEditor } from './OutputEditor'
+import { ProfilePicker } from './ProfilePicker'
+import { SegmentEditor } from './SegmentEditor'
+import { SpriteEditor } from './SpriteEditor'
+import { SpriteList } from './SpriteList'
+import { useModulesStore, type DeviceView } from './modules-store'
+
+const DEVICE_TABS: ReadonlyArray<{ id: DeviceView; label: string; icon: typeof Cable }> = [
+  { id: 'wiring', label: t('modules.modulesPage.wiring'), icon: Cable },
+  { id: 'pictures', label: t('modules.modulesPage.pictures'), icon: Images },
+  { id: 'layers', label: t('modules.effectList.layers'), icon: Layers }
+]
+
+function count(value: number): React.JSX.Element {
+  return <span className="text-[10px] text-muted-foreground">{value}</span>
+}
+
+export function DevicePages({
+  draft,
+  index,
+  device
+}: {
+  draft: DeviceConfiguration
+  index: number
+  device: HardwareDeviceConfiguration
+}): React.JSX.Element {
+  const page = useModulesStore((state) => state.deviceView)
+  const setDeviceView = useModulesStore((state) => state.setDeviceView)
+  return (
+    <div className="flex min-w-0 flex-col gap-4">
+      <SubTabs
+        label={t('modules.modulesPage.deviceView')}
+        tabs={DEVICE_TABS.map((tab) => ({
+          ...tab,
+          badge:
+            tab.id === 'layers'
+              ? count((device.effects ?? []).length)
+              : tab.id === 'pictures'
+                ? count((device.sprites ?? []).length)
+                : undefined
+        }))}
+        value={page}
+        onChange={setDeviceView}
+      />
+      {page === 'wiring' ? (
+        <PageSection
+          title={t('modules.modulesPage.wiring')}
+          description={t('modules.modulesPage.thePinTheShapeAnd')}
+        >
+          <OutputEditor draft={draft} index={index} device={device} />
+          {device.type === 'rgb_strip' ? <SegmentEditor index={index} device={device} /> : null}
+        </PageSection>
+      ) : page === 'pictures' ? (
+        <PicturesSection output={index} device={device} />
+      ) : (
+        <LayersSection output={index} device={device} />
+      )}
+    </div>
+  )
+}
+
+function LayersSection({
+  output,
+  device
+}: {
+  output: number
+  device: HardwareDeviceConfiguration
+}): React.JSX.Element {
+  const effect = useModulesStore((state) => state.effect)
+  const picked = useModulesStore((state) => state.picked)
+  return (
+    <PageSection
+      title={t('modules.modulesPage.whatItShows')}
+      description={t('modules.modulesPage.layersComposedOntoThisDevice')}
+    >
+      <EffectList output={output} device={device}>
+        <ProfilePicker output={output} device={device} />
+      </EffectList>
+      {picked.length > 1 ? (
+        <MultiEffectEditor output={output} device={device} indices={picked} />
+      ) : effect >= 0 && (device.effects ?? [])[effect] ? (
+        <EffectEditor output={output} device={device} index={effect} />
+      ) : (
+        <p className="text-[11px] text-muted-foreground">{t('modules.modulesPage.pickALayerToEdit')}</p>
+      )}
+    </PageSection>
+  )
+}
+
+function PicturesSection({
+  output,
+  device
+}: {
+  output: number
+  device: HardwareDeviceConfiguration
+}): React.JSX.Element {
+  const selected = useModulesStore((state) => state.sprite)
+  const sprite = (device.sprites ?? [])[selected]
+
+  return (
+    <PageSection
+      title={device.type === 'rgb_strip' ? t('modules.modulesPage.animations') : t('modules.modulesPage.pictures')}
+      description={device.type === 'rgb_strip'
+        ? t('modules.modulesPage.animationsThisStripPlays')
+        : t('modules.modulesPage.artworkThisPanelDrawsDrawn')}
+    >
+      <SpriteList output={output} device={device} />
+      {sprite ? (
+        <SpriteEditor output={output} device={device} at={selected} />
+      ) : (
+        <p className="text-[11px] text-muted-foreground">
+          {t('modules.modulesPage.pickAPictureToDraw')}</p>
+      )}
+    </PageSection>
+  )
+}

@@ -159,4 +159,27 @@ void placeholder_value(const configuration::ValueTransform& transform,
          compose(transform, transformers::text_view(body), output);
 }
 
+bool label_value(const configuration::ValueTransform& transform,
+                 const configuration::FieldLabelSet& labels, const telemetry::TelemetryRead& value,
+                 std::array<char, telemetry::kTelemetryTextCapacity>& output) {
+  std::int64_t code{};
+  if (!telemetry::integer_code(value, code)) {
+    return false;
+  }
+  const configuration::FieldLabel* const label = configuration::label_for(labels, code);
+  return label != nullptr && compose(transform, configuration::text_view(label->text), output);
+}
+
+void convert_unit(const configuration::UnitSet& units, const telemetry::TelemetryRead& unit,
+                  configuration::ValueTransform& transform) {
+  std::int64_t code{};
+  if (!telemetry::integer_code(unit, code)) {
+    return;
+  }
+  if (const configuration::UnitChoice* const choice = configuration::choice_for(units, code)) {
+    transform.number.scale = choice->scale;
+    transform.number.offset = choice->offset;
+  }
+}
+
 }

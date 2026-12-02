@@ -103,7 +103,7 @@ function Picker({ output, device }: PickerProps): React.JSX.Element {
         <button
           type="button"
           aria-label={t('modules.profilePicker.closeTheLayerPicker')}
-          className="rounded p-1 text-muted-foreground hover:bg-white/5"
+          className="flex size-7 items-center justify-center rounded text-muted-foreground hover:bg-white/5"
           onClick={close}
         >
           <X className="size-3.5" />
@@ -146,7 +146,7 @@ function Picker({ output, device }: PickerProps): React.JSX.Element {
           <div className="flex items-center gap-2 pb-1">
             <span className="text-[11px] text-muted-foreground">{t('modules.outputEditor.lamps')}</span>
             <input
-              className={`${CONTROL} ${invalid ? 'border-red-500/60' : ''}`}
+              className={`${CONTROL} ${invalid ? 'border-red-500/60!' : ''}`}
               aria-label={t('modules.outputEditor.lamps')}
               value={typed ?? shown}
               onChange={(event) => {
@@ -196,7 +196,7 @@ function Picker({ output, device }: PickerProps): React.JSX.Element {
           <div className="flex gap-1 pt-1">
             <button
               type="button"
-              className="rounded border border-sky-500/50 bg-sky-500/10 px-2 py-1 text-xs hover:bg-sky-500/20"
+              className="rounded border border-sky-500/50! bg-sky-500/10 px-2 py-1 text-xs hover:bg-sky-500/20"
               onClick={() => insert(chosen, zone)}
             >
               {t('modules.profilePicker.addToThisDevice')}</button>

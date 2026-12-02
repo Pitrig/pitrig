@@ -1,25 +1,29 @@
 import { Pencil, Plus, Trash2 } from 'lucide-react'
-import { type ConditionOperator, MAXIMUM_SLOT_PAGES, MAXIMUM_WIDGET_CONDITIONS, SLOT_TRIGGER_VALUES, type SlotPageConfiguration, type SlotTrigger } from '@shared/configuration-schema'
-import { MAXIMUM_HOLD_MS, operatorsFor } from '@shared/widget-conditions'
+import { pagesOf } from '@shared/configuration-access'
+import {
+  MAXIMUM_SLOT_PAGES,
+  SLOT_TRIGGER_VALUES,
+  type SlotPageConfiguration,
+  type SlotTrigger,
+  type SlotWidgetConfiguration
+} from '@shared/configuration-schema'
+import { MAXIMUM_HOLD_MS } from '@shared/widget-conditions'
 import { addSlotPage, deleteSlotPage, mutateSlotPage, useDashboardEditorStore } from '../dashboard-editor'
+import { visibleSlotPage } from '../preview/canvas-geometry'
+import { SlotChips } from '../preview/SlotChips'
 import { TelemetryBindingField } from './TelemetryBindingField'
 import { authored } from './authored'
 import { Group } from './Group'
 import { t } from '@shared/ui-text'
 import { GROUP_ICONS } from './icons'
-import { PropertyRow } from './PropertyRow'
-import { CheckboxField, NumberField, NumberInput, SelectField, SelectInput } from './fields'
+import { CheckboxField, NumberField, SelectField } from './fields'
 import { DismissFields } from './slot-controls'
+import { LoopWhileFields, SlotPageRules } from './slot-page-rules'
 
-export function SlotPagesEditor({
-  slotId,
-  pages
-}: {
-  slotId: string
-  pages: SlotPageConfiguration[]
-}): React.JSX.Element {
-  const current = useDashboardEditorStore((state) => state.slotPage[slotId] ?? 0)
-  const setSlotPage = useDashboardEditorStore((state) => state.setSlotPage)
+export function SlotPagesEditor({ slot }: { slot: SlotWidgetConfiguration }): React.JSX.Element {
+  const slotId = slot.id ?? ''
+  const pages = pagesOf(slot)
+  const current = useDashboardEditorStore((state) => visibleSlotPage(slot, state.slotPage))
   const drillIn = useDashboardEditorStore((state) => state.drillIn)
   const setDrillIn = useDashboardEditorStore((state) => state.setDrillIn)
   const page = pages[current]
@@ -36,23 +40,13 @@ export function SlotPagesEditor({
       summary={t('inspector.slotPagesEditor.lengthPageS', { length: pages.length })}
     >
       <div className="flex flex-wrap items-center gap-1">
-        {pages.map((_, index) => (
-          <button
-            key={index}
-            type="button"
-            aria-current={index === current}
-            className={`size-7 rounded-md border ${index === current ? 'bg-muted text-foreground' : 'text-muted-foreground hover:bg-muted'}`}
-            onClick={() => setSlotPage(slotId, index)}
-          >
-            {index + 1}
-          </button>
-        ))}
+        <SlotChips slot={slot} size="md" wrap />
         {pages.length < MAXIMUM_SLOT_PAGES ? (
           <button
             type="button"
             aria-label={t('inspector.slotPagesEditor.addPage')}
             title={t('inspector.slotPagesEditor.addPage')}
-            className="flex size-7 items-center justify-center rounded-md border text-muted-foreground hover:bg-muted hover:text-foreground"
+            className="flex size-6 items-center justify-center rounded-md border text-muted-foreground hover:bg-muted hover:text-foreground"
             onClick={() => addSlotPage(slotId)}
           >
             <Plus aria-hidden className="size-3" />
@@ -63,7 +57,7 @@ export function SlotPagesEditor({
             type="button"
             aria-label={t('inspector.slotPagesEditor.deletePageNumber', { number: current + 1 })}
             title={t('inspector.slotPagesEditor.deletePageNumber', { number: current + 1 })}
-            className="flex size-7 items-center justify-center rounded-md border text-muted-foreground hover:bg-muted hover:text-foreground"
+            className="flex size-6 items-center justify-center rounded-md border text-muted-foreground hover:bg-muted hover:text-foreground"
             onClick={() => deleteSlotPage(slotId, current)}
           >
             <Trash2 aria-hidden className="size-3" />
@@ -88,11 +82,20 @@ export function SlotPagesEditor({
             onReset={() => change((next) => { delete next.in_loop })}
             onChange={(checked) =>
               change((next) => {
-                if (checked) delete next.in_loop
-                else next.in_loop = false
+                if (checked) {
+                  delete next.in_loop
+                  return
+                }
+                next.in_loop = false
+                if (next.loop_while) {
+                  delete next.loop_while
+                  delete next.source
+                  delete next.conditions
+                }
               })
             }
           />
+          {trigger === 'none' && page.in_loop !== false ? <LoopWhileFields page={page} change={change} /> : null}
           <SelectField
             label={t('inspector.slotPagesEditor.trigger')}
             hint={t('inspector.hints.slot.trigger')}
@@ -105,6 +108,7 @@ export function SlotPagesEditor({
                 delete next.source
                 delete next.conditions
                 delete next.duration_ms
+                delete next.change_step
               })
             }
             onChange={(value) =>
@@ -115,10 +119,13 @@ export function SlotPagesEditor({
                   delete next.source
                   delete next.conditions
                   delete next.duration_ms
+                  delete next.change_step
                   return
                 }
                 next.trigger = chosen
+                delete next.loop_while
                 if (chosen === 'value_changed') delete next.conditions
+                if (chosen === 'conditions') delete next.change_step
                 if (chosen === 'value_changed' && !next.duration_ms) next.duration_ms = 2000
                 if (chosen === 'conditions' && !next.conditions?.length) {
                   next.conditions = [{ op: 'at_or_above', value: 1 }]
@@ -155,84 +162,24 @@ export function SlotPagesEditor({
                   })
                 }
               />
-              {trigger === 'conditions' ? (
-                <>
-                  {(page.conditions ?? []).map((rule, index) => (
-                    <PropertyRow
-                      key={index}
-                      label={t('inspector.conditionsEditor.ruleNumber', { number: index + 1 })}
-                      modified={authored(rule.op, 'at_or_above') || authored(rule.value, 0)}
-                      onReset={() =>
-                        change((next) => {
-                          const rules = next.conditions ?? []
-                          const reset = { ...rules[index] }
-                          delete reset.op
-                          delete reset.value
-                          rules[index] = reset
-                          next.conditions = rules
-                        })
-                      }
-                    >
-                      <div className="flex items-center gap-1">
-                        <SelectInput
-                          value={rule.op ?? 'at_or_above'}
-                          options={operatorsFor(page.source?.binding)}
-                          onChange={(op) =>
-                            change((next) => {
-                              const rules = next.conditions ?? []
-                              rules[index] = { ...rules[index], op: op as ConditionOperator }
-                              next.conditions = rules
-                            })
-                          }
-                        />
-                        <NumberInput
-                          title={t('inspector.slotPagesEditor.threshold')}
-                          value={rule.value ?? 0}
-                          step="any"
-                          onChange={(value) =>
-                            change((next) => {
-                              const rules = next.conditions ?? []
-                              rules[index] = { ...rules[index], value }
-                              next.conditions = rules
-                            })
-                          }
-                        />
-                        <button
-                          type="button"
-                          aria-label={t('inspector.conditionsEditor.removeRuleNumber', { number: index + 1 })}
-                          title={t('inspector.conditionsEditor.removeThisRule')}
-                          className="flex-none rounded-md border p-1.5 text-muted-foreground hover:text-foreground disabled:opacity-40"
-                          disabled={(page.conditions ?? []).length <= 1}
-                          onClick={() =>
-                            change((next) => {
-                              const rules = (next.conditions ?? []).filter((_, at) => at !== index)
-                              if (rules.length > 0) next.conditions = rules
-                            })
-                          }
-                        >
-                          <Trash2 aria-hidden className="size-3" />
-                        </button>
-                      </div>
-                    </PropertyRow>
-                  ))}
-                  {(page.conditions ?? []).length < MAXIMUM_WIDGET_CONDITIONS ? (
-                    <button
-                      type="button"
-                      className="flex h-7 w-full items-center justify-center gap-1 rounded-md border hover:bg-muted"
-                      onClick={() =>
-                        change((next) => {
-                          next.conditions = [
-                            ...(next.conditions ?? []),
-                            { op: 'at_or_above', value: 1 }
-                          ]
-                        })
-                      }
-                    >
-                      <Plus aria-hidden className="size-3" />
-                      {t('inspector.slotPagesEditor.addActivationRule')}</button>
-                  ) : null}
-                </>
+              {trigger === 'value_changed' ? (
+                <NumberField
+                  label={t('inspector.slotPagesEditor.changeStep')}
+                  hint={t('inspector.hints.slot.changeStep')}
+                  value={page.change_step ?? 0}
+                  min={0}
+                  step="any"
+                  modified={authored(page.change_step, 0)}
+                  onReset={() => change((next) => { delete next.change_step })}
+                  onChange={(change_step) =>
+                    change((next) => {
+                      if (!(change_step > 0)) delete next.change_step
+                      else next.change_step = change_step
+                    })
+                  }
+                />
               ) : null}
+              {trigger === 'conditions' ? <SlotPageRules page={page} change={change} /> : null}
               <DismissFields page={page} change={change} />
             </>
           )}

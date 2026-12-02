@@ -8,7 +8,9 @@ import {
   type InputsConfiguration
 } from '@shared/configuration-schema'
 import {
+  BUTTON_TEXT_LIMIT,
   PLUGIN_SILENCE_MS,
+  type ButtonAction,
   type PluginBoard,
   type PluginStatus
 } from '@shared/telemetry-bridge'
@@ -30,6 +32,7 @@ export class PluginHandover implements PortClaims {
   private status: PluginStatus | undefined
   private statusAt = Number.NEGATIVE_INFINITY
   private fields = ''
+  private schema: number | undefined
   private running: string | null = ''
   private inputs = false
   private wiring: string[] = []
@@ -41,15 +44,21 @@ export class PluginHandover implements PortClaims {
     this.control = enabled
   }
 
-  setInterest(fields: string, running: string | null): boolean {
-    const changed = fields !== this.fields || running !== this.running
+  setInterest(fields: string, running: string | null, schema: number): boolean {
+    const changed = fields !== this.fields || running !== this.running || schema !== this.schema
     this.fields = fields
     this.running = running
+    this.schema = schema
     return changed
   }
 
-  setInputs(inputs: boolean, wiring: InputsConfiguration | null): boolean {
-    const lines = wiringLines(wiring)
+  setInputs(
+    inputs: boolean,
+    wiring: InputsConfiguration | null,
+    does: ButtonAction[],
+    turns: string | null
+  ): boolean {
+    const lines = wiringLines(wiring, does, turns)
     const changed = inputs !== this.inputs || lines.join('\n') !== this.wiring.join('\n')
     this.inputs = inputs
     this.wiring = lines
@@ -59,6 +68,7 @@ export class PluginHandover implements PortClaims {
   payload(): string {
     const now = performance.now()
     const lines = [`seq=${this.sequence}`, `fields=${this.fields}`]
+    if (this.schema !== undefined) lines.push(`schema=${this.schema}`)
     if (this.control) {
       if (this.inputs) lines.push('inputs=1')
       for (const path of this.holds) lines.push(`hold=${path}`)
@@ -134,7 +144,11 @@ export class PluginHandover implements PortClaims {
   }
 }
 
-function wiringLines(wiring: InputsConfiguration | null): string[] {
+function wiringLines(
+  wiring: InputsConfiguration | null,
+  does: ButtonAction[],
+  turns: string | null
+): string[] {
   if (!wiring) return []
   const lines = ['wiring=1']
   const buttons = Array.isArray(wiring.buttons) ? wiring.buttons : []
@@ -146,7 +160,31 @@ function wiringLines(wiring: InputsConfiguration | null): string[] {
   for (const [index, id] of sourceIds(wiring.switch?.positions, MAXIMUM_SWITCH_POSITIONS).entries()) {
     if (id) lines.push(`position=${index + 1}:${id}`)
   }
+  return [...lines, ...describedLines(buttons, does, turns)]
+}
+
+function describedLines(
+  buttons: InputsConfiguration['buttons'],
+  does: ButtonAction[],
+  turns: string | null
+): string[] {
+  const lines = ['described=1']
+  for (const [index, button] of (buttons ?? []).slice(0, MAXIMUM_INPUT_BUTTONS).entries()) {
+    const name = lineText(button?.name)
+    if (name) lines.push(`name=${index + 1}:${name}`)
+  }
+  for (const action of does) {
+    const text = lineText(action.text)
+    if (text) lines.push(`does=${action.button}:${text}`)
+  }
+  if (turns !== null) lines.push(`turns=${lineText(turns)}`)
   return lines
+}
+
+function lineText(value: unknown): string {
+  return typeof value === 'string'
+    ? value.replace(/[\r\n]/g, '').slice(0, BUTTON_TEXT_LIMIT)
+    : ''
 }
 
 function sourceIds(sources: InputSource[] | undefined, limit: number): string[] {

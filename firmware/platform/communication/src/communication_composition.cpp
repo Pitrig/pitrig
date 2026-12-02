@@ -29,20 +29,20 @@ bool Composition::start(configuration::ConfigurationService& configuration,
                         telemetry::TelemetryProvider& telemetry, transport::ITransport& transport,
                         const configuration::ConfigurationControl::ApplyHandler apply_handler,
                         void* const apply_context, const std::span<std::uint8_t> control_io_buffer,
-                        const std::span<std::uint8_t> busy_line_buffer, const Surface surface) {
+                        const std::span<std::uint8_t> busy_line_buffer,
+                        const std::span<std::uint8_t> upload_frame_buffer,
+                        const std::span<char> upload_reply_buffer, const Surface surface) {
   if (started_) {
     log::error(kTag, "Communication is already running");
     return false;
   }
-  if (busy_line_buffer.size() < Router::kBusyLineBufferSize) {
+  if (busy_line_buffer.size() < Router::kBusyLineBufferSize ||
+      upload_frame_buffer.size() < asset_control::kMaximumFrameSize) {
     log::error(kTag, "Communication was given no usable link");
     return false;
   }
+  upload_frame_ = upload_frame_buffer.first(asset_control::kMaximumFrameSize);
   const bool full = surface == Surface::full;
-  if (full && !link_.protocol.initialized()) {
-    log::error(kTag, "Failed to bind telemetry protocol fields");
-    return false;
-  }
   if (!configuration_control_.initialize(configuration, &reboot, nullptr, apply_handler,
                                          apply_context, control_io_buffer)) {
     log::error(kTag, "Failed to start configuration control task");
@@ -54,7 +54,7 @@ bool Composition::start(configuration::ConfigurationService& configuration,
                                                  asset_worker_)) ||
       !firmware_update_control_.initialize(firmware_update, binary_claim_, upload_frame_,
                                            asset_worker_) ||
-      !asset_worker_.start()) {
+      !asset_worker_.start(upload_reply_buffer)) {
     log::error(kTag, "Failed to start asset upload task");
     stop_uploads();
     configuration_control_.stop();

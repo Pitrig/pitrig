@@ -12,6 +12,8 @@ namespace pitrig::dashboard::track_map_widget::drawing {
 
 void draw_outline(const State& state);
 
+[[nodiscard]] ScreenPoint car_place(const State& state, const track_map::Car& car);
+
 [[nodiscard]] std::size_t place_cars(const State& state, std::span<const track_map::Car> cars,
                                      std::span<Dot> dots);
 

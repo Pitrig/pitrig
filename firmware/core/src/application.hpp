@@ -37,6 +37,7 @@ struct PlatformAdapters {
   platform::ExternalMemoryBuffer image_memory;
   platform::ExternalMemoryBuffer smoothing_memory;
   platform::ExternalMemoryBuffer telemetry_memory;
+  platform::ExternalMemoryBuffer telemetry_registry_memory;
   platform::ExternalMemoryBuffer track_map_memory;
 };
 
@@ -46,8 +47,8 @@ struct ApplicationServices {
   font_assets::Service font_assets;
   image_assets::Service image_assets;
   events::EventBus event_bus;
-  telemetry::TelemetryRegistry telemetry_registry;
-  telemetry::TelemetryStateService telemetry_state{telemetry_registry};
+  telemetry::TelemetryStateService telemetry_state;
+  telemetry::TelemetryRegistry telemetry_registry{telemetry_state};
   telemetry::TelemetryProvider telemetry_provider{telemetry_state, event_bus};
   value_smoothing::Service value_smoothing{telemetry_state, event_bus};
   track_map::Service track_map{telemetry_registry, telemetry_state, event_bus};
@@ -69,6 +70,8 @@ struct ConfigurationBuffers {
   std::span<std::uint8_t> control_io;
   std::span<std::uint8_t> busy_line;
   std::span<std::uint8_t> configuration;
+  std::span<std::uint8_t> upload_frame;
+  std::span<char> upload_reply;
 };
 
 [[nodiscard]] transport::ITransport& primary_transport(Application& application);

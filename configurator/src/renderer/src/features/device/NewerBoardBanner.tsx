@@ -1,15 +1,12 @@
 import { CircleArrowUp } from 'lucide-react'
 
-import { Button } from '@/components/ui/button'
-import { useUpdateStore } from '@/features/updates/update-store'
-
 import { documentNames } from '@shared/newer-documents'
-import { useDeviceStore } from './device-store'
+import { UpdateAppButton } from './UpdateAppButton'
+import { useHeldSession } from './use-held-session'
 import { t } from '@shared/ui-text'
 
 export function NewerBoardBanner(): React.JSX.Element | null {
-  const documents = useDeviceStore((state) => state.session?.newerDocuments)
-  const downloaded = useUpdateStore((state) => state.status?.app.state === 'ready')
+  const documents = useHeldSession()?.newerDocuments
   if (!documents?.length) return null
 
   return (
@@ -24,17 +21,7 @@ export function NewerBoardBanner(): React.JSX.Element | null {
           {t('device.newerBoardBanner.explanation', { documents: documentNames(documents) })}
         </p>
       </div>
-      <Button
-        className="h-7 flex-none"
-        variant="outline"
-        onClick={() =>
-          void (downloaded
-            ? window.pitrig.installAppUpdate()
-            : window.pitrig.openUpdatePage({ page: 'release' }))
-        }
-      >
-        {downloaded ? t('updates.banner.restartAndUpdate') : t('updates.banner.download')}
-      </Button>
+      <UpdateAppButton />
     </div>
   )
 }

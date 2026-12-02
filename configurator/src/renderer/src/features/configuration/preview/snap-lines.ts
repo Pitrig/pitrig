@@ -169,5 +169,8 @@ export function nearestGap(
   return candidates.sort((first, second) => first.distance - second.distance)[0]
 }
 
-export const snapToGrid = (value: number, grid: number): number =>
-  grid > 0 ? Math.round(value / grid) * grid : value
+export function snapToGrid(value: number, grid: number): number {
+  if (grid <= 0) return value
+  const line = Math.round(value / grid) * grid
+  return Math.abs(value - line) <= Math.max(1, grid / 4) ? line : value
+}

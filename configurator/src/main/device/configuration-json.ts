@@ -1,4 +1,6 @@
+import { toBoardDocument } from '../../shared/board-form'
 import { migrateConfigurationDocument } from '../../shared/configuration-migrate'
+import type { TelemetryConversionReport } from '../../shared/telemetry-conversion'
 import { t } from '@shared/ui-text'
 import {
   onlyUnknownNames,
@@ -39,8 +41,12 @@ export function parseDeviceConfigurationJson(json: string, rules: DocumentRules)
   return parseDeviceConfigurationValue(value, rules)
 }
 
-export function parseDeviceConfigurationValue(value: unknown, rules: DocumentRules): DeviceConfiguration {
-  const migrated = migrateConfigurationDocument(value)
+export function parseDeviceConfigurationValue(
+  value: unknown,
+  rules: DocumentRules,
+  report?: TelemetryConversionReport
+): DeviceConfiguration {
+  const migrated = migrateConfigurationDocument(value, report)
   const options = { supportedBoards: PITRIG_BOARD_IDS, rules }
   const result = validateConfigurationDocument(migrated, options)
   if (result.ok) return result.configuration
@@ -80,7 +86,7 @@ export function prepareDeviceConfigurationJson(
   }
   const payloads = {} as Record<ConfigurationDocumentId, string>
   for (const document of CONFIGURATION_DOCUMENT_IDS) {
-    const payload = documentJson(configuration, document)
+    const payload = toBoardDocument(documentJson(configuration, document), document)
     const limit = CONFIGURATION_DOCUMENTS[document].maxPayload
     if (Buffer.byteLength(payload, 'utf8') > limit) {
       throw new Error(

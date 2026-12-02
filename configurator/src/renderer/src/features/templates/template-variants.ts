@@ -13,7 +13,8 @@ export function variantSummary(
     origin: summary.origin,
     screenCount: summary.screenCount,
     widgetCount: summary.widgetCount,
-    ...(summary.credit ? { credit: summary.credit } : {})
+    ...(summary.credit ? { credit: summary.credit } : {}),
+    ...(variant.parts ? { parts: variant.parts } : {})
   }
 }
 

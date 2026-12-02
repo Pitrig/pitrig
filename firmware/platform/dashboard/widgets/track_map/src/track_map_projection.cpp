@@ -87,8 +87,8 @@ void project_ring(const Fit& fit, const float width, const float height, Project
   for (std::size_t index = 0; index < kRingPoints; ++index) {
     const float angle =
         -kPi / 2.0F + 2.0F * kPi * static_cast<float>(index) / static_cast<float>(kRingPoints);
-    projection.track[index] = {center_x + radius * std::cos(angle),
-                               center_y + radius * std::sin(angle)};
+    projection.track[index] =
+        packed({center_x + radius * std::cos(angle), center_y + radius * std::sin(angle)});
   }
   projection.track_count = kRingPoints;
   projection.pit_count = 0;
@@ -123,7 +123,7 @@ void project(const track_map::Outline& outline, const Fit& fit, Projection& proj
       static_cast<float>(fit.height) / 2.0F - (bounds.min_y + bounds.max_y) / 2.0F * scale;
   const auto place = [&](const track_map::Point point) {
     const ScreenPoint rotated = turned(point, turn);
-    return ScreenPoint{rotated.x * scale + offset_x, rotated.y * scale + offset_y};
+    return packed({rotated.x * scale + offset_x, rotated.y * scale + offset_y});
   };
   std::transform(outline.track.begin(), outline.track.begin() + outline.track_count,
                  projection.track.begin(), place);
@@ -146,8 +146,8 @@ ScreenPoint on_track(const Projection& projection, const float fraction) {
   const float position = wrapped(fraction) * static_cast<float>(count) / kLapSpan;
   const auto index = std::min(static_cast<std::size_t>(position), count - 1);
   const float share = position - static_cast<float>(index);
-  const ScreenPoint from = projection.track[index];
-  const ScreenPoint to = projection.track[(index + 1) % count];
+  const ScreenPoint from = unpacked(projection.track[index]);
+  const ScreenPoint to = unpacked(projection.track[(index + 1) % count]);
   return {from.x + (to.x - from.x) * share, from.y + (to.y - from.y) * share};
 }
 
@@ -165,10 +165,18 @@ bool on_pit_lane(const Projection& projection, const float fraction, ScreenPoint
   const auto last_segment = static_cast<std::size_t>(projection.pit_count - 2);
   const auto index = std::min(static_cast<std::size_t>(position), last_segment);
   const float share = position - static_cast<float>(index);
-  const ScreenPoint from = projection.pit[index];
-  const ScreenPoint to = projection.pit[index + 1];
+  const ScreenPoint from = unpacked(projection.pit[index]);
+  const ScreenPoint to = unpacked(projection.pit[index + 1]);
   point = {from.x + (to.x - from.x) * share, from.y + (to.y - from.y) * share};
   return true;
+}
+
+ScreenPoint shown(const State& state, const ScreenPoint point) {
+  if (!state.style.follow) {
+    return point;
+  }
+  return {(point.x - state.focus.x) * state.magnify + static_cast<float>(state.width) / 2.0F,
+          (point.y - state.focus.y) * state.magnify + static_cast<float>(state.height) / 2.0F};
 }
 
 }

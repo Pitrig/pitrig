@@ -4,6 +4,7 @@ idf_component_register(
        "src/dashboard_incremental.cpp"
        "src/dashboard_assets.cpp"
        "src/dashboard_screens.cpp"
+       "src/screens_layers.cpp"
        "src/screens_overflow.cpp"
        "src/screens_z_order.cpp"
   INCLUDE_DIRS "include"

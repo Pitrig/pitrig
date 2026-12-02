@@ -1,5 +1,5 @@
 import { useDeviceStore } from '@/features/device/device-store'
-import { stackRankOf, type DropRelation } from '../dashboard-editor'
+import { findWidget, stackRankOf, type DropRelation } from '../dashboard-editor'
 
 export type Dragged = string[]
 
@@ -17,6 +17,17 @@ export interface RowState {
   dropTarget?: DropTarget
   setDropTarget: (target?: DropTarget) => void
   openMenu: (event: React.MouseEvent, id: string) => void
+}
+
+export function areSiblings(
+  draft: ReturnType<typeof useDeviceStore.getState>['draft'],
+  first: string,
+  second: string
+): boolean {
+  const left = findWidget(draft, first)
+  const right = findWidget(draft, second)
+  if (!left || !right || left.screenIndex !== right.screenIndex) return false
+  return left.path.slice(0, -1).join() === right.path.slice(0, -1).join()
 }
 
 export function dropOrder(

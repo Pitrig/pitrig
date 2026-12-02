@@ -7,9 +7,17 @@ import { CONTROL } from '@/features/configuration/inspector/fields'
 import { PropertyRow } from '@/features/configuration/inspector/PropertyRow'
 import { RemoveButton } from '@/features/configuration/inspector/widget-editors'
 import { controlsOf, setSwitchSlot, slotChoicesOf } from '@/features/configuration/dashboard-editor'
-import { removeInput, removePosition, switchPositionsOf } from './inputs-document'
+import { blocksOf } from './blocks'
+import { assignInput, removeInput, removePosition, switchPositionsOf } from './inputs-document'
 import { CaptureButton, InputChip, Lamp } from './input-parts'
-import { inputLit, selectedPosition, useInputTester } from './input-tester'
+import { inputLit, selectedPosition, useInputTester, type InputCapture } from './input-tester'
+
+function positionCapture(index: number): InputCapture {
+  return {
+    key: `position:${index}`,
+    take: (input) => assignInput({ kind: 'position', index }, input)
+  }
+}
 
 export function SwitchSection({ listening }: { listening: boolean }): React.JSX.Element {
   const draft = useDeviceStore((state) => state.draft)
@@ -18,6 +26,7 @@ export function SwitchSection({ listening }: { listening: boolean }): React.JSX.
   const selected = selectedPosition(tester, positions)
   const slot = controlsOf(draft).switch?.slot ?? ''
   const slots = slotChoicesOf(draft)
+  const names = new Map(blocksOf(draft).map((block) => [block.id, block.name]))
   const pages = slots.find((choice) => choice.id === slot)?.pages
   const unassigned = listening ? undefined : t('controls.buttonList.startSimhubToAssign')
   return (
@@ -40,7 +49,7 @@ export function SwitchSection({ listening }: { listening: boolean }): React.JSX.
                 onRemove={() => removeInput(position.id ?? '')}
               />
             ) : (
-              <CaptureButton target={{ kind: 'position', index }} disabled={!listening} title={unassigned} />
+              <CaptureButton capture={positionCapture(index)} disabled={!listening} title={unassigned} />
             )}
             {index === positions.length - 1 ? (
               <RemoveButton
@@ -52,7 +61,7 @@ export function SwitchSection({ listening }: { listening: boolean }): React.JSX.
         ))}
         {positions.length < MAXIMUM_SWITCH_POSITIONS ? (
           <CaptureButton
-            target={{ kind: 'position', index: positions.length }}
+            capture={positionCapture(positions.length)}
             disabled={!listening}
             title={unassigned ?? t('controls.switchSection.turnTheSwitchToThe')}
             label={t('controls.switchSection.addPosition')}
@@ -69,7 +78,7 @@ export function SwitchSection({ listening }: { listening: boolean }): React.JSX.
             value={slot}
             options={[
               { value: '', label: t('controls.switchSection.noSlot') },
-              ...slots.map((choice) => ({ value: choice.id, label: choice.id }))
+              ...slots.map((choice) => ({ value: choice.id, label: names.get(choice.id) ?? choice.id }))
             ]}
             onChange={setSwitchSlot}
           />

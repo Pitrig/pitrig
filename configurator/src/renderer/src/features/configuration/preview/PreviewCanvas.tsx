@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { screensOf } from '@shared/configuration-access'
 import { type DeviceConfiguration, type DisplayDescriptor } from '@shared/device'
-import { GapOverlay, GridOverlay, GuideOverlay, MeasureBadge, SelectionFrame, TargetOutline } from './CanvasOverlays'
+import { GapOverlay, GridOverlay, GuideOverlay, LockBadge, SelectionFrame, TargetOutline } from './CanvasOverlays'
+import { DragBadge } from './DragBadge'
+import { SlotOutline } from './SlotOutline'
+import { useShownPages } from './slot-peek-store'
 import { CanvasContextMenu } from './ContextMenu'
 import { flattenScreen } from './preview-layers'
-import {
-  type WidgetSelection,
-  absolutePlacements,
-  useDashboardEditorStore
-} from '../dashboard-editor'
+import { useCanvasSurface } from './shared-layer-preview'
+import { WidgetLayers } from './WidgetLayers'
+import { type WidgetSelection, absolutePlacements, useDashboardEditorStore } from '../dashboard-editor'
 import {
   type InteractionMode,
   type Placement,
@@ -16,14 +16,17 @@ import {
   marqueeBounds
 } from './canvas-geometry'
 import { useHiddenLayers, useOpenedSlot } from './canvas-layer-state'
-import { SCREEN_BACKGROUND } from './preview-theme'
 import { useLiveRevision } from '@/features/telemetry/live-telemetry'
-import { createLiveValues } from './preview-values'
+import { canvasValues } from './preview-values'
+import { useSampleValuesStore } from './sample-values-store'
 import { resolveGridSize, useSnapStore } from '../editor/snap-store'
 import { drawnBox, unionOf, type CanvasContext } from './canvas-gesture-context'
 import { useCanvasGestures } from './use-canvas-gestures'
 import { useCanvasInsert } from './use-canvas-insert'
 import { useCanvasView } from './use-canvas-view'
+import { useScreenScale } from './use-screen-scale'
+import { openContainer } from './gesture-pick'
+import { isPrimaryPress } from './platform-keys'
 import { CanvasWidgetLayer } from './CanvasWidgetLayer'
 import { ClippedAwayOutlines, ContainerHints, InsertGhost, TapTargets } from './CanvasDecorations'
 import { t } from '@shared/ui-text'
@@ -42,7 +45,8 @@ export function Widgets({
   const extendSelection = useDashboardEditorStore((state) => state.extendSelection)
   const selectMany = useDashboardEditorStore((state) => state.selectMany)
   const activeScreenIndex = useDashboardEditorStore((state) => state.activeScreenIndex)
-  const slotPage = useDashboardEditorStore((state) => state.slotPage)
+  const activeLayerIndex = useDashboardEditorStore((state) => state.activeLayerIndex)
+  const slotPage = useShownPages()
   const drillIn = useDashboardEditorStore((state) => state.drillIn)
   const activeTool = useDashboardEditorStore((state) => state.activeTool)
   const setActiveTool = useDashboardEditorStore((state) => state.setActiveTool)
@@ -50,6 +54,7 @@ export function Widgets({
   const cancelInsert = useDashboardEditorStore((state) => state.cancelInsert)
   const view = useDashboardEditorStore((state) => state.view)
   const locked = useDashboardEditorStore((state) => state.locked)
+  const toggleLocked = useDashboardEditorStore((state) => state.toggleLocked)
   const hidden = useDashboardEditorStore((state) => state.hidden)
   const snap = useSnapStore()
   const [menu, setMenu] = useState<{
@@ -59,10 +64,12 @@ export function Widgets({
     at?: { x: number; y: number }
   }>()
   const revision = useLiveRevision()
-  const values = useMemo(() => createLiveValues(revision), [revision])
+  const sampled = useSampleValuesStore((state) => state.enabled)
+  const values = useMemo(() => canvasValues(revision, sampled), [revision, sampled])
   const placements = useMemo(() => absolutePlacements(configuration), [configuration])
-  const screen = screensOf(configuration)[activeScreenIndex]
-  const screenBackground = screen?.background_color ?? SCREEN_BACKGROUND
+  const surface = useCanvasSurface(configuration, activeScreenIndex, activeLayerIndex, slotPage)
+  const screen = surface.surface
+  const screenBackground = surface.background
   const layers = useMemo(
     () => flattenScreen(screen, slotPage, screenBackground),
     [screen, slotPage, screenBackground]
@@ -100,6 +107,7 @@ export function Widgets({
   }
 
   const { spaceHeld } = useCanvasView(svgRef, display)
+  const screenScale = useScreenScale(svgRef, view)
   const { insertAt, fittedInsert, placePendingInsert, updateGhost } = useCanvasInsert(
     context,
     pendingInsert,
@@ -116,7 +124,6 @@ export function Widgets({
       event.preventDefault()
       event.stopPropagation()
       if (widgetId && !selectedIds.includes(widgetId)) select({ type: 'widget', id: widgetId })
-      if (!widgetId) select({ type: 'screen' })
       setMenu({
         x: event.clientX,
         y: event.clientY,
@@ -139,7 +146,7 @@ export function Widgets({
 
   const gestureIdle = useCallback(
     (event: React.PointerEvent): boolean =>
-      activeTool === 'select' && !pendingInsert && !spaceHeld && event.button !== 1,
+      activeTool === 'select' && !pendingInsert && !spaceHeld && isPrimaryPress(event),
     [activeTool, pendingInsert, spaceHeld]
   )
 
@@ -147,6 +154,7 @@ export function Widgets({
   const viewHeight = display.height / view.zoom
   const band = gestures.marquee ? marqueeBounds(gestures.marquee) : undefined
   const drawing = gestures.draw ? drawnBox(gestures.draw.start, gestures.draw.current) : undefined
+  const lockedPlacement = gestures.hoverLocked ? placements.get(gestures.hoverLocked) : undefined
   const highlightedBoxes = gestures.feedback.highlighted
     .map((id) => placements.get(id))
     .filter((box): box is Placement => box !== undefined)
@@ -169,9 +177,12 @@ export function Widgets({
       onPointerUp={gestures.finishPointer}
       onPointerCancel={gestures.cancelPointer}
       onPointerDown={gestures.beginBackground}
+      onPointerLeave={gestures.leavePointer}
+      onDoubleClick={(event) => openContainer(context, event)}
       onContextMenu={(event) => openMenu(event)}
     >
       <rect width={display.width} height={display.height} fill={screenBackground} />
+      <WidgetLayers layers={surface.backdrop} values={values} opacity={0.35} />
       {snap.snapToGrid ? <GridOverlay display={display} size={gridSize} zoom={view.zoom} /> : null}
       <ContainerHints
         layers={layers}
@@ -200,6 +211,7 @@ export function Widgets({
           />
         )
       })}
+      <WidgetLayers layers={surface.overlay} values={values} />
       <ClippedAwayOutlines
         layers={layers}
         placements={placements}
@@ -219,12 +231,13 @@ export function Widgets({
         />
       ))}
       <TargetOutline boxes={highlightedBoxes} zoom={view.zoom} />
+      <SlotOutline configuration={configuration} placements={placements} scale={screenScale} top={view.panY} right={view.panX + viewWidth} />
       <GuideOverlay guides={gestures.feedback.guides} zoom={view.zoom} />
       <GapOverlay gaps={gestures.feedback.gaps} zoom={view.zoom} />
       {primaryLocked ? null : groupPlacement ? (
         <SelectionFrame
           placement={groupPlacement}
-          zoom={view.zoom}
+          scale={screenScale}
           group
           onResize={(event, mode) => {
             if (selection) gestures.beginInteraction(event, selection, mode, groupPlacement)
@@ -233,7 +246,7 @@ export function Widgets({
       ) : selection && primaryPlacement ? (
         <SelectionFrame
           placement={primaryPlacement}
-          zoom={view.zoom}
+          scale={screenScale}
           onResize={(event, mode) =>
             gestures.beginInteraction(event, selection, mode, primaryPlacement)
           }
@@ -249,12 +262,12 @@ export function Widgets({
           pointerEvents="none"
         />
       ) : null}
-      {gestures.feedback.badge ? (
-        <MeasureBadge
-          placement={gestures.feedback.badge.placement}
-          mode={gestures.feedback.badge.mode}
-          display={display}
-          zoom={view.zoom}
+      {gestures.hoverLocked && lockedPlacement ? (
+        <LockBadge
+          placement={lockedPlacement}
+          scale={screenScale}
+          label={t('canvas.gesture.unlock', { widget: gestures.hoverLocked })}
+          onUnlock={() => toggleLocked(gestures.hoverLocked as string)}
         />
       ) : null}
       {fittedInsert && insertAt ? (
@@ -271,6 +284,7 @@ export function Widgets({
         />
       ) : null}
     </svg>
+    <DragBadge feedback={gestures.feedback} />
     {menu ? (
       <CanvasContextMenu
         x={menu.x}

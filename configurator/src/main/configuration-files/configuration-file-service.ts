@@ -18,6 +18,7 @@ import { parseDeviceConfigurationJson } from '../device/configuration-json'
 import type { RecentConfigurations } from '../configs/recent-configurations'
 import { isDashboardFile, type DashboardFileService } from '../dashboard-files/dashboard-file-service'
 import { writeFileAtomic } from '../write-file-atomic'
+import { writeErrorText } from './write-error-text'
 import { t } from '@shared/ui-text'
 
 export class ConfigurationFileService {
@@ -121,10 +122,7 @@ export class ConfigurationFileService {
         value: { saved: true, fileName: basename(result.filePath) }
       }
     } catch (error) {
-      return failure(
-        'write_failed',
-        error instanceof Error ? error.message : t('configs.configurationFileService.failedToSaveTheConfiguration')
-      )
+      return failure('write_failed', writeErrorText(error))
     }
   }
 }

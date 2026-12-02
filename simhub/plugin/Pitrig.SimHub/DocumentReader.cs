@@ -13,20 +13,23 @@ namespace Pitrig.SimHub
         private const string UnknownDocument = ControlProtocol.ControlPrefix + "ERR:unknown_document";
         private const string ErrorReply = ControlProtocol.ControlPrefix + "ERR:";
         private const string Modules = "modules";
+        private const string Dashboard = "dashboard";
 
-        private static readonly string[] Everything = { "dashboard", Modules };
+        private static readonly string[] Everything = { Dashboard, Modules };
         private static readonly string[] ModulesOnly = { Modules };
 
         private readonly string[] names;
         private readonly string[] documents;
+        private readonly FieldBoards catalog;
         private readonly double startedAt;
         private int current;
         private double sentAt = double.NaN;
         private double sendAt;
 
-        public DocumentReader(double now, bool withDashboard)
+        public DocumentReader(double now, bool withDashboard, FieldBoards catalog)
         {
             names = withDashboard ? Everything : ModulesOnly;
+            this.catalog = catalog;
             documents = new string[names.Length];
             startedAt = now;
             sendAt = now;
@@ -38,9 +41,15 @@ namespace Pitrig.SimHub
 
         public int Bytes => documents.Sum(document => document?.Length ?? 0);
 
-        public int[] Fields => Subscription.Of(documents);
+        public int[] Fields => Subscription.Of(catalog, documents);
 
-        public InputMapping Mapping => InputMapping.Parse(documents[Array.IndexOf(names, Modules)]);
+        public InputMapping Mapping => InputMapping.Parse(Document(Modules), Document(Dashboard));
+
+        private string Document(string name)
+        {
+            var index = Array.IndexOf(names, name);
+            return index < 0 ? null : documents[index];
+        }
 
         public double Elapsed(double now)
         {

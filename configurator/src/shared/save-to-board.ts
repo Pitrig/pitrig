@@ -47,6 +47,7 @@ export interface SaveToBoardError {
   code:
     | 'invalid_configuration'
     | 'busy'
+    | 'cancelled'
     | 'device_error'
     | 'font_upload_failed'
     | 'image_upload_failed'

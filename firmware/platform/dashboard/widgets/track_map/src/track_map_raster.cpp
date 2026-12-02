@@ -3,6 +3,8 @@
 #include <algorithm>
 #include <cmath>
 
+#include "application_configuration.hpp"
+
 namespace pitrig::dashboard::track_map_widget::raster {
 namespace {
 
@@ -95,6 +97,7 @@ void Layer::cover(const std::int32_t x, const std::int32_t y, const float amount
 }
 
 void Layer::paint(const std::uint32_t rgb) {
+  const std::uint32_t alpha = configuration::color_alpha(rgb);
   for (std::int32_t y = top_; y <= bottom_; ++y) {
     for (std::int32_t x = left_; x <= right_; ++x) {
       std::uint8_t& covered = coverage_[static_cast<std::size_t>(y * width_ + x)];
@@ -102,7 +105,7 @@ void Layer::paint(const std::uint32_t rgb) {
         continue;
       }
       std::uint16_t& pixel = pixels_[static_cast<std::size_t>(y * stride_ + x)];
-      pixel = blend(pixel, rgb, covered);
+      pixel = blend(pixel, rgb, static_cast<std::uint8_t>(covered * alpha / kFull));
       covered = 0;
     }
   }

@@ -17,10 +17,8 @@ import {
   OptionalColorField,
   SelectInput
 } from '@/features/configuration/inspector/fields'
-import {
-  AddButton,
-  RemoveButton
-} from '@/features/configuration/inspector/widget-editors'
+import { AddButton } from '@/features/configuration/inspector/widget-editors'
+import { RemoveButton } from './RemoveButton'
 import { t } from '@shared/ui-text'
 import { Subsection } from './Subsection'
 import {

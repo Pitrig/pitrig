@@ -9,7 +9,8 @@ import {
   type WidgetAction,
   type WidgetConfiguration
 } from '../configuration-schema'
-import { arrayOf, isTextWidget, pagesOf, widgetSources } from '../configuration-access'
+import { arrayOf, isTextWidget, pagesOf } from '../configuration-access'
+import { widgetSources } from '../telemetry-bindings'
 import { MAXIMUM_HOLD_MS } from '../widget-conditions'
 import { badBinding, badEnum, badList, type UnknownNames } from './values'
 import { t } from '../ui-text'
@@ -111,7 +112,7 @@ export function findSlotError(
   if (pages.length > MAXIMUM_SLOT_PAGES) {
     return t('validation.widgetRules.labelHasLengthPagesThe', { label: label, length: pages.length, mAXIMUM_SLOT_PAGES: MAXIMUM_SLOT_PAGES })
   }
-  if (!pages.some((page) => page.in_loop !== false)) {
+  if (!pages.some((page) => page.in_loop !== false && page.loop_while !== true)) {
     return t('validation.widgetRules.labelHasNoPageIn', { label: label })
   }
   for (const [index, page] of pages.entries()) {
@@ -139,10 +140,26 @@ function findSlotPageError(
     return t('validation.widgetRules.whereDismissesForATime', { where })
   }
   const trigger = page.trigger ?? 'none'
+  const step = page.change_step ?? 0
+  if (!Number.isFinite(step) || step < 0) {
+    return t('validation.widgetRules.whereCountsANegativeStep', { where })
+  }
+  if (page.loop_while === true && (trigger !== 'none' || page.in_loop === false)) {
+    return t('validation.widgetRules.whereLoopsWhileOutOfLoop', { where })
+  }
+  if (trigger === 'none' && page.loop_while === true) {
+    if (!page.source?.binding || rules === 0 || duration > 0 || step > 0) {
+      return t('validation.widgetRules.whereLoopsWhileNeedsRules', { where })
+    }
+    return badBinding(page.source.binding, '', where, t('validation.widgetValues.theSource'), unknownNames)
+  }
   if (trigger === 'none') {
-    return rules > 0 || duration > 0
+    return rules > 0 || duration > 0 || step > 0
       ? t('validation.widgetRules.whereHasNoTriggerSo', { where: where })
       : undefined
+  }
+  if (step > 0 && trigger !== 'value_changed') {
+    return t('validation.widgetRules.whereStepsWithoutAChange', { where })
   }
   if (!page.source?.binding) {
     return t('validation.widgetRules.whereHasATriggerBut', { where: where })

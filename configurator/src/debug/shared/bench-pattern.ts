@@ -26,6 +26,9 @@ import type {
   WidgetConfiguration,
   WidgetPlacement
 } from '@shared/configuration-schema'
+import { withLabelSets } from '@shared/value-labels'
+
+const GEAR_FIELD = 'transmission.gear_number'
 
 export interface BenchPatternOptions {
   board: BoardId
@@ -52,7 +55,8 @@ export function buildBenchDashboard(options: BenchPatternOptions): DashboardDocu
     board: options.board,
     dashboard: {
       transition: 'none',
-      screens: [{ id: 'bench', background_color: BENCH_COLORS.screen, widgets }]
+      screens: [{ id: 'bench', background_color: BENCH_COLORS.screen, widgets }],
+      labels: withLabelSets(undefined, [GEAR_FIELD])
     }
   }
 }
@@ -63,7 +67,7 @@ function allWidgets(context: BenchPatternContext): WidgetConfiguration[] {
   const widgets: WidgetConfiguration[] = [
     valueText(context, 'b_speed', tile(0, 0, 4, 1), 'vehicle.speed', { title: 'Speed' }),
     lapText(context, 'b_lap', tile(4, 0, 4, 1)),
-    valueText(context, 'b_gear', tile(8, 0, 4, 1), 'transmission.gear', {
+    valueText(context, 'b_gear', tile(8, 0, 4, 1), GEAR_FIELD, {
       title: 'Gear',
       alignment: 'center'
     }),
@@ -138,7 +142,7 @@ function allWidgets(context: BenchPatternContext): WidgetConfiguration[] {
       line_width_px: 2,
       traces: [
         {
-          source: { binding: 'session.lap.delta' },
+          source: { binding: 'session.lap.delta_best' },
           minimum: -2_000,
           maximum: 2_000,
           line_color: BENCH_COLORS.violet

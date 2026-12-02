@@ -21,6 +21,7 @@ struct Panel {
 };
 
 [[nodiscard]] std::string_view effect_text(const configuration::LedEffect& effect,
+                                           const configuration::FieldLabelSet* labels,
                                            const telemetry::TelemetryRead& read,
                                            std::span<char> scratch);
 

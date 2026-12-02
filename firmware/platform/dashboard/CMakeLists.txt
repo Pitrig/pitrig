@@ -40,6 +40,8 @@ set(component_sources
     "widgets/track_map/src/track_map_projection.cpp"
     "widgets/track_map/src/track_map_raster.cpp"
     "widgets/track_map/src/track_map_widget.cpp"
+    "widgets/table/src/table_drawing.cpp"
+    "widgets/table/src/table_widget.cpp"
     "src/widget_descriptor.cpp")
 set(component_include_dirs
     "include"
@@ -60,7 +62,8 @@ set(component_include_dirs
     "widgets/shape/include"
     "widgets/slot/include"
     "widgets/text/include"
-    "widgets/track_map/include")
+    "widgets/track_map/include"
+    "widgets/table/include")
 
 set(boot_splash_assets
     "assets/boot_splash/logo_480x480.rgb565"

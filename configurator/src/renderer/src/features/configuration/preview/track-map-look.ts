@@ -1,3 +1,4 @@
+import { cssColor } from '@shared/color-alpha'
 import type { RgbColor, TrackMapWidgetConfiguration } from '@shared/configuration-schema'
 import { TRACK_MAP_ROLES, type TrackMapCar } from '@shared/track-map-codec'
 import { paintedColor } from './preview-geometry-paint'
@@ -11,7 +12,12 @@ export const TRACK_MAP_DEFAULTS = {
   playerSizePx: 12,
   fitRotation: true,
   rotationDeg: 0,
-  refreshMs: 25
+  refreshMs: 25,
+  followZoomPercent: 300,
+  zoomOutFrom: 100,
+  zoomOutTo: 300,
+  zoomOutPercent: 0,
+  positionSizePx: 10
 } as const satisfies Record<string, RgbColor | number | boolean>
 
 const HALF_STRENGTH = 0.5
@@ -41,14 +47,14 @@ export interface CarPaint {
 
 export function trackMapLook(configuration: TrackMapWidgetConfiguration): TrackMapLook {
   return {
-    line: configuration.line_color ?? TRACK_MAP_DEFAULTS.lineColor,
+    line: cssColor(configuration.line_color ?? TRACK_MAP_DEFAULTS.lineColor) as string,
     lineWidth: configuration.line_width_px ?? TRACK_MAP_DEFAULTS.lineWidthPx,
     sectorMark: paintedColor(configuration.sector_mark_color),
     pitLane: paintedColor(configuration.pit_lane_color),
     finish: paintedColor(configuration.finish_line_color),
-    car: configuration.car_color ?? TRACK_MAP_DEFAULTS.carColor,
+    car: cssColor(configuration.car_color ?? TRACK_MAP_DEFAULTS.carColor) as string,
     carSize: configuration.car_size_px ?? TRACK_MAP_DEFAULTS.carSizePx,
-    player: configuration.player_color ?? TRACK_MAP_DEFAULTS.playerColor,
+    player: cssColor(configuration.player_color ?? TRACK_MAP_DEFAULTS.playerColor) as string,
     playerSize: configuration.player_size_px ?? TRACK_MAP_DEFAULTS.playerSizePx,
     playerRing: paintedColor(configuration.player_border_color),
     roles: {

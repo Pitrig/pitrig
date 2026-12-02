@@ -40,7 +40,7 @@ namespace Pitrig.SimHub
             restarted = true;
         }
 
-        public void Collect(FieldValues values, double now, ILineSink sink)
+        public void Collect(IFieldSource values, double now, ILineSink sink)
         {
             var request = Interlocked.Exchange(ref requested, null);
             if (request != null)

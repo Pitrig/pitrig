@@ -5,9 +5,9 @@
 namespace pitrig::controls {
 namespace {
 
-constexpr std::string_view kButtonsField = "input.buttons";
-constexpr std::string_view kPositionField = "input.switch";
-constexpr std::string_view kElapsedField = "session.time_elapsed";
+constexpr std::string_view kButtonsField = telemetry::system_fields::kInputButtons.wire;
+constexpr std::string_view kPositionField = telemetry::system_fields::kInputSwitch.wire;
+constexpr std::string_view kElapsedField = telemetry::system_fields::kSessionTimeElapsed.wire;
 
 [[nodiscard]] std::uint8_t screen_of(const configuration::DashboardConfiguration& dashboard,
                                      const std::string_view id) {
@@ -70,6 +70,7 @@ void build_plan(const configuration::DashboardConfiguration& dashboard,
     const configuration::ControlRule& source = controls.rules[index];
     Rule& rule = plan.rules[plan.rule_count++];
     rule.screen = screen_of(dashboard, configuration::text_view(source.screen));
+    rule.trigger = source.trigger;
     rule.source = registry.resolve(configuration::value_binding_view(source.source.binding));
     rule.condition_count = source.condition_count;
     for (std::size_t condition = 0; condition < source.condition_count; ++condition) {

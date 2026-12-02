@@ -128,12 +128,40 @@ bool Registry::has_family(const font_assets::FamilyId& family) const {
 }
 
 const Registry::Family* Registry::find_family(const font_assets::FamilyId& family) const {
+  const std::uint8_t index = family_index(family);
+  return index == kNoFamily ? nullptr : &families_[index];
+}
+
+std::uint8_t Registry::family_index(const font_assets::FamilyId& family) const {
   for (std::size_t index = 0; index < family_count_; ++index) {
     if (families_[index].id == family) {
-      return &families_[index];
+      return static_cast<std::uint8_t>(index);
     }
   }
-  return nullptr;
+  return kNoFamily;
+}
+
+std::optional<Registry::FontKey> Registry::key_of(const FontSpec& spec) const {
+  const std::uint8_t family = family_index(spec.family);
+  if (family == kNoFamily) {
+    return std::nullopt;
+  }
+  FontKey key{.size_px = spec.size_px, .family = family};
+  if (font_assets::has_fallback(spec)) {
+    key.fallback = family_index(spec.fallback);
+    if (key.fallback == kNoFamily) {
+      return std::nullopt;
+    }
+  }
+  return key;
+}
+
+FontSpec Registry::spec_of(const FontKey& key) const {
+  FontSpec spec{.family = families_[key.family].id, .size_px = key.size_px};
+  if (key.fallback != kNoFamily) {
+    spec.fallback = families_[key.fallback].id;
+  }
+  return spec;
 }
 
 bool Registry::acquire(const FontSpec& spec) {
@@ -155,6 +183,9 @@ bool Registry::acquire(const FontSpec& spec) {
       return false;
     }
     fallback = resolve(spare);
+    if (font_count_ == fonts_.size()) {
+      return false;
+    }
   }
 
   lv_font_t* const font = lv_tiny_ttf_create_data_ex(family->bytes.data(), family->bytes.size(),
@@ -167,7 +198,7 @@ bool Registry::acquire(const FontSpec& spec) {
     return false;
   }
   font->fallback = fallback;
-  fonts_[font_count_] = {.spec = spec, .lv_font = font};
+  fonts_[font_count_] = {.key = *key_of(spec), .lv_font = font};
   ++font_count_;
 
   CharacterSet characters;
@@ -207,8 +238,12 @@ void Registry::warm(const FontSpec& spec, const std::span<const char> characters
 }
 
 const lv_font_t* Registry::resolve(const FontSpec& spec) const {
+  const std::optional<FontKey> key = key_of(spec);
+  if (!key.has_value()) {
+    return nullptr;
+  }
   for (std::size_t index = 0; index < font_count_; ++index) {
-    if (fonts_[index].spec == spec) {
+    if (fonts_[index].key == *key) {
       return fonts_[index].lv_font;
     }
   }

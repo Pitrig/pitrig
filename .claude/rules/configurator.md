@@ -71,7 +71,7 @@ orchestrator, live apply and the Configs page see three —
 `features/templates/DashboardSection.tsx` and `shared/configuration-validate.ts`
 each work a document at a time, and `app/workspace/WorkspaceRail.tsx` marks the
 rail from the same answer. The draft owns its board identity and works fully
-disconnected; "Load from board" is the explicit discard, and which board
+disconnected; "Load from board" replaces it, undoably, and which board
 is authored while nothing is plugged in is `offlineBoard` in the device store.
 Modules is authored the same way — the same `createConfiguration` /
 `openConfigurationFile`, the same `BoardPicker` — and on a board that publishes
@@ -138,7 +138,8 @@ draft's bindings, or every field while the catalog table is mounted or the board
 holds a document from a newer Pitrig — and with
 it whether the Controls page (`features/controls/`) wants the plugin's
 `@PT:INPUT` reports and the draft's `inputs`, which `PluginHandover` sends as
-`button`/`position` lines while it holds a board.
+`button`/`position` lines while it holds a board, with `described`, `name`,
+`does` and `turns` lines for the plugin's Buttons tab.
 
 In the renderer the table lives outside React in
 `features/telemetry/live-telemetry.ts`; a snapshot bumps a revision at most once
@@ -147,8 +148,8 @@ so nothing re-renders while the bridge is stopped. `PreviewCanvas` reads live
 values per frame and the lamp preview (`features/modules/LedPreview.tsx` over
 `preview-values.ts`) with it, while the catalog table in
 `features/protocol/CatalogSection.tsx` reads them on the slower revision.
-`WidgetLayers` backs template thumbnails and the insert ghost and stays on
-placeholders.
+`WidgetLayers` backs template thumbnails (sample values) and the insert ghost
+(placeholders).
 
 ## Save to board
 
@@ -222,7 +223,7 @@ there, listed with its author's credit in `bundled-templates.ts` and opened by
 `bundled-template-library.ts` through the dashboard file service, so `Use` and
 `Add` (`templates:adopt`) bring its images into the library. Entries there that
 share a `variant.family` are listed as one summary carrying `variants`, and the
-card's `Use` and `Add` ask which version through `VariantDialog`. A saved
+card's `Use` and `Add` ask which version through `VariantDialog`; a template whose file carries the optional `settings` section (two slots' pages and named choices, authored in the editor) then lets `Use` ask through `PartsDialog` and `shared/template-parts.ts` (ADR 0023). A saved
 template's card writes its file out through `templates:share`, and each
 section's Open adds a received one through `templates:import`.
 

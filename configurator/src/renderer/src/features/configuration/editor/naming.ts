@@ -1,7 +1,7 @@
-import { allWidgetsOf, screensOf } from '@shared/configuration-access'
+import { allWidgetsOf, layersOf, screensOf } from '@shared/configuration-access'
 import { WIDGET_ID_CAPACITY } from '@shared/configuration-schema'
 import { findWidget, mutateDraftConfiguration } from './document'
-import { ensureScreen } from './screens'
+import { ensureScreen, renameScreenInLayers } from './screens'
 import { useDashboardEditorStore } from './store'
 import { useDeviceStore } from '@/features/device/device-store'
 
@@ -25,10 +25,11 @@ export function renameScreen(index: number, name: string): boolean {
   const current = screens[index]?.id
   if (!configuration || !screens[index] || trimmed.length === 0 || trimmed === current) return false
   if (new TextEncoder().encode(trimmed).byteLength >= WIDGET_ID_CAPACITY) return false
-  if (screens.some((screen) => screen.id === trimmed)) return false
+  if ([...screens, ...layersOf(configuration)].some((surface) => surface.id === trimmed)) return false
   mutateDraftConfiguration((next) => {
     const screen = ensureScreen(next, index)
     screen.id = trimmed
+    if (current !== undefined) renameScreenInLayers(next, current, trimmed)
     for (const target of allWidgetsOf(next)) {
       if (target.action?.type === 'goto_screen' && target.action.screen === current) {
         target.action = { ...target.action, screen: trimmed }

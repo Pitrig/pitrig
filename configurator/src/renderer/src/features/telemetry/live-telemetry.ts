@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { deriveValue, derivedEntryOf } from '@shared/telemetry-derived'
 
 import {
   emptySnapshot,
@@ -92,6 +93,8 @@ export function telemetryIsLive(): boolean {
 
 export function readLiveValue(binding: string | undefined): TelemetryValue {
   if (!live || binding === undefined) return UNAVAILABLE
+  const derived = derivedEntryOf(binding)
+  if (derived?.derived) return deriveValue(derived, readLiveValue(derived.derived.from))
   const slot = slotOfName(binding)
   return slot === undefined ? UNAVAILABLE : valueOfSlot(table, slot)
 }

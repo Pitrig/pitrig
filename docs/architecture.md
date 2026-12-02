@@ -508,11 +508,15 @@ every other complete line — terminator stripped, bounded at
 `telemetry::kMaximumTelemetryLineLength` — to the telemetry protocol, which
 decodes it and holds no partial line of its own.
 
-Telemetry ingestion is split into an immutable registry and mutable state. The
-registry defines protocol-neutral field names and types. Protocols bind source
-identifiers to registry handles once during startup. The state stores current
-typed values in fixed slots indexed by those handles. Modules and widgets read
-only pre-bound handles; periodic paths perform no name lookup.
+Telemetry ingestion is split into a registry and mutable state. The firmware
+knows no field names: the registry takes its fields from the running documents'
+tables, wire id and type for each, plus the ten system fields it reads itself,
+and swaps its wire-id lookup atomically when an `APPLY` changes a table, keeping
+the slot of every field both tables share (ADR 0051). The protocol resolves each
+line's wire id through it. The state stores current typed values in fixed slots
+indexed by handles that carry a generation, so a handle a table dropped reads
+unavailable. Modules and widgets read only pre-bound handles; periodic paths
+perform no name lookup.
 
 ---
 

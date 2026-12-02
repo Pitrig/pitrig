@@ -16,10 +16,8 @@ import {
   SelectField,
   SelectInput
 } from '@/features/configuration/inspector/fields'
-import {
-  AddButton,
-  RemoveButton
-} from '@/features/configuration/inspector/widget-editors'
+import { AddButton } from '@/features/configuration/inspector/widget-editors'
+import { RemoveButton } from './RemoveButton'
 import { t } from '@shared/ui-text'
 import { Subsection } from './Subsection'
 import { wholeValue } from './field-values'
@@ -178,13 +176,13 @@ export function EffectGate({
           }
         />
         {showsThrough ? (
-          <div className="flex items-center gap-2 rounded border border-amber-500/30 bg-amber-500/10 p-2 text-[11px] text-amber-200">
+          <div className="flex items-center gap-2 rounded border border-amber-500/30! bg-amber-500/10 p-2 text-[11px] text-amber-200">
             <span className="min-w-0 flex-1">
               {t('modules.effectGate.betweenFlashesNamesShowThrough', { names: showsThrough })}
             </span>
             <button
               type="button"
-              className="flex-none rounded border border-amber-500/40 px-1.5 py-0.5 hover:bg-amber-500/20"
+              className="flex-none rounded border border-amber-500/40! px-1.5 py-0.5 hover:bg-amber-500/20"
               onClick={() => update((next) => { next.background_color = '#000000' })}
             >
               {t('modules.effectGate.coverThem')}

@@ -25,6 +25,7 @@ import {
   MAXIMUM_TEMPLATE_FILE_SIZE,
   MAXIMUM_TEMPLATE_NAME
 } from '../../shared/templates'
+import { templatePartsOf } from '../../shared/template-parts'
 import { isOlder } from '../../shared/version-compare'
 import { parseDeviceConfigurationJson, parseDeviceConfigurationValue } from '../device/configuration-json'
 import { parseTemplateDocument } from '../templates/template-documents'
@@ -47,6 +48,7 @@ export interface DashboardFileDraft {
   description?: string
   configuration: DeviceConfiguration
   template?: DashboardFileTemplate
+  settings?: unknown
 }
 
 export interface EncodedDashboardFile {
@@ -115,6 +117,7 @@ export class DashboardFileService {
       createdWith: { app: this.appVersion(), schema: CONFIGURATION_SCHEMA_VERSION },
       ...(draft.template ? { template: draft.template } : {}),
       configuration: draft.configuration,
+      ...(draft.settings !== undefined ? { settings: draft.settings } : {}),
       images,
       fonts
     })
@@ -170,8 +173,9 @@ export class DashboardFileService {
     }
 
     let dashboard: DeviceConfiguration
+    const converted = { removed: [] as string[], review: [] as string[] }
     try {
-      dashboard = documentOf(parseDeviceConfigurationValue(content.configuration, 'stored'), 'dashboard')
+      dashboard = documentOf(parseDeviceConfigurationValue(content.configuration, 'stored', converted), 'dashboard')
     } catch (error) {
       if (this.isNewer(content.createdWith)) {
         return failure('newer_file', t('share.file.newerVersion', { version: content.createdWith?.app ?? '?' }))
@@ -179,9 +183,12 @@ export class DashboardFileService {
       return failure('invalid_file', error instanceof Error ? error.message : t('share.file.damaged'))
     }
 
-    const report = emptyOpenReport()
+    const report = { ...emptyOpenReport(), fieldsRemoved: converted.removed, fieldsToCheck: converted.review }
     const fonts = await importFonts(documentFamilyIds(dashboard), content.fonts, this.libraries, report)
-    const images = await importImages(documentImageIds(dashboard), content.images, this.libraries, report)
+    const carried = content.images.map((image) => image.id)
+    const imageIds = [...new Set([...documentImageIds(dashboard), ...carried])]
+    const images = await importImages(imageIds, content.images, this.libraries, report)
+    const parts = templatePartsOf(content.settings)
     report.fontsRenamed = [...fonts].map(([from, to]) => ({ from, to }))
     report.imagesRenamed = [...images].map(([from, to]) => ({ from, to }))
     if (report.fontsAdded.length > 0) this.fontsChanged()
@@ -191,6 +198,7 @@ export class DashboardFileService {
         name: content.name,
         ...(content.description ? { description: content.description } : {}),
         configuration: renameDocumentAssets(dashboard, { images, fonts }),
+        ...(parts ? { parts } : {}),
         report
       }
     }

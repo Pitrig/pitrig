@@ -179,17 +179,20 @@ void Correction::apply(configuration::ApplicationConfiguration& configuration) c
   };
   assign(kBlack);
   assign(kWhite);
+  const auto corrected = [&](const std::uint32_t rgb) {
+    for (std::size_t index = 0; index < count; ++index) {
+      if (remembered[index].authored == rgb) {
+        return remembered[index].corrected;
+      }
+    }
+    return assign(rgb);
+  };
   auto visit = [&](std::uint32_t& color) {
     if (color == configuration::kTransparentColor) {
       return;
     }
-    for (std::size_t index = 0; index < count; ++index) {
-      if (remembered[index].authored == color) {
-        color = remembered[index].corrected;
-        return;
-      }
-    }
-    color = assign(color);
+    color = configuration::with_alpha(corrected(configuration::color_rgb(color)),
+                                      configuration::color_alpha(color));
   };
   configuration::for_each_dashboard_color(configuration, visit);
 }

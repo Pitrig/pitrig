@@ -36,7 +36,7 @@ namespace Pitrig.SimHub
         private const string BusyReply = ControlProtocol.ControlPrefix + "ERR:busy";
         private const string ErrorReply = ControlProtocol.ControlPrefix + "ERR:";
 
-        private readonly FieldValues values;
+        private readonly PortValues values;
         private readonly InputState inputs;
         private readonly PortMemory ports;
         private readonly int[] handedFields;
@@ -51,6 +51,7 @@ namespace Pitrig.SimHub
         private readonly Thread thread;
         private volatile NativeSerial serial;
         private DocumentReader documents;
+        private FieldBoards catalog = FieldBoards.V2;
         private volatile bool stopping;
         private int state;
         private int length;
@@ -64,7 +65,7 @@ namespace Pitrig.SimHub
             BaudRate = baudRate;
             this.handedFields = handedFields;
             this.rememberedFields = rememberedFields;
-            this.values = values;
+            this.values = new PortValues(values, inputs, portName);
             this.inputs = inputs;
             thread = new Thread(Run) { IsBackground = true, Name = "Pitrig " + portName };
         }
@@ -86,6 +87,8 @@ namespace Pitrig.SimHub
         public int[] Fields => stream.Indices;
 
         public bool Finished => !thread.IsAlive;
+
+        private int[] Handed => catalog == FieldBoards.V2 ? handedFields : null;
 
         public void Start()
         {
@@ -133,9 +136,10 @@ namespace Pitrig.SimHub
                     Idle();
                     return;
                 }
-                documents = new DocumentReader(clock.Elapsed.TotalMilliseconds, handedFields == null);
-                Subscribe(handedFields ?? rememberedFields ?? new int[0],
-                    handedFields != null ? "the configurator" : rememberedFields != null ? "the last session" : "nowhere yet");
+                catalog = info.Catalog;
+                documents = new DocumentReader(clock.Elapsed.TotalMilliseconds, Handed == null, catalog);
+                Subscribe(CatalogIndex.ServedTo(Handed ?? rememberedFields ?? new int[0], catalog),
+                    Handed != null ? "the configurator" : rememberedFields != null ? "the last session" : "nowhere yet");
                 SetState(BoardState.Streaming);
                 Stream();
             }
@@ -226,7 +230,7 @@ namespace Pitrig.SimHub
                 PluginTrace.Event(PortName, $"documents read in {reader.Elapsed(now):0} ms, {reader.Bytes} bytes, " +
                                             $"{reader.BusyRetries} busy answers repeated");
                 inputs.Map(PortName, reader.Mapping);
-                if (handedFields == null) Subscribe(reader.Fields, "the documents");
+                if (Handed == null) Subscribe(reader.Fields, "the documents");
                 return;
             }
             if (reader.Failed(now))

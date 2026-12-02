@@ -4,33 +4,21 @@ import { useMemo, useState } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { EmptyState, PageSection } from '@/app/workspace/PageShell'
-import { transferReportLines } from '@/features/configuration/transfer-report'
-import { useDashboardEditorStore } from '@/features/configuration/dashboard-editor'
 import { useEditorPanelStore } from '@/features/configuration/editor/panel-store'
 import { useDeviceStore } from '@/features/device/device-store'
-import {
-  collectFontRequirements,
-  missingFontFamilies
-} from '@/features/font-library/font-requirements'
-import { useFontLibraryStore } from '@/features/font-library/font-library-store'
-import type { DeviceConfiguration } from '@shared/device'
-import type { LayoutTransferResult } from '@shared/layout-transfer'
-import { displaySize } from '@/features/configuration/board-labels'
+import { boardName, displaySize } from '@/features/configuration/board-labels'
 import type { DashboardTemplateSummary } from '@shared/templates'
-import { useOpenReportStore } from '@/features/dashboard-files/open-report-store'
-import { describeAssets } from '@/features/dashboard-files/open-dashboard'
-import { adoptDashboard } from './adopt-dashboard'
 import { CreditLink } from './CreditLink'
 import { DashboardThumbnail } from './DashboardThumbnail'
 import { DashboardListControls } from './DashboardListControls'
-import { effectiveBoard, listedDashboards } from './dashboard-listing'
+import { effectiveBoard, listedDashboards, splitForBoard } from './dashboard-listing'
 import { TemplateCard } from './TemplateCard'
 import { OpenTemplateFileButton, ShareTemplateButton } from './TemplateFileButtons'
 import { VariantDialog } from './VariantDialog'
+import { useDashboardTemplate } from './use-dashboard-template'
 import { useInsertScreenStore } from './insert-screen-store'
 import { NO_TEMPLATES, useTemplatesStore } from './templates-store'
 import { t } from '@shared/ui-text'
-import { confirmAction } from '@/components/ui/confirm-store'
 
 export function DashboardSection({
   busy,
@@ -45,85 +33,97 @@ export function DashboardSection({
 }): React.JSX.Element {
   const session = useDeviceStore((state) => state.session)
   const draft = useDeviceStore((state) => state.draft)
+  const offlineBoard = useDeviceStore((state) => state.offlineBoard)
   const hasLocalDraft = useDeviceStore((state) => state.hasLocalDraft)
-  const replaceLocalDraft = useDeviceStore((state) => state.replaceLocalDraft)
-  const resetEditorState = useDashboardEditorStore((state) => state.resetEditorState)
-  const setError = useTemplatesStore((state) => state.setError)
   const templates = useTemplatesStore((state) => state.library ?? NO_TEMPLATES).dashboards
-  const fit = useEditorPanelStore((state) => state.transferFit)
   const sort = useEditorPanelStore((state) => state.templateSort)
   const board = useEditorPanelStore((state) => state.templateBoard)
   const openPicker = useInsertScreenStore((state) => state.openPicker)
-  const [report, setReport] = useState<LayoutTransferResult>()
-  const [applied, setApplied] = useState<DeviceConfiguration>()
-  const [choosing, setChoosing] = useState<{ summary: DashboardTemplateSummary; add: boolean }>()
+  const chooser = useDashboardTemplate(setBusy)
+  const [adding, setAdding] = useState<DashboardTemplateSummary>()
 
-  const libraryEntries = useFontLibraryStore((state) => state.entries)
-  const missing = useMemo(
+  const targetBoard = session?.info.boardId ?? draft?.board ?? offlineBoard
+  const { mine, others } = useMemo(
     () =>
-      applied
-        ? missingFontFamilies(
-            collectFontRequirements(applied),
-            libraryEntries.map((entry) => entry.id)
-          )
-        : [],
-    [applied, libraryEntries]
+      splitForBoard(
+        listedDashboards(templates, effectiveBoard(templates, board), sort),
+        targetBoard
+      ),
+    [templates, board, sort, targetBoard]
   )
 
-  const targetBoard = session?.info.boardId ?? draft?.board
-  const listed = useMemo(
-    () => listedDashboards(templates, effectiveBoard(templates, board), sort),
-    [templates, board, sort]
+  const card = (summary: DashboardTemplateSummary): React.JSX.Element => (
+    <TemplateCard
+      key={summary.id}
+      name={summary.name}
+      description={summary.description}
+      meta={`${t('configs.librarySection.screenCount', { count: summary.screenCount })} · ${t('configs.librarySection.widgetCount', { count: summary.widgetCount })}`}
+      preview={<DashboardThumbnail id={summary.id} board={summary.board} />}
+      credit={<CreditLink summary={summary} />}
+      badges={
+        <>
+          {summary.origin === 'bundled' ? (
+            <Badge
+              className="flex-none border-zinc-500/40 bg-zinc-500/15 text-zinc-300"
+              variant="outline"
+            >
+              {t('templates.dashboardSection.starter')}</Badge>
+          ) : null}
+          <Badge className="flex-none" variant="outline" title={summary.board}>
+            {displaySize(summary.board) ?? summary.board}
+          </Badge>
+        </>
+      }
+      actions={
+        <>
+          <Button
+            className="h-7 px-2"
+            disabled={busy}
+            title={t('templates.dashboardSection.replaceEverythingYouHaveOpen')}
+            onClick={() => chooser.begin(summary)}
+          >
+            {t('templates.dashboardSection.use')}</Button>
+          <Button
+            className="h-7 px-2"
+            variant="outline"
+            disabled={busy || !hasLocalDraft}
+            title={
+              hasLocalDraft
+                ? t('templates.dashboardSection.addScreensFromThisTemplate')
+                : t('templates.dashboardSection.openADashboardFirstThere')
+            }
+            onClick={() => (summary.variants ? setAdding(summary) : openPicker(summary))}
+          >
+            <Plus aria-hidden="true" className="mr-1 size-3.5" />
+            {t('common.add')}</Button>
+          {summary.origin === 'user' ? (
+            <div className="grid grid-cols-2 gap-1">
+              <ShareTemplateButton
+                id={summary.id}
+                kind="dashboard"
+                name={summary.name}
+                disabled={busy}
+                onNotice={onNotice}
+              />
+              <Button
+                aria-label={t('configs.librarySection.deleteName', { name: summary.name })}
+                className="h-7 px-2 text-red-400 hover:text-red-300"
+                variant="outline"
+                disabled={busy}
+                onClick={() => onDelete(summary)}
+              >
+                <Trash2 aria-hidden="true" className="size-3.5" />
+              </Button>
+            </div>
+          ) : null}
+        </>
+      }
+    />
   )
 
-  const use = async (summary: DashboardTemplateSummary): Promise<void> => {
-    if (
-      hasLocalDraft &&
-      !(await confirmAction(
-        t('templates.dashboardSection.replaceEverythingYouHaveOpen2', { name: summary.name })
-      ))
-    ) {
-      return
-    }
-    setBusy(true)
-    setError(undefined)
-    setReport(undefined)
-    setApplied(undefined)
-    try {
-      const result = await window.pitrig.adoptTemplate({ id: summary.id, kind: 'dashboard' })
-      if (!result.ok) {
-        setError(result.error.message)
-        return
-      }
-      const adopted = adoptDashboard(result.value.configuration, {
-        draft,
-        board: session?.info.boardId,
-        display: session?.info.display,
-        fit
-      })
-      if (!adopted.ok) {
-        setError(
-          t('templates.dashboardSection.nameWouldNotBeAccepted', { name: summary.name, error: adopted.error })
-        )
-        return
-      }
-      replaceLocalDraft(adopted.configuration)
-      resetEditorState()
-      useOpenReportStore.getState().dismiss()
-      setReport(adopted.report)
-      setApplied(adopted.configuration)
-      onNotice(
-        [
-          t('templates.dashboardSection.nameIsNowTheLocal', { name: summary.name }),
-          ...describeAssets(result.value.report)
-        ].join(' ')
-      )
-    } catch (bridgeError) {
-      setError(bridgeError instanceof Error ? bridgeError.message : t('templates.dashboardSection.failedToApplyTheTemplate'))
-    } finally {
-      setBusy(false)
-    }
-  }
+  const list = (entries: readonly DashboardTemplateSummary[]): React.JSX.Element => (
+    <ul className="grid gap-2 sm:grid-cols-2">{entries.map(card)}</ul>
+  )
 
   return (
     <PageSection
@@ -152,118 +152,36 @@ export function DashboardSection({
           {t('templates.dashboardSection.emptyAfter')}
         </EmptyState>
       ) : (
-        <ul className="grid gap-2 sm:grid-cols-2">
-          {listed.map((summary) => (
-            <TemplateCard
-              key={summary.id}
-              name={summary.name}
-              description={summary.description}
-              meta={`${t('configs.librarySection.screenCount', { count: summary.screenCount })} · ${t('configs.librarySection.widgetCount', { count: summary.widgetCount })}`}
-              preview={<DashboardThumbnail id={summary.id} board={summary.board} />}
-              credit={<CreditLink summary={summary} />}
-              badges={
-                <>
-                  {summary.origin === 'bundled' ? (
-                    <Badge
-                      className="flex-none border-zinc-500/40 bg-zinc-500/15 text-zinc-300"
-                      variant="outline"
-                    >
-                      {t('templates.dashboardSection.starter')}</Badge>
-                  ) : null}
-                  <Badge className="flex-none" variant="outline" title={summary.board}>
-                    {displaySize(summary.board) ?? summary.board}
-                  </Badge>
-                </>
-              }
-              actions={
-                <>
-                  <Button
-                    className="h-7 px-2"
-                    variant="outline"
-                    disabled={busy || !hasLocalDraft}
-                    title={
-                      hasLocalDraft
-                        ? t('templates.dashboardSection.addScreensFromThisTemplate')
-                        : t('templates.dashboardSection.openADashboardFirstThere')
-                    }
-                    onClick={() =>
-                      summary.variants ? setChoosing({ summary, add: true }) : openPicker(summary)
-                    }
-                  >
-                    <Plus aria-hidden="true" className="mr-1 size-3.5" />
-                    {t('common.add')}</Button>
-                  <Button
-                    className="h-7 px-2"
-                    variant="outline"
-                    disabled={busy}
-                    title={t('templates.dashboardSection.replaceEverythingYouHaveOpen')}
-                    onClick={() =>
-                      summary.variants ? setChoosing({ summary, add: false }) : void use(summary)
-                    }
-                  >
-                    {t('templates.dashboardSection.use')}</Button>
-                  {summary.origin === 'user' ? (
-                    <div className="grid grid-cols-2 gap-1">
-                      <ShareTemplateButton
-                        id={summary.id}
-                        kind="dashboard"
-                        name={summary.name}
-                        disabled={busy}
-                        onNotice={onNotice}
-                      />
-                      <Button
-                        aria-label={t('configs.librarySection.deleteName', { name: summary.name })}
-                        className="h-7 px-2 text-red-400 hover:text-red-300"
-                        variant="outline"
-                        disabled={busy}
-                        onClick={() => onDelete(summary)}
-                      >
-                        <Trash2 aria-hidden="true" className="size-3.5" />
-                      </Button>
-                    </div>
-                  ) : null}
-                </>
-              }
-            />
-          ))}
-        </ul>
+        <div className="space-y-3">
+          {mine.length > 0 && targetBoard ? (
+            <h3 className="text-xs font-medium text-foreground">
+              {t('start.templates.madeFor', {
+                board: boardName(targetBoard),
+                size: displaySize(targetBoard) ?? ''
+              })}
+            </h3>
+          ) : null}
+          {mine.length > 0 ? list(mine) : null}
+          {mine.length > 0 && others.length > 0 ? (
+            <h3 className="text-xs font-medium text-muted-foreground">
+              {t('start.templates.others')}
+            </h3>
+          ) : null}
+          {others.length > 0 ? list(others) : null}
+        </div>
       )}
 
-      {choosing ? (
+      {adding ? (
         <VariantDialog
-          summary={choosing.summary}
-          onClose={() => setChoosing(undefined)}
+          summary={adding}
+          onClose={() => setAdding(undefined)}
           onPick={(variant) => {
-            setChoosing(undefined)
-            if (choosing.add) openPicker(variant)
-            else void use(variant)
+            setAdding(undefined)
+            openPicker(variant)
           }}
         />
       ) : null}
-
-      {missing.length > 0 ? (
-        <p className="mt-3 rounded-md border border-amber-500/30 bg-amber-500/10 p-2 text-amber-300">
-          {t('fonts.fontsPage.unresolvedFamilies', { count: missing.length })}
-        </p>
-      ) : null}
-      {report ? (
-        <div className="mt-3 space-y-1 rounded-md border border-sky-500/30 bg-sky-500/10 p-2 text-[11px] text-sky-200">
-          <div className="flex items-start justify-between gap-2">
-            <span className="font-medium">{t('templates.dashboardSection.layoutTransfer')}</span>
-            <button
-              className="text-sky-300/70 hover:text-sky-200"
-              type="button"
-              onClick={() => setReport(undefined)}
-            >
-              {t('templates.dashboardSection.dismiss')}</button>
-          </div>
-          <ul className="list-disc space-y-0.5 pl-4">
-            {transferReportLines(report).map((line) => (
-              <li key={line}>{line}</li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
+      {chooser.dialogs}
     </PageSection>
   )
 }

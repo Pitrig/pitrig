@@ -30,6 +30,20 @@ namespace pitrig::configuration::validation {
       return false;
     }
   }
+  for (std::size_t index = 0; index < dashboard.table_widget_count; ++index) {
+    const TableWidgetConfiguration& table = dashboard.table_widgets[index];
+    for (std::size_t column = 0; column < table.column_count; ++column) {
+      if (!record(table.columns[column].font)) {
+        return false;
+      }
+    }
+  }
+  for (std::size_t index = 0; index < dashboard.track_map_widget_count; ++index) {
+    const TrackMapWidgetConfiguration& map = dashboard.track_map_widgets[index];
+    if (map.position_color != kTransparentColor && !record(map.position_font)) {
+      return false;
+    }
+  }
   return !any_widget_frame(dashboard, [&record](const WidgetFrame& frame) {
     return frame.title.text.front() != '\0' && !record(frame.title.font);
   });
@@ -163,6 +177,11 @@ namespace pitrig::configuration::validation {
         valid = reference.index < dashboard.track_map_widget_count &&
                 parented(dashboard.track_map_widgets[reference.index].frame) &&
                 validator.track_map_widget(dashboard.track_map_widgets[reference.index]);
+        break;
+      case WidgetType::table:
+        valid = reference.index < dashboard.table_widget_count &&
+                parented(dashboard.table_widgets[reference.index].frame) &&
+                validator.table_widget(dashboard.table_widgets[reference.index]);
         break;
     }
     if (!valid) {

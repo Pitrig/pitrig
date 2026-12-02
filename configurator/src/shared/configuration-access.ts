@@ -8,6 +8,7 @@ import {
   MAXIMUM_SLOT_WIDGETS,
   MAXIMUM_TEXT_WIDGETS,
   MAXIMUM_TRACK_MAP_WIDGETS,
+  MAXIMUM_TABLE_WIDGETS,
   WIDGET_TYPES
 } from './configuration-schema'
 import type {
@@ -19,16 +20,25 @@ import type {
   IndicatorWidgetConfiguration,
   ScreenConfiguration,
   ShapeWidgetConfiguration,
+  SharedLayerConfiguration,
   SlotPageConfiguration,
   SlotWidgetConfiguration,
   TextWidgetConfiguration,
   TrackMapWidgetConfiguration,
-  ValueSourceConfiguration,
+  TableWidgetConfiguration,
   WidgetConfiguration
 } from './configuration-schema'
-import { TRACK_MAP_BINDINGS } from './track-map-codec'
 
-export type WidgetParent = ScreenConfiguration | ShapeWidgetConfiguration | SlotPageConfiguration
+export type WidgetSurface = ScreenConfiguration | SharedLayerConfiguration
+
+export type WidgetParent = WidgetSurface | ShapeWidgetConfiguration | SlotPageConfiguration
+
+export interface LayerOnScreen {
+  layer: SharedLayerConfiguration
+  index: number
+  x: number
+  y: number
+}
 
 export type FramedWidgetConfiguration =
   | TextWidgetConfiguration
@@ -39,6 +49,7 @@ export type FramedWidgetConfiguration =
   | GraphWidgetConfiguration
   | ImageWidgetConfiguration
   | TrackMapWidgetConfiguration
+  | TableWidgetConfiguration
 
 export const WIDGET_POOL_CAPACITIES: Record<WidgetConfiguration['type'], number> = {
   text: MAXIMUM_TEXT_WIDGETS,
@@ -49,7 +60,8 @@ export const WIDGET_POOL_CAPACITIES: Record<WidgetConfiguration['type'], number>
   graph: MAXIMUM_GRAPH_WIDGETS,
   image: MAXIMUM_IMAGE_WIDGETS,
   slot: MAXIMUM_SLOT_WIDGETS,
-  track_map: MAXIMUM_TRACK_MAP_WIDGETS
+  track_map: MAXIMUM_TRACK_MAP_WIDGETS,
+  table: MAXIMUM_TABLE_WIDGETS
 }
 
 export function arrayOf<T>(value: readonly T[] | undefined): readonly T[] {
@@ -61,6 +73,28 @@ export function screensOf(
 ): ScreenConfiguration[] {
   const screens = configuration?.dashboard?.screens
   return Array.isArray(screens) ? screens.filter(isRecord) : []
+}
+
+export function layersOf(
+  configuration: ApplicationConfiguration | undefined
+): SharedLayerConfiguration[] {
+  const layers = configuration?.dashboard?.shared_layers
+  return Array.isArray(layers) ? layers.filter(isRecord) : []
+}
+
+export function surfacesOf(configuration: ApplicationConfiguration | undefined): WidgetSurface[] {
+  return [...screensOf(configuration), ...layersOf(configuration)]
+}
+
+export function layersOnScreen(
+  configuration: ApplicationConfiguration | undefined,
+  screenId: string | undefined
+): LayerOnScreen[] {
+  if (screenId === undefined) return []
+  return layersOf(configuration).flatMap((layer, index) => {
+    const entry = arrayOf(layer.screens).find((candidate) => candidate?.screen === screenId)
+    return entry ? [{ layer, index, x: entry.x ?? 0, y: entry.y ?? 0 }] : []
+  })
 }
 
 export function widgetsOf(parent: WidgetParent | undefined): WidgetConfiguration[] {
@@ -104,14 +138,14 @@ export function descendantsOf(widget: WidgetConfiguration): WidgetConfiguration[
   return [widget, ...childArraysOf(widget).flat().flatMap(descendantsOf)]
 }
 
-export function screenWidgetsOf(screen: ScreenConfiguration | undefined): WidgetConfiguration[] {
+export function screenWidgetsOf(screen: WidgetSurface | undefined): WidgetConfiguration[] {
   return widgetsOf(screen).flatMap(descendantsOf)
 }
 
 export function allWidgetsOf(
   configuration: ApplicationConfiguration | undefined
 ): WidgetConfiguration[] {
-  return screensOf(configuration).flatMap(screenWidgetsOf)
+  return surfacesOf(configuration).flatMap(screenWidgetsOf)
 }
 
 export function isTextWidget(
@@ -122,60 +156,6 @@ export function isTextWidget(
 
 export function isNeedleArc(widget: WidgetConfiguration): boolean {
   return widget.type === 'arc' && (widget.mark ?? 'ring') === 'needle'
-}
-
-const DEFAULT_TEXT_BINDING = 'vehicle.speed'
-const LAP_TIMER_INPUT = 'session.lap.current_time'
-const CONTROL_INPUTS = ['input.buttons', 'input.switch', 'session.time_elapsed']
-
-export function telemetryBindings(
-  configuration: ApplicationConfiguration | undefined
-): string[] {
-  const bindings = new Set<string>()
-  const record = (source: ValueSourceConfiguration | undefined): void => {
-    if (!source) return
-    if (source.binding) bindings.add(source.binding)
-    if (arrayOf(source.modifiers).length > 0) bindings.add(LAP_TIMER_INPUT)
-  }
-  for (const widget of allWidgetsOf(configuration)) {
-    for (const source of widgetSources(widget)) record(source)
-    if (isTextWidget(widget) && arrayOf(widget.sources).some((source) => !source?.binding)) {
-      bindings.add(DEFAULT_TEXT_BINDING)
-    }
-    if (widget.type === 'track_map') {
-      for (const name of TRACK_MAP_BINDINGS) bindings.add(name)
-    }
-  }
-  for (const device of arrayOf(configuration?.hardware)) {
-    for (const effect of arrayOf(device?.effects)) {
-      record(effect?.source)
-      record(effect?.condition_source)
-    }
-  }
-  const controls = configuration?.dashboard?.controls
-  if (controls) {
-    for (const name of CONTROL_INPUTS) bindings.add(name)
-    for (const rule of arrayOf(controls.rules)) record(rule?.source)
-  }
-  return [...bindings]
-}
-
-export function widgetSources(widget: WidgetConfiguration): ValueSourceConfiguration[] {
-  return [
-    ...(isTextWidget(widget) ? arrayOf(widget.sources) : []),
-    ...('source' in widget && widget.source ? [widget.source] : []),
-    ...('sprite_frame_source' in widget && widget.sprite_frame_source
-      ? [widget.sprite_frame_source]
-      : []),
-    ...('traces' in widget
-      ? arrayOf(widget.traces).flatMap((trace) => (trace?.source ? [trace.source] : []))
-      : []),
-    ...(widget.condition_source ? [widget.condition_source] : []),
-    ...(widget.title?.source ? [widget.title.source] : []),
-    ...(widget.type === 'slot'
-      ? pagesOf(widget).flatMap((page) => (page.source ? [page.source] : []))
-      : [])
-  ]
 }
 
 const WIDGET_ID_SUFFIXES = 36 ** 3
@@ -202,6 +182,7 @@ export function withWidgetIds(
 ): ApplicationConfiguration {
   const screens = screensOf(configuration)
   if (screens.length === 0) return configuration
+  const layers = configuration.dashboard?.shared_layers
   const used = new Set<string>()
   const unique = (candidate: string | undefined): string => {
     let value = candidate && !used.has(candidate) ? candidate : createWidgetId()
@@ -225,7 +206,10 @@ export function withWidgetIds(
       screens: screens.map((screen, index) => ({
         ...withIds<ScreenConfiguration>(screen),
         id: screen.id ?? `screen${index + 1}`
-      }))
+      })),
+      ...(Array.isArray(layers)
+        ? { shared_layers: layersOf(configuration).map((layer) => withIds(layer)) }
+        : {})
     }
   }
 }

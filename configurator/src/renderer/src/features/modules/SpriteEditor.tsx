@@ -202,7 +202,7 @@ export function SpriteEditor({
           aria-pressed={mirrored}
           title={t('modules.hints.sprite.mirror')}
           className={`flex items-center gap-1 rounded border px-1.5 py-1 text-[10px] hover:bg-white/5 ${
-            mirrored ? 'border-sky-500/60 bg-sky-500/10 text-sky-300' : ''
+            mirrored ? 'border-sky-500/60! bg-sky-500/10 text-sky-300' : ''
           }`}
           onClick={() => toggleSpritePreview(output, sprite.id, speed)}
         >

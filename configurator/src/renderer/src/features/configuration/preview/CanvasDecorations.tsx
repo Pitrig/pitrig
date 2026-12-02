@@ -1,4 +1,5 @@
 import { childArraysOf, isContainer } from '@shared/configuration-access'
+import { useDraftProblem } from '@/features/device/draft-problem'
 import { completePlacement, type WidgetSelection } from '../dashboard-editor'
 import {
   actionLabel,
@@ -71,6 +72,7 @@ export function ClippedAwayOutlines({
 }): React.JSX.Element {
   return (
     <>
+      <ProblemOutline placements={placements} hidden={hidden} zoom={zoom} />
       {layers.map((layer) => {
         const id = layer.configuration.id
         const placement = id ? placements.get(id) : undefined
@@ -91,6 +93,29 @@ export function ClippedAwayOutlines({
         )
       })}
     </>
+  )
+}
+
+function ProblemOutline({
+  placements,
+  hidden,
+  zoom
+}: {
+  placements: Map<string, Placement>
+  hidden: Record<string, boolean>
+  zoom: number
+}): React.JSX.Element | null {
+  const id = useDraftProblem()?.widgetId
+  const placement = id ? placements.get(id) : undefined
+  if (!id || !placement || hidden[id]) return null
+  return (
+    <rect
+      {...placement}
+      fill="none"
+      stroke="#EF4444"
+      strokeWidth={2 / zoom}
+      pointerEvents="none"
+    />
   )
 }
 

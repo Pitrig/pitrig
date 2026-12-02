@@ -28,7 +28,7 @@ of styling rules.
 
 The condition source is a canonical binding with its own modifiers, independent
 of the sources the widget displays. That independence is the point: a widget
-showing `transmission.gear` turns red on `engine.rpm_percent`. It costs one
+showing `transmission.gear_number` turns red on `engine.rpm_percent`. It costs one
 extra bound source per widget that uses rules, resolved by the same binder and
 read through the same callback as any other source.
 

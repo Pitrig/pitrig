@@ -7,14 +7,15 @@
 #include "image_asset_types.hpp"
 #include "validation/control_rules.hpp"
 #include "validation/document_rules.hpp"
+#include "validation/field_rules.hpp"
 #include "validation/hardware_rules.hpp"
+#include "validation/layer_rules.hpp"
 #include "validation/value_rules.hpp"
 #include "validation/widget_validator.hpp"
 
 namespace pitrig::configuration {
 
 using validation::terminated;
-using validation::valid_color;
 using validation::Validator;
 
 namespace {
@@ -70,12 +71,17 @@ ValidationFailure validate_configuration(const ApplicationConfiguration& configu
   if (!validation::validate_transport(configuration, profile, failure)) {
     return failure;
   }
+  if (!validation::validate_fields(configuration, failure) ||
+      !validation::validate_module_bindings(configuration, failure)) {
+    return failure;
+  }
   if (!validation::validate_controls(configuration.dashboard, failure)) {
     return failure;
   }
   const bool has_display = profile.display.width > 0 && profile.display.height > 0;
   if (!has_display) {
-    if (configuration.dashboard.screen_count != 0) {
+    if (configuration.dashboard.screen_count != 0 ||
+        configuration.dashboard.shared_layer_count != 0) {
       (void)reject(failure, ValidationError::invalid_dashboard, "dashboard");
     }
     return failure;
@@ -97,16 +103,21 @@ ValidationFailure validate_configuration(const ApplicationConfiguration& configu
   static_assert(kMaximumWidgetsPerScreen <= 255);
   static_assert(kImageIdCapacity == image_assets::kImageIdCapacity);
 
-  Validator validator(profile, failure);
+  Validator validator(profile, validation::dashboard_fields(dashboard), failure);
   std::size_t lap_timer_modifier_count{};
   std::size_t referenced_widgets{};
   std::size_t action_count{};
 
   for (std::size_t screen_index = 0; screen_index < dashboard.screen_count; ++screen_index) {
     const ScreenConfiguration& screen = dashboard.screens[screen_index];
-    if (!valid_color(screen.background_color) || !terminated(screen.id)) {
-      (void)reject(failure, ValidationError::invalid_screen, "background_color");
+    if (!terminated(screen.id)) {
+      (void)reject(failure, ValidationError::invalid_screen, "id");
       failure.screen_index = static_cast<std::int16_t>(screen_index);
+      return failure;
+    }
+    if (screen_index == 0 && !screen.in_loop) {
+      (void)reject(failure, ValidationError::invalid_screen, "in_loop");
+      failure.screen_index = 0;
       return failure;
     }
     if (screen.widget_count > screen.widgets.size()) {
@@ -122,6 +133,11 @@ ValidationFailure validate_configuration(const ApplicationConfiguration& configu
       failure.screen_index = static_cast<std::int16_t>(screen_index);
       return failure;
     }
+  }
+
+  if (!validation::validate_shared_layers(dashboard, profile.display, validator,
+                                          referenced_widgets, action_count, failure)) {
+    return failure;
   }
 
   constexpr std::size_t kPageTableSize = ValidationScratch::kPageTableSize;

@@ -1,8 +1,5 @@
 import { documentsDiffering } from '@shared/configuration-documents'
-import {
-  CONFIGURATION_SCHEMA_VERSION,
-  type ConfigurationDocumentId
-} from '@shared/configuration-schema'
+import type { ConfigurationDocumentId } from '@shared/configuration-schema'
 import {
   validateDraft,
   type DraftValidation,
@@ -20,7 +17,8 @@ import {
   type ImageDeliveryPlan,
   type ImageLibrarySnapshot
 } from '@shared/image-library'
-import { newerDocumentsReason } from '@shared/newer-documents'
+import { boardName } from '@shared/board-names'
+import { boardSchemaReason, newerDocumentsReason } from '@shared/newer-documents'
 import { useImageLibraryStore } from '@/features/image-assets/image-library-store'
 import {
   collectFontRequirements,
@@ -70,7 +68,7 @@ export function useDraftState(): DraftState {
   const boardMismatch =
     stored.ok && session ? stored.configuration.board !== session.info.boardId : false
   const boardBlocker = session
-    ? (newerDocumentsReason(session) ?? outdatedFirmware(session.info.schemaVersion))
+    ? (newerDocumentsReason(session) ?? boardSchemaReason(session.info.schemaVersion))
     : undefined
   const imagePlan = planImages(
     parsed.ok ? parsed.configuration : undefined,
@@ -82,21 +80,24 @@ export function useDraftState(): DraftState {
   const imageBlocker = connected && !safeMode ? imageBlockerReason(imagePlan) : undefined
 
   const documentSaveBlockedReason = !connected
-    ? 'Connect a Pitrig board before saving.'
+    ? t('device.draftState.connectBeforeSaving')
     : boardBlocker
       ? boardBlocker
       : boardMismatch
-      ? `Local configuration targets ${stored.ok ? stored.configuration.board : 'another board'}, but the connected board is ${session?.info.boardId}. Convert the draft to move the layout across.`
+      ? t('device.draftState.localTargetsOtherBoard', {
+          board: stored.ok ? boardName(stored.configuration.board) : t('device.draftState.anotherBoard'),
+          boardId: boardName(session?.info.boardId ?? '')
+        })
       : !parsed.ok
         ? parsed.error
         : !session?.info.storageAvailable
-          ? 'Persistent configuration storage is unavailable on this board.'
+          ? t('device.draftState.noStorage')
           : undefined
   const saveBlockedReason =
     busyReason ??
     documentSaveBlockedReason ??
     imageBlocker ??
-    (!dirty && !assetsPending ? 'The draft already matches what the board holds.' : undefined)
+    (!dirty && !assetsPending && !safeMode ? t('device.draftState.alreadyMatches') : undefined)
 
   const liveApplyBlockedReason = busyReason ?? boardBlocker ?? liveApplyBlocker({
     connected,
@@ -145,14 +146,6 @@ interface DiffMemo {
 
 const diffMemos: DiffMemo[] = []
 
-export function outdatedFirmware(schema: number): string | undefined {
-  if (schema === CONFIGURATION_SCHEMA_VERSION) return undefined
-  return t('device.draftState.theBoardFirmwareReadsSchema', {
-    schema,
-    expected: CONFIGURATION_SCHEMA_VERSION
-  })
-}
-
 function liveApplyBlocker(state: {
   connected: boolean
   safeMode: boolean
@@ -170,7 +163,7 @@ function liveApplyBlocker(state: {
     return t('device.draftState.theDraftIsNotValid', { error: state.parsed.error })
   }
   if (state.boardMismatch) {
-    return t('device.draftState.theDraftTargetsBoardThe', { board: state.parsed.configuration.board, boardId: state.boardId ?? '' })
+    return t('device.draftState.theDraftTargetsBoardThe', { board: boardName(state.parsed.configuration.board), boardId: boardName(state.boardId ?? '') })
   }
   if (state.missingFamilies.length > 0) {
     return t('device.draftState.theBoardLacksJoinSaving', { join: state.missingFamilies.join(', ') })

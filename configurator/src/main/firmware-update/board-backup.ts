@@ -19,10 +19,21 @@ export type BackupOutcome =
   | { ok: true; value: BoardBackup | undefined }
   | { ok: false; message: string }
 
+function originalJson(texts: Partial<Record<ConfigurationDocumentId, string>>): string | undefined {
+  try {
+    return JSON.stringify(
+      Object.assign({}, ...Object.values(texts).map((text) => JSON.parse(text ?? '{}') as object))
+    )
+  } catch {
+    return undefined
+  }
+}
+
 export async function backUpBoard(
   library: ConfigLibraryService,
   session: DeviceSession,
-  onStart: () => void
+  onStart: () => void,
+  texts?: Partial<Record<ConfigurationDocumentId, string>>
 ): Promise<BackupOutcome> {
   const newer = newerDocumentsReason(session)
   if (newer) return { ok: false, message: newer }
@@ -35,7 +46,10 @@ export async function backUpBoard(
     date: stamp(new Date()),
     version: session.info.firmwareVersion
   }).slice(0, MAXIMUM_CONFIGURATION_NAME)
-  const saved = await library.save({ name, json: JSON.stringify(session.configuration) })
+  const original = texts ? originalJson(texts) : undefined
+  const saved = original
+    ? await library.save({ name, json: original }, true)
+    : await library.save({ name, json: JSON.stringify(session.configuration) })
   if (!saved.ok) {
     return {
       ok: false,

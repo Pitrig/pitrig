@@ -20,11 +20,13 @@ iRacing's per-gear `PlayerCarSL*RPM`, then its per-car `DriverCarSL*RPM`; F1's
 own `m_revLightsPercent`; RaceRoom's `UpshiftRps`; the current gear's redline
 from SimHub's car settings, with the bar starting at 85 % of it; and last, 97 %
 of maximum RPM. From that one answer it computes `engine.shift_rpm`,
-`engine.shift_percent` (the revs against the shift point),
-`engine.redline_reached` (the shift point is reached) and
-`engine.shift_progress` (`SP`), how far the current gear has gone from the car's
-first shift light to its full bar, 0 to 100 %. The configurator's shift-light preset
-steps across `engine.shift_progress` and flashes on `engine.redline_reached`.
+`engine.shift_percent` (the revs against the shift point, 100 or more once it is
+reached) and `engine.shift_progress` (`SP`), how far the current gear has gone
+from the car's first shift light to its full bar, 0 to 100 %. The configurator's
+shift-light preset steps across `engine.shift_progress` and flashes while
+`engine.shift_percent` is at or above 100; the boolean `engine.redline_reached`
+said the same and was retired by
+[ADR 0051](0051-field-table-in-the-configuration.md).
 
 ## Consequences
 

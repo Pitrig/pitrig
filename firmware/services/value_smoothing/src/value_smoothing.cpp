@@ -41,21 +41,17 @@ Service::~Service() { stop(); }
 bool Service::attach(const std::span<std::uint8_t> storage) {
   const auto address = reinterpret_cast<std::uintptr_t>(storage.data());
   const std::uintptr_t aligned = (address + alignof(Follower) - 1) & ~(alignof(Follower) - 1);
-  const std::size_t needed =
-      sizeof(Follower) * telemetry::catalog::kFieldCount + (aligned - address);
+  const std::size_t needed = sizeof(Follower) * telemetry::kMaximumFields + (aligned - address);
   if (!followers_.empty() || storage.size() < needed) {
     return false;
   }
   auto* const followers = reinterpret_cast<Follower*>(aligned);
-  for (std::size_t index = 0; index < telemetry::catalog::kFieldCount; ++index) {
+  for (std::size_t index = 0; index < telemetry::kMaximumFields; ++index) {
     Follower& follower = *std::construct_at(followers + index);
     follower.owner = this;
-    follower.handle = {
-        .index = static_cast<std::uint16_t>(index),
-        .type = telemetry::catalog::kFieldDescriptors[index].type,
-    };
+    follower.handle.index = static_cast<std::uint16_t>(index);
   }
-  followers_ = {followers, telemetry::catalog::kFieldCount};
+  followers_ = {followers, telemetry::kMaximumFields};
   return true;
 }
 
@@ -99,14 +95,16 @@ Follower* Service::follow_always(const telemetry::Handle handle) {
 }
 
 Follower* Service::arm(const telemetry::Handle handle) {
-  if (handle.index >= followers_.size() || handle.type == telemetry::ValueType::boolean ||
-      followers_[handle.index].handle.type != handle.type) {
+  if (!handle.valid() || handle.index >= followers_.size() ||
+      handle.type == telemetry::ValueType::boolean) {
     return nullptr;
   }
   Follower& follower = followers_[handle.index];
-  if (follower.armed.load(std::memory_order_acquire)) {
+  if (follower.armed.load(std::memory_order_acquire) && follower.handle == handle) {
     return &follower;
   }
+  follower.armed.store(false, std::memory_order_release);
+  follower.handle = handle;
   clear_motion(follower);
   follower.armed.store(true, std::memory_order_release);
   return &follower;
@@ -195,7 +193,7 @@ void Service::on_telemetry_updated(const events::Event& event, void* const conte
     return;
   }
   Follower& follower = service.followers_[update.handle.index];
-  if (!follower.armed.load(std::memory_order_acquire)) {
+  if (!follower.armed.load(std::memory_order_acquire) || !(follower.handle == update.handle)) {
     return;
   }
   const telemetry::TelemetryRead value = service.telemetry_.read(follower.handle);
@@ -213,7 +211,9 @@ telemetry::TelemetryRead Service::read(void* const context) {
     return follower.owner->telemetry_.read(follower.handle);
   }
   telemetry::TelemetryRead result{
-      .handle = {.index = follower.handle.index, .type = telemetry::ValueType::float32},
+      .handle = {.index = follower.handle.index,
+                 .type = telemetry::ValueType::float32,
+                 .generation = follower.handle.generation},
       .revision = motion.revision,
       .available = motion.available,
   };

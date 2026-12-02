@@ -37,3 +37,11 @@ export function whenTrue(binding: string): Partial<LedEffect> {
     conditions: [{ op: 'equal', value: 1 }]
   }
 }
+
+export function whenAtOrAbove(binding: string, value: number): Partial<LedEffect> {
+  return {
+    gate: 'conditions',
+    condition_source: { binding },
+    conditions: [{ op: 'at_or_above', value }]
+  }
+}

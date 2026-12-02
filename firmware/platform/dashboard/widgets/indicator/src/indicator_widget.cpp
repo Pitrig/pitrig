@@ -57,6 +57,7 @@ void draw_lamps(lv_event_t* const event) {
       }
       const std::int32_t start = geometry::lamp_start_deg(*state, index);
       arc.color = lv_color_hex(rgb);
+      arc.opa = configuration::color_alpha(rgb);
       arc.start_angle = static_cast<lv_value_precise_t>(start);
       arc.end_angle = static_cast<lv_value_precise_t>(start + state->arc_length_deg);
       lv_draw_arc(layer, &arc);
@@ -66,6 +67,7 @@ void draw_lamps(lv_event_t* const event) {
         continue;
       }
       rect.bg_color = lv_color_hex(rgb);
+      rect.bg_opa = configuration::color_alpha(rgb);
       lv_draw_rect(layer, &rect, &area);
     }
   }
@@ -132,7 +134,9 @@ bool Collection::build(State& state, const Layout& layout, const Config& config,
   }
   state.drawn_mask = 0;
   state.drawn_blink_visible = true;
-  lv_obj_add_event_cb(state.container, &draw_lamps, LV_EVENT_DRAW_MAIN_END, &state);
+  const lv_event_code_t draw_phase =
+      box.background_fill != nullptr ? LV_EVENT_DRAW_POST_END : LV_EVENT_DRAW_MAIN_END;
+  lv_obj_add_event_cb(state.container, &draw_lamps, draw_phase, &state);
 
   state.painter.configure(config.frame, box, state.colors[0], nullptr, nullptr);
   state.painter.bind(binding.condition_read, binding.condition_context);

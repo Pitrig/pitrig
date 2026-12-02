@@ -4,7 +4,7 @@ import type { LedSpriteConfiguration, RgbColor } from '@shared/configuration-sch
 import { TRANSPARENT_INK, USABLE_PALETTE, paletteOf, transparentInk } from '@shared/led-sprite'
 import { ColorSwatchInput } from '@/features/configuration/inspector/fields'
 import { PropertyRow } from '@/features/configuration/inspector/PropertyRow'
-import { RemoveButton } from '@/features/configuration/inspector/widget-editors'
+import { RemoveButton } from './RemoveButton'
 import { t } from '@shared/ui-text'
 import { addInk, removeInk, setInkColor } from './sprite-document'
 
@@ -36,7 +36,7 @@ export function SpritePalette({
             <div
               key={index}
               className={`flex items-center gap-1 rounded border px-1 py-0.5 ${
-                chosen ? 'border-sky-500/60 bg-sky-500/10' : 'border-white/10'
+                chosen ? 'border-sky-500/60! bg-sky-500/10' : 'border-white/10'
               }`}
             >
               <button
@@ -93,7 +93,7 @@ export function SpritePalette({
               : t('modules.spritePalette.clearsAPixelLeavingThe')
           }
           className={`rounded border px-1.5 py-1 text-[10px] hover:bg-white/5 disabled:opacity-30 ${
-            ink === TRANSPARENT_INK ? 'border-sky-500/60 bg-sky-500/10' : ''
+            ink === TRANSPARENT_INK ? 'border-sky-500/60! bg-sky-500/10' : ''
           }`}
           onClick={() => onPick(TRANSPARENT_INK)}
         >

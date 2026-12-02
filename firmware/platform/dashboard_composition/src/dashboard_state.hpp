@@ -24,6 +24,7 @@
 #include "shape_widget.hpp"
 #include "slot_widget.hpp"
 #include "text_widget.hpp"
+#include "table_widget.hpp"
 #include "track_map_widget.hpp"
 #include "widget_binding.hpp"
 #include "widget_descriptor.hpp"
@@ -161,12 +162,22 @@ struct TrackMapWidgets : WidgetStorage {
   const track_map::Service* track_map{};
 };
 
+struct TableWidgets : WidgetStorage {
+  using Config = configuration::TableWidgetConfiguration;
+  static constexpr auto kType = configuration::WidgetType::table;
+  static constexpr auto kPool = &configuration::DashboardConfiguration::table_widgets;
+
+  dashboard::table_widget::Binder binder;
+  dashboard::table_widget::Collection collection;
+};
+
 struct Dashboard {
   Dashboard();
 
   dashboard::fonts::Registry fonts;
   dashboard::images::Registry images;
   std::array<lv_obj_t*, configuration::kMaximumScreens> screens{};
+  std::array<lv_obj_t*, configuration::kMaximumSharedLayers> layers{};
   std::array<lv_obj_t*, configuration::kMaximumShapeWidgets> containers{};
   std::array<std::int32_t, configuration::kMaximumShapeWidgets> container_overflow{};
   std::array<lv_obj_t*, dashboard::slot_widget::kMaximumPages> pages{};
@@ -189,6 +200,7 @@ struct Dashboard {
   GraphWidgets graph;
   ImageWidgets image;
   TrackMapWidgets track_map;
+  TableWidgets table;
   dashboard::render_trigger::Trigger render_trigger;
   events::Subscription telemetry_subscription{};
 };

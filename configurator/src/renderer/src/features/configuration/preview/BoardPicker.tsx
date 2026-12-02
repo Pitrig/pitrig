@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Select, type SelectOption } from '@/components/ui/select'
 import { useDeviceStore } from '@/features/device/device-store'
+import { useHeldSession } from '@/features/device/use-held-session'
 import { useEditorPanelStore } from '@/features/configuration/editor/panel-store'
 import { boardLabel, boardName, displaySize } from '@/features/configuration/board-labels'
 import { convertDraftToBoard } from '@/features/configuration/configuration-actions'
@@ -19,7 +20,7 @@ function boardOptions(): SelectOption<PitrigBoardId | ''>[] {
 }
 
 export function BoardPicker(): React.JSX.Element {
-  const session = useDeviceStore((state) => state.session)
+  const session = useHeldSession()
   const draft = useDeviceStore((state) => state.draft)
   const offlineBoard = useDeviceStore((state) => state.offlineBoard)
   const setOfflineBoard = useDeviceStore((state) => state.setOfflineBoard)
@@ -66,7 +67,7 @@ export function BoardPicker(): React.JSX.Element {
   }
 
   return (
-    <div className="flex items-center gap-1.5">
+    <div className="flex min-w-0 flex-wrap items-center justify-end gap-x-1.5 gap-y-1">
       <Select<PitrigBoardId | ''>
         aria-label={t('device.infoPage.board')}
         className="h-6 max-w-52 bg-transparent px-1.5"

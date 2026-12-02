@@ -8,8 +8,10 @@ import { cornerReserve } from '@shared/widget-box'
 import { contentArea, paintedColor } from './preview-geometry-paint'
 import type { PreviewStyle, PreviewValues } from './preview-values'
 import { type MapPoint, type MapProjection, type TrackMark, carPoint, dotCenter, finishWidth, mapMargin, pitLaneWidth, projectOutline, sectorMarkWidth, trackMark } from './track-map-geometry'
+import { carsByPosition, followMagnify, followProjection } from './track-map-follow'
 import { trackMapData } from './track-map-live'
-import { type TrackMapLook, carPaint, trackColor, trackMapLook } from './track-map-look'
+import { previewFontFamily } from '@/features/font-library/font-face-store'
+import { TRACK_MAP_DEFAULTS, type TrackMapLook, carPaint, trackColor, trackMapLook } from './track-map-look'
 
 const MINIMUM_MAP_SIDE_PX = 16
 
@@ -82,18 +84,27 @@ function TrackLines({
   )
 }
 
+interface DotLabel {
+  text: string
+  color: string
+  family: string
+  size: number
+}
+
 function Dot({
   at,
   diameter,
   color,
   outline,
-  opacity = 1
+  opacity = 1,
+  label
 }: {
   at: MapPoint
   diameter: number
   color: string
   outline: string
   opacity?: number
+  label?: DotLabel
 }): React.JSX.Element {
   const cx = dotCenter(at.x, diameter)
   const cy = dotCenter(at.y, diameter)
@@ -102,6 +113,11 @@ function Dot({
     <>
       <circle cx={cx} cy={cy} r={diameter / 2 + 1} fill={outline} fillOpacity={fade} />
       <circle cx={cx} cy={cy} r={diameter / 2} fill={color} fillOpacity={fade} />
+      {label ? (
+        <text x={cx} y={cy} fill={label.color} fillOpacity={fade} fontFamily={label.family} fontSize={label.size} textAnchor="middle" dominantBaseline="central">
+          {label.text}
+        </text>
+      ) : null}
     </>
   )
 }
@@ -110,13 +126,18 @@ function CarDots({
   projection,
   look,
   cars,
-  background
+  background,
+  labels
 }: {
   projection: MapProjection
   look: TrackMapLook
   cars: readonly TrackMapCar[]
   background: string
+  labels?: { color: string; player: string; family: string; size: number }
 }): React.JSX.Element {
+  const labelOf = (index: number, player: boolean): DotLabel | undefined =>
+    labels ? { text: String(index + 1), color: player ? labels.player : labels.color, family: labels.family, size: labels.size } : undefined
+  const playerIndex = cars.reduce((found, car, index) => (car.role === TRACK_MAP_ROLES.player ? index : found), -1)
   const laneDrawn = look.pitLane !== undefined
   const player = cars.filter((car) => car.role === TRACK_MAP_ROLES.player).at(-1)
   return (
@@ -132,6 +153,7 @@ function CarDots({
             color={paint.color}
             outline={background}
             opacity={paint.opacity}
+            label={labelOf(index, false)}
           />
         )
       })}
@@ -141,9 +163,51 @@ function CarDots({
           diameter={look.playerSize}
           color={look.player}
           outline={look.playerRing ?? background}
+          label={labelOf(playerIndex, true)}
         />
       ) : null}
     </g>
+  )
+}
+
+function MapLayers({
+  whole,
+  cars,
+  configuration,
+  values,
+  look,
+  override,
+  background,
+  size
+}: {
+  whole: MapProjection
+  cars: readonly TrackMapCar[]
+  configuration: TrackMapWidgetConfiguration
+  values: PreviewValues
+  look: TrackMapLook
+  override: string | undefined
+  background: string
+  size: { width: number; height: number }
+}): React.JSX.Element {
+  const projection =
+    configuration.view === 'follow'
+      ? followProjection(whole, cars, look.pitLane !== undefined, followMagnify(configuration, values), size)
+      : whole
+  const positionColor = paintedColor(configuration.position_color)
+  const labels =
+    positionColor && configuration.position_font?.family && carsByPosition(values)
+      ? {
+          color: positionColor,
+          player: paintedColor(configuration.player_position_color) ?? positionColor,
+          family: previewFontFamily(configuration.position_font.family),
+          size: configuration.position_font.size_px ?? TRACK_MAP_DEFAULTS.positionSizePx
+        }
+      : undefined
+  return (
+    <>
+      <TrackLines projection={projection} look={look} override={override} />
+      <CarDots projection={projection} look={look} cars={cars} background={background} labels={labels} />
+    </>
   )
 }
 
@@ -167,10 +231,11 @@ export function TrackMapPreview({
   const height = inner?.height ?? 0
   const margin = mapMargin(look.lineWidth, look.carSize, look.playerSize)
   const { rotationDeg, fitRotation } = look
-  const projection = useMemo(
+  const whole = useMemo(
     () => projectOutline(outline, { width, height, margin, rotationDeg, fitRotation }),
     [outline, width, height, margin, rotationDeg, fitRotation]
   )
+
   if (!placement || !inner) return null
   const drawsMap = inner.width >= MINIMUM_MAP_SIDE_PX && inner.height >= MINIMUM_MAP_SIDE_PX
   const background = paintedColor(configuration.background_color) ?? behind
@@ -185,8 +250,7 @@ export function TrackMapPreview({
           <g clipPath={`url(#${clipId})`}>
             <rect x={inner.x} y={inner.y} width={inner.width} height={inner.height} fill={background} />
             <g transform={`translate(${inner.x} ${inner.y})`}>
-              <TrackLines projection={projection} look={look} override={paintedColor(style.color)} />
-              <CarDots projection={projection} look={look} cars={cars} background={background} />
+              <MapLayers whole={whole} cars={cars} configuration={configuration} values={values} look={look} override={paintedColor(style.color)} background={background} size={{ width, height }} />
             </g>
           </g>
         </>

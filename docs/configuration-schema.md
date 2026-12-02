@@ -1,8 +1,8 @@
 # Configuration schema reference
 
-This file is generated from `configuration/configuration_schema.json`. It is the mechanical property reference for configuration schema 27. Narrative rules and presence semantics live in [device-configuration.md](device-configuration.md); the control protocol in [control-protocol.md](control-protocol.md).
+This file is generated from `configuration/configuration_schema.json`. It is the mechanical property reference for configuration schema 29. Narrative rules and presence semantics live in [device-configuration.md](device-configuration.md); the control protocol in [control-protocol.md](control-protocol.md).
 
-Schema version: 27.
+Schema version: 29.
 
 ## Documents
 
@@ -11,7 +11,7 @@ The configuration is transferred and stored as three independent documents. Each
 | Document | Carries | Maximum payload | Restart to take effect | Purpose |
 | --- | --- | --- | --- | --- |
 | `dashboard` | `board`, `dashboard` | 196608 bytes | no | The screens and every widget on them. The one document large enough to need the full payload bound, and the only one a live apply rebuilds in place. |
-| `modules` | `board`, `hardware`, `inputs` | 32768 bytes | no | Peripherals beyond the display: the addressable LED outputs, and which PC inputs press the logical buttons the dashboard's controls act on. Separate from the dashboard so that adding one costs neither its bytes nor its restarts, and sized to carry a matrix's artwork inline rather than as an uploaded asset. |
+| `modules` | `board`, `hardware`, `inputs`, `module_fields`, `module_label_sets` | 32768 bytes | no | Peripherals beyond the display: the addressable LED outputs, and which PC inputs press the logical buttons the dashboard's controls act on. Separate from the dashboard so that adding one costs neither its bytes nor its restarts, and sized to carry a matrix's artwork inline rather than as an uploaded asset. |
 | `protocol` | `board`, `telemetry_transport` | 1024 bytes | yes | Which link carries telemetry and how it is configured. The transport is bound once at startup, so writing this document stores a setting that is not yet in force — which is why it is the one document whose save asks for a restart. |
 
 ## Limits
@@ -21,12 +21,14 @@ The configuration is transferred and stored as three independent documents. Each
 | `kMaximumPayloadSize` | 196608 | Largest compact JSON payload in bytes any one document may carry, for both the wire and NVS. It is the dashboard's bound — the widest of the three — so it is what sizes the shared line, record and reply buffers; each document is held to its own `max_payload` below. At the ~350 bytes of compact JSON a widget measures it carries around 560 widgets, which is what a document can actually instantiate — fewer than the per-type pools below add up to, and already past what one screen can address. Two of these, while a record is being replaced, and the other two documents take 110 of the 127 usable 4 KB pages of the 512 KB configuration partition; 224 KB would take 126 and leave the partition no page to collect into, which is why it stops here. The buffers it sizes and the parser's document both live in external memory. |
 | `kMaximumScreens` | 4 | Dashboard screens the driver swipes between. Widget storage is a dashboard-wide pool, so a screen costs only its reference table; what bounds the count is how many screens are reachable mid-corner rather than RAM. |
 | `kMaximumWidgetsPerScreen` | 255 | Ordered widget references per screen, and the largest a uint8 count can address — which is what sets it. It is no longer the sum of the per-type caps below: the pool is dashboard-wide and deliberately larger than one screen, so four screens share it instead of each being able to hold all of it. What bounds the widgets across every screen is the pool itself, and what bounds a document is kMaximumPayloadSize, which at the ~350 bytes of compact JSON a widget measures carries fewer widgets than the pools could hold. |
+| `kMaximumSharedLayers` | 4 | Shared layers one dashboard may hold (ADR 0048). Each is one widget tree drawn above every screen it names, so a widget shown on several screens costs its pools and its payload once. |
+| `kMaximumWidgetsPerLayer` | 64 | Ordered widget references at the top level of one shared layer. A layer holds the parts several screens repeat — a column, a row, a few slots — rather than a whole screen, and every top-level reference costs static memory in each configuration copy. |
 | `kMaximumWidgetsPerContainer` | 32 | Ordered widget references inside one container: a shape, or one page of a slot. A container is an area of a screen rather than a screen, so it needs far fewer than a screen does. |
 | `kMaximumNestingDepth` | 4 | How deeply containers may nest, counting a widget on a screen as depth 0. The parser recurses once per level, so this is what bounds the configuration task's stack rather than an authoring preference — and why a slot page costs nothing here: it is walked without a recursion of its own, so a slot spends exactly what a container shape spends. |
 | `kMaximumActions` | 32 | Tap targets for the whole dashboard. An action makes one object clickable and costs one binding; the bound keeps that a decision about memory rather than an open list. |
 | `kMaximumSlotPages` | 8 | Pages one slot switches between. A page costs one bare LVGL object and one row in the slot controller, so this bounds both; the flat page table the parser addresses is kMaximumSlotWidgets * kMaximumSlotPages entries. |
 | `kMaximumTextWidgets` | 240 | Text widget storage for the whole dashboard, and the largest pool because a dense dashboard spends most of its widgets here: a tyre quadrant alone is eight readouts. Widget storage costs external RAM only, so what bounds this is the frame rather than memory - see ADR 0026. |
-| `kMaximumShapeWidgets` | 128 | Shape widget storage for the whole dashboard. Shapes carry a dashboard's layout and hold other widgets, so this is the most generous cap after text: every container spends one, and a dense screen spends them faster than it spends any gauge. |
+| `kMaximumShapeWidgets` | 240 | Shape widget storage for the whole dashboard. Shapes carry a dashboard's layout and hold other widgets, so this is the most generous cap after text: every container spends one, and a dense screen spends them faster than it spends any gauge. |
 | `kMaximumSlotWidgets` | 24 | Slot widget storage for the whole dashboard. A slot is an area that switches what it shows, and every page it holds is a live object built at composition, so it is capped far below the shape pool. |
 | `kMaximumBarWidgets` | 48 | Bar widget storage for the whole dashboard. |
 | `kMaximumArcWidgets` | 24 | Arc widget storage for the whole dashboard. |
@@ -34,6 +36,9 @@ The configuration is transferred and stored as three independent documents. Each
 | `kMaximumGraphWidgets` | 6 | Graph storage for the whole dashboard. Each instance owns a sample ring buffer, which is why this cap is the smallest. |
 | `kMaximumImageWidgets` | 64 | Image widget storage for the whole dashboard. Generous because an image that never changes is among the cheapest widgets to draw, and a dashboard that leans on artwork rather than on shapes spends its budget here instead. |
 | `kMaximumTrackMapWidgets` | 4 | Track map storage for the whole dashboard. Each instance keeps a picture of the outline as large as its box in external RAM, and one map a screen is as many as a dashboard needs. |
+| `kMaximumTableWidgets` | 2 | Table storage for the whole dashboard. A table is one widget however many cells it draws; it keeps a copy of each row, which is why the cap is small. |
+| `kMaximumTableRows` | 12 | Rows in one table, each bound to one packed text field (ADR 0050). |
+| `kMaximumTableColumns` | 8 | Columns in one table. |
 | `kMaximumIndicatorSegments` | 16 | Segments in one indicator strip. |
 | `kMinimumBlinkMs` | 100 | Fastest blink period any rule may ask for. Below this a widget reads as a strobe rather than an indicator, and the eye stops resolving the state it is meant to signal. |
 | `kMaximumBlinkMs` | 5000 | Slowest blink period any rule may ask for. Past this the widget spends so long in one phase that it reads as one that failed to update. |
@@ -51,7 +56,16 @@ The configuration is transferred and stored as three independent documents. Each
 | `kWidgetTitleCapacity` | 16 | Widget title text storage including the terminator (15 usable bytes). |
 | `kUnavailableTextCapacity` | 16 | Placeholder text storage including the terminator (15 usable bytes). |
 | `kValidationPathCapacity` | 48 | Storage for the dotted property path reported with a rejection, including the terminator. |
-| `kValueBindingCapacity` | 40 | Canonical telemetry field name storage including the terminator (39 usable bytes). Must match CANONICAL_NAME_CAPACITY in tools/codegen/telemetry_catalog. |
+| `kValueBindingCapacity` | 4 | A binding as the board stores it: the field's wire id, one or two characters, with the terminator. Files and the configurator hold the canonical name there instead, up to host_value including the terminator, which must match CANONICAL_NAME_CAPACITY in tools/codegen/telemetry_catalog (ADR 0051). |
+| `kMaximumDashboardFields` | 255 | Entries of the dashboard's field table: every field its widgets, rules and controls read, and the source of each derived one (ADR 0051). |
+| `kMaximumModuleFields` | 64 | Entries of the modules document's field table, for the LED effects' sources and conditions (ADR 0051). |
+| `kMaximumBoundFields` | 320 | Fields one board keeps a state slot for: the union of both documents' tables and the fields the firmware reads itself (ADR 0051). |
+| `kMaximumLabelSets` | 16 | Label sets the dashboard holds: one per coded field its texts show as words, such as a gear or a forecast (ADR 0051). |
+| `kMaximumModuleLabelSets` | 8 | Label sets the modules document holds, for the LED text effects (ADR 0051). |
+| `kMaximumFieldLabels` | 12 | Codes one label set names; a code it leaves out shows as its number. |
+| `kFieldLabelCapacity` | 16 | Label storage including the terminator (15 usable bytes). |
+| `kMaximumUnitSets` | 8 | Unit sets the dashboard holds: one per units field whose value picks how a number is converted (ADR 0051). |
+| `kMaximumUnitChoices` | 4 | Conversions one unit set offers, one per value of its units field. |
 | `kValueAffixCapacity` | 16 | Transform prefix and suffix storage including the terminator (15 usable bytes). |
 | `kMaximumHardwareDevices` | 4 | Peripherals one board may declare. It is the number of LED outputs a board can drive: each one owns an RMT transmit channel, and four is what both the ESP32-S3 and the ESP32-P4 have. |
 | `kMaximumLedEffects` | 32 | Layers one output composes its picture from. Effects overwrite rather than resolve, so the count is how many things may be true at once about one chain, not how many rules describe one lamp. |
@@ -76,13 +90,15 @@ The configuration is transferred and stored as three independent documents. Each
 | `kMaximumControlRules` | 4 | Rules that bring a screen forward on a game event, one per screen a dashboard can have. |
 | `kMaximumIdleReturnMs` | 600000 | Longest wait without a press before a dashboard or a slot goes back home: ten minutes. |
 | `kMaximumDismissMs` | 600000 | Longest a dismissed slot page stays away when its dismissal is timed: ten minutes. |
-| `kLedTelemetryIdleMs` | 2000 | Silence after which the telemetry_idle gate starts holding. Long enough that a pause between lines is not an outage, short enough that a closed game is noticed before the lamps look stuck. |
+| `kTelemetryIdleMs` | 2000 | Silence after which the telemetry_idle gate of a lamp effect and the telemetry_idle trigger of a screen rule start holding. Long enough that a pause between lines is not an outage, short enough that a closed game is noticed before the lamps or the screen look stuck. |
 | `kMaximumRealMagnitude` | 1000000000 | Largest magnitude a real number in a document may carry; a larger one is refused as out of range. |
 
 ## Enumerations
 
 | Type | Accepted values | Meaning |
 | --- | --- | --- |
+| `TelemetryFieldType` | `float32`, `int32`, `uint32`, `boolean`, `text` | How the board parses and stores a field's value: the catalog's type for that wire id. |
+| `DerivedFieldRule` | `none`, `bit`, `column` | none for a field the plugin sends; bit reads one bit of source as a boolean; column reads one |-separated column of a text source (ADR 0049). |
 | `HardwareDeviceType` | `rgb_strip`, `rgb_matrix` | Peripheral kind discriminator for an entry of the hardware list. A strip and a matrix are separate devices on separate pins rather than segments of one chain: each owns its data line and, on the wire, its own transmit channel. Buttons and encoders become further values of this rather than further sections. |
 | `LedChip` | `ws2812b`, `sk6812_rgbw` | Addressable LED family on an output. ws2812b also covers WS2812, WS2813 and WS2815, which differ in supply and redundancy rather than in the three bytes they read. sk6812_rgbw adds a fourth white byte, so the same chain costs a third more time on the wire. |
 | `MatrixOrder` | `progressive`, `serpentine` | How a matrix panel's rows are wired. progressive starts every row at the same side; serpentine reverses alternate rows, which is what most ready-made panels do. Ignored by a strip. |
@@ -91,7 +107,7 @@ The configuration is transferred and stored as three independent documents. Each
 | `LedEffectType` | `solid`, `gradient`, `steps`, `gauge`, `animation`, `sprite`, `text` | What an effect paints over the lamps it covers. The order of these values indexes the generated painter table, so a new kind is appended rather than inserted. |
 | `LedAnimationKind` | `rainbow`, `scan`, `pulse`, `wipe`, `chase`, `comet`, `theater`, `sparkle`, `strobe`, `bounce` | Motion an animation effect draws. Read only by that kind. comet trails span lamps of fading tail behind its head, theater lights every span-th lamp and steps them along, sparkle flashes span lamps at random spots each pass, strobe flashes the whole layer briefly once a pass, and bounce runs a block of span lamps to the end and back. A new kind is appended rather than inserted. |
 | `LedPartLayout` | `joined`, `each` | How a strip layer spreads what it paints over its parts. joined lays them end to end in the order they are listed, so a fill runs from the first part into the next; each paints the whole effect in every part at once, so the flags at both ends of a wheel flash as one. |
-| `LedGate` | `always`, `conditions`, `telemetry_idle` | When an effect paints at all. always paints on every frame; conditions paints while a rule over condition_source holds; telemetry_idle paints only after kLedTelemetryIdleMs of silence, which is what an idle animation and a lost-link warning both want. |
+| `LedGate` | `always`, `conditions`, `telemetry_idle` | When an effect paints at all. always paints on every frame; conditions paints while a rule over condition_source holds; telemetry_idle paints only after kTelemetryIdleMs of silence, which is what an idle animation and a lost-link warning both want. |
 | `LedFont` | `regular_4x6`, `bold_4x6`, `regular_6x8`, `bold_6x8` | Built-in bitmap face a text effect draws with, named by the pixels one glyph occupies and its weight. Compiled into the firmware, so text on a matrix needs no uploaded font and works on a board with no display to install a font package for. Each face carries only the digits, N and R, which is what a gear readout spells and all a panel this small can spell legibly. |
 | `BoardId` | `t_display_s3`, `guition_esp32_4848s040`, `guition_jc1060p470c`, `esp32s3_devkit` | Immutable hardware identity. Must match the firmware build or the configuration is rejected. A board that declares no display carries no dashboard either: a dashboard section on one is rejected rather than quietly ignored, because an author who wrote it meant it to be drawn somewhere. |
 | `TelemetryTransportId` | `board_default`, `native_usb_cdc`, `uart` | Telemetry transport selection. board_default defers to the immutable board descriptor. |
@@ -99,12 +115,13 @@ The configuration is transferred and stored as three independent documents. Each
 | `ValueTransformType` | `none`, `time`, `number` | Presentation transform applied after the modifier pipeline. |
 | `GradientDirection` | `horizontal`, `vertical` | Axis a linear gradient runs along. Only used when a gradient colour is set. |
 | `ColorRampTarget` | `content`, `background`, `border` | Which part of a widget the colour ramp paints. What content means is the widget type's own business: text paints its label, a bar its fill. |
-| `ConditionOperator` | `above`, `at_or_above`, `below`, `at_or_below`, `equal`, `not_equal`, `bit_set` | Comparison a styling rule applies to the numeric value of its condition source. bit_set holds while bit number value of the source is 1, counted from 1 like the logical buttons of input.buttons, so a rule can follow one button; it never holds for a value below 1 or above 32. |
+| `ConditionOperator` | `above`, `at_or_above`, `below`, `at_or_below`, `equal`, `not_equal`, `bit_set`, `unavailable` | Comparison a styling rule applies to the numeric value of its condition source. bit_set holds while bit number value of the source is 1, counted from 1 like the logical buttons of input.buttons, so a rule can follow one button; it never holds for a value below 1 or above 32. unavailable holds while the source has no value, its own value ignored, so a widget, a page, a screen or a lamp can follow a field the game does not send. |
 | `WidgetActionType` | `none`, `next_screen`, `previous_screen`, `goto_screen` | What a tap on a widget does. none is the default and leaves the object refusing input, which is what every widget did before actions existed. |
 | `ScreenTransition` | `slide`, `none` | How the dashboard swaps one screen for another. slide is LVGL's animated screen load, the horizontal move a swipe reads as. none replaces the screen in a single frame: the animation composites both screens for its whole duration, which on a screen filled with widgets costs more per frame than either screen alone, so a dashboard that cannot afford it says so here rather than living with the drop. |
 | `ValueSmoothing` | `off`, `interpolate`, `predict` | Whether a mapped value moves between the packets that carry it. off draws each packet as it lands, so a feed slower than the panel steps. interpolate glides from the value shown to the packet just received so as to arrive exactly when the next packet is due: continuous motion with no overshoot, one telemetry period behind - 16 ms at 60 Hz, 50 ms at 20 Hz. predict keeps moving at the rate the last two packets showed and folds the error the next packet reveals into the period that follows: nothing behind on average, but a reversal overshoots by up to one packet's worth of motion. A pause longer than 250 ms between two packets of a field is a jump rather than a movement and is drawn at once, so a value that changes on events never glides. Bars, arcs, needles and number-transformed text follow it, and graph traces glide whatever it says, as interpolate does when it is off; conditions, ramps, captions and indicators read the packet itself. |
 | `ValueModifierType` | `lap_timer` | Stateful value processing implemented by a module behind the pipeline callback. |
 | `BarOrientation` | `horizontal`, `vertical` | Axis a bar fills along. A vertical bar grows upwards unless it is inverted. |
+| `TrackMapView` | `whole`, `follow` | What a track map shows: the whole track fitted in its box, or a closer view that keeps the player in the middle and moves with them. |
 | `ShapeKind` | `rectangle`, `ellipse` | Outline a shape widget takes. A line is a thin rectangle, so it needs no kind of its own. |
 | `FillCorners` | `rounded`, `square` | How what the box paints inside itself meets a rounded corner. rounded gives the background and a value fill the box radius less whatever they are inset by, which is what a filled widget has always drawn. square leaves them with square corners and clips the box to its own outline instead, so a bar keeps a straight leading edge while its ends still follow the rounding. Nothing to decide while the radius is zero. |
 | `ArcMark` | `ring`, `needle` | What an arc draws at the angle its value maps to. ring fills the sector up to it; needle points a line from the centre at it, over the same track. The mark changes, the mapping does not, so a needle needs no geometry of its own: it spans the radius the ring would occupy and takes its width from thickness_px. |
@@ -112,9 +129,10 @@ The configuration is transferred and stored as three independent documents. Each
 | `IndicatorShape` | `strip`, `arc` | How the lamps are laid out. strip runs them along the widget's orientation; arc spaces them around a sector, which is the rev ring a round dashboard is built on. A strip reads orientation, an arc reads the ring geometry, and each ignores the other's. |
 | `ControlAction` | `next_screen`, `previous_screen`, `show_screen`, `hold_screen`, `home_screen`, `next_page`, `previous_page`, `show_page`, `hold_page`, `dismiss_page`, `display_brighter`, `display_dimmer`, `leds_brighter`, `leds_dimmer`, `leds_toggle` | What a logical button does. The screen actions move the dashboard, hold_screen only while the button stays down, and home_screen returns to the controls' home screen. The page actions work on one named slot the same way, and dismiss_page sends away the page an event raised there. The display steps its backlight by a tenth between 10 and 100 % and remembers it across restarts; the LED actions scale every output by a tenth or switch them all off and on again until the next restart. |
 | `SlotDismiss` | `next_event`, `timed`, `session` | How long a raised page stays away once a button dismisses it. next_event brings it back the next time its trigger fires anew: a value that changes again, or a comparison that stops holding and then holds again. timed keeps it away for dismiss_ms whatever happens. session keeps it away until the board restarts or the game starts a new session. |
+| `ControlTrigger` | `conditions`, `telemetry_idle` | What holds a screen rule. conditions holds while one of its comparisons over the source holds. telemetry_idle holds while no telemetry has arrived for kTelemetryIdleMs, or none since the board started, which is what an idle screen for a closed game or an unplugged PC wants. |
 | `SlotTrigger` | `none`, `value_changed`, `conditions` | How telemetry raises a slot page over the ones the tap cycles. none is a plain page reached only by tapping. value_changed raises it whenever the watched value differs from the last one seen, which is what makes a momentary aid such as ABS visible without naming a threshold. conditions raises it while one of its comparisons holds. |
 | `WidgetParentKind` | `screen`, `shape`, `slot_page` | Which table parent_index addresses. Written by the parser, never authored: a widget names its parent by the index of the object that owns its coordinate space, and that object is a screen, a container shape, or one page of a slot. |
-| `WidgetType` | `text`, `shape`, `bar`, `arc`, `indicator`, `graph`, `image`, `slot`, `track_map` | Widget kind discriminator. Selects the compile-time widget descriptor used to build the widget. The order of these values indexes the generated traits table and the parser table, so a new type is appended rather than inserted. |
+| `WidgetType` | `text`, `shape`, `bar`, `arc`, `indicator`, `graph`, `image`, `slot`, `track_map`, `table` | Widget kind discriminator. Selects the compile-time widget descriptor used to build the widget. The order of these values indexes the generated traits table and the parser table, so a new type is appended rather than inserted. |
 
 ## Objects
 
@@ -130,7 +148,7 @@ One colour a sprite's pixel digits name.
 
 | Property | Type | Default |
 | --- | --- | --- |
-| `color` | string `#RRGGBB` | `#000000` |
+| `color` | string `#RRGGBB`, or `#AARRGGBB` with alpha first as SimHub writes it | `#000000` |
 
 ### LedSpriteConfiguration
 
@@ -163,8 +181,8 @@ One colour a layer takes while its watched value matches, and how long and how s
 | --- | --- | --- |
 | `op` | `ConditionOperator` | `at_or_above` |
 | `value` | number | `0` |
-| `color` | string `#RRGGBB` | `kTransparentColor` (no background) |
-| `background_color` | string `#RRGGBB` | `kTransparentColor` (no background) |
+| `color` | string `#RRGGBB`, or `#AARRGGBB` with alpha first as SimHub writes it | `kTransparentColor` (no background) |
+| `background_color` | string `#RRGGBB`, or `#AARRGGBB` with alpha first as SimHub writes it | `kTransparentColor` (no background) |
 | `blink_ms` | integer, 0 or 100..5000 | `0` |
 | `hold_ms` | integer, 0..10000 | `0` |
 
@@ -190,8 +208,8 @@ Also carries the properties of [`ValueRange`](#valuerange), flattened: they are 
 | `blink_ms` | integer, 0 or 100..5000 | `0` |
 | `mirrored` | boolean | `false` |
 | `inverted` | boolean | `false` |
-| `color` | string `#RRGGBB` | `#FFFFFF` |
-| `background_color` | string `#RRGGBB` | `kTransparentColor` (no background) |
+| `color` | string `#RRGGBB`, or `#AARRGGBB` with alpha first as SimHub writes it | `#FFFFFF` |
+| `background_color` | string `#RRGGBB`, or `#AARRGGBB` with alpha first as SimHub writes it | `kTransparentColor` (no background) |
 | `color_rules` | array of [`LedColorRule`](#ledcolorrule), max 4 | absent |
 | `stops` | array of [`ColorStop`](#colorstop), max 4 | absent |
 | `steps` | array of [`IndicatorSegment`](#indicatorsegment), max 16 | absent |
@@ -280,7 +298,7 @@ Space held clear inside the widget's box, outside whatever it draws. The padding
 
 | Property | Type | Default |
 | --- | --- | --- |
-| `color` | string `#RRGGBB` | `#AEAEAE` |
+| `color` | string `#RRGGBB`, or `#AARRGGBB` with alpha first as SimHub writes it | `#AEAEAE` |
 | `width_px` | integer, 0..240 | `0` |
 | `radius_px` | integer, 0..480 | `0` |
 
@@ -289,10 +307,10 @@ Space held clear inside the widget's box, outside whatever it draws. The padding
 | Property | Type | Default |
 | --- | --- | --- |
 | `font` | `FontSpec` | absent |
-| `color` | string `#RRGGBB` | `#E8E8E8` |
+| `color` | string `#RRGGBB`, or `#AARRGGBB` with alpha first as SimHub writes it | `#E8E8E8` |
 | `alignment` | `TextAlignment` | `center` |
 | `unavailable_text` | string, max 15 bytes | empty |
-| `unavailable_color` | string `#RRGGBB` | `kTransparentColor` (no background) |
+| `unavailable_color` | string `#RRGGBB`, or `#AARRGGBB` with alpha first as SimHub writes it | `kTransparentColor` (no background) |
 
 ### ValueTransform
 
@@ -305,8 +323,11 @@ Stateless presentation transform. Absent means no transform is applied. The pref
 | `decimals` | see `NumberTransformConfig` | absent |
 | `scale` | see `NumberTransformConfig` | absent |
 | `offset` | see `NumberTransformConfig` | absent |
+| `absolute` | see `NumberTransformConfig` | absent |
+| `significant` | see `NumberTransformConfig` | absent |
 | `prefix` | string, max 15 bytes | empty |
 | `suffix` | string, max 15 bytes | empty |
+| `unit` | string, max 3 bytes on the board and 39 in files | empty |
 
 ### ValueModifier
 
@@ -320,7 +341,7 @@ A canonical telemetry binding with its modifier pipeline, consumed as a typed va
 
 | Property | Type | Default |
 | --- | --- | --- |
-| `binding` | string, max 39 bytes | empty |
+| `binding` | string, max 3 bytes on the board and 39 in files | empty |
 | `modifiers` | array of [`ValueModifier`](#valuemodifier), max 4 | absent |
 
 ### WidgetTitleStyle
@@ -332,7 +353,7 @@ The caption on a widget's frame. It is anchored to a point on the widget's outer
 | `text` | string, max 15 bytes | empty |
 | `source` | [`ValueSourceConfiguration`](#valuesourceconfiguration) | absent |
 | `font` | `FontSpec` | absent |
-| `color` | string `#RRGGBB` | `#E8E8E8` |
+| `color` | string `#RRGGBB`, or `#AARRGGBB` with alpha first as SimHub writes it | `#E8E8E8` |
 | `alignment` | `TextAlignment` | `top_center` |
 | `offset_x_px` | integer, -32768..32767 | `0` |
 | `offset_y_px` | integer, -32768..32767 | `0` |
@@ -346,7 +367,7 @@ One anchor of a colour ramp.
 | Property | Type | Default |
 | --- | --- | --- |
 | `at` | number | `0` |
-| `color` | string `#RRGGBB` | `#E8E8E8` |
+| `color` | string `#RRGGBB`, or `#AARRGGBB` with alpha first as SimHub writes it | `#E8E8E8` |
 
 ### ColorRamp
 
@@ -374,10 +395,10 @@ One styling rule. The first rule whose comparison holds describes the widget; wh
 | --- | --- | --- |
 | `op` | `ConditionOperator` | `at_or_above` |
 | `value` | number | `0` |
-| `color` | string `#RRGGBB` | `kTransparentColor` (no background) |
-| `background_color` | string `#RRGGBB` | `kTransparentColor` (no background) |
-| `border_color` | string `#RRGGBB` | `kTransparentColor` (no background) |
-| `title_color` | string `#RRGGBB` | `kTransparentColor` (no background) |
+| `color` | string `#RRGGBB`, or `#AARRGGBB` with alpha first as SimHub writes it | `kTransparentColor` (no background) |
+| `background_color` | string `#RRGGBB`, or `#AARRGGBB` with alpha first as SimHub writes it | `kTransparentColor` (no background) |
+| `border_color` | string `#RRGGBB`, or `#AARRGGBB` with alpha first as SimHub writes it | `kTransparentColor` (no background) |
+| `title_color` | string `#RRGGBB`, or `#AARRGGBB` with alpha first as SimHub writes it | `kTransparentColor` (no background) |
 | `hidden` | boolean | `false` |
 | `blink_ms` | integer, 0 or 100..5000 | `0` |
 | `hold_ms` | integer, 0..10000 | `0` |
@@ -397,9 +418,10 @@ One canonical telemetry source of a text widget, consumed through a pre-bound ty
 
 | Property | Type | Default |
 | --- | --- | --- |
-| `binding` | string, max 39 bytes | `vehicle.speed` |
+| `binding` | string, max 3 bytes on the board and 39 in files | empty |
 | `modifiers` | array of [`ValueModifier`](#valuemodifier), max 4 | absent |
 | `transform` | [`ValueTransform`](#valuetransform) | absent |
+| `smooth` | boolean | `true` |
 
 ### WidgetFrame
 
@@ -413,8 +435,8 @@ What every widget type owns regardless of what it draws: where it sits, how it i
 | `padding` | [`WidgetInsets`](#widgetinsets) | absent |
 | `border` | [`WidgetBorder`](#widgetborder) | absent |
 | `title` | [`WidgetTitleStyle`](#widgettitlestyle) | absent |
-| `background_color` | string `#RRGGBB` | `kTransparentColor` (no background) |
-| `background_grad_color` | string `#RRGGBB` | `kTransparentColor` (no background) |
+| `background_color` | string `#RRGGBB`, or `#AARRGGBB` with alpha first as SimHub writes it | `kTransparentColor` (no background) |
+| `background_grad_color` | string `#RRGGBB`, or `#AARRGGBB` with alpha first as SimHub writes it | `kTransparentColor` (no background) |
 | `background_grad_dir` | `GradientDirection` | `vertical` |
 | `background_inset_px` | integer, 0..65535 | `0` |
 | `fill_corners` | `FillCorners` | `rounded` |
@@ -457,9 +479,9 @@ Also carries the properties of [`WidgetFrame`](#widgetframe) and [`ValueRange`](
 | `origin` | number | `0` |
 | `orientation` | `BarOrientation` | `horizontal` |
 | `inverted` | boolean | `false` |
-| `fill_color` | string `#RRGGBB` | `#38BDF8` |
-| `fill_grad_color` | string `#RRGGBB` | `kTransparentColor` (no background) |
-| `fill_grad_mid_color` | string `#RRGGBB` | `kTransparentColor` (no background) |
+| `fill_color` | string `#RRGGBB`, or `#AARRGGBB` with alpha first as SimHub writes it | `#38BDF8` |
+| `fill_grad_color` | string `#RRGGBB`, or `#AARRGGBB` with alpha first as SimHub writes it | `kTransparentColor` (no background) |
+| `fill_grad_mid_color` | string `#RRGGBB`, or `#AARRGGBB` with alpha first as SimHub writes it | `kTransparentColor` (no background) |
 
 ### ArcWidgetConfiguration
 
@@ -478,10 +500,10 @@ Also carries the properties of [`WidgetFrame`](#widgetframe) and [`ValueRange`](
 | `x_offset_px` | integer, -2048..2048 | `0` |
 | `y_offset_px` | integer, -2048..2048 | `0` |
 | `centering` | `RingCentering` | `circle` |
-| `track_color` | string `#RRGGBB` | `kTransparentColor` (no background) |
-| `fill_color` | string `#RRGGBB` | `#38BDF8` |
-| `fill_grad_color` | string `#RRGGBB` | `kTransparentColor` (no background) |
-| `fill_grad_mid_color` | string `#RRGGBB` | `kTransparentColor` (no background) |
+| `track_color` | string `#RRGGBB`, or `#AARRGGBB` with alpha first as SimHub writes it | `kTransparentColor` (no background) |
+| `fill_color` | string `#RRGGBB`, or `#AARRGGBB` with alpha first as SimHub writes it | `#38BDF8` |
+| `fill_grad_color` | string `#RRGGBB`, or `#AARRGGBB` with alpha first as SimHub writes it | `kTransparentColor` (no background) |
+| `fill_grad_mid_color` | string `#RRGGBB`, or `#AARRGGBB` with alpha first as SimHub writes it | `kTransparentColor` (no background) |
 | `mark` | `ArcMark` | `ring` |
 | `inverted` | boolean | `false` |
 
@@ -492,7 +514,7 @@ One lamp in an indicator strip.
 | Property | Type | Default |
 | --- | --- | --- |
 | `threshold` | number | `0` |
-| `color` | string `#RRGGBB` | `#00C853` |
+| `color` | string `#RRGGBB`, or `#AARRGGBB` with alpha first as SimHub writes it | `#00C853` |
 
 ### IndicatorWidgetConfiguration
 
@@ -516,7 +538,7 @@ Also carries the properties of [`WidgetFrame`](#widgetframe) and [`ValueRange`](
 | `segment_gap_px` | integer, 0..65535 | `4` |
 | `segment_radius_px` | integer, 0..65535 | `0` |
 | `inverted` | boolean | `false` |
-| `off_color` | string `#RRGGBB` | `kTransparentColor` (no background) |
+| `off_color` | string `#RRGGBB`, or `#AARRGGBB` with alpha first as SimHub writes it | `kTransparentColor` (no background) |
 | `blink_threshold` | number | `2` |
 | `blink_ms` | integer, 0 or 100..5000 | `0` |
 | `segments` | array of [`IndicatorSegment`](#indicatorsegment), max 16 | absent |
@@ -530,7 +552,7 @@ Also carries the properties of [`ValueRange`](#valuerange), flattened: they are 
 | Property | Type | Default |
 | --- | --- | --- |
 | `source` | [`ValueSourceConfiguration`](#valuesourceconfiguration) | absent |
-| `line_color` | string `#RRGGBB` | `#38BDF8` |
+| `line_color` | string `#RRGGBB`, or `#AARRGGBB` with alpha first as SimHub writes it | `#38BDF8` |
 
 ### GraphWidgetConfiguration
 
@@ -544,7 +566,7 @@ Also carries the properties of [`WidgetFrame`](#widgetframe) and [`ValueRange`](
 | `source` | [`ValueSourceConfiguration`](#valuesourceconfiguration) | absent |
 | `point_count` | integer, 2..128 | `64` |
 | `sample_interval_ms` | integer, 1..65535 | `100` |
-| `line_color` | string `#RRGGBB` | `#38BDF8` |
+| `line_color` | string `#RRGGBB`, or `#AARRGGBB` with alpha first as SimHub writes it | `#38BDF8` |
 | `line_width_px` | integer, 1..65535 | `2` |
 | `sweep` | boolean | `false` |
 | `traces` | array of [`GraphTraceConfiguration`](#graphtraceconfiguration), max 2 | absent |
@@ -561,8 +583,57 @@ Also carries the properties of [`WidgetFrame`](#widgetframe), flattened: they ar
 | `image` | string, max 31 bytes | empty |
 | `sprite_frame` | integer, 0..64 | `0` |
 | `sprite_frame_source` | [`ValueSourceConfiguration`](#valuesourceconfiguration) | absent |
-| `recolor` | string `#RRGGBB` | `kTransparentColor` (no background) |
+| `recolor` | string `#RRGGBB`, or `#AARRGGBB` with alpha first as SimHub writes it | `kTransparentColor` (no background) |
 | `recolor_opa` | integer, 0..255 | `255` |
+
+### TableRowSource
+
+One row of a table: a packed text field whose cells are separated by |.
+
+| Property | Type | Default |
+| --- | --- | --- |
+| `binding` | string, max 3 bytes on the board and 39 in files | empty |
+
+### TableColumn
+
+One column of a table: which cell of each row it shows and where.
+
+| Property | Type | Default |
+| --- | --- | --- |
+| `cell` | integer, 1..16 | `1` |
+| `x_px` | integer, 0..2048 | `0` |
+| `width_px` | integer, 1..2048 | `40` |
+| `alignment` | `TextAlignment` | `center` |
+| `font` | `FontSpec` | absent |
+| `color` | string `#RRGGBB`, or `#AARRGGBB` with alpha first as SimHub writes it | `#FFFFFF` |
+| `class_fill` | boolean | `false` |
+| `state_cell` | integer, 0..16 | `0` |
+| `state_0_color` | string `#RRGGBB`, or `#AARRGGBB` with alpha first as SimHub writes it | `kTransparentColor` (no background) |
+| `state_1_color` | string `#RRGGBB`, or `#AARRGGBB` with alpha first as SimHub writes it | `kTransparentColor` (no background) |
+| `state_2_color` | string `#RRGGBB`, or `#AARRGGBB` with alpha first as SimHub writes it | `kTransparentColor` (no background) |
+
+### TableWidgetConfiguration
+
+Rows of packed text fields drawn as columns, such as a standings table (ADR 0050). The widget sorts nothing: each row shows the field it is bound to, and a row whose field is empty draws nothing.
+
+Also carries the properties of [`WidgetFrame`](#widgetframe), flattened: they are plain properties of this object in JSON.
+
+| Property | Type | Default |
+| --- | --- | --- |
+| `type` | `WidgetType`, fixed `table` | required |
+| `rows` | array of [`TableRowSource`](#tablerowsource), max 12 | absent |
+| `columns` | array of [`TableColumn`](#tablecolumn), max 8 | absent |
+| `row_height_px` | integer, 4..400 | `24` |
+| `row_gap_px` | integer, 0..200 | `2` |
+| `row_color` | string `#RRGGBB`, or `#AARRGGBB` with alpha first as SimHub writes it | `kTransparentColor` (no background) |
+| `player_cell` | integer, 0..16 | `0` |
+| `player_row_color` | string `#RRGGBB`, or `#AARRGGBB` with alpha first as SimHub writes it | `kTransparentColor` (no background) |
+| `player_text_color` | string `#RRGGBB`, or `#AARRGGBB` with alpha first as SimHub writes it | `kTransparentColor` (no background) |
+| `class_cell` | integer, 0..16 | `0` |
+| `class_1_color` | string `#RRGGBB`, or `#AARRGGBB` with alpha first as SimHub writes it | `kTransparentColor` (no background) |
+| `class_2_color` | string `#RRGGBB`, or `#AARRGGBB` with alpha first as SimHub writes it | `kTransparentColor` (no background) |
+| `class_3_color` | string `#RRGGBB`, or `#AARRGGBB` with alpha first as SimHub writes it | `kTransparentColor` (no background) |
+| `class_4_color` | string `#RRGGBB`, or `#AARRGGBB` with alpha first as SimHub writes it | `kTransparentColor` (no background) |
 
 ### TrackMapWidgetConfiguration
 
@@ -573,28 +644,37 @@ Also carries the properties of [`WidgetFrame`](#widgetframe), flattened: they ar
 | Property | Type | Default |
 | --- | --- | --- |
 | `type` | `WidgetType`, fixed `track_map` | required |
-| `line_color` | string `#RRGGBB` | `#6B7280` |
+| `line_color` | string `#RRGGBB`, or `#AARRGGBB` with alpha first as SimHub writes it | `#6B7280` |
 | `line_width_px` | integer, 1..16 | `3` |
-| `sector_mark_color` | string `#RRGGBB` | `kTransparentColor` (no background) |
-| `pit_lane_color` | string `#RRGGBB` | `kTransparentColor` (no background) |
-| `finish_line_color` | string `#RRGGBB` | `kTransparentColor` (no background) |
-| `car_color` | string `#RRGGBB` | `#E5E7EB` |
+| `sector_mark_color` | string `#RRGGBB`, or `#AARRGGBB` with alpha first as SimHub writes it | `kTransparentColor` (no background) |
+| `pit_lane_color` | string `#RRGGBB`, or `#AARRGGBB` with alpha first as SimHub writes it | `kTransparentColor` (no background) |
+| `finish_line_color` | string `#RRGGBB`, or `#AARRGGBB` with alpha first as SimHub writes it | `kTransparentColor` (no background) |
+| `car_color` | string `#RRGGBB`, or `#AARRGGBB` with alpha first as SimHub writes it | `#E5E7EB` |
 | `car_size_px` | integer, 2..32 | `8` |
-| `player_color` | string `#RRGGBB` | `#C27BFF` |
+| `player_color` | string `#RRGGBB`, or `#AARRGGBB` with alpha first as SimHub writes it | `#C27BFF` |
 | `player_size_px` | integer, 2..48 | `12` |
-| `player_border_color` | string `#RRGGBB` | `kTransparentColor` (no background) |
-| `ahead_color` | string `#RRGGBB` | `kTransparentColor` (no background) |
-| `behind_color` | string `#RRGGBB` | `kTransparentColor` (no background) |
-| `lapping_color` | string `#RRGGBB` | `kTransparentColor` (no background) |
-| `lapped_color` | string `#RRGGBB` | `kTransparentColor` (no background) |
-| `pit_car_color` | string `#RRGGBB` | `kTransparentColor` (no background) |
-| `class_1_color` | string `#RRGGBB` | `kTransparentColor` (no background) |
-| `class_2_color` | string `#RRGGBB` | `kTransparentColor` (no background) |
-| `class_3_color` | string `#RRGGBB` | `kTransparentColor` (no background) |
-| `class_4_color` | string `#RRGGBB` | `kTransparentColor` (no background) |
+| `player_border_color` | string `#RRGGBB`, or `#AARRGGBB` with alpha first as SimHub writes it | `kTransparentColor` (no background) |
+| `ahead_color` | string `#RRGGBB`, or `#AARRGGBB` with alpha first as SimHub writes it | `kTransparentColor` (no background) |
+| `behind_color` | string `#RRGGBB`, or `#AARRGGBB` with alpha first as SimHub writes it | `kTransparentColor` (no background) |
+| `lapping_color` | string `#RRGGBB`, or `#AARRGGBB` with alpha first as SimHub writes it | `kTransparentColor` (no background) |
+| `lapped_color` | string `#RRGGBB`, or `#AARRGGBB` with alpha first as SimHub writes it | `kTransparentColor` (no background) |
+| `pit_car_color` | string `#RRGGBB`, or `#AARRGGBB` with alpha first as SimHub writes it | `kTransparentColor` (no background) |
+| `class_1_color` | string `#RRGGBB`, or `#AARRGGBB` with alpha first as SimHub writes it | `kTransparentColor` (no background) |
+| `class_2_color` | string `#RRGGBB`, or `#AARRGGBB` with alpha first as SimHub writes it | `kTransparentColor` (no background) |
+| `class_3_color` | string `#RRGGBB`, or `#AARRGGBB` with alpha first as SimHub writes it | `kTransparentColor` (no background) |
+| `class_4_color` | string `#RRGGBB`, or `#AARRGGBB` with alpha first as SimHub writes it | `kTransparentColor` (no background) |
 | `fit_rotation` | boolean | `true` |
 | `rotation_deg` | integer, 0..359 | `0` |
 | `refresh_ms` | integer, 20..1000 | `25` |
+| `view` | `TrackMapView` | `whole` |
+| `follow_zoom_percent` | integer, 100..600 | `300` |
+| `source` | [`ValueSourceConfiguration`](#valuesourceconfiguration) | absent |
+| `zoom_out_from` | integer, 0..65535 | `100` |
+| `zoom_out_to` | integer, 0..65535 | `300` |
+| `zoom_out_percent` | integer, 0..90 | `0` |
+| `position_color` | string `#RRGGBB`, or `#AARRGGBB` with alpha first as SimHub writes it | `kTransparentColor` (no background) |
+| `player_position_color` | string `#RRGGBB`, or `#AARRGGBB` with alpha first as SimHub writes it | `kTransparentColor` (no background) |
+| `position_font` | `FontSpec` | absent |
 
 ### ShapeWidgetConfiguration
 
@@ -607,7 +687,7 @@ Also carries the properties of [`WidgetFrame`](#widgetframe), flattened: they ar
 | `type` | `WidgetType`, fixed `shape` | required |
 | `kind` | `ShapeKind` | `rectangle` |
 | `clip_children` | boolean | `true` |
-| `widgets` | array of [`TextWidgetConfiguration`](#textwidgetconfiguration), [`ShapeWidgetConfiguration`](#shapewidgetconfiguration), [`BarWidgetConfiguration`](#barwidgetconfiguration), [`ArcWidgetConfiguration`](#arcwidgetconfiguration), [`IndicatorWidgetConfiguration`](#indicatorwidgetconfiguration), [`GraphWidgetConfiguration`](#graphwidgetconfiguration), [`ImageWidgetConfiguration`](#imagewidgetconfiguration), [`TrackMapWidgetConfiguration`](#trackmapwidgetconfiguration), max 32, discriminated by `type` | absent |
+| `widgets` | array of [`TextWidgetConfiguration`](#textwidgetconfiguration), [`ShapeWidgetConfiguration`](#shapewidgetconfiguration), [`BarWidgetConfiguration`](#barwidgetconfiguration), [`ArcWidgetConfiguration`](#arcwidgetconfiguration), [`IndicatorWidgetConfiguration`](#indicatorwidgetconfiguration), [`GraphWidgetConfiguration`](#graphwidgetconfiguration), [`ImageWidgetConfiguration`](#imagewidgetconfiguration), [`TrackMapWidgetConfiguration`](#trackmapwidgetconfiguration), [`TableWidgetConfiguration`](#tablewidgetconfiguration), max 32, discriminated by `type` | absent |
 
 ### SlotPageConfiguration
 
@@ -616,13 +696,15 @@ One page of a slot: a set of widgets that share the slot's box and are shown or 
 | Property | Type | Default |
 | --- | --- | --- |
 | `in_loop` | boolean | `true` |
+| `loop_while` | boolean | `false` |
 | `trigger` | `SlotTrigger` | `none` |
 | `source` | [`ValueSourceConfiguration`](#valuesourceconfiguration) | absent |
 | `duration_ms` | integer, 0..10000 | `0` |
+| `change_step` | number | `0` |
 | `dismiss` | `SlotDismiss` | `next_event` |
 | `dismiss_ms` | integer, 0..600000 | `0` |
 | `conditions` | array of [`ValueCondition`](#valuecondition), max 4 | absent |
-| `widgets` | array of [`TextWidgetConfiguration`](#textwidgetconfiguration), [`ShapeWidgetConfiguration`](#shapewidgetconfiguration), [`BarWidgetConfiguration`](#barwidgetconfiguration), [`ArcWidgetConfiguration`](#arcwidgetconfiguration), [`IndicatorWidgetConfiguration`](#indicatorwidgetconfiguration), [`GraphWidgetConfiguration`](#graphwidgetconfiguration), [`ImageWidgetConfiguration`](#imagewidgetconfiguration), [`TrackMapWidgetConfiguration`](#trackmapwidgetconfiguration), max 32, discriminated by `type` | absent |
+| `widgets` | array of [`TextWidgetConfiguration`](#textwidgetconfiguration), [`ShapeWidgetConfiguration`](#shapewidgetconfiguration), [`BarWidgetConfiguration`](#barwidgetconfiguration), [`ArcWidgetConfiguration`](#arcwidgetconfiguration), [`IndicatorWidgetConfiguration`](#indicatorwidgetconfiguration), [`GraphWidgetConfiguration`](#graphwidgetconfiguration), [`ImageWidgetConfiguration`](#imagewidgetconfiguration), [`TrackMapWidgetConfiguration`](#trackmapwidgetconfiguration), [`TableWidgetConfiguration`](#tablewidgetconfiguration), max 32, discriminated by `type` | absent |
 
 ### SlotWidgetConfiguration
 
@@ -644,8 +726,29 @@ One dashboard screen: the coordinate space its widgets are placed in, and the or
 | Property | Type | Default |
 | --- | --- | --- |
 | `id` | string, max 15 bytes | empty |
-| `background_color` | string `#RRGGBB` | `#000000` |
-| `widgets` | array of [`TextWidgetConfiguration`](#textwidgetconfiguration), [`ShapeWidgetConfiguration`](#shapewidgetconfiguration), [`BarWidgetConfiguration`](#barwidgetconfiguration), [`ArcWidgetConfiguration`](#arcwidgetconfiguration), [`IndicatorWidgetConfiguration`](#indicatorwidgetconfiguration), [`GraphWidgetConfiguration`](#graphwidgetconfiguration), [`ImageWidgetConfiguration`](#imagewidgetconfiguration), [`SlotWidgetConfiguration`](#slotwidgetconfiguration), [`TrackMapWidgetConfiguration`](#trackmapwidgetconfiguration), max 255, discriminated by `type` | absent |
+| `background_color` | string `#RRGGBB`, or `#AARRGGBB` with alpha first as SimHub writes it | `#000000` |
+| `in_loop` | boolean | `true` |
+| `widgets` | array of [`TextWidgetConfiguration`](#textwidgetconfiguration), [`ShapeWidgetConfiguration`](#shapewidgetconfiguration), [`BarWidgetConfiguration`](#barwidgetconfiguration), [`ArcWidgetConfiguration`](#arcwidgetconfiguration), [`IndicatorWidgetConfiguration`](#indicatorwidgetconfiguration), [`GraphWidgetConfiguration`](#graphwidgetconfiguration), [`ImageWidgetConfiguration`](#imagewidgetconfiguration), [`SlotWidgetConfiguration`](#slotwidgetconfiguration), [`TrackMapWidgetConfiguration`](#trackmapwidgetconfiguration), [`TableWidgetConfiguration`](#tablewidgetconfiguration), max 255, discriminated by `type` | absent |
+
+### LayerScreen
+
+One screen a shared layer is drawn on, and where. The offset moves the whole layer on that screen, so a column that sits elsewhere on one screen is still one set of widgets.
+
+| Property | Type | Default |
+| --- | --- | --- |
+| `screen` | string, max 15 bytes | empty |
+| `x` | integer, -32768..32767 | `0` |
+| `y` | integer, -32768..32767 | `0` |
+
+### SharedLayerConfiguration
+
+Widgets drawn above the widgets of several screens and composed once (ADR 0048). Its widgets are placed in screen coordinates, as on a screen, and moved by the offset of the screen being shown. A slot on a layer is one slot on every screen, so its page and its control bindings are shared.
+
+| Property | Type | Default |
+| --- | --- | --- |
+| `id` | string, max 15 bytes | empty |
+| `screens` | array of [`LayerScreen`](#layerscreen), max 4 | absent |
+| `widgets` | array of [`TextWidgetConfiguration`](#textwidgetconfiguration), [`ShapeWidgetConfiguration`](#shapewidgetconfiguration), [`BarWidgetConfiguration`](#barwidgetconfiguration), [`ArcWidgetConfiguration`](#arcwidgetconfiguration), [`IndicatorWidgetConfiguration`](#indicatorwidgetconfiguration), [`GraphWidgetConfiguration`](#graphwidgetconfiguration), [`ImageWidgetConfiguration`](#imagewidgetconfiguration), [`SlotWidgetConfiguration`](#slotwidgetconfiguration), [`TrackMapWidgetConfiguration`](#trackmapwidgetconfiguration), [`TableWidgetConfiguration`](#tablewidgetconfiguration), max 64, discriminated by `type` | absent |
 
 ### ControlBinding
 
@@ -671,11 +774,12 @@ What the multi-position switch drives on this dashboard. Position N brings up pa
 
 ### ControlRule
 
-A game event that brings a screen forward: while one of its comparisons holds the screen is shown, and once none does the dashboard goes back to the screen it left, unless a button moved it in the meantime. The first rule that holds wins.
+A game event, or a silent link, that brings a screen forward: while the rule holds the screen is shown, and once it does not the dashboard goes back to the screen it left, unless a button moved it in the meantime. The first rule that holds wins.
 
 | Property | Type | Default |
 | --- | --- | --- |
 | `screen` | string, max 15 bytes | empty |
+| `trigger` | `ControlTrigger` | `conditions` |
 | `source` | [`ValueSourceConfiguration`](#valuesourceconfiguration) | absent |
 | `conditions` | array of [`ValueCondition`](#valuecondition), max 4 | absent |
 
@@ -691,6 +795,55 @@ What the logical buttons do on this dashboard, the rules that switch screens on 
 | `home_screen` | string, max 15 bytes | empty |
 | `home_after_ms` | integer, 0..600000 | `0` |
 
+### TelemetryFieldEntry
+
+One field a document reads, as the configurator writes it for the board from the catalog: the board needs no catalog of its own (ADR 0051).
+
+| Property | Type | Default |
+| --- | --- | --- |
+| `wire` | string, max 3 bytes on the board and 39 in files | empty |
+| `type` | `TelemetryFieldType` | `float32` |
+| `derived` | `DerivedFieldRule` | `none` |
+| `argument` | integer, 0..63 | `0` |
+| `source` | string, max 3 bytes on the board and 39 in files | empty |
+| `binding` | string, max 3 bytes on the board and 39 in files | empty |
+
+### FieldLabel
+
+The word one code of a field shows as.
+
+| Property | Type | Default |
+| --- | --- | --- |
+| `code` | integer | `0` |
+| `text` | string, max 15 bytes | empty |
+
+### FieldLabelSet
+
+The words a coded field shows as wherever a text or an LED text shows it; a code with no label shows as its number (ADR 0051).
+
+| Property | Type | Default |
+| --- | --- | --- |
+| `field` | string, max 3 bytes on the board and 39 in files | empty |
+| `labels` | array of [`FieldLabel`](#fieldlabel), max 12 | absent |
+
+### UnitChoice
+
+One conversion of a unit set, applied as value * scale + offset in place of the number transform's own.
+
+| Property | Type | Default |
+| --- | --- | --- |
+| `scale` | number | `1` |
+| `offset` | number | `0` |
+
+### UnitSet
+
+The conversions a units field picks between: choice n applies while the field holds n, and a value with no choice keeps the transform's own scale and offset (ADR 0051).
+
+| Property | Type | Default |
+| --- | --- | --- |
+| `field` | string, max 3 bytes on the board and 39 in files | empty |
+| `choices` | array of [`UnitChoice`](#unitchoice), max 4 | absent |
+
 ### DashboardConfiguration
 
 Owns the typed widget storage as one pool shared by every screen; a screen holds only an ordered list of references into it. A screen therefore costs its reference table rather than a full set of widget arrays.
@@ -701,6 +854,10 @@ Owns the typed widget storage as one pool shared by every screen; a screen holds
 | `smoothing` | `ValueSmoothing` | `off` |
 | `controls` | [`ControlsConfiguration`](#controlsconfiguration) | absent |
 | `screens` | array of [`ScreenConfiguration`](#screenconfiguration), max 4 | absent |
+| `shared_layers` | array of [`SharedLayerConfiguration`](#sharedlayerconfiguration), max 4 | absent |
+| `fields` | array of [`TelemetryFieldEntry`](#telemetryfieldentry), max 255 | absent |
+| `labels` | array of [`FieldLabelSet`](#fieldlabelset), max 16 | absent |
+| `units` | array of [`UnitSet`](#unitset), max 8 | absent |
 
 ### InputSource
 
@@ -744,6 +901,8 @@ Also carries the properties of [`BoardConfiguration`](#boardconfiguration), flat
 | --- | --- | --- |
 | `hardware` | array of [`HardwareDeviceConfiguration`](#hardwaredeviceconfiguration), max 4 | absent |
 | `inputs` | [`InputsConfiguration`](#inputsconfiguration) | absent |
+| `fields` | array of [`TelemetryFieldEntry`](#telemetryfieldentry), max 64 | absent |
+| `labels` | array of [`FieldLabelSet`](#fieldlabelset), max 8 | absent |
 | `telemetry_transport` | [`TelemetryTransportConfiguration`](#telemetrytransportconfiguration) | absent |
 | `dashboard` | [`DashboardConfiguration`](#dashboardconfiguration) | absent |
 

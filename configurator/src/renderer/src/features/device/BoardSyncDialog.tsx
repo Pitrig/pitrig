@@ -1,7 +1,9 @@
 import { useState } from 'react'
+import { boardName } from '@shared/board-names'
 import { t } from '@shared/ui-text'
 
 import { Button } from '@/components/ui/button'
+import { ModalDialog } from '@/components/ui/modal-dialog'
 import { readConfigurationFromBoard } from '@/features/configuration/configuration-actions'
 import { useBoardSyncStore } from './board-sync-store'
 import { useDeviceStore } from './device-store'
@@ -47,67 +49,55 @@ export function BoardSyncDialog(): React.JSX.Element | null {
     setAttempt({ key: questionKey })
   }
 
+  const locked = busy !== undefined || saving
+  const board = boardId ? boardName(boardId) : t('device.boardSyncDialog.theBoard')
+
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-6"
-      role="presentation"
-    >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={t('device.boardSyncDialog.boardAndDraftDiffer')}
-        className="w-[30rem] space-y-3 rounded-lg border bg-background p-4 text-xs shadow-lg"
-      >
+    <ModalDialog label={t('device.boardSyncDialog.title')} className="w-[30rem] p-4" onClose={defer}>
+      <div className="space-y-3">
         <div className="space-y-1">
-          <h2 className="text-sm font-semibold text-foreground">{t('device.boardSyncDialog.boardAndDraftDiffer')}</h2>
+          <h2 className="text-sm font-semibold text-foreground">{t('device.boardSyncDialog.title')}</h2>
           <p className="text-muted-foreground">
-            {t('device.boardSyncDialog.explanation', {
-              reason: t(`device.boardSyncDialog.reason.${question.reason}`),
-              board: boardId ? t('device.boardSyncDialog.onBoardid', { boardId }) : ''
-            })}
+            {t(`device.boardSyncDialog.reason.${question.reason}`, { board })}
           </p>
         </div>
-        <ul className="space-y-1">
-          {question.documents.map((document) => (
-            <li key={document} className="rounded-md border px-2 py-1.5 text-foreground">
-              {t('device.boardSyncDialog.documentDiffers', { label: t(`documents.label.${document}`) })}
-            </li>
-          ))}
-        </ul>
-        {error ? (
-          <p className="rounded-md border border-red-500/30 bg-red-500/10 p-2 text-red-300">
-            {error}
-          </p>
-        ) : null}
         <div className="grid gap-2">
           <Button
-            disabled={busy !== undefined || saving}
-            variant="outline"
-            onClick={() => void loadFromBoard()}
+            disabled={locked || saveBlockedReason !== undefined}
+            title={saveBlockedReason ?? t('device.boardSyncDialog.writeTheDraftToThe')}
+            onClick={() => void saveToBoard()}
           >
-            {busy === 'board' ? t('templates.dashboardThumbnail.reading') : t('device.boardSyncDialog.takeTheBoardSConfiguration')}
+            {t('device.boardSyncDialog.saveTheDraftToThe')}
           </Button>
           <Button
-            disabled={busy !== undefined || saving || liveApplyBlockedReason !== undefined}
+            disabled={locked || liveApplyBlockedReason !== undefined}
             title={liveApplyBlockedReason ?? t('device.boardSyncDialog.mirrorTheDraftOnThe')}
             variant="outline"
             onClick={resolve}
           >
-            {t('device.boardSyncDialog.showTheDraftOnThe')}</Button>
-          <Button
-            disabled={busy !== undefined || saving || saveBlockedReason !== undefined}
-            title={saveBlockedReason ?? t('device.boardSyncDialog.writeTheDraftToThe')}
-            onClick={() => void saveToBoard()}
-          >
-            {t('device.boardSyncDialog.saveTheDraftToThe')}</Button>
+            {t('device.boardSyncDialog.showTheDraftOnThe')}
+          </Button>
+          <div className="grid gap-1">
+            <Button disabled={locked} variant="outline" onClick={() => void loadFromBoard()}>
+              <span className="grid">
+                <span className={busy === 'board' ? 'invisible col-start-1 row-start-1' : 'col-start-1 row-start-1'}>
+                  {t('device.boardSyncDialog.takeTheBoardSConfiguration')}
+                </span>
+                <span className={busy === 'board' ? 'col-start-1 row-start-1' : 'invisible col-start-1 row-start-1'}>
+                  {t('templates.dashboardThumbnail.reading')}
+                </span>
+              </span>
+            </Button>
+            <p className="text-center text-muted-foreground">{t('device.boardSyncDialog.canBringBack')}</p>
+          </div>
         </div>
-        <button
-          type="button"
-          className="w-full text-center text-muted-foreground hover:text-foreground"
-          onClick={defer}
-        >
-          {t('device.boardSyncDialog.decideLaterTheBoardKeeps')}</button>
+        <p role="alert" className="min-h-8 rounded-md text-red-300">
+          {error}
+        </p>
+        <Button data-autofocus className="w-full" variant="outline" onClick={defer}>
+          {t('device.boardSyncDialog.decideLater')}
+        </Button>
       </div>
-    </div>
+    </ModalDialog>
   )
 }

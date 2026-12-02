@@ -1,5 +1,10 @@
-import { screensOf, type WidgetParent } from '@shared/configuration-access'
-import { type ScreenConfiguration, type SlotPageConfiguration, type WidgetConfiguration } from '@shared/configuration-schema'
+import {
+  screensOf,
+  surfacesOf,
+  type WidgetParent,
+  type WidgetSurface
+} from '@shared/configuration-access'
+import { type SlotPageConfiguration, type WidgetConfiguration } from '@shared/configuration-schema'
 import { type DeviceConfiguration } from '@shared/device'
 import { type WidgetSelection, useDashboardEditorStore } from './store'
 import { useDeviceStore } from '@/features/device/device-store'
@@ -10,14 +15,21 @@ export interface WidgetLocation {
   widget: WidgetConfiguration
 }
 
+export function activeSurfaceIndex(configuration: DeviceConfiguration | undefined): number {
+  const { activeScreenIndex, activeLayerIndex } = useDashboardEditorStore.getState()
+  return activeLayerIndex === undefined
+    ? activeScreenIndex
+    : screensOf(configuration).length + activeLayerIndex
+}
+
 export function activeScreen(
   configuration: DeviceConfiguration | undefined
-): ScreenConfiguration | undefined {
-  return screensOf(configuration)[useDashboardEditorStore.getState().activeScreenIndex]
+): WidgetSurface | undefined {
+  return surfacesOf(configuration)[activeSurfaceIndex(configuration)]
 }
 
 function walkPath(
-  screen: ScreenConfiguration,
+  screen: WidgetSurface,
   path: readonly number[]
 ): { owner: WidgetParent; containers: WidgetConfiguration[] } | undefined {
   const containers: WidgetConfiguration[] = []
@@ -45,7 +57,7 @@ export function findWidget(
   configuration: DeviceConfiguration | undefined,
   id: string
 ): WidgetLocation | undefined {
-  const screens = screensOf(configuration)
+  const screens = surfacesOf(configuration)
   const search = (
     parent: WidgetParent,
     screenIndex: number,
@@ -85,7 +97,7 @@ export function ancestorsOf(
   configuration: DeviceConfiguration | undefined,
   location: WidgetLocation
 ): WidgetConfiguration[] {
-  const screen = screensOf(configuration)[location.screenIndex]
+  const screen = surfacesOf(configuration)[location.screenIndex]
   return screen ? walkPath(screen, location.path)?.containers ?? [] : []
 }
 
@@ -93,7 +105,7 @@ export function parentOf(
   configuration: DeviceConfiguration,
   location: WidgetLocation
 ): WidgetParent | undefined {
-  const screen = configuration.dashboard?.screens?.[location.screenIndex]
+  const screen = surfacesOf(configuration)[location.screenIndex]
   return screen ? walkPath(screen, location.path)?.owner : undefined
 }
 
@@ -167,4 +179,19 @@ export function mutateSelectedWidget(
     mutation(location.widget, configuration)
     return true
   })
+}
+
+export function slotPagesAt(
+  configuration: DeviceConfiguration | undefined,
+  location: WidgetLocation
+): { slot: string; page: number }[] {
+  const pages: { slot: string; page: number }[] = []
+  let cursor = 0
+  for (const ancestor of ancestorsOf(configuration, location)) {
+    cursor += 1
+    if (ancestor.type !== 'slot') continue
+    if (ancestor.id) pages.push({ slot: ancestor.id, page: location.path[cursor] ?? 0 })
+    cursor += 1
+  }
+  return pages
 }

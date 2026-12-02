@@ -2,17 +2,19 @@
 
 export type RgbColor = `#${string}`
 
-export const CONFIGURATION_SCHEMA_VERSION = 27
+export const CONFIGURATION_SCHEMA_VERSION = 29
 
 export const MAXIMUM_PAYLOAD_SIZE = 196608
 export const MAXIMUM_SCREENS = 4
 export const MAXIMUM_WIDGETS_PER_SCREEN = 255
+export const MAXIMUM_SHARED_LAYERS = 4
+export const MAXIMUM_WIDGETS_PER_LAYER = 64
 export const MAXIMUM_WIDGETS_PER_CONTAINER = 32
 export const MAXIMUM_NESTING_DEPTH = 4
 export const MAXIMUM_ACTIONS = 32
 export const MAXIMUM_SLOT_PAGES = 8
 export const MAXIMUM_TEXT_WIDGETS = 240
-export const MAXIMUM_SHAPE_WIDGETS = 128
+export const MAXIMUM_SHAPE_WIDGETS = 240
 export const MAXIMUM_SLOT_WIDGETS = 24
 export const MAXIMUM_BAR_WIDGETS = 48
 export const MAXIMUM_ARC_WIDGETS = 24
@@ -20,6 +22,9 @@ export const MAXIMUM_INDICATOR_WIDGETS = 16
 export const MAXIMUM_GRAPH_WIDGETS = 6
 export const MAXIMUM_IMAGE_WIDGETS = 64
 export const MAXIMUM_TRACK_MAP_WIDGETS = 4
+export const MAXIMUM_TABLE_WIDGETS = 2
+export const MAXIMUM_TABLE_ROWS = 12
+export const MAXIMUM_TABLE_COLUMNS = 8
 export const MAXIMUM_INDICATOR_SEGMENTS = 16
 export const MINIMUM_BLINK_MS = 100
 export const MAXIMUM_BLINK_MS = 5000
@@ -37,7 +42,16 @@ export const WIDGET_ID_CAPACITY = 16
 export const WIDGET_TITLE_CAPACITY = 16
 export const UNAVAILABLE_TEXT_CAPACITY = 16
 export const VALIDATION_PATH_CAPACITY = 48
-export const VALUE_BINDING_CAPACITY = 40
+export const VALUE_BINDING_CAPACITY = 4
+export const MAXIMUM_DASHBOARD_FIELDS = 255
+export const MAXIMUM_MODULE_FIELDS = 64
+export const MAXIMUM_BOUND_FIELDS = 320
+export const MAXIMUM_LABEL_SETS = 16
+export const MAXIMUM_MODULE_LABEL_SETS = 8
+export const MAXIMUM_FIELD_LABELS = 12
+export const FIELD_LABEL_CAPACITY = 16
+export const MAXIMUM_UNIT_SETS = 8
+export const MAXIMUM_UNIT_CHOICES = 4
 export const VALUE_AFFIX_CAPACITY = 16
 export const MAXIMUM_HARDWARE_DEVICES = 4
 export const MAXIMUM_LED_EFFECTS = 32
@@ -62,8 +76,14 @@ export const MAXIMUM_CONTROL_BINDINGS = 32
 export const MAXIMUM_CONTROL_RULES = 4
 export const MAXIMUM_IDLE_RETURN_MS = 600000
 export const MAXIMUM_DISMISS_MS = 600000
-export const LED_TELEMETRY_IDLE_MS = 2000
+export const TELEMETRY_IDLE_MS = 2000
 export const MAXIMUM_REAL_MAGNITUDE = 1000000000
+
+export type TelemetryFieldType = 'float32' | 'int32' | 'uint32' | 'boolean' | 'text'
+export const TELEMETRY_FIELD_TYPE_VALUES: readonly TelemetryFieldType[] = ['float32', 'int32', 'uint32', 'boolean', 'text']
+
+export type DerivedFieldRule = 'none' | 'bit' | 'column'
+export const DERIVED_FIELD_RULE_VALUES: readonly DerivedFieldRule[] = ['none', 'bit', 'column']
 
 export type HardwareDeviceType = 'rgb_strip' | 'rgb_matrix'
 export const HARDWARE_DEVICE_TYPE_VALUES: readonly HardwareDeviceType[] = ['rgb_strip', 'rgb_matrix']
@@ -113,8 +133,8 @@ export const GRADIENT_DIRECTION_VALUES: readonly GradientDirection[] = ['horizon
 export type ColorRampTarget = 'content' | 'background' | 'border'
 export const COLOR_RAMP_TARGET_VALUES: readonly ColorRampTarget[] = ['content', 'background', 'border']
 
-export type ConditionOperator = 'above' | 'at_or_above' | 'below' | 'at_or_below' | 'equal' | 'not_equal' | 'bit_set'
-export const CONDITION_OPERATOR_VALUES: readonly ConditionOperator[] = ['above', 'at_or_above', 'below', 'at_or_below', 'equal', 'not_equal', 'bit_set']
+export type ConditionOperator = 'above' | 'at_or_above' | 'below' | 'at_or_below' | 'equal' | 'not_equal' | 'bit_set' | 'unavailable'
+export const CONDITION_OPERATOR_VALUES: readonly ConditionOperator[] = ['above', 'at_or_above', 'below', 'at_or_below', 'equal', 'not_equal', 'bit_set', 'unavailable']
 
 export type WidgetActionType = 'none' | 'next_screen' | 'previous_screen' | 'goto_screen'
 export const WIDGET_ACTION_TYPE_VALUES: readonly WidgetActionType[] = ['none', 'next_screen', 'previous_screen', 'goto_screen']
@@ -130,6 +150,9 @@ export const VALUE_MODIFIER_TYPE_VALUES: readonly ValueModifierType[] = ['lap_ti
 
 export type BarOrientation = 'horizontal' | 'vertical'
 export const BAR_ORIENTATION_VALUES: readonly BarOrientation[] = ['horizontal', 'vertical']
+
+export type TrackMapView = 'whole' | 'follow'
+export const TRACK_MAP_VIEW_VALUES: readonly TrackMapView[] = ['whole', 'follow']
 
 export type ShapeKind = 'rectangle' | 'ellipse'
 export const SHAPE_KIND_VALUES: readonly ShapeKind[] = ['rectangle', 'ellipse']
@@ -152,14 +175,17 @@ export const CONTROL_ACTION_VALUES: readonly ControlAction[] = ['next_screen', '
 export type SlotDismiss = 'next_event' | 'timed' | 'session'
 export const SLOT_DISMISS_VALUES: readonly SlotDismiss[] = ['next_event', 'timed', 'session']
 
+export type ControlTrigger = 'conditions' | 'telemetry_idle'
+export const CONTROL_TRIGGER_VALUES: readonly ControlTrigger[] = ['conditions', 'telemetry_idle']
+
 export type SlotTrigger = 'none' | 'value_changed' | 'conditions'
 export const SLOT_TRIGGER_VALUES: readonly SlotTrigger[] = ['none', 'value_changed', 'conditions']
 
 export type WidgetParentKind = 'screen' | 'shape' | 'slot_page'
 export const WIDGET_PARENT_KIND_VALUES: readonly WidgetParentKind[] = ['screen', 'shape', 'slot_page']
 
-export type WidgetType = 'text' | 'shape' | 'bar' | 'arc' | 'indicator' | 'graph' | 'image' | 'slot' | 'track_map'
-export const WIDGET_TYPE_VALUES: readonly WidgetType[] = ['text', 'shape', 'bar', 'arc', 'indicator', 'graph', 'image', 'slot', 'track_map']
+export type WidgetType = 'text' | 'shape' | 'bar' | 'arc' | 'indicator' | 'graph' | 'image' | 'slot' | 'track_map' | 'table'
+export const WIDGET_TYPE_VALUES: readonly WidgetType[] = ['text', 'shape', 'bar', 'arc', 'indicator', 'graph', 'image', 'slot', 'track_map', 'table']
 
 export interface FieldRange {
   readonly key: string
@@ -175,7 +201,8 @@ export const FIELD_RANGES: Record<string, readonly FieldRange[]> = {
   indicator: [{ key: 'border.width_px', minimum: 0, maximum: 240 }, { key: 'border.radius_px', minimum: 0, maximum: 480 }, { key: 'title.gap_padding_px', minimum: 0, maximum: 240 }, { key: 'center_angle_deg', minimum: 0, maximum: 359 }, { key: 'sector_deg', minimum: 1, maximum: 360 }, { key: 'thickness_px', minimum: 1, maximum: 65535 }, { key: 'radius_px', minimum: 1, maximum: 2048, zeroMeansOff: true }, { key: 'x_offset_px', minimum: -2048, maximum: 2048 }, { key: 'y_offset_px', minimum: -2048, maximum: 2048 }, { key: 'blink_ms', minimum: 100, maximum: 5000, zeroMeansOff: true }],
   graph: [{ key: 'border.width_px', minimum: 0, maximum: 240 }, { key: 'border.radius_px', minimum: 0, maximum: 480 }, { key: 'title.gap_padding_px', minimum: 0, maximum: 240 }, { key: 'point_count', minimum: 2, maximum: 128 }, { key: 'sample_interval_ms', minimum: 1, maximum: 65535 }, { key: 'line_width_px', minimum: 1, maximum: 65535 }],
   image: [{ key: 'border.width_px', minimum: 0, maximum: 240 }, { key: 'border.radius_px', minimum: 0, maximum: 480 }, { key: 'title.gap_padding_px', minimum: 0, maximum: 240 }, { key: 'sprite_frame', minimum: 0, maximum: 64 }],
-  track_map: [{ key: 'border.width_px', minimum: 0, maximum: 240 }, { key: 'border.radius_px', minimum: 0, maximum: 480 }, { key: 'title.gap_padding_px', minimum: 0, maximum: 240 }, { key: 'line_width_px', minimum: 1, maximum: 16 }, { key: 'car_size_px', minimum: 2, maximum: 32 }, { key: 'player_size_px', minimum: 2, maximum: 48 }, { key: 'rotation_deg', minimum: 0, maximum: 359 }, { key: 'refresh_ms', minimum: 20, maximum: 1000 }],
+  table: [{ key: 'border.width_px', minimum: 0, maximum: 240 }, { key: 'border.radius_px', minimum: 0, maximum: 480 }, { key: 'title.gap_padding_px', minimum: 0, maximum: 240 }, { key: 'row_height_px', minimum: 4, maximum: 400 }, { key: 'row_gap_px', minimum: 0, maximum: 200 }, { key: 'player_cell', minimum: 0, maximum: 16 }, { key: 'class_cell', minimum: 0, maximum: 16 }],
+  track_map: [{ key: 'border.width_px', minimum: 0, maximum: 240 }, { key: 'border.radius_px', minimum: 0, maximum: 480 }, { key: 'title.gap_padding_px', minimum: 0, maximum: 240 }, { key: 'line_width_px', minimum: 1, maximum: 16 }, { key: 'car_size_px', minimum: 2, maximum: 32 }, { key: 'player_size_px', minimum: 2, maximum: 48 }, { key: 'rotation_deg', minimum: 0, maximum: 359 }, { key: 'refresh_ms', minimum: 20, maximum: 1000 }, { key: 'follow_zoom_percent', minimum: 100, maximum: 600 }, { key: 'zoom_out_percent', minimum: 0, maximum: 90 }],
   shape: [{ key: 'border.width_px', minimum: 0, maximum: 240 }, { key: 'border.radius_px', minimum: 0, maximum: 480 }, { key: 'title.gap_padding_px', minimum: 0, maximum: 240 }],
   slot: [{ key: 'border.width_px', minimum: 0, maximum: 240 }, { key: 'border.radius_px', minimum: 0, maximum: 480 }, { key: 'title.gap_padding_px', minimum: 0, maximum: 240 }, { key: 'home_after_ms', minimum: 0, maximum: 600000 }],
   LedPart: [{ key: 'from', minimum: 0, maximum: 512 }, { key: 'count', minimum: 1, maximum: 512 }],
@@ -184,8 +211,10 @@ export const FIELD_RANGES: Record<string, readonly FieldRange[]> = {
   LedEffect: [{ key: 'hold_ms', minimum: 0, maximum: 10000 }, { key: 'blink_ms', minimum: 100, maximum: 5000, zeroMeansOff: true }, { key: 'speed_ms', minimum: 50, maximum: 60000 }, { key: 'span', minimum: 1, maximum: 64 }, { key: 'sprite_frame', minimum: 0, maximum: 16 }],
   LedSpriteConfiguration: [{ key: 'width', minimum: 1, maximum: 512 }, { key: 'height', minimum: 1, maximum: 16 }, { key: 'frame_count', minimum: 1, maximum: 16 }],
   WidgetCondition: [{ key: 'blink_ms', minimum: 100, maximum: 5000, zeroMeansOff: true }, { key: 'hold_ms', minimum: 0, maximum: 10000 }],
+  TableColumn: [{ key: 'cell', minimum: 1, maximum: 16 }, { key: 'x_px', minimum: 0, maximum: 2048 }, { key: 'width_px', minimum: 1, maximum: 2048 }, { key: 'state_cell', minimum: 0, maximum: 16 }],
   SlotPageConfiguration: [{ key: 'duration_ms', minimum: 0, maximum: 10000 }, { key: 'dismiss_ms', minimum: 0, maximum: 600000 }],
   ControlBinding: [{ key: 'button', minimum: 1, maximum: 16 }, { key: 'page', minimum: 1, maximum: 8 }],
+  TelemetryFieldEntry: [{ key: 'argument', minimum: 0, maximum: 63 }],
   HardwareDeviceConfiguration: [{ key: 'brightness', minimum: 0, maximum: 255 }, { key: 'current_limit_ma', minimum: 100, maximum: 20000, zeroMeansOff: true }, { key: 'count', minimum: 1, maximum: 512 }, { key: 'width', minimum: 1, maximum: 16 }, { key: 'height', minimum: 1, maximum: 16 }, { key: 'rotation_deg', minimum: 0, maximum: 270 }],
 }
 
@@ -199,13 +228,15 @@ export interface FontSpec {
 }
 
 export interface TimeTransform {
-  format?: 'duration_ms' | 'signed_duration_ms' | 'clock_ms' | 'compact_duration_ms' | 'compact_clock_ms' | 'signed_digits_ms' | 'split_ms'
+  format?: 'duration_ms' | 'signed_duration_ms' | 'clock_ms' | 'compact_duration_ms' | 'compact_clock_ms' | 'signed_digits_ms' | 'split_ms' | 'hours_minutes_ms' | 'minutes_ms' | 'seconds_ms' | 'lap_ms'
 }
 
 export interface NumberTransform {
   decimals?: number
   scale?: number
   offset?: number
+  absolute?: boolean
+  significant?: number
 }
 
 export interface BoardConfiguration {
@@ -371,6 +402,7 @@ export interface ValueTransform extends TimeTransform, NumberTransform {
   type?: ValueTransformType
   prefix?: string
   suffix?: string
+  unit?: string
 }
 
 export interface WidgetTitleStyle {
@@ -411,6 +443,7 @@ export interface TextSourceConfiguration {
   binding?: string
   modifiers?: ValueModifier[]
   transform?: ValueTransform
+  smooth?: boolean
 }
 
 export interface WidgetFrame {
@@ -612,6 +645,56 @@ export interface ImageWidgetConfiguration {
   recolor_opa?: number
 }
 
+export interface TableRowSource {
+  binding?: string
+}
+
+export interface TableColumn {
+  cell?: number
+  x_px?: number
+  width_px?: number
+  alignment?: TextAlignment
+  font?: FontSpec
+  color?: RgbColor
+  class_fill?: boolean
+  state_cell?: number
+  state_0_color?: RgbColor
+  state_1_color?: RgbColor
+  state_2_color?: RgbColor
+}
+
+export interface TableWidgetConfiguration {
+  type: 'table'
+  id?: string
+  placement?: WidgetPlacement
+  z_index?: number
+  padding?: WidgetInsets
+  border?: WidgetBorder
+  title?: WidgetTitleStyle
+  background_color?: RgbColor
+  background_grad_color?: RgbColor
+  background_grad_dir?: GradientDirection
+  background_inset_px?: number
+  fill_corners?: FillCorners
+  action?: WidgetAction
+  condition_source?: ValueSourceConfiguration
+  color_ramp?: ColorRamp
+  conditions?: WidgetCondition[]
+  rows?: TableRowSource[]
+  columns?: TableColumn[]
+  row_height_px?: number
+  row_gap_px?: number
+  row_color?: RgbColor
+  player_cell?: number
+  player_row_color?: RgbColor
+  player_text_color?: RgbColor
+  class_cell?: number
+  class_1_color?: RgbColor
+  class_2_color?: RgbColor
+  class_3_color?: RgbColor
+  class_4_color?: RgbColor
+}
+
 export interface TrackMapWidgetConfiguration {
   type: 'track_map'
   id?: string
@@ -651,6 +734,15 @@ export interface TrackMapWidgetConfiguration {
   fit_rotation?: boolean
   rotation_deg?: number
   refresh_ms?: number
+  view?: TrackMapView
+  follow_zoom_percent?: number
+  source?: ValueSourceConfiguration
+  zoom_out_from?: number
+  zoom_out_to?: number
+  zoom_out_percent?: number
+  position_color?: RgbColor
+  player_position_color?: RgbColor
+  position_font?: FontSpec
 }
 
 export interface ShapeWidgetConfiguration {
@@ -677,9 +769,11 @@ export interface ShapeWidgetConfiguration {
 
 export interface SlotPageConfiguration {
   in_loop?: boolean
+  loop_while?: boolean
   trigger?: SlotTrigger
   source?: ValueSourceConfiguration
   duration_ms?: number
+  change_step?: number
   dismiss?: SlotDismiss
   dismiss_ms?: number
   conditions?: ValueCondition[]
@@ -711,6 +805,19 @@ export interface SlotWidgetConfiguration {
 export interface ScreenConfiguration {
   id?: string
   background_color?: RgbColor
+  in_loop?: boolean
+  widgets?: WidgetConfiguration[]
+}
+
+export interface LayerScreen {
+  screen?: string
+  x?: number
+  y?: number
+}
+
+export interface SharedLayerConfiguration {
+  id?: string
+  screens?: LayerScreen[]
   widgets?: WidgetConfiguration[]
 }
 
@@ -730,6 +837,7 @@ export interface ControlSwitch {
 
 export interface ControlRule {
   screen?: string
+  trigger?: ControlTrigger
   source?: ValueSourceConfiguration
   conditions?: ValueCondition[]
 }
@@ -742,11 +850,44 @@ export interface ControlsConfiguration {
   home_after_ms?: number
 }
 
+export interface TelemetryFieldEntry {
+  wire?: string
+  type?: TelemetryFieldType
+  derived?: DerivedFieldRule
+  argument?: number
+  source?: string
+  binding?: string
+}
+
+export interface FieldLabel {
+  code?: number
+  text?: string
+}
+
+export interface FieldLabelSet {
+  field?: string
+  labels?: FieldLabel[]
+}
+
+export interface UnitChoice {
+  scale?: number
+  offset?: number
+}
+
+export interface UnitSet {
+  field?: string
+  choices?: UnitChoice[]
+}
+
 export interface DashboardConfiguration {
   transition?: ScreenTransition
   smoothing?: ValueSmoothing
   controls?: ControlsConfiguration
   screens?: ScreenConfiguration[]
+  shared_layers?: SharedLayerConfiguration[]
+  fields?: TelemetryFieldEntry[]
+  labels?: FieldLabelSet[]
+  units?: UnitSet[]
 }
 
 export interface InputSource {
@@ -771,6 +912,8 @@ export interface ApplicationConfiguration {
   board: BoardId
   hardware?: HardwareDeviceConfiguration[]
   inputs?: InputsConfiguration
+  fields?: TelemetryFieldEntry[]
+  labels?: FieldLabelSet[]
   telemetry_transport?: TelemetryTransportConfiguration
   dashboard?: DashboardConfiguration
 }
@@ -787,6 +930,8 @@ export interface ModulesDocument {
   board: BoardId
   hardware?: HardwareDeviceConfiguration[]
   inputs?: InputsConfiguration
+  fields?: TelemetryFieldEntry[]
+  labels?: FieldLabelSet[]
 }
 
 export interface ProtocolDocument {
@@ -809,17 +954,17 @@ export const CONFIGURATION_DOCUMENTS: Record<
   ConfigurationDocumentDescriptor
 > = {
   dashboard: { id: 'dashboard', sections: ['dashboard'], keys: ['board', 'dashboard'], maxPayload: 196608, rebootRequired: false },
-  modules: { id: 'modules', sections: ['hardware', 'inputs'], keys: ['board', 'hardware', 'inputs'], maxPayload: 32768, rebootRequired: false },
+  modules: { id: 'modules', sections: ['hardware', 'inputs', 'fields', 'labels'], keys: ['board', 'hardware', 'inputs', 'fields', 'labels'], maxPayload: 32768, rebootRequired: false },
   protocol: { id: 'protocol', sections: ['telemetry_transport'], keys: ['board', 'telemetry_transport'], maxPayload: 1024, rebootRequired: true },
 }
 
-export type WidgetConfiguration = ArcWidgetConfiguration | BarWidgetConfiguration | GraphWidgetConfiguration | ImageWidgetConfiguration | IndicatorWidgetConfiguration | ShapeWidgetConfiguration | SlotWidgetConfiguration | TextWidgetConfiguration | TrackMapWidgetConfiguration
+export type WidgetConfiguration = ArcWidgetConfiguration | BarWidgetConfiguration | GraphWidgetConfiguration | ImageWidgetConfiguration | IndicatorWidgetConfiguration | ShapeWidgetConfiguration | SlotWidgetConfiguration | TableWidgetConfiguration | TextWidgetConfiguration | TrackMapWidgetConfiguration
 
-export const WIDGET_TYPES: readonly string[] = ['text', 'bar', 'arc', 'indicator', 'graph', 'image', 'track_map', 'shape', 'slot']
+export const WIDGET_TYPES: readonly string[] = ['text', 'bar', 'arc', 'indicator', 'graph', 'image', 'table', 'track_map', 'shape', 'slot']
 
-export const COLOR_FIELD_NAMES: ReadonlySet<string> = new Set(['ahead_color', 'background_color', 'background_grad_color', 'behind_color', 'border_color', 'car_color', 'class_1_color', 'class_2_color', 'class_3_color', 'class_4_color', 'color', 'fill_color', 'fill_grad_color', 'fill_grad_mid_color', 'finish_line_color', 'lapped_color', 'lapping_color', 'line_color', 'off_color', 'pit_car_color', 'pit_lane_color', 'player_border_color', 'player_color', 'recolor', 'sector_mark_color', 'title_color', 'track_color', 'unavailable_color'])
+export const COLOR_FIELD_NAMES: ReadonlySet<string> = new Set(['ahead_color', 'background_color', 'background_grad_color', 'behind_color', 'border_color', 'car_color', 'class_1_color', 'class_2_color', 'class_3_color', 'class_4_color', 'color', 'fill_color', 'fill_grad_color', 'fill_grad_mid_color', 'finish_line_color', 'lapped_color', 'lapping_color', 'line_color', 'off_color', 'pit_car_color', 'pit_lane_color', 'player_border_color', 'player_color', 'player_position_color', 'player_row_color', 'player_text_color', 'position_color', 'recolor', 'row_color', 'sector_mark_color', 'state_0_color', 'state_1_color', 'state_2_color', 'title_color', 'track_color', 'unavailable_color'])
 
-export const REAL_FIELD_NAMES: ReadonlySet<string> = new Set(['at', 'blink_threshold', 'hysteresis', 'maximum', 'minimum', 'origin', 'threshold', 'value'])
+export const REAL_FIELD_NAMES: ReadonlySet<string> = new Set(['at', 'blink_threshold', 'change_step', 'hysteresis', 'maximum', 'minimum', 'offset', 'origin', 'scale', 'threshold', 'value'])
 
 export const SCHEMA_OBJECT_KEYS: Record<string, readonly string[]> = {
   BoardConfiguration: ['board'],
@@ -836,7 +981,7 @@ export const SCHEMA_OBJECT_KEYS: Record<string, readonly string[]> = {
   WidgetInsets: ['left', 'top', 'right', 'bottom'],
   WidgetBorder: ['color', 'width_px', 'radius_px'],
   WidgetValueStyle: ['font', 'color', 'alignment', 'unavailable_text', 'unavailable_color'],
-  ValueTransform: ['type', 'format', 'decimals', 'scale', 'offset', 'prefix', 'suffix'],
+  ValueTransform: ['type', 'format', 'decimals', 'scale', 'offset', 'absolute', 'significant', 'prefix', 'suffix', 'unit'],
   ValueModifier: ['type'],
   ValueSourceConfiguration: ['binding', 'modifiers'],
   WidgetTitleStyle: ['text', 'source', 'font', 'color', 'alignment', 'offset_x_px', 'offset_y_px', 'border_gap', 'gap_padding_px'],
@@ -845,7 +990,7 @@ export const SCHEMA_OBJECT_KEYS: Record<string, readonly string[]> = {
   WidgetAction: ['type', 'screen'],
   WidgetCondition: ['op', 'value', 'color', 'background_color', 'border_color', 'title_color', 'hidden', 'blink_ms', 'hold_ms'],
   ValueCondition: ['op', 'value'],
-  TextSourceConfiguration: ['binding', 'modifiers', 'transform'],
+  TextSourceConfiguration: ['binding', 'modifiers', 'transform', 'smooth'],
   WidgetFrame: ['id', 'placement', 'z_index', 'padding', 'border', 'title', 'background_color', 'background_grad_color', 'background_grad_dir', 'background_inset_px', 'fill_corners', 'action', 'condition_source', 'color_ramp', 'conditions'],
   TextWidgetConfiguration: ['type', 'id', 'placement', 'z_index', 'padding', 'border', 'title', 'background_color', 'background_grad_color', 'background_grad_dir', 'background_inset_px', 'fill_corners', 'action', 'condition_source', 'color_ramp', 'conditions', 'sources', 'value'],
   ValueRange: ['minimum', 'maximum'],
@@ -856,29 +1001,40 @@ export const SCHEMA_OBJECT_KEYS: Record<string, readonly string[]> = {
   GraphTraceConfiguration: ['source', 'minimum', 'maximum', 'line_color'],
   GraphWidgetConfiguration: ['type', 'id', 'placement', 'z_index', 'padding', 'border', 'title', 'background_color', 'background_grad_color', 'background_grad_dir', 'background_inset_px', 'fill_corners', 'action', 'condition_source', 'color_ramp', 'conditions', 'source', 'minimum', 'maximum', 'point_count', 'sample_interval_ms', 'line_color', 'line_width_px', 'sweep', 'traces'],
   ImageWidgetConfiguration: ['type', 'id', 'placement', 'z_index', 'padding', 'border', 'title', 'background_color', 'background_grad_color', 'background_grad_dir', 'background_inset_px', 'fill_corners', 'action', 'condition_source', 'color_ramp', 'conditions', 'image', 'sprite_frame', 'sprite_frame_source', 'recolor', 'recolor_opa'],
-  TrackMapWidgetConfiguration: ['type', 'id', 'placement', 'z_index', 'padding', 'border', 'title', 'background_color', 'background_grad_color', 'background_grad_dir', 'background_inset_px', 'fill_corners', 'action', 'condition_source', 'color_ramp', 'conditions', 'line_color', 'line_width_px', 'sector_mark_color', 'pit_lane_color', 'finish_line_color', 'car_color', 'car_size_px', 'player_color', 'player_size_px', 'player_border_color', 'ahead_color', 'behind_color', 'lapping_color', 'lapped_color', 'pit_car_color', 'class_1_color', 'class_2_color', 'class_3_color', 'class_4_color', 'fit_rotation', 'rotation_deg', 'refresh_ms'],
+  TableRowSource: ['binding'],
+  TableColumn: ['cell', 'x_px', 'width_px', 'alignment', 'font', 'color', 'class_fill', 'state_cell', 'state_0_color', 'state_1_color', 'state_2_color'],
+  TableWidgetConfiguration: ['type', 'id', 'placement', 'z_index', 'padding', 'border', 'title', 'background_color', 'background_grad_color', 'background_grad_dir', 'background_inset_px', 'fill_corners', 'action', 'condition_source', 'color_ramp', 'conditions', 'rows', 'columns', 'row_height_px', 'row_gap_px', 'row_color', 'player_cell', 'player_row_color', 'player_text_color', 'class_cell', 'class_1_color', 'class_2_color', 'class_3_color', 'class_4_color'],
+  TrackMapWidgetConfiguration: ['type', 'id', 'placement', 'z_index', 'padding', 'border', 'title', 'background_color', 'background_grad_color', 'background_grad_dir', 'background_inset_px', 'fill_corners', 'action', 'condition_source', 'color_ramp', 'conditions', 'line_color', 'line_width_px', 'sector_mark_color', 'pit_lane_color', 'finish_line_color', 'car_color', 'car_size_px', 'player_color', 'player_size_px', 'player_border_color', 'ahead_color', 'behind_color', 'lapping_color', 'lapped_color', 'pit_car_color', 'class_1_color', 'class_2_color', 'class_3_color', 'class_4_color', 'fit_rotation', 'rotation_deg', 'refresh_ms', 'view', 'follow_zoom_percent', 'source', 'zoom_out_from', 'zoom_out_to', 'zoom_out_percent', 'position_color', 'player_position_color', 'position_font'],
   ShapeWidgetConfiguration: ['type', 'id', 'placement', 'z_index', 'padding', 'border', 'title', 'background_color', 'background_grad_color', 'background_grad_dir', 'background_inset_px', 'fill_corners', 'action', 'condition_source', 'color_ramp', 'conditions', 'kind', 'clip_children', 'widgets'],
-  SlotPageConfiguration: ['in_loop', 'trigger', 'source', 'duration_ms', 'dismiss', 'dismiss_ms', 'conditions', 'widgets'],
+  SlotPageConfiguration: ['in_loop', 'loop_while', 'trigger', 'source', 'duration_ms', 'change_step', 'dismiss', 'dismiss_ms', 'conditions', 'widgets'],
   SlotWidgetConfiguration: ['type', 'id', 'placement', 'z_index', 'padding', 'border', 'title', 'background_color', 'background_grad_color', 'background_grad_dir', 'background_inset_px', 'fill_corners', 'action', 'condition_source', 'color_ramp', 'conditions', 'clip_children', 'home_after_ms', 'pages'],
-  ScreenConfiguration: ['id', 'background_color', 'widgets'],
+  ScreenConfiguration: ['id', 'background_color', 'in_loop', 'widgets'],
+  LayerScreen: ['screen', 'x', 'y'],
+  SharedLayerConfiguration: ['id', 'screens', 'widgets'],
   ControlBinding: ['button', 'action', 'screen', 'slot', 'page', 'wrap', 'repeat'],
   ControlSwitch: ['slot'],
-  ControlRule: ['screen', 'source', 'conditions'],
+  ControlRule: ['screen', 'trigger', 'source', 'conditions'],
   ControlsConfiguration: ['bindings', 'switch', 'rules', 'home_screen', 'home_after_ms'],
-  DashboardConfiguration: ['transition', 'smoothing', 'controls', 'screens'],
+  TelemetryFieldEntry: ['wire', 'type', 'derived', 'argument', 'source', 'binding'],
+  FieldLabel: ['code', 'text'],
+  FieldLabelSet: ['field', 'labels'],
+  UnitChoice: ['scale', 'offset'],
+  UnitSet: ['field', 'choices'],
+  DashboardConfiguration: ['transition', 'smoothing', 'controls', 'screens', 'shared_layers', 'fields', 'labels', 'units'],
   InputSource: ['id'],
   InputButton: ['name', 'sources'],
   InputSwitch: ['positions'],
   InputsConfiguration: ['buttons', 'switch'],
-  ApplicationConfiguration: ['board', 'hardware', 'inputs', 'telemetry_transport', 'dashboard'],
+  ApplicationConfiguration: ['board', 'hardware', 'inputs', 'fields', 'labels', 'telemetry_transport', 'dashboard'],
 }
 
-export const SCHEMA_WIDGET_STRUCTS: Record<string, string> = { text: 'TextWidgetConfiguration', bar: 'BarWidgetConfiguration', arc: 'ArcWidgetConfiguration', indicator: 'IndicatorWidgetConfiguration', graph: 'GraphWidgetConfiguration', image: 'ImageWidgetConfiguration', track_map: 'TrackMapWidgetConfiguration', shape: 'ShapeWidgetConfiguration', slot: 'SlotWidgetConfiguration' }
+export const SCHEMA_WIDGET_STRUCTS: Record<string, string> = { text: 'TextWidgetConfiguration', bar: 'BarWidgetConfiguration', arc: 'ArcWidgetConfiguration', indicator: 'IndicatorWidgetConfiguration', graph: 'GraphWidgetConfiguration', image: 'ImageWidgetConfiguration', table: 'TableWidgetConfiguration', track_map: 'TrackMapWidgetConfiguration', shape: 'ShapeWidgetConfiguration', slot: 'SlotWidgetConfiguration' }
 
 export const SCHEMA_VARIANT_ARRAYS: Record<string, readonly string[]> = {
   ShapeWidgetConfiguration: ['widgets'],
   SlotPageConfiguration: ['widgets'],
   ScreenConfiguration: ['widgets'],
+  SharedLayerConfiguration: ['widgets'],
 }
 
 export const SCHEMA_CHILD_TYPES: Record<string, Record<string, string>> = {
@@ -899,17 +1055,22 @@ export const SCHEMA_CHILD_TYPES: Record<string, Record<string, string>> = {
   GraphTraceConfiguration: { source: 'ValueSourceConfiguration' },
   GraphWidgetConfiguration: { placement: 'WidgetPlacement', padding: 'WidgetInsets', border: 'WidgetBorder', title: 'WidgetTitleStyle', action: 'WidgetAction', condition_source: 'ValueSourceConfiguration', color_ramp: 'ColorRamp', conditions: 'WidgetCondition', source: 'ValueSourceConfiguration', traces: 'GraphTraceConfiguration' },
   ImageWidgetConfiguration: { placement: 'WidgetPlacement', padding: 'WidgetInsets', border: 'WidgetBorder', title: 'WidgetTitleStyle', action: 'WidgetAction', condition_source: 'ValueSourceConfiguration', color_ramp: 'ColorRamp', conditions: 'WidgetCondition', sprite_frame_source: 'ValueSourceConfiguration' },
-  TrackMapWidgetConfiguration: { placement: 'WidgetPlacement', padding: 'WidgetInsets', border: 'WidgetBorder', title: 'WidgetTitleStyle', action: 'WidgetAction', condition_source: 'ValueSourceConfiguration', color_ramp: 'ColorRamp', conditions: 'WidgetCondition' },
+  TableColumn: { font: 'FontSpec' },
+  TableWidgetConfiguration: { placement: 'WidgetPlacement', padding: 'WidgetInsets', border: 'WidgetBorder', title: 'WidgetTitleStyle', action: 'WidgetAction', condition_source: 'ValueSourceConfiguration', color_ramp: 'ColorRamp', conditions: 'WidgetCondition', rows: 'TableRowSource', columns: 'TableColumn' },
+  TrackMapWidgetConfiguration: { placement: 'WidgetPlacement', padding: 'WidgetInsets', border: 'WidgetBorder', title: 'WidgetTitleStyle', action: 'WidgetAction', condition_source: 'ValueSourceConfiguration', color_ramp: 'ColorRamp', conditions: 'WidgetCondition', source: 'ValueSourceConfiguration', position_font: 'FontSpec' },
   ShapeWidgetConfiguration: { placement: 'WidgetPlacement', padding: 'WidgetInsets', border: 'WidgetBorder', title: 'WidgetTitleStyle', action: 'WidgetAction', condition_source: 'ValueSourceConfiguration', color_ramp: 'ColorRamp', conditions: 'WidgetCondition' },
   SlotPageConfiguration: { source: 'ValueSourceConfiguration', conditions: 'ValueCondition' },
   SlotWidgetConfiguration: { placement: 'WidgetPlacement', padding: 'WidgetInsets', border: 'WidgetBorder', title: 'WidgetTitleStyle', action: 'WidgetAction', condition_source: 'ValueSourceConfiguration', color_ramp: 'ColorRamp', conditions: 'WidgetCondition', pages: 'SlotPageConfiguration' },
+  SharedLayerConfiguration: { screens: 'LayerScreen' },
   ControlRule: { source: 'ValueSourceConfiguration', conditions: 'ValueCondition' },
   ControlsConfiguration: { bindings: 'ControlBinding', switch: 'ControlSwitch', rules: 'ControlRule' },
-  DashboardConfiguration: { controls: 'ControlsConfiguration', screens: 'ScreenConfiguration' },
+  FieldLabelSet: { labels: 'FieldLabel' },
+  UnitSet: { choices: 'UnitChoice' },
+  DashboardConfiguration: { controls: 'ControlsConfiguration', screens: 'ScreenConfiguration', shared_layers: 'SharedLayerConfiguration', fields: 'TelemetryFieldEntry', labels: 'FieldLabelSet', units: 'UnitSet' },
   InputButton: { sources: 'InputSource' },
   InputSwitch: { positions: 'InputSource' },
   InputsConfiguration: { buttons: 'InputButton', switch: 'InputSwitch' },
-  ApplicationConfiguration: { hardware: 'HardwareDeviceConfiguration', inputs: 'InputsConfiguration', telemetry_transport: 'TelemetryTransportConfiguration', dashboard: 'DashboardConfiguration' },
+  ApplicationConfiguration: { hardware: 'HardwareDeviceConfiguration', inputs: 'InputsConfiguration', fields: 'TelemetryFieldEntry', labels: 'FieldLabelSet', telemetry_transport: 'TelemetryTransportConfiguration', dashboard: 'DashboardConfiguration' },
 }
 
 export const TEXT_CAPACITIES: Record<string, number> = {
@@ -923,6 +1084,7 @@ export const TEXT_CAPACITIES: Record<string, number> = {
   'WidgetValueStyle.unavailable_text': 16,
   'ValueTransform.prefix': 16,
   'ValueTransform.suffix': 16,
+  'ValueTransform.unit': 40,
   'ValueSourceConfiguration.binding': 40,
   'WidgetTitleStyle.text': 16,
   'WidgetAction.screen': 16,
@@ -935,15 +1097,25 @@ export const TEXT_CAPACITIES: Record<string, number> = {
   'GraphWidgetConfiguration.id': 16,
   'ImageWidgetConfiguration.id': 16,
   'ImageWidgetConfiguration.image': 32,
+  'TableRowSource.binding': 40,
+  'TableWidgetConfiguration.id': 16,
   'TrackMapWidgetConfiguration.id': 16,
   'ShapeWidgetConfiguration.id': 16,
   'SlotWidgetConfiguration.id': 16,
   'ScreenConfiguration.id': 16,
+  'LayerScreen.screen': 16,
+  'SharedLayerConfiguration.id': 16,
   'ControlBinding.screen': 16,
   'ControlBinding.slot': 16,
   'ControlSwitch.slot': 16,
   'ControlRule.screen': 16,
   'ControlsConfiguration.home_screen': 16,
+  'TelemetryFieldEntry.wire': 40,
+  'TelemetryFieldEntry.source': 40,
+  'TelemetryFieldEntry.binding': 40,
+  'FieldLabel.text': 16,
+  'FieldLabelSet.field': 40,
+  'UnitSet.field': 40,
   'InputSource.id': 96,
   'InputButton.name': 24,
 }

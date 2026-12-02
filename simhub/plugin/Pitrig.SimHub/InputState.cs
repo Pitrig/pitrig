@@ -23,24 +23,18 @@ namespace Pitrig.SimHub
         private readonly object gate = new object();
         private readonly Stopwatch clock = Stopwatch.StartNew();
         private readonly HashSet<string> pressed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        private readonly Dictionary<string, InputMapping> mappings =
-            new Dictionary<string, InputMapping>(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, PortInputs> ports =
+            new Dictionary<string, PortInputs>(StringComparer.OrdinalIgnoreCase);
         private volatile Action<string> listener;
         private uint actions;
-        private uint latched;
-        private long latchedAt;
         private int position;
         private string lastInput = string.Empty;
-        private uint lastButtons;
-        private int lastPosition;
+        private bool lastIsAction;
         private long lastAt;
 
-        public int Position
+        public int Position(string port)
         {
-            get
-            {
-                lock (gate) return position;
-            }
+            lock (gate) return Entry(port).Position;
         }
 
         public void Listen(Action<string> report)
@@ -48,13 +42,14 @@ namespace Pitrig.SimHub
             listener = report;
         }
 
-        public uint TakeButtons()
+        public uint TakeButtons(string port = null)
         {
             lock (gate)
             {
-                var age = clock.ElapsedMilliseconds - latchedAt;
-                var buttons = actions | Physical() | (age <= StalePressMs ? latched : 0);
-                if (age >= MinimumPressMs) latched = 0;
+                var entry = Entry(port);
+                var age = clock.ElapsedMilliseconds - entry.LatchedAt;
+                var buttons = actions | Physical(entry) | (age <= StalePressMs ? entry.Latched : 0);
+                if (age >= MinimumPressMs) entry.Latched = 0;
                 return buttons;
             }
         }
@@ -71,9 +66,15 @@ namespace Pitrig.SimHub
                 }
                 else
                 {
-                    Latch(bit);
+                    var now = clock.ElapsedMilliseconds;
+                    foreach (var entry in ports.Values)
+                    {
+                        entry.Latch(bit, now);
+                        entry.LastButtons = bit;
+                        entry.LastPosition = 0;
+                    }
                     if (pressed.Count > 0) actions |= bit;
-                    Remember(ActionPrefix + ButtonAction + (button + 1).ToString(CultureInfo.InvariantCulture), bit, 0);
+                    Remember(ActionPrefix + ButtonAction + (button + 1).ToString(CultureInfo.InvariantCulture), true);
                 }
                 Report("action=" + (button + 1).ToString(CultureInfo.InvariantCulture), down);
             }
@@ -85,7 +86,13 @@ namespace Pitrig.SimHub
             lock (gate)
             {
                 position = selected;
-                Remember(ActionPrefix + PositionAction + selected.ToString(CultureInfo.InvariantCulture), 0, selected);
+                foreach (var entry in ports.Values)
+                {
+                    entry.Position = selected;
+                    entry.LastButtons = 0;
+                    entry.LastPosition = selected;
+                }
+                Remember(ActionPrefix + PositionAction + selected.ToString(CultureInfo.InvariantCulture), true);
                 Report(null, true);
             }
         }
@@ -98,11 +105,7 @@ namespace Pitrig.SimHub
                 if (down)
                 {
                     pressed.Add(input);
-                    var buttons = ButtonsOf(input);
-                    var selected = PositionOf(input);
-                    Latch(buttons);
-                    if (selected > 0) position = selected;
-                    Remember(input, buttons, selected);
+                    Press(input);
                 }
                 else
                 {
@@ -116,55 +119,78 @@ namespace Pitrig.SimHub
 
         public void Map(string board, InputMapping mapping)
         {
-            lock (gate) mappings[board] = mapping;
+            lock (gate)
+            {
+                var entry = Entry(board);
+                entry.Mapping = mapping.Inherit(entry.Mapping);
+            }
         }
 
         public void Forget(string board)
         {
-            lock (gate) mappings.Remove(board);
+            lock (gate) ports.Remove(board);
         }
 
         public InputSnapshot Snapshot()
         {
             lock (gate)
             {
-                var names = new string[ButtonCount];
-                var wired = false;
-                foreach (var mapping in mappings.Values)
+                var list = new List<PortSnapshot>();
+                foreach (var pair in ports)
                 {
-                    wired |= mapping.Buttons.Count > 0 || mapping.Positions.Count > 0;
-                    foreach (var pair in mapping.Names)
+                    if (pair.Key.Length == 0) continue;
+                    list.Add(new PortSnapshot
                     {
-                        if (names[pair.Key - 1] == null) names[pair.Key - 1] = pair.Value;
-                    }
+                        Port = pair.Key,
+                        Mapping = pair.Value.Mapping,
+                        Held = actions | Physical(pair.Value),
+                        Position = pair.Value.Position,
+                        LastButtons = pair.Value.LastButtons,
+                        LastPosition = pair.Value.LastPosition
+                    });
                 }
+                list.Sort((first, second) => string.Compare(first.Port, second.Port, StringComparison.OrdinalIgnoreCase));
                 return new InputSnapshot
                 {
-                    Held = actions | Physical(),
+                    Ports = list,
+                    Actions = actions,
                     Position = position,
-                    Names = names,
-                    Wired = wired,
                     LastInput = lastInput,
-                    LastButtons = lastButtons,
-                    LastPosition = lastPosition,
+                    LastIsAction = lastIsAction,
                     LastAgeMs = clock.ElapsedMilliseconds - lastAt
                 };
             }
         }
 
-        private void Remember(string input, uint buttons, int selected)
+        private PortInputs Entry(string port)
         {
-            lastInput = input;
-            lastButtons = buttons;
-            lastPosition = selected;
-            lastAt = clock.ElapsedMilliseconds;
+            var key = port ?? string.Empty;
+            if (!ports.TryGetValue(key, out var entry)) ports[key] = entry = new PortInputs(position);
+            return entry;
         }
 
-        private void Latch(uint bits)
+        private void Press(string input)
         {
-            if (bits == 0) return;
-            latched |= bits;
-            latchedAt = clock.ElapsedMilliseconds;
+            var now = clock.ElapsedMilliseconds;
+            foreach (var entry in ports.Values)
+            {
+                var buttons = ButtonsOf(entry, input);
+                var selected = PositionOf(entry, input);
+                entry.Latch(buttons, now);
+                if (selected > 0) entry.Position = selected;
+                entry.LastButtons = buttons;
+                entry.LastPosition = selected;
+            }
+            var shared = PositionOf(null, input);
+            if (shared > 0) position = shared;
+            Remember(input, false);
+        }
+
+        private void Remember(string input, bool action)
+        {
+            lastInput = input;
+            lastIsAction = action;
+            lastAt = clock.ElapsedMilliseconds;
         }
 
         private void Report(string change, bool down)
@@ -174,7 +200,7 @@ namespace Pitrig.SimHub
             var text = new StringBuilder();
             if (change != null) text.Append(change).Append("\ndown=").Append(down ? '1' : '0').Append('\n');
             text.Append("actions=").Append(actions.ToString(CultureInfo.InvariantCulture))
-                .Append("\nbuttons=").Append((actions | Physical()).ToString(CultureInfo.InvariantCulture))
+                .Append("\nbuttons=").Append((actions | Physical(null)).ToString(CultureInfo.InvariantCulture))
                 .Append("\nswitch=").Append(position.ToString(CultureInfo.InvariantCulture)).Append('\n');
             foreach (var name in pressed)
             {
@@ -184,49 +210,38 @@ namespace Pitrig.SimHub
             report(text.ToString());
         }
 
-        private uint Physical()
+        private uint Physical(PortInputs entry)
         {
             uint mask = 0;
-            foreach (var input in pressed) mask |= ButtonsOf(input);
+            foreach (var input in pressed) mask |= ButtonsOf(entry, input);
             return mask;
         }
 
-        private uint ButtonsOf(string input)
+        private uint ButtonsOf(PortInputs entry, string input)
         {
             uint mask = 0;
-            foreach (var mapping in mappings.Values)
+            if (entry != null && entry.Wired)
             {
-                if (mapping.Buttons.TryGetValue(input, out var bits)) mask |= bits;
+                return entry.Mapping.Buttons.TryGetValue(input, out var own) ? own : 0;
+            }
+            foreach (var other in ports.Values)
+            {
+                if (other.Mapping.Buttons.TryGetValue(input, out var bits)) mask |= bits;
             }
             return mask;
         }
 
-        private int PositionOf(string input)
+        private int PositionOf(PortInputs entry, string input)
         {
-            foreach (var mapping in mappings.Values)
+            if (entry != null && entry.Wired)
             {
-                if (mapping.Positions.TryGetValue(input, out var selected)) return selected;
+                return entry.Mapping.Positions.TryGetValue(input, out var own) ? own : 0;
+            }
+            foreach (var other in ports.Values)
+            {
+                if (other.Mapping.Positions.TryGetValue(input, out var selected)) return selected;
             }
             return 0;
         }
-    }
-
-    internal sealed class InputSnapshot
-    {
-        public uint Held { get; set; }
-
-        public int Position { get; set; }
-
-        public string[] Names { get; set; }
-
-        public bool Wired { get; set; }
-
-        public string LastInput { get; set; }
-
-        public uint LastButtons { get; set; }
-
-        public int LastPosition { get; set; }
-
-        public long LastAgeMs { get; set; }
     }
 }

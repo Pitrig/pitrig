@@ -10,6 +10,7 @@ export interface PreviewLayer {
   zIndex: number
   configurationOrder: number
   parentId?: string
+  ancestors?: readonly WidgetConfiguration[]
   offsetX: number
   offsetY: number
   clip?: Placement

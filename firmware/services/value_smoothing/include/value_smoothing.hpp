@@ -35,7 +35,7 @@ struct Follower {
 class Service final {
  public:
   static constexpr std::size_t kStorageBytes =
-      sizeof(Follower) * telemetry::catalog::kFieldCount + alignof(Follower);
+      sizeof(Follower) * telemetry::kMaximumFields + alignof(Follower);
 
   Service(const telemetry::ITelemetryReader& telemetry, events::EventBus& event_bus);
   ~Service();

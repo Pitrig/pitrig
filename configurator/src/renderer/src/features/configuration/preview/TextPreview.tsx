@@ -1,5 +1,9 @@
+import { cssColor } from '@shared/color-alpha'
 import { type TextWidgetConfiguration } from '@shared/configuration-schema'
 import { composeWidgetText, placeholderBody, transformedBody, withAffixes } from '@shared/value-format'
+import { labelText, unitTransform } from '@shared/value-labels'
+import type { FieldLabelSet } from '@shared/configuration-schema'
+import { useDeviceStore } from '@/features/device/device-store'
 import { useFontFaceStore } from '@/features/font-library/font-face-store'
 import { completePlacement } from '../dashboard-editor'
 import { DEFAULT_TEXT_COLOR } from './preview-theme'
@@ -17,6 +21,7 @@ export function TextWidgetPreview({
   style: PreviewStyle
 }): React.JSX.Element | null {
   const loadedFamilies = useFontFaceStore((state) => state.loaded)
+  const labels = useDeviceStore((state) => state.draft?.dashboard?.labels)
   const placement = completePlacement(configuration.placement)
   if (!placement) return null
 
@@ -29,7 +34,7 @@ export function TextWidgetPreview({
   )
   const valueFont = resolvedFont(configuration.value?.font, 48, loadedFamilies)
   const content = contentArea(placement, borderWidth, configuration.padding)
-  const { text: previewValue, unavailable } = composedText(configuration, values)
+  const { text: previewValue, unavailable } = composedText(configuration, values, labels)
   const unavailableColor = unavailable ? configuration.value?.unavailable_color : undefined
 
   const metrics = fontMetrics(previewValue, valueFont)
@@ -55,7 +60,7 @@ export function TextWidgetPreview({
       <text
         x={valueX}
         y={labelTop + metrics.ascent}
-        fill={unavailableColor ?? style.color ?? DEFAULT_TEXT_COLOR}
+        fill={cssColor(unavailableColor ?? style.color ?? DEFAULT_TEXT_COLOR)}
         fontFamily={valueFont.family}
         fontSize={valueFont.sizePx}
         fontWeight={valueFont.weight}
@@ -68,15 +73,19 @@ export function TextWidgetPreview({
 
 function composedText(
   configuration: TextWidgetConfiguration,
-  values: PreviewValues
+  values: PreviewValues,
+  labels: readonly FieldLabelSet[] | undefined
 ): { text: string; unavailable: boolean } {
   const sources = configuration.sources ?? []
   let anyAvailable = false
   const parts = sources.map(({ binding, transform }) => {
     const value = values.read(binding)
     if (value.available) anyAvailable = true
-    const body = transformedBody(transform, value)
-    return withAffixes(transform, body ?? placeholderBody(transform))
+    const label = labelText(labels, binding, value)
+    if (label !== undefined) return withAffixes(transform, label)
+    const shown = unitTransform(transform, values.read)
+    const body = transformedBody(shown, value)
+    return withAffixes(shown, body ?? placeholderBody(shown))
   })
   const unavailable = !anyAvailable && values.started()
   if (unavailable && configuration.value?.unavailable_text) {
