@@ -185,6 +185,10 @@ namespace Pitrig.SimHub
                     return RaceComputations.PositionsGained(state);
                 case FieldComputation.FuelRequired:
                     return FuelComputations.Required(state);
+                case FieldComputation.FuelLapsRemaining:
+                    return FuelComputations.LapsRemaining(state);
+                case FieldComputation.FuelTimeRemaining:
+                    return FuelComputations.TimeRemaining(state);
                 case FieldComputation.FuelToAdd:
                     return FuelComputations.ToAdd(state);
                 case FieldComputation.FuelAtFinish:

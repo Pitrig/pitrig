@@ -44,8 +44,6 @@ export const SIMHUB_PROPERTIES: Readonly<Record<string, string>> = {
   "vehicle.fuel.capacity": "DataCorePlugin.GameData.NewData.MaxFuel",
   "vehicle.fuel.average_consumption": "DataCorePlugin.Computed.Fuel_LitersPerLap",
   "vehicle.fuel.current_consumption": "DataCorePlugin.Computed.Fuel_CurrentLapConsumption",
-  "vehicle.fuel.laps_remaining": "DataCorePlugin.Computed.Fuel_RemainingLaps",
-  "vehicle.fuel.time_remaining": "DataCorePlugin.Computed.Fuel_RemainingTime",
   "vehicle.fuel.last_lap_consumption": "DataCorePlugin.Computed.Fuel_LastLapConsumption",
   "vehicle.energy.level": "DataCorePlugin.GameData.NewData.ERSStored",
   "vehicle.energy.virtual": "DataCorePlugin.GameRawData.PlayerNativeTelemetry.mVirtualEnergy",

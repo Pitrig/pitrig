@@ -27,6 +27,7 @@ already owns where data comes from.
 
 - With the setting on, a board shows Lovely's values where TeamLINQ has them and
   SimHub's elsewhere; a dashboard needs no change.
-- Only the fields that list sources use TeamLINQ; adding one is a mapping line.
+- Fields that list sources use TeamLINQ, and so do computed fields that must agree with them, such as
+  the delta and its status; adding a listed field is a mapping line.
 - Pitrig reads TeamLINQ live and keeps no copy of Lovely's data; without the
   Lovely Plugin the setting changes nothing.

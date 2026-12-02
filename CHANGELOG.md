@@ -41,7 +41,7 @@ The configuration schema rises to 29, and the partition table is the same: after
 - **SimHub plugin.** New fields: the game running and a race-start launch state.
 - **SimHub plugin.** New fields: yellow flags by sector, the debris, slow-car, final-lap and double-yellow flags, DRS as one state, flashing headlights, iRacing incidents and their limit, and tyre and brake temperatures graded against from–to windows you can set in the plugin, one for dry tyres, wet tyres, front brakes and rear brakes.
 - **SimHub plugin.** New fields: the lap time to show as the estimate, what it is based on, and whether the best lap is the session's fastest.
-- **SimHub plugin.** A setting reads the lap estimate and delta, tyre pressures and temperatures and the fuel average from the Lovely Plugin's TeamLINQ data when it sends them.
+- **SimHub plugin.** A setting reads the lap estimate and delta, tyre pressures and temperatures, the fuel average and the fuel left from the Lovely Plugin's TeamLINQ data when it sends them.
 - **Display boards, Configurator.** A styling rule, a slot page, a screen rule or a lamp can follow a value the game does not send.
 - **Display boards, Configurator.** A screen can stay out of swipes and open only by a screen rule, and a screen rule can wait for telemetry to stop.
 - **Display boards, Configurator.** A page that appears on a change can wait for a whole step, such as a whole degree.

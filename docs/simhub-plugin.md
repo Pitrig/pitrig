@@ -88,7 +88,9 @@ into the catalog unit through the `local_units` table, sending an unknown unit e
 rounding sets the step: 0.01 bar is about 0.15 psi, so SimHub set to psi gives the finest pressure.
 
 With **Use the Lovely Plugin's TeamLINQ values** on, a field whose mapping lists `teamlinq` sources
-reads them first and falls back to its own source when they hold nothing ([ADR 0052](adr/0052-teamlinq-field-source.md)).
+reads them first and falls back to its own source when they hold nothing, zero included ([ADR 0052](adr/0052-teamlinq-field-source.md)).
+The lap estimate and delta, with the delta's status, the fuel left in laps and time and the tyre
+temperature grades are computed from the same values.
 The setting can be turned on only while SimHub has loaded the Lovely Plugin; otherwise the tab links to it.
 
 Damage, weather, the track's grip, electronics, energy and penalties come from

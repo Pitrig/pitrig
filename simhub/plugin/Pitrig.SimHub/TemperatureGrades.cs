@@ -38,7 +38,7 @@ namespace Pitrig.SimHub
             if (Tyres.TryGetValue(computation, out var tyre))
             {
                 var band = TyreStates.AccWet(state) ? state.Bands.WetTyre : state.Bands.DryTyre;
-                return Within(Celsius(TyreTemperatures.Reading(state, tyre), status), band);
+                return Within(Celsius(TyreTemperatures.Shown(state, tyre), status), band);
             }
             var wheel = Brakes[computation];
             var window = wheel < 2 ? state.Bands.FrontBrake : state.Bands.RearBrake;

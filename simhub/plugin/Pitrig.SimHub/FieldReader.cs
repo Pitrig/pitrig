@@ -61,7 +61,7 @@ namespace Pitrig.SimHub
                 }
                 if (raw == null || !double.TryParse(Convert.ToString(raw, Culture), NumberStyles.Float, Culture, out var number)) continue;
                 number *= provider.Scale;
-                if (Finite(number) && !Unavailable(field, number)) return number;
+                if (Finite(number) && number > 0 && !Unavailable(field, number)) return number;
             }
             return null;
         }

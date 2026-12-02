@@ -5,7 +5,7 @@ namespace Pitrig.SimHub
 {
     internal static class TyreHolds
     {
-        private const string TeamLinqHeld = "LovelyPlugin.TeamLINQ.Held.Tyres";
+        private const string TeamLinqHeld = "Held.Tyres";
         private const string TeamLinqCompound = "LovelyPlugin.TeamLINQ.Tyres.Compound";
         private const int HeldState = 3;
 
@@ -43,9 +43,7 @@ namespace Pitrig.SimHub
         public static bool? Held(TelemetryState state)
         {
             if (state.Status == null) return null;
-            if (!state.UseTeamLinq) return false;
-            var raw = state.Manager.GetPropertyValue(TeamLinqHeld);
-            return raw is bool held ? held : Computed.Number(raw) > 0;
+            return TeamLinq.Flag(state, TeamLinqHeld);
         }
 
         private static double? PressureState(TelemetryState state, FieldComputation slip)

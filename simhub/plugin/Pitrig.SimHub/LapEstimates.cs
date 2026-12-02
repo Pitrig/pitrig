@@ -1,5 +1,4 @@
 using System;
-using System.Globalization;
 
 namespace Pitrig.SimHub
 {
@@ -7,8 +6,10 @@ namespace Pitrig.SimHub
     {
         private const string SessionBestBased = "PersistantTrackerPlugin.EstimatedLapTime_SessionBestBasedSimhub";
         private const string AllTimeBestLiveDelta = "PersistantTrackerPlugin.AllTimeBestLiveDeltaSeconds";
-        private const string LovelySessionBestBased = "LovelyPlugin.TeamLINQ.LapTime.EstimatedSessionBestBased";
-        private const string LovelyAllTimeBestBased = "LovelyPlugin.TeamLINQ.LapTime.EstimatedAllTimeBestBased";
+        private const string SharedSessionBased = "LapTime.EstimatedSessionBestBased";
+        private const string SharedAllTimeBased = "LapTime.EstimatedAllTimeBestBased";
+        private const string SharedSessionDelta = "LapTime.SessionBestLiveDeltaSeconds";
+        private const string SharedAllTimeDelta = "LapTime.AllTimeBestLiveDeltaSeconds";
         private const int RunningLap = 0;
         private const int FromSessionBest = 1;
         private const int FromAllTimeBest = 2;
@@ -22,6 +23,23 @@ namespace Pitrig.SimHub
         public static double? DeltaSeconds(TelemetryState state)
         {
             return Seconds(state) - Computed.Seconds(state.Status?.BestLapTime);
+        }
+
+        public static double? ShownSeconds(TelemetryState state)
+        {
+            return SessionBestSeconds(state) ?? TeamLinq.Seconds(state, SharedAllTimeBased);
+        }
+
+        public static double? ShownDeltaSeconds(TelemetryState state)
+        {
+            return SessionDelta(state) ?? AllTimeDelta(state);
+        }
+
+        public static double? ShownReference(TelemetryState state)
+        {
+            return Computed.Seconds(SessionDelta(state) == null && AllTimeDelta(state) != null
+                ? state.Status?.AllTimeBest
+                : state.Status?.BestLapTime);
         }
 
         public static int? Basis(TelemetryState state)
@@ -42,24 +60,30 @@ namespace Pitrig.SimHub
 
         private static double? SessionBestSeconds(TelemetryState state)
         {
-            return (state.UseTeamLinq ? Lovely(state, LovelySessionBestBased) : null) ?? Seconds(state);
+            return TeamLinq.Seconds(state, SharedSessionBased) ?? Seconds(state);
         }
 
         private static double? AllTimeBestSeconds(TelemetryState state)
         {
-            if (state.UseTeamLinq && Lovely(state, LovelyAllTimeBestBased) is double lovely) return lovely;
+            if (TeamLinq.Seconds(state, SharedAllTimeBased) is double shared) return shared;
             var best = Computed.Seconds(state.Status.AllTimeBest);
             var delta = Computed.Number(state.Manager.GetPropertyValue(AllTimeBestLiveDelta));
             return best + delta;
         }
 
-        private static double? Lovely(TelemetryState state, string property)
+        private static double? SessionDelta(TelemetryState state)
         {
-            var raw = state.Manager.GetPropertyValue(property);
-            if (raw is TimeSpan span) return span > TimeSpan.Zero ? span.TotalSeconds : (double?)null;
-            if (raw == null || !double.TryParse(Convert.ToString(raw, CultureInfo.InvariantCulture),
-                    NumberStyles.Float, CultureInfo.InvariantCulture, out var milliseconds)) return null;
-            return milliseconds > 0 ? milliseconds / 1000 : (double?)null;
+            return Shared(state, SharedSessionBased, SharedSessionDelta) ?? DeltaSeconds(state);
+        }
+
+        private static double? AllTimeDelta(TelemetryState state)
+        {
+            return Shared(state, SharedAllTimeBased, SharedAllTimeDelta);
+        }
+
+        private static double? Shared(TelemetryState state, string estimate, string delta)
+        {
+            return TeamLinq.Seconds(state, estimate) == null ? null : TeamLinq.Number(state, delta);
         }
     }
 }

@@ -1,5 +1,4 @@
 using System;
-using System.Globalization;
 using GameReaderCommon;
 
 namespace Pitrig.SimHub
@@ -7,9 +6,12 @@ namespace Pitrig.SimHub
     internal static class FuelComputations
     {
         private const string PerLap = "DataCorePlugin.Computed.Fuel_LitersPerLap";
-        private const string TeamLinqAverage = "LovelyPlugin.TeamLINQ.Fuel.Average5";
-        private const string TeamLinqPerLap = "LovelyPlugin.TeamLINQ.Fuel.PerLap";
-        private const string TeamLinqHeld = "LovelyPlugin.TeamLINQ.Held.FuelPerLap";
+        private const string LapsRemainingProperty = "DataCorePlugin.Computed.Fuel_RemainingLaps";
+        private const string TimeRemainingProperty = "DataCorePlugin.Computed.Fuel_RemainingTime";
+        private const string TeamLinqAverage = "Fuel.Average5";
+        private const string TeamLinqPerLap = "Fuel.PerLap";
+        private const string TeamLinqAverageHeld = "Held.FuelAverage5";
+        private const string TeamLinqPerLapHeld = "Held.FuelPerLap";
 
         public static double? Required(TelemetryState state)
         {
@@ -47,9 +49,27 @@ namespace Pitrig.SimHub
         public static bool? AverageHeld(TelemetryState state)
         {
             if (state.Status == null) return null;
-            if (!state.UseTeamLinq) return false;
-            var raw = state.Manager.GetPropertyValue(TeamLinqHeld);
-            return raw is bool held ? held : Number(raw) > 0;
+            return TeamLinq.Flag(state,
+                TeamLinq.Positive(state, TeamLinqAverage) != null ? TeamLinqAverageHeld : TeamLinqPerLapHeld);
+        }
+
+        public static object LapsRemaining(TelemetryState state)
+        {
+            return state.Status?.Fuel / SharedPerLap(state) ?? state.Manager.GetPropertyValue(LapsRemainingProperty);
+        }
+
+        public static object TimeRemaining(TelemetryState state)
+        {
+            var reported = state.Manager.GetPropertyValue(TimeRemainingProperty);
+            var shared = SharedPerLap(state);
+            if (state.Status == null || shared == null) return reported;
+            var own = Computed.Number(state.Manager.GetPropertyValue(PerLap));
+            if (own > 0 && reported is TimeSpan time && time > TimeSpan.Zero)
+            {
+                return TimeSpan.FromSeconds(time.TotalSeconds * own.Value / shared.Value);
+            }
+            var seconds = state.Status.Fuel / shared * TimingComputations.LapSeconds(state);
+            return seconds == null ? reported : TimeSpan.FromSeconds(seconds.Value);
         }
 
         private static double? LapsLeft(TelemetryState state)
@@ -77,21 +97,15 @@ namespace Pitrig.SimHub
 
         private static double? PerLapFuel(TelemetryState state)
         {
-            if (state.UseTeamLinq)
-            {
-                var shared = Number(state.Manager.GetPropertyValue(TeamLinqAverage));
-                if (!(shared > 0)) shared = Number(state.Manager.GetPropertyValue(TeamLinqPerLap));
-                if (shared > 0) return shared;
-            }
+            var shared = SharedPerLap(state);
+            if (shared != null) return shared;
             var perLap = Computed.Number(state.Manager.GetPropertyValue(PerLap));
             return perLap > 0 ? perLap : null;
         }
 
-        private static double? Number(object raw)
+        private static double? SharedPerLap(TelemetryState state)
         {
-            if (raw == null) return null;
-            return double.TryParse(Convert.ToString(raw, CultureInfo.InvariantCulture), NumberStyles.Float,
-                CultureInfo.InvariantCulture, out var value) ? value : (double?)null;
+            return TeamLinq.Positive(state, TeamLinqAverage) ?? TeamLinq.Positive(state, TeamLinqPerLap);
         }
 
         private static double Capacity(TelemetryState state)

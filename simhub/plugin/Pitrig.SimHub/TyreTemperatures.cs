@@ -11,6 +11,8 @@ namespace Pitrig.SimHub
         private const double LayerShare = 0.22;
         private const double KelvinOffset = 273.15;
 
+        private static readonly string[] SharedTemperatures = { "Tyres.TempFL", "Tyres.TempFR", "Tyres.TempRL", "Tyres.TempRR" };
+
         private static readonly Dictionary<FieldComputation, int> Wheels = new Dictionary<FieldComputation, int>
         {
             { FieldComputation.TyreTemperatureFrontLeft, 0 },
@@ -46,6 +48,11 @@ namespace Pitrig.SimHub
             if (middle > 0) return middle;
             var whole = Reading(state, wheel);
             return whole > 0 ? whole : null;
+        }
+
+        public static double? Shown(TelemetryState state, int wheel)
+        {
+            return TeamLinq.Positive(state, SharedTemperatures[wheel]) ?? Reading(state, wheel);
         }
 
         public static double? Reading(TelemetryState state, int wheel)

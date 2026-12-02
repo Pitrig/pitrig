@@ -18,7 +18,7 @@ namespace Pitrig.SimHub
 
         public static double? LiveDelta(TelemetryState state)
         {
-            return LapEstimates.DeltaSeconds(state) * 1000;
+            return LapEstimates.ShownDeltaSeconds(state) * 1000;
         }
 
         public static double? AllTimeLiveDelta(TelemetryState state)
@@ -34,7 +34,7 @@ namespace Pitrig.SimHub
 
         public static double? EstimatedLapTime(TelemetryState state)
         {
-            return LapEstimates.Seconds(state) * 1000;
+            return LapEstimates.ShownSeconds(state) * 1000;
         }
 
         public static TimeSpan? SessionBestLap(StatusDataBase status)
@@ -63,8 +63,9 @@ namespace Pitrig.SimHub
         {
             var status = state.Status;
             if (status == null) return null;
-            return Grade(LapEstimates.Seconds(state), BestSeconds(status), OverallBestSeconds(status),
-                state.Validity.Invalid(state));
+            var reference = LapEstimates.ShownReference(state);
+            return Grade(reference + LapEstimates.ShownDeltaSeconds(state) ?? LapEstimates.ShownSeconds(state), reference,
+                OverallBestSeconds(status), state.Validity.Invalid(state));
         }
 
         public static int? LastLapStatus(TelemetryState state)
