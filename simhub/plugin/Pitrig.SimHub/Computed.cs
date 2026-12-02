@@ -199,6 +199,10 @@ namespace Pitrig.SimHub
                     return state.Energy.LastLapPercent(state);
                 case FieldComputation.PitStopTime:
                     return status == null ? null : state.PitStops.LastMs;
+                case FieldComputation.StintTime:
+                    return status == null ? null : (double?)state.Stint.TimeMs;
+                case FieldComputation.StintLap:
+                    return status == null ? null : (double?)state.Stint.Lap(status.CompletedLaps);
                 case FieldComputation.InputButtons:
                     return state.Inputs.TakeButtons();
                 case FieldComputation.InputSwitch:

@@ -153,6 +153,8 @@ namespace Pitrig.SimHub
         StandingsTable8,
         StandingsTable9,
         StartingPosition,
+        StintLap,
+        StintTime,
         TimedSession,
         TrackCondition,
         TrackConditionLevel,
@@ -393,23 +395,21 @@ namespace Pitrig.SimHub
 
         public const double ParameterAverageLaps = 2.0;
 
-        public const double ParameterDryTyreCold = 70.0;
+        public const double ParameterDryTyreFrom = 70.0;
 
-        public const double ParameterDryTyreBest = 85.0;
+        public const double ParameterDryTyreTo = 100.0;
 
-        public const double ParameterDryTyreHot = 100.0;
+        public const double ParameterWetTyreFrom = 40.0;
 
-        public const double ParameterWetTyreCold = 30.0;
+        public const double ParameterWetTyreTo = 70.0;
 
-        public const double ParameterWetTyreBest = 55.0;
+        public const double ParameterFrontBrakeFrom = 300.0;
 
-        public const double ParameterWetTyreHot = 80.0;
+        public const double ParameterFrontBrakeTo = 600.0;
 
-        public const double ParameterBrakeCold = 200.0;
+        public const double ParameterRearBrakeFrom = 300.0;
 
-        public const double ParameterBrakeBest = 450.0;
-
-        public const double ParameterBrakeHot = 750.0;
+        public const double ParameterRearBrakeTo = 600.0;
 
         public static readonly System.Collections.Generic.Dictionary<string, double> KilopascalUnits =
             new System.Collections.Generic.Dictionary<string, double> { { "Psi", 6.894757293168 }, { "Bar", 100.0 }, { "Kpa", 1.0 } };
@@ -651,6 +651,8 @@ namespace Pitrig.SimHub
             new TelemetryField("X3", "environment.weather_code_30", null, null, FieldComputation.WeatherCode30, FieldConversion.Number, "0", 1.0, null, FieldComparison.Below, 0.0, FieldRate.Slow, null, null, null, null, null, FieldBoards.Both, "environment.weather_code_30", null),
             new TelemetryField("TG", "track.condition_level", null, null, FieldComputation.TrackConditionLevel, FieldConversion.Number, "0", 1.0, null, FieldComparison.Below, 0.0, FieldRate.Slow, null, null, null, null, null, FieldBoards.Both, "track.condition_level", null),
             new TelemetryField("PS", "vehicle.pit_stop_time", null, null, FieldComputation.PitStopTime, FieldConversion.Number, "0", 1.0, null, FieldComparison.Below, 0.0, FieldRate.Changes, null, null, null, null, null, FieldBoards.Both, "vehicle.pit_stop_time", null),
+            new TelemetryField("St", "session.stint.time", null, null, FieldComputation.StintTime, FieldConversion.Number, "0", 1.0, null, FieldComparison.Below, 0.0, FieldRate.Normal, null, null, null, null, null, FieldBoards.V2, null, null),
+            new TelemetryField("Sl", "session.stint.lap", null, null, FieldComputation.StintLap, FieldConversion.Number, "0", 1.0, null, FieldComparison.Below, 0.0, FieldRate.Changes, null, null, null, null, null, FieldBoards.V2, null, null),
             new TelemetryField("VL", "vehicle.energy.virtual_last_lap", null, null, FieldComputation.VirtualEnergyLastLap, FieldConversion.Number, "0.##", 1.0, null, FieldComparison.None, 0.0, FieldRate.Changes, null, null, null, null, null, FieldBoards.Both, "vehicle.energy.virtual_last_lap", new[] { new ProviderSource("LovelyPlugin.TeamLINQ.VE.LastLapConsumption", 1.0) }),
             new TelemetryField("GR", "session.game_running", "DataCorePlugin.GameRunning", null, FieldComputation.None, FieldConversion.Boolean, null, 1.0, null, FieldComparison.None, 0.0, FieldRate.Changes, null, null, null, null, null, FieldBoards.Both, "session.game_running", null),
             new TelemetryField("G1", "session.sector.1_gap", null, null, FieldComputation.SectorGap1, FieldConversion.Number, "0", 1.0, null, FieldComparison.None, 0.0, FieldRate.Changes, null, null, null, null, null, FieldBoards.Both, "session.sector.1_gap", null),

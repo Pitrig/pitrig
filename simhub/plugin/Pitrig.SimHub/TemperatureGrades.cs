@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using GameReaderCommon;
 
@@ -39,18 +40,18 @@ namespace Pitrig.SimHub
                 var band = TyreStates.AccWet(state) ? state.Bands.WetTyre : state.Bands.DryTyre;
                 return Within(Celsius(TyreTemperatures.Reading(state, tyre), status), band);
             }
-            return Within(Celsius(Brake(status, Brakes[computation]), status), state.Bands.Brake);
+            var wheel = Brakes[computation];
+            var window = wheel < 2 ? state.Bands.FrontBrake : state.Bands.RearBrake;
+            return Within(Celsius(Brake(status, wheel), status), window);
         }
 
-        private static double? Within(double? celsius, double[] band)
+        private static double? Within(double? celsius, double[] window)
         {
             if (celsius == null) return null;
             var value = celsius.Value;
-            if (value <= band[0]) return 0;
-            if (value >= band[2]) return 2;
-            return value <= band[1]
-                ? (value - band[0]) / (band[1] - band[0])
-                : 1 + (value - band[1]) / (band[2] - band[1]);
+            var width = window[1] - window[0];
+            if (width <= 0) return value < window[0] ? 0 : value > window[1] ? 2 : 1;
+            return Math.Max(0, Math.Min(2, 0.5 + (value - window[0]) / width));
         }
 
         private static double? Celsius(double? reading, StatusDataBase status)

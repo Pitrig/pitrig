@@ -66,6 +66,8 @@ namespace Pitrig.SimHub
 
         public PitStopTimer PitStops { get; } = new PitStopTimer();
 
+        public StintTracker Stint { get; } = new StintTracker();
+
         public TrackMaps Maps { get; } = new TrackMaps();
 
         public void Reset()
@@ -91,7 +93,11 @@ namespace Pitrig.SimHub
             Bands.Update(settings);
             Shifts.Update(manager, Status, data?.GameName);
             Averages.Sample(this, data, now, settings.AverageLaps);
-            if (Status == null) return;
+            if (Status == null)
+            {
+                Stint.Suspend();
+                return;
+            }
             Maps.Update(this);
             var lapCompleted = Status.CompletedLaps > completedLaps;
             if (NewSession())
@@ -111,6 +117,7 @@ namespace Pitrig.SimHub
                 Validity.Reset();
                 Energy.Reset();
                 PitStops.Reset();
+                Stint.Reset(Status.CompletedLaps);
             }
             else if (lapCompleted)
             {
@@ -125,6 +132,7 @@ namespace Pitrig.SimHub
             var inPit = Status.IsInPitLane > 0 || Status.IsInPit > 0;
             TrackCleanLap(inPit);
             PitStops.Update(Status.IsInPitLane > 0, now);
+            Stint.Update(inPit, data.GamePaused || data.GameInMenu, Status.CompletedLaps, Status.SessionTimeLeft, now);
             Energy.Update(this, lapCompleted, inPit);
             Sectors.Update(Status.CurrentSectorIndex, TimingComputations.LiveDeltaSeconds(this),
                 Computed.Seconds(Status.BestLapTime));

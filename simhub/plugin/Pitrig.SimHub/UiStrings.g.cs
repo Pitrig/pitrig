@@ -41,29 +41,29 @@ namespace Pitrig.SimHub
         public static string SettingsAverageLaps => Pick(34);
         public static string SettingsAverages => Pick(35);
         public static string SettingsAveragesHint => Pick(36);
-        public static string SettingsBest => Pick(37);
-        public static string SettingsBrakes => Pick(38);
-        public static string SettingsCold => Pick(39);
-        public static string SettingsDataSource => Pick(40);
-        public static string SettingsDryTyres => Pick(41);
-        public static string SettingsDryTyresHint => Pick(42);
-        public static string SettingsFuel => Pick(43);
-        public static string SettingsFuelHint => Pick(44);
-        public static string SettingsFuelLapsHint => Pick(45);
-        public static string SettingsFuelMargin => Pick(46);
-        public static string SettingsFuelMarginLaps => Pick(47);
-        public static string SettingsGuideHint => Pick(48);
-        public static string SettingsHot => Pick(49);
-        public static string SettingsListenPort => Pick(50);
-        public static string SettingsListenPortHint => Pick(51);
-        public static string SettingsLovelyInstall => Pick(52);
-        public static string SettingsLovelyMissing => Pick(53);
-        public static string SettingsPortRange(object maximum, object minimum) => Fill(Pick(54), "maximum", maximum, "minimum", minimum);
-        public static string SettingsTeamLinq => Pick(55);
-        public static string SettingsTeamLinqHint => Pick(56);
-        public static string SettingsTemperatures => Pick(57);
-        public static string SettingsTemperaturesHint => Pick(58);
-        public static string SettingsThisMachine(object addresses) => Fill(Pick(59), "addresses", addresses);
+        public static string SettingsDataSource => Pick(37);
+        public static string SettingsDryTyres => Pick(38);
+        public static string SettingsDryTyresHint => Pick(39);
+        public static string SettingsFrom => Pick(40);
+        public static string SettingsFrontBrakes => Pick(41);
+        public static string SettingsFuel => Pick(42);
+        public static string SettingsFuelHint => Pick(43);
+        public static string SettingsFuelLapsHint => Pick(44);
+        public static string SettingsFuelMargin => Pick(45);
+        public static string SettingsFuelMarginLaps => Pick(46);
+        public static string SettingsGuideHint => Pick(47);
+        public static string SettingsListenPort => Pick(48);
+        public static string SettingsListenPortHint => Pick(49);
+        public static string SettingsLovelyInstall => Pick(50);
+        public static string SettingsLovelyMissing => Pick(51);
+        public static string SettingsPortRange(object maximum, object minimum) => Fill(Pick(52), "maximum", maximum, "minimum", minimum);
+        public static string SettingsRearBrakes => Pick(53);
+        public static string SettingsTeamLinq => Pick(54);
+        public static string SettingsTeamLinqHint => Pick(55);
+        public static string SettingsTemperatures => Pick(56);
+        public static string SettingsTemperaturesHint => Pick(57);
+        public static string SettingsThisMachine(object addresses) => Fill(Pick(58), "addresses", addresses);
+        public static string SettingsTo => Pick(59);
         public static string SettingsWetTyres => Pick(60);
         public static string ShiftsF1RevLights => Pick(61);
         public static string ShiftsIracingCar => Pick(62);
@@ -178,29 +178,29 @@ namespace Pitrig.SimHub
             "Tyre and brake averages over, laps",
             "AVERAGES",
             "The averages take a sample every three seconds outside the pits and last until SimHub restarts.",
-            "Best, °C",
-            "Brakes",
-            "Cold, °C",
             "DATA SOURCE",
             "Dry tyres",
-            "The dry tyre points follow public ACC setup guides: a working window of 70 to 100 °C, best at 80 to 90 °C.",
+            "The dry tyre window comes from the ACC physics notes by Kunos (v1.9): 70 to 100 °C at the tyre core.",
+            "From, °C",
+            "Front brakes",
             "FUEL",
             "The fuel margin is added to the fuel to add, in the fuel unit SimHub shows, and a negative one takes fuel off.",
             "The lap margin adds fuel for that many extra laps at the average consumption.",
             "Fuel margin, litres or gallons",
             "Fuel margin, laps",
-            "The wet tyre and brake points are a starting guide, not values from the game. Set them for your car and series.",
-            "Hot, °C",
+            "The wet tyre and brake windows are a starting guide, not official figures. Set them for your car and series.",
             "Listen port",
             "The configurator sends its requests to this port; its Plugin port must match.",
             "Get the Lovely Plugin",
             "The Lovely Plugin is not installed in SimHub",
             "The port must be a number between {minimum} and {maximum}.",
+            "Rear brakes",
             "Use the Lovely Plugin's TeamLINQ values when it sends them",
             "With the Lovely Plugin installed, the lap estimate and delta, tyre pressures and temperatures and the fuel average come from its TeamLINQ data, as Lovely dashboards show them. A value it does not send comes from SimHub as before.",
-            "TEMPERATURE POINTS",
-            "Dashboards grade tyre and brake temperatures against these points: 0 at cold or below, 1 at best, 2 at hot or above. All points are in °C.",
+            "TEMPERATURE WINDOWS",
+            "Set the window where each temperature works well, in °C. Dashboards grade a value against it: 0.5 at the lower edge, 1 in the middle, 1.5 at the upper edge, 0 far below and 2 far above.",
             "This machine: {addresses}",
+            "To, °C",
             "Wet tyres (ACC wet compound)",
             "F1 rev lights",
             "iRacing, this car",
@@ -281,29 +281,29 @@ namespace Pitrig.SimHub
             "Durchschnitt für Reifen und Bremsen, Runden",
             "DURCHSCHNITTSWERTE",
             "Die Durchschnittswerte erfassen außerhalb der Boxengasse alle drei Sekunden einen Messwert und gelten bis zum Neustart von SimHub.",
-            "Optimal, °C",
-            "Bremsen",
-            "Kalt, °C",
             "DATENQUELLE",
             "Trockenreifen",
-            "Die Punkte der Trockenreifen folgen öffentlichen ACC-Setup-Anleitungen: Arbeitsbereich 70 bis 100 °C, optimal 80 bis 90 °C.",
+            "Das Fenster für Trockenreifen stammt aus den ACC-Physiknotizen von Kunos (v1.9): 70 bis 100 °C im Reifenkern.",
+            "Von, °C",
+            "Bremsen vorne",
             "KRAFTSTOFF",
             "Die Kraftstoffreserve wird zur nachzutankenden Menge addiert, in der Kraftstoffeinheit, die SimHub anzeigt; ein negativer Wert zieht Kraftstoff ab.",
             "Die Rundenreserve fügt Kraftstoff für so viele zusätzliche Runden beim durchschnittlichen Verbrauch hinzu.",
             "Kraftstoffreserve, Liter oder Gallonen",
             "Kraftstoffreserve, Runden",
-            "Die Punkte der Regenreifen und Bremsen sind ein Startwert, keine Werte aus dem Spiel. Stelle sie für dein Auto und deine Serie ein.",
-            "Heiß, °C",
+            "Die Fenster für Regenreifen und Bremsen sind Richtwerte für den Anfang, keine offiziellen Werte. Stelle sie für dein Auto und deine Serie ein.",
             "Empfangsport",
             "Der Konfigurator sendet seine Anfragen an diesen Port; sein Plugin-Port muss übereinstimmen.",
             "Lovely Plugin herunterladen",
             "Das Lovely Plugin ist in SimHub nicht installiert",
             "Der Port muss eine Zahl zwischen {minimum} und {maximum} sein.",
+            "Bremsen hinten",
             "TeamLINQ-Werte des Lovely Plugins verwenden, wenn es sie sendet",
             "Ist das Lovely Plugin installiert, kommen Rundenprognose und Delta, Reifendruck und -temperatur sowie der Kraftstoffschnitt aus seinen TeamLINQ-Daten, wie Lovely-Dashboards sie zeigen. Ein Wert, den es nicht sendet, kommt wie bisher von SimHub.",
-            "TEMPERATURPUNKTE",
-            "Dashboards bewerten Reifen- und Bremstemperaturen nach diesen Punkten: 0 bei kalt oder darunter, 1 bei optimal, 2 bei heiß oder darüber. Alle Punkte sind in °C.",
+            "TEMPERATURFENSTER",
+            "Lege für jede Temperatur das Fenster fest, in dem sie gut arbeitet, in °C. Dashboards bewerten einen Wert daran: 0,5 an der unteren Grenze, 1 in der Mitte, 1,5 an der oberen Grenze, 0 weit darunter und 2 weit darüber.",
             "Dieser Rechner: {addresses}",
+            "Bis, °C",
             "Regenreifen (ACC-Regenmischung)",
             "F1-Drehzahlleuchten",
             "iRacing, dieses Fahrzeug",
@@ -384,29 +384,29 @@ namespace Pitrig.SimHub
             "Promedios de neumáticos y frenos, en vueltas",
             "PROMEDIOS",
             "Los promedios toman una muestra cada tres segundos fuera de boxes y duran hasta que SimHub se reinicia.",
-            "Óptimo, °C",
-            "Frenos",
-            "Frío, °C",
             "FUENTE DE DATOS",
             "Neumáticos de seco",
-            "Los puntos de los neumáticos de seco siguen guías públicas de reglaje de ACC: ventana de trabajo de 70 a 100 °C, óptimo de 80 a 90 °C.",
+            "La ventana de neumáticos de seco viene de las notas de física de ACC de Kunos (v1.9): de 70 a 100 °C en el núcleo del neumático.",
+            "Desde, °C",
+            "Frenos delanteros",
             "COMBUSTIBLE",
             "El margen de combustible se suma al combustible que hay que añadir, en la unidad de combustible que muestra SimHub; un margen negativo resta combustible.",
             "El margen en vueltas añade combustible para esas vueltas extra con el consumo medio.",
             "Margen de combustible, litros o galones",
             "Margen de combustible, vueltas",
-            "Los puntos de los neumáticos de lluvia y de los frenos son una guía inicial, no valores del juego. Ajústalos para tu coche y tu serie.",
-            "Caliente, °C",
+            "Las ventanas de neumáticos de lluvia y de frenos son una guía inicial, no valores oficiales. Ajústalas para tu coche y tu serie.",
             "Puerto de escucha",
             "El configurador envía sus solicitudes a este puerto; su «Puerto del plugin» debe coincidir.",
             "Descargar el Lovely Plugin",
             "El Lovely Plugin no está instalado en SimHub",
             "El puerto debe ser un número entre {minimum} y {maximum}.",
+            "Frenos traseros",
             "Usar los valores TeamLINQ del Lovely Plugin cuando los envía",
             "Con el Lovely Plugin instalado, la vuelta estimada y el delta, la presión y la temperatura de los neumáticos y el consumo medio de combustible vienen de sus datos TeamLINQ, como los muestran los dashboards de Lovely. Un valor que no envía viene de SimHub como antes.",
-            "PUNTOS DE TEMPERATURA",
-            "Los dashboards valoran la temperatura de neumáticos y frenos con estos puntos: 0 en frío o menos, 1 en óptimo, 2 en caliente o más. Todos los puntos están en °C.",
+            "VENTANAS DE TEMPERATURA",
+            "Define la ventana en la que cada temperatura funciona bien, en °C. Los dashboards valoran un valor frente a ella: 0,5 en el borde inferior, 1 en el centro, 1,5 en el borde superior, 0 muy por debajo y 2 muy por encima.",
             "Este PC: {addresses}",
+            "Hasta, °C",
             "Neumáticos de lluvia (compuesto de lluvia de ACC)",
             "Luces de RPM de F1",
             "iRacing, este auto",
@@ -487,29 +487,29 @@ namespace Pitrig.SimHub
             "타이어·브레이크 평균 기간, 랩",
             "평균",
             "평균은 피트 밖에서 3초마다 표본을 하나 수집하며 SimHub를 다시 시작할 때까지 유지됩니다.",
-            "최적, °C",
-            "브레이크",
-            "차가움, °C",
             "데이터 소스",
             "드라이 타이어",
-            "드라이 타이어 기준점은 공개된 ACC 셋업 가이드를 따릅니다: 작동 범위 70~100 °C, 최적 80~90 °C.",
+            "드라이 타이어 범위는 Kunos의 ACC 물리 노트(v1.9)에서 가져왔습니다: 타이어 코어 70~100 °C.",
+            "부터, °C",
+            "앞 브레이크",
             "연료",
             "연료 여유분은 SimHub가 표시하는 연료 단위로 보충할 연료에 더해집니다. 음수이면 연료를 줄입니다.",
             "랩 여유분은 평균 소비량으로 그만큼의 추가 랩에 필요한 연료를 더합니다.",
             "연료 여유분, 리터 또는 갤런",
             "연료 여유분, 랩",
-            "웻 타이어와 브레이크 기준점은 시작용 안내일 뿐 게임의 값이 아닙니다. 차량과 시리즈에 맞게 설정하세요.",
-            "뜨거움, °C",
+            "웻 타이어와 브레이크 범위는 시작용 기준이며 공식 값이 아닙니다. 차와 시리즈에 맞게 정하세요.",
             "수신 포트",
             "Configurator는 이 포트로 요청을 보냅니다. Configurator의 플러그인 포트와 같아야 합니다.",
             "Lovely Plugin 받기",
             "SimHub에 Lovely Plugin이 설치되어 있지 않습니다",
             "포트는 {minimum}에서 {maximum} 사이의 숫자여야 합니다.",
+            "뒤 브레이크",
             "Lovely Plugin이 보낼 때 TeamLINQ 값을 사용",
             "Lovely Plugin이 설치되어 있으면 예상 랩과 델타, 타이어 압력과 온도, 평균 연료 소비량을 Lovely 대시보드처럼 TeamLINQ 데이터에서 가져옵니다. 보내지 않는 값은 이전처럼 SimHub에서 가져옵니다.",
-            "온도 기준점",
-            "대시보드는 이 기준점으로 타이어와 브레이크 온도를 평가합니다: 차가움 이하에서 0, 최적에서 1, 뜨거움 이상에서 2. 모든 기준점은 °C입니다.",
+            "온도 범위",
+            "각 온도가 잘 작동하는 범위를 °C로 정하세요. 대시보드는 값을 이 범위로 평가합니다: 아래 경계 0.5, 가운데 1, 위 경계 1.5, 훨씬 아래 0, 훨씬 위 2.",
             "이 컴퓨터: {addresses}",
+            "까지, °C",
             "웻 타이어 (ACC 웻 컴파운드)",
             "F1 RPM 라이트",
             "iRacing, 현재 차량",
@@ -590,29 +590,29 @@ namespace Pitrig.SimHub
             "Średnie opon i hamulców, okrążenia",
             "ŚREDNIE",
             "Średnie pobierają próbkę co trzy sekundy poza aleją serwisową i obowiązują do ponownego uruchomienia SimHub.",
-            "Najlepszy, °C",
-            "Hamulce",
-            "Zimny, °C",
             "ŹRÓDŁO DANYCH",
             "Opony suche",
-            "Punkty opon suchych pochodzą z publicznych poradników ustawień ACC: zakres pracy od 70 do 100 °C, najlepiej od 80 do 90 °C.",
+            "Okno suchych opon pochodzi z notatek Kunos o fizyce ACC (v1.9): od 70 do 100 °C we wnętrzu opony.",
+            "Od, °C",
+            "Przednie hamulce",
             "PALIWO",
             "Zapas dodaje się do paliwa do zatankowania, w jednostce, którą pokazuje SimHub; ujemny zapas odejmuje paliwo.",
             "Zapas w okrążeniach dodaje paliwo na tyle dodatkowych okrążeń przy średnim zużyciu.",
             "Zapas paliwa, litry lub galony",
             "Zapas paliwa, okrążenia",
-            "Punkty opon deszczowych i hamulców to wskazówka na start, nie wartości z gry. Ustaw je dla swojego auta i serii.",
-            "Gorący, °C",
+            "Okna opon deszczowych i hamulców to punkt wyjścia, a nie oficjalne wartości. Ustaw je dla swojego auta i serii.",
             "Port nasłuchu",
             "Konfigurator wysyła żądania na ten port; jego „Port wtyczki” musi się zgadzać.",
             "Pobierz Lovely Plugin",
             "Lovely Plugin nie jest zainstalowany w SimHub",
             "Port musi być liczbą od {minimum} do {maximum}.",
+            "Tylne hamulce",
             "Używaj wartości TeamLINQ z Lovely Plugin, gdy je wysyła",
             "Gdy Lovely Plugin jest zainstalowany, szacowany czas okrążenia i delta, ciśnienie i temperatura opon oraz średnie zużycie paliwa pochodzą z jego danych TeamLINQ, tak jak na dashboardach Lovely. Wartość, której nie wysyła, pochodzi z SimHub jak dotąd.",
-            "PUNKTY TEMPERATURY",
-            "Dashboardy oceniają temperaturę opon i hamulców według tych punktów: 0 przy zimnym lub niżej, 1 przy najlepszym, 2 przy gorącym lub wyżej. Wszystkie punkty są w °C.",
+            "OKNA TEMPERATUR",
+            "Ustaw okno, w którym każda temperatura działa dobrze, w °C. Dashboardy oceniają wartość względem niego: 0,5 na dolnej granicy, 1 pośrodku, 1,5 na górnej granicy, 0 daleko poniżej i 2 daleko powyżej.",
             "Ten komputer: {addresses}",
+            "Do, °C",
             "Opony deszczowe (mieszanka deszczowa ACC)",
             "Kontrolki obrotów F1",
             "iRacing, ten samochód",
@@ -693,29 +693,29 @@ namespace Pitrig.SimHub
             "Середні значення шин і гальм, кіл",
             "СЕРЕДНІ ЗНАЧЕННЯ",
             "Середні значення беруть вимір кожні три секунди поза піт-лейном і зберігаються до перезапуску SimHub.",
-            "Найкраща, °C",
-            "Гальма",
-            "Холодна, °C",
             "ДЖЕРЕЛО ДАНИХ",
             "Сухі шини",
-            "Точки сухих шин узято з відкритих посібників з налаштування ACC: робочий діапазон від 70 до 100 °C, найкраще від 80 до 90 °C.",
+            "Вікно сухих шин узято з приміток Kunos до фізики ACC (v1.9): від 70 до 100 °C у глибині шини.",
+            "Від, °C",
+            "Передні гальма",
             "ПАЛЬНЕ",
             "Запас додається до пального для дозаправлення, в одиницях, які показує SimHub. Від’ємний запас зменшує пальне.",
             "Запас у колах додає пальне ще на стільки кіл за середньою витратою.",
             "Запас пального, літри або галони",
             "Запас пального, кола",
-            "Точки мокрих шин і гальм — це орієнтир для початку, а не значення з гри. Налаштуйте їх для свого авто й серії.",
-            "Гаряча, °C",
+            "Вікна мокрих шин і гальм — це орієнтир для початку, а не офіційні значення. Налаштуйте їх для свого авто й серії.",
             "Порт для прослуховування",
             "Конфігуратор надсилає запити на цей порт; його «Порт плагіна» має збігатися.",
             "Завантажити Lovely Plugin",
             "Lovely Plugin не встановлено в SimHub",
             "Порт має бути числом від {minimum} до {maximum}.",
+            "Задні гальма",
             "Брати значення TeamLINQ з Lovely Plugin, коли він їх надсилає",
             "Коли Lovely Plugin встановлено, оцінка кола й дельта, тиск і температура шин та середня витрата пального беруться з його даних TeamLINQ, як на дашбордах Lovely. Значення, якого він не надсилає, береться з SimHub, як раніше.",
-            "ТОЧКИ ТЕМПЕРАТУРИ",
-            "Дашборди оцінюють температуру шин і гальм за цими точками: 0 на холодній точці або нижче, 1 на найкращій, 2 на гарячій або вище. Усі точки в °C.",
+            "ВІКНА ТЕМПЕРАТУРИ",
+            "Задайте вікно, у якому кожна температура працює добре, у °C. Дашборди оцінюють значення за ним: 0,5 на нижній межі, 1 посередині, 1,5 на верхній межі, 0 далеко нижче і 2 далеко вище.",
             "Цей комп’ютер: {addresses}",
+            "До, °C",
             "Мокрі шини (дощова гума ACC)",
             "Індикатори обертів F1",
             "iRacing, цей автомобіль",

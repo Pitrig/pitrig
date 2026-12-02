@@ -32,13 +32,14 @@ The configuration schema rises to 29, and the partition table is the same: after
 - **SimHub plugin.** New fields: the cars one class place ahead and behind, a relative table around the player on track and the session's fastest lap.
 - **Display boards.** A dashboard can hold 240 shapes instead of 128.
 - **SimHub plugin.** New field: places gained in the player's class.
+- **SimHub plugin.** New fields: the stint time and the lap of the stint.
 - **SimHub plugin.** New fields: held tyre values, a pressure state per wheel and the front and rear compounds from the game or TeamLINQ.
 - **Display boards, Configurator.** A table column can take its text colour from a state cell.
 - **SimHub plugin.** Standings and relative rows carry the state of the last and best lap.
 - **Display boards, Configurator.** A slot page can stay in the tap cycle only while a rule holds, so a page for data the game does not send is skipped.
 - **All boards, Configurator.** Colours take an alpha channel, `#AARRGGBB` as in SimHub, and the colour picker gains an alpha slider.
 - **SimHub plugin.** New fields: the game running and a race-start launch state.
-- **SimHub plugin.** New fields: yellow flags by sector, the debris, slow-car, final-lap and double-yellow flags, DRS as one state, flashing headlights, iRacing incidents and their limit, and tyre and brake temperatures graded against working points you can set in the plugin.
+- **SimHub plugin.** New fields: yellow flags by sector, the debris, slow-car, final-lap and double-yellow flags, DRS as one state, flashing headlights, iRacing incidents and their limit, and tyre and brake temperatures graded against from–to windows you can set in the plugin, one for dry tyres, wet tyres, front brakes and rear brakes.
 - **SimHub plugin.** New fields: the lap time to show as the estimate, what it is based on, and whether the best lap is the session's fastest.
 - **SimHub plugin.** A setting reads the lap estimate and delta, tyre pressures and temperatures and the fuel average from the Lovely Plugin's TeamLINQ data when it sends them.
 - **Display boards, Configurator.** A styling rule, a slot page, a screen rule or a lamp can follow a value the game does not send.
@@ -54,7 +55,10 @@ The configuration schema rises to 29, and the partition table is the same: after
 
 **Changed**
 
-- **Configurator.** Endurance shows sector and race flags, an idle screen, class pace, launch, DRS, iRacing incidents and the track wetness in percent, colours tyres by the plugin's temperature bands and brakes only when warm or hot, shows tyre wear as a bar that turns orange below 50 % and red below 25 %, hides tyre wear and brake temperatures a game does not send, skips the battery page without a hybrid, no longer swaps the weather row for the water and oil cells when the engine runs hot, and its TC, TC CUT, ABS, BB and MAP cells show NA and change to another setting on a tap.
+- **Configurator.** Endurance shows sector and race flags, an idle screen, class pace, launch, DRS, iRacing incidents and the track wetness in percent, colours tyres by the plugin's temperature windows and brake cells only when warm or hot, shows tyre wear as a bar that turns orange below 50 % and red below 25 %, hides tyre wear, brake temperatures and the weather forecast a game does not send, skips the battery page without a hybrid, no longer swaps the weather row for the water and oil cells when the engine runs hot, and its TC, TC CUT, ABS, BB and MAP cells show NA and change to another setting on a tap.
+- **Configurator.** The Endurance race page puts the class place first, with the overall place under it.
+- **Configurator.** Endurance blinks at two speeds, at most 2.5 times a second, and Full holds the centre steady at the shift point.
+- **Configurator.** Endurance shows the stint time and lap in place of the sector delta, colours the middle tyre number and the brake temperatures by the plugin's windows, and its waiting screen centres the logo without the START THE GAME line.
 - **Configurator.** A dashboard file brings every image it carries, so a page chosen at Use draws its pictures.
 - **Display boards.** A board keeps about 270 KB less memory for its dashboard and 6 KB less of its internal memory.
 - **Display boards, SimHub plugin, Configurator.** The nine flags and the 35 standings fields are sent as one flag number and eight standings rows; dashboards keep their old field names, which the board and the configurator work out from the new fields.

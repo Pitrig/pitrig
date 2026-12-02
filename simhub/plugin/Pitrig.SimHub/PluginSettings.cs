@@ -16,23 +16,21 @@ namespace Pitrig.SimHub
 
         public bool TeamLinq { get; set; }
 
-        public double DryTyreCold { get; set; } = TelemetryCatalog.ParameterDryTyreCold;
+        public double DryTyreFrom { get; set; } = TelemetryCatalog.ParameterDryTyreFrom;
 
-        public double DryTyreBest { get; set; } = TelemetryCatalog.ParameterDryTyreBest;
+        public double DryTyreTo { get; set; } = TelemetryCatalog.ParameterDryTyreTo;
 
-        public double DryTyreHot { get; set; } = TelemetryCatalog.ParameterDryTyreHot;
+        public double WetTyreFrom { get; set; } = TelemetryCatalog.ParameterWetTyreFrom;
 
-        public double WetTyreCold { get; set; } = TelemetryCatalog.ParameterWetTyreCold;
+        public double WetTyreTo { get; set; } = TelemetryCatalog.ParameterWetTyreTo;
 
-        public double WetTyreBest { get; set; } = TelemetryCatalog.ParameterWetTyreBest;
+        public double FrontBrakeFrom { get; set; } = TelemetryCatalog.ParameterFrontBrakeFrom;
 
-        public double WetTyreHot { get; set; } = TelemetryCatalog.ParameterWetTyreHot;
+        public double FrontBrakeTo { get; set; } = TelemetryCatalog.ParameterFrontBrakeTo;
 
-        public double BrakeCold { get; set; } = TelemetryCatalog.ParameterBrakeCold;
+        public double RearBrakeFrom { get; set; } = TelemetryCatalog.ParameterRearBrakeFrom;
 
-        public double BrakeBest { get; set; } = TelemetryCatalog.ParameterBrakeBest;
-
-        public double BrakeHot { get; set; } = TelemetryCatalog.ParameterBrakeHot;
+        public double RearBrakeTo { get; set; } = TelemetryCatalog.ParameterRearBrakeTo;
 
         public List<KnownPort> KnownPorts { get; set; } = new List<KnownPort>();
 
@@ -46,15 +44,14 @@ namespace Pitrig.SimHub
                 FuelMarginLaps = FuelMarginLaps,
                 AverageLaps = AverageLaps,
                 TeamLinq = TeamLinq,
-                DryTyreCold = DryTyreCold,
-                DryTyreBest = DryTyreBest,
-                DryTyreHot = DryTyreHot,
-                WetTyreCold = WetTyreCold,
-                WetTyreBest = WetTyreBest,
-                WetTyreHot = WetTyreHot,
-                BrakeCold = BrakeCold,
-                BrakeBest = BrakeBest,
-                BrakeHot = BrakeHot,
+                DryTyreFrom = DryTyreFrom,
+                DryTyreTo = DryTyreTo,
+                WetTyreFrom = WetTyreFrom,
+                WetTyreTo = WetTyreTo,
+                FrontBrakeFrom = FrontBrakeFrom,
+                FrontBrakeTo = FrontBrakeTo,
+                RearBrakeFrom = RearBrakeFrom,
+                RearBrakeTo = RearBrakeTo,
                 KnownPorts = KnownPorts
             };
         }

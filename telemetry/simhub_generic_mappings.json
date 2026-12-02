@@ -3,7 +3,7 @@
   "profile": {
     "baud_rate": 921600,
     "frequencies": { "fast": 60, "normal": 20, "slow": 5, "changes": 0 },
-    "parameters": { "fuel_margin": { "default": 0, "minimum": -10, "maximum": 10 }, "fuel_margin_laps": { "default": 0, "minimum": 0, "maximum": 5 }, "average_laps": { "default": 2, "minimum": 1, "maximum": 10 }, "dry_tyre_cold": { "default": 70, "minimum": 0, "maximum": 150 }, "dry_tyre_best": { "default": 85, "minimum": 0, "maximum": 150 }, "dry_tyre_hot": { "default": 100, "minimum": 0, "maximum": 150 }, "wet_tyre_cold": { "default": 30, "minimum": 0, "maximum": 150 }, "wet_tyre_best": { "default": 55, "minimum": 0, "maximum": 150 }, "wet_tyre_hot": { "default": 80, "minimum": 0, "maximum": 150 }, "brake_cold": { "default": 200, "minimum": 0, "maximum": 1200 }, "brake_best": { "default": 450, "minimum": 0, "maximum": 1200 }, "brake_hot": { "default": 750, "minimum": 0, "maximum": 1200 } },
+    "parameters": { "fuel_margin": { "default": 0, "minimum": -10, "maximum": 10 }, "fuel_margin_laps": { "default": 0, "minimum": 0, "maximum": 5 }, "average_laps": { "default": 2, "minimum": 1, "maximum": 10 }, "dry_tyre_from": { "default": 70, "minimum": 0, "maximum": 150 }, "dry_tyre_to": { "default": 100, "minimum": 0, "maximum": 150 }, "wet_tyre_from": { "default": 40, "minimum": 0, "maximum": 150 }, "wet_tyre_to": { "default": 70, "minimum": 0, "maximum": 150 }, "front_brake_from": { "default": 300, "minimum": 0, "maximum": 1200 }, "front_brake_to": { "default": 600, "minimum": 0, "maximum": 1200 }, "rear_brake_from": { "default": 300, "minimum": 0, "maximum": 1200 }, "rear_brake_to": { "default": 600, "minimum": 0, "maximum": 1200 } },
     "link": {
       "magic": "PT",
       "version": 2,
@@ -66,6 +66,8 @@
     "environment.weather_code_30": { "computed": "WeatherCode30", "format": "0", "games": { "acc": true } },
     "track.condition_level": { "computed": "TrackConditionLevel", "format": "0", "games": { "acc": true, "iracing": true, "lmu": true } },
     "vehicle.pit_stop_time": { "computed": "PitStopTime", "format": "0" },
+    "session.stint.time": { "computed": "StintTime", "format": "0" },
+    "session.stint.lap": { "computed": "StintLap", "format": "0" },
     "vehicle.energy.virtual_last_lap": { "computed": "VirtualEnergyLastLap", "format": "0.##", "games": { "lmu": true }, "teamlinq": [{ "property": "LovelyPlugin.TeamLINQ.VE.LastLapConsumption" }] },
     "session.game_running": { "property": "DataCorePlugin.GameRunning", "conversion": "boolean" },
     "session.lap.delta_status": { "computed": "DeltaStatus", "format": "0" },
