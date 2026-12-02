@@ -2868,11 +2868,11 @@
   "usage": {
     "section": {
       "title": "Anonyme Nutzungsstatistik",
-      "description": "Hilft bei der Entscheidung, was als Nächstes entwickelt wird. Der Konfigurator und das Pitrig-Plugin in SimHub senden eine zufällige Installationsnummer, ob Pitrig auf diesem Computer schon genutzt wurde, ihre Versionen, das System, das Board-Modell und die Firmware, die Spiele, die in SimHub laufen, und wann ein Speichervorgang endet oder die App abstürzt. Es werden keine Namen, Dateien, Dashboards oder Adressen gesendet. Dieser Schalter gilt auch für das SimHub-Plugin auf diesem Computer.",
+      "description": "Hilft bei der Entscheidung, was als Nächstes entwickelt wird. Der Konfigurator und das Pitrig-Plugin in SimHub senden eine zufällige Installationsnummer, ob Pitrig auf diesem Computer schon genutzt wurde, ihre Versionen, das System, das Board-Modell und die Firmware, das für ein 7-Zoll-Board gewählte Display, welches mitgelieferte Dashboard ein Board enthält oder dass es Ihr eigenes ist und ob es geändert wurde, die Anzahl der Bildschirme, Widgets, LEDs und Tasten, die Widget-Arten, aus festen Listen gewählte Einstellungen, die Sprache, die Spiele, die in SimHub laufen, und wann ein Speichervorgang endet oder die App abstürzt. Es werden keine Namen, Dateien oder Adressen und keine Texte, Bilder oder Werte aus Ihren Dashboards gesendet. Dieser Schalter gilt auch für das SimHub-Plugin auf diesem Computer.",
       "enabled": "Ein",
       "disabled": "Aus",
       "developmentBuild": "Entwicklungs-Build: keine Update-Prüfungen und keine Statistik.",
-      "noNamesFilesOrDashboards": "Keine Namen, Dateien oder Dashboards.",
+      "noNamesFilesOrContents": "Keine Namen, Dateien oder Dashboard-Inhalte.",
       "whatIsSent": "Was gesendet wird"
     }
   },

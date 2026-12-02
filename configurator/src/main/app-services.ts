@@ -53,6 +53,7 @@ export interface AppServices {
   configurationFileService: ConfigurationFileService
   dashboardFileService: DashboardFileService
   templateService: TemplateService
+  bundledTemplates: BundledTemplateLibrary
 }
 
 export function createAppServices(broadcasts: AppServiceBroadcasts): AppServices {
@@ -100,6 +101,7 @@ export function createAppServices(broadcasts: AppServiceBroadcasts): AppServices
     fontsChanged,
     () => app.getVersion()
   )
+  const bundledTemplates = new BundledTemplateLibrary(dashboardFileService)
   return {
     deviceService,
     imageLibraryService,
@@ -129,9 +131,10 @@ export function createAppServices(broadcasts: AppServiceBroadcasts): AppServices
     dashboardFileService,
     templateService: new TemplateService(
       join(userData, 'templates'),
-      new BundledTemplateLibrary(dashboardFileService),
+      bundledTemplates,
       dashboardFileService
-    )
+    ),
+    bundledTemplates
   }
 }
 

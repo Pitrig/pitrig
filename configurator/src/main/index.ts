@@ -75,7 +75,7 @@ app.whenReady().then(() => {
   registerIpcHandlers(services)
   createWindow()
   updates.start()
-  usage.start(telemetryBridge)
+  usage.start(telemetryBridge, () => services.bundledTemplates.starters())
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) {

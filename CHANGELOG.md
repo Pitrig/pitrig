@@ -55,6 +55,7 @@ The configuration schema rises to 29, and the partition table is the same: after
 
 **Changed**
 
+- **Configurator.** The anonymous usage statistics also say which starter dashboard, display and settings a board uses; the switch on the Info page still turns them off.
 - **Configurator.** Endurance shows sector and race flags, an idle screen, class pace, launch, DRS, iRacing incidents and the track wetness in percent, colours tyres by the plugin's temperature windows and brake cells only when warm or hot, shows tyre wear as a bar that turns orange below 50 % and red below 25 %, hides tyre wear, brake temperatures and the weather forecast a game does not send, skips the battery page without a hybrid, no longer swaps the weather row for the water and oil cells when the engine runs hot, and its TC, TC CUT, ABS, BB and MAP cells show NA and change to another setting on a tap.
 - **Configurator.** The Endurance race page puts the class place first, with the overall place under it.
 - **Configurator.** Endurance blinks at two speeds, at most 2.5 times a second, and Full holds the centre steady at the shift point.

@@ -10,7 +10,16 @@ export interface UsageSetRequest {
   enabled: boolean
 }
 
-export type UsageEvent = 'launch' | 'board' | 'save' | 'firmware' | 'bridge' | 'crash'
+export type UsageEvent =
+  | 'launch'
+  | 'board'
+  | 'save'
+  | 'firmware'
+  | 'bridge'
+  | 'crash'
+  | 'panel'
+  | 'dashboard'
+  | 'setup'
 
 export interface UsageReport {
   install: string

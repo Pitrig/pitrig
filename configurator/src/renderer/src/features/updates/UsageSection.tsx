@@ -40,7 +40,7 @@ export function UsageSection(): React.JSX.Element | null {
         <div className="min-w-0">
           <h3 className="text-[13px] font-semibold">{t('usage.section.title')}</h3>
           <p className="mt-[3px] flex flex-wrap items-center gap-x-1 text-[11.5px] text-muted-foreground">
-            <span>{t('usage.section.noNamesFilesOrDashboards')}</span>
+            <span>{t('usage.section.noNamesFilesOrContents')}</span>
             <button
               type="button"
               aria-expanded={explained}

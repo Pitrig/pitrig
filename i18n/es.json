@@ -2890,11 +2890,11 @@
   "usage": {
     "section": {
       "title": "Estadísticas de uso anónimas",
-      "description": "Ayuda a decidir qué desarrollar a continuación. El configurador y el plugin de Pitrig en SimHub envían un número de instalación aleatorio, si Pitrig ya se había usado antes en este PC, sus versiones, el sistema, el modelo y el firmware de la placa, los juegos que se ejecutan en SimHub, y cuándo termina un guardado o la aplicación sufre un fallo. No se envían nombres, archivos, dashboards ni direcciones. Este interruptor también abarca el plugin de SimHub en este PC.",
+      "description": "Ayuda a decidir qué desarrollar a continuación. El configurador y el plugin de Pitrig en SimHub envían un número de instalación aleatorio, si Pitrig ya se había usado antes en este PC, sus versiones, el sistema, el modelo y el firmware de la placa, la pantalla elegida para una placa de 7 pulgadas, qué dashboard incluido tiene la placa o que es propio y si se ha modificado, cuántas pantallas, widgets, LED y botones hay, los tipos de widgets, los ajustes elegidos de listas fijas, el idioma, los juegos que se ejecutan en SimHub, y cuándo termina un guardado o la aplicación sufre un fallo. No se envían nombres, archivos ni direcciones, ni los textos, imágenes o valores de tus dashboards. Este interruptor también abarca el plugin de SimHub en este PC.",
       "enabled": "Activado",
       "disabled": "Desactivado",
       "developmentBuild": "Compilación de desarrollo: sin búsqueda de actualizaciones ni estadísticas.",
-      "noNamesFilesOrDashboards": "Sin nombres, archivos ni dashboards.",
+      "noNamesFilesOrContents": "Sin nombres, archivos ni contenido de dashboards.",
       "whatIsSent": "Qué se envía"
     }
   },

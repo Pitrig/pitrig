@@ -2912,11 +2912,11 @@
   "usage": {
     "section": {
       "title": "Anonimowe statystyki użytkowania",
-      "description": "Pomagają zdecydować, co budować dalej. Konfigurator i wtyczka Pitrig w SimHub wysyłają losowy numer instalacji, informację, czy Pitrig był już używany na tym komputerze, swoje wersje, system, model płytki i firmware, gry uruchamiane w SimHub oraz moment zakończenia zapisu lub awarii aplikacji. Nie są wysyłane żadne nazwy, pliki, dashboardy ani adresy. Ten przełącznik obejmuje też wtyczkę SimHub na tym komputerze.",
+      "description": "Pomagają zdecydować, co budować dalej. Konfigurator i wtyczka Pitrig w SimHub wysyłają losowy numer instalacji, informację, czy Pitrig był już używany na tym komputerze, swoje wersje, system, model płytki i firmware, wyświetlacz wybrany dla płytki 7-calowej, który gotowy dashboard jest na płytce lub że jest własny i czy został zmieniony, liczbę ekranów, widżetów, diod i przycisków, rodzaje widżetów, ustawienia z gotowych list, język, gry uruchamiane w SimHub oraz moment zakończenia zapisu lub awarii aplikacji. Nie są wysyłane żadne nazwy, pliki ani adresy, ani teksty, obrazy i wartości z twoich dashboardów. Ten przełącznik obejmuje też wtyczkę SimHub na tym komputerze.",
       "enabled": "Włączone",
       "disabled": "Wyłączone",
       "developmentBuild": "Wersja deweloperska: bez sprawdzania aktualizacji i bez statystyk.",
-      "noNamesFilesOrDashboards": "Bez nazw, plików i dashboardów.",
+      "noNamesFilesOrContents": "Bez nazw, plików i zawartości dashboardów.",
       "whatIsSent": "Co jest wysyłane"
     }
   },

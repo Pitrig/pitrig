@@ -16,7 +16,13 @@ answers decides what to fix first.
 `launch`, `board` (board id and firmware version), `firmware` (a board seen with
 a new firmware), `save` (a save to board finished), `bridge` (the SimHub plugin
 delivered data, with its version) and `crash` (a renderer or child process gone,
-by type and reason).
+by type and reason). From the release after 0.5.1 it also posts `panel` (the
+display a board is set to drive, ADR 0048, which is no proof of a right picture),
+`dashboard` (the starter a board's stored dashboard came from and whether it was
+changed, else `own` or `none`) and `setup` (one `key:value` for each count, size
+band, choice from a fixed list and widget type, and the language). All are worked
+out from the stored configuration the configurator already holds. The site
+refuses a value outside its own list, so free text never reaches the database.
 
 **The SimHub plugin posts to the same address**: `plugin` once a day while SimHub
 runs it, with SimHub's version from its uninstall entry; `game` when a game runs,
@@ -29,7 +35,7 @@ reads it; an unreadable file sends nothing and is replaced only by the switch. T
 switch is on by default and lives only on the configurator's Info page, which
 states what is sent; the plugin's About tab points to it, and both read the file
 before every request. Reports carry the version, `process.platform` and
-`process.arch` — no names, paths, documents or serial numbers — and each is sent at
+`process.arch` — no names, paths, documents, serial numbers or dashboard contents — and each is sent at
 most once a day per value.
 
 **Only official builds report.** The release workflow sets `PITRIG_OFFICIAL_BUILD`

@@ -2,7 +2,9 @@ import { readFile } from 'node:fs/promises'
 
 import { emptyOpenReport, type OpenedDashboard } from '../../shared/dashboard-files'
 import type { PreviewImageAsset } from '../../shared/preview-assets'
+import type { DeviceConfiguration } from '../../shared/device'
 import {
+  BUNDLED_TEMPLATE_PREFIX,
   TEMPLATE_FORMAT,
   TEMPLATE_FORMAT_VERSION,
   type DashboardTemplateDocument,
@@ -51,6 +53,16 @@ export class BundledTemplateLibrary {
       }
     }
     return { summaries, unreadable }
+  }
+
+  async starters(): Promise<{ name: string; configuration: DeviceConfiguration }[]> {
+    const loaded = await Promise.allSettled(
+      this.sources.map(async (entry) => ({
+        name: entry.id.slice(BUNDLED_TEMPLATE_PREFIX.length),
+        configuration: (await this.load(entry)).document.configuration
+      }))
+    )
+    return loaded.flatMap((result) => (result.status === 'fulfilled' ? [result.value] : []))
   }
 
   private leads(entry: BundledTemplateSource): boolean {

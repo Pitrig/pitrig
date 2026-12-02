@@ -2073,7 +2073,7 @@ export type UiStringKey =
   | 'usage.section.developmentBuild'
   | 'usage.section.disabled'
   | 'usage.section.enabled'
-  | 'usage.section.noNamesFilesOrDashboards'
+  | 'usage.section.noNamesFilesOrContents'
   | 'usage.section.title'
   | 'usage.section.whatIsSent'
   | 'validation.configuration.configurationMustBeAJson'
