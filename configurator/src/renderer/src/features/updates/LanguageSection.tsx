@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
-import { confirmAction } from '@/components/ui/confirm-store'
 import { Select, type SelectOption } from '@/components/ui/select'
-import { useDeviceStore } from '@/features/device/device-store'
+import { flushKeptDraft } from '@/features/device/use-draft-keeper'
 import {
   MACHINE_TRANSLATED_LANGUAGES,
   UI_LANGUAGE_NAMES,
@@ -19,10 +18,7 @@ const SYSTEM = 'system'
 type LanguageChoice = UiLanguage | typeof SYSTEM
 
 async function restartIntoLanguage(): Promise<void> {
-  const { hasLocalDraft } = useDeviceStore.getState()
-  if (hasLocalDraft && !(await confirmAction(t('language.section.restartClosesDraft'), { danger: true }))) {
-    return
-  }
+  flushKeptDraft()
   await window.pitrig.restartForUiLanguage()
 }
 

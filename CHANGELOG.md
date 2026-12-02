@@ -27,6 +27,18 @@ The configuration schema rises to 29, and the partition table is the same: after
 
 **Added**
 
+- **Configurator.** The Layers panel can list only the slots, with their pages as chips: a page shows on the canvas while you point at its chip, and an unfolded slot lists only the chosen page.
+- **Configurator.** Unsaved work is kept while you edit and comes back after a crash or a restart.
+- **Configurator.** A bar at the bottom of every page says how a save goes and why it failed, with Try again and Cancel.
+- **Configurator.** A red chip names every problem of a dashboard and opens the widget, with or without a board.
+- **Configurator.** While it looks for a board, the configurator names the port it tries, and with two boards it asks which one to use.
+- **Configurator.** An empty canvas offers the first steps, and an empty dashboard the best starters for your board.
+- **Configurator.** Without a game, the canvas and the template cards show sample values instead of zeros; a switch turns them off.
+- **Configurator.** On the canvas, Cmd/Ctrl+L locks a widget, Alt+click reaches the one below, a style can be copied and pasted, and a double-click keeps a tool on.
+- **Configurator.** The layer list has a search, shows how many widgets a group holds and marks the one with a problem.
+- **Configurator.** On the Modules page, undo works on every tab, layers can be dragged and copied to another device, and lamps can be reached with the keyboard.
+- **Configurator.** A wiring test and a test of all lamps that change nothing, a one-click limit to 500 mA, and the ready layers Low fuel and Pit now.
+- **SimHub plugin.** The plugin says why a board does not answer, counts down to the next try, and says when a board is ready and which game feeds it.
 - **Configurator.** A dashboard template can offer settings: in the editor, add a setting under Template settings, edit each choice on the canvas, and whoever uses the template picks the choices; older configurators open such a template as its base dashboard.
 - **Display boards, Configurator.** Shared layers: widgets that several screens show, such as a centre column or a settings row, are stored once and keep their slot page on every screen.
 - **SimHub plugin.** New fields: the cars one class place ahead and behind, a relative table around the player on track and the session's fastest lap.
@@ -55,6 +67,21 @@ The configuration schema rises to 29, and the partition table is the same: after
 
 **Changed**
 
+- **Configurator.** One Save to board button, with the other ways to save under More; Cmd/Ctrl+S still saves a file and now says so.
+- **Configurator.** Opening a file, using a template or loading from the board can be undone.
+- **Configurator.** A failed connection says why and what to do next, and a Pitrig USB port is tried first.
+- **Configurator.** A board in safe mode has a Save and restart button, and a board newer than Pitrig one that updates Pitrig.
+- **Configurator.** The canvas stays in place when you select a widget, resize handles keep their size at every zoom and stand outside small widgets, and the grid pulls only near a line.
+- **Configurator.** The toolbar over the canvas has two rows, and the align and distribute buttons are always in view.
+- **Configurator.** While you drag a widget, Escape puts it back, Alt drops a copy, Shift keeps one direction, and a notice with Undo says when it moved to another group.
+- **Configurator.** The telemetry picker searches by words and shows plain names first.
+- **Configurator.** Templates made for your display come first, and Use opens the canvas.
+- **Configurator.** A click on a lamp only shows its layer; lamps change only while Pick lamps is on.
+- **Configurator.** The Modules page keeps the lamps in view beside their settings.
+- **Configurator.** Matrix wiring is set with words and drawings, and Add run splits the last run in two.
+- **Configurator.** A number outside its limits is marked and explained instead of being changed without a word.
+- **Configurator.** A file that cannot be saved says why.
+- **SimHub plugin.** A busy link port is tried again every 5 s, and number fields show their limits and refuse a wrong number.
 - **Configurator.** The Controls page works like a game's controls screen: choose an action and press a button, with a question before a button is reused and a guide through the main actions.
 - **Configurator.** Using another dashboard keeps the button actions that still apply to it.
 - **SimHub plugin.** The Buttons tab tests a press and lists what each button does.
@@ -79,6 +106,10 @@ The configuration schema rises to 29, and the partition table is the same: after
 
 **Fixed**
 
+- **Configurator.** A click on a widget no longer moves it.
+- **Configurator.** A double-click on the canvas opens a container.
+- **Configurator.** A right click on a widget opens its own menu and keeps the selection.
+- **Configurator.** A board in safe mode can be saved to when nothing differs.
 - **SimHub plugin.** With two boards, each board hears only its own buttons.
 - **SimHub plugin.** The lap estimate no longer uses SimHub's session estimate before the session has a best lap.
 - **SimHub plugin.** The class position in ACC no longer reads one place behind the overall position.

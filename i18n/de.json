@@ -10,8 +10,26 @@
       "disconnect": "Trennen",
       "disconnecting": "Wird getrennt…",
       "connectedAt": "{displayName} mit {baudRate}",
-      "scanningAt": "{displayName} wird mit {baudRate} abgefragt",
-      "disconnected": "Gerät getrennt"
+      "disconnected": "Gerät getrennt",
+      "lookingOn": "Suche an {port} ({attempt} von {total})…",
+      "lookingOnPort": "Suche an {port}…",
+      "notice": {
+        "noBoard": "Kein Board hat geantwortet",
+        "noBoardDetail": "Neues Board? Installieren Sie zuerst Pitrig darauf.",
+        "noPort": "Es ist kein Board angeschlossen",
+        "noPortDetail": "Schließen Sie es mit einem USB-Datenkabel an.",
+        "portBusy": "{port} wird verwendet",
+        "portBusyDetail": "Schließen Sie das Programm, das ihn verwendet.",
+        "permission": "Keine Berechtigung für den Port",
+        "permissionLinux": "Fügen Sie Ihren Benutzer der Gruppe dialout hinzu und melden Sie sich neu an.",
+        "permissionOther": "Ziehen Sie das Board ab und stecken Sie es wieder an. Schließen Sie andere Programme, die es verwenden.",
+        "tryAgain": "Erneut versuchen",
+        "installPitrig": "Pitrig installieren…"
+      },
+      "choice": {
+        "two": "Zwei Boards sind verbunden",
+        "many": "{count} Boards sind verbunden"
+      }
     },
     "status": {
       "disconnected": "getrennt",
@@ -49,20 +67,19 @@
       }
     },
     "boardSyncDialog": {
-      "boardAndDraftDiffer": "Board und Entwurf weichen ab",
-      "showTheDraftOnThe": "Entwurf auf dem Board anzeigen",
-      "saveTheDraftToThe": "Entwurf auf dem Board speichern",
-      "decideLaterTheBoardKeeps": "Später entscheiden – das Board behält, was es gerade ausführt",
-      "onBoardid": " auf {boardId}",
-      "takeTheBoardSConfiguration": "Konfiguration des Boards übernehmen",
-      "explanation": "{reason} Bisher wurde{board} nichts geschrieben oder angewendet. Wählen Sie, wonach sich beide Seiten richten sollen.",
+      "showTheDraftOnThe": "Meinen Entwurf auf dem Board zeigen, später speichern",
+      "saveTheDraftToThe": "Meinen Entwurf auf dem Board speichern",
+      "takeTheBoardSConfiguration": "Einstellungen des Boards verwenden",
       "reason": {
-        "connected": "Das Board hat eine andere Konfiguration als der geöffnete Entwurf.",
-        "board_changed": "Der Inhalt des Boards hat sich während Ihrer Bearbeitung geändert."
+        "connected": "Ihr Entwurf unterscheidet sich von dem, was {board} enthält.",
+        "board_changed": "Was {board} enthält, hat sich während der Bearbeitung geändert."
       },
-      "documentDiffers": "„{label}“ weicht ab",
       "mirrorTheDraftOnThe": "Entwurf auf dem Board spiegeln, ohne ihn zu schreiben",
-      "writeTheDraftToThe": "Entwurf auf das Board schreiben und dort behalten"
+      "writeTheDraftToThe": "Entwurf auf das Board schreiben und dort behalten",
+      "title": "Das Board hat andere Einstellungen",
+      "theBoard": "das Board",
+      "canBringBack": "Sie können Ihren Entwurf zurückholen",
+      "decideLater": "Später entscheiden (Esc)"
     },
     "infoPage": {
       "info": "Info",
@@ -87,11 +104,17 @@
       "applyingToTheBoard": "Wird auf das Board angewendet…",
       "sendingToTheBoard": "Wird an das Board gesendet…",
       "livePreviewFailedError": "Live-Vorschau fehlgeschlagen: {error}",
-      "theBoardIsNotFollowing": "Das Board folgt dem Entwurf nicht. {liveApplyBlockedReason}"
+      "theBoardIsNotFollowing": "Das Board folgt dem Entwurf nicht. {liveApplyBlockedReason}",
+      "oneProblem": "1 Problem",
+      "show": "Anzeigen",
+      "boardNotFollowing": "Board folgt nicht",
+      "livePreviewFailed": "Live-Vorschau fehlgeschlagen"
     },
     "schemaBanner": {
       "updateTheBoardFirmware": "Firmware des Boards aktualisieren",
-      "explanation": "Seine Firmware liest das Konfigurationsschema {schema}, dieser Konfigurator schreibt das Schema {expected}. Daher lässt sich seine Konfiguration hier lesen, aber nicht auf dem Board speichern. Eine Aktualisierung auf der Seite „Firmware“ installiert die neue Firmware und spielt die Konfiguration des Boards zurück."
+      "explanation": "Seine Firmware liest das Konfigurationsschema {schema}, dieser Konfigurator schreibt das Schema {expected}. Daher lässt sich seine Konfiguration hier lesen, aber nicht auf dem Board speichern. Eine Aktualisierung auf der Seite „Firmware“ installiert die neue Firmware und spielt die Konfiguration des Boards zurück.",
+      "boardNewerTitle": "Dieses Board ist neuer als Pitrig",
+      "boardNewerExplanation": "Aktualisieren Sie Pitrig, um darauf zu speichern."
     },
     "newerBoard": {
       "refused": "Eine neuere Pitrig-Version hat die Konfiguration dieses Boards ({documents}) geschrieben, daher schreibt diese Version nichts auf das Board. Aktualisieren Sie zuerst Pitrig."
@@ -103,7 +126,10 @@
     "safeModeBanner": {
       "boardIsInSafeMode": "Board im abgesicherten Modus",
       "theLastOnePhase": ", der letzte {phase}",
-      "explanation": "{failures}{phase}. Deshalb hat das Board nur die serielle Verbindung gestartet: kein Dashboard, keine Module und keine Übertragung von Schriftarten oder Bildern. Die Live-Vorschau ist aus. Speichern Sie eine Konfiguration darauf – das setzt den Zähler zurück und startet das Board normal neu."
+      "explanation": "{failures}{phase}. Deshalb hat das Board nur die serielle Verbindung gestartet: kein Dashboard, keine Module und keine Übertragung von Schriftarten oder Bildern. Die Live-Vorschau ist aus. Speichern Sie eine Konfiguration darauf – das setzt den Zähler zurück und startet das Board normal neu.",
+      "saveAndRestart": "Speichern und neu starten",
+      "endedTitle": "Das Board hat den abgesicherten Modus verlassen",
+      "endedText": "Es ist mit Ihrer Konfiguration gestartet."
     },
     "assetInfoParsers": {
       "imageStatus": "Bildstatus",
@@ -144,7 +170,7 @@
       "noUsbSerialPortsWere": "Es wurden keine seriellen USB-Ports gefunden.",
       "noCompatiblePitrigDeviceResponded": "Kein kompatibles Pitrig-Board hat geantwortet.",
       "multiplePitrigDevicesWereFound": "Es wurden mehrere Pitrig-Geräte gefunden. Wählen Sie einen Port manuell.",
-      "noPitrigDeviceWasFound": "Es wurde kein Pitrig-Gerät gefunden."
+      "portInUse": "{port} wird verwendet. Schließen Sie das Programm, das ihn verwendet."
     },
     "deviceService": {
       "font": "Schriftart",
@@ -246,6 +272,7 @@
       "updateBoard": "Board aktualisieren"
     },
     "draftState": {
+      "boardIsNewer": "Dieses Board ist neuer als Pitrig. Aktualisieren Sie Pitrig, um darauf zu speichern.",
       "theBoardFirmwareReadsSchema": "Die Firmware des Boards liest das Konfigurationsschema {schema}, dieser Konfigurator schreibt {expected}. Aktualisieren Sie zuerst seine Firmware auf der Seite „Firmware“.",
       "connectAPitrigBoardTo": "Verbinden Sie ein Pitrig-Board, um den Entwurf darauf zu spiegeln.",
       "theBoardIsInSafe": "Das Board ist im abgesicherten Modus. Es zeigt nichts an, bis es repariert und neu gestartet ist.",
@@ -253,7 +280,12 @@
       "theDraftTargetsBoardThe": "Der Entwurf ist für {board} bestimmt, das Board ist {boardId}.",
       "theBoardLacksJoinSaving": "Dem Board fehlt: {join}. Beim Speichern werden die Schriftarten installiert.",
       "noLocalConfiguration": "Keine lokale Konfiguration.",
-      "theBoardLacksImages": "Auf dem Board fehlt noch: {images}. Beim Speichern werden die Bilder installiert."
+      "theBoardLacksImages": "Auf dem Board fehlt noch: {images}. Beim Speichern werden die Bilder installiert.",
+      "connectBeforeSaving": "Verbinden Sie ein Pitrig-Board, um zu speichern.",
+      "localTargetsOtherBoard": "Dieser Entwurf ist für {board}, das verbundene Board ist aber {boardId}. Wandeln Sie den Entwurf um, um das Layout zu übertragen.",
+      "anotherBoard": "ein anderes Board",
+      "noStorage": "Dieses Board kann keine Konfiguration speichern.",
+      "alreadyMatches": "Der Entwurf entspricht bereits dem Stand auf dem Board."
     },
     "documentStatus": {
       "newer": "{label}: aus neuerem Pitrig",
@@ -788,7 +820,11 @@
     },
     "telemetryBindingField": {
       "unknownTelemetryBinding": "Unbekannte Telemetrieverknüpfung",
-      "fieldSummary": "{category} · {type} · {unit} · {rate} · ID {wireId}"
+      "fieldSummary": "{category} · {type} · {unit} · {rate} · ID {wireId}",
+      "nothingFound": "Nichts gefunden. Versuchen Sie ein anderes Wort.",
+      "values": "Telemetriewerte",
+      "choose": "Wert wählen",
+      "noValue": "Kein Wert"
     },
     "widgetInspector": {
       "selectAnExistingWidgetOn": "Wählen Sie ein vorhandenes Widget auf dem Display aus.",
@@ -1065,6 +1101,12 @@
       "classFill": "Nach Klasse füllen",
       "stateCell": "Statuszelle",
       "stateColor": "Text bei Status {number}"
+    },
+    "numberLimit": {
+      "upTo": "Bis {max}",
+      "between": "Von {min} bis {max}",
+      "atLeast": "Mindestens {min}",
+      "zeroOrBetween": "0 oder von {min} bis {max}"
     }
   },
   "modules": {
@@ -1150,7 +1192,8 @@
     },
     "effectRow": {
       "lampsOfName": "{name}: Leuchten {lamps}. Zum Bearbeiten klicken; Ctrl-Klick oder Shift-Klick wählt mehrere.",
-      "duplicateName": "{name} duplizieren"
+      "duplicateName": "{name} duplizieren",
+      "dragToReorder": "Zum Umordnen ziehen"
     },
     "layerGroups": {
       "whenTelemetryStops": "Wenn die Telemetrie ausbleibt",
@@ -1193,18 +1236,21 @@
       "noLayerReadsTelemetry": "Keine Ebene liest Telemetrie, daher gibt es nichts zu simulieren."
     },
     "ledPreview": {
-      "preview": "Vorschau",
       "everyLampAsTheBoard": "Jede Leuchte ist nummeriert, so platziert, wie sie montiert ist, und leuchtet so, wie das Board sie ansteuert: von SimHub, solange es Telemetrie sendet, sonst vom Simulator unten. Die Wiedergabe-Schaltfläche einer Ebene zeigt diese allein.",
-      "dragAcrossLampsToSet": "Klicken Sie auf Leuchten, um sie zu {name} hinzuzufügen oder daraus zu entfernen, oder ziehen Sie über einen Abschnitt. Alt-Klick wählt die oberste Ebene an dieser Stelle.",
-      "clickALampToPick": "Klicken Sie auf eine Leuchte, um die oberste Ebene an dieser Stelle zu wählen.",
+      "clickOrDragLamps": "Leuchten klicken oder ziehen. Esc beendet.",
+      "clickALampToPick": "Ein Klick zeigt die Ebene der Leuchte.",
+      "newLayerLamps": "Leuchten der neuen Ebene wählen.",
       "clickLampsForTheNewLayer": "Klicken Sie auf Leuchten, um festzulegen, wo die neue Ebene liegt, oder ziehen Sie über einen Abschnitt; der erste Klick beginnt von vorn. Alt-Klick wählt die oberste Ebene an dieser Stelle.",
-      "clickPixelsToShowName": "Klicken Sie auf Pixel, um {name} darauf zu zeigen oder davon zu entfernen, oder ziehen Sie über mehrere. Alt-Klick wählt die oberste Ebene an dieser Stelle.",
+      "clickOrDragPixels": "Pixel klicken oder ziehen. Esc beendet.",
       "lampNumberNoLayer": "Leuchte {number}: Keine Ebene deckt sie ab.",
       "lampNumberLayers": "Leuchte {number}: {names}. Keine davon leuchtet gerade.",
       "lampNumberLayersOnTop": "Leuchte {number}: {names}. Gerade oben: {top}.",
       "nameOnItsOwnOver": "{name} allein, in Endlosschleife.{note} Klicken Sie erneut auf die Schaltfläche, um zu stoppen.",
       "namesTogetherOverAndOver": "{names} zusammen, in Endlosschleife. Wo sie sich eine Leuchte teilen, gewinnt die zuletzt gestartete – so entscheidet es auch das Board.",
-      "pictureSprite": "Motiv {sprite}"
+      "pictureSprite": "Motiv {sprite}",
+      "pickLamps": "Leuchten wählen",
+      "pickLampsHelp": "Einschalten, um die Leuchten der gewählten Ebene per Klick oder Ziehen hinzuzufügen oder zu entfernen. Esc schaltet aus.",
+      "colourFromName": "Farbe von „{name}“"
     },
     "modulesPage": {
       "peripheralsBeyondTheDisplayEach": "Peripheriegeräte neben dem Display, jedes an einem eigenen Daten-Pin.",
@@ -1300,7 +1346,8 @@
       "straightLine": "gerade Linie",
       "lengthRunS": "Abschnitte: {length}",
       "removeRunNumber": "Abschnitt {number} entfernen",
-      "runNumber": "Abschnitt {number}"
+      "runNumber": "Abschnitt {number}",
+      "oneLampCannotSplit": "Ein Abschnitt mit einer Leuchte lässt sich nicht teilen."
     },
     "spriteEditor": {
       "fitPanel": "Panelgröße",
@@ -1413,8 +1460,7 @@
     "previewStatus": {
       "boardRefusedThePreview": "Board hat die Vorschau abgelehnt",
       "previewingHereOnly": "Vorschau nur hier",
-      "previewingOnTheBoard": "Vorschau auf dem Board",
-      "theBoardIsLitBy": "Dieser Ausgang zeigt nur, was gerade abgespielt wird. Eine mit Telemetrie verknüpfte Ebene folgt dort dem Spiel statt dem hier gezeigten Durchlauf."
+      "previewingOnTheBoard": "Vorschau auf dem Board"
     },
     "flags": {
       "raceFlags": "Rennflaggen",
@@ -1434,7 +1480,11 @@
       "dRS": "DRS",
       "dimGreenWhenAvailableBright": "Gedämpftes Grün, wenn verfügbar, helles Grün, solange offen.",
       "linkLost": "Verbindung verloren",
-      "aSlowRainbowOnceTelemetry": "Ein langsamer Regenbogen, sobald zwei Sekunden lang keine Telemetrie gekommen ist."
+      "aSlowRainbowOnceTelemetry": "Ein langsamer Regenbogen, sobald zwei Sekunden lang keine Telemetrie gekommen ist.",
+      "lowFuel": "Wenig Sprit",
+      "lowFuelDescription": "Bernsteinfarben, solange der Sprit für weniger als zwei Runden reicht. Die Rundenzahl ändern Sie in der Ebene.",
+      "pitNow": "Jetzt in die Box",
+      "pitNowDescription": "Blinkt rot, wenn der Sprit eine Boxeneinfahrt am Ende dieser Runde verlangt."
     },
     "previewValues": {
       "liveValues": " Die Werte kommen aus der Live-Telemetrie.",
@@ -1448,6 +1498,62 @@
     },
     "devicePreview": {
       "lampNumber": "Leuchte {number}"
+    },
+    "history": {
+      "undo": "Rückgängig",
+      "redo": "Wiederholen"
+    },
+    "lamps": {
+      "layerName": "„{name}“",
+      "layersCount": "{count} Ebenen",
+      "added": "Leuchte {lamp} zu {layers} hinzugefügt",
+      "addedMany": "{count} Leuchten zu {layers} hinzugefügt",
+      "removed": "Leuchte {lamp} aus {layers} entfernt",
+      "removedMany": "{count} Leuchten aus {layers} entfernt",
+      "undo": "Rückgängig"
+    },
+    "lampMap": {
+      "lamps": "Leuchten"
+    },
+    "deviceCard": {
+      "matrixNumber": "Matrix {number}",
+      "stripNumber": "Streifen {number}",
+      "size": "{width}×{height}",
+      "lamps": "{count} Leuchten",
+      "pinAndSize": "Pin {pin} · {size}",
+      "change": "Ändern"
+    },
+    "copyLayers": {
+      "copied": "{count} Ebene(n) nach {name} kopiert",
+      "cut": "Leuchten nach {lamps} wurden abgeschnitten.",
+      "failed": "Ebenen konnten nicht nach {name} kopiert werden",
+      "noOtherDevice": "Es gibt kein anderes Gerät dieser Art.",
+      "copySelected": "{count} kopieren nach…",
+      "copyAll": "Ebenen kopieren nach…"
+    },
+    "wiring": {
+      "zigzag": "Zickzack",
+      "sameDirection": "Gleiche Richtung",
+      "topLeft": "Oben links",
+      "topRight": "Oben rechts",
+      "bottomLeft": "Unten links",
+      "bottomRight": "Unten rechts"
+    },
+    "wiringTest": {
+      "show": "Verdrahtungstest anzeigen",
+      "stop": "Verdrahtungstest stoppen",
+      "all": "Alle Leuchten testen",
+      "stopAll": "Leuchtentest stoppen",
+      "matrixPattern": "Erste Leuchte rot, erste Zeile grün, der Rest gedimmt weiß.",
+      "stripPattern": "Erste Leuchte rot, letzte Leuchte blau, der Rest gedimmt weiß.",
+      "onBoard": "Das Board zeigt dasselbe wie der Bildschirm.",
+      "noBoard": "Der Test erscheint nur auf dem Bildschirm.",
+      "allPattern": "Alle Leuchten: rot, grün, blau, weiß, je eine Sekunde."
+    },
+    "current": {
+      "warning": "Bis zu {amps} A bei vollem Weiß und dieser Helligkeit. USB liefert etwa {usb} A.",
+      "ownSupply": "Bei eigenem Netzteil dessen Grenze einstellen.",
+      "limitTo": "Auf {current_limit_ma} mA begrenzen"
     }
   },
   "documents": {
@@ -1664,8 +1770,7 @@
       "connectABoardToSee": "Verbinden Sie ein Board, um seine Firmware zu sehen.",
       "restartBoard": "Board neu starten",
       "percent": " · {percent} %",
-      "image": "Image",
-      "slots": "Slots"
+      "image": "Image"
     },
     "firmwareStatus": {
       "boardRuns": "Auf {board} läuft",
@@ -2135,7 +2240,8 @@
     },
     "panelResizer": {
       "resizeThePropertyPanel": "Größe des Eigenschaftenbereichs ändern",
-      "resizeTheLayerList": "Größe der Ebenenliste ändern"
+      "resizeTheLayerList": "Größe der Ebenenliste ändern",
+      "dragOrUseArrowKeys": "Ziehen oder Pfeiltasten benutzen. Doppelklick setzt zurück."
     },
     "workspaceRail": {
       "workspace": "Arbeitsbereich",
@@ -2175,11 +2281,11 @@
     },
     "dashboardWorkspace": {
       "dashboardPages": "Dashboard-Seiten",
-      "restart": "Neu starten",
       "canvas": "Arbeitsfläche",
       "templates": "Vorlagen",
       "restartTheConnectedBoard": "Verbundenes Board neu starten",
-      "connectABoardToRestart": "Verbinden Sie ein Board, um es neu zu starten"
+      "connectABoardToRestart": "Verbinden Sie ein Board, um es neu zu starten",
+      "restartBoard": "Board neu starten"
     },
     "layersPanel": {
       "noWidgetsYet": "Noch keine Widgets.",
@@ -2315,7 +2421,10 @@
       "configurationFileMustNotExceed": "Die Konfigurationsdatei darf höchstens {mAXIMUM_CONFIGURATION_TEXT_SIZE} Byte groß sein.",
       "failedToLoadTheConfiguration": "Die Konfigurationsdatei konnte nicht geladen werden.",
       "invalidConfigurationJson": "Ungültiges Konfigurations-JSON.",
-      "failedToSaveTheConfiguration": "Die Konfigurationsdatei konnte nicht gespeichert werden."
+      "noFolder": "Dieser Ordner existiert nicht. Wählen Sie einen anderen Ordner.",
+      "notAllowed": "Das System erlaubt das Schreiben in diesen Ordner nicht. Wählen Sie einen anderen Ordner.",
+      "diskFull": "Der Datenträger ist voll. Schaffen Sie Platz oder wählen Sie einen anderen Datenträger.",
+      "notWritten": "Die Datei konnte nicht geschrieben werden. Wählen Sie einen anderen Ordner."
     },
     "configLibraryService": {
       "failedToReadTheConfiguration": "Der Konfigurationsordner konnte nicht gelesen werden.",
@@ -2349,11 +2458,16 @@
       "showInTheEditor": "Im Editor einblenden",
       "hideInTheEditorOnly": "Nur im Editor ausblenden",
       "fold": "Einklappen",
-      "unfold": "Ausklappen"
+      "unfold": "Ausklappen",
+      "widgetsHeld": "{count} Widgets darin"
     },
     "slotPages": {
       "drawThisPageOnThe": "Diese Seite auf der Arbeitsfläche anzeigen",
       "pageNumberNotInLoop": "Seite {number}*"
+    },
+    "panel": {
+      "findALayer": "Ebene suchen",
+      "noLayerFound": "Keine Ebene gefunden"
     }
   },
   "canvas": {
@@ -2389,7 +2503,11 @@
       "grid": "Raster",
       "gaps": "Abstände",
       "reach": "Fangbereich",
-      "scaleContents": "Inhalt skalieren"
+      "scaleContents": "Inhalt skalieren",
+      "sampleValues": "Beispielwerte",
+      "liveValues": "Livewerte",
+      "sampleValuesTitle": "Glaubwürdige Werte statt Nullen zeigen, solange kein Spiel läuft. Nur die Vorschau ändert sich.",
+      "liveValuesTitle": "Ein Spiel sendet Werte, daher zeigt die Zeichenfläche sie."
     },
     "displayPreview": {
       "displayPreview": "Display-Vorschau",
@@ -2402,7 +2520,6 @@
       "deleteTheSelectionDelete": "Auswahl löschen (Delete)",
       "noDashboardOpen": "Kein Dashboard geöffnet",
       "newDashboard": "Neues Dashboard",
-      "browseTemplates": "Vorlagen durchsuchen",
       "authoringForTheConnectedBoardid": "Gestaltung für das angeschlossene Board: {boardId}.",
       "chooseABoardFirst": "Wählen Sie zuerst ein Board"
     },
@@ -2410,11 +2527,9 @@
       "dashboardDisplayPreview": "Display-Vorschau des Dashboards"
     },
     "previewChrome": {
-      "wrap": "Gruppieren",
       "wrapTheSelectionInA": "Auswahl in einen Container packen (Cmd/Ctrl+G)",
       "spaceEvenlyAcross": "Horizontal gleichmäßig verteilen",
       "spaceEvenlyDown": "Vertikal gleichmäßig verteilen",
-      "lengthSelected": "Ausgewählt: {length}",
       "alignLeftEdges": "Linke Kanten ausrichten",
       "alignHorizontalCentres": "Horizontal zentrieren",
       "alignRightEdges": "Rechte Kanten ausrichten",
@@ -2428,6 +2543,18 @@
       "nameDoubleClickToRename": "{name} · Doppelklick zum Umbenennen · Ziehen zum Sortieren",
       "nameDoubleClickToRename2": "{name} · Doppelklick zum Umbenennen",
       "deleteActivescreenindexAndEverythingOn": "{activeScreenIndex} und alles darauf löschen"
+    },
+    "slots": {
+      "slots": "Slots",
+      "onlyInLayers": "In der Ebenenliste nur die Slots zeigen",
+      "selectASlot": "Slot wählen",
+      "selectOne": "Slot auf der Arbeitsfläche oder in der Liste wählen",
+      "pageByTap": "Seite {number}, per Tipp erreichbar",
+      "pageNotShown": "Seite {number}, nichts blendet sie ein",
+      "empty": "leer",
+      "firstPages": "Alle auf Seite 1",
+      "firstPagesTitle": "Erste Seite in jedem Slot anzeigen",
+      "moreSlots": "Weitere Slots:"
     },
     "slotTabs": {
       "addAPageToThis": "Diesem Slot eine Seite hinzufügen",
@@ -2458,12 +2585,15 @@
       "tapZone": "Tippbereich",
       "anInvisibleRectangleThatTakes": "Ein unsichtbares Rechteck, das auf Tippen reagiert",
       "theDashboardAlreadyHoldsAs": "Das Dashboard enthält bereits so viele Widgets der Art „{label}“, wie das Board Platz bietet.",
-      "labelHintDragABox": "{label} – {hint}. Ziehen Sie auf dem Display einen Rahmen auf, oder klicken Sie, um einen zu platzieren."
+      "labelHintDragABox": "{label} – {hint}. Ziehen Sie auf dem Display einen Rahmen auf, oder klicken Sie, um einen zu platzieren.",
+      "doubleClickKeepsIt": "Doppelklick hält das Werkzeug bis Esc aktiv.",
+      "keptOn": "{label}, bleibt aktiv"
     },
     "menuEntries": {
       "copy": "Kopieren",
       "paste": "Einfügen",
       "unwrapTheContainer": "Container auflösen",
+      "wrapInAContainer": "In Container zusammenfassen",
       "bringToFront": "In den Vordergrund",
       "bringForward": "Eine Ebene nach vorn",
       "sendBackward": "Eine Ebene nach hinten",
@@ -2482,7 +2612,9 @@
       "snapToWidgets": "An Widgets einrasten",
       "snapToEqualGaps": "An gleichen Abständen einrasten",
       "resizingScalesContents": "Größenänderung skaliert den Inhalt",
-      "widthHeight": "{width} × {height}"
+      "widthHeight": "{width} × {height}",
+      "copyStyle": "Stil kopieren",
+      "pasteStyle": "Stil einfügen"
     },
     "canvasOverlays": {
       "selectedWidgetsBounds": "Begrenzung der ausgewählten Widgets",
@@ -2499,6 +2631,14 @@
     "layerMenu": {
       "moveToScreen": "Auf den Bildschirm {screen} verschieben",
       "moveToSharedLayer": "In eine gemeinsame Ebene verschieben"
+    },
+    "gesture": {
+      "keysMove": "{key} frei · Umschalt eine Achse · Alt Kopie",
+      "keysResize": "{key} frei · Umschalt Seitenverhältnis · Alt von der Mitte",
+      "regroupedIn": "„{widget}“ ist jetzt in „{group}“",
+      "regroupedOut": "„{widget}“ hat „{group}“ verlassen",
+      "undo": "Rückgängig",
+      "unlock": "{widget} entsperren"
     }
   },
   "shortcuts": {
@@ -2512,7 +2652,10 @@
     "cmdCtrlForward": "Cmd/Ctrl+]",
     "doubleClick": "Doppelklick",
     "del": "Delete",
-    "cmdCtrlA": "Cmd/Ctrl+A"
+    "cmdCtrlA": "Cmd/Ctrl+A",
+    "cmdCtrlL": "Cmd/Ctrl+L",
+    "cmdCtrlAltC": "Cmd/Ctrl+Alt+C",
+    "cmdCtrlAltV": "Cmd/Ctrl+Alt+V"
   },
   "ipc": {
     "registerAssetHandlers": {
@@ -2948,8 +3091,7 @@
       "system": "System ({language})",
       "machineTranslated": "Diese Übersetzung wurde mit Hilfe von KI erstellt. Wenn Sie einen Fehler sehen, schreiben Sie uns: Die Kontaktdaten stehen unten.",
       "restartToApply": "Die neue Sprache gilt nach einem Neustart von Pitrig.",
-      "restartNow": "Jetzt neu starten",
-      "restartClosesDraft": "Ein Neustart schließt den aktuellen Entwurf. Änderungen, die nicht auf dem Board oder in einer Datei sind, gehen verloren. Jetzt neu starten?"
+      "restartNow": "Jetzt neu starten"
     }
   },
   "contact": {
@@ -3035,7 +3177,6 @@
       "portBusy": "Von einem anderen Programm belegt, vielleicht von einem „Custom Serial“-Gerät in SimHub. Entfernen Sie dieses Gerät.",
       "noBoard": "Kein Pitrig-Board gefunden",
       "noBoardHint": "Verbinden Sie eines per USB. Ein Guition ESP32-4848S040 wird gefunden, nachdem sich der Konfigurator einmal mit ihm verbunden hat.",
-      "streaming": "Verbunden · Firmware {firmware} · Werte: {values} · {speed} kB/s",
       "safeMode": "Im abgesicherten Modus. Öffnen Sie den Konfigurator, um das Board zu reparieren.",
       "connecting": "Wird verbunden…",
       "notListening": "Kein Empfang",
@@ -3047,7 +3188,20 @@
       "nothingToSendTo": "Noch nichts an {host} zu senden",
       "sending": "Werte werden gesendet: {count}",
       "sendingTo": "Werte werden an {host} gesendet: {count}",
-      "shiftPoints": "Schaltpunkte"
+      "shiftPoints": "Schaltpunkte",
+      "connectedFirmware": "Verbunden · Firmware {firmware}",
+      "ready": "Board bereit. Starte ein Spiel, dann erscheinen die Werte darauf.",
+      "playing": "{game}: sende {values} Werte, {speed} kB/s",
+      "silent": "{port}: Das Board hat nicht geantwortet",
+      "retryIn": "Nächster Versuch in {seconds} s. Hilft das nicht? Ziehe das Kabel ab und stecke es wieder ein.",
+      "unplug": "Ziehe das Kabel ab und stecke es wieder ein, oder versuche es jetzt.",
+      "trying": "Versuche es jetzt…",
+      "tryNow": "Jetzt versuchen",
+      "firmwareOld": "Firmware {firmware} ist älter, als dieses Plugin erwartet ({expected}).",
+      "firmwareOldHint": "Aktualisiere das Board im Konfigurator.",
+      "portUsed": "Port {port} wird von einem anderen Programm benutzt. Neuer Versuch alle 5 s.",
+      "portUsedHint": "Der Konfigurator erreicht das Plugin erst, wenn der Port frei ist.",
+      "changePort": "Port ändern"
     },
     "shifts": {
       "noGame": "Kein Spiel",
@@ -3095,7 +3249,6 @@
       "guideHint": "Trockenreifen: Werte von Kunos für ACC (v1.9). Die übrigen sind Startwerte. Passe sie an dein Auto an.",
       "listenPort": "Empfangsport",
       "listenPortHint": "Der Konfigurator sendet seine Anfragen an diesen Port; sein Plugin-Port muss übereinstimmen.",
-      "portRange": "Der Port muss eine Zahl zwischen {minimum} und {maximum} sein.",
       "thisMachine": "Dieser Rechner: {addresses}",
       "dataSource": "DATENQUELLE",
       "lovelyMissing": "Nicht installiert. Diese Werte kommen von SimHub.",
@@ -3109,7 +3262,8 @@
       "lovelyOff": "Nicht verwendet. Diese Werte kommen von SimHub.",
       "lovelyIdle": "Bereit. Beim Fahren kommen diese Werte von Lovely.",
       "lovelyEmpty": "Lovely sendet gerade nichts. Diese Werte kommen von SimHub.",
-      "lovelyWorking": "Läuft. Was Lovely nicht sendet, kommt von SimHub."
+      "lovelyWorking": "Läuft. Was Lovely nicht sendet, kommt von SimHub.",
+      "limits": "Von {minimum} bis {maximum}"
     },
     "about": {
       "title": "Pitrig-Telemetrie für SimHub",
@@ -3197,6 +3351,92 @@
       "invalid": "Die Vorlageneinstellungen sind ungültig.",
       "carries": "Einstellungen in dieser Vorlage: {count}.",
       "blocked": "Korrigieren Sie zuerst die Vorlageneinstellungen. {problems}"
+    }
+  },
+  "problems": {
+    "name": {
+      "empty": "Der Name darf nicht leer sein.",
+      "tooLong": "Der Name ist zu lang. Verwenden Sie höchstens {maximum} Bytes.",
+      "taken": "Ein anderes Widget heißt schon „{name}“.",
+      "rejected": "Dieser Name ist nicht möglich."
+    }
+  },
+  "start": {
+    "empty": {
+      "hasPitrig": "Mein Board hat schon Pitrig",
+      "hasPitrigHint": "Per USB verbinden.",
+      "connect": "Verbinden",
+      "connecting": "Verbinden…",
+      "newBoard": "Ich habe ein neues Board",
+      "newBoardHint": "Zuerst Pitrig darauf installieren.",
+      "install": "Pitrig installieren…",
+      "justLooking": "Nur ansehen",
+      "justLookingHint": "Fertige Dashboards ansehen.",
+      "templates": "Vorlagen"
+    },
+    "overlay": {
+      "title": "Dashboard für {board} ({width} × {height}) wählen",
+      "all": "Alle Vorlagen",
+      "startEmpty": "Leer starten"
+    },
+    "templates": {
+      "madeFor": "Für {board} ({size})",
+      "others": "Andere Größen"
+    }
+  },
+  "notices": {
+    "dismiss": "Schließen",
+    "moreCount": "{count} weitere Meldungen",
+    "tryAgain": "Erneut versuchen",
+    "moreMenu": {
+      "label": "Mehr",
+      "saveToFile": "In Datei speichern…"
+    },
+    "save": {
+      "starting": "Speichern beginnt",
+      "stagePercent": "{stage} · {percent} %",
+      "notSaved": "Nicht auf das Board gespeichert",
+      "workIsHere": "Ihre Arbeit ist noch da.",
+      "savedBoardMissing": "Gespeichert, aber das Board kam nicht zurück",
+      "saved": "Auf das Board gespeichert",
+      "savingPercent": "Speichern… {percent} %",
+      "savedLabel": "Gespeichert ✓",
+      "notSavedLabel": "Nicht gespeichert",
+      "cancelled": "Speichern abgebrochen"
+    },
+    "saveError": {
+      "busy": "Das Board ist beschäftigt.",
+      "storage": "Das Board konnte den Speicher nicht beschreiben.",
+      "unsupported": "Das Board unterstützt diese Anfrage nicht.",
+      "link": "Die Verbindung zum Board war instabil.",
+      "rejected": "Das Board hat die Konfiguration nicht angenommen."
+    },
+    "file": {
+      "notSaved": "Nicht in Datei gespeichert",
+      "aFile": "Datei",
+      "saved": "Gespeichert in {file}",
+      "boardOld": "Auf dem Board ist noch die alte Version."
+    }
+  },
+  "draft": {
+    "replaced": {
+      "title": "Ihr Entwurf wurde ersetzt",
+      "detail": "Der alte Entwurf war nicht gespeichert. Sie können ihn zurückholen.",
+      "bringBack": "Meinen Entwurf zurückholen"
+    },
+    "restored": {
+      "title": "Nicht gespeicherte Arbeit wiederhergestellt",
+      "today": "Letzte Änderung heute um {time}.",
+      "other": "Letzte Änderung am {date} um {time}.",
+      "discard": "Verwerfen"
+    },
+    "unreadable": {
+      "title": "Der gesicherte Entwurf war nicht lesbar",
+      "detail": "Er wurde als draft-recovery.unreadable.json beiseitegelegt."
+    },
+    "keepFailed": {
+      "title": "Der Entwurf konnte nicht gesichert werden",
+      "detail": "Speichern Sie ihn in eine Datei, bevor Sie das Fenster schließen."
     }
   }
 }

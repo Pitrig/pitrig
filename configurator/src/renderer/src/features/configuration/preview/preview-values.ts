@@ -5,6 +5,7 @@ import { type AuthoredStyle, type ResolvedStyle, type StyledFrame, blinkVisible,
 import { previewFontFamily } from '@/features/font-library/font-face-store'
 import { liveElapsedMs, readLiveValue, telemetryIsLive } from '@/features/telemetry/live-telemetry'
 import { DEFAULT_BORDER_COLOR, DEFAULT_FILL_COLOR, DEFAULT_TEXT_COLOR } from './preview-theme'
+import { readSampleValue } from './sample-values'
 import { type GlyphMetrics, measureGlyphs } from './text-metrics'
 
 export const DEFAULT_CAPTION_FONT_SIZE_PX = 12
@@ -26,6 +27,18 @@ export function createPreviewValues(): PreviewValues {
 
 export function createLiveValues(revision: number): PreviewValues {
   return valuesFrom(revision, readLiveValue, telemetryIsLive, liveElapsedMs, liveRuleStates)
+}
+
+export const SAMPLE_PREVIEW_VALUES: PreviewValues = valuesFrom(
+  0,
+  readSampleValue,
+  () => false,
+  () => 0,
+  undefined
+)
+
+export function canvasValues(revision: number, sampled: boolean): PreviewValues {
+  return sampled && !telemetryIsLive() ? SAMPLE_PREVIEW_VALUES : createLiveValues(revision)
 }
 
 interface RuleState {

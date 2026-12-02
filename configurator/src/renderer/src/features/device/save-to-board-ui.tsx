@@ -1,11 +1,21 @@
 import { Button } from '@/components/ui/button'
 import { ModalDialog } from '@/components/ui/modal-dialog'
+import { cn } from '@/lib/utils'
+import { useNoticeStore } from '@/features/notices/notice-store'
 import { UnresolvedFontsDialog } from '@/features/font-library/UnresolvedFontsDialog'
 import { updateBoardFromRelease } from '@/features/updates/update-store'
 import { useDeviceStore } from './device-store'
 import { useDraftState } from './draft-state'
 import { saveDraftToBoard, useSaveToBoardStore } from './save-to-board-store'
 import { t } from '@shared/ui-text'
+
+function SaveLabel({ active, children }: { active: boolean; children: string }): React.JSX.Element {
+  return (
+    <span className={cn('col-start-1 row-start-1 whitespace-nowrap', !active && 'invisible')}>
+      {children}
+    </span>
+  )
+}
 
 export function SaveToBoardButton({
   className,
@@ -15,61 +25,38 @@ export function SaveToBoardButton({
   disabled?: boolean
 }): React.JSX.Element {
   const running = useSaveToBoardStore((state) => state.running)
+  const progress = useSaveToBoardStore((state) => state.progress)
+  const failedFlag = useSaveToBoardStore((state) => state.failed)
+  const errorShown = useNoticeStore((state) =>
+    state.notices.some((notice) => notice.source === 'save' && notice.kind === 'error')
+  )
+  const savedAt = useSaveToBoardStore((state) => state.savedAt)
   const { saveBlockedReason } = useDraftState()
+  const failed = failedFlag && errorShown && !running
+  const percent =
+    progress && progress.total > 0
+      ? Math.min(100, Math.round((progress.completed / progress.total) * 100))
+      : undefined
+  const saving =
+    percent === undefined
+      ? t('device.saveToBoardUi.saving')
+      : t('notices.save.savingPercent', { percent })
+  const showSaved = savedAt !== undefined && !running && !failed
   return (
     <Button
-      className={className}
-      disabled={disabled || running || saveBlockedReason !== undefined}
+      className={cn('grid flex-none', className)}
+      variant={failed ? 'destructive' : 'default'}
+      disabled={disabled || running || (saveBlockedReason !== undefined && !failed)}
       title={saveBlockedReason ?? t('device.saveToBoardUi.writeTheDashboardToThe')}
       onClick={() => void saveDraftToBoard()}
     >
-      {running ? t('device.saveToBoardUi.saving') : t('device.saveToBoardUi.saveToBoard')}
+      <SaveLabel active={!running && !showSaved && !failed}>
+        {t('device.saveToBoardUi.saveToBoard')}
+      </SaveLabel>
+      <SaveLabel active={running}>{saving}</SaveLabel>
+      <SaveLabel active={showSaved}>{t('notices.save.savedLabel')}</SaveLabel>
+      <SaveLabel active={failed}>{t('notices.save.notSavedLabel')}</SaveLabel>
     </Button>
-  )
-}
-
-export function SaveProgressBar(): React.JSX.Element | null {
-  const progress = useSaveToBoardStore((state) => state.progress)
-  if (!progress) return null
-  const percent =
-    progress.total > 0 ? Math.min(100, Math.round((progress.completed / progress.total) * 100)) : 0
-  return (
-    <div className="space-y-1.5 rounded-md border bg-muted/20 p-2 text-[11px] text-muted-foreground">
-      <div className="flex items-center justify-between gap-2">
-        <span className="font-medium text-foreground">{t(`save.stage.${progress.stage}`)}</span>
-        {progress.stage === 'uploading' ? (
-          <button
-            type="button"
-            className="text-sky-300/70 hover:text-sky-200"
-            onClick={() => {
-              void window.pitrig.cancelFontUpload()
-              void window.pitrig.cancelImageUpload()
-            }}
-          >
-            {t('common.cancel')}</button>
-        ) : null}
-      </div>
-      <div className="h-1.5 overflow-hidden rounded-full bg-muted">
-        <div className="h-full bg-sky-500 transition-[width]" style={{ width: `${percent}%` }} />
-      </div>
-      <p className="break-words">{progress.message}</p>
-    </div>
-  )
-}
-
-export function SaveFeedbackNote(): React.JSX.Element | null {
-  const feedback = useDeviceStore((state) => state.saveFeedback)
-  if (!feedback) return null
-  return (
-    <p
-      className={
-        feedback.kind === 'error'
-          ? 'rounded-md border border-red-500/30 bg-red-500/10 p-2 text-xs text-red-300'
-          : 'rounded-md border border-emerald-500/30 bg-emerald-500/10 p-2 text-xs text-emerald-300'
-      }
-    >
-      {feedback.message}
-    </p>
   )
 }
 

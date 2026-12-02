@@ -2,7 +2,7 @@ import { pagesOf, stackOrder, subtreeHeight, surfacesOf, type WidgetParent } fro
 import { MAXIMUM_NESTING_DEPTH, MAXIMUM_WIDGETS_PER_CONTAINER, MAXIMUM_WIDGETS_PER_SCREEN, type WidgetConfiguration } from '@shared/configuration-schema'
 import { type DeviceConfiguration } from '@shared/device'
 import type { WidgetPlacement } from '@shared/configuration-schema'
-import { ancestorsOf, findWidget, mutateDraftConfiguration, parentOf } from './document'
+import { ancestorsOf, findWidget, mutateDraftConfiguration, parentOf, slotPagesAt } from './document'
 import { absolutePlacement, parentOffset, writePlacement } from './document-geometry'
 import { visibleSlotPage } from '../preview/canvas-geometry'
 import { useDashboardEditorStore } from './store'
@@ -172,13 +172,7 @@ function runMove(id: string, destination: MoveDestination): boolean {
     applyMove(plan)
     const landed = findWidget(configuration, id)
     if (!landed) return true
-    let cursor = 0
-    for (const ancestor of ancestorsOf(configuration, landed)) {
-      cursor += 1
-      if (ancestor.type !== 'slot') continue
-      if (ancestor.id) reveal.push({ slot: ancestor.id, page: landed.path[cursor] ?? 0 })
-      cursor += 1
-    }
+    reveal.push(...slotPagesAt(configuration, landed))
   })
   for (const { slot, page } of reveal) {
     useDashboardEditorStore.getState().setSlotPage(slot, page)

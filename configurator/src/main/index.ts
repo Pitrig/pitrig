@@ -24,6 +24,7 @@ import {
   broadcastSaveProgress
 } from './ipc/broadcast'
 import { registerIpcHandlers } from './ipc/register-ipc-handlers'
+import { registerDraftKeeper } from './draft-keeper/register-draft-keeper'
 import { registerTelemetryBridge } from './telemetry-bridge/register-telemetry-bridge'
 import { registerUiLanguage } from './ui-language/register-ui-language'
 import { registerUpdates } from './updates/register-updates'
@@ -49,6 +50,7 @@ const services: AppServices = createAppServices({
     usage.observeSave(progress)
   }
 })
+registerDraftKeeper()
 registerUiLanguage(() => services.deviceService.whenIdle())
 const telemetryBridge = registerTelemetryBridge(services.deviceService)
 const updates = registerUpdates(services.deviceService, services.firmwareUpdateService)

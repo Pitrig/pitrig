@@ -71,9 +71,11 @@ own. The
 source string is retained for every field, not only text ones, so the preview
 shows what the board shows rather than a reconstructed float.
 
-**The bridge is the switch.** Values are live whenever it runs; there is no
-second toggle to disagree with it. Template thumbnails and the insert ghost keep
-their placeholders — they are specimens, not the dashboard.
+**The bridge is the switch.** Values are live whenever it runs. Without it the
+canvas and the template thumbnails draw sample values, a switch in the canvas
+status bar turns them off (zero placeholders) and is disabled while live values
+flow, so it never disagrees with the bridge. The insert ghost keeps its
+placeholders.
 
 **The configurator dials, the plugin answers.** The configurator names the
 machine SimHub runs on and sends the plugin a request once a second: the header

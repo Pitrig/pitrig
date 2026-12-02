@@ -30,29 +30,34 @@ The plugin lists the COM ports from the registry once a second and opens a
 from SimHub's start so that a running configurator can claim its board first. A
 port behind a USB-UART bridge (`1A86:7523`, `1A86:55D4`, `10C4:EA60`) is opened
 only once the configurator has handed it back as a Pitrig board; the plugin
-remembers it with its baud rate. A port that does not answer `@PR:INFO` is left
-alone until it disappears and comes back, and a remembered port that stays silent
-for three plugin starts in a row is forgotten; a hand-back or an answer resets
-that count. SimHub's own Arduino scan skips every
-port the plugin feeds, the configurator has claimed or the plugin remembers, and
-its log names Pitrig as the reason, so it cannot reset such a board into the ROM
-download mode.
+remembers it with its baud rate. A port that does not answer `@PR:INFO` gets a
+red row on the Status tab with a Try now button. A remembered port, or one that
+answered since SimHub started, is tried again every 30 s. A `303A:4001` port
+that never answered gets two more tries 30 s apart, then waits for Try now or a
+new plug-in, because another maker's board can carry the same USB id. A
+remembered port that stays silent for three plugin starts in a row is forgotten;
+a hand-back or an answer resets that count. SimHub's own Arduino scan skips
+every port the plugin feeds, the configurator has claimed or the plugin
+remembers, and its log names Pitrig as the reason, so it cannot reset such a
+board into the ROM download mode.
 
-On a board that answers, the plugin reads the dashboard and modules documents
-— only the modules document after a hand-back that names the fields — and sends
-the fields they bind, at the catalog rates, changed values only, with
-every value repeated within a second, an empty one included, since an empty
-value invalidates the field on the board. After a reconnect it sends the fields
-of the board's previous session at once and switches to the documents' when
-they arrive, and a request the board answers `busy` is sent again. A board that
-takes no data for a moment misses updates rather than receiving them late, and
-counts as lost only once a write has waited two seconds. A board in safe mode is
-shown and left alone. The plugin's page in SimHub has four tabs: Status lists
-each board, what it is sent and how many bytes a second, the ports the
-configurator holds and the shift-light source of the current car; Settings
-applies each change as it is made and saves it a second later; Buttons tests the last
-press and lists what each button does; About carries the version, the links, the licence and what the
-plugin costs SimHub per update.
+On a board that answers, the plugin reads the dashboard and modules documents —
+only the modules document after a hand-back that names the fields — and sends
+the fields they bind, at the catalog rates, changed values only, with every
+value repeated within a second, an empty one included, since an empty value
+invalidates the field on the board. After a reconnect it sends the fields of the
+board's previous session at once and switches to the documents' when they
+arrive, and a request the board answers `busy` is sent again. A board that takes
+no data for a moment misses updates rather than receiving them late, and counts
+as lost only once a write has waited two seconds. A board in safe mode is shown
+and left alone. The plugin's page in SimHub has four tabs: Status lists each
+board with its firmware (an amber row when that is older than
+`firmware/version.txt` of the plugin's release), the game it is fed for and how
+many bytes a second, the ports the configurator holds and the shift-light source
+of the current car; Settings applies each change as it is made, refuses a number
+outside the limits shown under its field, and saves it a second later; Buttons
+tests the last press and lists what each button does; About carries the version,
+the links, the licence and what the plugin costs SimHub per update.
 
 ## Shift lights
 
@@ -204,8 +209,9 @@ read from the board.
 ## The configurator link
 
 UDP on the ports of `profile.link` in `telemetry/simhub_generic_mappings.json`:
-the configurator listens on 45455, the plugin on 45456. Every datagram starts
-with the same seven bytes:
+the configurator listens on 45455, the plugin on 45456 (if another program holds
+it, the plugin tries again every 5 s and the Status tab says so). Every datagram
+starts with the same seven bytes:
 
 | Offset | Size | Field |
 | --- | --- | --- |

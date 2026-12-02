@@ -8,7 +8,7 @@ import {
 import { paletteOf, spriteDigits, spriteGeometry } from '@shared/led-sprite'
 import { Group } from '@/features/configuration/inspector/Group'
 import { Hint } from '@/features/configuration/inspector/fields'
-import { RemoveButton } from '@/features/configuration/inspector/widget-editors'
+import { RemoveButton } from './RemoveButton'
 import { t } from '@shared/ui-text'
 import { chequerSprite, diagonalSprite, discSprite } from './matrix-art'
 import { drawnOf } from './modules-document'
@@ -148,7 +148,7 @@ export function SpriteList({
                 aria-pressed={playing}
                 aria-label={playing ? t('modules.spriteList.stopShowingId', { id: sprite.id }) : t('modules.spriteList.showIdOnItsOwn', { id: sprite.id })}
                 title={t('modules.spriteList.playsThisPictureInThe')}
-                className={`rounded p-1 ${playing ? 'bg-sky-500/25 text-sky-300' : 'text-muted-foreground hover:bg-white/5'}`}
+                className={`flex size-7 items-center justify-center rounded ${playing ? 'bg-sky-500/25 text-sky-300' : 'text-muted-foreground hover:bg-white/5'}`}
                 onClick={() => toggleSpritePreview(output, sprite.id, 120)}
               >
                 {playing ? <Pause className="size-3.5" /> : <Play className="size-3.5" />}
@@ -157,7 +157,7 @@ export function SpriteList({
                 type="button"
                 aria-label={t('modules.spriteList.duplicateId', { id: sprite.id })}
                 disabled={!room}
-                className="rounded p-1 text-muted-foreground hover:bg-white/5 disabled:opacity-30"
+                className="flex size-7 items-center justify-center rounded text-muted-foreground hover:bg-white/5 disabled:opacity-30"
                 onClick={() =>
                   create(duplicateSprite(output, device, at), paletteOf(sprite).length)
                 }

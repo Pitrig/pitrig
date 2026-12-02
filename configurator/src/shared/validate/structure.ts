@@ -32,6 +32,10 @@ import { findWidgetValueError } from './widget-values'
 import { findSharedLayerError } from './layers'
 import { t } from '../ui-text'
 
+export interface ProblemSite {
+  widgetId?: string
+}
+
 function boardDisplay(
   configuration: ApplicationConfiguration
 ): { width: number; height: number } | undefined {
@@ -74,7 +78,8 @@ function findScreenShapeError(screens: readonly ScreenConfiguration[]): string |
 
 export function findScreenError(
   configuration: ApplicationConfiguration,
-  unknownNames: UnknownNames = 'reject'
+  unknownNames: UnknownNames = 'reject',
+  site: ProblemSite = {}
 ): string | undefined {
   const dashboardError = findDashboardError(configuration.dashboard)
   if (dashboardError) return dashboardError
@@ -114,6 +119,7 @@ export function findScreenError(
     originY: number,
     depth: number
   ): string | undefined => {
+    site.widgetId = undefined
     const widgets = widgetsOf(parent)
     const cap = depth === 0 ? surface.cap : MAXIMUM_WIDGETS_PER_CONTAINER
     if (widgets.length > cap) {
@@ -124,6 +130,7 @@ export function findScreenError(
       return t('validation.structure.containersAreNestedDepthDeep', { depth: depth + 1, maximum: MAXIMUM_NESTING_DEPTH })
     }
     for (const widget of widgets) {
+      site.widgetId = widget.id
       const label = widgetLabel(widget)
       const modifierError = findModifierError(widget, label)
       if (modifierError) return modifierError
@@ -195,8 +202,10 @@ export function findScreenError(
     if (error) return error
   }
 
+  site.widgetId = undefined
   const duplicateWidget = firstDuplicate(widgetIds)
   if (duplicateWidget !== undefined) {
+    site.widgetId = duplicateWidget
     return t('validation.structure.twoWidgetsShareTheId', { id: JSON.stringify(duplicateWidget) })
   }
 

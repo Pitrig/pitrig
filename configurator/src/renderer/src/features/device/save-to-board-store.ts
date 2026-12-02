@@ -4,8 +4,10 @@ import { isUnresolvedFonts, type SaveProgress } from '@shared/save-to-board'
 import type { ConfigurationDocumentId } from '@shared/configuration-schema'
 import type { DeviceConfiguration } from '@shared/device'
 import { writeEventLog } from '@/lib/event-log'
+import { showNotice, clearNotice } from '@/features/notices/notice-store'
 import { operationErrorMessage } from './bridge-errors'
 import { formatConfiguration, useDeviceStore } from './device-store'
+import { saveErrorText } from './save-error-text'
 import { t } from '@shared/ui-text'
 
 interface SaveToBoardStore {
@@ -13,15 +15,68 @@ interface SaveToBoardStore {
   progress?: SaveProgress
   unresolvedFonts?: string[]
   firmwareBehind?: string
+  failed: boolean
+  savedAt?: number
   dismissUnresolvedFonts: () => void
   dismissFirmwareBehind: () => void
 }
 
 export const useSaveToBoardStore = create<SaveToBoardStore>((set) => ({
   running: false,
+  failed: false,
   dismissUnresolvedFonts: () => set({ unresolvedFonts: undefined }),
   dismissFirmwareBehind: () => set({ firmwareBehind: undefined })
 }))
+
+const SOURCE = 'save'
+const SAVED_LABEL_MS = 4000
+
+function cancelUploads(): void {
+  void window.pitrig.cancelFontUpload()
+  void window.pitrig.cancelImageUpload()
+}
+
+function showProgress(progress?: SaveProgress): void {
+  if (!progress) {
+    showNotice({ source: SOURCE, kind: 'progress', title: t('notices.save.starting') })
+    return
+  }
+  const percent =
+    progress.total > 0 ? Math.min(100, Math.round((progress.completed / progress.total) * 100)) : undefined
+  const stage = t(`save.stage.${progress.stage}`)
+  showNotice({
+    source: SOURCE,
+    kind: 'progress',
+    title: percent === undefined ? stage : t('notices.save.stagePercent', { stage, percent }),
+    detail: progress.message,
+    ...(percent === undefined ? {} : { percent }),
+    ...(progress.stage === 'uploading'
+      ? { actions: [{ label: t('common.cancel'), run: cancelUploads }] }
+      : {})
+  })
+}
+
+function showCancelled(): void {
+  showNotice({
+    source: SOURCE,
+    kind: 'info',
+    title: t('notices.save.cancelled'),
+    detail: t('notices.save.workIsHere')
+  })
+}
+
+function showFailure(message: string, documents?: ConfigurationDocumentId[]): void {
+  useSaveToBoardStore.setState({ failed: true })
+  showNotice({
+    source: SOURCE,
+    kind: 'error',
+    title: t('notices.save.notSaved'),
+    detail: `${saveErrorText(message)} ${t('notices.save.workIsHere')}`,
+    actions: [
+      { label: t('notices.tryAgain'), run: () => void saveDraftToBoard(documents), primary: true }
+    ]
+  })
+}
 
 export async function saveDraftToBoard(
   documents?: ConfigurationDocumentId[]
@@ -30,21 +85,24 @@ export async function saveDraftToBoard(
   const device = useDeviceStore.getState()
   const draft = device.draft
   if (!draft) {
-    device.setSaveFeedback({ kind: 'error', message: t('dashboard.configurationActions.thereIsNoConfigurationTo') })
+    showFailure(t('dashboard.configurationActions.thereIsNoConfigurationTo'), documents)
     return
   }
   const json = formatConfiguration(draft)
 
   useSaveToBoardStore.setState({
     running: true,
+    failed: false,
+    savedAt: undefined,
     progress: undefined,
     unresolvedFonts: undefined,
     firmwareBehind: undefined
   })
-  device.setSaveFeedback(undefined)
-  const stopProgress = window.pitrig.onSaveProgress((progress) =>
+  showProgress()
+  const stopProgress = window.pitrig.onSaveProgress((progress) => {
     useSaveToBoardStore.setState({ progress })
-  )
+    showProgress(progress)
+  })
   try {
     const result = await window.pitrig.saveToBoard({
       json,
@@ -54,10 +112,15 @@ export async function saveDraftToBoard(
     if (!result.ok) {
       if (isUnresolvedFonts(result.error)) {
         useSaveToBoardStore.setState({ unresolvedFonts: result.error.families })
+        clearNotice(SOURCE)
       } else if (result.error.code === 'firmware_behind') {
         useSaveToBoardStore.setState({ firmwareBehind: result.error.message })
+        clearNotice(SOURCE)
+      } else if (result.error.code === 'cancelled') {
+        showCancelled()
+      } else {
+        showFailure(result.error.message, documents)
       }
-      device.setSaveFeedback({ kind: 'error', message: result.error.message })
       return
     }
     useDeviceStore
@@ -67,14 +130,30 @@ export async function saveDraftToBoard(
         result.value.applyFailed === undefined,
         result.value.documents
       )
-    useDeviceStore.getState().setSaveFeedback({
-      kind: result.value.reconnectFailed ? 'error' : 'success',
-      message: describeSave(result.value)
+    if (result.value.reconnectFailed) {
+      showNotice({
+        source: SOURCE,
+        kind: 'error',
+        title: t('notices.save.savedBoardMissing'),
+        detail: describeSave(result.value)
+      })
+      return
+    }
+    const savedAt = Date.now()
+    useSaveToBoardStore.setState({ savedAt })
+    window.setTimeout(() => {
+      if (useSaveToBoardStore.getState().savedAt === savedAt) {
+        useSaveToBoardStore.setState({ savedAt: undefined })
+      }
+    }, SAVED_LABEL_MS)
+    showNotice({
+      source: SOURCE,
+      kind: 'success',
+      title: t('notices.save.saved'),
+      detail: describeSave(result.value)
     })
   } catch (error) {
-    useDeviceStore
-      .getState()
-      .setSaveFeedback({ kind: 'error', message: operationErrorMessage(error) })
+    showFailure(operationErrorMessage(error), documents)
   } finally {
     stopProgress()
     useSaveToBoardStore.setState({ running: false, progress: undefined })

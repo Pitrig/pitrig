@@ -1,5 +1,5 @@
 import { useEffect } from 'react'
-import { Cable, Grid3x3, Images, Layers, Lightbulb, Plus, Puzzle } from 'lucide-react'
+import { Grid3x3, Lightbulb, Plus, Puzzle } from 'lucide-react'
 
 import { EmptyState, PageSection, PageShell } from '@/app/workspace/PageShell'
 import { SubTabs } from '@/app/workspace/SubTabs'
@@ -9,21 +9,16 @@ import { SaveToBoardButton } from '@/features/device/save-to-board-ui'
 import { useDeviceStore } from '@/features/device/device-store'
 import { BoardPicker } from '@/features/configuration/preview/BoardPicker'
 import { boardName } from '@/features/configuration/board-labels'
-import { RemoveButton } from '@/features/configuration/inspector/widget-editors'
 import type {
   HardwareDeviceConfiguration,
   HardwareDeviceType
 } from '@shared/configuration-schema'
-import { EffectEditor } from './EffectEditor'
-import { EffectList } from './EffectList'
+import { deviceName } from './device-name'
+import { DevicePages } from './DevicePages'
 import { LedPreview } from './LedPreview'
-import { MultiEffectEditor } from './MultiEffectEditor'
 import { NoConfiguration } from './NoConfiguration'
-import { OutputEditor } from './OutputEditor'
-import { ProfilePicker } from './ProfilePicker'
-import { SegmentEditor } from './SegmentEditor'
-import { SpriteEditor } from './SpriteEditor'
-import { SpriteList } from './SpriteList'
+import { RemoveButton } from './RemoveButton'
+import { UndoButtons } from './UndoButtons'
 import {
   addDevice,
   devicesOf,
@@ -33,19 +28,14 @@ import {
   removeDevice
 } from './modules-document'
 import type { DeviceConfiguration } from '@shared/device'
-import { useModulesStore, type DeviceView } from './modules-store'
+import { useModulesStore } from './modules-store'
 import { useModulesShortcuts } from './use-modules-shortcuts'
+import { useSelectionGuard } from './use-selection-guard'
 import { t } from '@shared/ui-text'
 
 const TABS: ReadonlyArray<{ id: ModulesView; label: string; icon: typeof Lightbulb }> = [
   { id: 'leds', label: t('modules.modulesPage.lEDs'), icon: Lightbulb },
   { id: 'matrix', label: t('modules.modulesPage.matrix'), icon: Grid3x3 }
-]
-
-const DEVICE_TABS: ReadonlyArray<{ id: DeviceView; label: string; icon: typeof Cable }> = [
-  { id: 'wiring', label: t('modules.modulesPage.wiring'), icon: Cable },
-  { id: 'pictures', label: t('modules.modulesPage.pictures'), icon: Images },
-  { id: 'layers', label: t('modules.effectList.layers'), icon: Layers }
 ]
 
 const TYPE: Record<ModulesView, HardwareDeviceType> = {
@@ -75,13 +65,10 @@ export function ModulesPage(): React.JSX.Element {
   const draft = useDeviceStore((state) => state.draft)
   const selected = useModulesStore((state) => state.output)
   const select = useModulesStore((state) => state.select)
-  const effect = useModulesStore((state) => state.effect)
-  const picked = useModulesStore((state) => state.picked)
   const view = useWorkspaceStore((state) => state.modulesView)
   const setView = useWorkspaceStore((state) => state.setModulesView)
   const clearPreview = useModulesStore((state) => state.clearPreview)
   const deviceView = useModulesStore((state) => state.deviceView)
-  const setDeviceView = useModulesStore((state) => state.setDeviceView)
 
   useEffect(() => () => clearPreview(), [clearPreview])
 
@@ -93,174 +80,144 @@ export function ModulesPage(): React.JSX.Element {
   const active = mine.find(({ index }) => index === selected) ?? mine[0]
   const noun = view === 'matrix' ? 'matrix' : 'strip'
   const blocked = draft ? addBlocked(draft, all, noun) : undefined
-  const tabs = DEVICE_TABS
-  const page = deviceView
-  useModulesShortcuts(active?.index ?? -1, page === 'layers' && active !== undefined)
+  useSelectionGuard(active?.device)
+  useModulesShortcuts(active?.index ?? -1, {
+    history: draft !== undefined,
+    layers: deviceView === 'layers' && active !== undefined
+  })
 
   return (
     <PageShell
       title={t('documents.label.modules')}
-      description={t('modules.modulesPage.peripheralsBeyondTheDisplayEach')}
+      description={<OneLine text={t('modules.modulesPage.peripheralsBeyondTheDisplayEach')} />}
+      fill
       actions={
         <>
+          <UndoButtons />
           <BoardPicker />
           <ModulesStatusChip />
           <SaveToBoardButton />
         </>
       }
     >
-      {!draft ? (
-        <NoConfiguration />
-      ) : (
-        <>
-          <SubTabs
-            label={t('modules.modulesPage.modulesView')}
-            tabs={TABS.map((tab) => ({
-              ...tab,
-              badge: (
-                <span className="text-[10px] text-muted-foreground">
-                  {all.filter((device) => device.type === TYPE[tab.id]).length}
-                </span>
-              )
-            }))}
-            value={view}
-            onChange={(next) => {
-              setView(next)
-              select(-1)
-            }}
-          />
-          <PageSection
-            title={view === 'matrix' ? t('modules.modulesPage.matrices') : t('modules.modulesPage.strips')}
-            description={t('modules.modulesPage.eachNounOwnsOneData', { noun: noun })}
-            actions={
-              <button
-                type="button"
-                disabled={blocked !== undefined}
-                title={blocked ?? t('modules.modulesPage.eachNounOwnsOneData', { noun: noun })}
-                className="flex items-center gap-1 rounded border px-2 py-1 text-xs hover:bg-white/5 disabled:opacity-40"
-                onClick={() => select(addDevice(draft, type))}
-              >
-                <Plus className="size-3.5" /> {t('modules.modulesPage.addNoun', { noun: noun })}
-              </button>
-            }
-          >
-            {blocked ? (
-              <p className="pb-2 text-[11px] text-amber-400/80">{blocked}</p>
-            ) : null}
-            {mine.length === 0 ? (
-              <EmptyState
-                icon={<Puzzle aria-hidden="true" className="size-6" />}
-                title={view === 'matrix' ? t('modules.modulesPage.noMatrices') : t('modules.modulesPage.noStrips')}
-              >
-                <p>{t('modules.modulesPage.nothingIsWiredYetAdd', { noun: noun })}</p>
-              </EmptyState>
-            ) : (
-              <div className="flex flex-wrap gap-1">
-                {mine.map(({ device, index }, position) => (
-                  <div
-                    key={index}
-                    className={`flex items-center gap-1 rounded border px-2 py-1 text-xs ${index === active?.index ? 'border-sky-500/50 bg-sky-500/10' : 'hover:bg-white/5'}`}
-                  >
-                    <button type="button" onClick={() => select(index)}>
-                      {device.id || `${view === 'matrix' ? 'Matrix' : 'Strip'} ${position + 1}`}
-                      <span className="ml-1 text-muted-foreground">{t('modules.modulesPage.pinNumber', { pin: device.pin ?? '—' })}</span>
-                    </button>
-                    <RemoveButton
-                      label={t('modules.modulesPage.removeDeviceNumber', { number: position + 1 })}
-                      onClick={() => {
-                        removeDevice(index)
-                        clearPreview()
-                        select(-1)
-                      }}
-                    />
-                  </div>
-                ))}
-              </div>
-            )}
-          </PageSection>
-
-          {active ? (
+      <div data-lamp-page className="[container-type:size] min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain">
+        <div className="mx-auto flex max-w-[1400px] flex-col gap-4 p-5">
+          {!draft ? (
+            <NoConfiguration />
+          ) : (
             <>
-              <LedPreview index={active.index} device={active.device} />
               <SubTabs
-                label={t('modules.modulesPage.deviceView')}
-                tabs={tabs.map((tab) => ({
+                label={t('modules.modulesPage.modulesView')}
+                tabs={TABS.map((tab) => ({
                   ...tab,
-                  badge:
-                    tab.id === 'layers' ? (
-                      <span className="text-[10px] text-muted-foreground">
-                        {(active.device.effects ?? []).length}
-                      </span>
-                    ) : tab.id === 'pictures' ? (
-                      <span className="text-[10px] text-muted-foreground">
-                        {(active.device.sprites ?? []).length}
-                      </span>
-                    ) : undefined
+                  badge: (
+                    <span className="text-[10px] text-muted-foreground">
+                      {all.filter((device) => device.type === TYPE[tab.id]).length}
+                    </span>
+                  )
                 }))}
-                value={page}
-                onChange={setDeviceView}
+                value={view}
+                onChange={(next) => {
+                  setView(next)
+                  select(-1)
+                }}
               />
-              {page === 'wiring' ? (
-                <PageSection
-                  title={t('modules.modulesPage.wiring')}
-                  description={t('modules.modulesPage.thePinTheShapeAnd')}
-                >
-                  <OutputEditor draft={draft} index={active.index} device={active.device} />
-                  {active.device.type === 'rgb_strip' ? (
-                    <SegmentEditor index={active.index} device={active.device} />
-                  ) : null}
-                </PageSection>
-              ) : page === 'pictures' ? (
-                <PicturesSection output={active.index} device={active.device} />
-              ) : (
-                <PageSection
-                  title={t('modules.modulesPage.whatItShows')}
-                  description={t('modules.modulesPage.layersComposedOntoThisDevice')}
-                >
-                  <EffectList output={active.index} device={active.device}>
-                    <ProfilePicker output={active.index} device={active.device} />
-                  </EffectList>
-                  {picked.length > 1 ? (
-                    <MultiEffectEditor output={active.index} device={active.device} indices={picked} />
-                  ) : effect >= 0 && (active.device.effects ?? [])[effect] ? (
-                    <EffectEditor output={active.index} device={active.device} index={effect} />
-                  ) : (
-                    <p className="text-[11px] text-muted-foreground">
-                      {t('modules.modulesPage.pickALayerToEdit')}</p>
-                  )}
-                </PageSection>
-              )}
+              <DeviceList
+                view={view}
+                noun={noun}
+                mine={mine}
+                activeIndex={active?.index}
+                blocked={blocked}
+                draft={draft}
+              />
+              {active ? (
+                <div data-lamp-columns className="flex min-w-0 flex-col gap-4 @[760px]:grid @[760px]:grid-cols-[clamp(300px,38%,440px)_minmax(0,1fr)] @[760px]:items-start">
+                  <div className="contents @[760px]:sticky @[760px]:top-0 @[760px]:flex @[760px]:max-h-[100cqh] @[760px]:min-w-0 @[760px]:flex-col @[760px]:gap-4 @[760px]:overflow-y-auto @[760px]:p-1">
+                    <LedPreview index={active.index} device={active.device} />
+                  </div>
+                  <DevicePages draft={draft} index={active.index} device={active.device} />
+                </div>
+              ) : null}
             </>
-          ) : null}
-        </>
-      )}
+          )}
+        </div>
+      </div>
     </PageShell>
   )
 }
 
-function PicturesSection({
-  output,
-  device
-}: {
-  output: number
-  device: HardwareDeviceConfiguration
-}): React.JSX.Element {
-  const selected = useModulesStore((state) => state.sprite)
-  const sprite = (device.sprites ?? [])[selected]
+function OneLine({ text }: { text: string }): React.JSX.Element {
+  return (
+    <span className="block truncate" title={text}>
+      {text}
+    </span>
+  )
+}
 
+function DeviceList({
+  view,
+  noun,
+  mine,
+  activeIndex,
+  blocked,
+  draft
+}: {
+  view: ModulesView
+  noun: string
+  mine: ReadonlyArray<{ device: HardwareDeviceConfiguration; index: number }>
+  activeIndex: number | undefined
+  blocked: string | undefined
+  draft: DeviceConfiguration
+}): React.JSX.Element {
+  const select = useModulesStore((state) => state.select)
+  const clearPreview = useModulesStore((state) => state.clearPreview)
+  const type = TYPE[view]
   return (
     <PageSection
-      title={device.type === 'rgb_strip' ? t('modules.modulesPage.animations') : t('modules.modulesPage.pictures')}
-      description={device.type === 'rgb_strip'
-        ? t('modules.modulesPage.animationsThisStripPlays')
-        : t('modules.modulesPage.artworkThisPanelDrawsDrawn')}
+      title={view === 'matrix' ? t('modules.modulesPage.matrices') : t('modules.modulesPage.strips')}
+      description={t('modules.modulesPage.eachNounOwnsOneData', { noun: noun })}
+      actions={
+        <button
+          type="button"
+          disabled={blocked !== undefined}
+          title={blocked ?? t('modules.modulesPage.eachNounOwnsOneData', { noun: noun })}
+          className="flex h-7 items-center gap-1 rounded border px-2 text-xs hover:bg-white/5 disabled:opacity-40"
+          onClick={() => select(addDevice(draft, type))}
+        >
+          <Plus className="size-3.5" /> {t('modules.modulesPage.addNoun', { noun: noun })}
+        </button>
+      }
     >
-      <SpriteList output={output} device={device} />
-      {sprite ? (
-        <SpriteEditor output={output} device={device} at={selected} />
+      {blocked ? <p className="pb-2 text-[11px] text-amber-400/80">{blocked}</p> : null}
+      {mine.length === 0 ? (
+        <EmptyState
+          icon={<Puzzle aria-hidden="true" className="size-6" />}
+          title={view === 'matrix' ? t('modules.modulesPage.noMatrices') : t('modules.modulesPage.noStrips')}
+        >
+          <p>{t('modules.modulesPage.nothingIsWiredYetAdd', { noun: noun })}</p>
+        </EmptyState>
       ) : (
-        <p className="text-[11px] text-muted-foreground">
-          {t('modules.modulesPage.pickAPictureToDraw')}</p>
+        <div className="flex flex-wrap gap-1">
+          {mine.map(({ device, index }, position) => (
+            <div
+              key={index}
+              className={`flex items-center gap-1 rounded border px-2 py-1 text-xs ${index === activeIndex ? 'border-sky-500/50! bg-sky-500/10' : 'hover:bg-white/5'}`}
+            >
+              <button type="button" className="h-7" onClick={() => select(index)}>
+                {deviceName(devicesOf(draft), index)}
+                <span className="ml-1 text-muted-foreground">{t('modules.modulesPage.pinNumber', { pin: device.pin ?? '—' })}</span>
+              </button>
+              <RemoveButton
+                label={t('modules.modulesPage.removeDeviceNumber', { number: position + 1 })}
+                onClick={() => {
+                  removeDevice(index)
+                  clearPreview()
+                  select(-1)
+                }}
+              />
+            </div>
+          ))}
+        </div>
       )}
     </PageSection>
   )

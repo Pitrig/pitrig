@@ -24,6 +24,8 @@ const SHIFT_PERCENT = 'engine.shift_percent'
 const SHIFT_POINT = 100
 const GEAR_CAUTION = 60
 const GEAR_LIMIT = 100
+const LOW_FUEL_BINDING = 'vehicle.fuel.laps_remaining'
+const LOW_FUEL_LAPS = 2
 
 function rampAt(position: number): RgbColor {
   const span = SHIFT_RAMP.length - 1
@@ -193,6 +195,43 @@ export const LED_PROFILES: readonly LedProfile[] = [
           speed_ms: 4000,
           gate: 'telemetry_idle',
           ...area(zone)
+        }
+      ]
+    })
+  },
+  {
+    id: 'low_fuel',
+    label: t('modules.profiles.lowFuel'),
+    description: t('modules.profiles.lowFuelDescription'),
+    build: (zone) => ({
+      effects: [
+        {
+          type: 'solid',
+          id: 'Low fuel',
+          color: '#FFB300',
+          ...COVER_BELOW,
+          ...area(zone),
+          gate: 'conditions',
+          condition_source: { binding: LOW_FUEL_BINDING },
+          conditions: [{ op: 'below', value: LOW_FUEL_LAPS }]
+        }
+      ]
+    })
+  },
+  {
+    id: 'pit_now',
+    label: t('modules.profiles.pitNow'),
+    description: t('modules.profiles.pitNowDescription'),
+    build: (zone) => ({
+      effects: [
+        {
+          type: 'solid',
+          id: 'Pit now',
+          color: '#FF1744',
+          blink_ms: 400,
+          ...COVER_BELOW,
+          ...area(zone),
+          ...whenTrue('vehicle.fuel.pit_now')
         }
       ]
     })

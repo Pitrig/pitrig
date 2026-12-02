@@ -15,7 +15,7 @@ export {
 export type { WidgetSelection } from './editor/store'
 export { MAXIMUM_ZOOM, MINIMUM_ZOOM, useDashboardEditorStore } from './editor/store'
 export type { WidgetLocation } from './editor/document'
-export { activeScreen, activeSurfaceIndex, ancestorsOf, findWidget, mutateDraftConfiguration, mutateSelectedWidget, parentContainerId, parentOf, selectedWidget, selectionTarget, widgetArrayOf } from './editor/document'
+export { activeScreen, activeSurfaceIndex, ancestorsOf, findWidget, mutateDraftConfiguration, mutateSelectedWidget, parentContainerId, parentOf, selectedWidget, selectionTarget, slotPagesAt, widgetArrayOf } from './editor/document'
 export { absolutePlacement, absolutePlacements, completePlacement, parentOffset, writePlacement } from './editor/document-geometry'
 export { addScreen, deleteScreen, ensureScreen, freeScreenId, moveScreen, mutateActiveScreen } from './editor/screens'
 export { insertionRefusal } from './editor/capacity'

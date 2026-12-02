@@ -71,7 +71,7 @@ orchestrator, live apply and the Configs page see three —
 `features/templates/DashboardSection.tsx` and `shared/configuration-validate.ts`
 each work a document at a time, and `app/workspace/WorkspaceRail.tsx` marks the
 rail from the same answer. The draft owns its board identity and works fully
-disconnected; "Load from board" is the explicit discard, and which board
+disconnected; "Load from board" replaces it, undoably, and which board
 is authored while nothing is plugged in is `offlineBoard` in the device store.
 Modules is authored the same way — the same `createConfiguration` /
 `openConfigurationFile`, the same `BoardPicker` — and on a board that publishes
@@ -148,8 +148,8 @@ so nothing re-renders while the bridge is stopped. `PreviewCanvas` reads live
 values per frame and the lamp preview (`features/modules/LedPreview.tsx` over
 `preview-values.ts`) with it, while the catalog table in
 `features/protocol/CatalogSection.tsx` reads them on the slower revision.
-`WidgetLayers` backs template thumbnails and the insert ghost and stays on
-placeholders.
+`WidgetLayers` backs template thumbnails (sample values) and the insert ghost
+(placeholders).
 
 ## Save to board
 

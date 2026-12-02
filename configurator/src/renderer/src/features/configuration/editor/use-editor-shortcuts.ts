@@ -20,6 +20,7 @@ import {
   useDashboardEditorStore
 } from '../dashboard-editor'
 import { isTextEntry } from './keyboard'
+import { copyStyle, pasteStyle } from './widget-style'
 import { clamp } from './placement'
 import { useSnapStore } from './snap-store'
 import { clampPan, viewForBox } from '../preview/canvas-geometry'
@@ -60,6 +61,21 @@ export function useEditorShortcuts(enabled: boolean): void {
       if (!configuration) return
       const display = displayOf(configuration)
 
+      if (accelerator && event.altKey && event.code === 'KeyC') {
+        event.preventDefault()
+        copyStyle(selectedWidget(configuration, selection))
+        return
+      }
+      if (accelerator && event.altKey && event.code === 'KeyV') {
+        event.preventDefault()
+        pasteStyle(editor.selectedIds)
+        return
+      }
+      if (accelerator && !event.shiftKey && !event.altKey && event.code === 'KeyL') {
+        event.preventDefault()
+        toggleSelectionLock()
+        return
+      }
       if (accelerator && !event.shiftKey && event.key.toLowerCase() === 'c') {
         event.preventDefault()
         void copyWidget(configuration, selection)
@@ -212,4 +228,13 @@ export function useEditorShortcuts(enabled: boolean): void {
 
 function selectIfAdded(added: WidgetSelection | undefined): void {
   if (added) useDashboardEditorStore.getState().select(added)
+}
+
+function toggleSelectionLock(): void {
+  const editor = useDashboardEditorStore.getState()
+  const ids = editor.selectedIds
+  const lock = ids.some((id) => !editor.locked[id])
+  for (const id of ids) {
+    if (Boolean(editor.locked[id]) !== lock) editor.toggleLocked(id)
+  }
 }

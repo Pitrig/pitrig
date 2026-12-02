@@ -1,7 +1,16 @@
 import { Pencil, Plus, Trash2 } from 'lucide-react'
-import { MAXIMUM_SLOT_PAGES, SLOT_TRIGGER_VALUES, type SlotPageConfiguration, type SlotTrigger } from '@shared/configuration-schema'
+import { pagesOf } from '@shared/configuration-access'
+import {
+  MAXIMUM_SLOT_PAGES,
+  SLOT_TRIGGER_VALUES,
+  type SlotPageConfiguration,
+  type SlotTrigger,
+  type SlotWidgetConfiguration
+} from '@shared/configuration-schema'
 import { MAXIMUM_HOLD_MS } from '@shared/widget-conditions'
 import { addSlotPage, deleteSlotPage, mutateSlotPage, useDashboardEditorStore } from '../dashboard-editor'
+import { visibleSlotPage } from '../preview/canvas-geometry'
+import { SlotChips } from '../preview/SlotChips'
 import { TelemetryBindingField } from './TelemetryBindingField'
 import { authored } from './authored'
 import { Group } from './Group'
@@ -11,15 +20,10 @@ import { CheckboxField, NumberField, SelectField } from './fields'
 import { DismissFields } from './slot-controls'
 import { LoopWhileFields, SlotPageRules } from './slot-page-rules'
 
-export function SlotPagesEditor({
-  slotId,
-  pages
-}: {
-  slotId: string
-  pages: SlotPageConfiguration[]
-}): React.JSX.Element {
-  const current = useDashboardEditorStore((state) => state.slotPage[slotId] ?? 0)
-  const setSlotPage = useDashboardEditorStore((state) => state.setSlotPage)
+export function SlotPagesEditor({ slot }: { slot: SlotWidgetConfiguration }): React.JSX.Element {
+  const slotId = slot.id ?? ''
+  const pages = pagesOf(slot)
+  const current = useDashboardEditorStore((state) => visibleSlotPage(slot, state.slotPage))
   const drillIn = useDashboardEditorStore((state) => state.drillIn)
   const setDrillIn = useDashboardEditorStore((state) => state.setDrillIn)
   const page = pages[current]
@@ -36,23 +40,13 @@ export function SlotPagesEditor({
       summary={t('inspector.slotPagesEditor.lengthPageS', { length: pages.length })}
     >
       <div className="flex flex-wrap items-center gap-1">
-        {pages.map((_, index) => (
-          <button
-            key={index}
-            type="button"
-            aria-current={index === current}
-            className={`size-7 rounded-md border ${index === current ? 'bg-muted text-foreground' : 'text-muted-foreground hover:bg-muted'}`}
-            onClick={() => setSlotPage(slotId, index)}
-          >
-            {index + 1}
-          </button>
-        ))}
+        <SlotChips slot={slot} size="md" wrap />
         {pages.length < MAXIMUM_SLOT_PAGES ? (
           <button
             type="button"
             aria-label={t('inspector.slotPagesEditor.addPage')}
             title={t('inspector.slotPagesEditor.addPage')}
-            className="flex size-7 items-center justify-center rounded-md border text-muted-foreground hover:bg-muted hover:text-foreground"
+            className="flex size-6 items-center justify-center rounded-md border text-muted-foreground hover:bg-muted hover:text-foreground"
             onClick={() => addSlotPage(slotId)}
           >
             <Plus aria-hidden className="size-3" />
@@ -63,7 +57,7 @@ export function SlotPagesEditor({
             type="button"
             aria-label={t('inspector.slotPagesEditor.deletePageNumber', { number: current + 1 })}
             title={t('inspector.slotPagesEditor.deletePageNumber', { number: current + 1 })}
-            className="flex size-7 items-center justify-center rounded-md border text-muted-foreground hover:bg-muted hover:text-foreground"
+            className="flex size-6 items-center justify-center rounded-md border text-muted-foreground hover:bg-muted hover:text-foreground"
             onClick={() => deleteSlotPage(slotId, current)}
           >
             <Trash2 aria-hidden className="size-3" />

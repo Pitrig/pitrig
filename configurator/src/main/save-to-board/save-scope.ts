@@ -35,10 +35,11 @@ export function boardView(scope: SaveScope, session: DeviceSession): SaveStep<Bo
     )
   }
   const requested = scope.request.documents
-  const changed = documentsDiffering(scope.configuration, session.configuration).filter(
+  const differing = documentsDiffering(scope.configuration, session.configuration).filter(
     (document) => requested === undefined || requested.includes(document)
   )
   const safeMode = session.info.health?.safeMode ?? false
+  const changed = safeMode && differing.length === 0 ? [clearingDocument(requested)] : differing
   const assetsInScope = !safeMode && (requested === undefined || requested.includes('dashboard'))
   return { ok: true, value: { session, changed, safeMode, assetsInScope } }
 }
@@ -49,4 +50,9 @@ export function describeSaving(documents: ConfigurationDocumentId[]): string {
   }
   const names = documents.map((document) => t(`documents.labelLower.${document}`))
   return t('save.saveToBoardService.savingTheAndConfiguration', { and: names.join(' and ') })
+}
+
+function clearingDocument(requested: ConfigurationDocumentId[] | undefined): ConfigurationDocumentId {
+  if (requested === undefined || requested.includes('modules')) return 'modules'
+  return requested[0] ?? 'modules'
 }

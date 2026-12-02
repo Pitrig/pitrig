@@ -6,6 +6,7 @@ export type UiStringKey =
   | 'app.app.nameVersion'
   | 'app.app.pitrig'
   | 'app.main.rendererRootElementWasNot'
+  | 'app.panelResizer.dragOrUseArrowKeys'
   | 'app.panelResizer.resizeTheLayerList'
   | 'app.panelResizer.resizeThePropertyPanel'
   | 'app.workspaceRail.collapse'
@@ -38,9 +39,13 @@ export type UiStringKey =
   | 'canvas.canvasStatusBar.howCloseABoxHas'
   | 'canvas.canvasStatusBar.lengthSelected'
   | 'canvas.canvasStatusBar.lineUpWithTheEdges'
+  | 'canvas.canvasStatusBar.liveValues'
+  | 'canvas.canvasStatusBar.liveValuesTitle'
   | 'canvas.canvasStatusBar.reach'
   | 'canvas.canvasStatusBar.repeatAGapTheRow'
   | 'canvas.canvasStatusBar.resizingAWidgetScalesWhat'
+  | 'canvas.canvasStatusBar.sampleValues'
+  | 'canvas.canvasStatusBar.sampleValuesTitle'
   | 'canvas.canvasStatusBar.scaleContents'
   | 'canvas.canvasStatusBar.snapReach'
   | 'canvas.canvasStatusBar.snapToAFixedStep'
@@ -50,7 +55,6 @@ export type UiStringKey =
   | 'canvas.canvasStatusBar.zoomOut'
   | 'canvas.canvasStatusBar.zoomToTheSelectionShift'
   | 'canvas.displayPreview.authoringForTheConnectedBoardid'
-  | 'canvas.displayPreview.browseTemplates'
   | 'canvas.displayPreview.chooseABoardFirst'
   | 'canvas.displayPreview.deleteTheSelectionDelete'
   | 'canvas.displayPreview.displayPreview'
@@ -62,6 +66,12 @@ export type UiStringKey =
   | 'canvas.displayPreview.redoShiftCmdCtrlZ'
   | 'canvas.displayPreview.undo'
   | 'canvas.displayPreview.undoCmdCtrlZ'
+  | 'canvas.gesture.keysMove'
+  | 'canvas.gesture.keysResize'
+  | 'canvas.gesture.regroupedIn'
+  | 'canvas.gesture.regroupedOut'
+  | 'canvas.gesture.undo'
+  | 'canvas.gesture.unlock'
   | 'canvas.imagePreview.noImage'
   | 'canvas.layerMenu.moveToScreen'
   | 'canvas.layerMenu.moveToSharedLayer'
@@ -72,12 +82,14 @@ export type UiStringKey =
   | 'canvas.menuEntries.bringForward'
   | 'canvas.menuEntries.bringToFront'
   | 'canvas.menuEntries.copy'
+  | 'canvas.menuEntries.copyStyle'
   | 'canvas.menuEntries.fromASavedDashboard'
   | 'canvas.menuEntries.hiddenWhileEditing'
   | 'canvas.menuEntries.insertScreen'
   | 'canvas.menuEntries.insertWidget'
   | 'canvas.menuEntries.locked'
   | 'canvas.menuEntries.paste'
+  | 'canvas.menuEntries.pasteStyle'
   | 'canvas.menuEntries.rename'
   | 'canvas.menuEntries.resizingScalesContents'
   | 'canvas.menuEntries.selectAllOnThisScreen'
@@ -90,6 +102,7 @@ export type UiStringKey =
   | 'canvas.menuEntries.unwrapTheContainer'
   | 'canvas.menuEntries.widthHeight'
   | 'canvas.menuEntries.workInsideIt'
+  | 'canvas.menuEntries.wrapInAContainer'
   | 'canvas.previewCanvas.dashboardDisplayPreview'
   | 'canvas.previewChrome.alignBottomEdges'
   | 'canvas.previewChrome.alignHorizontalCentres'
@@ -97,10 +110,8 @@ export type UiStringKey =
   | 'canvas.previewChrome.alignRightEdges'
   | 'canvas.previewChrome.alignTopEdges'
   | 'canvas.previewChrome.alignVerticalCentres'
-  | 'canvas.previewChrome.lengthSelected'
   | 'canvas.previewChrome.spaceEvenlyAcross'
   | 'canvas.previewChrome.spaceEvenlyDown'
-  | 'canvas.previewChrome.wrap'
   | 'canvas.previewChrome.wrapTheSelectionInA'
   | 'canvas.screenTabs.deleteActivescreenindexAndEverythingOn'
   | 'canvas.screenTabs.nameDoubleClickToRename'
@@ -114,6 +125,16 @@ export type UiStringKey =
   | 'canvas.slotTabs.pageNumberShownBy'
   | 'canvas.slotTabs.telemetry'
   | 'canvas.slotTabs.workInsideId'
+  | 'canvas.slots.empty'
+  | 'canvas.slots.firstPages'
+  | 'canvas.slots.firstPagesTitle'
+  | 'canvas.slots.moreSlots'
+  | 'canvas.slots.onlyInLayers'
+  | 'canvas.slots.pageByTap'
+  | 'canvas.slots.pageNotShown'
+  | 'canvas.slots.selectASlot'
+  | 'canvas.slots.selectOne'
+  | 'canvas.slots.slots'
   | 'canvas.toolPalette.aFillingBarOverA'
   | 'canvas.toolPalette.aPlateAndTheContainer'
   | 'canvas.toolPalette.aReadingDrawnFromTelemetry'
@@ -123,7 +144,9 @@ export type UiStringKey =
   | 'canvas.toolPalette.anAreaThatSwitchesBetween'
   | 'canvas.toolPalette.anInvisibleRectangleThatTakes'
   | 'canvas.toolPalette.anUploadedBitmap'
+  | 'canvas.toolPalette.doubleClickKeepsIt'
   | 'canvas.toolPalette.graph'
+  | 'canvas.toolPalette.keptOn'
   | 'canvas.toolPalette.labelHintDragABox'
   | 'canvas.toolPalette.lights'
   | 'canvas.toolPalette.pickMoveAndResizeWidgets'
@@ -169,10 +192,13 @@ export type UiStringKey =
   | 'configs.configLibraryService.theLibraryHoldsAtMost'
   | 'configs.configLibraryService.theSavedConfigurationIsUnreadable'
   | 'configs.configurationFileService.configurationFileMustNotExceed'
+  | 'configs.configurationFileService.diskFull'
   | 'configs.configurationFileService.failedToLoadTheConfiguration'
-  | 'configs.configurationFileService.failedToSaveTheConfiguration'
   | 'configs.configurationFileService.invalidConfigurationJson'
   | 'configs.configurationFileService.loadConfiguration'
+  | 'configs.configurationFileService.noFolder'
+  | 'configs.configurationFileService.notAllowed'
+  | 'configs.configurationFileService.notWritten'
   | 'configs.configurationFileService.saveConfiguration'
   | 'configs.dialog.anyFilter'
   | 'configs.dialog.filter'
@@ -349,7 +375,7 @@ export type UiStringKey =
   | 'dashboard.dashboardWorkspace.canvas'
   | 'dashboard.dashboardWorkspace.connectABoardToRestart'
   | 'dashboard.dashboardWorkspace.dashboardPages'
-  | 'dashboard.dashboardWorkspace.restart'
+  | 'dashboard.dashboardWorkspace.restartBoard'
   | 'dashboard.dashboardWorkspace.restartTheConnectedBoard'
   | 'dashboard.dashboardWorkspace.templates'
   | 'dashboard.layersPanel.bringForwardAltCmdCtrl'
@@ -404,17 +430,16 @@ export type UiStringKey =
   | 'device.boardHealth.safeMode'
   | 'device.boardHealth.startedInSafeMode'
   | 'device.boardHealth.startedNormally'
-  | 'device.boardSyncDialog.boardAndDraftDiffer'
-  | 'device.boardSyncDialog.decideLaterTheBoardKeeps'
-  | 'device.boardSyncDialog.documentDiffers'
-  | 'device.boardSyncDialog.explanation'
+  | 'device.boardSyncDialog.canBringBack'
+  | 'device.boardSyncDialog.decideLater'
   | 'device.boardSyncDialog.mirrorTheDraftOnThe'
-  | 'device.boardSyncDialog.onBoardid'
   | 'device.boardSyncDialog.reason.board_changed'
   | 'device.boardSyncDialog.reason.connected'
   | 'device.boardSyncDialog.saveTheDraftToThe'
   | 'device.boardSyncDialog.showTheDraftOnThe'
   | 'device.boardSyncDialog.takeTheBoardSConfiguration'
+  | 'device.boardSyncDialog.theBoard'
+  | 'device.boardSyncDialog.title'
   | 'device.boardSyncDialog.writeTheDraftToThe'
   | 'device.bridgeErrors.theConfigurationBridgeIsNot'
   | 'device.bridgeErrors.theConfigurationFileOperationFailed'
@@ -426,14 +451,28 @@ export type UiStringKey =
   | 'device.connection.autoPort'
   | 'device.connection.baudRateLabel'
   | 'device.connection.cancel'
+  | 'device.connection.choice.many'
+  | 'device.connection.choice.two'
   | 'device.connection.connect'
   | 'device.connection.connectedAt'
   | 'device.connection.disconnect'
   | 'device.connection.disconnected'
   | 'device.connection.disconnecting'
+  | 'device.connection.lookingOn'
+  | 'device.connection.lookingOnPort'
+  | 'device.connection.notice.installPitrig'
+  | 'device.connection.notice.noBoard'
+  | 'device.connection.notice.noBoardDetail'
+  | 'device.connection.notice.noPort'
+  | 'device.connection.notice.noPortDetail'
+  | 'device.connection.notice.permission'
+  | 'device.connection.notice.permissionLinux'
+  | 'device.connection.notice.permissionOther'
+  | 'device.connection.notice.portBusy'
+  | 'device.connection.notice.portBusyDetail'
+  | 'device.connection.notice.tryAgain'
   | 'device.connection.portLabel'
   | 'device.connection.refresh'
-  | 'device.connection.scanningAt'
   | 'device.deviceConfigCommands.theConnectedDeviceChangedDuring'
   | 'device.deviceConnection.aDeviceIsAlreadyConnected'
   | 'device.deviceConnection.deviceScanWasCancelled'
@@ -446,8 +485,8 @@ export type UiStringKey =
   | 'device.deviceProbe.theDeviceConfigurationBoardDoes'
   | 'device.deviceScan.multiplePitrigDevicesWereFound'
   | 'device.deviceScan.noCompatiblePitrigDeviceResponded'
-  | 'device.deviceScan.noPitrigDeviceWasFound'
   | 'device.deviceScan.noUsbSerialPortsWere'
+  | 'device.deviceScan.portInUse'
   | 'device.deviceScan.theBoardRestartedButDid'
   | 'device.deviceService.firmware'
   | 'device.deviceService.font'
@@ -461,8 +500,14 @@ export type UiStringKey =
   | 'device.documentStatus.notOnBoard'
   | 'device.documentStatus.refused'
   | 'device.documentStatus.shownNotSaved'
+  | 'device.draftState.alreadyMatches'
+  | 'device.draftState.anotherBoard'
+  | 'device.draftState.boardIsNewer'
   | 'device.draftState.connectAPitrigBoardTo'
+  | 'device.draftState.connectBeforeSaving'
+  | 'device.draftState.localTargetsOtherBoard'
   | 'device.draftState.noLocalConfiguration'
+  | 'device.draftState.noStorage'
   | 'device.draftState.theBoardFirmwareReadsSchema'
   | 'device.draftState.theBoardIsInSafe'
   | 'device.draftState.theBoardLacksImages'
@@ -565,9 +610,13 @@ export type UiStringKey =
   | 'device.linkOwner.busy.update'
   | 'device.linkOwner.busy.upload'
   | 'device.liveApplyIndicator.applyingToTheBoard'
+  | 'device.liveApplyIndicator.boardNotFollowing'
+  | 'device.liveApplyIndicator.livePreviewFailed'
   | 'device.liveApplyIndicator.livePreviewFailedError'
+  | 'device.liveApplyIndicator.oneProblem'
   | 'device.liveApplyIndicator.resolve'
   | 'device.liveApplyIndicator.sendingToTheBoard'
+  | 'device.liveApplyIndicator.show'
   | 'device.liveApplyIndicator.theBoardIsNotFollowing'
   | 'device.liveApplyIndicator.theBoardRunsItsOwn'
   | 'device.newerBoard.refused'
@@ -580,7 +629,10 @@ export type UiStringKey =
   | 'device.protocolParsers.theDeviceReturnedMalformedLabel'
   | 'device.protocolParsers.unsupportedConfigurationSchemaSchema'
   | 'device.safeModeBanner.boardIsInSafeMode'
+  | 'device.safeModeBanner.endedText'
+  | 'device.safeModeBanner.endedTitle'
   | 'device.safeModeBanner.explanation'
+  | 'device.safeModeBanner.saveAndRestart'
   | 'device.safeModeBanner.theLastOnePhase'
   | 'device.saveToBoardStore.fontsAndImagesInstalled'
   | 'device.saveToBoardStore.fontsInstalledAndConfigurationSaved'
@@ -594,6 +646,8 @@ export type UiStringKey =
   | 'device.saveToBoardUi.saving'
   | 'device.saveToBoardUi.updateBoard'
   | 'device.saveToBoardUi.writeTheDashboardToThe'
+  | 'device.schemaBanner.boardNewerExplanation'
+  | 'device.schemaBanner.boardNewerTitle'
   | 'device.schemaBanner.explanation'
   | 'device.schemaBanner.updateTheBoardFirmware'
   | 'device.serialRequest.serialPortClosedDuringRequest'
@@ -637,6 +691,17 @@ export type UiStringKey =
   | 'documents.labelLower.dashboard'
   | 'documents.labelLower.modules'
   | 'documents.labelLower.protocol'
+  | 'draft.keepFailed.detail'
+  | 'draft.keepFailed.title'
+  | 'draft.replaced.bringBack'
+  | 'draft.replaced.detail'
+  | 'draft.replaced.title'
+  | 'draft.restored.discard'
+  | 'draft.restored.other'
+  | 'draft.restored.title'
+  | 'draft.restored.today'
+  | 'draft.unreadable.detail'
+  | 'draft.unreadable.title'
   | 'firmware.boardUpdate.backupFailed'
   | 'firmware.boardUpdate.backupName'
   | 'firmware.boardUpdate.cancelled'
@@ -684,7 +749,6 @@ export type UiStringKey =
   | 'firmware.firmwarePage.keepTheBoardsFirmware'
   | 'firmware.firmwarePage.percent'
   | 'firmware.firmwarePage.restartBoard'
-  | 'firmware.firmwarePage.slots'
   | 'firmware.firmwareStatus.boardRuns'
   | 'firmware.firmwareStatus.cannotUpdateItself'
   | 'firmware.firmwareStatus.firmwareVersion'
@@ -1213,6 +1277,10 @@ export type UiStringKey =
   | 'inspector.indicatorEditor.unlit'
   | 'inspector.infoHint.aboutLabel'
   | 'inspector.infoHint.aboutThisProperty'
+  | 'inspector.numberLimit.atLeast'
+  | 'inspector.numberLimit.between'
+  | 'inspector.numberLimit.upTo'
+  | 'inspector.numberLimit.zeroOrBetween'
   | 'inspector.propertyRow.clearLabel'
   | 'inspector.propertyRow.labelIsSetInThis'
   | 'inspector.ringEditor.centreAngle'
@@ -1333,8 +1401,12 @@ export type UiStringKey =
   | 'inspector.tableEditor.stateCell'
   | 'inspector.tableEditor.stateColor'
   | 'inspector.tableEditor.width'
+  | 'inspector.telemetryBindingField.choose'
   | 'inspector.telemetryBindingField.fieldSummary'
+  | 'inspector.telemetryBindingField.noValue'
+  | 'inspector.telemetryBindingField.nothingFound'
   | 'inspector.telemetryBindingField.unknownTelemetryBinding'
+  | 'inspector.telemetryBindingField.values'
   | 'inspector.trackMapEditor.ahead'
   | 'inspector.trackMapEditor.behind'
   | 'inspector.trackMapEditor.car'
@@ -1412,7 +1484,6 @@ export type UiStringKey =
   | 'ipc.requestGuards.invalidDeviceConfigurationRequest'
   | 'language.section.description'
   | 'language.section.machineTranslated'
-  | 'language.section.restartClosesDraft'
   | 'language.section.restartNow'
   | 'language.section.restartToApply'
   | 'language.section.system'
@@ -1425,6 +1496,9 @@ export type UiStringKey =
   | 'layers.layerList.unfold'
   | 'layers.layerList.unlock'
   | 'layers.layerList.unwrapPuttingTheWidgetsBack'
+  | 'layers.layerList.widgetsHeld'
+  | 'layers.panel.findALayer'
+  | 'layers.panel.noLayerFound'
   | 'layers.slotPages.drawThisPageOnThe'
   | 'layers.slotPages.pageNumberNotInLoop'
   | 'misc.valueTransform.asInSimHub'
@@ -1435,6 +1509,21 @@ export type UiStringKey =
   | 'misc.workspaceRail.telemetryLinkAndSimhub'
   | 'misc.workspaceRail.whatTheConnectedBoardIs'
   | 'misc.workspaceRail.whatYourWheelAndButtons'
+  | 'modules.copyLayers.copied'
+  | 'modules.copyLayers.copyAll'
+  | 'modules.copyLayers.copySelected'
+  | 'modules.copyLayers.cut'
+  | 'modules.copyLayers.failed'
+  | 'modules.copyLayers.noOtherDevice'
+  | 'modules.current.limitTo'
+  | 'modules.current.ownSupply'
+  | 'modules.current.warning'
+  | 'modules.deviceCard.change'
+  | 'modules.deviceCard.lamps'
+  | 'modules.deviceCard.matrixNumber'
+  | 'modules.deviceCard.pinAndSize'
+  | 'modules.deviceCard.size'
+  | 'modules.deviceCard.stripNumber'
   | 'modules.devicePreview.lampNumber'
   | 'modules.effectColors.addColourRule'
   | 'modules.effectColors.background'
@@ -1498,6 +1587,7 @@ export type UiStringKey =
   | 'modules.effectPayload.stop'
   | 'modules.effectPayload.thresholds'
   | 'modules.effectPayload.valueThisColourSitsAt'
+  | 'modules.effectRow.dragToReorder'
   | 'modules.effectRow.duplicateName'
   | 'modules.effectRow.lampsOfName'
   | 'modules.flags.allEightFlagsAtOnce'
@@ -1535,6 +1625,16 @@ export type UiStringKey =
   | 'modules.hints.sprite.pictures'
   | 'modules.hints.sprite.size'
   | 'modules.hints.sprite.stripSize'
+  | 'modules.history.redo'
+  | 'modules.history.undo'
+  | 'modules.lampMap.lamps'
+  | 'modules.lamps.added'
+  | 'modules.lamps.addedMany'
+  | 'modules.lamps.layerName'
+  | 'modules.lamps.layersCount'
+  | 'modules.lamps.removed'
+  | 'modules.lamps.removedMany'
+  | 'modules.lamps.undo'
   | 'modules.lampsField.addsTheMirrorImage'
   | 'modules.lampsField.asOneLine'
   | 'modules.lampsField.clickToRunThisPart'
@@ -1552,16 +1652,19 @@ export type UiStringKey =
   | 'modules.layerWarnings.showsThroughBetweenFlashes'
   | 'modules.ledPreview.clickALampToPick'
   | 'modules.ledPreview.clickLampsForTheNewLayer'
-  | 'modules.ledPreview.clickPixelsToShowName'
-  | 'modules.ledPreview.dragAcrossLampsToSet'
+  | 'modules.ledPreview.clickOrDragLamps'
+  | 'modules.ledPreview.clickOrDragPixels'
+  | 'modules.ledPreview.colourFromName'
   | 'modules.ledPreview.everyLampAsTheBoard'
   | 'modules.ledPreview.lampNumberLayers'
   | 'modules.ledPreview.lampNumberLayersOnTop'
   | 'modules.ledPreview.lampNumberNoLayer'
   | 'modules.ledPreview.nameOnItsOwnOver'
   | 'modules.ledPreview.namesTogetherOverAndOver'
+  | 'modules.ledPreview.newLayerLamps'
+  | 'modules.ledPreview.pickLamps'
+  | 'modules.ledPreview.pickLampsHelp'
   | 'modules.ledPreview.pictureSprite'
-  | 'modules.ledPreview.preview'
   | 'modules.modulesPage.addNoun'
   | 'modules.modulesPage.animations'
   | 'modules.modulesPage.animationsThisStripPlays'
@@ -1626,7 +1729,6 @@ export type UiStringKey =
   | 'modules.previewStatus.boardRefusedThePreview'
   | 'modules.previewStatus.previewingHereOnly'
   | 'modules.previewStatus.previewingOnTheBoard'
-  | 'modules.previewStatus.theBoardIsLitBy'
   | 'modules.previewValues.everyColourRuleIsHeld'
   | 'modules.previewValues.liveValues'
   | 'modules.previewValues.theGearStepsFromReverse'
@@ -1645,9 +1747,13 @@ export type UiStringKey =
   | 'modules.profiles.dimGreenWhenAvailableBright'
   | 'modules.profiles.gear'
   | 'modules.profiles.linkLost'
+  | 'modules.profiles.lowFuel'
+  | 'modules.profiles.lowFuelDescription'
   | 'modules.profiles.oneStepPerLampFrom'
   | 'modules.profiles.orangeFlashWhileTractionControl'
   | 'modules.profiles.pitLimiter'
+  | 'modules.profiles.pitNow'
+  | 'modules.profiles.pitNowDescription'
   | 'modules.profiles.redFlashWhileAbsIs'
   | 'modules.profiles.shiftLights'
   | 'modules.profiles.steadyBlueWhileTheLimiter'
@@ -1659,6 +1765,7 @@ export type UiStringKey =
   | 'modules.segmentEditor.drawnAsAStraightLine'
   | 'modules.segmentEditor.lampsInThisRun'
   | 'modules.segmentEditor.lengthRunS'
+  | 'modules.segmentEditor.oneLampCannotSplit'
   | 'modules.segmentEditor.removeRunNumber'
   | 'modules.segmentEditor.runNumber'
   | 'modules.segmentEditor.straightLine'
@@ -1748,6 +1855,49 @@ export type UiStringKey =
   | 'modules.spritePalette.removeInkNumber'
   | 'modules.spritePalette.thisPictureNamesAllSixteen'
   | 'modules.stripTimeline.frameLamp'
+  | 'modules.wiring.bottomLeft'
+  | 'modules.wiring.bottomRight'
+  | 'modules.wiring.sameDirection'
+  | 'modules.wiring.topLeft'
+  | 'modules.wiring.topRight'
+  | 'modules.wiring.zigzag'
+  | 'modules.wiringTest.all'
+  | 'modules.wiringTest.allPattern'
+  | 'modules.wiringTest.matrixPattern'
+  | 'modules.wiringTest.noBoard'
+  | 'modules.wiringTest.onBoard'
+  | 'modules.wiringTest.show'
+  | 'modules.wiringTest.stop'
+  | 'modules.wiringTest.stopAll'
+  | 'modules.wiringTest.stripPattern'
+  | 'notices.dismiss'
+  | 'notices.file.aFile'
+  | 'notices.file.boardOld'
+  | 'notices.file.notSaved'
+  | 'notices.file.saved'
+  | 'notices.moreCount'
+  | 'notices.moreMenu.label'
+  | 'notices.moreMenu.saveToFile'
+  | 'notices.save.cancelled'
+  | 'notices.save.notSaved'
+  | 'notices.save.notSavedLabel'
+  | 'notices.save.saved'
+  | 'notices.save.savedBoardMissing'
+  | 'notices.save.savedLabel'
+  | 'notices.save.savingPercent'
+  | 'notices.save.stagePercent'
+  | 'notices.save.starting'
+  | 'notices.save.workIsHere'
+  | 'notices.saveError.busy'
+  | 'notices.saveError.link'
+  | 'notices.saveError.rejected'
+  | 'notices.saveError.storage'
+  | 'notices.saveError.unsupported'
+  | 'notices.tryAgain'
+  | 'problems.name.empty'
+  | 'problems.name.rejected'
+  | 'problems.name.taken'
+  | 'problems.name.tooLong'
   | 'protocol.bridgeSection.addedLatency'
   | 'protocol.bridgeSection.apply'
   | 'protocol.bridgeSection.applying'
@@ -1897,15 +2047,33 @@ export type UiStringKey =
   | 'share.summary.size'
   | 'shortcuts.cmdCtrl'
   | 'shortcuts.cmdCtrlA'
+  | 'shortcuts.cmdCtrlAltC'
+  | 'shortcuts.cmdCtrlAltV'
   | 'shortcuts.cmdCtrlC'
   | 'shortcuts.cmdCtrlD'
   | 'shortcuts.cmdCtrlForward'
   | 'shortcuts.cmdCtrlG'
+  | 'shortcuts.cmdCtrlL'
   | 'shortcuts.cmdCtrlV'
   | 'shortcuts.del'
   | 'shortcuts.doubleClick'
   | 'shortcuts.dragToRestackOrOntoTheMiddleOfAContainerToMoveItInside'
   | 'shortcuts.shiftCmdCtrlG'
+  | 'start.empty.connect'
+  | 'start.empty.connecting'
+  | 'start.empty.hasPitrig'
+  | 'start.empty.hasPitrigHint'
+  | 'start.empty.install'
+  | 'start.empty.justLooking'
+  | 'start.empty.justLookingHint'
+  | 'start.empty.newBoard'
+  | 'start.empty.newBoardHint'
+  | 'start.empty.templates'
+  | 'start.overlay.all'
+  | 'start.overlay.startEmpty'
+  | 'start.overlay.title'
+  | 'start.templates.madeFor'
+  | 'start.templates.others'
   | 'telemetry.gameMarks.noneOfTheGames'
   | 'telemetry.gameMarks.sentBy'
   | 'templateSettings.banner.added'
@@ -2326,16 +2494,23 @@ export interface UiStringParameters {
   'canvas.canvasStatusBar.lengthSelected': { length: string | number }
   'canvas.canvasStatusBar.xXYYW': { height: string | number, width: string | number, x: string | number, y: string | number }
   'canvas.displayPreview.authoringForTheConnectedBoardid': { boardId: string | number }
+  'canvas.gesture.keysMove': { key: string | number }
+  'canvas.gesture.keysResize': { key: string | number }
+  'canvas.gesture.regroupedIn': { group: string | number, widget: string | number }
+  'canvas.gesture.regroupedOut': { group: string | number, widget: string | number }
+  'canvas.gesture.unlock': { widget: string | number }
   'canvas.layerMenu.moveToScreen': { screen: string | number }
   'canvas.layerTabs.editLayer': { name: string | number }
   'canvas.menuEntries.widthHeight': { height: string | number, width: string | number }
-  'canvas.previewChrome.lengthSelected': { length: string | number }
   'canvas.screenTabs.deleteActivescreenindexAndEverythingOn': { activeScreenIndex: string | number }
   'canvas.screenTabs.nameDoubleClickToRename': { name: string | number }
   'canvas.screenTabs.nameDoubleClickToRename2': { name: string | number }
   'canvas.slotTabs.activeScreenIndex': { activeScreenIndex: string | number }
   'canvas.slotTabs.pageNumberShownBy': { binding: string | number, number: string | number }
   'canvas.slotTabs.workInsideId': { id: string | number }
+  'canvas.slots.pageByTap': { number: string | number }
+  'canvas.slots.pageNotShown': { number: string | number }
+  'canvas.toolPalette.keptOn': { label: string | number }
   'canvas.toolPalette.labelHintDragABox': { hint: string | number, label: string | number }
   'canvas.toolPalette.theDashboardAlreadyHoldsAs': { label: string | number }
   'common.deviceNumber': { number: string | number }
@@ -2429,17 +2604,21 @@ export interface UiStringParameters {
   'device.boardHealth.crashedWhile': { count: number, phase: string | number }
   'device.boardHealth.earlierCrashes': { count: number }
   'device.boardHealth.recovered': { lastBoot: string | number }
-  'device.boardSyncDialog.documentDiffers': { label: string | number }
-  'device.boardSyncDialog.explanation': { board: string | number, reason: string | number }
-  'device.boardSyncDialog.onBoardid': { boardId: string | number }
+  'device.boardSyncDialog.reason.board_changed': { board: string | number }
+  'device.boardSyncDialog.reason.connected': { board: string | number }
   'device.configurationJson.configurationBoardMustRemainBoard': { board: string | number }
+  'device.connection.choice.many': { count: number }
   'device.connection.connectedAt': { baudRate: string | number, displayName: string | number }
-  'device.connection.scanningAt': { baudRate: string | number, displayName: string | number }
+  'device.connection.lookingOn': { attempt: string | number, port: string | number, total: string | number }
+  'device.connection.lookingOnPort': { port: string | number }
+  'device.connection.notice.portBusy': { port: string | number }
+  'device.deviceScan.portInUse': { port: string | number }
   'device.documentStatus.inSync': { label: string | number }
   'device.documentStatus.newer': { label: string | number }
   'device.documentStatus.notOnBoard': { label: string | number }
   'device.documentStatus.refused': { label: string | number }
   'device.documentStatus.shownNotSaved': { label: string | number }
+  'device.draftState.localTargetsOtherBoard': { board: string | number, boardId: string | number }
   'device.draftState.theBoardFirmwareReadsSchema': { expected: string | number, schema: string | number }
   'device.draftState.theBoardLacksImages': { images: string | number }
   'device.draftState.theBoardLacksJoinSaving': { join: string | number }
@@ -2476,6 +2655,8 @@ export interface UiStringParameters {
   'device.supportDetails.documentStored': { document: string | number, generation: string | number }
   'device.supportDetails.linkValue': { baudRate: string | number, path: string | number }
   'device.supportDetails.schemaValue': { schema: string | number, storage: string | number }
+  'draft.restored.other': { date: string | number, time: string | number }
+  'draft.restored.today': { time: string | number }
   'firmware.boardUpdate.backupFailed': { reason: string | number }
   'firmware.boardUpdate.backupName': { date: string | number, version: string | number }
   'firmware.boardUpdate.didNotComeBack': { backup: string | number }
@@ -2615,6 +2796,10 @@ export interface UiStringParameters {
   'inspector.indicatorEditor.lengthLampS': { length: string | number }
   'inspector.indicatorEditor.removeLampNumber': { number: string | number }
   'inspector.infoHint.aboutLabel': { label: string | number }
+  'inspector.numberLimit.atLeast': { min: string | number }
+  'inspector.numberLimit.between': { max: string | number, min: string | number }
+  'inspector.numberLimit.upTo': { max: string | number }
+  'inspector.numberLimit.zeroOrBetween': { max: string | number, min: string | number }
   'inspector.propertyRow.clearLabel': { label: string | number }
   'inspector.propertyRow.labelIsSetInThis': { label: string | number }
   'inspector.ringEditor.followingTheBoxFittedPx': { fitted: string | number }
@@ -2654,7 +2839,19 @@ export interface UiStringParameters {
   'ipc.registerAssetHandlers.familyCouldNotBeDownloaded': { family: string | number }
   'language.section.system': { language: string | number }
   'layers.layerList.typeDoubleClickToRename': { type: string | number }
+  'layers.layerList.widgetsHeld': { count: number }
   'layers.slotPages.pageNumberNotInLoop': { number: string | number }
+  'modules.copyLayers.copied': { count: number, name: string | number }
+  'modules.copyLayers.copySelected': { count: number }
+  'modules.copyLayers.cut': { lamps: string | number }
+  'modules.copyLayers.failed': { name: string | number }
+  'modules.current.limitTo': { current_limit_ma: string | number }
+  'modules.current.warning': { amps: string | number, usb: string | number }
+  'modules.deviceCard.lamps': { count: number }
+  'modules.deviceCard.matrixNumber': { number: string | number }
+  'modules.deviceCard.pinAndSize': { pin: string | number, size: string | number }
+  'modules.deviceCard.size': { height: string | number, width: string | number }
+  'modules.deviceCard.stripNumber': { number: string | number }
   'modules.devicePreview.lampNumber': { number: string | number }
   'modules.effectColors.removeColourRuleNumber': { number: string | number }
   'modules.effectGate.betweenFlashesNamesShowThrough': { names: string | number }
@@ -2670,12 +2867,17 @@ export interface UiStringParameters {
   'modules.effectPayload.aRampHoldsAtMost': { maximum: string | number }
   'modules.effectRow.duplicateName': { name: string | number }
   'modules.effectRow.lampsOfName': { lamps: string | number, name: string | number }
+  'modules.lamps.added': { lamp: string | number, layers: string | number }
+  'modules.lamps.addedMany': { count: number, layers: string | number }
+  'modules.lamps.layerName': { name: string | number }
+  'modules.lamps.layersCount': { count: number }
+  'modules.lamps.removed': { lamp: string | number, layers: string | number }
+  'modules.lamps.removedMany': { count: number, layers: string | number }
   'modules.lampsField.writeLampsLike': { lamps: string | number, parts: string | number }
   'modules.layerWarnings.alwaysHiddenUnder': { name: string | number }
   'modules.layerWarnings.sameAsLayer': { name: string | number }
   'modules.layerWarnings.showsThroughBetweenFlashes': { names: string | number }
-  'modules.ledPreview.clickPixelsToShowName': { name: string | number }
-  'modules.ledPreview.dragAcrossLampsToSet': { name: string | number }
+  'modules.ledPreview.colourFromName': { name: string | number }
   'modules.ledPreview.lampNumberLayers': { names: string | number, number: string | number }
   'modules.ledPreview.lampNumberLayersOnTop': { names: string | number, number: string | number, top: string | number }
   'modules.ledPreview.lampNumberNoLayer': { number: string | number }
@@ -2725,6 +2927,12 @@ export interface UiStringParameters {
   'modules.spritePalette.inkNumberColour': { color: string | number, number: string | number }
   'modules.spritePalette.removeInkNumber': { number: string | number }
   'modules.stripTimeline.frameLamp': { frame: string | number, lamp: string | number }
+  'notices.file.saved': { file: string | number }
+  'notices.moreCount': { count: number }
+  'notices.save.savingPercent': { percent: string | number }
+  'notices.save.stagePercent': { percent: string | number, stage: string | number }
+  'problems.name.taken': { name: string | number }
+  'problems.name.tooLong': { maximum: string | number }
   'protocol.bridgeSection.droppedValue': { bytes: string | number, errors: string | number }
   'protocol.bridgeSection.perSecond': { value: string | number }
   'protocol.bridgeSection.pluginVersion': { version: string | number }
@@ -2763,6 +2971,8 @@ export interface UiStringParameters {
   'share.summary.missingFonts': { fonts: string | number }
   'share.summary.missingImages': { images: string | number }
   'share.summary.size': { size: string | number }
+  'start.overlay.title': { board: string | number, height: string | number, width: string | number }
+  'start.templates.madeFor': { board: string | number, size: string | number }
   'telemetry.gameMarks.sentBy': { games: string | number }
   'templateSettings.banner.added': { ids: string | number }
   'templateSettings.banner.editing': { choice: string | number, setting: string | number }

@@ -1,13 +1,15 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useId, useState } from 'react'
 import { type RgbColor, WIDGET_ID_CAPACITY } from '@shared/configuration-schema'
 import { ColorPicker } from './ColorPicker'
 import { parseHex } from './color-math'
 import { PropertyRow, type PropertyMeta } from './PropertyRow'
-import { useDeviceStore } from '@/features/device/device-store'
 import { t } from '@shared/ui-text'
 import { Select } from '@/components/ui/select'
+import { CONTROL } from './control-style'
+import { NumberInput } from './number-input'
+import { useLiveCommit } from './use-live-commit'
 
-export const CONTROL = 'h-7 w-full min-w-0 rounded-md border bg-background px-2 text-foreground'
+export { CONTROL, NumberInput }
 
 export function Hint({ children }: { children: React.ReactNode }): React.JSX.Element {
   return <p className="rounded-md border p-2 text-muted-foreground">{children}</p>
@@ -16,12 +18,6 @@ export function Hint({ children }: { children: React.ReactNode }): React.JSX.Ele
 export function TextInput({ id, value, onChange, placeholder, fontFamily }: { id?: string; value: string; onChange: (value: string) => void; placeholder?: string; fontFamily?: string }): React.JSX.Element {
   const [local, change, flush] = useLiveCommit(value, onChange)
   return <input id={id} className={CONTROL} style={fontFamily ? { fontFamily } : undefined} placeholder={placeholder} value={local} onChange={(event) => change(event.target.value)} onBlur={flush} />
-}
-
-export function NumberInput({ id, value, min, max, step, title, onChange }: { id?: string; value: number; min?: number; max?: number; step?: number | 'any'; title?: string; onChange: (value: number) => void }): React.JSX.Element {
-  const [local, change, flush] = useLiveCommit(value, onChange)
-  const [typed, setTyped] = useState<string>()
-  return <input id={id} type="number" title={title} className={CONTROL} value={typed ?? local} min={min} max={max} step={step} onChange={(event) => { const raw = event.target.value; setTyped(raw); const next = Number(raw); if (raw !== '' && Number.isFinite(next)) change(step === 'any' ? next : Math.round(next)) }} onBlur={() => { setTyped(undefined); flush() }} />
 }
 
 function SliderInput({ id, value, min, max, step, title, onChange }: { id?: string; value: number; min: number; max: number; step?: number; title?: string; onChange: (value: number) => void }): React.JSX.Element {
@@ -66,17 +62,17 @@ export function TextField({ label, value, onChange, placeholder, block, ...meta 
   )
 }
 
-export function NumberField({ label, value, min, max, step, suffix, onChange, ...meta }: PropertyMeta & { label: string; value: number; min?: number; max?: number; step?: number | 'any'; suffix?: string; onChange: (value: number) => void }): React.JSX.Element {
+export function NumberField({ label, value, min, max, step, suffix, allowZero, onChange, ...meta }: PropertyMeta & { label: string; value: number; min?: number; max?: number; step?: number | 'any'; suffix?: string; allowZero?: boolean; onChange: (value: number) => void }): React.JSX.Element {
   const id = useId()
   return (
     <PropertyRow label={label} controlId={id} {...meta}>
       {suffix ? (
         <div className="flex items-center gap-1">
-          <NumberInput id={id} value={value} min={min} max={max} step={step} onChange={onChange} />
+          <NumberInput id={id} value={value} min={min} max={max} step={step} allowZero={allowZero} onChange={onChange} />
           <span className="flex-none text-[10px] text-muted-foreground">{suffix}</span>
         </div>
       ) : (
-        <NumberInput id={id} value={value} min={min} max={max} step={step} onChange={onChange} />
+        <NumberInput id={id} value={value} min={min} max={max} step={step} allowZero={allowZero} onChange={onChange} />
       )}
     </PropertyRow>
   )
@@ -141,82 +137,6 @@ export function OptionalColorField({ label, value, onChange, hint, unsetLabel }:
       </div>
     </PropertyRow>
   )
-}
-
-const SETTLE_MS = 200
-
-function useLiveCommit<T>(value: T, commit: (value: T) => void): [T, (next: T) => void, () => void] {
-  const [local, setLocal] = useState(value)
-  const [settled, setSettled] = useState(0)
-  const editing = useRef(false)
-  const grouped = useRef(false)
-  const latest = useRef(commit)
-  const frame = useRef<number | undefined>(undefined)
-
-  useEffect(() => {
-    latest.current = commit
-  })
-
-  useEffect(() => {
-    if (!editing.current) setLocal(value)
-  }, [value, settled])
-
-  const cancelFrame = (): void => {
-    if (frame.current === undefined) return
-    cancelAnimationFrame(frame.current)
-    frame.current = undefined
-  }
-  const endGroup = (): void => {
-    if (!grouped.current) return
-    grouped.current = false
-    useDeviceStore.getState().endEdit()
-  }
-  const endEditing = (): void => {
-    editing.current = false
-    setSettled((count) => count + 1)
-  }
-
-  useEffect(() => {
-    if (!editing.current) return
-    frame.current = requestAnimationFrame(() => {
-      frame.current = undefined
-      latest.current(local)
-    })
-    const settle = window.setTimeout(() => {
-      endEditing()
-      endGroup()
-    }, SETTLE_MS)
-    return () => {
-      cancelFrame()
-      window.clearTimeout(settle)
-    }
-  }, [local])
-
-  useEffect(
-    () => () => {
-      cancelFrame()
-      endGroup()
-    },
-    []
-  )
-
-  const change = (next: T): void => {
-    if (!grouped.current) {
-      grouped.current = true
-      useDeviceStore.getState().beginEdit()
-    }
-    editing.current = true
-    setLocal(next)
-  }
-  const flush = (): void => {
-    cancelFrame()
-    if (editing.current) {
-      endEditing()
-      latest.current(local)
-    }
-    endGroup()
-  }
-  return [local, change, flush]
 }
 
 export function IdField({

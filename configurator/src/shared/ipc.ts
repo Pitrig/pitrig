@@ -1,4 +1,5 @@
 import type { AssetResult } from './asset-upload'
+import type { DraftKeeperApi } from './draft-keeper'
 import type { UsageSetRequest, UsageSettings } from './usage'
 import type { UiLanguageSetRequest, UiLanguageSettings } from './ui-language'
 import type { ImageSourceSelection } from './image-assets'
@@ -210,6 +211,7 @@ export interface PitrigApi {
   onFontLibraryChanged: (listener: (snapshot: FontLibrarySnapshot) => void) => () => void
   onDeviceStateChanged: (listener: (state: DeviceState) => void) => () => void
   telemetryBridge: TelemetryBridgeApi
+  draftKeeper: DraftKeeperApi
 }
 
 export interface TelemetryBridgeApi {

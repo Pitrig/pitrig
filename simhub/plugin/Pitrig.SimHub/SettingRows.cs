@@ -49,7 +49,7 @@ namespace Pitrig.SimHub
                 Update();
             });
             Offer(restore, field.Value != initial);
-            return AdaptivePanel.Row(Label(title, PageParts.Caption(hint)), Line(field.Box, restore));
+            return AdaptivePanel.Row(Label(title, PageParts.Caption(hint)), PageParts.Stack(Line(field.Box, restore), field.Limit));
         }
 
         public UIElement Window(string title, NumberLimits limits, double initialFrom, double initialTo,
@@ -61,17 +61,21 @@ namespace Pitrig.SimHub
             Button restore = null;
             var problem = PageParts.Text(UiText.SettingsWindowProblem);
             problem.Foreground = PageParts.ProblemBrush;
+            var limit = PageParts.Caption(limits.Describe());
             void Update()
             {
                 var ordered = from.Value < to.Value;
-                problem.Visibility = ordered ? Visibility.Collapsed : Visibility.Visible;
+                problem.Visibility = ordered ? Visibility.Hidden : Visibility.Visible;
+                NumberField.Flag(limit, from.Invalid || to.Invalid);
                 Offer(restore, from.Value != initialFrom || to.Value != initialTo);
                 if (!ordered) return;
                 if (from.Value == readFrom(plugin.Settings) && to.Value == readTo(plugin.Settings)) return;
                 change(settings => write(settings, from.Value, to.Value));
             }
-            from = new NumberField(limits, readFrom(plugin.Settings), Update);
-            to = new NumberField(limits, readTo(plugin.Settings), Update);
+            from = new NumberField(limits, readFrom(plugin.Settings), Update, limit);
+            to = new NumberField(limits, readTo(plugin.Settings), Update, limit);
+            from.ValidityChanged += Update;
+            to.ValidityChanged += Update;
             restore = Restore(initialFrom.ToString(limits.Format, CultureInfo.InvariantCulture) + "–" +
                               initialTo.ToString(limits.Format, CultureInfo.InvariantCulture), () =>
             {
@@ -81,7 +85,7 @@ namespace Pitrig.SimHub
             });
             Update();
             return AdaptivePanel.Row(Label(title, problem),
-                Line(from.Box, Word("–"), to.Box, Word("°C"), restore));
+                PageParts.Stack(Line(from.Box, Word("–"), to.Box, Word("°C"), restore), limit));
         }
 
         private static TextBlock Word(string text)

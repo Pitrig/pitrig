@@ -180,3 +180,18 @@ export function mutateSelectedWidget(
     return true
   })
 }
+
+export function slotPagesAt(
+  configuration: DeviceConfiguration | undefined,
+  location: WidgetLocation
+): { slot: string; page: number }[] {
+  const pages: { slot: string; page: number }[] = []
+  let cursor = 0
+  for (const ancestor of ancestorsOf(configuration, location)) {
+    cursor += 1
+    if (ancestor.type !== 'slot') continue
+    if (ancestor.id) pages.push({ slot: ancestor.id, page: location.path[cursor] ?? 0 })
+    cursor += 1
+  }
+  return pages
+}

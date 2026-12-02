@@ -11,7 +11,7 @@ import type {
   SerialPortSummary
 } from '../../shared/device'
 import { listenToActivePort } from './active-port-listeners'
-import { DeviceServiceError, failure, success, toDeviceError } from './device-errors'
+import { DeviceServiceError, failure, success, toDeviceError, toPortError } from './device-errors'
 import { PortLeases } from './port-leases'
 import { openPortFor, type PortOpening } from './port-opening'
 import { PortRegistry, type PortRecord } from './port-registry'
@@ -134,7 +134,7 @@ export class ConnectionManager {
       return success(this.state)
     } catch (error) {
       if (quiet) return failure(toDeviceError(error))
-      return this.finishFailedOperation(error, token)
+      return this.finishFailedOperation(error, token, record.summary.displayName)
     }
   }
 
@@ -217,9 +217,9 @@ export class ConnectionManager {
     record: PortRecord,
     baudRate: number,
     token: number
-  ): Promise<{ port: SerialPort; traffic: SerialTrafficReporter }> {
+  ): Promise<{ port: SerialPort; traffic: SerialTrafficReporter; boardId: string }> {
     const opened = await openPortFor(this.opening, record, baudRate, token, identifyPitrig)
-    return { port: opened.port, traffic: opened.traffic }
+    return { port: opened.port, traffic: opened.traffic, boardId: opened.value.boardId }
   }
 
   private attachActivePort(opened: OpenedDevice, record: PortRecord, baudRate: number): void {
@@ -262,8 +262,12 @@ export class ConnectionManager {
     this.setState({ status: 'connected', connection, session })
   }
 
-  private finishFailedOperation(error: unknown, token: number): DeviceResult<DeviceState> {
-    const deviceError = toDeviceError(error)
+  private finishFailedOperation(
+    error: unknown,
+    token: number,
+    port?: string
+  ): DeviceResult<DeviceState> {
+    const deviceError = port === undefined ? toDeviceError(error) : toPortError(error, port)
     if (token === this.operationToken) {
       this.leases.dropAll()
       this.setState({ status: 'error', error: deviceError })

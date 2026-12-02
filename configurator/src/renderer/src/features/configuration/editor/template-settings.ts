@@ -16,42 +16,66 @@ export interface FocusHistory {
 
 type Carried = Omit<TemplateParts, 'options'>
 
-interface TemplateSettingsStore {
+export interface SettingsSnapshot {
   options: TemplateOption[]
+  savedOptions: TemplateOption[]
   carried?: Carried
+}
+
+interface TemplateSettingsStore extends SettingsSnapshot {
   focus?: ChoiceFocus
   base?: DeviceConfiguration
   structural: StructuralChange
   histories: Record<string, FocusHistory>
   setOptions: (update: (options: TemplateOption[]) => TemplateOption[]) => void
-  load: (parts?: TemplateParts) => void
+  load: (parts?: TemplateParts, loaded?: { unsaved?: boolean }) => void
+  restore: (snapshot: SettingsSnapshot) => void
+  markSaved: () => void
   reset: () => void
 }
 
-export const useTemplateSettingsStore = create<TemplateSettingsStore>((set) => ({
-  options: [],
+const NO_OPTIONS: TemplateOption[] = []
+
+const UNFOCUSED = {
+  focus: undefined,
+  base: undefined,
   structural: NO_STRUCTURAL_CHANGE,
-  histories: {},
+  histories: {}
+}
+
+const EMPTY = { options: NO_OPTIONS, savedOptions: NO_OPTIONS, carried: undefined, ...UNFOCUSED }
+
+export const useTemplateSettingsStore = create<TemplateSettingsStore>((set) => ({
+  ...EMPTY,
   setOptions: (update) => set((current) => ({ options: update(current.options) })),
-  load: (parts) =>
+  load: (parts, loaded) => {
+    const options = parts?.options ? structuredClone(parts.options) : NO_OPTIONS
     set({
-      options: parts?.options ? structuredClone(parts.options) : [],
-      carried: parts ? carriedOf(parts) : undefined,
-      focus: undefined,
-      base: undefined,
-      structural: NO_STRUCTURAL_CHANGE,
-      histories: {}
-    }),
-  reset: () =>
-    set({
-      options: [],
-      carried: undefined,
-      focus: undefined,
-      base: undefined,
-      structural: NO_STRUCTURAL_CHANGE,
-      histories: {}
+      ...UNFOCUSED,
+      options,
+      savedOptions: loaded?.unsaved ? NO_OPTIONS : options,
+      carried: parts ? carriedOf(parts) : undefined
     })
+  },
+  restore: (snapshot) => set({ ...EMPTY, ...snapshot }),
+  markSaved: () => set((current) => ({ savedOptions: current.options })),
+  reset: () => set(EMPTY)
 }))
+
+export function settingsSnapshot(): SettingsSnapshot {
+  const { options, savedOptions, carried } = useTemplateSettingsStore.getState()
+  return { options, savedOptions, carried }
+}
+
+export function settingsUnsaved(): boolean {
+  const { options, savedOptions } = useTemplateSettingsStore.getState()
+  return options !== savedOptions && options.length + savedOptions.length > 0
+}
+
+export function baseOf(draft: DeviceConfiguration | undefined): DeviceConfiguration | undefined {
+  const { focus, base } = useTemplateSettingsStore.getState()
+  return focus && base ? base : draft
+}
 
 function carriedOf(parts: TemplateParts): Carried | undefined {
   if (parts.pages.length === 0 && parts.alerts.length === 0) return undefined

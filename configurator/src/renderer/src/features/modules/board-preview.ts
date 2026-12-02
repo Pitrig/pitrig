@@ -1,15 +1,18 @@
 import type { HardwareDeviceConfiguration, LedEffect } from '@shared/configuration-schema'
 import type { DeviceConfiguration } from '@shared/device'
 import type { PreviewTarget } from './modules-store'
+import { wiringTestLayers } from './wiring-pattern'
+
+type ShownTarget = Exclude<PreviewTarget, { kind: 'wiring' }>
 
 export interface PlayedLayer {
-  target: PreviewTarget
+  target: ShownTarget
   layer: LedEffect
 }
 
 export function previewLayerOf(
   device: HardwareDeviceConfiguration,
-  target: PreviewTarget
+  target: ShownTarget
 ): LedEffect | undefined {
   if (target.kind === 'sprite') {
     return (device.sprites ?? []).some((sprite) => sprite.id === target.sprite)
@@ -30,6 +33,12 @@ export function playedLayersOf(
   targets: readonly PreviewTarget[]
 ): PlayedLayer[] {
   return targets.flatMap((target) => {
+    if (target.kind === 'wiring') {
+      return wiringTestLayers(device, target.test, target.step).map((layer, effect) => ({
+        target: { kind: 'layer' as const, output: target.output, effect },
+        layer
+      }))
+    }
     const layer = previewLayerOf(device, target)
     return layer ? [{ target, layer }] : []
   })

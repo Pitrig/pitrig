@@ -1,5 +1,6 @@
 import type { SerialPort } from 'serialport'
 
+import { CONFIGURATION_DOCUMENT_IDS } from '@shared/configuration-schema'
 import { MAXIMUM_CONFIGURATION_PAYLOAD_SIZE, type DeviceErrorCode } from '@shared/device'
 import { describeDeviceError } from '@shared/device-error-message'
 import { DeviceServiceError } from './device-errors'
@@ -204,6 +205,8 @@ function answers(request: string, token: string): boolean {
 function requestLabel(request: string): string {
   const line = request.trim()
   const parts = line.split(':')
+  const document = CONFIGURATION_DOCUMENT_IDS.find((id) => parts[1] === 'SET' && parts[2] === id)
+  if (document) return t(`documents.labelLower.${document}`)
   return parts.length > REQUEST_LABEL_PARTS
     ? parts.slice(0, REQUEST_LABEL_PARTS).join(':')
     : line

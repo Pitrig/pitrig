@@ -13,6 +13,7 @@ import { findFontBudgetError } from './fonts'
 import { labelOfDevice, labelOfEffect } from './hardware'
 import { findTransportDraftError } from './transport'
 import { findRealError, widgetLabel } from './values'
+import type { ProblemSite } from './structure'
 import { countLapTimers, findLapTimerSourceError } from './widget-rules'
 
 function findPlotError(widget: GraphWidgetConfiguration, label: string): string | undefined {
@@ -51,11 +52,17 @@ function findWidgetDraftError(widget: WidgetConfiguration): string | undefined {
   }
 }
 
-function findDashboardDraftError(configuration: ApplicationConfiguration): string | undefined {
+function findDashboardDraftError(
+  configuration: ApplicationConfiguration,
+  site: ProblemSite
+): string | undefined {
   const widgets = allWidgetsOf(configuration)
   for (const widget of widgets) {
     const error = findWidgetDraftError(widget)
-    if (error) return error
+    if (error) {
+      site.widgetId = widget.id
+      return error
+    }
   }
   const lapTimers = widgets.reduce((total, widget) => total + countLapTimers(widget), 0)
   return lapTimers > 1
@@ -101,9 +108,12 @@ function findHardwareDraftError(configuration: ApplicationConfiguration): string
   return undefined
 }
 
-export function findDraftError(configuration: ApplicationConfiguration): string | undefined {
+export function findDraftError(
+  configuration: ApplicationConfiguration,
+  site: ProblemSite = {}
+): string | undefined {
   return (
-    findDashboardDraftError(configuration) ??
+    findDashboardDraftError(configuration, site) ??
     findHardwareDraftError(configuration) ??
     findTransportDraftError(configuration) ??
     findFontBudgetError(documentFonts(configuration)) ??

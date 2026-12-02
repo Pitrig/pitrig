@@ -1,4 +1,4 @@
-import { Route } from 'lucide-react'
+import { Plus, Route } from 'lucide-react'
 
 import {
   LED_SEGMENT_DIRECTION_VALUES,
@@ -7,17 +7,41 @@ import {
   type LedSegmentConfiguration
 } from '@shared/configuration-schema'
 import { segmentBoundsOf, stripLayout } from '@shared/led-render'
+import { Button } from '@/components/ui/button'
 import { Group } from '@/features/configuration/inspector/Group'
 import { PropertyRow } from '@/features/configuration/inspector/PropertyRow'
 import { Hint, NumberInput, SelectInput } from '@/features/configuration/inspector/fields'
-import { AddButton, RemoveButton } from '@/features/configuration/inspector/widget-editors'
+import { RemoveButton } from './RemoveButton'
 import { t } from '@shared/ui-text'
+import { limitsOf } from './field-limits'
 import { carryGeometry, drawnOf, mutateDevice } from './modules-document'
-import { wholeValue } from './field-values'
 
 const CELL = 22
 const LAMP = 16
 const SEGMENT_FIELDS = 'LedSegmentConfiguration'
+
+function lastRunOf(device: HardwareDeviceConfiguration): LedSegmentConfiguration {
+  const runs = device.segments ?? []
+  return runs.at(-1) ?? { count: device.count ?? 1, direction: 'right' }
+}
+
+function splitBlock(device: HardwareDeviceConfiguration): string | undefined {
+  if ((lastRunOf(device).count ?? 1) < 2) return t('modules.segmentEditor.oneLampCannotSplit')
+  if ((device.segments ?? []).length >= MAXIMUM_LED_SEGMENTS) {
+    return t('modules.segmentEditor.anArrangementHoldsAtMost', { mAXIMUM_LED_SEGMENTS: MAXIMUM_LED_SEGMENTS })
+  }
+  return undefined
+}
+
+function splitLastRun(device: HardwareDeviceConfiguration): (list: LedSegmentConfiguration[]) => void {
+  return (list) => {
+    const last = lastRunOf(device)
+    const count = last.count ?? 1
+    const first = Math.ceil(count / 2)
+    const direction = last.direction ?? 'right'
+    list.splice(Math.max(list.length - 1, 0), 1, { count: first, direction }, { count: count - first, direction })
+  }
+}
 
 function ArrangementMap({
   device
@@ -76,6 +100,7 @@ export function SegmentEditor({
   device: HardwareDeviceConfiguration
 }): React.JSX.Element {
   const runs = device.segments ?? []
+  const blocked = splitBlock(device)
 
   const apply = (mutate: (next: LedSegmentConfiguration[]) => void): void =>
     mutateDevice(index, (next) => {
@@ -111,13 +136,10 @@ export function SegmentEditor({
                 <NumberInput
                   title={t('modules.segmentEditor.lampsInThisRun')}
                   value={run.count ?? 1}
-                  min={1}
+                  {...limitsOf(SEGMENT_FIELDS, 'count')}
                   onChange={(count) =>
                     apply((list) => {
-                      list[position] = {
-                        ...list[position],
-                        count: wholeValue(SEGMENT_FIELDS, 'count', count)
-                      }
+                      list[position] = { ...list[position], count }
                     })
                   }
                 />
@@ -144,21 +166,15 @@ export function SegmentEditor({
           <ArrangementMap device={device} />
         </>
       )}
-      {runs.length < MAXIMUM_LED_SEGMENTS ? (
-        <AddButton
-          label={t('modules.segmentEditor.addRun')}
-          onClick={() =>
-            apply((list) => {
-              list.push({
-                count: list.length === 0 ? (device.count ?? 1) : 8,
-                direction: 'right'
-              })
-            })
-          }
-        />
-      ) : (
-        <Hint>{t('modules.segmentEditor.anArrangementHoldsAtMost', { mAXIMUM_LED_SEGMENTS: MAXIMUM_LED_SEGMENTS })}</Hint>
-      )}
+      <Button
+        variant="outline"
+        className="h-7 gap-1"
+        disabled={blocked !== undefined}
+        onClick={() => apply(splitLastRun(device))}
+      >
+        <Plus className="size-3.5" aria-hidden="true" /> {t('modules.segmentEditor.addRun')}
+      </Button>
+      <p className="min-h-4 text-xs text-muted-foreground" role="status">{blocked}</p>
     </Group>
   )
 }

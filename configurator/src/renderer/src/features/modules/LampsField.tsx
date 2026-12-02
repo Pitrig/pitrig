@@ -49,7 +49,7 @@ export function LampsField({
     <>
       <PropertyRow label={label} hint={t('modules.hints.effect.lamps')}>
         <input
-          className={`${CONTROL} ${invalid ? 'border-red-500/60' : ''}`}
+          className={`${CONTROL} ${invalid ? 'border-red-500/60!' : ''}`}
           aria-label={t('modules.lampsField.lamps')}
           value={typed ?? shown}
           onChange={(event) => {

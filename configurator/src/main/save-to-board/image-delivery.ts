@@ -5,7 +5,13 @@ import { MAXIMUM_IMAGES, MAXIMUM_IMAGE_PACKAGE_SIZE } from '../../shared/image-a
 import { planImageDelivery, type ImageDeliveryPlan } from '../../shared/image-library'
 import type { ImageAssetService } from '../image-assets/image-asset-service'
 import type { ImageLibraryService } from '../image-library/image-library-service'
-import { messageOf, stepFailure, type RestartOutcome, type SaveStep } from './save-results'
+import {
+  messageOf,
+  stepFailure,
+  uploadFailure,
+  type RestartOutcome,
+  type SaveStep
+} from './save-results'
 import { t } from '@shared/ui-text'
 
 export async function plannedImages(input: {
@@ -84,6 +90,6 @@ export async function deliverImages(input: {
     return stepFailure('image_upload_failed', messageOf(error, t('save.imageDelivery.failed')))
   }
   const installed = await input.imageAssets.install(images, input.onProgress)
-  if (!installed.ok) return stepFailure('image_upload_failed', installed.error.message)
+  if (!installed.ok) return uploadFailure('image_upload_failed', installed.error)
   return { ok: true, value: true }
 }

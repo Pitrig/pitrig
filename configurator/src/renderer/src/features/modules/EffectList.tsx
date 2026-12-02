@@ -4,6 +4,7 @@ import { ChevronDown, ChevronRight, Layers } from 'lucide-react'
 import type { HardwareDeviceConfiguration } from '@shared/configuration-schema'
 import { Group } from '@/features/configuration/inspector/Group'
 import { t } from '@shared/ui-text'
+import { CopyLayersMenu } from './CopyLayersMenu'
 import { EffectRow } from './EffectRow'
 import { duplicateEffects, mergeGroups, mergeLayers } from './layer-commands'
 import { layerName } from './layer-name'
@@ -87,6 +88,8 @@ export function EffectList({
   const preview = useModulesStore((state) => state.preview)
   const togglePreview = useModulesStore((state) => state.togglePreview)
   const clearPreview = useModulesStore((state) => state.clearPreview)
+  const [dragged, setDragged] = useState<number | null>(null)
+  const [over, setOver] = useState<number | null>(null)
   const [folded, setFolded] = useState<ReadonlySet<string>>(() => new Set())
   const groups = useMemo(() => groupLayers(effects), [effects])
   const coverage = useMemo(() => coverageOf(device), [device])
@@ -108,6 +111,11 @@ export function EffectList({
     clearPreview(output)
   }
 
+  const endDrag = (): void => {
+    setDragged(null)
+    setOver(null)
+  }
+
   return (
     <Group
       id={device.type === 'rgb_matrix' ? 'LedMatrixLayers' : 'LedStripLayers'}
@@ -120,8 +128,11 @@ export function EffectList({
       <p className="pb-1 text-[10px] text-muted-foreground">
         {t('modules.effectList.allPaintedAtOnceWhere')} {t('modules.effectList.ctrlClickOrShiftClick')}
       </p>
+      <div className="flex justify-end pb-1">
+        <CopyLayersMenu output={output} device={device} indices={picked} />
+      </div>
       {mergeable.length > 0 ? (
-        <div className="flex items-center gap-2 rounded border border-sky-500/30 bg-sky-500/10 p-2 text-[11px] text-sky-100">
+        <div className="flex items-center gap-2 rounded border border-sky-500/30! bg-sky-500/10 p-2 text-[11px] text-sky-100">
           <span className="min-w-0 flex-1">
             {t('modules.effectList.groupsDifferOnlyInLamps', { count: mergeable.length })}
           </span>
@@ -132,7 +143,7 @@ export function EffectList({
                 .map((group) => layerName(effects[group[0] ?? 0] ?? {}, group[0] ?? 0))
                 .join(', ')
             })}
-            className="flex-none rounded border border-sky-500/40 px-1.5 py-0.5 hover:bg-sky-500/20"
+            className="flex-none rounded border border-sky-500/40! px-1.5 py-0.5 hover:bg-sky-500/20"
             onClick={() => {
               mergeLayers(output, mergeable)
               clearPreview(output)
@@ -176,6 +187,14 @@ export function EffectList({
                       else selectEffect(index)
                     }}
                     onPlay={() => togglePreview(output, index)}
+                    dropping={dragged !== null && over === index && dragged !== index}
+                    onDragStart={() => setDragged(index)}
+                    onDragEnd={endDrag}
+                    onDragOver={() => setOver(index)}
+                    onDrop={() => {
+                      if (dragged !== null) reorder(dragged, index)
+                      endDrag()
+                    }}
                     onUp={() => reorder(index, index - 1)}
                     onDown={() => reorder(index, index + 1)}
                     onDuplicate={() => {

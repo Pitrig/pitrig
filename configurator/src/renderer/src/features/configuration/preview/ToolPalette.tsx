@@ -26,6 +26,7 @@ const TOOLS: { tool: CanvasTool; label: string; icon: LucideIcon; hint: string }
 export function ToolPalette({ enabled }: { enabled: boolean }): React.JSX.Element {
   const activeTool = useDashboardEditorStore((state) => state.activeTool)
   const setActiveTool = useDashboardEditorStore((state) => state.setActiveTool)
+  const toolSticky = useDashboardEditorStore((state) => state.toolSticky)
   const configuration = useDeviceStore((state) => state.draft)
   const pooled = useMemo(() => {
     const counts = new Map<WidgetConfiguration['type'], number>()
@@ -47,6 +48,7 @@ export function ToolPalette({ enabled }: { enabled: boolean }): React.JSX.Elemen
           tool === 'select' ? undefined : tool === 'tap_zone' ? 'shape' : tool
         const full = kind !== undefined && (pooled.get(kind) ?? 0) >= WIDGET_POOL_CAPACITIES[kind]
         const active = activeTool === tool
+        const kept = active && toolSticky
         return (
           <button
             key={tool}
@@ -58,17 +60,21 @@ export function ToolPalette({ enabled }: { enabled: boolean }): React.JSX.Elemen
                 ? t('canvas.toolPalette.theDashboardAlreadyHoldsAs', { label })
                 : tool === 'select'
                   ? hint
-                  : t('canvas.toolPalette.labelHintDragABox', { label: label, hint: hint })
+                  : `${t('canvas.toolPalette.labelHintDragABox', { label: label, hint: hint })} ${t('canvas.toolPalette.doubleClickKeepsIt')}`
             }
-            className={`flex size-8 flex-none items-center justify-center rounded-md border transition-colors disabled:opacity-30 ${
+            className={`relative flex size-8 flex-none items-center justify-center rounded-md border transition-colors disabled:opacity-30 ${
               active
                 ? 'border-sky-500 bg-sky-500/15 text-sky-300'
                 : 'border-transparent text-muted-foreground hover:bg-muted hover:text-foreground'
             }`}
             onClick={() => setActiveTool(tool)}
+            onDoubleClick={() => setActiveTool(tool, true)}
           >
             <Icon className="size-4" aria-hidden />
-            <span className="sr-only">{label}</span>
+            <span className="sr-only">{kept ? t('canvas.toolPalette.keptOn', { label }) : label}</span>
+            {kept ? (
+              <span aria-hidden className="absolute right-0.5 top-0.5 size-1.5 rounded-full bg-sky-300" />
+            ) : null}
           </button>
         )
       })}

@@ -155,17 +155,27 @@ export function duplicateWidget(
   display: { width: number; height: number }
 ): WidgetSelection | undefined {
   if (selection.type !== 'widget') return undefined
+  return copyBeside(selection.id, (box) => offsetBox(box, display, 1))
+}
+
+export function copyWidgetAt(
+  id: string,
+  box: Required<WidgetPlacement>
+): WidgetSelection | undefined {
+  return copyBeside(id, () => box)
+}
+
+function copyBeside(
+  id: string,
+  place: (box: Required<WidgetPlacement>) => Required<WidgetPlacement>
+): WidgetSelection | undefined {
   let added: WidgetSelection | undefined
   mutateDraftConfiguration((configuration) => {
-    const location = findWidget(configuration, selection.id)
+    const location = findWidget(configuration, id)
     if (!location) return false
-    const box = absolutePlacement(configuration, selection.id)
-    const lifted = box ? { ...location.widget, placement: box } : location.widget
-    added = insertWidget(
-      configuration,
-      offsetWidget(lifted, display),
-      sourceTarget(configuration, location)
-    )
+    const box = absolutePlacement(configuration, id)
+    const lifted = box ? { ...location.widget, placement: place(box) } : location.widget
+    added = insertWidget(configuration, structuredClone(lifted), sourceTarget(configuration, location))
     return added !== undefined
   })
   return added
@@ -181,20 +191,27 @@ function sourceTarget(
   return containerTarget(configuration, parent.id, page)
 }
 
+function offsetBox(
+  box: Required<WidgetPlacement>,
+  display: { width: number; height: number },
+  steps: number
+): Required<WidgetPlacement> {
+  const shift = DUPLICATE_OFFSET_PX * steps
+  return {
+    ...box,
+    x: Math.max(0, Math.min(box.x + shift, display.width - box.width)),
+    y: Math.max(0, Math.min(box.y + shift, display.height - box.height))
+  }
+}
+
 export function offsetWidget(
   widget: WidgetConfiguration,
-  display: { width: number; height: number }
+  display: { width: number; height: number },
+  steps = 1
 ): WidgetConfiguration {
   const placement = completePlacement(widget.placement)
   if (!placement) return structuredClone(widget)
-  return {
-    ...structuredClone(widget),
-    placement: {
-      ...placement,
-      x: Math.min(placement.x + DUPLICATE_OFFSET_PX, display.width - placement.width),
-      y: Math.min(placement.y + DUPLICATE_OFFSET_PX, display.height - placement.height)
-    }
-  }
+  return { ...structuredClone(widget), placement: offsetBox(placement, display, steps) }
 }
 
 export function actionCount(configuration: DeviceConfiguration | undefined): number {

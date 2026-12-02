@@ -6,7 +6,8 @@ import { WorkspaceRail } from './workspace/WorkspaceRail'
 import { useWorkspaceStore } from './workspace/workspace-store'
 import { ConfigsPage } from '@/features/configuration/ConfigsPage'
 import { DashboardWorkspace } from '@/features/configuration/DashboardWorkspace'
-import { saveConfigurationFile } from '@/features/configuration/configuration-actions'
+import { saveFileWithNotice } from '@/features/notices/file-save'
+import { NoticeBar } from '@/features/notices/NoticeBar'
 import { isTextEntry } from '@/features/configuration/editor/keyboard'
 import { BoardSyncDialog } from '@/features/device/BoardSyncDialog'
 import { useBoardSync, useBoardSyncStore } from '@/features/device/board-sync-store'
@@ -20,6 +21,8 @@ import { SafeModeBanner } from '@/features/device/SafeModeBanner'
 import { SchemaBanner } from '@/features/device/SchemaBanner'
 import { FirmwareBehindGate, UnresolvedFontsGate } from '@/features/device/save-to-board-ui'
 import { useSaveToBoardStore } from '@/features/device/save-to-board-store'
+import { useDraftKeeper } from '@/features/device/use-draft-keeper'
+import { usePageRevision } from '@/features/device/use-held-session'
 import { useLiveApply } from '@/features/device/use-live-apply'
 import { useBoardPreview } from '@/features/modules/use-board-preview'
 import { useModulesStore } from '@/features/modules/modules-store'
@@ -42,7 +45,7 @@ export function App(): React.JSX.Element {
   const [deviceStatusText, setDeviceStatusText] = useState<string>()
   const appInfo = useAppInfo()
   const tab = useWorkspaceStore((state) => state.tab)
-  const connectionRevision = useDeviceStore((state) => state.connectionRevision)
+  const pageRevision = usePageRevision()
   const saving = useSaveToBoardStore((state) => state.running)
   const updating = useBoardUpdateStore((state) => state.running)
   const syncQuestion = useBoardSyncStore((state) => state.question)
@@ -59,6 +62,7 @@ export function App(): React.JSX.Element {
   useEffect(() => subscribeToTelemetryBridge(), [])
   useEffect(() => startLiveTelemetry(), [])
   useTelemetryInterest()
+  useDraftKeeper()
   useBoardSync(dirtyDocuments, updating || saving || writingBoard || newerBoard)
 
   const mirroring = liveApplyAllowed && !saving && !updating && syncQuestion === undefined
@@ -70,9 +74,7 @@ export function App(): React.JSX.Element {
       if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 's') return
       if (isTextEntry(event.target)) return
       event.preventDefault()
-      void saveConfigurationFile().then((feedback) => {
-        useDeviceStore.getState().setSaveFeedback(feedback)
-      })
+      void saveFileWithNotice()
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
@@ -94,7 +96,7 @@ export function App(): React.JSX.Element {
 
       <main className="flex min-h-0 overflow-hidden">
         <WorkspaceRail />
-        <WorkspacePage key={`${tab}-${connectionRevision}`} />
+        <WorkspacePage key={`${tab}-${pageRevision}`} />
       </main>
 
       <UnresolvedFontsGate />
@@ -102,8 +104,8 @@ export function App(): React.JSX.Element {
       <BoardSyncDialog />
       <ConfirmDialogHost />
 
-      <footer className="flex min-w-0 items-center justify-between gap-4 border-t px-5 text-xs text-muted-foreground">
-        <span className="min-w-0 truncate">{deviceStatusText ?? t('app.app.applicationReady')}</span>
+      <footer className="relative flex min-w-0 items-center justify-between gap-4 border-t px-5 text-xs text-muted-foreground">
+        <NoticeBar fallback={deviceStatusText ?? t('app.app.applicationReady')} />
         <span className="flex-none">
           {appInfo ? t('app.app.nameVersion', { name: appInfo.name, version: appInfo.version }) : t('app.app.loadingApplicationInfo')}
         </span>

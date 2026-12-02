@@ -12,7 +12,7 @@ import { findHardwareError } from './validate/hardware'
 import { findLabelSetError } from './validate/labels'
 import { findRangeError } from './validate/ranges'
 import { findUnknownProperty } from './validate/schema-keys'
-import { findScreenError } from './validate/structure'
+import { findScreenError, type ProblemSite } from './validate/structure'
 import { findTransportError } from './validate/transport'
 import { type DocumentRules, type UnknownNames } from './validate/values'
 
@@ -25,7 +25,7 @@ export interface ValidateOptions {
 
 export type ValidationResult =
   | { ok: true; configuration: ApplicationConfiguration }
-  | { ok: false; error: string }
+  | { ok: false; error: string; widgetId?: string }
 
 export interface DraftValidation {
   stored: ValidationResult
@@ -46,8 +46,9 @@ export function validateDraft(
   const stored = validateCatching(value, { supportedBoards, rules: 'stored' }, 'reject')
   if (!stored.ok) return { stored, draft: stored }
   try {
-    const error = findDraftError(stored.configuration)
-    return { stored, draft: error ? { ok: false, error } : stored }
+    const site: ProblemSite = {}
+    const error = findDraftError(stored.configuration, site)
+    return { stored, draft: error ? failure(error, site) : stored }
   } catch (error) {
     return { stored, draft: unreadable(error) }
   }
@@ -58,6 +59,10 @@ export function onlyUnknownNames(value: unknown, options: ValidateOptions): bool
     !validateCatching(value, options, 'reject').ok &&
     validateCatching(value, options, 'accept').ok
   )
+}
+
+function failure(error: string, site: ProblemSite): ValidationResult {
+  return site.widgetId === undefined ? { ok: false, error } : { ok: false, error, widgetId: site.widgetId }
 }
 
 function unreadable(error: unknown): ValidationResult {
@@ -98,8 +103,9 @@ function validate(
   const hardwareError = findHardwareError(configuration, unknownNames)
   if (hardwareError) return { ok: false, error: hardwareError }
 
-  const screenError = findScreenError(configuration, unknownNames)
-  if (screenError) return { ok: false, error: screenError }
+  const site: ProblemSite = {}
+  const screenError = findScreenError(configuration, unknownNames, site)
+  if (screenError) return failure(screenError, site)
 
   const rangeError = findRangeError(configuration)
   if (rangeError) return { ok: false, error: rangeError }
@@ -110,8 +116,8 @@ function validate(
   const transportError = findTransportError(configuration)
   if (transportError) return { ok: false, error: transportError }
 
-  const fontError = findFontError(configuration)
-  if (fontError) return { ok: false, error: fontError }
+  const fontError = findFontError(configuration, site)
+  if (fontError) return failure(fontError, site)
 
   const labelError = findLabelSetError(configuration, unknownNames)
   if (labelError) return { ok: false, error: labelError }
@@ -127,8 +133,10 @@ function validate(
       }
     }
   }
-  const draftError = options.rules === 'draft' ? findDraftError(configuration) : undefined
-  if (draftError) return { ok: false, error: draftError }
+  const draftSite: ProblemSite = {}
+  const draftError =
+    options.rules === 'draft' ? findDraftError(configuration, draftSite) : undefined
+  if (draftError) return failure(draftError, draftSite)
   return { ok: true, configuration }
 }
 

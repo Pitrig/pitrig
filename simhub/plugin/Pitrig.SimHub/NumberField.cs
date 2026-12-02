@@ -13,10 +13,11 @@ namespace Pitrig.SimHub
         private readonly NumberLimits limits;
         private readonly Action changed;
 
-        public NumberField(NumberLimits limits, double value, Action changed)
+        public NumberField(NumberLimits limits, double value, Action changed, TextBlock limit = null)
         {
             this.limits = limits;
             this.changed = changed;
+            Limit = limit ?? PageParts.Caption(limits.Describe());
             Box.Width = BoxWidth;
             Box.TextAlignment = TextAlignment.Right;
             Box.VerticalAlignment = VerticalAlignment.Center;
@@ -27,11 +28,24 @@ namespace Pitrig.SimHub
 
         public TextBox Box { get; } = new TextBox();
 
+        public TextBlock Limit { get; }
+
         public double Value { get; private set; }
+
+        public bool Invalid { get; private set; }
+
+        public event Action ValidityChanged;
+
+        public static void Flag(TextBlock limit, bool invalid)
+        {
+            if (invalid) limit.Foreground = PageParts.ProblemBrush;
+            else limit.ClearValue(TextBlock.ForegroundProperty);
+        }
 
         public void Show(double value)
         {
             Value = value;
+            Mark(false);
             Box.Text = value.ToString(limits.Format, CultureInfo.InvariantCulture);
         }
 
@@ -57,7 +71,8 @@ namespace Pitrig.SimHub
         private void Step(double by)
         {
             Commit();
-            Apply(Value + by);
+            if (Invalid) return;
+            Apply(limits.Fit(Value + by));
         }
 
         private void Commit()
@@ -69,12 +84,25 @@ namespace Pitrig.SimHub
             }
             else
             {
-                Show(Value);
+                Mark(true);
             }
+        }
+
+        private void Mark(bool invalid)
+        {
+            if (Invalid == invalid) return;
+            Invalid = invalid;
+            Flag(Limit, invalid);
+            ValidityChanged?.Invoke();
         }
 
         private void Apply(double number)
         {
+            if (!limits.Contains(number))
+            {
+                Mark(true);
+                return;
+            }
             var next = limits.Fit(number);
             var differs = next != Value;
             Show(next);
@@ -98,6 +126,18 @@ namespace Pitrig.SimHub
         }
 
         public double Step { get; }
+
+        public bool Contains(double number)
+        {
+            return Math.Round(number, decimals) >= minimum && Math.Round(number, decimals) <= maximum;
+        }
+
+        public string Describe()
+        {
+            return UiText.SettingsLimits(
+                minimum: minimum.ToString(Format, CultureInfo.InvariantCulture),
+                maximum: maximum.ToString(Format, CultureInfo.InvariantCulture));
+        }
 
         public string Format { get; }
 

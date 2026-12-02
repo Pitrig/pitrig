@@ -1,7 +1,14 @@
 import type { RefObject } from 'react'
 import type { DeviceConfiguration, DisplayDescriptor } from '@shared/device'
 import type { WidgetSelection } from '../dashboard-editor'
-import type { Placement, PreviewLayer } from './canvas-geometry'
+import type {
+  Draw,
+  Interaction,
+  InteractionMode,
+  Marquee,
+  Placement,
+  PreviewLayer
+} from './canvas-geometry'
 import type { SnapGuide, GapLabel, SnapMode } from './snapping'
 import type { CanvasTool } from '../editor/store'
 import type { useSnapStore } from '../editor/snap-store'
@@ -11,6 +18,7 @@ export interface Feedback {
   gaps: GapLabel[]
   highlighted: string[]
   badge?: { placement: Placement; mode: 'move' | 'resize' }
+  pointer?: { x: number; y: number }
 }
 
 export const NO_FEEDBACK: Feedback = { guides: [], gaps: [], highlighted: [] }
@@ -43,13 +51,28 @@ export interface CanvasContext {
   setActiveTool: (tool: CanvasTool) => void
 }
 
-export function snapMode(event: {
-  metaKey: boolean
-  ctrlKey: boolean
-  shiftKey: boolean
-}): SnapMode {
-  if (!event.metaKey && !event.ctrlKey) return 'all'
-  return event.shiftKey ? 'none' : 'grid'
+export interface GestureHandlers {
+  interaction: Interaction | undefined
+  draw: Draw | undefined
+  marquee: Marquee | undefined
+  feedback: Feedback
+  dropContainer: string | undefined
+  hoverLocked: string | undefined
+  beginInteraction: (
+    event: React.PointerEvent<SVGElement>,
+    target: WidgetSelection,
+    mode: InteractionMode,
+    placement: Placement
+  ) => void
+  movePointer: (event: React.PointerEvent<SVGSVGElement>) => void
+  finishPointer: (event: React.PointerEvent<SVGSVGElement>) => void
+  cancelPointer: (event: React.PointerEvent<SVGSVGElement>) => void
+  beginBackground: (event: React.PointerEvent<SVGSVGElement>) => void
+  leavePointer: () => void
+}
+
+export function snapMode(event: { metaKey: boolean; ctrlKey: boolean }): SnapMode {
+  return event.metaKey || event.ctrlKey ? 'none' : 'all'
 }
 
 export const MINIMUM_DRAWN_PX = 4

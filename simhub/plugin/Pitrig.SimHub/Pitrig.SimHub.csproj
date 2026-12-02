@@ -11,6 +11,18 @@
     <SimHubPath Condition="'$(SimHubPath)' == ''">C:\Program Files (x86)\SimHub</SimHubPath>
   </PropertyGroup>
 
+  <PropertyGroup>
+    <FirmwareVersionFile>$(MSBuildThisFileDirectory)..\..\..\firmware\version.txt</FirmwareVersionFile>
+    <PitrigFirmwareVersion Condition="Exists('$(FirmwareVersionFile)')">$([System.IO.File]::ReadAllText('$(FirmwareVersionFile)').Trim())</PitrigFirmwareVersion>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(PitrigFirmwareVersion)' != ''">
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>PitrigFirmware</_Parameter1>
+      <_Parameter2>$(PitrigFirmwareVersion)</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
+
   <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
     <DefineConstants>$(DefineConstants);PITRIG_DEBUG</DefineConstants>
   </PropertyGroup>

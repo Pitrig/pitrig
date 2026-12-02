@@ -2,7 +2,7 @@ import { CircleArrowDown, X } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import { useWorkspaceStore } from '@/app/workspace/workspace-store'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useHeldSession } from '@/features/device/use-held-session'
 import { updateItems } from './update-items'
 import { useUpdateStore } from './update-store'
 import { t } from '@shared/ui-text'
@@ -11,7 +11,7 @@ export function UpdateBanner(): React.JSX.Element | null {
   const status = useUpdateStore((state) => state.status)
   const dismissed = useUpdateStore((state) => state.dismissed)
   const feedback = useUpdateStore((state) => state.feedback)
-  const session = useDeviceStore((state) => state.session)
+  const session = useHeldSession()
   const onFirmwarePage = useWorkspaceStore((state) => state.tab === 'firmware')
   const items = status
     ? updateItems(status, session).filter(

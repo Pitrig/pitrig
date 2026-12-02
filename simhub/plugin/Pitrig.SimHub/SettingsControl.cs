@@ -23,8 +23,13 @@ namespace Pitrig.SimHub
         public SettingsControl(PitrigPlugin plugin)
         {
             this.plugin = plugin;
-            var status = new StatusTab(plugin, Change);
-            var settings = new SettingsTab(plugin, Change);
+            SettingsTab settings = null;
+            var status = new StatusTab(plugin, Change, () =>
+            {
+                tabs.SelectedIndex = 1;
+                settings.RevealPort();
+            });
+            settings = new SettingsTab(plugin, Change);
             var buttons = new ButtonsTab(plugin.Hub.Inputs, plugin.Hub.Boards.Describe);
             var about = new AboutTab(plugin.Hub);
             Add(UiText.TabsStatus, status.Content, status.Show);

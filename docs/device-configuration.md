@@ -206,6 +206,11 @@ SimHub", which writes the transform's `unit`.
 The canvas and the inspector edit the same draft. Dragging and resizing write
 absolute logical `x`, `y`, `width` and `height` and keep the widget within the
 display bounds; selecting empty canvas exposes the screen's `background_color`.
+A press that moves less than 4 screen pixels is a click: it selects and writes
+nothing, and a move, a resize, a drawn box or a selection box then follows
+the pointer from the press point, with `Escape` putting everything back. The
+grid pulls only near a line, `Cmd`/`Ctrl` turns snapping off, `Shift` keeps one
+axis and `Alt` drops a copy.
 Every widget may define `z_index` from `-32768` through `32767`: larger values
 render above smaller, missing values default to zero, and equal values use
 stable configuration order so the preview and the device agree. A drawn widget
@@ -217,28 +222,32 @@ because without one it has nothing to draw.
 
 The canvas draws live telemetry whenever the [SimHub plugin](simhub-plugin.md)
 answers the bridge the Protocol page shows, with the widget's `unavailable_text`
-for a value the stream does not carry, and each source's zero placeholder when
-it is not, as the board does before its first telemetry line. While the
+for a value the stream does not carry, and sample values when it is not (a
+switch in the canvas status bar turns them into each source's zero placeholder).
+While the
 configurator holds a board the bridge forwards the plugin's stream to it
 unchanged, which is what lets a session drive the canvas and the board at
 once — the control protocol carries no command for reading values, and a board
 admits one link ([ADR 0034](adr/0034-configurator-telemetry-bridge.md),
 [ADR 0035](adr/0035-simhub-plugin-feeds-the-board.md)). Template thumbnails
-stay on placeholders. Nothing
+draw the sample values. Nothing
 about this touches the document.
 
 A click picks the outermost container a widget is in; double-click opens a
 container, `Cmd`/`Ctrl`-click reaches the deepest widget, and `Escape` steps
 back out. Dropping a widget puts it in the innermost container that holds its
-whole box, and on the screen when none does; holding `Cmd`/`Ctrl` keeps the
-current parent, and a multi-widget drag never reparents. A new widget lands in
-the container being worked in, and `Duplicate` and paste keep the copy beside
-its original. Dragging a screen tab reorders the screens — the order the device
-swipes through, so it is a document edit — and a `goto_screen` action names a
-screen by `id`, so reordering never breaks one.
+whole box and the pointer, and on the screen when none does; holding
+`Cmd`/`Ctrl` keeps the current parent, and a multi-widget drag never reparents.
+A new widget lands in the container being worked in, and `Duplicate` and paste
+step the copy 8 pixels from the previous one. Dragging a screen tab reorders the
+screens — the order the device swipes through, so it is a document edit — and a
+`goto_screen` action names a screen by `id`, so reordering never breaks one.
 
-The layer list can lock or hide a layer for the editing session; locking and
-hiding are the editor's own state and never reach the document, which the
+The layer list, `Cmd`/`Ctrl`+`L` and the widget's context menu lock or hide a
+layer for the editing session; a locked widget lets the pointer and the
+selection box reach what is under it, and `Alt`-click picks the next widget
+under the pointer. Locking and hiding are the editor's own state and never reach
+the document, which the
 device would reject for the unknown properties. Editing is undoable, so nothing
 destructive asks for confirmation. Keyboard editing works on the selected
 widget wherever focus is, except inside a text field: arrows nudge by one
@@ -256,15 +265,17 @@ board would light it: from SimHub while a game or a replay sends values, and
 otherwise from a simulator whose switches and sliders are the values the
 device's layers read; **Show on the board** sends those values to the connected
 board in place of SimHub's while the page is open. Its colours ignore the device
-brightness, so a dim strip still reads. Clicking a strip's lamp adds it to the selected layer or takes it
-away, dragging does the same for a run, and `Alt`-click picks the layer on top;
+brightness, so a dim strip still reads. Clicking a lamp only selects the layer
+whose colour it shows; with **Pick lamps** on, a click adds a strip's lamp to
+the selected layer or takes it away, dragging does the same for a run, and each
+change has an Undo notice;
 the inspector writes the same set as text, `3-6, 30-27`, a run written high to
 low running backwards. While `Add layer…` asks where a new layer goes, the
 clicks choose its lamps instead, the first one starting afresh; on a matrix they
 paint the selected layer's pixels. `Cmd`/`Ctrl`- or `Shift`-click in the layer
-list picks several layers to edit together, and `Cmd`/`Ctrl` with `Z`,
-`Shift+Z` and `D`, `Delete` and `Escape` undo, redo, duplicate, remove and
-deselect there.
+list picks several layers to edit together, `Cmd`/`Ctrl` with `Z` and `Shift+Z`
+undo and redo on every tab, and `D`, `Delete` and `Escape` duplicate, remove and
+deselect on Layers.
 
 The **Controls** workspace works like a game's controls screen: the actions of
 the open dashboard on the left, the button that does each on the right. **Assign**
@@ -300,6 +311,15 @@ Live apply stays off until that is answered, so a board is never quietly
 overwritten by a draft its author had forgotten about, and what else holds live
 apply back is named where it happens — safe mode, a draft targeting another
 board, a font the board does not hold, a draft that does not validate.
+
+The draft is kept: one second after an edit, while it holds work that is not in
+a file or on the board, the configurator writes `draft-recovery.json` to its
+data folder, with the settings of a template being made, and restores it at the
+next start, with a way to discard it. A draft that does not open, or that stops
+the window twice in a row, is set aside as `draft-recovery.unreadable.json`. A
+draft that replaces another one — opening a file, a template, or loading from
+the board — goes into the undo history under its own file name, so undo brings
+it back and a notice offers that.
 
 A board whose firmware reads another configuration schema still connects: its
 documents are read and migrated into the draft, and nothing is written to it

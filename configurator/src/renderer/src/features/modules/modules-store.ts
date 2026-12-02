@@ -17,6 +17,9 @@ export interface LampZone {
 export type PreviewTarget =
   | { kind: 'layer'; output: number; effect: number }
   | { kind: 'sprite'; output: number; sprite: string; speedMs: number }
+  | { kind: 'wiring'; output: number; test: 'wiring' | 'all'; step: number }
+
+export type WiringTarget = Extract<PreviewTarget, { kind: 'wiring' }>
 
 type Matcher = (entry: PreviewTarget) => boolean
 
@@ -74,6 +77,7 @@ interface ModulesState {
   ink: number
   deviceView: DeviceView
   zone: LampZone | null
+  pickMode: boolean
   preview: readonly PreviewTarget[]
   previewError?: string
   select: (output: number) => void
@@ -85,6 +89,7 @@ interface ModulesState {
   selectInk: (ink: number) => void
   setDeviceView: (view: DeviceView) => void
   setZone: (zone: LampZone | null) => void
+  setPickMode: (on: boolean) => void
   togglePreview: (output: number, effect: number) => void
   toggleSpritePreview: (output: number, sprite: string, speedMs: number) => void
   setPreviewSpeed: (speedMs: number) => void
@@ -101,6 +106,7 @@ export const useModulesStore = create<ModulesState>((set) => ({
   ink: 1,
   deviceView: 'layers',
   zone: null,
+  pickMode: false,
   preview: [],
   select: (output) =>
     set({
@@ -110,20 +116,31 @@ export const useModulesStore = create<ModulesState>((set) => ({
       sprite: -1,
       frame: 0,
       zone: null,
+      pickMode: false,
       preview: [],
       previewError: undefined
     }),
-  selectEffect: (effect) => set({ effect, picked: effect >= 0 ? [effect] : [] }),
+  selectEffect: (effect) =>
+    set((state) => ({
+      effect,
+      picked: effect >= 0 ? [effect] : [],
+      pickMode: effect >= 0 && state.pickMode
+    })),
   pickEffect: (effect, mode) =>
     set((state) => pickedAfter(state.picked, state.effect, effect, mode)),
   pickEffects: (effects) =>
-    set({ picked: [...effects], effect: effects.at(-1) ?? -1 }),
+    set((state) => ({
+      picked: [...effects],
+      effect: effects.at(-1) ?? -1,
+      pickMode: effects.length > 0 && state.pickMode
+    })),
   selectSprite: (sprite, inks) =>
     set((state) => ({ sprite, frame: 0, ink: inkWithin(state.ink, inks) })),
   selectFrame: (frame) => set({ frame }),
   selectInk: (ink) => set({ ink }),
-  setDeviceView: (deviceView) => set({ deviceView, zone: null }),
+  setDeviceView: (deviceView) => set({ deviceView, zone: null, pickMode: false }),
   setZone: (zone) => set({ zone }),
+  setPickMode: (pickMode) => set({ pickMode }),
   togglePreview: (output, effect) =>
     set((state) => ({
       previewError: undefined,

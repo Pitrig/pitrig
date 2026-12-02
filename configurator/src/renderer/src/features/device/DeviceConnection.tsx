@@ -7,17 +7,19 @@ import { writeEventLog } from '@/lib/event-log'
 import { activityReason } from '@/features/device/board-activity'
 import { useDeviceStore } from '@/features/device/device-store'
 import { useFirstInstallStore } from '@/features/firmware-update/first-install/first-install-store'
+import { BoardChoiceDialog } from '@/features/device/BoardChoiceDialog'
+import { AUTO_PORT_ID, connectChosen, useConnectChoice } from '@/features/device/connect-choice'
+import { useConnectionNotices } from '@/features/device/use-connection-notices'
 import { t } from '@shared/ui-text'
 import {
-  DEFAULT_BAUD_RATE,
   SUPPORTED_BAUD_RATES,
+  type DeviceBoardChoice,
   type DeviceResult,
   type DeviceState,
   type DeviceStatus,
   type SerialPortSummary
 } from '@shared/device'
 
-const AUTO_PORT_ID = 'auto'
 const STATUS_BADGE_STYLES: Record<DeviceStatus, { badge: string; indicator: string }> = {
   disconnected: {
     badge: 'border-zinc-500/40 bg-zinc-500/10 text-zinc-300',
@@ -53,8 +55,7 @@ export function DeviceConnection({
   onDetailedStatusChange
 }: DeviceConnectionProps): React.JSX.Element {
   const [ports, setPorts] = useState<SerialPortSummary[]>([])
-  const [selectedPortId, setSelectedPortId] = useState(AUTO_PORT_ID)
-  const [selectedBaudRate, setSelectedBaudRate] = useState(String(DEFAULT_BAUD_RATE))
+  const { portId: selectedPortId, baudRate: selectedBaudRate } = useConnectChoice()
   const applyDeviceState = useDeviceStore((store) => store.applyDeviceState)
   const status = useDeviceStore((store) => store.status)
   const connection = useDeviceStore((store) => store.connection)
@@ -67,10 +68,8 @@ export function DeviceConnection({
       return
     }
     setPorts(result.value)
-    setSelectedPortId((current) =>
-      current !== AUTO_PORT_ID && !result.value.some(({ id }) => id === current)
-        ? AUTO_PORT_ID
-        : current
+    useConnectChoice.setState(({ portId }) =>
+      result.value.some(({ id }) => id === portId) ? {} : { portId: AUTO_PORT_ID }
     )
   }, [])
 
@@ -97,30 +96,16 @@ export function DeviceConnection({
     (activity === 'restart' && (status === 'scanning' || status === 'connecting'))
   const blockedReason = cancellable ? undefined : activityReason(activity)
   const isWorking = installing || ['scanning', 'connecting', 'disconnecting'].includes(status)
-  const statusText = formatStatus({ connection, scan, error })
-  const statusBadgeStyle = STATUS_BADGE_STYLES[status]
-  const showDetailedStatus =
-    selectedPortId === AUTO_PORT_ID && (status === 'connected' || status === 'error')
+  const manual = selectedPortId !== AUTO_PORT_ID
+  const manualPortName = manual ? ports.find(({ id }) => id === selectedPortId)?.displayName : undefined
+  const statusText = formatStatus({ connection, scan, status, manual, manualPortName })
+  const boards = status === 'error' && error?.code === 'multiple_devices' ? error.boards : undefined
+  const shownStatus = boards ? 'disconnected' : status
+  const statusBadgeStyle = STATUS_BADGE_STYLES[shownStatus]
 
   useEffect(() => {
-    onDetailedStatusChange(showDetailedStatus ? statusText : undefined)
-  }, [onDetailedStatusChange, showDetailedStatus, statusText])
-
-  const connect = async (): Promise<void> => {
-    if (selectedPortId === AUTO_PORT_ID) {
-      writeEventLog('Auto-connect requested')
-      const result = await window.pitrig.autoConnectDevice()
-      writeEventLog('Auto-connect completed', result)
-      return
-    }
-    const request = {
-      portId: selectedPortId,
-      baudRate: Number(selectedBaudRate)
-    }
-    writeEventLog('Manual connection requested', request)
-    const result = await window.pitrig.connectDevice(request)
-    writeEventLog('Manual connection completed', result)
-  }
+    onDetailedStatusChange(statusText)
+  }, [onDetailedStatusChange, statusText])
 
   const primaryAction = async (): Promise<void> => {
     if (status === 'connected') {
@@ -130,24 +115,37 @@ export function DeviceConnection({
     } else if (status === 'error') {
       writeEventLog('Clearing failed device session before retry')
       await window.pitrig.disconnectDevice()
-      await connect()
+      await connectChosen()
     } else if (status === 'scanning' || status === 'connecting') {
       writeEventLog('Connection cancellation requested')
       const result = await window.pitrig.cancelAutoConnect()
       writeEventLog('Connection cancellation completed', result)
     } else {
-      await connect()
+      await connectChosen()
     }
   }
 
-  const actionLabel =
+  const actionLabels: Record<string, string> = {
+    connect: t('device.connection.connect'),
+    cancel: t('device.connection.cancel'),
+    disconnect: t('device.connection.disconnect'),
+    disconnecting: t('device.connection.disconnecting')
+  }
+  const activeLabel =
     status === 'connected'
-      ? t('device.connection.disconnect')
+      ? 'disconnect'
       : status === 'scanning' || status === 'connecting'
-        ? t('device.connection.cancel')
+        ? 'cancel'
         : status === 'disconnecting'
-          ? t('device.connection.disconnecting')
-          : t('device.connection.connect')
+          ? 'disconnecting'
+          : 'connect'
+
+  useConnectionNotices(status, error)
+
+  const chooseBoard = async (board: DeviceBoardChoice): Promise<void> => {
+    await window.pitrig.disconnectDevice()
+    await window.pitrig.connectDevice({ portId: board.portId, baudRate: board.baudRate })
+  }
 
   return (
     <div className="flex items-center gap-2">
@@ -156,10 +154,10 @@ export function DeviceConnection({
           <Select
             aria-label={t('device.connection.baudRateLabel')}
             className="w-full"
-            value={selectedBaudRate}
+            value={String(selectedBaudRate)}
             disabled={isWorking || status === 'connected'}
             options={SUPPORTED_BAUD_RATES.map((rate) => ({ value: String(rate), label: String(rate) }))}
-            onChange={setSelectedBaudRate}
+            onChange={(rate) => useConnectChoice.setState({ baudRate: Number(rate) })}
           />
         ) : null}
       </div>
@@ -173,11 +171,11 @@ export function DeviceConnection({
           { value: AUTO_PORT_ID, label: t('device.connection.autoPort') },
           ...ports.map((port) => ({ value: port.id, label: port.displayName }))
         ]}
-        onChange={setSelectedPortId}
+        onChange={(portId) => useConnectChoice.setState({ portId })}
       />
 
       <Button
-        className="min-w-20 flex-none"
+        className="w-24 flex-none"
         variant="outline"
         disabled={isWorking || status === 'connected'}
         onClick={() => void refreshPorts()}
@@ -190,7 +188,17 @@ export function DeviceConnection({
         title={blockedReason}
         onClick={() => void primaryAction()}
       >
-        {actionLabel}
+        <span className="grid">
+          {Object.entries(actionLabels).map(([key, label]) => (
+            <span
+              key={key}
+              className={`col-start-1 row-start-1 ${key === activeLabel ? '' : 'invisible'}`}
+              aria-hidden={key === activeLabel ? undefined : true}
+            >
+              {label}
+            </span>
+          ))}
+        </span>
       </Button>
       <Badge
         className={`w-24 flex-none justify-center gap-1.5 ${statusBadgeStyle.badge}`}
@@ -200,27 +208,41 @@ export function DeviceConnection({
           aria-hidden="true"
           className={`size-1.5 rounded-full ${statusBadgeStyle.indicator}`}
         />
-        {t(`device.status.${status}`)}
+        {t(`device.status.${shownStatus}`)}
       </Badge>
+      {boards ? (
+        <BoardChoiceDialog
+          boards={boards}
+          onChoose={(board) => void chooseBoard(board)}
+          onClose={() => void window.pitrig.disconnectDevice()}
+        />
+      ) : null}
     </div>
   )
 }
 
-function formatStatus(state: Pick<DeviceState, 'connection' | 'scan' | 'error'>): string {
-  if (state.connection) {
+function formatStatus(input: {
+  connection: DeviceState['connection']
+  scan: DeviceState['scan']
+  status: DeviceStatus
+  manual: boolean
+  manualPortName: string | undefined
+}): string | undefined {
+  if (input.status === 'scanning' && input.scan) {
+    return t('device.connection.lookingOn', {
+      port: input.scan.displayName,
+      attempt: input.scan.attempt,
+      total: input.scan.totalAttempts
+    })
+  }
+  if (input.status === 'connecting' && input.manual && input.manualPortName) {
+    return t('device.connection.lookingOnPort', { port: input.manualPortName })
+  }
+  if (input.status === 'connected' && input.connection && !input.manual) {
     return t('device.connection.connectedAt', {
-      displayName: state.connection.displayName,
-      baudRate: state.connection.baudRate
+      displayName: input.connection.displayName,
+      baudRate: input.connection.baudRate
     })
   }
-  if (state.scan) {
-    return t('device.connection.scanningAt', {
-      displayName: state.scan.displayName,
-      baudRate: state.scan.baudRate
-    })
-  }
-  if (state.error) {
-    return state.error.message
-  }
-  return t('device.connection.disconnected')
+  return undefined
 }

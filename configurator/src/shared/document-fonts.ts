@@ -36,15 +36,18 @@ export function primaryFonts(
   return allWidgetsOf(configuration).flatMap(widgetFonts)
 }
 
+function withFallback(font: FontSpec | undefined): (FontSpec | undefined)[] {
+  return font?.fallback ? [font, { family: font.fallback, size_px: font.size_px }] : [font]
+}
+
+export function fontsOfWidget(widget: WidgetConfiguration): (FontSpec | undefined)[] {
+  return widgetFonts(widget).flatMap(withFallback)
+}
+
 export function documentFonts(
   configuration: ApplicationConfiguration | undefined
 ): (FontSpec | undefined)[] {
-  return primaryFonts(configuration)
-    .flatMap((font) =>
-      font?.fallback
-        ? [font, { family: font.fallback, size_px: font.size_px }]
-        : [font]
-    )
+  return primaryFonts(configuration).flatMap(withFallback)
 }
 
 export function applyFontFamily(widget: WidgetConfiguration, family: string): void {

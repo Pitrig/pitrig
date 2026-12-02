@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { MousePointerClick } from 'lucide-react'
 
 import {
   composeOutput,
@@ -8,16 +9,18 @@ import {
 } from '@shared/led-compose'
 import { paintOutput } from '@shared/led-paint'
 import { newRuleState, type LedRuleState } from '@shared/led-colors'
+import { isMatrix } from '@shared/led-render'
 import type { HardwareDeviceConfiguration, RgbColor } from '@shared/configuration-schema'
-import { PageSection } from '@/app/workspace/PageShell'
 import { readLiveValue, telemetryIsLive, useLiveRevision } from '@/features/telemetry/live-telemetry'
 import { t } from '@shared/ui-text'
 import { playedLayersOf, type PlayedLayer } from './board-preview'
+import { DeviceCard } from './DeviceCard'
 import { coverageOf, unionOf, zoneLamps } from './layer-lamps'
 import { layerName } from './layer-name'
 import { LampMap, type LampMark } from './LampMap'
-import { useModulesStore } from './modules-store'
-import { hoverText, pickingHint } from './preview-hint'
+import { useModulesStore, type PreviewTarget, type WiringTarget } from './modules-store'
+import { hintHelp, hoverText, pickingHint, shownText } from './preview-hint'
+import { PreviewState } from './preview-status'
 import { liveDrive, previewDrive, previewNote } from './preview-values'
 import { Simulator } from './Simulator'
 import { simulatedDrives, simulatorControls } from './simulator-controls'
@@ -26,6 +29,8 @@ import { useLampPicking } from './use-lamp-picking'
 import { useBoardSimulation } from './board-simulation'
 import { useDeviceStore } from '@/features/device/device-store'
 
+const PREVIEW_SLOT =
+  'sticky top-0 z-10 max-h-[40vh] overflow-auto bg-background @[760px]:static @[760px]:max-h-none @[760px]:overflow-visible'
 const SWEEP_MS = 4000
 const SHOWN_BRIGHTNESS = 255
 const TICK_MS = 33
@@ -117,15 +122,13 @@ export function LedPreview({
   const marked = zone?.output === index ? zoneLamps(device, zone.parts) : null
 
   return (
-    <PageSection title={t('modules.ledPreview.preview')} description={describe(played)}>
-      <LivePreview
-        key={`${index}:${played.length}`}
-        output={index}
-        device={device}
-        played={played}
-        zone={marked}
-      />
-    </PageSection>
+    <LivePreview
+      key={`${index}:${played.length}`}
+      output={index}
+      device={device}
+      played={played}
+      zone={marked}
+    />
   )
 }
 
@@ -177,7 +180,8 @@ function LivePreview({
     order = composition.order
   }
 
-  const editing = deviceView === 'layers' && played.length === 0
+  const pickMode = useModulesStore((state) => state.pickMode)
+  const editing = pickMode && deviceView === 'layers' && played.length === 0
   const picking = useLampPicking({ output, device, coverage, order, editing })
   const chosen = useMemo(
     () => unionOf(picked.map((index) => coverage[index] ?? new Set<number>())),
@@ -191,26 +195,79 @@ function LivePreview({
     return chosen.has(lamp) ? 'selected' : 'none'
   }
 
-  return (
-    <div className="space-y-2">
-      <LampMap
-        device={device}
-        frame={frame}
-        mark={mark}
-        onLampDown={picking.onLampDown}
-        onLampEnter={picking.onLampEnter}
-        onLeave={picking.onLeave}
-      />
-      <p className="min-h-4 text-[11px] text-muted-foreground">
-        {picking.hover !== null
-          ? hoverText(device, coverage, order, picking.hover)
-          : pickingHint(device, zone !== null, editing, effect)}
-      </p>
-      {played.length === 0 ? (
-        <Simulator device={device} controls={controls} telemetry={telemetry} nowMs={elapsed} />
-      ) : null}
-    </div>
+  const testing = useModulesStore((state) =>
+    state.preview.filter(isWiringTest).find((entry) => entry.output === output)
   )
+  const shown = testing ? describeTest(device, testing.test) : describe(played)
+  const setPickMode = useModulesStore((state) => state.setPickMode)
+  const canPick = deviceView === 'layers' && played.length === 0 && effect >= 0
+  const pickSlot = canPick ? 'flex' : deviceView === 'layers' ? 'invisible flex' : 'hidden'
+  const hint =
+    picking.hover !== null
+      ? hoverText(device, coverage, order, picking.hover)
+      : picking.shown?.effect === effect && !editing
+        ? shownText(device, effect)
+        : pickingHint(device, zone !== null, editing, effect)
+  const refused = useModulesStore((state) => state.previewError !== undefined)
+  const line = testing && !refused ? shown : played.length > 0 ? null : hint
+
+  return (
+    <>
+      <div data-lamp-card className={PREVIEW_SLOT}>
+        <DeviceCard index={output} device={device}>
+          <LampMap
+            device={device}
+            frame={frame}
+            mark={mark}
+            onLampDown={picking.onLampDown}
+            onLampEnter={picking.onLampEnter}
+            onLampActivate={picking.onLampActivate}
+            onLeave={picking.onLeave}
+          />
+          <div className="flex h-8 items-center gap-2">
+            <div role="status" className="min-w-0 flex-1 text-[11px] leading-4 text-muted-foreground">
+              {line === null ? (
+                <>
+                  <span className="block truncate" title={shown}>{shown}</span>
+                  <PreviewState />
+                </>
+              ) : (
+                <span className="line-clamp-2" title={hintHelp(device, zone !== null, line)}>{line}</span>
+              )}
+            </div>
+            <button
+              type="button"
+              aria-pressed={pickMode}
+              disabled={!canPick}
+              className={`${pickSlot} h-7 flex-none items-center gap-1.5 rounded-md border px-2 text-xs ${pickMode ? 'border-sky-500/50! bg-sky-500/20 text-sky-200' : 'hover:bg-white/5'}`}
+              title={t('modules.ledPreview.pickLampsHelp')}
+              onClick={() => setPickMode(!pickMode)}
+            >
+              <MousePointerClick aria-hidden="true" className="size-3.5" />
+              {t('modules.ledPreview.pickLamps')}
+            </button>
+          </div>
+        </DeviceCard>
+      </div>
+      <div
+        className={played.length > 0 ? 'pointer-events-none opacity-40' : undefined}
+        inert={played.length > 0}
+      >
+        <Simulator device={device} controls={controls} telemetry={telemetry} nowMs={elapsed} />
+      </div>
+    </>
+  )
+}
+
+function isWiringTest(entry: PreviewTarget): entry is WiringTarget {
+  return entry.kind === 'wiring'
+}
+
+function describeTest(device: HardwareDeviceConfiguration, test: WiringTarget['test']): string {
+  if (test === 'all') return t('modules.wiringTest.allPattern')
+  return isMatrix(device)
+    ? t('modules.wiringTest.matrixPattern')
+    : t('modules.wiringTest.stripPattern')
 }
 
 function nameOf({ target, layer }: PlayedLayer): string {
@@ -221,10 +278,7 @@ function nameOf({ target, layer }: PlayedLayer): string {
 
 function describe(played: readonly PlayedLayer[]): string {
   const first = played[0]
-  if (!first) {
-    return t('modules.ledPreview.everyLampAsTheBoard')
-  }
-  if (played.length === 1) {
+  if (first && played.length === 1) {
     return t('modules.ledPreview.nameOnItsOwnOver', {
       name: nameOf(first),
       note: previewNote(first.layer)

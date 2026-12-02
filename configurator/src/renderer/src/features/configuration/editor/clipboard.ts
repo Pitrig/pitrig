@@ -10,6 +10,8 @@ import { useDeviceStore } from '@/features/device/device-store'
 
 let internalClipboard: WidgetConfiguration[] | undefined
 let writtenText: string | undefined
+let pastedKey: string | undefined
+let pasteSteps = 0
 
 export async function copyWidget(
   configuration: DeviceConfiguration | undefined,
@@ -23,6 +25,7 @@ export async function copyWidget(
     .filter((widget): widget is WidgetConfiguration => widget !== undefined)
   if (lifted.length === 0) return false
   internalClipboard = structuredClone(lifted)
+  pastedKey = undefined
   writtenText = JSON.stringify(lifted.length === 1 ? lifted[0] : lifted, null, 2)
   try {
     await navigator.clipboard.writeText(writtenText)
@@ -36,10 +39,13 @@ export async function pasteWidget(
 ): Promise<WidgetSelection | undefined> {
   const widgets = await clipboardWidgets()
   if (!widgets || widgets.length === 0) return undefined
+  const key = JSON.stringify(widgets)
+  pasteSteps = key === pastedKey ? pasteSteps + 1 : 1
+  pastedKey = key
   let added: WidgetSelection | undefined
   mutateDraftConfiguration((configuration) => {
     for (const widget of widgets) {
-      added = insertWidget(configuration, offsetWidget(widget, display)) ?? added
+      added = insertWidget(configuration, offsetWidget(widget, display, pasteSteps)) ?? added
     }
     return added !== undefined
   })

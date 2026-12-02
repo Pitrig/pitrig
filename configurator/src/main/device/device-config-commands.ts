@@ -11,11 +11,10 @@ import type {
 import {
   CONFIGURATION_DOCUMENTS,
   CONFIGURATION_DOCUMENT_IDS,
-  CONFIGURATION_SCHEMA_VERSION,
   type ConfigurationDocumentId
 } from '../../shared/configuration-schema'
 import { documentOf, mergeDocument } from '../../shared/configuration-documents'
-import { newerDocumentsReason } from '../../shared/newer-documents'
+import { boardSchemaReason, newerDocumentsReason } from '../../shared/newer-documents'
 import { DeviceServiceError, failure, success } from './device-errors'
 import { prepareDeviceConfigurationJson } from './configuration-json'
 import { parseDeviceInfo } from './protocol-parsers'
@@ -257,17 +256,8 @@ function prepareConfiguration(
   configuration: DeviceConfiguration
   payloads: Record<ConfigurationDocumentId, string>
 }> {
-  const newer = newerDocumentsReason(session)
-  if (newer) return failure({ code: 'invalid_request', message: newer })
-  if (session.info.schemaVersion !== CONFIGURATION_SCHEMA_VERSION) {
-    return failure({
-      code: 'invalid_request',
-      message: t('device.draftState.theBoardFirmwareReadsSchema', {
-        schema: session.info.schemaVersion,
-        expected: CONFIGURATION_SCHEMA_VERSION
-      })
-    })
-  }
+  const blocked = newerDocumentsReason(session) ?? boardSchemaReason(session.info.schemaVersion)
+  if (blocked) return failure({ code: 'invalid_request', message: blocked })
   try {
     return success(prepareDeviceConfigurationJson(json, session.info.boardId))
   } catch (error) {

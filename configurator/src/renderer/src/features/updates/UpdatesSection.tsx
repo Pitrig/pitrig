@@ -15,7 +15,7 @@ import {
 } from '@shared/app-updates'
 import type { DeviceSession } from '@shared/device'
 import { compareVersions } from '@shared/version-compare'
-import { checkForUpdates, installSimHubPlugin, useUpdateStore } from './update-store'
+import { checkForUpdates, installAppUpdate, installSimHubPlugin, useUpdateStore } from './update-store'
 import { t, UI_LANGUAGE } from '@shared/ui-text'
 
 const MINUTE_MS = 60_000
@@ -83,7 +83,7 @@ function AppState({ app }: { app: AppUpdateStatus }): React.JSX.Element | null {
       return (
         <>
           <Chip tone="green">{t('updates.section.ready', { version: latest })}</Chip>
-          <Button variant="outline" className={ACTION} onClick={() => void window.pitrig.installAppUpdate()}>
+          <Button variant="outline" className={ACTION} onClick={() => void installAppUpdate()}>
             {t('updates.banner.restartAndUpdate')}</Button>
         </>
       )

@@ -7,6 +7,8 @@ using System.Net.Sockets;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Threading;
+using SimHub.Plugins.Styles;
 
 namespace Pitrig.SimHub
 {
@@ -24,7 +26,8 @@ namespace Pitrig.SimHub
         private readonly Action<Action<PluginSettings>> change;
         private readonly LovelySettings lovely;
         private readonly TextBox port = new TextBox { Width = PortWidth, HorizontalAlignment = HorizontalAlignment.Left };
-        private readonly TextBlock portProblem = PageParts.Text(UiText.SettingsPortRange(minimum: MinimumPort, maximum: MaximumPort));
+        private readonly TextBlock portLimits = PageParts.Caption(UiText.SettingsLimits(minimum: MinimumPort, maximum: MaximumPort));
+        private readonly SHSection advanced;
         private readonly TextBlock addresses = PageParts.Caption(string.Empty);
 
         public SettingsTab(PitrigPlugin plugin, Action<Action<PluginSettings>> change)
@@ -38,12 +41,10 @@ namespace Pitrig.SimHub
                 if (arguments.Key == Key.Enter) ChangePort();
             };
             port.LostFocus += (sender, arguments) => ChangePort();
-            portProblem.Foreground = PageParts.ProblemBrush;
-            portProblem.Visibility = Visibility.Collapsed;
-            var advanced = PageParts.Section(UiText.SettingsAdvanced,
+            advanced = PageParts.Section(UiText.SettingsAdvanced,
                 AdaptivePanel.Row(
-                    SettingRows.Label(UiText.SettingsListenPort, PageParts.Caption(UiText.SettingsListenPortHint), addresses, portProblem),
-                    port));
+                    SettingRows.Label(UiText.SettingsListenPort, PageParts.Caption(UiText.SettingsListenPortHint), addresses),
+                    PageParts.Stack(port, portLimits)));
             advanced.Expandable = true;
             advanced.IsExpanded = false;
             var rows = new SettingRows(plugin, change);
@@ -67,6 +68,17 @@ namespace Pitrig.SimHub
 
         public UIElement Content { get; }
 
+        public void RevealPort()
+        {
+            advanced.IsExpanded = true;
+            port.Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
+            {
+                port.BringIntoView();
+                port.Focus();
+                port.SelectAll();
+            }));
+        }
+
         public void Show()
         {
             lovely.Show();
@@ -76,7 +88,7 @@ namespace Pitrig.SimHub
         {
             var valid = int.TryParse(port.Text.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var number) &&
                         number >= MinimumPort && number <= MaximumPort;
-            portProblem.Visibility = valid ? Visibility.Collapsed : Visibility.Visible;
+            NumberField.Flag(portLimits, !valid);
             if (valid && number != plugin.Settings.Port) change(settings => settings.Port = number);
         }
 

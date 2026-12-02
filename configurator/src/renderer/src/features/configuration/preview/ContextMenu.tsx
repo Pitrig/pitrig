@@ -121,7 +121,7 @@ function Entry({
       }}
     >
       <EntryLabel checked={checked}>{entry.label}</EntryLabel>
-      {entry.kind === 'item' && entry.hint ? (
+      {entry.hint ? (
         <span className="text-muted-foreground">{entry.hint}</span>
       ) : null}
     </button>

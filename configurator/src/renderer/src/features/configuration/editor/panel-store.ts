@@ -4,13 +4,13 @@ import type { LayoutFit } from '@shared/layout-transfer'
 
 const STORAGE_KEY = 'pitrig.editor.panels'
 
-const MINIMUM_INSPECTOR_WIDTH_PX = 288
-const MAXIMUM_INSPECTOR_WIDTH_PX = 560
-const DEFAULT_INSPECTOR_WIDTH_PX = 352
+export const MINIMUM_INSPECTOR_WIDTH_PX = 288
+export const MAXIMUM_INSPECTOR_WIDTH_PX = 560
+export const DEFAULT_INSPECTOR_WIDTH_PX = 352
 
-const MINIMUM_LAYERS_HEIGHT_PX = 120
-const MAXIMUM_LAYERS_HEIGHT_PX = 720
-const DEFAULT_LAYERS_HEIGHT_PX = 260
+export const MINIMUM_LAYERS_HEIGHT_PX = 120
+export const MAXIMUM_LAYERS_HEIGHT_PX = 720
+export const AUTOMATIC_LAYERS_HEIGHT = 0
 
 export type TemplateSort = 'size' | 'name'
 
@@ -26,6 +26,7 @@ interface PersistedPanels {
 interface EditorPanelStore extends PersistedPanels {
   setInspectorWidth: (px: number) => void
   setLayersHeight: (px: number) => void
+  resetLayersHeight: () => void
   setTransferFit: (fit: LayoutFit) => void
   setTemplateSort: (sort: TemplateSort) => void
   setTemplateBoard: (board: string) => void
@@ -48,7 +49,7 @@ function booleanRecord(value: unknown): Record<string, boolean> {
 
 const DEFAULTS: PersistedPanels = {
   inspectorWidth: DEFAULT_INSPECTOR_WIDTH_PX,
-  layersHeight: DEFAULT_LAYERS_HEIGHT_PX,
+  layersHeight: AUTOMATIC_LAYERS_HEIGHT,
   transferFit: 'contain',
   templateSort: 'size',
   templateBoard: '',
@@ -66,11 +67,14 @@ function restore(): PersistedPanels {
         MINIMUM_INSPECTOR_WIDTH_PX,
         MAXIMUM_INSPECTOR_WIDTH_PX
       ),
-      layersHeight: clamp(
-        numberOr(stored.layersHeight, DEFAULTS.layersHeight),
-        MINIMUM_LAYERS_HEIGHT_PX,
-        MAXIMUM_LAYERS_HEIGHT_PX
-      ),
+      layersHeight:
+        numberOr(stored.layersHeight, AUTOMATIC_LAYERS_HEIGHT) > 0
+          ? clamp(
+              numberOr(stored.layersHeight, AUTOMATIC_LAYERS_HEIGHT),
+              MINIMUM_LAYERS_HEIGHT_PX,
+              MAXIMUM_LAYERS_HEIGHT_PX
+            )
+          : AUTOMATIC_LAYERS_HEIGHT,
       transferFit: stored.transferFit === 'stretch' ? 'stretch' : DEFAULTS.transferFit,
       templateSort: stored.templateSort === 'name' ? 'name' : DEFAULTS.templateSort,
       templateBoard:
@@ -88,6 +92,7 @@ export const useEditorPanelStore = create<EditorPanelStore>((set) => ({
     set({ inspectorWidth: clamp(px, MINIMUM_INSPECTOR_WIDTH_PX, MAXIMUM_INSPECTOR_WIDTH_PX) }),
   setLayersHeight: (px) =>
     set({ layersHeight: clamp(px, MINIMUM_LAYERS_HEIGHT_PX, MAXIMUM_LAYERS_HEIGHT_PX) }),
+  resetLayersHeight: () => set({ layersHeight: AUTOMATIC_LAYERS_HEIGHT }),
   setTransferFit: (transferFit) => set({ transferFit }),
   setTemplateSort: (templateSort) => set({ templateSort }),
   setTemplateBoard: (templateBoard) => set({ templateBoard }),

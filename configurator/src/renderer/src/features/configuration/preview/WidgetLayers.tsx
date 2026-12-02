@@ -1,7 +1,8 @@
-import { useId, useMemo } from 'react'
+import { useContext, useId, useMemo } from 'react'
 
 import type { PreviewLayer } from './canvas-geometry'
-import { createPreviewValues, type PreviewValues } from './preview-values'
+import { SAMPLE_PREVIEW_VALUES, createPreviewValues, type PreviewValues } from './preview-values'
+import { SampledPreview } from './sampled-preview'
 import { WidgetBody } from './WidgetBody'
 
 export function WidgetLayers({
@@ -15,7 +16,8 @@ export function WidgetLayers({
 }): React.JSX.Element {
   const prefix = useId()
   const placeholders = useMemo(() => createPreviewValues(), [])
-  const values = shown ?? placeholders
+  const sampled = useContext(SampledPreview)
+  const values = shown ?? (sampled ? SAMPLE_PREVIEW_VALUES : placeholders)
   return (
     <g opacity={opacity} pointerEvents={shown ? 'none' : undefined}>
       {layers.map((layer, layerIndex) => {

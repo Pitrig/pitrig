@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
@@ -7,7 +8,7 @@ using System.Threading;
 
 namespace Pitrig.SimHub
 {
-    internal sealed class BoardManager
+    internal sealed partial class BoardManager
     {
         private const int TickMs = 250;
         private const int StartDelayMs = 2000;
@@ -16,6 +17,8 @@ namespace Pitrig.SimHub
         private const int LostRetryMs = 1000;
         private const int StopTimeoutMs = 3000;
         private const int NativeBaudRate = 921600;
+        private const int SilentRetryMs = 30000;
+        private const int NativeSilentTries = 3;
 
         private readonly FieldValues values;
         private readonly ConfiguratorLink link;
@@ -29,6 +32,9 @@ namespace Pitrig.SimHub
         private readonly Dictionary<string, int[]> lastFields = new Dictionary<string, int[]>(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, ByteRate> samples = new Dictionary<string, ByteRate>(StringComparer.OrdinalIgnoreCase);
         private readonly PortMemory ports = new PortMemory();
+        private readonly Dictionary<string, int> silentTries = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        private readonly ConcurrentQueue<string> tryNow = new ConcurrentQueue<string>();
+        private List<SilentStatus> silentView = new List<SilentStatus>();
         private readonly HashSet<string> busy = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         private HashSet<string> present = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         private Dictionary<string, PortKind> kinds = new Dictionary<string, PortKind>(StringComparer.OrdinalIgnoreCase);
@@ -142,6 +148,7 @@ namespace Pitrig.SimHub
             Release(desired.Holds);
             if (desired.Wiring != null) foreach (var port in desired.Holds) inputs.Map(port, desired.Wiring);
             foreach (var release in link.TakeReleases()) Learn(release);
+            while (tryNow.TryDequeue(out var port)) retryAt.Remove(port);
             Reap(now);
             if (now >= nextScan)
             {
@@ -150,6 +157,7 @@ namespace Pitrig.SimHub
             }
             if (now >= startAt) Open(desired.Holds, now);
             Measure(now);
+            PublishSilent();
             link.Report(Status(desired));
         }
 
@@ -169,8 +177,8 @@ namespace Pitrig.SimHub
         private void Learn(LinkRelease release)
         {
             remember(new KnownPort { Name = release.Port, BaudRate = release.BaudRate });
-            ports.Clear(release.Port);
             retryAt.Remove(release.Port);
+            silentTries.Remove(release.Port);
             lock (gate)
             {
                 busy.Remove(release.Port);
@@ -205,13 +213,16 @@ namespace Pitrig.SimHub
                 switch (session.State)
                 {
                     case BoardState.Silent:
+                        lock (gate) busy.Remove(port);
                         ports.Silent(port);
+                        retryAt[port] = now + SilentDelay(port);
                         break;
                     case BoardState.Busy:
                         lock (gate) busy.Add(port);
                         retryAt[port] = now + BusyRetryMs;
                         break;
                     case BoardState.Lost:
+                        lock (gate) busy.Remove(port);
                         retryAt[port] = now + LostRetryMs;
                         PluginLog.Info(port + " lost: " + session.Problem);
                         break;
@@ -226,6 +237,8 @@ namespace Pitrig.SimHub
             {
                 inputs.Forget(gone);
                 ports.Gone(gone);
+                silentTries.Remove(gone);
+                retryAt.Remove(gone);
                 lock (gate) busy.Remove(gone);
             }
             if (!names.SetEquals(present)) kinds = BoardPorts.Kinds(names);
@@ -237,7 +250,7 @@ namespace Pitrig.SimHub
             var known = knownPorts();
             foreach (var name in present)
             {
-                if (holds.Contains(name) || ports.IsSilent(name)) continue;
+                if (holds.Contains(name)) continue;
                 if (retryAt.TryGetValue(name, out var at) && now < at) continue;
                 lock (gate)
                 {
@@ -251,47 +264,10 @@ namespace Pitrig.SimHub
                 handedFields.TryGetValue(name, out var fields);
                 handedFields.Remove(name);
                 lastFields.TryGetValue(name, out var previous);
-                lock (gate) busy.Remove(name);
                 PluginTrace.Event(name, $"opening at {baudRate} baud, {kind}");
                 var session = new BoardSession(name, baudRate, fields, previous, values, inputs, ports);
                 lock (gate) sessions.Add(session);
                 session.Start();
-            }
-        }
-
-        private void Measure(double now)
-        {
-            lock (gate)
-            {
-                foreach (var session in sessions)
-                {
-                    if (!samples.TryGetValue(session.PortName, out var sample))
-                    {
-                        sample = new ByteRate();
-                        samples[session.PortName] = sample;
-                    }
-                    sample.Update(session.BytesSent, now);
-                }
-            }
-        }
-
-        private string Status(LinkDesired desired)
-        {
-            var boards = new List<string>();
-            var released = new List<string>();
-            lock (gate)
-            {
-                foreach (var session in sessions)
-                {
-                    boards.Add(string.Format(CultureInfo.InvariantCulture, "{0}@{1}:{2}", session.PortName,
-                        session.BaudRate, session.Board));
-                }
-                released.AddRange(desired.Holds.Where(port =>
-                    !sessions.Any(session => string.Equals(session.PortName, port, StringComparison.OrdinalIgnoreCase))));
-                return "ack=" + desired.Sequence.ToString(CultureInfo.InvariantCulture) +
-                       "\nboards=" + string.Join(",", boards) +
-                       "\nreleased=" + string.Join(",", released) +
-                       "\nbusy=" + string.Join(",", busy) + "\n";
             }
         }
     }

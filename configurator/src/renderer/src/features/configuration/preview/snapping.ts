@@ -20,7 +20,7 @@ export interface SnapField {
   inner?: Placement
 }
 
-export type SnapMode = 'all' | 'grid' | 'none'
+export type SnapMode = 'all' | 'none'
 
 export interface SnapPreferences {
   grid: number
@@ -154,12 +154,17 @@ export function resolveMove(
   dy: number,
   field: SnapField,
   display: DisplayDescriptor,
-  preferences: SnapPreferences
+  preferences: SnapPreferences,
+  held?: 'x' | 'y'
 ): SnapResolution {
   const moving = { ...original, x: original.x + dx, y: original.y + dy }
   const edges = edgesOf(field, display)
-  const horizontal = resolveAxis(moving.x, moving, 'x', edges.x, field, preferences)
-  const vertical = resolveAxis(moving.y, moving, 'y', edges.y, field, preferences)
+  const along = (axis: 'x' | 'y'): AxisResolution =>
+    axis === held
+      ? { start: original[axis], gaps: [], highlighted: [] }
+      : resolveAxis(moving[axis], moving, axis, edges[axis], field, preferences)
+  const horizontal = along('x')
+  const vertical = along('y')
   const placement = {
     ...original,
     ...clampToDisplay(horizontal.start, vertical.start, original.width, original.height, display)

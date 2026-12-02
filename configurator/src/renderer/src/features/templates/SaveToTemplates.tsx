@@ -27,24 +27,7 @@ import { WidgetThumbnail } from './WidgetThumbnail'
 import { t } from '@shared/ui-text'
 import { confirmAction } from '@/components/ui/confirm-store'
 
-export function SaveToTemplatesButton(): React.JSX.Element {
-  const [open, setOpen] = useState(false)
-  const hasLocalDraft = useDeviceStore((state) => state.hasLocalDraft)
-  return (
-    <>
-      <Button
-        variant="outline"
-        disabled={!hasLocalDraft}
-        title={t('templates.saveToTemplates.keepThisDashboardOrThe')}
-        onClick={() => setOpen(true)}
-      >
-        {t('templates.dashboardSection.saveToTemplates')}</Button>
-      {open ? <SaveToTemplatesDialog onClose={() => setOpen(false)} /> : null}
-    </>
-  )
-}
-
-function SaveToTemplatesDialog({ onClose }: { onClose: () => void }): React.JSX.Element {
+export function SaveToTemplatesDialog({ onClose }: { onClose: () => void }): React.JSX.Element {
   const draft = useDeviceStore((state) => state.draft)
   const selection = useDashboardEditorStore((state) => state.selection)
   const refresh = useTemplatesStore((state) => state.refresh)
@@ -106,6 +89,7 @@ function SaveToTemplatesDialog({ onClose }: { onClose: () => void }): React.JSX.
         setError(result.error.message)
         return
       }
+      if (kind === 'dashboard') useTemplateSettingsStore.getState().markSaved()
       forget(id, kind)
       await refresh()
       onClose()

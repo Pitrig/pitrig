@@ -3,7 +3,9 @@ import { t } from '@shared/ui-text'
 import { confirmAction } from '@/components/ui/confirm-store'
 import { bridgeErrorMessage, operationErrorMessage } from '@/features/device/bridge-errors'
 import { useDashboardEditorStore } from '@/features/configuration/dashboard-editor'
+import { dashboardForSave } from '@/features/configuration/editor/template-settings-focus'
 import { formatConfiguration, useDeviceStore } from '@/features/device/device-store'
+import { hasUnsavedWork } from '@/features/device/unsaved-work'
 import { validateConfigurationDocument } from '@shared/configuration-validate'
 import { newerDocumentsReason } from '@shared/newer-documents'
 import {
@@ -23,6 +25,7 @@ import {
 import { adoptOpenedDashboard } from '@/features/dashboard-files/open-dashboard'
 import { useOpenReportStore } from '@/features/dashboard-files/open-report-store'
 import { boardLabel, fitOutcome } from './board-labels'
+import { useStartStore } from './preview/start-store'
 
 export type ActionFeedback = { kind: 'success' | 'error'; message: string }
 
@@ -30,12 +33,12 @@ function adoptNewDocument(configuration: DeviceConfiguration, fileName?: string)
   useDeviceStore.getState().replaceLocalDraft(applyBoardTransportDefaults(configuration), fileName)
   useDashboardEditorStore.getState().resetEditorState()
   useOpenReportStore.getState().dismiss()
+  useStartStore.getState().reset()
 }
 
 export async function createConfiguration(board: PitrigBoardId): Promise<ActionFeedback> {
-  const { hasLocalDraft } = useDeviceStore.getState()
   if (
-    hasLocalDraft &&
+    hasUnsavedWork() &&
     !(await confirmAction(t('dashboard.configurationActions.discardTheCurrentLocalDraft')))
   ) {
     return { kind: 'error', message: t('dashboard.configurationActions.keptTheCurrentDraft') }
@@ -45,8 +48,7 @@ export async function createConfiguration(board: PitrigBoardId): Promise<ActionF
 }
 
 export async function openConfigurationFile(): Promise<ActionFeedback | undefined> {
-  const { hasLocalDraft } = useDeviceStore.getState()
-  if (hasLocalDraft && !(await confirmAction(t('dashboard.configurationActions.discardTheCurrentLocalDraft2')))) {
+  if (hasUnsavedWork() && !(await confirmAction(t('dashboard.configurationActions.discardTheCurrentLocalDraft2')))) {
     return undefined
   }
   try {
@@ -65,7 +67,7 @@ export async function openConfigurationFile(): Promise<ActionFeedback | undefine
 }
 
 export async function saveConfigurationFile(): Promise<ActionFeedback | undefined> {
-  const { draft } = useDeviceStore.getState()
+  const draft = dashboardForSave()
   if (!draft) return { kind: 'error', message: t('dashboard.configurationActions.thereIsNoConfigurationTo') }
   try {
     const result = await window.pitrig.saveConfigurationFile({
@@ -74,7 +76,7 @@ export async function saveConfigurationFile(): Promise<ActionFeedback | undefine
     writeEventLog('Configuration file save completed', result)
     if (!result.ok) return { kind: 'error', message: result.error.message }
     if (!result.value.saved) return undefined
-    useDeviceStore.getState().setDraftFileName(result.value.fileName)
+    useDeviceStore.getState().markDraftWritten(draft, result.value.fileName)
     return { kind: 'success', message: `${result.value.fileName ?? 'Configuration'} saved.` }
   } catch (error) {
     return { kind: 'error', message: bridgeErrorMessage(error) }
@@ -82,8 +84,7 @@ export async function saveConfigurationFile(): Promise<ActionFeedback | undefine
 }
 
 export async function openSavedConfiguration(id: string): Promise<ActionFeedback> {
-  const { hasLocalDraft } = useDeviceStore.getState()
-  if (hasLocalDraft && !(await confirmAction(t('dashboard.configurationActions.discardTheCurrentLocalDraft3', { id: id })))) {
+  if (hasUnsavedWork() && !(await confirmAction(t('dashboard.configurationActions.discardTheCurrentLocalDraft3', { id: id })))) {
     return { kind: 'error', message: t('dashboard.configurationActions.keptTheCurrentDraft') }
   }
   const result = await window.pitrig.readSavedConfiguration({ id })
@@ -93,8 +94,7 @@ export async function openSavedConfiguration(id: string): Promise<ActionFeedback
 }
 
 export async function openRecentConfiguration(path: string): Promise<ActionFeedback> {
-  const { hasLocalDraft } = useDeviceStore.getState()
-  if (hasLocalDraft && !(await confirmAction(t('dashboard.configurationActions.discardTheCurrentLocalDraft4')))) {
+  if (hasUnsavedWork() && !(await confirmAction(t('dashboard.configurationActions.discardTheCurrentLocalDraft4')))) {
     return { kind: 'error', message: t('dashboard.configurationActions.keptTheCurrentDraft') }
   }
   const result = await window.pitrig.readRecentConfiguration({ path })

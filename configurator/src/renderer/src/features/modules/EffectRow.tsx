@@ -1,7 +1,7 @@
-import { ArrowDown, ArrowUp, Copy, Pause, Play, TriangleAlert } from 'lucide-react'
+import { ArrowDown, ArrowUp, Copy, GripVertical, Pause, Play, TriangleAlert } from 'lucide-react'
 
 import type { HardwareDeviceConfiguration, LedEffect } from '@shared/configuration-schema'
-import { RemoveButton } from '@/features/configuration/inspector/widget-editors'
+import { RemoveButton } from './RemoveButton'
 import { t } from '@shared/ui-text'
 import { layerName } from './layer-name'
 import { runLabel } from './layer-lamps'
@@ -9,7 +9,7 @@ import { warningText, type LayerWarning } from './layer-warnings'
 import { layerColor } from './layer-color'
 import { LayerThumb } from './LayerThumb'
 
-const ICON_BUTTON = 'rounded p-1 text-muted-foreground hover:bg-white/5 disabled:opacity-30'
+const ICON_BUTTON = 'flex size-7 items-center justify-center rounded text-muted-foreground hover:bg-white/5 disabled:opacity-30'
 
 export interface EffectRowProps {
   device: HardwareDeviceConfiguration
@@ -23,6 +23,11 @@ export interface EffectRowProps {
   lamps: ReadonlySet<number>
   onPick: (event: React.MouseEvent) => void
   onPlay: () => void
+  dropping: boolean
+  onDragStart: () => void
+  onDragEnd: () => void
+  onDragOver: () => void
+  onDrop: () => void
   onUp: () => void
   onDown: () => void
   onDuplicate: () => void
@@ -41,6 +46,11 @@ export function EffectRow({
   lamps,
   onPick,
   onPlay,
+  dropping,
+  onDragStart,
+  onDragEnd,
+  onDragOver,
+  onDrop,
   onUp,
   onDown,
   onDuplicate,
@@ -51,8 +61,30 @@ export function EffectRow({
   const note = warnings.map((warning) => warningText(warning, device.effects ?? [])).join(' ')
   return (
     <div
-      className={`flex items-center gap-1 rounded px-1 py-0.5 ${selected ? 'bg-sky-500/15' : 'hover:bg-white/5'}`}
+      className={`flex items-center gap-1 rounded px-1 py-0.5 ${selected ? 'bg-sky-500/15' : 'hover:bg-white/5'} ${dropping ? 'ring-2 ring-sky-400' : ''}`}
+      onDragOver={(event) => {
+        event.preventDefault()
+        onDragOver()
+      }}
+      onDrop={(event) => {
+        event.preventDefault()
+        onDrop()
+      }}
     >
+      <span
+        draggable
+        title={t('modules.effectRow.dragToReorder')}
+        aria-hidden="true"
+        className="flex h-7 w-4 flex-none cursor-grab items-center justify-center text-muted-foreground"
+        onDragStart={(event) => {
+          event.dataTransfer.effectAllowed = 'move'
+          event.dataTransfer.setData('text/plain', name)
+          onDragStart()
+        }}
+        onDragEnd={onDragEnd}
+      >
+        <GripVertical className="size-3.5" />
+      </span>
       <button
         type="button"
         className="flex min-w-0 flex-1 items-center gap-1 truncate text-left text-xs"
@@ -80,7 +112,7 @@ export function EffectRow({
             : t('modules.effectList.previewIndex', { index: name })
         }
         title={t('modules.effectList.playsThisLayerInThe')}
-        className={`rounded p-1 ${playing ? 'bg-sky-500/25 text-sky-300' : 'text-muted-foreground hover:bg-white/5'}`}
+        className={`flex size-7 items-center justify-center rounded ${playing ? 'bg-sky-500/25 text-sky-300' : 'text-muted-foreground hover:bg-white/5'}`}
         onClick={onPlay}
       >
         {playing ? <Pause className="size-3.5" /> : <Play className="size-3.5" />}

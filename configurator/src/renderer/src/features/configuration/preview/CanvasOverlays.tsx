@@ -116,36 +116,6 @@ export function TargetOutline({ boxes, zoom }: { boxes: readonly Placement[]; zo
   )
 }
 
-export function MeasureBadge({
-  placement,
-  mode,
-  display,
-  zoom
-}: {
-  placement: Placement
-  mode: 'move' | 'resize'
-  display: DisplayDescriptor
-  zoom: number
-}): React.JSX.Element {
-  const text =
-    mode === 'move'
-      ? `${placement.x}, ${placement.y}`
-      : `${placement.width} × ${placement.height}`
-  const width = (text.length * 6 + 10) / zoom
-  const height = 16 / zoom
-  const below = placement.y + placement.height + 6 / zoom
-  const y = below + height <= display.height ? below : placement.y - height - 6 / zoom
-  const x = Math.min(Math.max(placement.x, 0), Math.max(0, display.width - width))
-  return (
-    <g pointerEvents="none">
-      <rect x={x} y={y} width={width} height={height} rx={3 / zoom} fill="#0F172A" fillOpacity={0.9} stroke={SELECTION_COLOR} strokeWidth={1 / zoom} />
-      <text x={x + 5 / zoom} y={y + height / 2} fill="#E0F2FE" fontSize={10 / zoom} dominantBaseline="middle">
-        {text}
-      </text>
-    </g>
-  )
-}
-
 export function HitArea({ placement }: { placement?: Placement }): React.JSX.Element | null {
   return placement ? <rect {...placement} fill="transparent" className="cursor-move" /> : null
 }
@@ -161,38 +131,102 @@ const HANDLE_CURSORS: Record<ResizeMode, string> = {
   w: 'ew-resize'
 }
 
+const HANDLE_SIZE_PX = 10
+const HIT_SIZE_PX = 16
+const SHORT_SIDE_PX = 48
+const OUTSIDE_PX = 9
+
+interface Handle {
+  mode: ResizeMode
+  x: number
+  y: number
+}
+
+function handlesOf(placement: Placement, scale: number): Handle[] {
+  const shortWide = placement.width * scale < SHORT_SIDE_PX
+  const shortTall = placement.height * scale < SHORT_SIDE_PX
+  const out = OUTSIDE_PX / scale
+  const modes: ResizeMode[] = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w']
+  return modes
+    .filter((mode) => !(shortWide && (mode === 'n' || mode === 's')))
+    .filter((mode) => !(shortTall && (mode === 'e' || mode === 'w')))
+    .map((mode) => {
+      const x = mode.includes('w')
+        ? placement.x - (shortWide ? out : 0)
+        : mode.includes('e')
+          ? placement.x + placement.width + (shortWide ? out : 0)
+          : placement.x + placement.width / 2
+      const y = mode.includes('n')
+        ? placement.y - (shortTall ? out : 0)
+        : mode.includes('s')
+          ? placement.y + placement.height + (shortTall ? out : 0)
+          : placement.y + placement.height / 2
+      return { mode, x, y }
+    })
+}
+
 export function SelectionFrame({
   placement,
-  zoom,
+  scale,
   group,
   onResize
 }: {
   placement: Placement
-  zoom: number
+  scale: number
   group?: boolean
   onResize: (event: React.PointerEvent<SVGElement>, mode: ResizeMode) => void
 }): React.JSX.Element {
-  const points: Array<[ResizeMode, number, number]> = [
-    ['nw', placement.x, placement.y], ['n', placement.x + placement.width / 2, placement.y],
-    ['ne', placement.x + placement.width, placement.y], ['e', placement.x + placement.width, placement.y + placement.height / 2],
-    ['se', placement.x + placement.width, placement.y + placement.height], ['s', placement.x + placement.width / 2, placement.y + placement.height],
-    ['sw', placement.x, placement.y + placement.height], ['w', placement.x, placement.y + placement.height / 2]
-  ]
+  const px = 1 / scale
   return <g aria-label={group ? t('canvas.canvasOverlays.selectedWidgetsBounds') : t('canvas.canvasOverlays.selectedWidgetBounds')}>
-    <rect {...placement} fill="none" stroke={SELECTION_COLOR} strokeWidth={2 / zoom} strokeDasharray={`${5 / zoom} ${3 / zoom}`} pointerEvents="none" />
-    {points.map(([mode, cx, cy]) => (
-      <rect
-        key={mode}
-        x={cx - 4 / zoom}
-        y={cy - 4 / zoom}
-        width={8 / zoom}
-        height={8 / zoom}
-        fill={group ? '#0F172A' : '#0EA5E9'}
-        stroke="#E0F2FE"
-        strokeWidth={1.5 / zoom}
-        style={{ cursor: HANDLE_CURSORS[mode] }}
-        onPointerDown={(event) => onResize(event, mode)}
-      />
+    <rect {...placement} fill="none" stroke={SELECTION_COLOR} strokeWidth={2 * px} strokeDasharray={`${5 * px} ${3 * px}`} pointerEvents="none" />
+    {handlesOf(placement, scale).map(({ mode, x, y }) => (
+      <g key={mode} style={{ cursor: HANDLE_CURSORS[mode] }} onPointerDown={(event) => onResize(event, mode)}>
+        <rect x={x - (HIT_SIZE_PX / 2) * px} y={y - (HIT_SIZE_PX / 2) * px} width={HIT_SIZE_PX * px} height={HIT_SIZE_PX * px} fill="transparent" />
+        <rect
+          x={x - (HANDLE_SIZE_PX / 2) * px}
+          y={y - (HANDLE_SIZE_PX / 2) * px}
+          width={HANDLE_SIZE_PX * px}
+          height={HANDLE_SIZE_PX * px}
+          fill={group ? '#0F172A' : '#0EA5E9'}
+          stroke="#E0F2FE"
+          strokeWidth={1.5 * px}
+          pointerEvents="none"
+        />
+      </g>
     ))}
   </g>
+}
+
+export function LockBadge({
+  placement,
+  scale,
+  label,
+  onUnlock
+}: {
+  placement: Placement
+  scale: number
+  label: string
+  onUnlock: () => void
+}): React.JSX.Element {
+  const size = 18
+  const x = placement.x + placement.width - (size + 3) / scale
+  const y = placement.y + 3 / scale
+  return (
+    <g
+      role="button"
+      aria-label={label}
+      transform={`translate(${x} ${y}) scale(${1 / scale})`}
+      style={{ cursor: 'pointer' }}
+      onPointerDown={(event) => {
+        event.stopPropagation()
+        event.preventDefault()
+      }}
+      onClick={onUnlock}
+    >
+      <title>{label}</title>
+      <rect width={size} height={size} rx={4} fill="#0F172A" fillOpacity={0.92} stroke={SELECTION_COLOR} strokeWidth={1} />
+      <rect x={5} y={9} width={8} height={6} rx={1} fill="#E0F2FE" />
+      <path d="M7 9V7a2 2 0 0 1 4 0v2" fill="none" stroke="#E0F2FE" strokeWidth={1.5} />
+    </g>
+  )
 }

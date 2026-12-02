@@ -118,8 +118,8 @@ export function GeometryEditor({ selection, type, placement, zIndex }: { selecti
         })}
       >
         <div className="grid grid-cols-2 gap-1">
-          <NumberInput title="X" value={placement?.x ?? 0} min={0} onChange={(value) => update('x', value)} />
-          <NumberInput title="Y" value={placement?.y ?? 0} min={0} onChange={(value) => update('y', value)} />
+          <NumberInput title="X" value={placement?.x ?? 0} onChange={(value) => update('x', value)} />
+          <NumberInput title="Y" value={placement?.y ?? 0} onChange={(value) => update('y', value)} />
         </div>
         <div className="grid grid-cols-2 gap-1 pt-0.5 text-[10px] text-muted-foreground"><span>X</span><span>Y</span></div>
       </PropertyRow>

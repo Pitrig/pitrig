@@ -206,9 +206,10 @@ using it.
   most thirty-two indices a frame and a second telemetry read per layer, since
   the gate pass runs before the order is known.
 - The configurator's layer profiles (shift lights, flags, ABS, traction
-  control, pit limiter, DRS, link-lost) are configurator data: each expands to
-  plain `LedEffect` entries over the contract above, generating flag artwork
-  into `sprites` on a matrix — a moving picture takes as many frames as the
+  control, pit limiter, DRS, link-lost, low fuel, pit now) are configurator
+  data: each expands to plain `LedEffect` entries over the contract above,
+  generating flag artwork into `sprites` on a matrix — a moving picture takes as
+  many frames as the
   1024-digit budget holds, sixteen of eight by eight or four of sixteen by
   sixteen — and the firmware knows nothing of them. With no game attached, a
   played layer holds each colour rule's threshold in turn and cycles a gear

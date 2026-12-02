@@ -4,6 +4,7 @@ import { screensOf } from '@shared/configuration-access'
 import { BOARD_PROFILES, type PitrigBoardId } from '@shared/device'
 
 import { PreviewImageOverrides } from '@/features/configuration/preview/preview-assets'
+import { SampledPreview } from '@/features/configuration/preview/sampled-preview'
 import { ScreenGallery } from './ScreenGallery'
 import { useTemplatesStore } from './templates-store'
 import { t } from '@shared/ui-text'
@@ -39,7 +40,9 @@ export function DashboardThumbnail({
   }
   return (
     <PreviewImageOverrides.Provider value={images}>
-      <ScreenGallery screens={screens} display={display} configuration={document} className={className} />
+      <SampledPreview.Provider value>
+        <ScreenGallery screens={screens} display={display} configuration={document} className={className} />
+      </SampledPreview.Provider>
     </PreviewImageOverrides.Provider>
   )
 }

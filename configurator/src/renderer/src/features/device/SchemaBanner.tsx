@@ -4,13 +4,16 @@ import { Button } from '@/components/ui/button'
 import { useWorkspaceStore } from '@/app/workspace/workspace-store'
 
 import { CONFIGURATION_SCHEMA_VERSION } from '@shared/configuration-schema'
-import { useDeviceStore } from './device-store'
+import { UpdateAppButton } from './UpdateAppButton'
+import { useHeldSession } from './use-held-session'
 import { t } from '@shared/ui-text'
 
 export function SchemaBanner(): React.JSX.Element | null {
-  const schema = useDeviceStore((state) => state.session?.info.schemaVersion)
-  const newer = useDeviceStore((state) => (state.session?.newerDocuments.length ?? 0) > 0)
+  const session = useHeldSession()
+  const schema = session?.info.schemaVersion
+  const newer = (session?.newerDocuments.length ?? 0) > 0
   if (schema === undefined || schema === CONFIGURATION_SCHEMA_VERSION || newer) return null
+  const boardNewer = schema > CONFIGURATION_SCHEMA_VERSION
 
   return (
     <div
@@ -19,12 +22,20 @@ export function SchemaBanner(): React.JSX.Element | null {
     >
       <CircleArrowUp aria-hidden="true" className="mt-0.5 size-4 flex-none" />
       <div className="min-w-0 flex-1">
-        <p className="font-semibold text-sky-100">{t('device.schemaBanner.updateTheBoardFirmware')}</p>
+        <p className="font-semibold text-sky-100">
+          {boardNewer
+            ? t('device.schemaBanner.boardNewerTitle')
+            : t('device.schemaBanner.updateTheBoardFirmware')}
+        </p>
         <p className="mt-0.5 text-sky-200/90">
-          {t('device.schemaBanner.explanation', { schema, expected: CONFIGURATION_SCHEMA_VERSION })}
+          {boardNewer
+            ? t('device.schemaBanner.boardNewerExplanation')
+            : t('device.schemaBanner.explanation', { schema, expected: CONFIGURATION_SCHEMA_VERSION })}
         </p>
       </div>
-      {schema < CONFIGURATION_SCHEMA_VERSION ? (
+      {boardNewer ? (
+        <UpdateAppButton />
+      ) : (
         <Button
           className="h-7 flex-none"
           variant="outline"
@@ -32,7 +43,7 @@ export function SchemaBanner(): React.JSX.Element | null {
         >
           {t('updates.banner.openFirmware')}
         </Button>
-      ) : null}
+      )}
     </div>
   )
 }
