@@ -21,7 +21,7 @@ board** does that for you, and nothing is erased. A partition table change needs
 a cable flash and erases the configuration, fonts and images. The first line of
 a release says when either applies.
 
-## Unreleased
+## 0.6.0 — 2026-12-03 — firmware 0.6.0
 
 The configuration schema rises to 29, and the partition table is the same: after the board update, **Update board** saves the configuration again and nothing is erased. Dashboards with shared layers or a table need the new firmware, and so do dashboards that use the new fields, the `unavailable` rule, a sign-free number, the new clock parts or lap format, a screen out of the swipe order, a rule on silent telemetry, a change step, a following map, a colour with alpha or a slot page kept in the cycle by a rule. The flags and the standings now travel as one number and eight packed rows, so a board and the SimHub plugin must both come from this release: an older board with this plugin shows no flags or standings, and an older plugin leaves them empty on a new board. Telemetry fields are renamed and tidied up: files, templates and dashboards convert themselves when they open, and a board's saved dashboard converts when this configurator connects, with the old copy kept in Configs. Restart SimHub after the update: an older plugin leaves the new and changed fields empty and shows SimHub's °F and gallons as °C and litres. Temperatures reach the board in °C and fuel in litres: choose "as in SimHub" for a number that should follow SimHub's °F or gallons.
 
