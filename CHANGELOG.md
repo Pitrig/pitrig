@@ -23,7 +23,7 @@ a release says when either applies.
 
 ## Unreleased
 
-Dashboards with an image that plays its frames, such as the two Endurance templates, need the new firmware: an older board refuses them and the configurator says so.
+Dashboards with an image that plays its frames, such as the two Endurance templates, need the new firmware: an older board refuses them. The configurator stops a save to a board on 0.5.1 or older. It shows an early 0.6.0 build as up to date: install the new firmware there with Install from a file first.
 
 **Added**
 

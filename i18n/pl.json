@@ -651,7 +651,7 @@
         "image": "Obrazy są przechowywane w bibliotece obrazów na tym komputerze, przekonwertowane do rozmiaru, w jakim są rysowane, a „Zapisz na płytce” instaluje te, które rysuje dashboard. Urządzenie nie skaluje ani nie obraca obrazów, więc dopasuj obszar widżetu do bitmapy.",
         "frame": "Którą klatkę arkusza sprite’ów narysować. Arkusz to kilka obrazów przesłanych jako jeden, więc przełączanie między nimi nic nie kosztuje na płytce, a arkusz zajmuje jedną z jej 32 pozycji zamiast jednej na każdy obraz.",
         "frameSource": "Zamiast tego wybiera klatkę na podstawie telemetrii: wartość jest zaokrąglana do liczby całkowitej i ograniczana do klatek arkusza, więc 0 to pierwsza klatka, a wszystko powyżej ostatniej zostaje na ostatniej. Tak jeden widżet rysuje bieg, flagę czy zestaw lampek zamiast stosu widżetów.",
-        "loop": "Pokazuje klatki arkusza po kolei, każdą przez czas z pola „Czas klatki”, więc obrazek porusza się bez telemetrii. Po wyłączeniu widżet pokazuje jedną klatkę. Każda zmiana klatki przerysowuje na płycie cały obrazek, więc wybierz mały.",
+        "loop": "Pokazuje klatki arkusza po kolei, każdą przez czas z pola „Czas klatki”, więc obraz porusza się bez telemetrii. Po wyłączeniu widżet pokazuje jedną klatkę. Każda zmiana klatki przerysowuje na płytce cały obraz, więc wybierz mały.",
         "recolor": "Barwi bitmapę w stronę tego koloru — dzięki temu jedna biała ikona służy we wszystkich stanach. Obraz alpha8 nie jest barwiony, tylko przyjmuje ten kolor: zawiera wyłącznie informację o kryciu i jest rysowany na biało, dopóki to ustawienie nie wskaże innego koloru.",
         "strength": "Jak mocne jest zabarwienie: od braku zmiany przy 0 do pełnego koloru zabarwienia przy 255. Obraz alpha8 je ignoruje — w nim kolor jest samym obrazem, a nie zabarwieniem na nim."
       },
@@ -992,7 +992,7 @@
       "alignment": "Wyrównanie",
       "fallback": "Tekst zastępczy",
       "fallbackColour": "Kolor zastępczy",
-      "imageHasASingleFrame": "Obraz „{image}” ma tylko jedną klatkę, więc urządzenie odrzuci ustawienie dla niego klatki lub źródła klatki.",
+      "imageHasASingleFrame": "Obraz „{image}” ma tylko jedną klatkę i nie potrzebuje ustawień klatek: wyczyść je.",
       "thisShapeHoldsNoWidgets": "Ten kształt nie zawiera widżetów. Przeciągnij na niego widżety, aby stał się kontenerem; pusty kształt z akcją to niewidoczna strefa dotyku.",
       "holdsHeldWidgetSPlaced": "Zawiera widżety ({held}) rozmieszczone względem tego obszaru.",
       "lengthSources": "Źródła: {length}",

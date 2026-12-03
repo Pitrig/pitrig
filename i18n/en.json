@@ -982,7 +982,7 @@
       "alignment": "Alignment",
       "fallback": "Fallback",
       "fallbackColour": "Fallback colour",
-      "imageHasASingleFrame": "\"{image}\" has a single frame, so the device will refuse a frame or a frame source on it.",
+      "imageHasASingleFrame": "\"{image}\" has a single frame and needs no frame settings: clear them.",
       "thisShapeHoldsNoWidgets": "This shape holds no widgets. Drag widgets onto it to make it a container; an empty one with an action is an invisible tap zone.",
       "holdsHeldWidgetSPlaced": "Holds {held} widget(s), placed relative to this box.",
       "lengthSources": "{length} sources",

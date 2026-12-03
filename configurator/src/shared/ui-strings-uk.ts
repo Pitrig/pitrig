@@ -1529,7 +1529,7 @@ export const UK_UI_STRINGS: Readonly<Record<string, string>> = {
   'inspector.widgetEditors.fallbackColour': 'Запасний колір',
   'inspector.widgetEditors.frameFrom': 'Кадр із',
   'inspector.widgetEditors.holdsHeldWidgetSPlaced': 'Містить віджетів: {held}; вони розміщуються відносно цього прямокутника.',
-  'inspector.widgetEditors.imageHasASingleFrame': '«{image}» має лише один кадр, тож пристрій не прийме для нього ні кадру, ні джерела кадру.',
+  'inspector.widgetEditors.imageHasASingleFrame': '«{image}» має лише один кадр, тож налаштування кадрів йому не потрібні: очистьте їх.',
   'inspector.widgetEditors.imageIsNowhere': '«{image}» немає ні на цьому комп’ютері, ні на платі, тож плата не прийме цей дашборд. Додайте його на сторінці «Зображення».',
   'inspector.widgetEditors.imageNotOnBoardYet': '«{image}» ще немає на платі. Його встановить команда «Зберегти на плату».',
   'inspector.widgetEditors.imageOnlyOnBoard': '«{image}» є лише на платі. На цьому комп’ютері копії немає, тож файл дашборда, яким ви поділитеся, буде без нього.',

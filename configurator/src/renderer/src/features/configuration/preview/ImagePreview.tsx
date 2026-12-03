@@ -8,7 +8,7 @@ import { contentArea } from './preview-geometry-paint'
 import { DEFAULT_BORDER_COLOR, DEFAULT_TEXT_COLOR } from './preview-theme'
 import { type PreviewStyle, type PreviewValues, lvglCenterOffset, normalizeColor } from './preview-values'
 import { WidgetFrameShape } from './frame-shape'
-import { SampledPreview } from './sampled-preview'
+import { StillPreview } from './sampled-preview'
 import { usePlayedFrame } from './use-played-frame'
 import { t } from '@shared/ui-text'
 
@@ -27,9 +27,9 @@ export function ImagePreview({
     configuration.image ? state.images[configuration.image] : undefined
   )
   const bitmap = (configuration.image ? overrides?.[configuration.image] : undefined) ?? stored
-  const sampled = useContext(SampledPreview)
+  const still = useContext(StillPreview)
   const frames = bitmap?.frameCount ?? 1
-  const playing = !sampled && configuration.sprite_loop === true && !configuration.sprite_frame_source && frames > 1
+  const playing = !still && configuration.sprite_loop === true && !configuration.sprite_frame_source && frames > 1
   const played = usePlayedFrame(playing, frames, configuration.speed_ms ?? DEFAULT_IMAGE_FRAME_MS)
   const placement = completePlacement(configuration.placement)
   if (!placement) return null
@@ -68,11 +68,11 @@ export function ImagePreview({
   const x = content.x + lvglCenterOffset(content.width, bitmap.width)
   const y = content.y + lvglCenterOffset(content.height, bitmap.height)
   const bound = values.numberFor(configuration.sprite_frame_source)
-  const still =
+  const chosen =
     frames > 1
       ? Math.min(frames - 1, Math.max(0, Math.round(bound ?? configuration.sprite_frame ?? 0)))
       : 0
-  const frame = playing ? played : still
+  const frame = playing ? played : chosen
   const strip = { height: bitmap.height * frames, offset: -frame * bitmap.height }
   const recolored = tint !== undefined && tint !== 'transparent'
   const recolorOpacity = (configuration.recolor_opa ?? 255) / 255

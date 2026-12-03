@@ -1485,7 +1485,7 @@ export const EN_UI_STRINGS: Readonly<Record<string, string>> = {
   'inspector.widgetEditors.fallbackColour': 'Fallback colour',
   'inspector.widgetEditors.frameFrom': 'Frame from',
   'inspector.widgetEditors.holdsHeldWidgetSPlaced': 'Holds {held} widget(s), placed relative to this box.',
-  'inspector.widgetEditors.imageHasASingleFrame': '"{image}" has a single frame, so the device will refuse a frame or a frame source on it.',
+  'inspector.widgetEditors.imageHasASingleFrame': '"{image}" has a single frame and needs no frame settings: clear them.',
   'inspector.widgetEditors.imageIsNowhere': '"{image}" is neither on this PC nor on the board, so the board will refuse this dashboard. Add it on the Images page.',
   'inspector.widgetEditors.imageNotOnBoardYet': '"{image}" is not on the board yet. Save to board installs it.',
   'inspector.widgetEditors.imageOnlyOnBoard': 'Only the board holds "{image}". This PC has no copy, so a shared dashboard file goes without it.',

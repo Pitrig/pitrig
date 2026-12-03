@@ -985,7 +985,7 @@
       "alignment": "Alineación",
       "fallback": "Reserva",
       "fallbackColour": "Color de reserva",
-      "imageHasASingleFrame": "«{image}» tiene un solo fotograma, así que el dispositivo rechazará que se le indique un fotograma o un origen de fotograma.",
+      "imageHasASingleFrame": "«{image}» tiene un solo fotograma y no necesita ajustes de fotogramas: bórralos.",
       "thisShapeHoldsNoWidgets": "Esta forma no contiene widgets. Arrastra widgets sobre ella para convertirla en un contenedor; una forma vacía con una acción es una zona táctil invisible.",
       "holdsHeldWidgetSPlaced": "Widgets dentro: {held}. Se colocan en relación con este recuadro.",
       "lengthSources": "Orígenes: {length}",

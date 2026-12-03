@@ -1507,7 +1507,7 @@ export const ES_UI_STRINGS: Readonly<Record<string, string>> = {
   'inspector.widgetEditors.fallbackColour': 'Color de reserva',
   'inspector.widgetEditors.frameFrom': 'Fotograma según',
   'inspector.widgetEditors.holdsHeldWidgetSPlaced': 'Widgets dentro: {held}. Se colocan en relación con este recuadro.',
-  'inspector.widgetEditors.imageHasASingleFrame': '«{image}» tiene un solo fotograma, así que el dispositivo rechazará que se le indique un fotograma o un origen de fotograma.',
+  'inspector.widgetEditors.imageHasASingleFrame': '«{image}» tiene un solo fotograma y no necesita ajustes de fotogramas: bórralos.',
   'inspector.widgetEditors.imageIsNowhere': '«{image}» no está ni en este PC ni en la placa, así que la placa rechazará este dashboard. Añádela en la página «Imágenes».',
   'inspector.widgetEditors.imageNotOnBoardYet': '«{image}» todavía no está en la placa. «Guardar en la placa» la instala.',
   'inspector.widgetEditors.imageOnlyOnBoard': 'Solo la placa tiene «{image}». Este PC no tiene ninguna copia, así que un archivo de dashboard compartido no la incluirá.',

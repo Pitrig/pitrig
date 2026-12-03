@@ -103,12 +103,14 @@ export function ImageEditor({ selection, widget }: { selection: WidgetSelection;
             {frameBinding ? null : <FramePlayback frames={frames} widget={widget} update={update} />}
           </>
         ) : null}
-        {!sheet && (widget.sprite_frame !== undefined || widget.sprite_frame_source !== undefined) ? (
+        {!sheet && (widget.sprite_frame !== undefined || widget.sprite_frame_source !== undefined || widget.sprite_loop !== undefined || widget.speed_ms !== undefined) ? (
           <div className="flex items-start gap-1">
             <Hint>{t('inspector.widgetEditors.imageHasASingleFrame', { image: widget.image ?? '' })}</Hint>
             <RemoveButton label={t('inspector.propertyRow.clearLabel', { label: t('modules.effectEditor.frame') })} onClick={() => update((next) => {
               delete next.sprite_frame
               delete next.sprite_frame_source
+              delete next.sprite_loop
+              delete next.speed_ms
             })} />
           </div>
         ) : null}
