@@ -30,6 +30,7 @@ struct DisplayState {
   SemaphoreHandle_t refresh_signal{};
   std::atomic<bool> rendering{false};
   Backlight backlight{};
+  void (*present)(const driver::FrameStrip&){};
 };
 
 DisplayState state;
@@ -68,6 +69,33 @@ lv_color_format_t to_lvgl_color_format(const driver::ColorFormat color_format) {
 void on_refresh_ready(lv_event_t* const event) {
   const auto signal = static_cast<SemaphoreHandle_t>(lv_event_get_user_data(event));
   xSemaphoreGive(signal);
+}
+
+void release_strip(void* const context) {
+  lv_display_flush_ready(static_cast<lv_display_t*>(context));
+}
+
+void present_strip(lv_display_t* const display, const lv_area_t* const area,
+                   std::uint8_t* const pixels) {
+  state_of(display)->present({
+      .x = static_cast<int>(area->x1),
+      .y = static_cast<int>(area->y1),
+      .width = static_cast<int>(lv_area_get_width(area)),
+      .height = static_cast<int>(lv_area_get_height(area)),
+      .pixels = pixels,
+      .last = lv_display_flush_is_last(display),
+      .release = release_strip,
+      .context = display,
+  });
+}
+
+void attach_presenter(lv_display_t* const display, const driver::Driver& driver) {
+  if (driver.present == nullptr) {
+    return;
+  }
+  state.present = driver.present;
+  lv_display_set_flush_cb(display, present_strip);
+  lv_display_set_flush_wait_cb(display, nullptr);
 }
 
 [[nodiscard]] bool configure_initial_black_screen(lv_display_t* const display) {
@@ -233,13 +261,18 @@ lv_display_t* initialize(const driver::Driver& selected_driver, const std::uint8
           },
   };
 
+  (void)lvgl_port_lock(0);
   lv_display_t* const display = add_display(hardware, display_config);
+  if (display != nullptr) {
+    lv_display_set_user_data(display, &state);
+    attach_presenter(display, selected_driver);
+  }
+  lvgl_port_unlock();
   if (display == nullptr) {
     ESP_LOGE(kTag, "LVGL port refused the panel");
     release_lvgl(selected_driver);
     return nullptr;
   }
-  lv_display_set_user_data(display, &state);
   lv_display_add_event_cb(display, on_rendering_started, LV_EVENT_RENDER_START, &state);
   lv_display_add_event_cb(display, on_rendering_finished, LV_EVENT_REFR_READY, &state);
 #if PITRIG_DEBUG

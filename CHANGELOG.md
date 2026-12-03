@@ -45,6 +45,7 @@ Dashboards with an image that plays its frames, such as the two Endurance templa
 
 **Fixed**
 
+- **LilyGO T-Display-S3.** Flags and other large changes no longer tear diagonally across the screen.
 - **SimHub plugin.** A penalty shows a type in Le Mans Ultimate, Assetto Corsa and iRacing, an iRacing disqualification counts as one, and a further penalty reopens a closed alert.
 - **SimHub plugin.** With TeamLINQ on, Assetto Corsa Competizione no longer shows valid laps as invalid.
 - **Configurator.** The grey engine icon of the Endurance templates no longer has a dark box behind it, and I/O tyre colours use 100 °C as the hot end; in Le Mans Ultimate M follows its own number too.

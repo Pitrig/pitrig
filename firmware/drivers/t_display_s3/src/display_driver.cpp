@@ -1,34 +1,22 @@
-#include <array>
-
 #include "driver/gpio.h"
 #include "esp_err.h"
 #include "esp_lcd_panel_io.h"
 #include "esp_lcd_panel_ops.h"
 #include "esp_lcd_panel_vendor.h"
 #include "esp_log.h"
+#include "frame_presenter.hpp"
+#include "panel_bus.hpp"
 #include "t_display_s3_display_driver.hpp"
 
 namespace pitrig::display::drivers::t_display_s3 {
 namespace {
 
 constexpr char kTag[] = "t_display_s3";
-constexpr int kHorizontalResolution = 320;
-constexpr int kVerticalResolution = 170;
 constexpr int kBufferLines = 40;
-constexpr int kPixelClockHz = 20'000'000;
 
 constexpr gpio_num_t kPowerPin = GPIO_NUM_15;
 constexpr gpio_num_t kBacklightPin = GPIO_NUM_38;
 constexpr gpio_num_t kResetPin = GPIO_NUM_5;
-constexpr gpio_num_t kChipSelectPin = GPIO_NUM_6;
-constexpr gpio_num_t kDataCommandPin = GPIO_NUM_7;
-constexpr gpio_num_t kWriteClockPin = GPIO_NUM_8;
-constexpr gpio_num_t kReadPin = GPIO_NUM_9;
-constexpr std::array<gpio_num_t, 8> kDataPins = {
-    GPIO_NUM_39, GPIO_NUM_40, GPIO_NUM_41, GPIO_NUM_42,
-    GPIO_NUM_45, GPIO_NUM_46, GPIO_NUM_47, GPIO_NUM_48,
-};
-
 struct Hardware {
   esp_lcd_i80_bus_handle_t bus;
   esp_lcd_panel_io_handle_t io;
@@ -36,8 +24,10 @@ struct Hardware {
 };
 
 Hardware hardware;
+FramePresenter presenter;
 
 void release() {
+  presenter.stop();
   if (hardware.panel != nullptr) {
     (void)esp_lcd_panel_del(hardware.panel);
     hardware.panel = nullptr;
@@ -83,7 +73,7 @@ driver::Configuration initialize_panel() {
               kDataPins[7],
           },
       .bus_width = 8,
-      .max_transfer_bytes = kHorizontalResolution * kBufferLines * sizeof(uint16_t),
+      .max_transfer_bytes = FramePresenter::kMaximumTransferBytes,
       .dma_burst_size = 64,
       .flags = {},
   };
@@ -139,9 +129,14 @@ driver::Configuration initialize_panel() {
   if (esp_lcd_panel_reset(hardware.panel) != ESP_OK ||
       esp_lcd_panel_init(hardware.panel) != ESP_OK ||
       esp_lcd_panel_invert_color(hardware.panel, true) != ESP_OK ||
-      esp_lcd_panel_set_gap(hardware.panel, 0, 35) != ESP_OK ||
       esp_lcd_panel_disp_on_off(hardware.panel, true) != ESP_OK) {
     ESP_LOGE(kTag, "ST7789 panel did not come up");
+    release();
+    return {};
+  }
+
+  if (!presenter.start(hardware.io)) {
+    ESP_LOGE(kTag, "No memory for the frame");
     release();
     return {};
   }
@@ -152,9 +147,9 @@ driver::Configuration initialize_panel() {
       .horizontal_resolution = kHorizontalResolution,
       .vertical_resolution = kVerticalResolution,
       .buffer_size = kHorizontalResolution * kBufferLines,
-      .swap_xy = true,
+      .swap_xy = false,
       .mirror_x = false,
-      .mirror_y = true,
+      .mirror_y = false,
       .bus_type = driver::BusType::command,
       .color_format = driver::ColorFormat::rgb565,
       .double_buffer = true,
@@ -188,12 +183,15 @@ void on_display_ready() {
   ESP_LOGI(kTag, "Display driver ready");
 }
 
+void present(const driver::FrameStrip& strip) { presenter.present(strip); }
+
 const driver::Driver kDriver{
     .name = "t_display_s3",
     .initialize = initialize,
     .release = release,
     .on_display_ready = on_display_ready,
     .backlight_pin = kBacklightPin,
+    .present = present,
 };
 
 }
