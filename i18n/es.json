@@ -831,7 +831,12 @@
       "nothingFound": "No se encontró nada. Prueba otra palabra.",
       "values": "Valores de telemetría",
       "choose": "Elige un valor",
-      "noValue": "Sin valor"
+      "noValue": "Sin valor",
+      "group": "Grupo de campos",
+      "allGroups": "Todos",
+      "game": "Juego",
+      "anyGame": "Cualquier juego",
+      "gameCount": "Juegos: {count}"
     },
     "widgetInspector": {
       "selectAnExistingWidgetOn": "Selecciona un widget existente en la pantalla.",

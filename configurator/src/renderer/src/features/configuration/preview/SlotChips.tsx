@@ -4,7 +4,6 @@ import { pagesOf, widgetsOf } from '@shared/configuration-access'
 import type { SlotPageConfiguration, SlotWidgetConfiguration } from '@shared/configuration-schema'
 import { TELEMETRY_CATALOG } from '@shared/telemetry-catalog'
 import { useDashboardEditorStore } from '../dashboard-editor'
-import { humanLabel } from '../inspector/telemetry-search'
 import type { PageDrop } from '../layers/page-drop'
 import { visibleSlotPage } from './canvas-geometry'
 import { useSlotPeekStore } from './slot-peek-store'
@@ -152,5 +151,5 @@ function describe(
 function bindingName(binding: string | undefined): string {
   if (!binding) return t('canvas.slotTabs.telemetry')
   const entry = TELEMETRY_CATALOG.find(({ name }) => name === binding)
-  return entry ? humanLabel(entry).replace(/[:;].*$/s, '') : binding
+  return entry?.title ?? binding
 }

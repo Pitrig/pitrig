@@ -817,7 +817,12 @@
       "nothingFound": "결과가 없습니다. 다른 단어를 입력해 보세요.",
       "values": "텔레메트리 값",
       "choose": "값 선택",
-      "noValue": "값 없음"
+      "noValue": "값 없음",
+      "group": "필드 그룹",
+      "allGroups": "전체",
+      "game": "게임",
+      "anyGame": "모든 게임",
+      "gameCount": "게임: {count}"
     },
     "widgetInspector": {
       "selectAnExistingWidgetOn": "디스플레이에서 기존 위젯을 선택하십시오.",

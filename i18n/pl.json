@@ -838,7 +838,12 @@
       "nothingFound": "Nic nie znaleziono. Spróbuj innego słowa.",
       "values": "Wartości telemetrii",
       "choose": "Wybierz wartość",
-      "noValue": "Bez wartości"
+      "noValue": "Bez wartości",
+      "group": "Grupa pól",
+      "allGroups": "Wszystkie",
+      "game": "Gra",
+      "anyGame": "Dowolna gra",
+      "gameCount": "Gry: {count}"
     },
     "widgetInspector": {
       "selectAnExistingWidgetOn": "Zaznacz istniejący widżet na wyświetlaczu.",

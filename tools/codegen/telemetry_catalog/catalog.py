@@ -19,6 +19,7 @@ from .validate import (
     validate_parameters,
     validate_simhub_mapping,
 )
+from .titles import validate_titles
 from .derived import validate_derived
 
 
@@ -27,6 +28,7 @@ def load_catalog() -> tuple[dict[str, Any], list[dict[str, str]]]:
     v1_document, _ = read_catalog(V1_SOURCE)
     validate_released_identifiers(document["_all"], v1_document["_all"])
     validate_labels(document)
+    validate_titles(document["_all"])
     document["_v1"] = v1_document
     return document, sent
 
@@ -43,6 +45,8 @@ def read_catalog(source: Path) -> tuple[dict[str, Any], list[dict[str, str]]]:
             if identifier is not None:
                 expanded["wire_id"] = identifier
             expanded["name"] = family["name"].format(wheel=wheel)
+            if "title" in family:
+                expanded["title"] = family["title"].format(wheel_label=WHEEL_LABELS[wheel])
             expanded["description"] = family["description"].format(
                 wheel_label=WHEEL_LABELS[wheel]
             )

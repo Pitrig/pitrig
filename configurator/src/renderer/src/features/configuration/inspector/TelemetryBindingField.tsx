@@ -6,11 +6,14 @@ import { usePopoverAnchor } from '@/components/ui/popover-anchor'
 import { GameMarks } from '@/features/telemetry/GameMarks'
 import { t } from '@shared/ui-text'
 import { PropertyRow } from './PropertyRow'
+import { TelemetryPickerDetails } from './TelemetryPickerDetails'
+import { TelemetryPickerFilters } from './TelemetryPickerFilters'
 import { TelemetryPickerList } from './TelemetryPickerList'
-import { groupByCategory, humanLabel, optionId, searchCatalog } from './telemetry-search'
+import { type CatalogFilter, groupCatalog, optionId, searchCatalog } from './telemetry-search'
 
-const MINIMUM_WIDTH_PX = 320
-const HEIGHT_PX = 360
+const MINIMUM_WIDTH_PX = 480
+const HEIGHT_PX = 560
+const DETAILS_MINIMUM_HEIGHT_PX = 400
 
 export function TelemetryBindingField({ value, onChange, onReset, label = 'Binding', hint = t('inspector.hints.data.binding') }: { value: string; onChange: (value: string) => void; onReset?: () => void; label?: string; hint?: string }): React.JSX.Element {
   const buttonId = useId()
@@ -18,15 +21,17 @@ export function TelemetryBindingField({ value, onChange, onReset, label = 'Bindi
   const searchRef = useRef<HTMLInputElement>(null)
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
+  const [filter, setFilter] = useState<CatalogFilter>({})
   const [active, setActive] = useState<string>()
   const [width, setWidth] = useState(MINIMUM_WIDTH_PX)
   const selected = TELEMETRY_CATALOG.find(({ name }) => name === value)
   const wasOpen = useRef(false)
   const close = useCallback(() => setOpen(false), [])
   const { trigger, popover, anchor } = usePopoverAnchor(open, width, close, HEIGHT_PX)
-  const matches = useMemo(() => searchCatalog(query), [query])
-  const groups = useMemo(() => groupByCategory(matches), [matches])
-  const current = matches.some(({ name }) => name === active) ? active : matches[0]?.name
+  const groups = useMemo(() => groupCatalog(searchCatalog(query, filter), filter.category !== undefined), [query, filter])
+  const matches = useMemo(() => groups.flatMap(({ entries }) => entries), [groups])
+  const currentEntry = matches.find(({ name }) => name === active) ?? matches[0]
+  const current = currentEntry?.name
 
   useEffect(() => {
     if (!open && wasOpen.current) trigger.current?.focus()
@@ -47,6 +52,7 @@ export function TelemetryBindingField({ value, onChange, onReset, label = 'Bindi
   const openPicker = (): void => {
     setWidth(Math.max(MINIMUM_WIDTH_PX, trigger.current?.offsetWidth ?? 0))
     setQuery('')
+    setFilter(({ game }) => ({ game }))
     setActive(value)
     setOpen(true)
   }
@@ -76,7 +82,7 @@ export function TelemetryBindingField({ value, onChange, onReset, label = 'Bindi
         >
           <span className="min-w-0 flex-1">
             <span className="block truncate text-xs">
-              {selected ? humanLabel(selected) : value || t('inspector.telemetryBindingField.choose')}
+              {selected ? selected.title : value || t('inspector.telemetryBindingField.choose')}
             </span>
             {selected ? <span className="block truncate text-[10px] text-muted-foreground">{selected.name}</span> : null}
           </span>
@@ -113,7 +119,9 @@ export function TelemetryBindingField({ value, onChange, onReset, label = 'Bindi
                     }
                   }}
                 />
+                <TelemetryPickerFilters filter={filter} onChange={setFilter} />
                 <TelemetryPickerList id={listId} groups={groups} value={value} active={current} onActive={setActive} onPick={pick} />
+                {currentEntry && anchor.maxHeight >= DETAILS_MINIMUM_HEIGHT_PX ? <TelemetryPickerDetails entry={currentEntry} /> : null}
                 {value !== '' ? (
                   <button
                     type="button"

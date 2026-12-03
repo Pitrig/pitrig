@@ -24,6 +24,7 @@ def generate_typescript(
             "categoryLabel": CATEGORY_LABELS[field["category"]],
             "rate": field["rate"],
             "availability": field["availability"],
+            "title": field["title"],
             "description": field["description"],
         }
         source = field["derived"]["from"] if "derived" in field else field["name"]
@@ -66,6 +67,7 @@ export interface TelemetryCatalogEntry {{
   categoryLabel: string
   rate: TelemetryRate
   availability: TelemetryAvailability
+  title: string
   description: string
   games?: readonly TelemetryGame[]
   derived?: {{ from: string; bit?: number; column?: number }}

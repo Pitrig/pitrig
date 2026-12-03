@@ -1,7 +1,6 @@
 import { type TelemetryCatalogEntry } from '@shared/telemetry-catalog'
 import { t } from '@shared/ui-text'
-import { GameMarks } from '@/features/telemetry/GameMarks'
-import { type CatalogGroup, humanLabel, optionId } from './telemetry-search'
+import { type CatalogGroup, optionId, unitSymbol } from './telemetry-search'
 
 export function TelemetryPickerList({
   id,
@@ -29,7 +28,7 @@ export function TelemetryPickerList({
     <div id={id} role="listbox" aria-label={t('inspector.telemetryBindingField.values')} className="min-h-0 flex-1 overflow-y-auto">
       {groups.map((group) => (
         <div key={group.label} role="group" aria-label={group.label}>
-          <div className="sticky top-0 z-10 bg-popover px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+          <div className="sticky top-0 z-10 bg-popover px-3 py-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
             {group.label}
           </div>
           {group.entries.map((entry) => (
@@ -69,17 +68,15 @@ function Option({
       id={id}
       role="option"
       aria-selected={selected}
-      className={`min-h-6 cursor-pointer px-2 py-1 text-xs ${active ? 'bg-muted' : ''} ${selected ? 'font-medium' : ''}`}
+      className={`flex h-7 cursor-pointer items-center gap-2 px-3 text-xs text-foreground ${active ? 'bg-muted' : ''} ${selected ? 'font-medium' : ''}`}
       onPointerEnter={() => onActive(entry.name)}
       onClick={() => onPick(entry.name)}
     >
-      <span className="flex items-center gap-1 text-foreground">
-        <span className="truncate">{humanLabel(entry)}</span>
-        <GameMarks entry={entry} />
-      </span>
-      <span className="block truncate text-[10px] text-muted-foreground">
-        {entry.name}
-        {entry.unit !== 'source' && entry.unit !== 'boolean' ? ` · ${entry.unit.replace(/_/g, ' ')}` : ''}
+      <span className="min-w-0 flex-1 truncate">{entry.title}</span>
+      <span className="flex-none text-[10px] text-muted-foreground">
+        {[unitSymbol(entry), entry.games ? t('inspector.telemetryBindingField.gameCount', { count: entry.games.length }) : undefined]
+          .filter((part) => part !== undefined)
+          .join(' · ')}
       </span>
     </div>
   )

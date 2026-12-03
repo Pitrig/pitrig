@@ -838,7 +838,12 @@
       "nothingFound": "Нічого не знайдено. Спробуйте інше слово.",
       "values": "Значення телеметрії",
       "choose": "Оберіть значення",
-      "noValue": "Без значення"
+      "noValue": "Без значення",
+      "group": "Група полів",
+      "allGroups": "Усі",
+      "game": "Гра",
+      "anyGame": "Будь-яка гра",
+      "gameCount": "Ігор: {count}"
     },
     "widgetInspector": {
       "selectAnExistingWidgetOn": "Виберіть наявний віджет на дисплеї.",

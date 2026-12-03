@@ -28,6 +28,10 @@ a release says when either applies.
 - **SimHub plugin, Configurator.** The plugin shows a new Pitrig release, and its Update everything button updates the configurator, the plugin and the boards; it asks for the board's port and confirms before writing.
 - **SimHub plugin.** The Status page says when SimHub still runs the old plugin and when a board cannot read its saved settings.
 
+**Changed**
+
+- **Configurator.** The telemetry field list has short names, group and game filters, and the description of the field below it.
+
 **Fixed**
 
 - **Configurator.** A busy port of another USB device no longer hides that no board was found.

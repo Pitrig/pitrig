@@ -828,7 +828,12 @@
       "nothingFound": "Nothing found. Try another word.",
       "values": "Telemetry values",
       "choose": "Choose a value",
-      "noValue": "No value"
+      "noValue": "No value",
+      "group": "Field group",
+      "allGroups": "All",
+      "game": "Game",
+      "anyGame": "Any game",
+      "gameCount": "Games: {count}"
     },
     "widgetInspector": {
       "selectAnExistingWidgetOn": "Select an existing widget on the display.",

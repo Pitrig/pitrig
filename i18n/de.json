@@ -824,7 +824,12 @@
       "nothingFound": "Nichts gefunden. Versuchen Sie ein anderes Wort.",
       "values": "Telemetriewerte",
       "choose": "Wert wählen",
-      "noValue": "Kein Wert"
+      "noValue": "Kein Wert",
+      "group": "Feldgruppe",
+      "allGroups": "Alle",
+      "game": "Spiel",
+      "anyGame": "Beliebiges Spiel",
+      "gameCount": "Spiele: {count}"
     },
     "widgetInspector": {
       "selectAnExistingWidgetOn": "Wählen Sie ein vorhandenes Widget auf dem Display aus.",

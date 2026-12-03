@@ -1401,8 +1401,13 @@ export type UiStringKey =
   | 'inspector.tableEditor.stateCell'
   | 'inspector.tableEditor.stateColor'
   | 'inspector.tableEditor.width'
+  | 'inspector.telemetryBindingField.allGroups'
+  | 'inspector.telemetryBindingField.anyGame'
   | 'inspector.telemetryBindingField.choose'
   | 'inspector.telemetryBindingField.fieldSummary'
+  | 'inspector.telemetryBindingField.game'
+  | 'inspector.telemetryBindingField.gameCount'
+  | 'inspector.telemetryBindingField.group'
   | 'inspector.telemetryBindingField.noValue'
   | 'inspector.telemetryBindingField.nothingFound'
   | 'inspector.telemetryBindingField.unknownTelemetryBinding'
@@ -2858,6 +2863,7 @@ export interface UiStringParameters {
   'inspector.tableEditor.rowNumber': { number: string | number }
   'inspector.tableEditor.stateColor': { number: string | number }
   'inspector.telemetryBindingField.fieldSummary': { category: string | number, rate: string | number, type: string | number, unit: string | number, wireId: string | number }
+  'inspector.telemetryBindingField.gameCount': { count: number }
   'inspector.trackMapEditor.carsSummary': { car: string | number, player: string | number }
   'inspector.trackMapEditor.classNumber': { number: string | number }
   'inspector.trackMapEditor.classesSummary': { count: number, maximum: string | number }
