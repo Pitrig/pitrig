@@ -2,7 +2,7 @@ import { useState } from 'react'
 
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { PageSection, ReadOnlyField } from '@/app/workspace/PageShell'
+import { PageSection } from '@/app/workspace/PageShell'
 import { NumberInput, TextInput } from '@/features/configuration/inspector/fields'
 import {
   resetTelemetryBridge,
@@ -10,11 +10,7 @@ import {
   startTelemetryBridge,
   useBridgeStore
 } from '@/features/telemetry/bridge-store'
-import type {
-  LatencyQuantiles,
-  PluginStatus,
-  TelemetryBridgeStatus
-} from '@shared/telemetry-bridge'
+import type { PluginStatus, TelemetryBridgeStatus } from '@shared/telemetry-bridge'
 import { t } from '@shared/ui-text'
 
 export function BridgeSection(): React.JSX.Element {
@@ -53,7 +49,6 @@ export function BridgeSection(): React.JSX.Element {
             onReset={() => void reset()}
           />
         ) : null}
-        {import.meta.env.DEV && status.running ? <Measured status={status} /> : null}
         {error ?? status.error ? (
           <p className="rounded-md border border-red-500/40 bg-red-500/10 px-2.5 py-2 text-red-200">
             {error ?? status.error}
@@ -78,7 +73,11 @@ function StateChips({ status }: { status: TelemetryBridgeStatus }): React.JSX.El
           : t('protocol.bridgeSection.pluginMissing')}
       </Badge>
       {status.running && (import.meta.env.DEV || status.plugin) ? (
-        <Badge variant="outline">
+        <Badge className="gap-1.5" variant="outline">
+          <span
+            aria-hidden
+            className={`size-2 flex-none rounded-full ${status.receiving ? 'bg-emerald-400' : 'bg-muted-foreground'}`}
+          />
           {status.receiving
             ? t('protocol.bridgeSection.receiving')
             : t('protocol.bridgeSection.waiting')}
@@ -188,72 +187,4 @@ function PortInput({
       </span>
     </label>
   )
-}
-
-function Measured({ status }: { status: TelemetryBridgeStatus }): React.JSX.Element {
-  const { metrics } = status
-  return (
-    <div className="space-y-2 rounded-md border bg-muted/20 p-3">
-      <div className="font-medium text-foreground">{t('protocol.bridgeSection.measured')}</div>
-      <div className="grid gap-2 sm:grid-cols-2">
-        <Quantiles label={t('protocol.bridgeSection.addedLatency')} value={metrics.handoff} />
-        <Quantiles label={t('protocol.bridgeSection.drainLatency')} value={metrics.drain} />
-        <ReadOnlyField
-          label={t('protocol.bridgeSection.lines')}
-          value={perSecond(metrics.linesPerSecond)}
-        />
-        <ReadOnlyField
-          label={t('protocol.bridgeSection.fields')}
-          value={perSecond(metrics.fieldsPerSecond)}
-        />
-        <ReadOnlyField
-          label={t('protocol.bridgeSection.bytes')}
-          value={perSecond(metrics.bytesPerSecond)}
-        />
-        <ReadOnlyField
-          label={t('protocol.bridgeSection.packets')}
-          value={perSecond(metrics.packetsPerSecond)}
-        />
-        <ReadOnlyField
-          label={t('protocol.bridgeSection.lostPackets')}
-          value={String(metrics.lostPackets)}
-        />
-        <ReadOnlyField
-          label={t('protocol.bridgeSection.dropped')}
-          value={t('protocol.bridgeSection.droppedValue', {
-            bytes: metrics.droppedBytes,
-            errors: metrics.writeErrors
-          })}
-        />
-      </div>
-    </div>
-  )
-}
-
-function Quantiles({
-  label,
-  value
-}: {
-  label: string
-  value: LatencyQuantiles
-}): React.JSX.Element {
-  return (
-    <ReadOnlyField
-      label={label}
-      value={
-        value.samples === 0
-          ? t('protocol.bridgeSection.noSamples')
-          : t('protocol.bridgeSection.quantiles', {
-              p50: value.p50.toFixed(3),
-              p95: value.p95.toFixed(3),
-              p99: value.p99.toFixed(3),
-              max: value.max.toFixed(3)
-            })
-      }
-    />
-  )
-}
-
-function perSecond(value: number): string {
-  return t('protocol.bridgeSection.perSecond', { value: Math.round(value) })
 }

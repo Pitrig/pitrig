@@ -2085,20 +2085,7 @@
       "simhubHostHint": "A loopback address keeps everything on this PC. Any other address reaches a plugin over the local network for a preview only: a board is handed over only by a plugin on this PC.",
       "apply": "Apply",
       "applying": "Applying…",
-      "reset": "Reset",
-      "measured": "Measured",
-      "addedLatency": "Added by the bridge",
-      "drainLatency": "Through to the board",
-      "lines": "Lines",
-      "fields": "Fields",
-      "bytes": "Bytes",
-      "packets": "Packets",
-      "lostPackets": "Lost packets",
-      "dropped": "Dropped",
-      "droppedValue": "{bytes} · {errors} write errors",
-      "noSamples": "Nothing measured yet.",
-      "quantiles": "p50 {p50} · p95 {p95} · p99 {p99} · max {max} ms",
-      "perSecond": "{value}/s"
+      "reset": "Reset"
     },
     "bridgeService": {
       "theLinkClosed": "The telemetry link closed.",

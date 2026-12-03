@@ -88,35 +88,13 @@ export interface PluginStatus {
   playing: boolean
 }
 
-export interface LatencyQuantiles {
-  p50: number
-  p95: number
-  p99: number
-  max: number
-  samples: number
-}
-
-export interface TelemetryBridgeMetrics {
-  linesPerSecond: number
-  bytesPerSecond: number
-  fieldsPerSecond: number
-  packetsPerSecond: number
-  lostPackets: number
-  droppedBytes: number
-  writeErrors: number
-  handoff: LatencyQuantiles
-  drain: LatencyQuantiles
-}
-
 export interface TelemetryBridgeStatus {
   running: boolean
   receiving: boolean
   relaying: boolean
   suspended: boolean
-  metrics: TelemetryBridgeMetrics
   port?: number
   simhubAddress?: string
-  sourceAddress?: string
   plugin?: PluginStatus
   error?: string
 }
@@ -157,31 +135,12 @@ export function slotType(slot: number): TelemetryValueType {
   return TELEMETRY_CATALOG[slot]?.type ?? 'float32'
 }
 
-export function emptyQuantiles(): LatencyQuantiles {
-  return { p50: 0, p95: 0, p99: 0, max: 0, samples: 0 }
-}
-
-export function emptyBridgeMetrics(): TelemetryBridgeMetrics {
-  return {
-    linesPerSecond: 0,
-    bytesPerSecond: 0,
-    fieldsPerSecond: 0,
-    packetsPerSecond: 0,
-    lostPackets: 0,
-    droppedBytes: 0,
-    writeErrors: 0,
-    handoff: emptyQuantiles(),
-    drain: emptyQuantiles()
-  }
-}
-
 export function idleBridgeStatus(): TelemetryBridgeStatus {
   return {
     running: false,
     receiving: false,
     relaying: false,
-    suspended: false,
-    metrics: emptyBridgeMetrics()
+    suspended: false
   }
 }
 

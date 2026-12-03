@@ -21,13 +21,9 @@ const CONTROL = 64
 const RECEIVE_BUFFER_BYTES = 1 << 20
 const SEQUENCE_MODULUS = 0x1_0000_0000
 const REORDER_WINDOW = 8
-const RESTART_GAP = 1_000
 
 export interface LinkPacket {
   payload: Buffer
-  address: string
-  lost: number
-  discarded: number
   rejected: boolean
   at: number
 }
@@ -85,25 +81,23 @@ export async function openPluginListener(request: PluginListenerRequest): Promis
   socket.on('message', (datagram, remote) => {
     if (remote.address !== simhubAddress) return
     const at = performance.now()
-    const body = bodyOf(datagram)
-    if (!body) return
+    const payload = payloadOf(datagram)
+    if (!payload) return
     const sequence = datagram.readUInt32LE(3)
     const idle = at - previousAt >= SOURCE_IDLE_MS
     previousAt = at
     const gap = expected === undefined || idle ? 0 : distance(sequence - expected)
     if (gap < 0 && gap >= -REORDER_WINDOW) return
     expected = (sequence + 1) % SEQUENCE_MODULUS
-    if (isPluginStatus(body.payload)) {
-      statusListener?.(parsePluginStatus(body.payload.toString('latin1')))
+    if (isPluginStatus(payload)) {
+      statusListener?.(parsePluginStatus(payload.toString('latin1')))
       return
     }
-    if (isPluginInput(body.payload)) {
-      inputListener?.(parsePluginInput(body.payload.toString('utf8')))
+    if (isPluginInput(payload)) {
+      inputListener?.(parsePluginInput(payload.toString('utf8')))
       return
     }
-    const lost = gap > 0 && gap <= RESTART_GAP ? gap : 0
-    const rejected = hasControlLine(body.payload)
-    packetListener?.({ ...body, address: remote.address, lost, at, rejected })
+    packetListener?.({ payload, at, rejected: hasControlLine(payload) })
   })
   return {
     port: request.port,
@@ -181,7 +175,7 @@ function distance(delta: number): number {
   return wrapped > SEQUENCE_MODULUS / 2 ? wrapped - SEQUENCE_MODULUS : wrapped
 }
 
-function bodyOf(datagram: Buffer): { payload: Buffer; discarded: number } | undefined {
+function payloadOf(datagram: Buffer): Buffer | undefined {
   if (datagram.length <= LINK_HEADER_BYTES) return undefined
   if (datagram.toString('latin1', 0, 2) !== LINK_MAGIC) return undefined
   if (datagram[2] !== LINK_VERSION) return undefined
@@ -189,5 +183,5 @@ function bodyOf(datagram: Buffer): { payload: Buffer; discarded: number } | unde
   if (body.length > LINK_MAXIMUM_PAYLOAD) return undefined
   const boundary = body.lastIndexOf(NEWLINE)
   if (boundary < 0) return undefined
-  return { payload: body.subarray(0, boundary + 1), discarded: body.length - boundary - 1 }
+  return body.subarray(0, boundary + 1)
 }

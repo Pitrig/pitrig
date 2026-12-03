@@ -2092,20 +2092,7 @@
       "simhubHostHint": "Una dirección de loopback mantiene todo en este PC. Cualquier otra dirección conecta con un plugin a través de la red local solo para la vista previa: solo un plugin de este PC puede ceder una placa.",
       "apply": "Aplicar",
       "applying": "Aplicando…",
-      "reset": "Restablecer",
-      "measured": "Medido",
-      "addedLatency": "Añadido por el puente",
-      "drainLatency": "Hasta la placa",
-      "lines": "Líneas",
-      "fields": "Campos",
-      "bytes": "Bytes",
-      "packets": "Paquetes",
-      "lostPackets": "Paquetes perdidos",
-      "dropped": "Descartados",
-      "droppedValue": "{bytes} · errores de escritura: {errors}",
-      "noSamples": "Aún no se ha medido nada.",
-      "quantiles": "p50 {p50} · p95 {p95} · p99 {p99} · máx. {max} ms",
-      "perSecond": "{value}/s"
+      "reset": "Restablecer"
     },
     "bridgeService": {
       "theLinkClosed": "La conexión de telemetría se cerró.",

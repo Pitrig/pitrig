@@ -2104,20 +2104,7 @@
       "simhubHostHint": "Adres pętli zwrotnej (loopback) zostawia wszystko na tym komputerze. Każdy inny adres łączy się z wtyczką przez sieć lokalną tylko dla podglądu: płytkę przekazuje tylko wtyczka na tym komputerze.",
       "apply": "Zastosuj",
       "applying": "Stosowanie…",
-      "reset": "Resetuj",
-      "measured": "Pomiary",
-      "addedLatency": "Dodane przez most",
-      "drainLatency": "Aż do płytki",
-      "lines": "Linie",
-      "fields": "Pola",
-      "bytes": "Bajty",
-      "packets": "Pakiety",
-      "lostPackets": "Utracone pakiety",
-      "dropped": "Odrzucone",
-      "droppedValue": "{bytes} · błędy zapisu: {errors}",
-      "noSamples": "Jeszcze nic nie zmierzono.",
-      "quantiles": "p50 {p50} · p95 {p95} · p99 {p99} · maks. {max} ms",
-      "perSecond": "{value}/s"
+      "reset": "Resetuj"
     },
     "bridgeService": {
       "theLinkClosed": "Połączenie telemetrii zostało zamknięte.",

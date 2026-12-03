@@ -1904,31 +1904,18 @@ export type UiStringKey =
   | 'problems.name.rejected'
   | 'problems.name.taken'
   | 'problems.name.tooLong'
-  | 'protocol.bridgeSection.addedLatency'
   | 'protocol.bridgeSection.apply'
   | 'protocol.bridgeSection.applying'
   | 'protocol.bridgeSection.boardsTitle'
-  | 'protocol.bridgeSection.bytes'
   | 'protocol.bridgeSection.connection'
   | 'protocol.bridgeSection.description'
-  | 'protocol.bridgeSection.drainLatency'
-  | 'protocol.bridgeSection.dropped'
-  | 'protocol.bridgeSection.droppedValue'
-  | 'protocol.bridgeSection.fields'
-  | 'protocol.bridgeSection.lines'
   | 'protocol.bridgeSection.listenPort'
-  | 'protocol.bridgeSection.lostPackets'
-  | 'protocol.bridgeSection.measured'
   | 'protocol.bridgeSection.noBoards'
-  | 'protocol.bridgeSection.noSamples'
-  | 'protocol.bridgeSection.packets'
-  | 'protocol.bridgeSection.perSecond'
   | 'protocol.bridgeSection.pluginHint'
   | 'protocol.bridgeSection.pluginMissing'
   | 'protocol.bridgeSection.pluginVersion'
   | 'protocol.bridgeSection.portBusy'
   | 'protocol.bridgeSection.previewOnly'
-  | 'protocol.bridgeSection.quantiles'
   | 'protocol.bridgeSection.receiving'
   | 'protocol.bridgeSection.relaying'
   | 'protocol.bridgeSection.reset'
@@ -2975,11 +2962,8 @@ export interface UiStringParameters {
   'notices.save.stagePercent': { percent: string | number, stage: string | number }
   'problems.name.taken': { name: string | number }
   'problems.name.tooLong': { maximum: string | number }
-  'protocol.bridgeSection.droppedValue': { bytes: string | number, errors: string | number }
-  'protocol.bridgeSection.perSecond': { value: string | number }
   'protocol.bridgeSection.pluginVersion': { version: string | number }
   'protocol.bridgeSection.portBusy': { path: string | number }
-  'protocol.bridgeSection.quantiles': { max: string | number, p50: string | number, p95: string | number, p99: string | number }
   'protocol.bridgeService.portTaken': { port: string | number }
   'protocol.catalogSection.lengthOfLength2FieldsA': { length: string | number, length2: string | number }
   'save.firmwareCheck.checking': { version: string | number }

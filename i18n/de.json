@@ -2080,20 +2080,7 @@
       "simhubHostHint": "Eine Loopback-Adresse hält alles auf diesem PC. Jede andere Adresse erreicht ein Plugin im lokalen Netzwerk nur für eine Vorschau: Ein Board übergibt nur ein Plugin auf diesem PC.",
       "apply": "Anwenden",
       "applying": "Wird angewendet…",
-      "reset": "Zurücksetzen",
-      "measured": "Gemessen",
-      "addedLatency": "Durch die Brücke hinzugefügt",
-      "drainLatency": "Bis zum Board",
-      "lines": "Zeilen",
-      "fields": "Felder",
-      "bytes": "Bytes",
-      "packets": "Pakete",
-      "lostPackets": "Verlorene Pakete",
-      "dropped": "Verworfen",
-      "droppedValue": "{bytes} · Schreibfehler: {errors}",
-      "noSamples": "Noch nichts gemessen.",
-      "quantiles": "p50 {p50} · p95 {p95} · p99 {p99} · max. {max} ms",
-      "perSecond": "{value}/s"
+      "reset": "Zurücksetzen"
     },
     "bridgeService": {
       "theLinkClosed": "Die Telemetrieverbindung wurde geschlossen.",

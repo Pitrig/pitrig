@@ -12,11 +12,6 @@ const MAXIMUM_WIRE_ID_LENGTH = 2
 const UNSIGNED_INTEGER = /^\d+$/
 const SIGNED_INTEGER = /^[+-]?\d+$/
 
-export interface DecodeCounts {
-  lines: number
-  fields: number
-}
-
 export class TelemetryTap {
   private readonly available = new Uint8Array(TELEMETRY_SLOT_COUNT)
   private readonly numbers = new Float64Array(TELEMETRY_SLOT_COUNT)
@@ -36,19 +31,15 @@ export class TelemetryTap {
     this.changed = true
   }
 
-  consume(chunk: string): DecodeCounts {
-    const counts: DecodeCounts = { lines: 0, fields: 0 }
+  consume(chunk: string): void {
     let start = 0
     for (;;) {
       const end = chunk.indexOf('\n', start)
       if (end < 0) break
       const stop = end > start && chunk.charCodeAt(end - 1) === 13 ? end - 1 : end
-      counts.lines += 1
-      if (this.decode(chunk, start, stop)) counts.fields += 1
+      if (this.decode(chunk, start, stop)) this.decoded = true
       start = end + 1
     }
-    if (counts.fields > 0) this.decoded = true
-    return counts
   }
 
   snapshot(): TelemetrySnapshot {

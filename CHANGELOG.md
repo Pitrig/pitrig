@@ -35,6 +35,7 @@ Dashboards with an image that plays its frames, such as the two Endurance templa
 **Changed**
 
 - **Development.** The configurator remembers the SimHub connection and can reset it.
+- **Development.** The Protocol page shows one telemetry indicator instead of link measurements.
 - **Configurator.** The idle line of the Endurance templates is a row of dashes that moves faster and evenly.
 - **Configurator.** The Endurance wiper icon shows the speed, and the engine icon turns grey with the ignition off.
 - **Configurator.** The telemetry field list has short names, group and game filters, and the description of the field below it.

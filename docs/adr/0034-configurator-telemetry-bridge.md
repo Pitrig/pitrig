@@ -37,8 +37,8 @@ time the plugin feeds the board itself
 a seven-byte header — magic, version, sequence — and a payload of whole
 `id;value` lines, at most 1200 bytes. No connection to establish, no Nagle, and
 no head-of-line blocking, so a busy moment in the configurator costs the oldest
-packet rather than a growing backlog of stale values. The sequence measures
-loss; a restart of the sender resyncs rather than being read as reordering.
+packet rather than a growing backlog of stale values. The sequence drops
+reordered datagrams; a restart of the sender resyncs instead.
 
 **Forward first, parse after.** The payload is written to the board before it
 is looked at, so the bridge adds one event-loop hop and no copy. A datagram
@@ -92,10 +92,8 @@ a non-loopback machine is itself the explicit choice to listen beyond
 socket is narrower than an accepted-from-anywhere one. A new subscriber is sent
 a keyframe at once rather than waiting up to a second for the next.
 
-**Measured, not asserted.** The bridge keeps two latency histograms — what it
-adds before the write, and what the write itself costs — plus line, field, byte
-and packet rates, lost packets, dropped bytes and write errors, and the Protocol
-page shows them.
+The Protocol page shows only whether telemetry arrives; the bridge measures
+nothing.
 
 **Every build carries it.** The bridge starts with the application and dials
 the plugin on this machine; the Protocol page can name another machine for a

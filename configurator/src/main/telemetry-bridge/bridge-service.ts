@@ -18,7 +18,6 @@ import { SIMHUB_LINK } from '@shared/simhub-data'
 import { CONFIGURATION_SCHEMA_VERSION } from '@shared/configuration-schema'
 import { failure, success, toDeviceError } from '../device/device-errors'
 import type { DeviceService } from '../device/device-service'
-import { BridgeMetrics } from './bridge-metrics'
 import { PluginHandover } from './plugin-handover'
 import {
   isLoopback,
@@ -37,11 +36,9 @@ const EVERY_FIELD = '*'
 export class TelemetryBridgeService {
   readonly handover = new PluginHandover(() => void this.listener?.requestNow())
   private readonly tap = new TelemetryTap()
-  private readonly metrics = new BridgeMetrics()
   private listener: PluginListener | undefined
   private snapshotTimer: NodeJS.Timeout | undefined
   private statusTimer: NodeJS.Timeout | undefined
-  private sourceAddress: string | undefined
   private lastPacketAt = Number.NEGATIVE_INFINITY
   private pendingWrites = 0
   private simulatedUntil = Number.NEGATIVE_INFINITY
@@ -72,8 +69,6 @@ export class TelemetryBridgeService {
       relaying: this.deviceService.relayAvailable(),
       suspended:
         this.deviceService.telemetryLinkAvailable() && !this.deviceService.relayAvailable(),
-      metrics: this.metrics.snapshot(),
-      ...(this.sourceAddress === undefined ? {} : { sourceAddress: this.sourceAddress }),
       ...(plugin === undefined ? {} : { plugin }),
       ...(error === undefined ? {} : { error })
     }
@@ -89,12 +84,10 @@ export class TelemetryBridgeService {
         request: () => this.handover.payload()
       })
       this.handover.setControl(isLoopback(this.listener.simhubAddress))
-      this.sourceAddress = undefined
       this.lastPacketAt = Number.NEGATIVE_INFINITY
       this.error = undefined
       this.pendingWrites = 0
       this.tap.reset()
-      this.metrics.reset()
       this.listener.onPacket(this.receive)
       this.listener.onStatus((status) => this.handover.receive(status))
       this.listener.onInput(this.onInput)
@@ -150,9 +143,8 @@ export class TelemetryBridgeService {
       return false
     }
     this.pendingWrites += 1
-    const accepted = this.deviceService.writeTelemetry(payload, (error) => {
+    const accepted = this.deviceService.writeTelemetry(payload, () => {
       this.pendingWrites = Math.max(0, this.pendingWrites - 1)
-      if (error) this.metrics.recordWriteError()
     })
     if (!accepted) this.pendingWrites -= 1
     return accepted
@@ -179,7 +171,6 @@ export class TelemetryBridgeService {
   private async stop(): Promise<void> {
     const listener = this.listener
     this.listener = undefined
-    this.sourceAddress = undefined
     if (this.snapshotTimer) clearInterval(this.snapshotTimer)
     if (this.statusTimer) clearInterval(this.statusTimer)
     this.snapshotTimer = undefined
@@ -191,46 +182,21 @@ export class TelemetryBridgeService {
   }
 
   private readonly receive = (packet: LinkPacket): void => {
-    if (packet.rejected) {
-      this.metrics.recordDropped(packet.payload.length)
-      return
-    }
-    this.sourceAddress = packet.address
+    if (packet.rejected) return
     this.lastPacketAt = packet.at
-    this.metrics.recordPacket(packet.at, packet.payload.length, packet.lost, packet.discarded)
     this.relay(packet)
-    const counts = this.tap.consume(packet.payload.toString('utf8'))
-    this.metrics.recordDecoded(packet.at, counts.lines, counts.fields)
+    this.tap.consume(packet.payload.toString('utf8'))
   }
 
   private relay(packet: LinkPacket): void {
-    if (performance.now() < this.simulatedUntil) {
-      this.metrics.recordDropped(packet.payload.length)
-      return
-    }
-    if (!this.deviceService.relayAvailable()) {
-      if (this.deviceService.telemetryLinkAvailable()) {
-        this.metrics.recordDropped(packet.payload.length)
-      }
-      return
-    }
-    if (this.pendingWrites >= MAXIMUM_PENDING_WRITES) {
-      this.metrics.recordDropped(packet.payload.length)
-      return
-    }
+    if (performance.now() < this.simulatedUntil) return
+    if (!this.deviceService.relayAvailable()) return
+    if (this.pendingWrites >= MAXIMUM_PENDING_WRITES) return
     this.pendingWrites += 1
-    const handedAt = performance.now()
-    const accepted = this.deviceService.writeTelemetry(packet.payload, (error) => {
+    const accepted = this.deviceService.writeTelemetry(packet.payload, () => {
       this.pendingWrites = Math.max(0, this.pendingWrites - 1)
-      if (error) this.metrics.recordWriteError()
-      else this.metrics.recordDrain(performance.now() - packet.at)
     })
-    if (!accepted) {
-      this.pendingWrites -= 1
-      this.metrics.recordDropped(packet.payload.length)
-      return
-    }
-    this.metrics.recordHandoff(handedAt - packet.at)
+    if (!accepted) this.pendingWrites -= 1
   }
 
   private readonly closed = (error?: Error): void => {

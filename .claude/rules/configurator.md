@@ -109,8 +109,8 @@ name marks a document as written by a newer Pitrig.
 anything is parsed, and decoded in passing. `plugin-listener.ts` binds the UDP
 port — `127.0.0.1` while the SimHub host resolves inside `127.*` and `0.0.0.0`
 otherwise, the panel offering no network option to ask with — and validates the
-seven-byte header, counting loss from the sequence and resyncing on a restarted
-sender rather than reading it as reordering; a datagram carries whole lines, so
+seven-byte header, dropping reordered datagrams by the sequence and resyncing on
+a restarted sender; a datagram carries whole lines, so
 what it hands on can be written to the board as it stands. The relay yields
 while `LinkOwner` gives the link to a turn and drops what arrives meanwhile, and
 the plugin's once-a-second repeat is what repairs the gap; it drops the plugin's
