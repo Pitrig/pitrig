@@ -44,6 +44,7 @@ Dashboards with an image that plays its frames, such as the two Endurance templa
 
 - **Configurator.** A busy port of another USB device no longer hides that no board was found.
 - **Configurator.** A board with a special build on its service port is no longer offered a release that would cut its connection.
+- **Display boards.** A bar with a see-through colour shows what is behind it instead of remains of an older picture.
 
 ## 0.6.0 — 2026-12-03 — firmware 0.6.0
 
