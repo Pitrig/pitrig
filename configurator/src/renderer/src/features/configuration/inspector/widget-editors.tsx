@@ -3,15 +3,16 @@ import { ConditionsEditor } from './ConditionsEditor'
 import { SlotPagesEditor } from './SlotPagesEditor'
 import { SlotHomeField } from './slot-controls'
 import { pagesOf, widgetsOf } from '@shared/configuration-access'
+import { fieldBounds } from '@shared/validate/ranges'
 import { type ImageWidgetConfiguration, MAXIMUM_TEXT_SOURCES, SHAPE_KIND_VALUES, type ShapeWidgetConfiguration, type SlotWidgetConfiguration, TEXT_ALIGNMENT_VALUES, type TextWidgetConfiguration } from '@shared/configuration-schema'
-import { DEFAULT_WIDGET_FONT_SIZE_PX, type WidgetSelection, mutateSelectedWidget } from '../dashboard-editor'
+import { DEFAULT_IMAGE_FRAME_MS, DEFAULT_WIDGET_FONT_SIZE_PX, type WidgetSelection, mutateSelectedWidget } from '../dashboard-editor'
 import { SourceEditor } from './SourceEditor'
 import { TelemetryBindingField } from './TelemetryBindingField'
 import { authored } from './authored'
 import { Group } from './Group'
 import { t } from '@shared/ui-text'
 import { GROUP_ICONS } from './icons'
-import { ColorField, Hint, NumberField, OptionalColorField, SelectField, TextField } from './fields'
+import { CheckboxField, ColorField, Hint, NumberField, OptionalColorField, SelectField, TextField } from './fields'
 import { FontEditor } from './font-fields'
 import { ContainerEditor } from './section-editors'
 import { BoxEditor, TitleEditor } from './styling-editors'
@@ -32,6 +33,38 @@ export function RemoveButton({ label, disabled, onClick }: { label: string; disa
     <button type="button" aria-label={label} title={label} disabled={disabled} className="flex-none rounded-md border p-1.5 text-muted-foreground hover:text-foreground disabled:opacity-40" onClick={onClick}>
       <Trash2 aria-hidden className="size-3" />
     </button>
+  )
+}
+
+function FramePlayback({ frames, widget, update }: { frames: number; widget: ImageWidgetConfiguration; update: (mutation: (next: ImageWidgetConfiguration) => void) => void }): React.JSX.Element {
+  const playing = widget.sprite_loop ?? false
+  return (
+    <>
+      <CheckboxField
+        label={t('modules.effectEditor.playFrames')}
+        hint={t('inspector.hints.image.loop')}
+        checked={playing}
+        modified={authored(widget.sprite_loop, false)}
+        onReset={() => update((next) => {
+          delete next.sprite_loop
+          delete next.speed_ms
+        })}
+        onChange={(checked) => update((next) => {
+          if (!checked) {
+            delete next.sprite_loop
+            delete next.speed_ms
+            return
+          }
+          next.sprite_loop = true
+          delete next.sprite_frame
+        })}
+      />
+      {playing ? (
+        <NumberField label={t('modules.effectEditor.frameHolds')} suffix="ms" value={widget.speed_ms ?? DEFAULT_IMAGE_FRAME_MS} {...fieldBounds('image', 'speed_ms')} modified={authored(widget.speed_ms, DEFAULT_IMAGE_FRAME_MS)} onReset={() => update((next) => { delete next.speed_ms })} onChange={(value) => update((next) => { next.speed_ms = value })} />
+      ) : (
+        <NumberField label={t('modules.effectEditor.frame')} hint={t('inspector.hints.image.frame')} value={widget.sprite_frame ?? 0} min={0} max={frames - 1} modified={authored(widget.sprite_frame, 0)} onReset={() => update((next) => { delete next.sprite_frame })} onChange={(value) => update((next) => { next.sprite_frame = Math.min(frames - 1, Math.max(0, Math.round(value))) })} />
+      )}
+    </>
   )
 }
 
@@ -64,10 +97,10 @@ export function ImageEditor({ selection, widget }: { selection: WidgetSelection;
               if (!value) { delete next.sprite_frame_source; return }
               next.sprite_frame_source = { ...next.sprite_frame_source, binding: value }
               delete next.sprite_frame
+              delete next.sprite_loop
+              delete next.speed_ms
             })} />
-            {frameBinding ? null : (
-              <NumberField label={t('modules.effectEditor.frame')} hint={t('inspector.hints.image.frame')} value={widget.sprite_frame ?? 0} min={0} max={frames - 1} modified={authored(widget.sprite_frame, 0)} onReset={() => update((next) => { delete next.sprite_frame })} onChange={(value) => update((next) => { next.sprite_frame = Math.min(frames - 1, Math.max(0, Math.round(value))) })} />
-            )}
+            {frameBinding ? null : <FramePlayback frames={frames} widget={widget} update={update} />}
           </>
         ) : null}
         {!sheet && (widget.sprite_frame !== undefined || widget.sprite_frame_source !== undefined) ? (

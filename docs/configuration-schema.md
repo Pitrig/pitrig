@@ -583,6 +583,8 @@ Also carries the properties of [`WidgetFrame`](#widgetframe), flattened: they ar
 | `image` | string, max 31 bytes | empty |
 | `sprite_frame` | integer, 0..64 | `0` |
 | `sprite_frame_source` | [`ValueSourceConfiguration`](#valuesourceconfiguration) | absent |
+| `sprite_loop` | boolean | `false` |
+| `speed_ms` | integer, 16..60000 | `100` |
 | `recolor` | string `#RRGGBB`, or `#AARRGGBB` with alpha first as SimHub writes it | `kTransparentColor` (no background) |
 | `recolor_opa` | integer, 0..255 | `255` |
 

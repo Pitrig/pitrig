@@ -1,13 +1,15 @@
 import { cssColor } from '@shared/color-alpha'
 import { useContext, useId } from 'react'
 import { type ImageWidgetConfiguration } from '@shared/configuration-schema'
-import { completePlacement } from '../dashboard-editor'
+import { DEFAULT_IMAGE_FRAME_MS, completePlacement } from '../dashboard-editor'
 import { PreviewImageOverrides, usePreviewAssetStore } from './preview-assets'
 import { markupId } from './canvas-geometry'
 import { contentArea } from './preview-geometry-paint'
 import { DEFAULT_BORDER_COLOR, DEFAULT_TEXT_COLOR } from './preview-theme'
 import { type PreviewStyle, type PreviewValues, lvglCenterOffset, normalizeColor } from './preview-values'
 import { WidgetFrameShape } from './frame-shape'
+import { SampledPreview } from './sampled-preview'
+import { usePlayedFrame } from './use-played-frame'
 import { t } from '@shared/ui-text'
 
 export function ImagePreview({
@@ -25,6 +27,10 @@ export function ImagePreview({
     configuration.image ? state.images[configuration.image] : undefined
   )
   const bitmap = (configuration.image ? overrides?.[configuration.image] : undefined) ?? stored
+  const sampled = useContext(SampledPreview)
+  const frames = bitmap?.frameCount ?? 1
+  const playing = !sampled && configuration.sprite_loop === true && !configuration.sprite_frame_source && frames > 1
+  const played = usePlayedFrame(playing, frames, configuration.speed_ms ?? DEFAULT_IMAGE_FRAME_MS)
   const placement = completePlacement(configuration.placement)
   if (!placement) return null
   const tint = normalizeColor(style.color)
@@ -61,12 +67,12 @@ export function ImagePreview({
   const content = contentArea(placement, configuration.border?.width_px ?? 0, configuration.padding)
   const x = content.x + lvglCenterOffset(content.width, bitmap.width)
   const y = content.y + lvglCenterOffset(content.height, bitmap.height)
-  const frames = bitmap.frameCount
   const bound = values.numberFor(configuration.sprite_frame_source)
-  const frame =
+  const still =
     frames > 1
       ? Math.min(frames - 1, Math.max(0, Math.round(bound ?? configuration.sprite_frame ?? 0)))
       : 0
+  const frame = playing ? played : still
   const strip = { height: bitmap.height * frames, offset: -frame * bitmap.height }
   const recolored = tint !== undefined && tint !== 'transparent'
   const recolorOpacity = (configuration.recolor_opa ?? 255) / 255

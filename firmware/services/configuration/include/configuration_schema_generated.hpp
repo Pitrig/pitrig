@@ -484,7 +484,7 @@ inline constexpr std::array<std::string_view, 25> kGraphWidgetConfigurationKeys{
     "traces",
 }};
 
-inline constexpr std::array<std::string_view, 21> kImageWidgetConfigurationKeys{{
+inline constexpr std::array<std::string_view, 23> kImageWidgetConfigurationKeys{{
     "type",
     "id",
     "placement",
@@ -504,6 +504,8 @@ inline constexpr std::array<std::string_view, 21> kImageWidgetConfigurationKeys{
     "image",
     "sprite_frame",
     "sprite_frame_source",
+    "sprite_loop",
+    "speed_ms",
     "recolor",
     "recolor_opa",
 }};
@@ -996,6 +998,9 @@ inline constexpr std::array<std::string_view, 2> kProtocolDocumentKeys{{
 [[nodiscard]] inline std::string_view range_error(const ImageWidgetConfiguration& config) {
   if (config.sprite_frame > kMaximumSpriteFrames) {
     return "sprite_frame";
+  }
+  if (config.speed_ms < 16 || config.speed_ms > 60000) {
+    return "speed_ms";
   }
   return {};
 }

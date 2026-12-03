@@ -466,11 +466,14 @@ the table cannot state.
 - `shape` and `image` bind no telemetry of their own, except that an image
   whose asset is a **sprite sheet** draws one frame: `sprite_frame` picks it
   outright, or `sprite_frame_source` picks it from telemetry, rounded and
-  clamped to the frames the sheet holds. It is the only widget property whose
-  valid range comes from an uploaded asset rather than from the contract, and
-  a frame past the sheet is a composition error. An `alpha8` asset carries
-  coverage and no colour, so there `recolor` *is* the colour: omitted it draws
-  white, and `recolor_opa` does not apply.
+  clamped to the frames the sheet holds. `sprite_loop` plays the frames in turn
+  instead, one every `speed_ms`, and is ignored with a source or a single
+  frame. Each change redraws the whole picture, so a playing picture is kept
+  small. `sprite_frame` is the only widget property whose valid range comes from
+  an uploaded asset rather than from the contract, and a frame past the sheet is
+  a composition error, except while `sprite_loop` plays it. An `alpha8` asset
+  carries coverage and no colour, so there `recolor` *is* the colour: omitted it
+  draws white, and `recolor_opa` does not apply.
 - `track_map` binds nothing: the SimHub plugin sends the outline and every
   car's place on the lap ([ADR 0043](adr/0043-track-map.md)). The track is
   fitted inside the inner box less a margin of half the widest of the line,

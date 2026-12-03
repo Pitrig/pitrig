@@ -804,6 +804,8 @@ struct ImageWidgetConfiguration {
   std::uint8_t sprite_frame{};
   ValueSourceConfiguration sprite_frame_source{};
   bool sprite_frame_source_present{false};
+  bool sprite_loop{false};
+  std::uint16_t speed_ms{100};
   std::uint32_t recolor{kTransparentColor};
   std::uint8_t recolor_opa{255};
 

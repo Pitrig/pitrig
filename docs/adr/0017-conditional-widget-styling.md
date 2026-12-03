@@ -60,7 +60,9 @@ transforms — a configuration replacement can swap the document out from under 
 widget that did not itself change.
 
 Blink is a period, not an animation system: the widget is shown and hidden on a
-half period, the way the SimHub editor treats a control as one unit. Flashing
+half period, the way the SimHub editor treats a control as one unit. A picture
+that moves by itself is a sprite sheet playing its frames, which is the image
+widget's own decision ([ADR 0018](0018-uploaded-image-assets.md)). Flashing
 only the reading left the background steady beside a pulsing value, which reads
 as parts changing at different moments rather than as one warning. Hiding and
 the blink phase therefore feed a single visibility flag. The phase is anchored

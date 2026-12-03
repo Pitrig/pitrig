@@ -641,6 +641,7 @@
         "image": "Images live in this PC's image library, converted to the size they are drawn at, and Save to board installs the ones the dashboard draws. The device neither scales nor rotates, so match the widget box to the bitmap.",
         "frame": "Which picture of a sprite sheet to draw. A sheet is several images uploaded as one, so switching between them costs nothing on the board and spends one of its 32 entries rather than one per picture.",
         "frameSource": "Chooses the picture from telemetry instead: the value is rounded to a whole number and clamped to the frames the sheet holds, so 0 is the first and anything past the last stays on the last. This is what draws a gear, a flag or a lamp set from one widget rather than a stack of them.",
+        "loop": "Plays the frames of the sheet one after another, each for the time set in Frame holds, so the picture moves without telemetry. Left off, the widget shows one frame. Every frame change redraws the whole picture on the board, so keep it small.",
         "recolor": "Tints the bitmap towards this colour, which is how one white icon serves every state. An alpha8 image is the colour rather than tinted by it: it carries only coverage, and is drawn white until this says otherwise.",
         "strength": "How far the tint goes, from untouched at 0 to fully the tint colour at 255. An alpha8 image ignores it — there the colour is the image, not a tint over one."
       },

@@ -1146,6 +1146,7 @@ export type UiStringKey =
   | 'inspector.hints.image.frame'
   | 'inspector.hints.image.frameSource'
   | 'inspector.hints.image.image'
+  | 'inspector.hints.image.loop'
   | 'inspector.hints.image.recolor'
   | 'inspector.hints.image.strength'
   | 'inspector.hints.ring.centering'

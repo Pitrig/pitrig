@@ -19,7 +19,7 @@ export { activeScreen, activeSurfaceIndex, ancestorsOf, findWidget, mutateDraftC
 export { absolutePlacement, absolutePlacements, completePlacement, parentOffset, writePlacement } from './editor/document-geometry'
 export { addScreen, deleteScreen, ensureScreen, freeScreenId, moveScreen, mutateActiveScreen } from './editor/screens'
 export { insertionRefusal } from './editor/capacity'
-export { DEFAULT_CAPTION_FONT_SIZE_PX, DEFAULT_WIDGET_FONT_SIZE_PX, NEW_GRAPH_BINDING, NEW_WIDGET_SIZE, actionCount, addTapZone, addWidget, applyFontFamilyToDashboard, deleteWidget, draftFontFamily, draftValueFont, duplicateWidget, insertWidget, offsetWidget } from './editor/widgets'
+export { DEFAULT_CAPTION_FONT_SIZE_PX, DEFAULT_IMAGE_FRAME_MS, DEFAULT_WIDGET_FONT_SIZE_PX, NEW_GRAPH_BINDING, NEW_WIDGET_SIZE, actionCount, addTapZone, addWidget, applyFontFamilyToDashboard, deleteWidget, draftFontFamily, draftValueFont, duplicateWidget, insertWidget, offsetWidget } from './editor/widgets'
 export { addSlotPage, deleteSlotPage, mutateSlotPage } from './editor/slots'
 export type { SlotChoice } from './editor/controls'
 export { addRule, changeRule, controlsOf, ensureControls, removeBindingsOf, removeRule, screenIdsOf, setHomeAfter, setHomeScreen, setRuleTrigger, setSwitchSlot, slotChoicesOf, tidyControls } from './editor/controls'

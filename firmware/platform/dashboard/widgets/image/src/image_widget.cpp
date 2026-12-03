@@ -24,6 +24,20 @@ void apply_recolor(void* const context, const std::uint32_t rgb) {
   lv_obj_set_style_image_opa(state.image, configuration::color_alpha(paint), LV_PART_MAIN);
 }
 
+[[nodiscard]] std::size_t playing_frame(const State& state) {
+  return (lv_tick_get() / state.frame_ms) % state.frame_count;
+}
+
+void show_frame(State& state, const std::size_t frame) {
+  state.rendered_frame = frame;
+  state.descriptor.data = state.frames + frame * state.frame_stride;
+  lv_obj_invalidate(state.image);
+}
+
+}
+
+bool plays_frames(const Config& config, const std::size_t frame_count) {
+  return config.sprite_loop && !config.sprite_frame_source_present && frame_count > 1;
 }
 
 bool Binder::bind(const std::span<const Config> configurations,
@@ -66,7 +80,8 @@ bool Collection::build(State& state, const Layout& layout, const Config& config,
                image_assets::image_id_view(config.image).data());
     return false;
   }
-  if (config.sprite_frame >= sheet->frame_count) {
+  const bool playing = plays_frames(config, sheet->frame_count);
+  if (!playing && config.sprite_frame >= sheet->frame_count) {
     log::error(kTag, "Image '%s' has no frame %u", image_assets::image_id_view(config.image).data(),
                static_cast<unsigned>(config.sprite_frame));
     return false;
@@ -87,9 +102,11 @@ bool Collection::build(State& state, const Layout& layout, const Config& config,
   state.frames = static_cast<const std::uint8_t*>(sheet->descriptor.data);
   state.frame_stride = sheet->frame_stride;
   state.frame_count = sheet->frame_count;
+  state.frame_ms = config.speed_ms;
+  state.playing = playing;
   state.frame_read = config.sprite_frame_source_present ? binding.read : nullptr;
   state.frame_context = config.sprite_frame_source_present ? binding.read_context : nullptr;
-  state.rendered_frame = config.sprite_frame;
+  state.rendered_frame = playing ? playing_frame(state) : config.sprite_frame;
   state.rendered_revision = 0;
   state.initialized = false;
   state.descriptor.data = state.frames + state.rendered_frame * state.frame_stride;
@@ -118,6 +135,13 @@ bool Collection::build(State& state, const Layout& layout, const Config& config,
 
 void Collection::render_state(State& state) {
   state.painter.render();
+  if (state.playing) {
+    const std::size_t frame = playing_frame(state);
+    if (frame != state.rendered_frame) {
+      show_frame(state, frame);
+    }
+    return;
+  }
   if (state.frame_read == nullptr) {
     return;
   }
@@ -139,9 +163,7 @@ void Collection::render_state(State& state) {
   if (frame == state.rendered_frame && !first_render) {
     return;
   }
-  state.rendered_frame = frame;
-  state.descriptor.data = state.frames + frame * state.frame_stride;
-  lv_obj_invalidate(state.image);
+  show_frame(state, frame);
 }
 
 bool Collection::create(const Layout& layout, const std::span<const Config> configurations,

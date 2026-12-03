@@ -191,6 +191,11 @@ The cost is that a sheet cannot pack pictures of different sizes. For what sheet
 are for — one picture per state of one readout — identical size is what is wanted
 anyway.
 
+A sheet may also play: `sprite_loop` shows the frames in turn on the device's
+clock, one every `speed_ms`, with no telemetry. It is the one motion a widget has
+of its own, and it stays cheap because only the picture is redrawn: an animated
+picture is authored small, the way the Endurance idle line is, 504 × 6 pixels.
+
 A frame past what the sheet holds is a composition error, refused before a
 replacement configuration is applied, exactly as naming an image that is not
 installed is. This makes `sprite_frame` the one widget property whose valid range
