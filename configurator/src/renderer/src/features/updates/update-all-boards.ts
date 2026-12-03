@@ -1,71 +1,100 @@
 import { boardBehind, releaseDropsLink } from '@shared/app-updates'
 import { boardName } from '@shared/board-names'
+import type { DeviceConnection, DeviceSession, DeviceState } from '@shared/device'
 import { t } from '@shared/ui-text'
 import { useBoardUpdateStore } from '@/features/firmware-update/board-update-store'
 import { updateBoardFromRelease, useUpdateStore } from './update-store'
+import { operationErrorMessage } from '@/features/device/bridge-errors'
 import { gameProblem } from './update-all-game'
+import { askBoard, askPort } from './update-all-ask'
+import { suggestedPort, updatePorts } from './update-all-ports'
 import type { StepResult } from './update-all-steps'
 
-interface BoardPort {
-  portId: string
-  baudRate: number
-}
+type BoardResult = StepResult | 'other'
 
 export async function updateBoardsStep(): Promise<StepResult> {
-  const state = await window.pitrig.getDeviceState()
-  const first = state.connection
-  if (!state.session || !first) return updateFound()
-  const results = [await updateConnected()]
-  if (await otherPorts(first.path)) {
-    await window.pitrig.disconnectDevice()
-    const others = await updateFound(first.path)
-    if (others.message !== t('updates.all.noBoard')) results.push(others)
-    const problem = await connect(first)
-    if (problem !== undefined) results.push({ state: 'failed', message: problem })
-  }
-  return combined(results)
-}
-
-async function updateFound(except?: string): Promise<StepResult> {
-  const missing: StepResult = { state: 'skipped', message: t('updates.all.noBoard') }
-  const found = await window.pitrig.autoConnectDevice()
-  if (found.ok) return found.value.connection?.path === except ? missing : updateConnected()
-  const { code, message } = found.error
-  const choices = await boardsExcept(found.error.boards ?? [], except)
-  if (choices.length === 0) {
-    const none = found.error.boards !== undefined || code === 'no_device' || code === 'no_port'
-    return none ? missing : { state: 'failed', message }
-  }
+  const first = (await window.pitrig.getDeviceState()).connection
   const results: StepResult[] = []
-  for (const choice of choices) results.push(await updateAt(choice))
-  return combined(results)
+  try {
+    await updateChosen(results)
+  } catch (error) {
+    results.push({ state: 'failed', message: operationErrorMessage(error) })
+  }
+  const problem = await putBack(first)
+  if (problem !== undefined) results.push({ state: 'failed', message: problem })
+  return results.length > 0 ? combined(results) : { state: 'skipped', message: t('updates.all.boardSkipped') }
 }
 
-async function boardsExcept(boards: readonly BoardPort[], path?: string): Promise<BoardPort[]> {
+async function putBack(first: DeviceConnection | undefined): Promise<string | undefined> {
+  const state = await window.pitrig.getDeviceState()
+  if (first === undefined) {
+    if (state.status !== 'disconnected') await window.pitrig.disconnectDevice()
+    return undefined
+  }
+  if (state.session && state.connection?.path === first.path) return undefined
   const listed = await window.pitrig.listSerialPorts()
-  const skipped = listed.ok ? listed.value.find((port) => port.path === path)?.id : undefined
-  return boards.filter((board) => board.portId !== skipped)
+  const port = listed.ok ? listed.value.find(({ path }) => path === first.path) : undefined
+  return port ? connect(port.id, first.displayName, [first.baudRate]) : undefined
 }
 
-async function otherPorts(path: string): Promise<boolean> {
-  const listed = await window.pitrig.listSerialPorts()
-  return listed.ok && listed.value.some((port) => port.vendorId !== undefined && port.path !== path)
+async function updateChosen(results: StepResult[]): Promise<void> {
+  const tried = new Set<string>()
+  let asked = false
+  let problem: string | undefined
+  for (;;) {
+    const ports = await updatePorts(tried)
+    const another = results.length > 0
+    if (another && !ports.some((port) => port.likely)) return
+    if (ports.length === 0 && !asked) {
+      results.push({ state: 'skipped', message: t('updates.all.noBoard') })
+      return
+    }
+    asked = true
+    const answer = await askPort({ ports, suggested: suggestedPort(ports), problem, another })
+    problem = undefined
+    if (answer.kind === 'skip') return
+    const port = ports.find(({ portId }) => answer.kind === 'use' && portId === answer.portId)
+    if (!port) continue
+    problem = (await gameProblem()) ?? (await connect(port.portId, port.displayName, port.rates))
+    if (problem !== undefined) continue
+    const result = await updateConnected()
+    if (result === 'other') continue
+    results.push(result)
+    if (result.state === 'failed') return
+    tried.add(port.path)
+  }
 }
 
-async function updateAt(port: BoardPort): Promise<StepResult> {
-  const problem = await connect(port)
-  return problem === undefined ? updateConnected() : { state: 'failed', message: problem }
-}
-
-async function connect({ portId, baudRate }: BoardPort): Promise<string | undefined> {
+async function connect(
+  portId: string,
+  displayName: string,
+  rates: readonly number[]
+): Promise<string | undefined> {
   const state = await window.pitrig.getDeviceState()
   if (state.connection?.portId === portId && state.session) return undefined
-  if (state.connection) await window.pitrig.disconnectDevice()
-  const result = await window.pitrig.connectDevice({ portId, baudRate })
-  return result.ok ? undefined : result.error.message
+  if (state.status !== 'disconnected') await window.pitrig.disconnectDevice()
+  for (const baudRate of rates) {
+    const result = await window.pitrig.connectDevice({ portId, baudRate })
+    if (result.ok) return undefined
+    await window.pitrig.disconnectDevice()
+    if (result.error.code !== 'no_answer') return result.error.message
+  }
+  return t('updates.all.notPitrig', { port: displayName })
 }
 
-async function updateConnected(): Promise<StepResult> {
+function sameBoard(
+  current: DeviceState,
+  session: DeviceSession,
+  connection: DeviceConnection | undefined
+): boolean {
+  return (
+    current.connection?.portId === connection?.portId &&
+    current.session?.info.boardId === session.info.boardId &&
+    current.session.info.firmwareVersion === session.info.firmwareVersion
+  )
+}
+
+async function updateConnected(): Promise<BoardResult> {
   const { session, connection } = await window.pitrig.getDeviceState()
   const released = useUpdateStore.getState().status?.releasedFirmware
   if (!session || released === undefined) return { state: 'skipped', message: t('updates.all.noBoard') }
@@ -86,6 +115,17 @@ async function updateConnected(): Promise<StepResult> {
   }
   if (!useUpdateStore.getState().status?.enabled) {
     return { state: 'skipped', message: t('updates.all.notOffered') }
+  }
+  const answer = await askBoard({
+    board,
+    port: connection?.displayName ?? '',
+    running: session.info.firmwareVersion,
+    released
+  })
+  if (answer === 'other') return 'other'
+  const current = await window.pitrig.getDeviceState()
+  if (!sameBoard(current, session, connection)) {
+    return { state: 'failed', message: t('updates.all.boardNotUpdated', { board }) }
   }
   const problem = await gameProblem()
   if (problem !== undefined) return { state: 'failed', message: problem }

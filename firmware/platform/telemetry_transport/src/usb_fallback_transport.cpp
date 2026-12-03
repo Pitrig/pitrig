@@ -12,16 +12,13 @@ constexpr TickType_t kNativeHostWait = pdMS_TO_TICKS(2'000);
 constexpr TickType_t kNativeHostPoll = pdMS_TO_TICKS(50);
 
 bool stays_on_native(const UsbCdcTransport& native) {
-  if (!UsbSerialJtagTransport::host_present()) {
-    return true;
-  }
   for (TickType_t waited = 0; waited < kNativeHostWait; waited += kNativeHostPoll) {
     if (native.host_connected()) {
       return true;
     }
     vTaskDelay(kNativeHostPoll);
   }
-  return native.host_connected();
+  return native.host_connected() || !UsbSerialJtagTransport::host_present();
 }
 
 }

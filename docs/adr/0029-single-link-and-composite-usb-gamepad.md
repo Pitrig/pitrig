@@ -41,10 +41,10 @@ console keep the USB-Serial-JTAG port.
 `CONFIG_PITRIG_USB_SERIAL_JTAG_FALLBACK` (the `sdkconfig.defaults.jtag-fallback`
 fragment) is off in every released image, so a release keeps the rule above.
 With it, the JC1060P470C picks its one port when the link starts: it starts
-native USB CDC, and when a host is on the USB-Serial-JTAG port and none
-enumerates native USB within two seconds, it stops TinyUSB and starts the
-`usb_serial_jtag` transport instead. With no host on the USB-Serial-JTAG port it
-never waits. The two transports share one storage slot, because the P4 has
+native USB CDC and waits up to two seconds for a host there. When none
+enumerates it and a host is on the USB-Serial-JTAG port by then, it stops TinyUSB
+and starts the `usb_serial_jtag` transport instead. The JTAG host is looked for at
+the end of the wait, because after a cold power-on Windows may find it late. The two transports share one storage slot, because the P4 has
 almost no internal RAM to spare, the option moves the ring buffer's ISR
 functions to flash for the same reason, and the choice holds until the next
 restart. On that port ESP logs go quiet at the end of startup, as on a UART

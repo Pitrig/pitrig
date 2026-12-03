@@ -8,6 +8,8 @@ import { useDraftState } from '@/features/device/draft-state'
 import { useDeviceStore } from '@/features/device/device-store'
 import { useBridgeStore } from '@/features/telemetry/bridge-store'
 import { t } from '@shared/ui-text'
+import { UpdateAllQuestion } from './UpdateAllQuestion'
+import { useUpdateAllAsk } from './update-all-ask'
 import { useUpdateStore } from './update-store'
 import { UPDATE_ALL_STEPS, type UpdateAllStep } from './update-all-steps'
 import { closeUpdateAll, runUpdateAll, useUpdateAllStore } from './update-all-store'
@@ -26,8 +28,10 @@ function Detail({ step }: { step: UpdateAllStep }): React.JSX.Element | null {
   const app = useUpdateStore((state) => state.status?.app)
   const download = useUpdateStore((state) => state.status?.firmwareDownload)
   const updating = useBoardUpdateStore((state) => state.running)
+  const asking = useUpdateAllAsk((state) => state.question !== undefined)
   const progress = useBoardUpdateStore((state) => state.progress)
   if (view.state === 'running' && step === 'board') {
+    if (asking) return <UpdateAllQuestion />
     if (updating) return <BoardUpdateSteps progress={progress} />
     if (download !== undefined) {
       return <p>{t('updates.firmware.downloading', { progress: download })}</p>

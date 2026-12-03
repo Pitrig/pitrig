@@ -97,7 +97,7 @@ export async function scanForDevice(
         throw error
       }
       if (deviceError.code === 'port_busy' || deviceError.code === 'permission_denied') {
-        blockedErrors.push(deviceError)
+        if (usbPortKind(record.summary) !== 'other') blockedErrors.push(deviceError)
         finished.add(record.path)
       }
     }

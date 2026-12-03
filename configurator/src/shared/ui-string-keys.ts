@@ -2227,10 +2227,14 @@ export type UiStringKey =
   | 'templates.widgetSection.partsOfADashboardKept'
   | 'templates.widgetSection.placeThisOnTheCanvas'
   | 'templates.widgetSection.widgets'
+  | 'updates.all.anotherPort'
   | 'updates.all.appNotInstalled'
   | 'updates.all.boardNotUpdated'
   | 'updates.all.boardRuns'
+  | 'updates.all.boardSkipped'
   | 'updates.all.cannotUpdateItself'
+  | 'updates.all.choosePort'
+  | 'updates.all.confirmBoard'
   | 'updates.all.customBuild'
   | 'updates.all.downloadByHand'
   | 'updates.all.downloadStalled'
@@ -2239,9 +2243,16 @@ export type UiStringKey =
   | 'updates.all.newerSettings'
   | 'updates.all.noBoard'
   | 'updates.all.notOffered'
+  | 'updates.all.notPitrig'
+  | 'updates.all.otherPort'
   | 'updates.all.pluginSilent'
+  | 'updates.all.portKind.bridge'
+  | 'updates.all.portKind.other'
+  | 'updates.all.portKind.pitrig'
+  | 'updates.all.portKind.usb_jtag'
   | 'updates.all.restarting'
   | 'updates.all.settingsUnread'
+  | 'updates.all.skipBoard'
   | 'updates.all.start'
   | 'updates.all.step.app'
   | 'updates.all.step.board'
@@ -2249,6 +2260,8 @@ export type UiStringKey =
   | 'updates.all.title'
   | 'updates.all.tryAgain'
   | 'updates.all.unsaved'
+  | 'updates.all.updateThisBoard'
+  | 'updates.all.usePort'
   | 'updates.app.noWindowsUpdate'
   | 'updates.banner.addPlugin'
   | 'updates.banner.appAvailable'
@@ -3055,9 +3068,11 @@ export interface UiStringParameters {
   'updates.all.boardNotUpdated': { board: string | number }
   'updates.all.boardRuns': { board: string | number, version: string | number }
   'updates.all.cannotUpdateItself': { board: string | number }
+  'updates.all.confirmBoard': { board: string | number, port: string | number, released: string | number, running: string | number }
   'updates.all.customBuild': { board: string | number }
   'updates.all.downloadByHand': { version: string | number }
   'updates.all.newerSettings': { board: string | number }
+  'updates.all.notPitrig': { port: string | number }
   'updates.all.settingsUnread': { board: string | number }
   'updates.banner.appAvailable': { version: string | number }
   'updates.banner.appReady': { version: string | number }

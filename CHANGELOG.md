@@ -25,11 +25,12 @@ a release says when either applies.
 
 **Added**
 
-- **SimHub plugin, Configurator.** The plugin shows a new Pitrig release, and its Update everything button updates the configurator, the plugin and the boards.
+- **SimHub plugin, Configurator.** The plugin shows a new Pitrig release, and its Update everything button updates the configurator, the plugin and the boards; it asks for the board's port and confirms before writing.
 - **SimHub plugin.** The Status page says when SimHub still runs the old plugin and when a board cannot read its saved settings.
 
 **Fixed**
 
+- **Configurator.** A busy port of another USB device no longer hides that no board was found.
 - **Configurator.** A board with a special build on its service port is no longer offered a release that would cut its connection.
 
 ## 0.6.0 — 2026-12-03 — firmware 0.6.0
