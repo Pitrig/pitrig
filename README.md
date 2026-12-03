@@ -38,8 +38,8 @@ whatever is already on the board.
 **2. Design the dashboard.** Install the configurator, connect the board over the
 same cable, and start from one of the five bundled dashboards or an empty
 screen. Drag widgets, bind them to telemetry, preview the result, and save to the
-board. macOS does not yet get signed packages, so run
-`xattr -dr com.apple.quarantine` on the app once after installing.
+board. Releases carry the configurator for Windows only;
+on macOS, build it with `pnpm run package`.
 
 **3. Connect SimHub.** On Windows the configurator's installer adds the Pitrig
 plugin to SimHub: restart SimHub, enable Pitrig telemetry when it asks, and

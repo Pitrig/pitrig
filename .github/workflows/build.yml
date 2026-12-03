@@ -120,26 +120,9 @@ jobs:
           if-no-files-found: error
 
   configurator:
-    name: Configurator (${{ matrix.label }})
+    name: Configurator (Windows)
     needs: [checks, simhub-plugin]
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: macos-latest
-            label: macOS
-            artifact: configurator-macos
-            files: |
-              configurator/dist/*.dmg
-              configurator/dist/*.dmg.blockmap
-          - os: windows-latest
-            label: Windows
-            artifact: configurator-windows
-            files: |
-              configurator/dist/*.exe
-              configurator/dist/*.exe.blockmap
-              configurator/dist/latest.yml
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -156,7 +139,6 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
-        if: matrix.os == 'windows-latest'
         with:
           name: simhub-plugin
           path: configurator/simhub-plugin
@@ -185,15 +167,17 @@ jobs:
           echo "$asar carries no debug code"
 
       - name: The Windows package carries the SimHub plugin
-        if: matrix.os == 'windows-latest'
         shell: bash
         working-directory: configurator
         run: test -f dist/win-unpacked/resources/simhub-plugin/Pitrig.SimHub.dll
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
-          name: ${{ matrix.artifact }}
-          path: ${{ matrix.files }}
+          name: configurator-windows
+          path: |
+            configurator/dist/*.exe
+            configurator/dist/*.exe.blockmap
+            configurator/dist/latest.yml
           if-no-files-found: error
 
   firmware:
@@ -294,7 +278,7 @@ jobs:
       - name: Gather
         run: |
           mkdir -p release
-          find downloads -type f \( -name '*.dmg' -o -name '*.exe' -o -name '*.exe.blockmap' -o -name 'latest.yml' -o -name 'Pitrig.SimHub.dll' \) \
+          find downloads -type f \( -name '*.exe' -o -name '*.exe.blockmap' -o -name 'latest.yml' -o -name 'Pitrig.SimHub.dll' \) \
             -exec cp {} release/ \;
           test -f release/latest.yml
           for board in downloads/firmware-*; do

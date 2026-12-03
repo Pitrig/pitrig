@@ -34,6 +34,7 @@ Dashboards with an image that plays its frames, such as the two Endurance templa
 
 **Changed**
 
+- **Configurator.** Releases no longer carry a macOS build; Pitrig is released for Windows, and macOS can be built from source.
 - **Development.** The configurator remembers the SimHub connection and can reset it.
 - **Development.** The Protocol page shows one telemetry indicator instead of link measurements.
 - **Configurator.** The idle line of the Endurance templates is a row of dashes that moves faster and evenly.

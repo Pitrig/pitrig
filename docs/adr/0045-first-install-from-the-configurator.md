@@ -48,7 +48,7 @@ DevKitC-1 installed through its UART bridge), the user moves the cable first.
 
 ## Consequences
 
-- A first install needs only the configurator, on Windows and macOS. The web
+- A first install needs only the configurator. The web
   flasher stays for people without it.
 - The ROM loader writes slower than a stub: an install takes about a minute,
   most of it the erase of the 16 MB part.

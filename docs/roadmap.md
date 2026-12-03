@@ -142,7 +142,7 @@ Editor gaps against SimHub are in
 - [*] Issue templates and support channel
 - [*] Troubleshooting reference
 - [*] Self-update on Windows
-- [ ] Signed packages, and self-update on macOS
+- [ ] Signed Windows packages and plugin
 
 # Not planned
 
