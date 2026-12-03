@@ -98,6 +98,8 @@ temperature grades are computed from the same values. SimHub's session estimate 
 the session has a best lap.
 The Settings tab says where these values come from now; while SimHub has not loaded the Lovely Plugin it offers the download instead of the switch.
 
+While a penalty is active, a new one drops `session.penalty.active` for 500 ms, so a page closed by a button opens again.
+
 Damage, weather, the track's grip, electronics, energy and penalties come from
 each game's own data where SimHub's generic data has nothing
 ([ADR 0039](adr/0039-per-game-telemetry-sources.md)): the mapping names a raw

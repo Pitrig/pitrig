@@ -167,6 +167,10 @@ namespace Pitrig.SimHub
                     return SessionComputations.Kind(state);
                 case FieldComputation.FlagPrimary:
                     return FlagBits.Primary(state);
+                case FieldComputation.PenaltyActive:
+                    return state.Penalties.Active(state);
+                case FieldComputation.PenaltyType:
+                    return state.Penalties.Type(state);
                 case FieldComputation.CheckeredShown:
                     return status == null ? (bool?)null : state.CheckeredShown;
                 case FieldComputation.ClassPosition:

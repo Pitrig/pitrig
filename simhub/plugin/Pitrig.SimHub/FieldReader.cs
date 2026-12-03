@@ -50,7 +50,7 @@ namespace Pitrig.SimHub
 
         private static object Provided(TelemetryState state, TelemetryField field)
         {
-            if (field.TeamLinq == null) return null;
+            if (field.TeamLinq == null || state.Status == null) return null;
             foreach (var provider in field.TeamLinq)
             {
                 if (provider.Games != null && Array.IndexOf(provider.Games, state.GameName) < 0) continue;

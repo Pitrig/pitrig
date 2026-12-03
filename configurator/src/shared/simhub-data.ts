@@ -65,8 +65,6 @@ export const SIMHUB_PROPERTIES: Readonly<Record<string, string>> = {
   "vehicle.damage.aero": "DataCorePlugin.GameData.NewData.CarDamagesMax",
   "session.local_yellow": "DataCorePlugin.GameRawData.Telemetry.SessionFlags",
   "session.safety_car": "DataCorePlugin.GameRawData.Telemetry.SessionFlags",
-  "session.penalty.active": "DataCorePlugin.GameRawData.Graphics.Penalty",
-  "session.penalty.type": "DataCorePlugin.GameRawData.Graphics.Penalty",
   "session.penalty.time": "DataCorePlugin.GameRawData.Graphics.PenaltyTime",
   "track.name": "DataCorePlugin.GameData.NewData.TrackName",
   "track.configuration": "DataCorePlugin.GameData.NewData.TrackConfig",

@@ -5,6 +5,7 @@ namespace Pitrig.SimHub
 {
     internal static class TyreHolds
     {
+        private const string Acc = "AssettoCorsaCompetizione";
         private const string TeamLinqHeld = "Held.Tyres";
         private const string TeamLinqCompound = "LovelyPlugin.TeamLINQ.Tyres.Compound";
         private const int HeldState = 3;
@@ -57,7 +58,7 @@ namespace Pitrig.SimHub
         private static string Compound(TelemetryState state, string left, string right)
         {
             if (state.Status == null) return null;
-            if (!state.UseTeamLinq) return TyreStates.CompoundName(state);
+            if (!state.UseTeamLinq || state.GameName == Acc) return TyreStates.CompoundName(state);
             var names = new[] { CompoundOf(state, left), CompoundOf(state, right) }
                 .Where(name => !string.IsNullOrEmpty(name)).Distinct().ToArray();
             return names.Length == 0 ? TyreStates.CompoundName(state) : string.Join("/", names);

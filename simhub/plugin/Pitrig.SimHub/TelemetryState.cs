@@ -64,6 +64,8 @@ namespace Pitrig.SimHub
 
         public DamageHits Hits { get; } = new DamageHits();
 
+        public Penalties Penalties { get; } = new Penalties();
+
         public PitStopTimer PitStops { get; } = new PitStopTimer();
 
         public StintTracker Stint { get; } = new StintTracker();
@@ -100,7 +102,8 @@ namespace Pitrig.SimHub
             }
             Maps.Update(this);
             var lapCompleted = Status.CompletedLaps > completedLaps;
-            if (NewSession())
+            var newSession = NewSession();
+            if (newSession)
             {
                 CheckeredShown = false;
                 TimedSessionSeen = false;
@@ -125,10 +128,11 @@ namespace Pitrig.SimHub
             }
             TrackLapTimer(now);
             TrackBestLap();
-            if (TeamLinq.Switch(this, "Flag.Checkered") ?? Status.Flag_Checkered > 0) CheckeredShown = true;
+            if ((newSession ? null : TeamLinq.Switch(this, "Flag.Checkered")) ?? Status.Flag_Checkered > 0) CheckeredShown = true;
             if (SessionComputations.TimedSession(this) == true) TimedSessionSeen = true;
             Validity.Update(this);
             Hits.Update(this);
+            Penalties.Update(this);
             var inPit = Status.IsInPitLane > 0 || Status.IsInPit > 0;
             TrackCleanLap(inPit);
             PitStops.Update(Status.IsInPitLane > 0, now);

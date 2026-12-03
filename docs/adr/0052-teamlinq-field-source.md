@@ -32,5 +32,7 @@ already owns where data comes from.
   SimHub's elsewhere; a dashboard needs no change.
 - Fields that list sources use TeamLINQ, and so do computed fields that must agree with them, such as
   the delta and its status; adding a listed field is a mapping line.
+- ACC keeps its own lap validity, which TeamLINQ reports inverted there (measured 2026-12-03), and its
+  own compound name.
 - Pitrig reads TeamLINQ live and keeps no copy of Lovely's data; without the
   Lovely Plugin the setting changes nothing.

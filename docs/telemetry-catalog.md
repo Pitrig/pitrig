@@ -222,7 +222,7 @@ Games lists which of the games the SimHub plugin reads per game send a field; `a
 | `session.local_yellow` | `2s` | `boolean` | `boolean` | `normal` | `game_specific` | iRacing, LMU | Whether a local yellow is active. |
 | `session.safety_car` | `2t` | `boolean` | `boolean` | `normal` | `game_specific` | iRacing, LMU | Whether the safety car is active. |
 | `session.penalty.active` | `2v` | `boolean` | `boolean` | `normal` | `game_specific` | ACC, AC, iRacing, LMU | Whether the player has an active penalty. |
-| `session.penalty.type` | `2w` | `text` | `source` | `changes` | `game_specific` | ACC | Active penalty type. |
+| `session.penalty.type` | `2w` | `text` | `source` | `changes` | `game_specific` | ACC, AC, iRacing, LMU | Active penalty type; LMU shows how many penalties are left to serve. |
 | `session.penalty.time` | `2x` | `int32` | `millisecond` | `changes` | `game_specific` | ACC, AC | Penalty time. |
 ## Track and weather
 
@@ -272,8 +272,8 @@ Games lists which of the games the SimHub plugin reads per game send a field; `a
 |---|---:|---|---|---|---|---|---|
 | `tyre.compound` | `TY` | `text` | `source` | `changes` | `game_specific` | ACC | Tyre compound in capitals with the set where the game numbers one, such as DRY 3 or WET 1 in ACC; empty when the game names none. |
 | `tyre.held` | `He` | `boolean` | `boolean` | `slow` | `computed` | any | Whether the tyre values are held: the Lovely Plugin keeps the last good ones while the game sends none, as in the garage. Always false without TeamLINQ. |
-| `tyre.front.compound` | `Hf` | `text` | `source` | `changes` | `computed` | any | Front tyre compound in capitals: DRY or WET where the game reports it, as in ACC, otherwise the front tyres' compound from TeamLINQ, both names joined by / when they differ. Empty when neither names one. |
-| `tyre.rear.compound` | `Hg` | `text` | `source` | `changes` | `computed` | any | Rear tyre compound in capitals: DRY or WET where the game reports it, as in ACC, otherwise the rear tyres' compound from TeamLINQ, both names joined by / when they differ. Empty when neither names one. |
+| `tyre.front.compound` | `Hf` | `text` | `source` | `changes` | `computed` | any | Front tyre compound in capitals: the front tyres' compound from TeamLINQ, both names joined by / when they differ, otherwise DRY or WET where the game reports it, as in ACC. Empty when neither names one. |
+| `tyre.rear.compound` | `Hg` | `text` | `source` | `changes` | `computed` | any | Rear tyre compound in capitals: the rear tyres' compound from TeamLINQ, both names joined by / when they differ, otherwise DRY or WET where the game reports it, as in ACC. Empty when neither names one. |
 ## Track and weather
 
 | Canonical name | ID | Type | Unit | Rate | Availability | Games | Meaning |

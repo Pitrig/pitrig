@@ -50,9 +50,10 @@ namespace Pitrig.SimHub
             if (status == null) return;
             TrackTimer(status.CurrentLapTime);
             if (status.CompletedLaps != lap) CountLap(status.CompletedLaps);
-            current = TeamLinq.Switch(state, SharedInvalid) ?? (state.GameName == Iracing ? IracingVerdict(state) : GameVerdict(state));
+            var shared = state.GameName == Acc ? null : TeamLinq.Switch(state, SharedInvalid);
+            current = shared ?? (state.GameName == Iracing ? IracingVerdict(state) : GameVerdict(state));
             if (current != true) carriedOver = false;
-            if (!carriedOver || state.GameName != Lmu) running = Worse(running, current);
+            if (!carriedOver || state.GameName != Lmu && shared == null) running = Worse(running, current);
         }
 
         public bool? Invalid(TelemetryState state)
