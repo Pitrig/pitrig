@@ -3,8 +3,9 @@ import { useState } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { PageSection, ReadOnlyField } from '@/app/workspace/PageShell'
-import { NumberField, TextField } from '@/features/configuration/inspector/fields'
+import { NumberInput, TextInput } from '@/features/configuration/inspector/fields'
 import {
+  resetTelemetryBridge,
   setBridgeRequest,
   startTelemetryBridge,
   useBridgeStore
@@ -26,6 +27,10 @@ export function BridgeSection(): React.JSX.Element {
     setError(await startTelemetryBridge(request))
   }
 
+  const reset = async (): Promise<void> => {
+    setError(await resetTelemetryBridge())
+  }
+
   return (
     <PageSection
       title={t('protocol.bridgeSection.title')}
@@ -44,8 +49,8 @@ export function BridgeSection(): React.JSX.Element {
             port={request.port}
             simhubHost={request.simhubHost}
             simhubPort={request.simhubPort}
-            status={status}
             onApply={() => void apply()}
+            onReset={() => void reset()}
           />
         ) : null}
         {import.meta.env.DEV && status.running ? <Measured status={status} /> : null}
@@ -118,55 +123,70 @@ function PluginSource({
   port,
   simhubHost,
   simhubPort,
-  status,
-  onApply
+  onApply,
+  onReset
 }: {
   busy: boolean
   port: number
   simhubHost: string
   simhubPort: number
-  status: TelemetryBridgeStatus
   onApply: () => void
+  onReset: () => void
 }): React.JSX.Element {
   return (
     <div className="space-y-2 rounded-md border bg-muted/20 p-3">
       <div className="font-medium text-foreground">{t('protocol.bridgeSection.connection')}</div>
-      <fieldset className="space-y-1 disabled:opacity-50" disabled={busy}>
-        <TextField
-          label={t('protocol.bridgeSection.simhubHost')}
-          value={simhubHost}
-          onChange={(value) => setBridgeRequest({ simhubHost: value })}
-        />
-        <NumberField
+      <fieldset
+        className="flex flex-wrap items-center gap-2 disabled:opacity-50"
+        disabled={busy}
+      >
+        <label className="flex min-w-64 flex-1 items-center gap-1.5 text-muted-foreground">
+          <span className="flex-none">{t('protocol.bridgeSection.simhubHost')}</span>
+          <TextInput
+            value={simhubHost}
+            onChange={(value) => setBridgeRequest({ simhubHost: value })}
+          />
+        </label>
+        <PortInput
           label={t('protocol.bridgeSection.simhubPort')}
-          max={65_535}
-          min={1_024}
-          step={1}
           value={simhubPort}
           onChange={(value) => setBridgeRequest({ simhubPort: value })}
         />
-        <NumberField
+        <PortInput
           label={t('protocol.bridgeSection.listenPort')}
-          max={65_535}
-          min={1_024}
-          step={1}
           value={port}
           onChange={(value) => setBridgeRequest({ port: value })}
         />
+        <Button variant="outline" onClick={onApply}>
+          {busy ? t('protocol.bridgeSection.applying') : t('protocol.bridgeSection.apply')}
+        </Button>
+        <Button variant="outline" onClick={onReset}>
+          {t('protocol.bridgeSection.reset')}
+        </Button>
       </fieldset>
       <p className="text-[11px] leading-4 text-muted-foreground">
         {t('protocol.bridgeSection.simhubHostHint')}
       </p>
-      <Button disabled={busy} variant="outline" onClick={onApply}>
-        {busy ? t('protocol.bridgeSection.applying') : t('protocol.bridgeSection.apply')}
-      </Button>
-      {status.simhubAddress ? (
-        <ReadOnlyField label={t('protocol.bridgeSection.asking')} value={status.simhubAddress} />
-      ) : null}
-      {status.sourceAddress ? (
-        <ReadOnlyField label={t('protocol.bridgeSection.sending')} value={status.sourceAddress} />
-      ) : null}
     </div>
+  )
+}
+
+function PortInput({
+  label,
+  value,
+  onChange
+}: {
+  label: string
+  value: number
+  onChange: (value: number) => void
+}): React.JSX.Element {
+  return (
+    <label className="flex items-center gap-1.5 text-muted-foreground">
+      {label}
+      <span className="w-20">
+        <NumberInput max={65_535} min={1_024} step={1} value={value} onChange={onChange} />
+      </span>
+    </label>
   )
 }
 
