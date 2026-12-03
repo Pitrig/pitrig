@@ -22,7 +22,8 @@ namespace Pitrig.SimHub
 
         public static string SessionType(TelemetryState state)
         {
-            var words = state.Status?.SessionTypeName?.Replace('_', ' ').ToUpperInvariant()
+            if (state.Status == null) return null;
+            var words = (TeamLinq.Text(state, "Session.Type") ?? state.Status.SessionTypeName)?.Replace('_', ' ').ToUpperInvariant()
                 .Split((char[])null, StringSplitOptions.RemoveEmptyEntries);
             if (words == null || words.Length == 0) return null;
             var first = words.Length > 1 && Initials(state.GameName).StartsWith(words[0], StringComparison.Ordinal) ? 1 : 0;

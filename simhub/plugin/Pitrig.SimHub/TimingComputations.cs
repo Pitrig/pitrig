@@ -24,6 +24,7 @@ namespace Pitrig.SimHub
         public static double? AllTimeLiveDelta(TelemetryState state)
         {
             if (Computed.Seconds(state.Status?.AllTimeBest) == null) return null;
+            if (TeamLinq.Number(state, "LapTime.AllTimeBestLiveDeltaSeconds") is double shared && shared != 0) return shared * 1000;
             return Computed.Number(state.Manager.GetPropertyValue(AllTimeBestLiveDelta)) * 1000;
         }
 

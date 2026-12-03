@@ -98,6 +98,7 @@ namespace Pitrig.SimHub
         private static double? Current(TelemetryState state, int sector)
         {
             if (sector >= LastSector) return null;
+            if (TeamLinq.Seconds(state, "Session.S" + sector + "Time") is double shared) return shared;
             if (state.GameName == Lmu)
             {
                 return sector == 1
@@ -109,6 +110,7 @@ namespace Pitrig.SimHub
 
         private static double? Last(TelemetryState state, int sector)
         {
+            if (TeamLinq.Seconds(state, "Session.S" + sector + "LastTime") is double shared) return shared;
             if (state.GameName == Lmu)
             {
                 switch (sector)
@@ -135,6 +137,7 @@ namespace Pitrig.SimHub
 
         private static double? Best(TelemetryState state, int sector)
         {
+            if (TeamLinq.Seconds(state, "Session.S" + sector + "BestTime") is double shared) return shared;
             if (state.GameName == Lmu)
             {
                 switch (sector)

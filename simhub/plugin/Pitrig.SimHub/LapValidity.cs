@@ -4,6 +4,7 @@ namespace Pitrig.SimHub
 {
     internal sealed class LapValidity
     {
+        private const string SharedInvalid = "Session.LapInvalidated";
         private const string Iracing = "IRacing";
         private const string Acc = "AssettoCorsaCompetizione";
         private const string Lmu = "LMU";
@@ -49,7 +50,7 @@ namespace Pitrig.SimHub
             if (status == null) return;
             TrackTimer(status.CurrentLapTime);
             if (status.CompletedLaps != lap) CountLap(status.CompletedLaps);
-            current = state.GameName == Iracing ? IracingVerdict(state) : GameVerdict(state);
+            current = TeamLinq.Switch(state, SharedInvalid) ?? (state.GameName == Iracing ? IracingVerdict(state) : GameVerdict(state));
             if (current != true) carriedOver = false;
             if (!carriedOver || state.GameName != Lmu) running = Worse(running, current);
         }

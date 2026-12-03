@@ -173,7 +173,7 @@ reports metres, and both read 0 until the car is live.
 The plugin's tyre,
 pressure and brake averages take a sample every three seconds outside the pits,
 keep as many as the chosen laps hold at the best lap over three seconds, and last
-until SimHub restarts; LMU's tyre temperature blends the carcass and inner layers.
+until SimHub restarts; without TeamLINQ, LMU's whole-tyre temperature is the inner layer's mean.
 The working tyre temperature is the middle of the tread, else that tyre temperature,
 which in ACC is the core: ACC reports no inner, middle or outer temperature and no
 tyre wear. Tyre pressure, tyre wear, brake temperature and the fuel level and

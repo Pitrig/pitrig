@@ -44,6 +44,11 @@ namespace Pitrig.SimHub
             { FieldComputation.BrakeTemperatureAverageRearRight, 11 }
         };
 
+        private static readonly string[] Wheels = { "FL", "FR", "RL", "RR" };
+
+        private static readonly string[] SharedAverages = new[] { "Tyres.Pressure", "Tyres.Temp", "Brakes.Temp" }
+            .SelectMany(kind => Wheels.Select(wheel => kind + wheel + "Avg")).ToArray();
+
         private readonly List<double>[] samples = new List<double>[Readings.Length];
         private readonly double?[] means = new double?[Readings.Length];
         private double lastTick;
@@ -58,9 +63,16 @@ namespace Pitrig.SimHub
             return Channels.ContainsKey(computation);
         }
 
-        public double? Mean(FieldComputation computation)
+        public double? Mean(TelemetryState state, FieldComputation computation)
         {
-            return means[Channels[computation]];
+            var channel = Channels[computation];
+            return Shared(state, channel) ?? means[channel];
+        }
+
+        private static double? Shared(TelemetryState state, int channel)
+        {
+            if (!(TeamLinq.Positive(state, SharedAverages[channel]) is double shared)) return null;
+            return channel < Wheels.Length ? state.Status == null ? null : Kilopascals(shared, state.Status) : shared;
         }
 
         public void Sample(TelemetryState state, GameData data, double now, int laps)

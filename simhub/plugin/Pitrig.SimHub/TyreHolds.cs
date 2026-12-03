@@ -56,12 +56,11 @@ namespace Pitrig.SimHub
 
         private static string Compound(TelemetryState state, string left, string right)
         {
-            var reported = TyreStates.CompoundName(state);
-            if (reported != null) return reported;
-            if (state.Status == null || !state.UseTeamLinq) return null;
+            if (state.Status == null) return null;
+            if (!state.UseTeamLinq) return TyreStates.CompoundName(state);
             var names = new[] { CompoundOf(state, left), CompoundOf(state, right) }
                 .Where(name => !string.IsNullOrEmpty(name)).Distinct().ToArray();
-            return names.Length == 0 ? null : string.Join("/", names);
+            return names.Length == 0 ? TyreStates.CompoundName(state) : string.Join("/", names);
         }
 
         private static string CompoundOf(TelemetryState state, string wheel)

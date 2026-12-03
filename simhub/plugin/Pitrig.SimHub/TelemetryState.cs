@@ -125,7 +125,7 @@ namespace Pitrig.SimHub
             }
             TrackLapTimer(now);
             TrackBestLap();
-            if (Status.Flag_Checkered > 0) CheckeredShown = true;
+            if (TeamLinq.Switch(this, "Flag.Checkered") ?? Status.Flag_Checkered > 0) CheckeredShown = true;
             if (SessionComputations.TimedSession(this) == true) TimedSessionSeen = true;
             Validity.Update(this);
             Hits.Update(this);

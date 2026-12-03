@@ -6,11 +6,24 @@ namespace Pitrig.SimHub
     internal static class TeamLinq
     {
         private const string Prefix = "LovelyPlugin.TeamLINQ.";
+        private const string SpeedUnit = "Unit.Speed";
 
         public static bool Flag(TelemetryState state, string name)
         {
             var raw = Raw(state, name);
             return raw is bool flag ? flag : Parsed(raw) > 0;
+        }
+
+        public static bool? Switch(TelemetryState state, string name)
+        {
+            var raw = Raw(state, name);
+            return raw is bool flag ? flag : Parsed(raw) is double number ? number > 0 : (bool?)null;
+        }
+
+        public static string Text(TelemetryState state, string name)
+        {
+            var text = Raw(state, name)?.ToString().Trim();
+            return string.IsNullOrEmpty(text) ? null : text;
         }
 
         public static double? Number(TelemetryState state, string name)
@@ -27,6 +40,11 @@ namespace Pitrig.SimHub
         public static double? Seconds(TelemetryState state, string name)
         {
             return Raw(state, name) is TimeSpan span ? Computed.Seconds(span) : Positive(state, name) / 1000;
+        }
+
+        public static bool SpeedIn(TelemetryState state, string unit)
+        {
+            return string.Equals(Raw(state, SpeedUnit) as string, unit, StringComparison.OrdinalIgnoreCase);
         }
 
         private static object Raw(TelemetryState state, string name)

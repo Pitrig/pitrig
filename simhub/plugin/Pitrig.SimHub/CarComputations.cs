@@ -21,9 +21,11 @@ namespace Pitrig.SimHub
             return status.CarSettings_MaxRPM > 0 ? status.CarSettings_MaxRPM : status.MaxRpm;
         }
 
-        public static double? TurboPressure(StatusDataBase status)
+        public static double? TurboPressure(TelemetryState state)
         {
+            var status = state.Status;
             if (status == null) return null;
+            if (TeamLinq.Positive(state, "Info.Turbo") is double shared) return shared * KilopascalsPerBar;
             if (status.MaxTurboBar > 0) return status.TurboBar * KilopascalsPerBar;
             if (status.MaxTurbo > 0) return status.Turbo * KilopascalsPerBar;
             return null;

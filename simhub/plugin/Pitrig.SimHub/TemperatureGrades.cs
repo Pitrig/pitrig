@@ -9,6 +9,8 @@ namespace Pitrig.SimHub
         private const double KelvinOffset = 273.15;
         private const double HeldGrade = 3;
 
+        private static readonly string[] SharedBrakes = { "Brakes.TempFL", "Brakes.TempFR", "Brakes.TempRL", "Brakes.TempRR" };
+
         private static readonly Dictionary<FieldComputation, int> Tyres = new Dictionary<FieldComputation, int>
         {
             { FieldComputation.TyreTemperatureGradeFrontLeft, 0 },
@@ -42,7 +44,7 @@ namespace Pitrig.SimHub
             }
             var wheel = Brakes[computation];
             var window = wheel < 2 ? state.Bands.FrontBrake : state.Bands.RearBrake;
-            return Within(Celsius(Brake(status, wheel), status), window);
+            return Within(Celsius(TeamLinq.Positive(state, SharedBrakes[wheel]) ?? Brake(status, wheel), status), window);
         }
 
         private static double? Within(double? celsius, double[] window)

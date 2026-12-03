@@ -14,7 +14,10 @@ per-game mapping into Pitrig would duplicate his work and drift from it.
 ## Decision
 
 A field's SimHub mapping can list `teamlinq` sources: TeamLINQ properties, each
-with an optional scale, tried in order. A plugin setting, off by default and
+tried in order. A source can set a scale, a `values` table, `only` the games it
+serves, a `speed_unit` it needs, and `signed` for values below zero. A zero number
+or an empty value counts as no value, so the field keeps its own source; an off
+flag is a value. A plugin setting, off by default and
 offered only while SimHub has loaded the Lovely Plugin (its settings tab links
 to the plugin's page otherwise), makes the plugin read them first; the first one
 that holds a value the field can show wins, and the field falls back to its own

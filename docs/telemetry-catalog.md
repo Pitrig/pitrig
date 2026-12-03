@@ -400,10 +400,10 @@ Games lists which of the games the SimHub plugin reads per game send a field; `a
 | `tyre.front_right.pressure` | `3n` | `float32` | `kilopascal` | `slow` | `optional` | any | Tyre pressure at the front-right wheel, empty while the game reports none. |
 | `tyre.rear_left.pressure` | `3o` | `float32` | `kilopascal` | `slow` | `optional` | any | Tyre pressure at the rear-left wheel, empty while the game reports none. |
 | `tyre.rear_right.pressure` | `3p` | `float32` | `kilopascal` | `slow` | `optional` | any | Tyre pressure at the rear-right wheel, empty while the game reports none. |
-| `tyre.front_left.temperature` | `3q` | `float32` | `celsius` | `slow` | `optional` | LMU | Average tyre temperature at the front-left wheel; in LMU a blend of the carcass and inner layers. |
-| `tyre.front_right.temperature` | `3r` | `float32` | `celsius` | `slow` | `optional` | LMU | Average tyre temperature at the front-right wheel; in LMU a blend of the carcass and inner layers. |
-| `tyre.rear_left.temperature` | `3s` | `float32` | `celsius` | `slow` | `optional` | LMU | Average tyre temperature at the rear-left wheel; in LMU a blend of the carcass and inner layers. |
-| `tyre.rear_right.temperature` | `3t` | `float32` | `celsius` | `slow` | `optional` | LMU | Average tyre temperature at the rear-right wheel; in LMU a blend of the carcass and inner layers. |
+| `tyre.front_left.temperature` | `3q` | `float32` | `celsius` | `slow` | `optional` | LMU | Average tyre temperature at the front-left wheel; in LMU the mean of the inner layer. |
+| `tyre.front_right.temperature` | `3r` | `float32` | `celsius` | `slow` | `optional` | LMU | Average tyre temperature at the front-right wheel; in LMU the mean of the inner layer. |
+| `tyre.rear_left.temperature` | `3s` | `float32` | `celsius` | `slow` | `optional` | LMU | Average tyre temperature at the rear-left wheel; in LMU the mean of the inner layer. |
+| `tyre.rear_right.temperature` | `3t` | `float32` | `celsius` | `slow` | `optional` | LMU | Average tyre temperature at the rear-right wheel; in LMU the mean of the inner layer. |
 | `tyre.front_left.temperature_inner` | `3u` | `float32` | `celsius` | `slow` | `optional` | any | Inner tyre temperature at the front-left wheel. |
 | `tyre.front_right.temperature_inner` | `3v` | `float32` | `celsius` | `slow` | `optional` | any | Inner tyre temperature at the front-right wheel. |
 | `tyre.rear_left.temperature_inner` | `3w` | `float32` | `celsius` | `slow` | `optional` | any | Inner tyre temperature at the rear-left wheel. |

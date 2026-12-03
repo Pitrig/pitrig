@@ -18,11 +18,16 @@ namespace Pitrig.SimHub
         private static readonly string[] AccConditions = { "GRN", "FST", "OPT", "GRS", "DMP", "WET", "FLD" };
         private static readonly string[] IracingConditions = { "DRY", "GRS", "DMP", "LIT", "MOD", "VER", "EXT" };
 
+        private static readonly string[] SharedZones =
+        {
+            "Damage.Front", "Damage.Rear", "Damage.Left", "Damage.Right", "Damage.Overall"
+        };
+
         public static string DamageGrade(TelemetryState state, int zone)
         {
             var status = state.Status;
             if (status == null) return null;
-            var damage = Zone(status, zone);
+            var damage = Zone(state, zone);
             return damage >= 0
                 ? Math.Round(damage, MidpointRounding.AwayFromZero).ToString(CultureInfo.InvariantCulture)
                 : null;
@@ -39,7 +44,7 @@ namespace Pitrig.SimHub
         {
             var status = state.Status;
             if (status == null || state.GameName != Acc) return null;
-            return Zone(status, zone) * AccRepairMsPerDamage;
+            return Zone(state, zone) * AccRepairMsPerDamage;
         }
 
         public static string TrackCondition(TelemetryState state)
@@ -58,8 +63,10 @@ namespace Pitrig.SimHub
             }
         }
 
-        private static double Zone(StatusDataBase status, int zone)
+        private static double Zone(TelemetryState state, int zone)
         {
+            if (TeamLinq.Positive(state, SharedZones[zone]) is double shared) return shared;
+            var status = state.Status;
             switch (zone)
             {
                 case 0:

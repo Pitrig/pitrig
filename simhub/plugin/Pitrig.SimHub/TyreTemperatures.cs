@@ -7,8 +7,7 @@ namespace Pitrig.SimHub
     {
         private const string Lmu = "LMU";
         private const string LmuWheel = "DataCorePlugin.GameRawData.CurrentPlayerTelemetry.mWheels0";
-        private const double CarcassShare = 0.335;
-        private const double LayerShare = 0.22;
+        private const string LmuLayer = ".mTireInnerLayerTemperature";
         private const double KelvinOffset = 273.15;
 
         private static readonly string[] SharedTemperatures = { "Tyres.TempFL", "Tyres.TempFR", "Tyres.TempRL", "Tyres.TempRR" };
@@ -46,7 +45,7 @@ namespace Pitrig.SimHub
         {
             var middle = Middle(state.Status, wheel);
             if (middle > 0) return middle;
-            var whole = Reading(state, wheel);
+            var whole = Shown(state, wheel);
             return whole > 0 ? whole : null;
         }
 
@@ -57,16 +56,21 @@ namespace Pitrig.SimHub
 
         public static double? Reading(TelemetryState state, int wheel)
         {
-            var status = state.Status;
-            if (state.GameName != Lmu) return Generic(status, wheel);
-            var prefix = LmuWheel + (wheel + 1) + ".";
-            var carcass = Raw(state, prefix + "mTireCarcassTemperature");
-            var first = Raw(state, prefix + "mTireInnerLayerTemperature01");
-            var second = Raw(state, prefix + "mTireInnerLayerTemperature02");
-            var third = Raw(state, prefix + "mTireInnerLayerTemperature03");
-            if (carcass == null || first == null || second == null || third == null) return 0;
-            var kelvin = carcass.Value * CarcassShare + first.Value * LayerShare + second.Value * LayerShare +
-                         third.Value * LayerShare;
+            if (state.GameName != Lmu) return Generic(state.Status, wheel);
+            var left = Layer(state, wheel, "01");
+            var centre = Layer(state, wheel, "02");
+            var right = Layer(state, wheel, "03");
+            return left > 0 && centre > 0 && right > 0 ? (left + centre + right) / 3 : 0;
+        }
+
+        private static double? Layer(TelemetryState state, int wheel, string point)
+        {
+            var kelvin = Raw(state, LmuWheel + (wheel + 1) + LmuLayer + point);
+            return kelvin > 0 ? Local(kelvin.Value, state.Status) : (double?)null;
+        }
+
+        private static double Local(double kelvin, StatusDataBase status)
+        {
             switch (status.TemperatureUnit)
             {
                 case "Celcius":

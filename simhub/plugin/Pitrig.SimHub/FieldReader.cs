@@ -20,7 +20,7 @@ namespace Pitrig.SimHub
             object provided = null;
             try
             {
-                provided = state.UseTeamLinq ? Provided(state.Manager, field) : null;
+                provided = state.UseTeamLinq ? Provided(state, field) : null;
                 value = provided != null
                     ? Converted(state.Manager, field, provided)
                     : source != null
@@ -48,22 +48,50 @@ namespace Pitrig.SimHub
             }
         }
 
-        private static object Provided(PluginManager pluginManager, TelemetryField field)
+        private static object Provided(TelemetryState state, TelemetryField field)
         {
             if (field.TeamLinq == null) return null;
             foreach (var provider in field.TeamLinq)
             {
-                var raw = pluginManager.GetPropertyValue(provider.Property);
+                if (provider.Games != null && Array.IndexOf(provider.Games, state.GameName) < 0) continue;
+                if (provider.SpeedUnit != null && !TeamLinq.SpeedIn(state, provider.SpeedUnit)) continue;
+                var raw = state.Manager.GetPropertyValue(provider.Property);
                 if (raw is TimeSpan span)
                 {
                     if (span <= TimeSpan.Zero) continue;
                     return field.Conversion == FieldConversion.TimespanMs ? (object)span : span.TotalMilliseconds;
                 }
-                if (raw == null || !double.TryParse(Convert.ToString(raw, Culture), NumberStyles.Float, Culture, out var number)) continue;
-                number *= provider.Scale;
-                if (Finite(number) && number > 0 && !Unavailable(field, number)) return number;
+                if (field.Conversion == FieldConversion.TimespanMs) continue;
+                if (field.Conversion == FieldConversion.Text)
+                {
+                    if (string.IsNullOrWhiteSpace(raw as string)) continue;
+                    return raw;
+                }
+                if (field.Conversion == FieldConversion.Boolean)
+                {
+                    if (RawNumber(raw) is double reported) return reported > 0;
+                    continue;
+                }
+                var number = ProvidedNumber(provider, raw);
+                if (number != null && !Unavailable(field, number.Value)) return number.Value;
             }
             return null;
+        }
+
+        private static double? ProvidedNumber(ProviderSource provider, object raw)
+        {
+            if (!(RawNumber(raw) is double number)) return null;
+            if (provider.Values != null) number = provider.Values.TryGetValue(number, out var mapped) ? mapped : 0;
+            number *= provider.Scale;
+            return Finite(number) && (provider.Signed ? number != 0 : number > 0) ? number : (double?)null;
+        }
+
+        private static double? RawNumber(object raw)
+        {
+            if (raw is bool flag) return flag ? 1 : 0;
+            return raw != null && double.TryParse(Convert.ToString(raw, Culture), NumberStyles.Float, Culture, out var number)
+                ? number
+                : (double?)null;
         }
 
         private static GameSource SourceOf(TelemetryField field, string game)

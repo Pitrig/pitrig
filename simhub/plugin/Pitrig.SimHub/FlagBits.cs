@@ -41,7 +41,7 @@ namespace Pitrig.SimHub
             var bits = 0;
             for (var index = 0; index < Flags.Length; index += 1)
             {
-                var set = index == Red ? RedFlag(state) : Flags[index] != null && Truthy(state.Manager.GetPropertyValue(NewData + Flags[index]));
+                var set = index == Red ? RedFlag(state) : Flags[index] != null && Shown(state, Flags[index]);
                 if (set) bits |= 1 << index;
             }
             return bits | GameBits(state, bits);
@@ -60,27 +60,34 @@ namespace Pitrig.SimHub
             switch (state.GameName)
             {
                 case Acc:
-                    var extra = SectorBits(sector => Truthy(AccGraphic(state, AccSectorYellow + sector)));
-                    if (Truthy(AccGraphic(state, AccWhite))) extra |= 1 << FinalLap;
-                    else if (Code(AccGraphic(state, AccFlag)) == AccWhiteFlag) extra |= 1 << SlowCar;
+                    var extra = SectorBits(state, sector => Truthy(AccGraphic(state, AccSectorYellow + sector)));
+                    if (TeamLinq.Switch(state, "Flag.WhiteGlobal") ?? Truthy(AccGraphic(state, AccWhite))) extra |= 1 << FinalLap;
+                    else if (TeamLinq.Switch(state, "Flag.WhiteACC") ?? Code(AccGraphic(state, AccFlag)) == AccWhiteFlag) extra |= 1 << SlowCar;
                     if ((bits & (1 << Yellow)) != 0) extra |= 1 << DoubleYellow;
                     return extra;
                 case Iracing:
-                    return ((Computed.Integer(state.Manager.GetPropertyValue(IracingFlags)) >> IracingDebrisBit) & 1) == 1 ? 1 << Debris : 0;
+                    var debris = TeamLinq.Switch(state, "Flag.Debris") ??
+                                 ((Computed.Integer(state.Manager.GetPropertyValue(IracingFlags)) >> IracingDebrisBit) & 1) == 1;
+                    return debris ? 1 << Debris : 0;
                 case Lmu:
-                    return SectorBits(sector =>
+                    return SectorBits(state, sector =>
                         Computed.Number(state.Manager.GetPropertyValue(LmuSectorFlag + sector)) == LmuSectorYellow);
                 default:
-                    return 0;
+                    return SectorBits(state, sector => false);
             }
         }
 
-        private static int SectorBits(Func<int, bool> yellow)
+        private static bool Shown(TelemetryState state, string flag)
+        {
+            return TeamLinq.Switch(state, flag.Replace('_', '.')) ?? Truthy(state.Manager.GetPropertyValue(NewData + flag));
+        }
+
+        private static int SectorBits(TelemetryState state, Func<int, bool> yellow)
         {
             var bits = 0;
             for (var sector = 1; sector <= 3; sector += 1)
             {
-                if (yellow(sector)) bits |= 1 << (SectorYellow + sector - 1);
+                if (TeamLinq.Switch(state, "Flag.Yellow" + sector) ?? yellow(sector)) bits |= 1 << (SectorYellow + sector - 1);
             }
             return bits == 0 ? 0 : bits | 1 << AnySectorYellow;
         }

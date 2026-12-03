@@ -56,7 +56,7 @@ namespace Pitrig.SimHub
 
         public static string EngineMap(TelemetryState state)
         {
-            var map = state.Status?.EngineMap;
+            double? map = TeamLinq.Positive(state, "Vehicle.EngineMap") ?? state.Status?.EngineMap;
             return map >= 0 ? Text(map.Value) : null;
         }
 
@@ -99,9 +99,9 @@ namespace Pitrig.SimHub
             switch (state.GameName)
             {
                 case Iracing:
-                    return Whole(state, IracingDrs) == IracingDrsAvailable;
+                    return Drs(state) == IracingDrsAvailable;
                 case Ac:
-                    return Whole(state, AcDrsAvailable) != 0;
+                    return AcDrs(state, "DRS.Available", AcDrsAvailable);
                 default:
                     return status.DRSAvailable != 0;
             }
@@ -114,9 +114,9 @@ namespace Pitrig.SimHub
             switch (state.GameName)
             {
                 case Iracing:
-                    return Whole(state, IracingDrs) == IracingDrsOpen;
+                    return Drs(state) == IracingDrsOpen;
                 case Ac:
-                    return Whole(state, AcDrsEnabled) != 0;
+                    return AcDrs(state, "DRS.Enabled", AcDrsEnabled);
                 default:
                     return status.DRSEnabled != 0;
             }
@@ -128,11 +128,11 @@ namespace Pitrig.SimHub
             switch (state.GameName)
             {
                 case Iracing:
-                    return (int?)Whole(state, IracingDrs);
+                    return Drs(state);
                 case Ac:
-                    if (!(Raw(state, AcHasDrs) > 0)) return DrsNone;
-                    if (Whole(state, AcDrsEnabled) != 0) return IracingDrsOpen;
-                    return Whole(state, AcDrsAvailable) != 0 ? IracingDrsAvailable : DrsClosed;
+                    if (!(TeamLinq.Switch(state, "DRS.Status") ?? Raw(state, AcHasDrs) > 0)) return DrsNone;
+                    if (AcDrs(state, "DRS.Enabled", AcDrsEnabled)) return IracingDrsOpen;
+                    return AcDrs(state, "DRS.Available", AcDrsAvailable) ? IracingDrsAvailable : DrsClosed;
                 default:
                     return null;
             }
@@ -168,6 +168,16 @@ namespace Pitrig.SimHub
             if (game == Iracing) return IracingDeployMode;
             if (game == Ams2) return Ams2DeployMode;
             return game.StartsWith(F1Prefix, StringComparison.Ordinal) ? F1DeployMode : PowerLevel;
+        }
+
+        private static int Drs(TelemetryState state)
+        {
+            return (int)(TeamLinq.Number(state, "DRS.Status") ?? Whole(state, IracingDrs));
+        }
+
+        private static bool AcDrs(TelemetryState state, string shared, string own)
+        {
+            return TeamLinq.Switch(state, shared) ?? Whole(state, own) != 0;
         }
 
         private static int Whole(TelemetryState state, string property)

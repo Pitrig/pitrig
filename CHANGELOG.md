@@ -38,10 +38,13 @@ Dashboards with an image that plays its frames, such as the two Endurance templa
 - **Development.** The Protocol page shows one telemetry indicator instead of link measurements.
 - **Configurator.** The idle line of the Endurance templates is a row of dashes that moves faster and evenly.
 - **Configurator.** The Endurance wiper icon shows the speed, and the engine icon turns grey with the ignition off.
+- **SimHub plugin.** In Le Mans Ultimate without TeamLINQ, the whole-tyre temperature and its grade follow the mean of the inner layer of the rubber.
+- **SimHub plugin.** With TeamLINQ on, most fields come from it first, and the plugin's own sources fill the rest.
 - **Configurator.** The telemetry field list has short names, group and game filters, and the description of the field below it.
 
 **Fixed**
 
+- **Configurator.** The grey engine icon of the Endurance templates no longer has a dark box behind it, and I/O tyre colours use 100 °C as the hot end; in Le Mans Ultimate M follows its own number too.
 - **Configurator.** A busy port of another USB device no longer hides that no board was found.
 - **Configurator.** A board with a special build on its service port is no longer offered a release that would cut its connection.
 - **Display boards.** A bar with a see-through colour shows what is behind it instead of remains of an older picture.

@@ -116,7 +116,7 @@ def entry(
         csharp_steps(mapping.get("format", "")),
         f"FieldBoards.{boards}",
         literal(v1_name),
-        provider_sources(mapping.get("teamlinq")),
+        provider_sources(mapping.get("teamlinq"), games),
     ]
     return f"            new TelemetryField({', '.join(parts)}),"
 
@@ -148,10 +148,26 @@ def comparable(mapping: dict[str, Any]) -> str:
     return repr(sorted((key, value) for key, value in mapping.items() if key != "teamlinq"))
 
 
-def provider_sources(sources: list[dict[str, Any]] | None) -> str:
+def provider_source(source: dict[str, Any], games: dict[str, Any]) -> str:
+    names = ", ".join(literal(games[game_id]["simhub"]) for game_id in source.get("only", []))
+    pairs = ", ".join(
+        f"{float(key)!r}, {float(value)!r}" for key, value in source.get("values", {}).items()
+    )
+    parts = [
+        literal(source["property"]),
+        repr(float(source.get("scale", 1))),
+        "true" if source.get("signed") else "false",
+        literal(source.get("speed_unit")),
+        f"new[] {{ {names} }}" if names else "null",
+        f"new object[] {{ {pairs} }}" if pairs else "null",
+    ]
+    return f"new ProviderSource({', '.join(parts)})"
+
+
+def provider_sources(sources: list[dict[str, Any]] | None, games: dict[str, Any]) -> str:
     if not sources:
         return "null"
-    parts = [f"new ProviderSource({literal(source['property'])}, {float(source.get('scale', 1))!r})" for source in sources]
+    parts = [provider_source(source, games) for source in sources]
     return "new[] { " + ", ".join(parts) + " }"
 
 

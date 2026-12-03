@@ -7,7 +7,7 @@ namespace Pitrig.SimHub
     {
         public static object Evaluate(TelemetryState state, FieldComputation computation)
         {
-            if (WheelAverages.Covers(computation)) return state.Averages.Mean(computation);
+            if (WheelAverages.Covers(computation)) return state.Averages.Mean(state, computation);
             if (TyreTemperatures.Covers(computation)) return TyreTemperatures.Live(state, computation);
             if (Standings.Covers(computation)) return state.Standings.Value(state, computation);
             if (ClassOpponents.Covers(computation)) return state.ClassOpponents.Value(state, computation);
@@ -30,7 +30,7 @@ namespace Pitrig.SimHub
                 case FieldComputation.RedlineReached:
                     return state.Shifts.Reached;
                 case FieldComputation.TurboPressure:
-                    return CarComputations.TurboPressure(status);
+                    return CarComputations.TurboPressure(state);
                 case FieldComputation.BrakeBias:
                     return VehicleSettings.BrakeBias(state);
                 case FieldComputation.EngineMap:
