@@ -34,6 +34,12 @@ namespace Pitrig.SimHub
             return false;
         }
 
+        public static string Plain(string text)
+        {
+            var numbers = Parse(text);
+            return numbers == null ? null : string.Join(".", numbers);
+        }
+
         private static int[] Parse(string text)
         {
             var match = Numbers.Match(text ?? string.Empty);

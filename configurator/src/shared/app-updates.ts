@@ -1,5 +1,6 @@
 import { CONFIGURATION_SCHEMA_VERSION } from './configuration-schema'
-import type { DeviceSession } from './device'
+import type { DeviceConnection, DeviceSession } from './device'
+import { BOARD_INSTALL } from './first-install'
 import type { FirmwareSourceSelection, FirmwareUpdateResult } from './firmware-update'
 import { compareVersions } from './version-compare'
 
@@ -9,6 +10,8 @@ export const UPDATES_INSTALL_APP_CHANNEL = 'updates:install-app' as const
 export const UPDATES_OPEN_PAGE_CHANNEL = 'updates:open-page' as const
 export const UPDATES_PREPARE_FIRMWARE_CHANNEL = 'updates:prepare-firmware' as const
 export const UPDATES_INSTALL_PLUGIN_CHANNEL = 'updates:install-plugin' as const
+export const UPDATES_TAKE_EVERYTHING_CHANNEL = 'updates:take-everything' as const
+export const UPDATES_EVERYTHING_REQUESTED_CHANNEL = 'updates:everything-requested' as const
 export const UPDATES_STATUS_CHANNEL = 'updates:status' as const
 
 export const SIMHUB_MINIMUM_VERSION = '9.12.4'
@@ -55,6 +58,15 @@ export interface OpenUpdatePageRequest {
   page: UpdatePage
 }
 
+export interface UpdateEverythingStart {
+  resumed: boolean
+  installed: boolean
+}
+
+export interface InstallAppRequest {
+  resume: boolean
+}
+
 export interface InstallPluginRequest {
   closeSimHub: boolean
 }
@@ -73,4 +85,12 @@ export function boardBehind(session: DeviceSession | undefined, released: string
   const schema = session.info.schemaVersion
   if (schema !== CONFIGURATION_SCHEMA_VERSION) return schema < CONFIGURATION_SCHEMA_VERSION
   return compareVersions(session.info.firmwareVersion, released) === -1
+}
+
+export function releaseDropsLink(
+  session: DeviceSession | undefined,
+  connection: DeviceConnection | undefined
+): boolean {
+  if (!session || connection?.usb !== 'usb_jtag') return false
+  return BOARD_INSTALL[session.info.boardId].separateLinkConnector
 }

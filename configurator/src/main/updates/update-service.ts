@@ -2,6 +2,7 @@ import { app, powerMonitor, shell } from 'electron'
 
 import {
   boardBehind,
+  releaseDropsLink,
   type InstallPluginResult,
   type PrepareFirmwareResult,
   type SimHubStatus,
@@ -14,6 +15,7 @@ import { AppUpdateTracker } from './app-update'
 import { LATEST_RELEASE_PAGE } from './release-feed'
 import { RELEASED_FIRMWARE_VERSION, fetchReleasedFirmware } from './release-firmware'
 import { describeSimHub, installPlugin, probeSimHub, simHubSupported } from './simhub-plugin'
+import { forgetUpdateEverything, rememberUpdateEverything } from './update-everything'
 import { t } from '@shared/ui-text'
 
 const FIRST_CHECK_DELAY_MS = 8_000
@@ -72,9 +74,12 @@ export class UpdateService {
     return this.status()
   }
 
-  async installApp(): Promise<boolean> {
+  async installApp(resume: boolean): Promise<boolean> {
     await this.deviceService.whenIdle()
-    return this.appUpdates.install()
+    if (resume && !rememberUpdateEverything()) return false
+    const started = this.appUpdates.install()
+    if (resume && !started) forgetUpdateEverything()
+    return started
   }
 
   async openPage(page: UpdatePage): Promise<void> {
@@ -82,12 +87,15 @@ export class UpdateService {
   }
 
   async prepareFirmware(): Promise<PrepareFirmwareResult> {
-    const session = this.deviceService.getState().session
+    const { session, connection } = this.deviceService.getState()
     if (!session) {
       return failure('device_error', t('device.deviceOperation.noPitrigDeviceIsConnected'))
     }
     if (!this.enabled || !boardBehind(session, RELEASED_FIRMWARE_VERSION)) {
       return failure('invalid_request', t('updates.firmware.nothingNewer'))
+    }
+    if (releaseDropsLink(session, connection)) {
+      return failure('invalid_request', t('updates.firmware.customBuild'))
     }
     if (this.firmwareDownload !== undefined) {
       return failure('busy', t('updates.firmware.alreadyDownloading'))

@@ -14,9 +14,12 @@ namespace Pitrig.SimHub
         private readonly PitrigPlugin plugin;
         private readonly SHToggleCheckbox enabled = new SHToggleCheckbox();
         private readonly StatusPanel boards = new StatusPanel(new StackPanel());
+        private readonly UpdateLines updateLines = new UpdateLines();
+        private readonly StatusPanel updates = new StatusPanel(new StackPanel());
         private readonly StatusPanel configurator = new StatusPanel(new StackPanel());
         private readonly TextBlock shifts = new TextBlock { TextWrapping = TextWrapping.Wrap };
         private readonly Action showPort;
+        private readonly UIElement updateSection;
         private string configuratorLabel;
 
         public StatusTab(PitrigPlugin plugin, Action<Action<PluginSettings>> change, Action showPort)
@@ -25,8 +28,10 @@ namespace Pitrig.SimHub
             this.showPort = showPort;
             enabled.IsChecked = plugin.Settings.Enabled;
             enabled.Click += (sender, arguments) => change(settings => settings.Enabled = enabled.IsChecked == true);
+            updateSection = PageParts.Section(UiText.StatusUpdates, updates.Host);
             Content = AdaptivePanel.Columns(
                 PageParts.Stack(
+                    updateSection,
                     PageParts.Section(UiText.StatusTelemetry,
                         AdaptivePanel.Row(
                             SettingRows.Label(UiText.StatusSendTelemetry, PageParts.Caption(UiText.StatusSwitchOffHint)),
@@ -44,6 +49,9 @@ namespace Pitrig.SimHub
         {
             var hub = plugin.Hub;
             var on = plugin.Settings.Enabled;
+            var waiting = updateLines.Plugin(hub);
+            updates.Show(waiting);
+            updateSection.Visibility = waiting.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
             boards.Show(on ? BoardLines(hub) : SwitchedOff("boards", UiText.StatusLeavesPortsAlone));
             configurator.Show(on ? ConfiguratorLines(hub) : SwitchedOff("configurator", null));
             shifts.Text = hub.ShiftSource;
@@ -67,7 +75,8 @@ namespace Pitrig.SimHub
                 var waiting = board.State == BoardState.Connecting || board.State == BoardState.Silent;
                 if (waiting && (silent.Any(item => Same(item.Port, board.Port)) || busy.Any(port => Same(port, board.Port)))) continue;
                 lines.Add(Describe(board, hub.RunningGame));
-                if (board.State == BoardState.Streaming && FirmwareVersion.IsOlder(board.Firmware)) lines.Add(OldFirmware(board));
+                var update = updateLines.Board(hub, board);
+                if (update != null) lines.Add(update);
             }
             var fed = new HashSet<string>(described.Select(board => board.Port), StringComparer.OrdinalIgnoreCase);
             lines.AddRange(held.Where(port => !fed.Contains(port)).Select(port =>
@@ -91,13 +100,6 @@ namespace Pitrig.SimHub
                 : UiText.StatusRetryIn(item.RetrySeconds);
             return new StatusLine(item.Port, Tone.Problem, UiText.StatusSilent(item.Port), detail, UiText.StatusTryNow,
                 () => hub.Boards.TryNow(item.Port));
-        }
-
-        private StatusLine OldFirmware(BoardStatus board)
-        {
-            return new StatusLine("old:" + board.Port, Tone.Waiting,
-                UiText.StatusFirmwareOld(firmware: board.Firmware, expected: FirmwareVersion.Expected),
-                UiText.StatusFirmwareOldHint, ConfiguratorLabel(), OpenConfigurator);
         }
 
         private StatusLine Describe(BoardStatus board, string game)

@@ -46,6 +46,19 @@ SimHub's own version comes from the same entry, because its executables report
 `1.0.0.0`; one older than the oldest version the plugin has run on is reported,
 not blocked.
 
+**The plugin starts the whole update and installs nothing.** An official build
+asks `releases/latest` once a day and names a newer release; the same Status
+page says when SimHub still runs an older DLL than the one on disk and when a
+board reports `unsupported_schema`. Its button starts the configurator with
+`--update-everything`, which runs the app, plugin and board steps above in that
+order, keeps its place over its own restart in `userData/update-everything.json`
+and starts nothing while the plugin reports a running game (`playing` in its
+status). The plugin cannot replace its own DLL, and firmware stays the
+configurator's.
+
+**A release is never offered to a board whose link it would drop:** one whose
+link has its own connector, connected over the USB-Serial-JTAG port (ADR 0029).
+
 ## Consequences
 
 - CI uploads `latest.yml` and the installer's blockmap to the release, and the
@@ -54,5 +67,5 @@ not blocked.
   the one deliberate step.
 - A board's firmware update needs the configurator updated first, which is the
   order that keeps schemas matching.
-- The configurator asks GitHub once a day, anonymously and well within the rate
+- The configurator and the plugin each ask GitHub once a day, anonymously and well within the rate
   limit; nothing about the user, the board or SimHub leaves the PC.

@@ -1962,7 +1962,8 @@
         "changed": "변경됨",
         "fixed": "수정됨",
         "removed": "제거됨"
-      }
+      },
+      "customBuild": "이 보드는 서비스 포트로 통신하는 특수 빌드입니다. 릴리스를 설치하면 연결이 끊기므로 제공하지 않습니다."
     },
     "simhub": {
       "noSimHubFound": "이 PC에서 SimHub를 찾을 수 없습니다.",
@@ -1973,6 +1974,32 @@
       "closeToReplace": "SimHub가 실행 중입니다. Pitrig 플러그인을 교체할 수 있도록 지금 종료하시겠습니까? 교체 후 SimHub가 다시 시작됩니다.",
       "pluginInstalled": "SimHub의 Pitrig 플러그인이 최신 상태입니다.",
       "noBundledPlugin": "이 Configurator 빌드에는 SimHub 플러그인이 들어 있지 않습니다."
+    },
+    "all": {
+      "title": "모두 업데이트",
+      "intro": "먼저 Pitrig, 다음으로 SimHub의 플러그인, 마지막으로 보드를 업데이트합니다. Pitrig, SimHub, 보드가 다시 시작됩니다.",
+      "start": "시작",
+      "tryAgain": "다시 시도",
+      "gameRuns": "게임이 실행 중입니다. 먼저 게임을 닫으세요. SimHub와 보드가 다시 시작됩니다.",
+      "unsaved": "초안이 보드와 다릅니다. 업데이트는 초안과 보드의 설정을 모두 유지합니다. 초안을 보드에 넣으려면 취소하고 먼저 저장하세요.",
+      "restarting": "Pitrig가 다시 시작되어 여기서 계속합니다.",
+      "appNotInstalled": "Pitrig가 업데이트를 설치하지 못했습니다.",
+      "downloadByHand": "Pitrig {version}이(가) 나왔습니다. 직접 내려받아 설치한 뒤 다시 시도하세요.",
+      "notOffered": "이 빌드는 업데이트를 받지 않습니다.",
+      "noBoard": "연결된 보드가 없습니다.",
+      "newerSettings": "{board}에 더 새로운 Pitrig의 설정이 있습니다.",
+      "customBuild": "{board}은(는) 특수 빌드입니다. 업데이트하면 연결이 끊기므로 건너뛰었습니다.",
+      "cannotUpdateItself": "{board}은(는) 스스로 업데이트할 수 없습니다. 펌웨어 페이지의 Pitrig 설치를 사용하세요.",
+      "settingsUnread": "{board}이(가) 저장된 설정을 읽을 수 없습니다. 이 창을 닫고 보드를 연결한 뒤 설정을 보드에 저장하세요.",
+      "boardRuns": "{board}의 펌웨어는 {version}입니다.",
+      "boardNotUpdated": "{board}을(를) 업데이트하지 못했습니다.",
+      "step": {
+        "app": "Pitrig",
+        "plugin": "SimHub 플러그인",
+        "board": "보드"
+      },
+      "pluginSilent": "SimHub가 실행 중이지만 플러그인이 응답하지 않아 게임 실행 여부를 알 수 없습니다. SimHub를 닫고 다시 시도하세요.",
+      "downloadStalled": "다운로드가 멈췄습니다. 연결을 확인하고 다시 시도하세요."
     }
   },
   "protocol": {
@@ -3178,7 +3205,16 @@
       "firmwareOldHint": "구성 도구에서 보드를 업데이트하세요.",
       "portUsed": "포트 {port}을(를) 다른 프로그램이 사용 중입니다. 5초마다 다시 시도합니다.",
       "portUsedHint": "포트가 비워질 때까지 구성 도구가 플러그인에 연결할 수 없습니다.",
-      "changePort": "포트 변경"
+      "changePort": "포트 변경",
+      "updates": "업데이트",
+      "restartSimHub": "새 플러그인 {version}이(가) 설치되었지만 SimHub는 아직 이전 플러그인을 사용합니다.",
+      "restartSimHubHint": "SimHub를 다시 시작하면 불러옵니다.",
+      "newRelease": "Pitrig {version}이(가) 나왔습니다.",
+      "newReleaseHint": "Configurator, 이 플러그인, 보드를 업데이트합니다.",
+      "settingsOld": "보드가 저장된 설정을 읽을 수 없어 기본 대시보드를 표시합니다.",
+      "settingsOldHint": "다른 Pitrig 버전에서 저장한 설정입니다. Configurator를 열어 되돌리세요.",
+      "updateEverything": "모두 업데이트",
+      "afterTheGame": "게임이 끝난 뒤 업데이트하세요. SimHub와 보드가 다시 시작됩니다."
     },
     "shifts": {
       "noGame": "게임 없음",
@@ -3247,7 +3283,7 @@
       "version": "버전 {version}",
       "intro": "Pitrig는 보드를 스스로 찾아 각 보드의 대시보드가 사용하는 텔레메트리를 보냅니다. Configurator가 보드에 연결되어 있는 동안에는 Configurator가 텔레메트리를 전달합니다.",
       "updates": "업데이트",
-      "updatesText": "업데이트는 Pitrig Configurator와 함께 제공됩니다. Configurator가 새 버전을 확인하고 SimHub의 이 플러그인을 교체합니다.",
+      "updatesText": "업데이트는 Pitrig Configurator와 함께 제공됩니다. 플러그인이 상태 탭에 새 버전을 보여 주고, 버튼으로 전체 업데이트를 시작합니다.",
       "links": "링크",
       "website": "웹사이트",
       "guides": "가이드",

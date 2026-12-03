@@ -1979,7 +1979,8 @@
         "changed": "Changed",
         "fixed": "Fixed",
         "removed": "Removed"
-      }
+      },
+      "customBuild": "This board runs a special build that talks over its service port. A release would cut that connection, so it is not offered."
     },
     "simhub": {
       "noSimHubFound": "SimHub was not found on this PC.",
@@ -1990,6 +1991,32 @@
       "closeToReplace": "SimHub is running. Close it now so the Pitrig plugin can be replaced? SimHub starts again afterwards.",
       "pluginInstalled": "The Pitrig plugin in SimHub is up to date.",
       "noBundledPlugin": "This build of the configurator carries no SimHub plugin."
+    },
+    "all": {
+      "title": "Update everything",
+      "intro": "Pitrig updates itself first, then the plugin in SimHub, then the board. Pitrig, SimHub and the board restart on the way.",
+      "start": "Start",
+      "tryAgain": "Try again",
+      "gameRuns": "A game is running. Close it first: SimHub and the board restart.",
+      "unsaved": "Your draft differs from the board. The update keeps the draft and the board’s own settings. To put the draft on the board, cancel and save it first.",
+      "restarting": "Pitrig restarts and continues here.",
+      "appNotInstalled": "Pitrig did not install its update.",
+      "downloadByHand": "Pitrig {version} is out. Download it and install it by hand, then try again.",
+      "notOffered": "This build does not get updates.",
+      "noBoard": "No board is connected.",
+      "newerSettings": "{board} holds settings of a newer Pitrig.",
+      "customBuild": "{board} runs a special build. An update would cut its connection, so it was left alone.",
+      "cannotUpdateItself": "{board} cannot update itself. Use Install Pitrig on the Firmware page.",
+      "settingsUnread": "{board} cannot read its saved settings. Close this window, connect the board and choose Save to board.",
+      "boardRuns": "{board} runs firmware {version}.",
+      "boardNotUpdated": "{board} was not updated.",
+      "step": {
+        "app": "Pitrig",
+        "plugin": "Plugin in SimHub",
+        "board": "Board"
+      },
+      "pluginSilent": "SimHub is running, but its plugin does not answer, so Pitrig cannot see whether a game runs. Close SimHub, then try again.",
+      "downloadStalled": "The download stopped. Check the connection, then try again."
     }
   },
   "protocol": {
@@ -3213,7 +3240,16 @@
       "firmwareOldHint": "Update the board in the configurator.",
       "portUsed": "Port {port} is used by another program. Trying again every 5 s.",
       "portUsedHint": "The configurator cannot reach the plugin until the port is free.",
-      "changePort": "Change port"
+      "changePort": "Change port",
+      "updates": "UPDATES",
+      "restartSimHub": "The new plugin {version} is in place, but SimHub still runs the old one.",
+      "restartSimHubHint": "Restart SimHub to load it.",
+      "newRelease": "Pitrig {version} is out.",
+      "newReleaseHint": "It updates the configurator, this plugin and the board.",
+      "settingsOld": "The board cannot read its saved settings, so it shows its built-in dashboard.",
+      "settingsOldHint": "They were saved by another Pitrig version. Open the configurator to bring them back.",
+      "updateEverything": "Update everything",
+      "afterTheGame": "Update after the game: SimHub and the board restart."
     },
     "shifts": {
       "noGame": "No game",
@@ -3282,7 +3318,7 @@
       "version": "Version {version}",
       "intro": "Pitrig finds its boards by itself and sends each one the telemetry its dashboard uses. While the configurator is connected to a board, it passes the telemetry on.",
       "updates": "UPDATES",
-      "updatesText": "Updates come with the Pitrig configurator: it checks for a new version and replaces this plugin in SimHub.",
+      "updatesText": "Updates come with the Pitrig configurator. The plugin shows a new version on the Status tab, and its button starts the whole update.",
       "links": "LINKS",
       "website": "Website",
       "guides": "Guides",

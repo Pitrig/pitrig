@@ -1986,7 +1986,8 @@
         "changed": "Cambiado",
         "fixed": "Corregido",
         "removed": "Eliminado"
-      }
+      },
+      "customBuild": "Esta placa usa una compilación especial que habla por su puerto de servicio. Una versión publicada cortaría esa conexión, así que no se ofrece."
     },
     "simhub": {
       "noSimHubFound": "No se encontró SimHub en este PC.",
@@ -1997,6 +1998,32 @@
       "closeToReplace": "SimHub está en ejecución. ¿Cerrarlo ahora para poder reemplazar el plugin de Pitrig? SimHub se vuelve a iniciar después.",
       "pluginInstalled": "El plugin de Pitrig en SimHub está actualizado.",
       "noBundledPlugin": "Esta compilación del configurador no incluye ningún plugin de SimHub."
+    },
+    "all": {
+      "title": "Actualizar todo",
+      "intro": "Primero se actualiza Pitrig, luego el plugin de SimHub y luego la placa. Pitrig, SimHub y la placa se reinician.",
+      "start": "Empezar",
+      "tryAgain": "Reintentar",
+      "gameRuns": "Hay un juego en marcha. Ciérralo primero: SimHub y la placa se reinician.",
+      "unsaved": "Tu borrador es distinto de la placa. La actualización conserva el borrador y los ajustes de la placa. Para llevar el borrador a la placa, cancela y guárdalo primero.",
+      "restarting": "Pitrig se reinicia y continúa aquí.",
+      "appNotInstalled": "Pitrig no instaló su actualización.",
+      "downloadByHand": "Ya está Pitrig {version}. Descárgalo, instálalo a mano y reintenta.",
+      "notOffered": "Esta compilación no recibe actualizaciones.",
+      "noBoard": "No hay ninguna placa conectada.",
+      "newerSettings": "{board} tiene ajustes de un Pitrig más nuevo.",
+      "customBuild": "{board} usa una compilación especial. Una actualización cortaría su conexión, así que se omitió.",
+      "cannotUpdateItself": "{board} no puede actualizarse sola. Usa «Instalar Pitrig» en la página de firmware.",
+      "settingsUnread": "{board} no puede leer sus ajustes guardados. Cierra esta ventana, conecta la placa y guarda los ajustes en ella.",
+      "boardRuns": "{board} usa el firmware {version}.",
+      "boardNotUpdated": "{board} no se actualizó.",
+      "step": {
+        "app": "Pitrig",
+        "plugin": "Plugin de SimHub",
+        "board": "Placa"
+      },
+      "pluginSilent": "SimHub está abierto, pero su plugin no responde y Pitrig no puede ver si hay un juego en marcha. Cierra SimHub y reintenta.",
+      "downloadStalled": "La descarga se detuvo. Revisa la conexión y reintenta."
     }
   },
   "protocol": {
@@ -3224,7 +3251,16 @@
       "firmwareOldHint": "Actualiza la placa en el configurador.",
       "portUsed": "El puerto {port} lo usa otro programa. Reintentando cada 5 s.",
       "portUsedHint": "El configurador no puede llegar al plugin hasta que el puerto esté libre.",
-      "changePort": "Cambiar puerto"
+      "changePort": "Cambiar puerto",
+      "updates": "ACTUALIZACIONES",
+      "restartSimHub": "El plugin nuevo {version} ya está, pero SimHub sigue usando el anterior.",
+      "restartSimHubHint": "Reinicia SimHub para cargarlo.",
+      "newRelease": "Ya está Pitrig {version}.",
+      "newReleaseHint": "Actualiza el configurador, este plugin y la placa.",
+      "settingsOld": "La placa no puede leer sus ajustes guardados y muestra su panel integrado.",
+      "settingsOldHint": "Los guardó otra versión de Pitrig. Abre el configurador para recuperarlos.",
+      "updateEverything": "Actualizar todo",
+      "afterTheGame": "Actualiza después del juego: SimHub y la placa se reinician."
     },
     "shifts": {
       "noGame": "Sin juego",
@@ -3293,7 +3329,7 @@
       "version": "Versión {version}",
       "intro": "Pitrig encuentra sus placas por sí solo y envía a cada una la telemetría que usa su dashboard. Mientras el configurador está conectado a una placa, es él quien la reenvía.",
       "updates": "ACTUALIZACIONES",
-      "updatesText": "Las actualizaciones llegan con el configurador de Pitrig: busca una versión nueva y reemplaza este plugin en SimHub.",
+      "updatesText": "Las actualizaciones llegan con el configurador de Pitrig. El plugin muestra la versión nueva en la pestaña de estado y su botón inicia toda la actualización.",
       "links": "ENLACES",
       "website": "Sitio web",
       "guides": "Guías",

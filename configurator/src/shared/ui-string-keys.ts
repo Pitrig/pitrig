@@ -2227,6 +2227,28 @@ export type UiStringKey =
   | 'templates.widgetSection.partsOfADashboardKept'
   | 'templates.widgetSection.placeThisOnTheCanvas'
   | 'templates.widgetSection.widgets'
+  | 'updates.all.appNotInstalled'
+  | 'updates.all.boardNotUpdated'
+  | 'updates.all.boardRuns'
+  | 'updates.all.cannotUpdateItself'
+  | 'updates.all.customBuild'
+  | 'updates.all.downloadByHand'
+  | 'updates.all.downloadStalled'
+  | 'updates.all.gameRuns'
+  | 'updates.all.intro'
+  | 'updates.all.newerSettings'
+  | 'updates.all.noBoard'
+  | 'updates.all.notOffered'
+  | 'updates.all.pluginSilent'
+  | 'updates.all.restarting'
+  | 'updates.all.settingsUnread'
+  | 'updates.all.start'
+  | 'updates.all.step.app'
+  | 'updates.all.step.board'
+  | 'updates.all.step.plugin'
+  | 'updates.all.title'
+  | 'updates.all.tryAgain'
+  | 'updates.all.unsaved'
   | 'updates.app.noWindowsUpdate'
   | 'updates.banner.addPlugin'
   | 'updates.banner.appAvailable'
@@ -2244,6 +2266,7 @@ export type UiStringKey =
   | 'updates.firmware.alreadyDownloading'
   | 'updates.firmware.changesRelease'
   | 'updates.firmware.changesUnreleased'
+  | 'updates.firmware.customBuild'
   | 'updates.firmware.downloading'
   | 'updates.firmware.kind.added'
   | 'updates.firmware.kind.changed'
@@ -3029,6 +3052,13 @@ export interface UiStringParameters {
   'templates.templatesPage.nameDeleted': { name: string | number }
   'templates.templatesPage.unreadableFiles': { count: number }
   'templates.variantDialog.title': { name: string | number }
+  'updates.all.boardNotUpdated': { board: string | number }
+  'updates.all.boardRuns': { board: string | number, version: string | number }
+  'updates.all.cannotUpdateItself': { board: string | number }
+  'updates.all.customBuild': { board: string | number }
+  'updates.all.downloadByHand': { version: string | number }
+  'updates.all.newerSettings': { board: string | number }
+  'updates.all.settingsUnread': { board: string | number }
   'updates.banner.appAvailable': { version: string | number }
   'updates.banner.appReady': { version: string | number }
   'updates.banner.firmwareAvailable': { running: string | number, version: string | number }

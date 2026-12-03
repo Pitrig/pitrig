@@ -2,6 +2,7 @@ import type { DeviceError } from './device-error'
 import type { DisplayPanel, SessionDisplayPanel } from './display-panel'
 import type { FirmwareUpdateState } from './firmware-update'
 import type { ImageAssetState } from './image-assets'
+import type { UsbPortKind } from './usb-ports'
 import {
   BOARD_ID_VALUES,
   CONFIGURATION_SCHEMA_VERSION,
@@ -83,6 +84,7 @@ export interface DeviceConnection {
   path: string
   displayName: string
   baudRate: number
+  usb?: UsbPortKind
 }
 
 export type PitrigBoardId = BoardId

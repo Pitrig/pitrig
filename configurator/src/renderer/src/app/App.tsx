@@ -30,6 +30,8 @@ import { useDeviceStore } from '@/features/device/device-store'
 import { FirmwarePage } from '@/features/firmware-update/FirmwarePage'
 import { useBoardUpdateStore } from '@/features/firmware-update/board-update-store'
 import { UpdateBanner } from '@/features/updates/UpdateBanner'
+import { UpdateAllDialog } from '@/features/updates/UpdateAllDialog'
+import { subscribeToUpdateAll, useUpdateAllStore } from '@/features/updates/update-all-store'
 import { subscribeToUpdates } from '@/features/updates/update-store'
 import { subscribeToFontLibrary } from '@/features/font-library/font-library-store'
 import { subscribeToImageLibrary } from '@/features/image-assets/image-library-store'
@@ -48,6 +50,7 @@ export function App(): React.JSX.Element {
   const pageRevision = usePageRevision()
   const saving = useSaveToBoardStore((state) => state.running)
   const updating = useBoardUpdateStore((state) => state.running)
+  const updatingAll = useUpdateAllStore((state) => state.running)
   const syncQuestion = useBoardSyncStore((state) => state.question)
   const writingBoard = useDeviceStore(
     (state) => state.activity === 'save' || state.activity === 'update'
@@ -58,14 +61,15 @@ export function App(): React.JSX.Element {
 
   useEffect(() => subscribeToFontLibrary(), [])
   useEffect(() => subscribeToUpdates(), [])
+  useEffect(() => subscribeToUpdateAll(), [])
   useEffect(() => subscribeToImageLibrary(), [])
   useEffect(() => subscribeToTelemetryBridge(), [])
   useEffect(() => startLiveTelemetry(), [])
   useTelemetryInterest()
   useDraftKeeper()
-  useBoardSync(dirtyDocuments, updating || saving || writingBoard || newerBoard)
+  useBoardSync(dirtyDocuments, updating || saving || writingBoard || newerBoard, updatingAll)
 
-  const mirroring = liveApplyAllowed && !saving && !updating && syncQuestion === undefined
+  const mirroring = liveApplyAllowed && !saving && !updating && !updatingAll && syncQuestion === undefined
   useLiveApply(mirroring && layerPreview.length === 0, reportLiveApply)
   useBoardPreview(mirroring)
 
@@ -102,6 +106,7 @@ export function App(): React.JSX.Element {
       <UnresolvedFontsGate />
       <FirmwareBehindGate />
       <BoardSyncDialog />
+      <UpdateAllDialog />
       <ConfirmDialogHost />
 
       <footer className="relative flex min-w-0 items-center justify-between gap-4 border-t px-5 text-xs text-muted-foreground">

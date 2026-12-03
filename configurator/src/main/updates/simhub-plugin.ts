@@ -84,7 +84,9 @@ export async function installPlugin(closeSimHub: boolean): Promise<InstallPlugin
   }
   const target = join(probe.directory, PLUGIN_FILE)
   try {
-    await copyFile(bundledPlugin(), target)
+    if (shortVersion(probe.plugin) !== shortVersion(probe.bundled)) {
+      await copyFile(bundledPlugin(), target)
+    }
   } catch {
     await powershell(
       `Start-Process -FilePath 'cmd.exe' -Verb RunAs -WindowStyle Hidden -Wait -ArgumentList '/s', '/c', ${quoted(`copy /y "${bundledPlugin()}" "${target}"`)}`

@@ -78,6 +78,8 @@ namespace Pitrig.SimHub
 
         public string Firmware { get; private set; } = string.Empty;
 
+        public bool UnreadSettings { get; private set; }
+
         public string Problem { get; private set; } = string.Empty;
 
         public BoardState State => (BoardState)Volatile.Read(ref state);
@@ -130,6 +132,7 @@ namespace Pitrig.SimHub
                 Board = info.Board;
                 ports.Answered(PortName);
                 Firmware = info.Firmware;
+                UnreadSettings = info.UnreadSettings;
                 if (info.SafeMode)
                 {
                     SetState(BoardState.SafeMode);

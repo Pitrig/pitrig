@@ -55,7 +55,8 @@ export function parsePluginStatus(text: string): PluginStatus {
     acknowledged: Number.parseInt(values.get('ack') ?? '', 10) || 0,
     boards: listOf(values.get('boards')).flatMap(boardOf),
     released: listOf(values.get('released')),
-    busy: listOf(values.get('busy'))
+    busy: listOf(values.get('busy')),
+    playing: values.get('playing') === '1'
   }
 }
 

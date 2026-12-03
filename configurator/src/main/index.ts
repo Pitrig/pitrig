@@ -27,7 +27,8 @@ import { registerIpcHandlers } from './ipc/register-ipc-handlers'
 import { registerDraftKeeper } from './draft-keeper/register-draft-keeper'
 import { registerTelemetryBridge } from './telemetry-bridge/register-telemetry-bridge'
 import { registerUiLanguage } from './ui-language/register-ui-language'
-import { registerUpdates } from './updates/register-updates'
+import { offerUpdateEverything, registerUpdates } from './updates/register-updates'
+import { asksToUpdateEverything } from './updates/update-everything'
 import { registerUsage } from './usage/register-usage'
 
 if (isDevelopment() && process.env.PITRIG_REMOTE_DEBUG) {
@@ -65,7 +66,8 @@ function createWindow(): void {
   })
 }
 
-app.on('second-instance', () => {
+app.on('second-instance', (_event, argv) => {
+  if (asksToUpdateEverything(argv)) offerUpdateEverything()
   const [window] = BrowserWindow.getAllWindows()
   if (!window) return
   if (window.isMinimized()) window.restore()

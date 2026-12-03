@@ -7,7 +7,10 @@ import {
   UPDATES_INSTALL_PLUGIN_CHANNEL,
   UPDATES_OPEN_PAGE_CHANNEL,
   UPDATES_PREPARE_FIRMWARE_CHANNEL,
+  UPDATES_EVERYTHING_REQUESTED_CHANNEL,
   UPDATES_STATUS_CHANNEL,
+  UPDATES_TAKE_EVERYTHING_CHANNEL,
+  type InstallAppRequest,
   type InstallPluginRequest,
   type InstallPluginResult,
   type OpenUpdatePageRequest
@@ -15,6 +18,7 @@ import {
 import type { DeviceService } from '../device/device-service'
 import type { FirmwareUpdateService } from '../firmware-update/firmware-update-service'
 import { broadcastToWindows } from '../ipc/broadcast'
+import { requestUpdateEverything, takeUpdateEverything } from './update-everything'
 import { UpdateService } from './update-service'
 import { t } from '@shared/ui-text'
 
@@ -27,7 +31,10 @@ export function registerUpdates(
   )
   ipcMain.handle(UPDATES_GET_STATUS_CHANNEL, () => service.status())
   ipcMain.handle(UPDATES_CHECK_CHANNEL, () => service.check())
-  ipcMain.handle(UPDATES_INSTALL_APP_CHANNEL, () => service.installApp())
+  ipcMain.handle(UPDATES_INSTALL_APP_CHANNEL, (_event, request: unknown) =>
+    service.installApp((request as Partial<InstallAppRequest> | null)?.resume === true)
+  )
+  ipcMain.handle(UPDATES_TAKE_EVERYTHING_CHANNEL, () => takeUpdateEverything())
   ipcMain.handle(UPDATES_OPEN_PAGE_CHANNEL, async (_event, request: unknown) => {
     if (isOpenPageRequest(request)) await service.openPage(request.page)
   })
@@ -41,6 +48,11 @@ export function registerUpdates(
     return result
   })
   return service
+}
+
+export function offerUpdateEverything(): void {
+  requestUpdateEverything()
+  broadcastToWindows(UPDATES_EVERYTHING_REQUESTED_CHANNEL, undefined)
 }
 
 function isOpenPageRequest(value: unknown): value is OpenUpdatePageRequest {

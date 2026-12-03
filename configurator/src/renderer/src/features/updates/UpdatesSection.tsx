@@ -10,10 +10,11 @@ import { boardName } from '@/features/configuration/board-labels'
 import {
   SIMHUB_MINIMUM_VERSION,
   boardBehind,
+  releaseDropsLink,
   type AppUpdateStatus,
   type SimHubStatus
 } from '@shared/app-updates'
-import type { DeviceSession } from '@shared/device'
+import type { DeviceConnection, DeviceSession } from '@shared/device'
 import { compareVersions } from '@shared/version-compare'
 import { checkForUpdates, installAppUpdate, installSimHubPlugin, useUpdateStore } from './update-store'
 import { t, UI_LANGUAGE } from '@shared/ui-text'
@@ -90,13 +91,19 @@ function AppState({ app }: { app: AppUpdateStatus }): React.JSX.Element | null {
   }
 }
 
-function firmwareBehind(session: DeviceSession, released: string): boolean {
+function firmwareBehind(
+  session: DeviceSession,
+  connection: DeviceConnection | undefined,
+  released: string
+): boolean {
+  if (releaseDropsLink(session, connection)) return false
   if (boardBehind(session, released)) return true
   return !session.firmware?.storageAvailable && compareVersions(session.info.firmwareVersion, released) === -1
 }
 
 function FirmwareRow({ released }: { released?: string }): React.JSX.Element {
   const session = useDeviceStore((state) => state.session)
+  const connection = useDeviceStore((state) => state.connection)
   if (!session) {
     return (
       <Row name={t('updates.section.boardFirmware')}>
@@ -109,7 +116,7 @@ function FirmwareRow({ released }: { released?: string }): React.JSX.Element {
       name={t('updates.section.boardNameFirmware', { board: boardName(session.info.boardId) })}
       version={session.info.firmwareVersion}
     >
-      {released === undefined ? null : firmwareBehind(session, released) ? (
+      {released === undefined ? null : firmwareBehind(session, connection, released) ? (
         <>
           <Chip tone="green">{t('updates.section.available', { version: released })}</Chip>
           <Button

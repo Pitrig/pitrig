@@ -1974,7 +1974,8 @@
         "changed": "Geändert",
         "fixed": "Behoben",
         "removed": "Entfernt"
-      }
+      },
+      "customBuild": "Dieses Board hat einen Spezial-Build, der über den Service-Port spricht. Ein Release würde diese Verbindung trennen und wird daher nicht angeboten."
     },
     "simhub": {
       "noSimHubFound": "SimHub wurde auf diesem PC nicht gefunden.",
@@ -1985,6 +1986,32 @@
       "closeToReplace": "SimHub läuft. Jetzt schließen, damit das Pitrig-Plugin ersetzt werden kann? SimHub startet danach wieder.",
       "pluginInstalled": "Das Pitrig-Plugin in SimHub ist aktuell.",
       "noBundledPlugin": "Dieser Build des Konfigurators enthält kein SimHub-Plugin."
+    },
+    "all": {
+      "title": "Alles aktualisieren",
+      "intro": "Zuerst aktualisiert sich Pitrig, dann das Plugin in SimHub, dann das Board. Pitrig, SimHub und das Board starten dabei neu.",
+      "start": "Starten",
+      "tryAgain": "Erneut versuchen",
+      "gameRuns": "Ein Spiel läuft. Schließe es zuerst: SimHub und das Board starten neu.",
+      "unsaved": "Dein Entwurf unterscheidet sich vom Board. Das Update behält den Entwurf und die Einstellungen des Boards. Um den Entwurf auf das Board zu bringen, brich ab und speichere ihn zuerst.",
+      "restarting": "Pitrig startet neu und macht hier weiter.",
+      "appNotInstalled": "Pitrig hat sein Update nicht installiert.",
+      "downloadByHand": "Pitrig {version} ist da. Lade es herunter, installiere es von Hand und versuche es erneut.",
+      "notOffered": "Dieser Build erhält keine Updates.",
+      "noBoard": "Kein Board ist verbunden.",
+      "newerSettings": "{board} enthält Einstellungen eines neueren Pitrig.",
+      "customBuild": "{board} hat einen Spezial-Build. Ein Update würde die Verbindung trennen, daher wurde es ausgelassen.",
+      "cannotUpdateItself": "{board} kann sich nicht selbst aktualisieren. Nutze „Pitrig installieren“ auf der Firmware-Seite.",
+      "settingsUnread": "{board} kann seine gespeicherten Einstellungen nicht lesen. Schließe dieses Fenster, verbinde das Board und speichere die Einstellungen darauf.",
+      "boardRuns": "{board} hat Firmware {version}.",
+      "boardNotUpdated": "{board} wurde nicht aktualisiert.",
+      "step": {
+        "app": "Pitrig",
+        "plugin": "Plugin in SimHub",
+        "board": "Board"
+      },
+      "pluginSilent": "SimHub läuft, aber sein Plugin antwortet nicht, daher sieht Pitrig nicht, ob ein Spiel läuft. Schließe SimHub und versuche es erneut.",
+      "downloadStalled": "Der Download ist stehen geblieben. Prüfe die Verbindung und versuche es erneut."
     }
   },
   "protocol": {
@@ -3201,7 +3228,16 @@
       "firmwareOldHint": "Aktualisiere das Board im Konfigurator.",
       "portUsed": "Port {port} wird von einem anderen Programm benutzt. Neuer Versuch alle 5 s.",
       "portUsedHint": "Der Konfigurator erreicht das Plugin erst, wenn der Port frei ist.",
-      "changePort": "Port ändern"
+      "changePort": "Port ändern",
+      "updates": "UPDATES",
+      "restartSimHub": "Das neue Plugin {version} ist da, aber SimHub nutzt noch das alte.",
+      "restartSimHubHint": "Starte SimHub neu, um es zu laden.",
+      "newRelease": "Pitrig {version} ist da.",
+      "newReleaseHint": "Es aktualisiert den Konfigurator, dieses Plugin und das Board.",
+      "settingsOld": "Das Board kann seine gespeicherten Einstellungen nicht lesen und zeigt das eingebaute Dashboard.",
+      "settingsOldHint": "Eine andere Pitrig-Version hat sie gespeichert. Öffne den Konfigurator, um sie zurückzuholen.",
+      "updateEverything": "Alles aktualisieren",
+      "afterTheGame": "Aktualisiere nach dem Spiel: SimHub und das Board starten neu."
     },
     "shifts": {
       "noGame": "Kein Spiel",
@@ -3270,7 +3306,7 @@
       "version": "Version {version}",
       "intro": "Pitrig findet seine Boards selbst und sendet jedem die Telemetrie, die sein Dashboard nutzt. Solange der Konfigurator mit einem Board verbunden ist, gibt er die Telemetrie weiter.",
       "updates": "UPDATES",
-      "updatesText": "Updates kommen mit dem Pitrig-Konfigurator: Er sucht nach einer neuen Version und ersetzt dieses Plugin in SimHub.",
+      "updatesText": "Updates kommen mit dem Pitrig-Konfigurator. Das Plugin zeigt eine neue Version im Status-Tab, und sein Knopf startet das ganze Update.",
       "links": "LINKS",
       "website": "Website",
       "guides": "Anleitungen",

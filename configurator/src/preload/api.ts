@@ -14,7 +14,9 @@ import {
   UPDATES_INSTALL_PLUGIN_CHANNEL,
   UPDATES_OPEN_PAGE_CHANNEL,
   UPDATES_PREPARE_FIRMWARE_CHANNEL,
+  UPDATES_EVERYTHING_REQUESTED_CHANNEL,
   UPDATES_STATUS_CHANNEL,
+  UPDATES_TAKE_EVERYTHING_CHANNEL,
   type UpdateStatus
 } from '../shared/app-updates'
 import { draftKeeperApi } from './draft-keeper-api'
@@ -194,7 +196,13 @@ export const productApi: PitrigApi = {
   cancelPitrigInstall: () => ipcRenderer.invoke(FIRST_INSTALL_CANCEL_CHANNEL),
   getUpdateStatus: () => ipcRenderer.invoke(UPDATES_GET_STATUS_CHANNEL),
   checkForUpdates: () => ipcRenderer.invoke(UPDATES_CHECK_CHANNEL),
-  installAppUpdate: () => ipcRenderer.invoke(UPDATES_INSTALL_APP_CHANNEL),
+  installAppUpdate: (request) => ipcRenderer.invoke(UPDATES_INSTALL_APP_CHANNEL, request),
+  takeUpdateEverything: () => ipcRenderer.invoke(UPDATES_TAKE_EVERYTHING_CHANNEL),
+  onUpdateEverything: (listener) => {
+    const handler = (): void => listener()
+    ipcRenderer.on(UPDATES_EVERYTHING_REQUESTED_CHANNEL, handler)
+    return () => ipcRenderer.removeListener(UPDATES_EVERYTHING_REQUESTED_CHANNEL, handler)
+  },
   openUpdatePage: (request) => ipcRenderer.invoke(UPDATES_OPEN_PAGE_CHANNEL, request),
   prepareReleaseFirmware: () => ipcRenderer.invoke(UPDATES_PREPARE_FIRMWARE_CHANNEL),
   installSimHubPlugin: (request) => ipcRenderer.invoke(UPDATES_INSTALL_PLUGIN_CHANNEL, request),

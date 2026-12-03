@@ -8,6 +8,8 @@ namespace Pitrig.SimHub
 
         public string Firmware { get; set; }
 
+        public bool UnreadSettings { get; set; }
+
         public BoardState State { get; set; }
 
         public int Fields { get; set; }

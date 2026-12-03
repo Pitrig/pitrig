@@ -1998,7 +1998,8 @@
         "changed": "Zmieniono",
         "fixed": "Poprawiono",
         "removed": "Usunięto"
-      }
+      },
+      "customBuild": "Ta płytka ma specjalną kompilację, która łączy się przez port serwisowy. Wydanie odcięłoby to połączenie, więc nie jest proponowane."
     },
     "simhub": {
       "noSimHubFound": "Nie znaleziono SimHub na tym komputerze.",
@@ -2009,6 +2010,32 @@
       "closeToReplace": "SimHub działa. Zamknąć go teraz, aby można było zastąpić wtyczkę Pitrig? Potem SimHub uruchomi się ponownie.",
       "pluginInstalled": "Wtyczka Pitrig w SimHub jest aktualna.",
       "noBundledPlugin": "Ta kompilacja konfiguratora nie zawiera wtyczki SimHub."
+    },
+    "all": {
+      "title": "Zaktualizuj wszystko",
+      "intro": "Najpierw aktualizuje się Pitrig, potem wtyczka w SimHub, potem płytka. Pitrig, SimHub i płytka uruchomią się ponownie.",
+      "start": "Rozpocznij",
+      "tryAgain": "Spróbuj ponownie",
+      "gameRuns": "Gra jest uruchomiona. Najpierw ją zamknij: SimHub i płytka uruchomią się ponownie.",
+      "unsaved": "Wersja robocza różni się od płytki. Aktualizacja zachowa wersję roboczą i ustawienia płytki. Aby zapisać wersję roboczą na płytce, anuluj i najpierw ją zapisz.",
+      "restarting": "Pitrig uruchomi się ponownie i będzie tu kontynuować.",
+      "appNotInstalled": "Pitrig nie zainstalował swojej aktualizacji.",
+      "downloadByHand": "Jest już Pitrig {version}. Pobierz go i zainstaluj ręcznie, a potem spróbuj ponownie.",
+      "notOffered": "Ta kompilacja nie otrzymuje aktualizacji.",
+      "noBoard": "Żadna płytka nie jest podłączona.",
+      "newerSettings": "{board} ma ustawienia nowszej wersji Pitrig.",
+      "customBuild": "{board} ma specjalną kompilację. Aktualizacja odcięłaby połączenie, więc ją pominięto.",
+      "cannotUpdateItself": "{board} nie może się sama zaktualizować. Użyj „Zainstaluj Pitrig” na stronie oprogramowania.",
+      "settingsUnread": "{board} nie może odczytać zapisanych ustawień. Zamknij to okno, podłącz płytkę i zapisz na niej ustawienia.",
+      "boardRuns": "{board} ma firmware {version}.",
+      "boardNotUpdated": "{board} nie została zaktualizowana.",
+      "step": {
+        "app": "Pitrig",
+        "plugin": "Wtyczka w SimHub",
+        "board": "Płytka"
+      },
+      "pluginSilent": "SimHub działa, ale jego wtyczka nie odpowiada, więc Pitrig nie widzi, czy działa gra. Zamknij SimHub i spróbuj ponownie.",
+      "downloadStalled": "Pobieranie zatrzymało się. Sprawdź połączenie i spróbuj ponownie."
     }
   },
   "protocol": {
@@ -3247,7 +3274,16 @@
       "firmwareOldHint": "Zaktualizuj płytkę w konfiguratorze.",
       "portUsed": "Port {port} jest zajęty przez inny program. Próbuję ponownie co 5 s.",
       "portUsedHint": "Konfigurator nie połączy się z wtyczką, dopóki port nie będzie wolny.",
-      "changePort": "Zmień port"
+      "changePort": "Zmień port",
+      "updates": "AKTUALIZACJE",
+      "restartSimHub": "Nowa wtyczka {version} jest już na miejscu, ale SimHub nadal używa starej.",
+      "restartSimHubHint": "Uruchom SimHub ponownie, aby ją wczytać.",
+      "newRelease": "Jest już Pitrig {version}.",
+      "newReleaseHint": "Zaktualizuje konfigurator, tę wtyczkę i płytkę.",
+      "settingsOld": "Płytka nie może odczytać zapisanych ustawień, więc pokazuje wbudowany pulpit.",
+      "settingsOldHint": "Zapisała je inna wersja Pitrig. Otwórz konfigurator, aby je przywrócić.",
+      "updateEverything": "Zaktualizuj wszystko",
+      "afterTheGame": "Zaktualizuj po grze: SimHub i płytka uruchomią się ponownie."
     },
     "shifts": {
       "noGame": "Brak gry",
@@ -3316,7 +3352,7 @@
       "version": "Wersja {version}",
       "intro": "Pitrig sam znajduje swoje płytki i wysyła każdej telemetrię, której używa jej dashboard. Gdy z płytką połączony jest konfigurator, to on przekazuje telemetrię.",
       "updates": "AKTUALIZACJE",
-      "updatesText": "Aktualizacje przychodzą z konfiguratorem Pitrig: sprawdza on nową wersję i wymienia tę wtyczkę w SimHub.",
+      "updatesText": "Aktualizacje przychodzą z konfiguratorem Pitrig. Wtyczka pokazuje nową wersję na karcie stanu, a jej przycisk uruchamia całą aktualizację.",
       "links": "LINKI",
       "website": "Strona internetowa",
       "guides": "Poradniki",

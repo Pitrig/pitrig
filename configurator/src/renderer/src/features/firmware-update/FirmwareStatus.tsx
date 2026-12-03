@@ -1,7 +1,7 @@
 import { ChevronRight } from 'lucide-react'
 import { useState } from 'react'
 
-import { boardBehind } from '@shared/app-updates'
+import { boardBehind, releaseDropsLink } from '@shared/app-updates'
 import { CONFIGURATION_SCHEMA_VERSION, type DeviceSession } from '@shared/device'
 import { firmwareChangesFor } from '@shared/firmware-changes'
 import { newerDocumentsReason } from '@shared/newer-documents'
@@ -85,6 +85,7 @@ export function FirmwareStatus({ session }: { session: DeviceSession }): React.J
   const preparing = useUpdateStore((state) => state.preparing)
   const running = useBoardUpdateStore((state) => state.running)
   const busyReason = useBoardActivityReason()
+  const connection = useDeviceStore((state) => state.connection)
   const [changesOpen, setChangesOpen] = useState(true)
   const { boardId, firmwareVersion, schemaVersion } = session.info
   const firmware = session.firmware
@@ -93,6 +94,7 @@ export function FirmwareStatus({ session }: { session: DeviceSession }): React.J
 
   const released = status?.enabled ? status.releasedFirmware : undefined
   const behind = released !== undefined && boardBehind(session, released)
+  const custom = behind && releaseDropsLink(session, connection)
   const pending = firmware.rebootRequired
   const restartBlocked = busyReason ?? newerDocumentsReason(session)
   const downloading = status?.firmwareDownload
@@ -124,6 +126,8 @@ export function FirmwareStatus({ session }: { session: DeviceSession }): React.J
             {t('firmware.firmwareStatus.restartToFinish')}
           </Button>
         </div>
+      ) : custom ? (
+        <p className="mt-3 text-amber-400">{t('updates.firmware.customBuild')}</p>
       ) : behind ? (
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <Button

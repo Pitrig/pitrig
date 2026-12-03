@@ -10,6 +10,8 @@ namespace Pitrig.SimHub
     {
         public const string DownloadPage = "https://www.pitrig.com/download";
 
+        public const string UpdateEverything = "--update-everything";
+
         private const string DisplayIcon = "DisplayIcon";
 
         private static readonly Regex ProductName = new Regex(@"^Pitrig \d", RegexOptions.CultureInvariant);
@@ -19,16 +21,16 @@ namespace Pitrig.SimHub
             return InstalledPrograms.Find(ProductName, entry => ExecutableOf(entry.GetValue(DisplayIcon) as string));
         }
 
-        public static void Open(string executable)
+        public static void Open(string executable, string arguments = null)
         {
-            Start(executable ?? DownloadPage);
+            Start(executable ?? DownloadPage, executable == null ? null : arguments);
         }
 
-        public static void Start(string target)
+        public static void Start(string target, string arguments = null)
         {
             try
             {
-                Process.Start(new ProcessStartInfo(target) { UseShellExecute = true });
+                Process.Start(new ProcessStartInfo(target, arguments ?? string.Empty) { UseShellExecute = true });
             }
             catch (Exception exception) when (exception is Win32Exception || exception is FileNotFoundException ||
                                               exception is InvalidOperationException)

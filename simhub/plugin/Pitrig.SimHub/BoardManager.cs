@@ -113,6 +113,7 @@ namespace Pitrig.SimHub
                     Port = session.PortName,
                     Board = session.Board,
                     Firmware = session.Firmware,
+                    UnreadSettings = session.UnreadSettings,
                     State = session.State,
                     Fields = session.Fields.Length,
                     BytesPerSecond = samples.TryGetValue(session.PortName, out var sample) ? sample.Rate : 0

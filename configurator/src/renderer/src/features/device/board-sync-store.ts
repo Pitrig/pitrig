@@ -46,7 +46,7 @@ export const useBoardSyncStore = create<BoardSyncStore>((set) => ({
   clear: () => set({ question: undefined, resolvedKey: undefined })
 }))
 
-export function useBoardSync(dirtyDocuments: ConfigurationDocumentId[], paused: boolean): void {
+export function useBoardSync(dirtyDocuments: ConfigurationDocumentId[], paused: boolean, held = false): void {
   const connected = useDeviceStore((state) => state.status === 'connected')
   const revision = useDeviceStore((state) => state.connectionRevision)
   const info = useDeviceStore((state) => state.session?.info)
@@ -55,6 +55,10 @@ export function useBoardSync(dirtyDocuments: ConfigurationDocumentId[], paused: 
 
   useEffect(() => {
     const sync = useBoardSyncStore.getState()
+    if (held) {
+      seenRevision.current = undefined
+      return
+    }
     if (paused) {
       if (connected) seenRevision.current = revision
       sync.settle(key)
@@ -76,7 +80,7 @@ export function useBoardSync(dirtyDocuments: ConfigurationDocumentId[], paused: 
       return
     }
     sync.ask({ key, documents, reason })
-  }, [connected, key, paused, revision])
+  }, [connected, held, key, paused, revision])
 
   const question = useBoardSyncStore((state) => state.question)
   useEffect(() => {

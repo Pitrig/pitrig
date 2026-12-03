@@ -7,6 +7,13 @@ namespace Pitrig.SimHub
 {
     internal sealed partial class BoardManager
     {
+        private volatile bool playing;
+
+        public bool Playing
+        {
+            set => playing = value;
+        }
+
         public List<SilentStatus> SilentPorts()
         {
             var now = clock.Elapsed.TotalMilliseconds;
@@ -92,7 +99,8 @@ namespace Pitrig.SimHub
                 return "ack=" + desired.Sequence.ToString(CultureInfo.InvariantCulture) +
                        "\nboards=" + string.Join(",", boards) +
                        "\nreleased=" + string.Join(",", released) +
-                       "\nbusy=" + string.Join(",", busy) + "\n";
+                       "\nbusy=" + string.Join(",", busy) +
+                       "\nplaying=" + (playing ? "1" : "0") + "\n";
             }
         }
     }

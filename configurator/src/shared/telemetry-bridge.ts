@@ -85,6 +85,7 @@ export interface PluginStatus {
   boards: PluginBoard[]
   released: string[]
   busy: string[]
+  playing: boolean
 }
 
 export interface LatencyQuantiles {

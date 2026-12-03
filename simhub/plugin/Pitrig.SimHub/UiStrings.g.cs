@@ -97,48 +97,57 @@ namespace Pitrig.SimHub
         public static string ShiftsNoShiftData => Pick(90);
         public static string ShiftsRaceroomUpshift => Pick(91);
         public static string ShiftsSimhubCarSettings => Pick(92);
-        public static string StatusBoards => Pick(93);
-        public static string StatusCannotReach => Pick(94);
-        public static string StatusChangePort => Pick(95);
-        public static string StatusConfigurator => Pick(96);
-        public static string StatusConnected => Pick(97);
-        public static string StatusConnectedFirmware(object firmware) => Fill(Pick(98), "firmware", firmware);
-        public static string StatusConnecting => Pick(99);
-        public static string StatusCurrentCar => Pick(100);
-        public static string StatusFirmwareOld(object expected, object firmware) => Fill(Pick(101), "expected", expected, "firmware", firmware);
-        public static string StatusFirmwareOldHint => Pick(102);
-        public static string StatusInConfigurator => Pick(103);
-        public static string StatusLeavesPortsAlone => Pick(104);
-        public static string StatusNoBoard => Pick(105);
-        public static string StatusNoBoardHint => Pick(106);
-        public static string StatusNotConnected => Pick(107);
-        public static string StatusNotListening => Pick(108);
-        public static string StatusNotListeningFor(object error) => Fill(Pick(109), "error", error);
-        public static string StatusNothingToSend => Pick(110);
-        public static string StatusNothingToSendTo(object host) => Fill(Pick(111), "host", host);
-        public static string StatusOpenToChange => Pick(112);
-        public static string StatusPlaying(object game, object speed, object values) => Fill(Pick(113), "game", game, "speed", speed, "values", values);
-        public static string StatusPortBusy => Pick(114);
-        public static string StatusPortUsed(object port) => Fill(Pick(115), "port", port);
-        public static string StatusPortUsedHint => Pick(116);
-        public static string StatusReady => Pick(117);
-        public static string StatusRetryIn(object seconds) => Fill(Pick(118), "seconds", seconds);
-        public static string StatusSafeMode => Pick(119);
-        public static string StatusSendTelemetry => Pick(120);
-        public static string StatusSending(object count) => Fill(Pick(121), "count", count);
-        public static string StatusSendingTo(object count, object host) => Fill(Pick(122), "count", count, "host", host);
-        public static string StatusShiftPoints => Pick(123);
-        public static string StatusSilent(object port) => Fill(Pick(124), "port", port);
-        public static string StatusSwitchOffHint => Pick(125);
-        public static string StatusSwitchedOff => Pick(126);
-        public static string StatusTelemetry => Pick(127);
-        public static string StatusTryNow => Pick(128);
-        public static string StatusTrying => Pick(129);
-        public static string StatusUnplug => Pick(130);
-        public static string TabsAbout => Pick(131);
-        public static string TabsButtons => Pick(132);
-        public static string TabsSettings => Pick(133);
-        public static string TabsStatus => Pick(134);
+        public static string StatusAfterTheGame => Pick(93);
+        public static string StatusBoards => Pick(94);
+        public static string StatusCannotReach => Pick(95);
+        public static string StatusChangePort => Pick(96);
+        public static string StatusConfigurator => Pick(97);
+        public static string StatusConnected => Pick(98);
+        public static string StatusConnectedFirmware(object firmware) => Fill(Pick(99), "firmware", firmware);
+        public static string StatusConnecting => Pick(100);
+        public static string StatusCurrentCar => Pick(101);
+        public static string StatusFirmwareOld(object expected, object firmware) => Fill(Pick(102), "expected", expected, "firmware", firmware);
+        public static string StatusFirmwareOldHint => Pick(103);
+        public static string StatusInConfigurator => Pick(104);
+        public static string StatusLeavesPortsAlone => Pick(105);
+        public static string StatusNewRelease(object version) => Fill(Pick(106), "version", version);
+        public static string StatusNewReleaseHint => Pick(107);
+        public static string StatusNoBoard => Pick(108);
+        public static string StatusNoBoardHint => Pick(109);
+        public static string StatusNotConnected => Pick(110);
+        public static string StatusNotListening => Pick(111);
+        public static string StatusNotListeningFor(object error) => Fill(Pick(112), "error", error);
+        public static string StatusNothingToSend => Pick(113);
+        public static string StatusNothingToSendTo(object host) => Fill(Pick(114), "host", host);
+        public static string StatusOpenToChange => Pick(115);
+        public static string StatusPlaying(object game, object speed, object values) => Fill(Pick(116), "game", game, "speed", speed, "values", values);
+        public static string StatusPortBusy => Pick(117);
+        public static string StatusPortUsed(object port) => Fill(Pick(118), "port", port);
+        public static string StatusPortUsedHint => Pick(119);
+        public static string StatusReady => Pick(120);
+        public static string StatusRestartSimHub(object version) => Fill(Pick(121), "version", version);
+        public static string StatusRestartSimHubHint => Pick(122);
+        public static string StatusRetryIn(object seconds) => Fill(Pick(123), "seconds", seconds);
+        public static string StatusSafeMode => Pick(124);
+        public static string StatusSendTelemetry => Pick(125);
+        public static string StatusSending(object count) => Fill(Pick(126), "count", count);
+        public static string StatusSendingTo(object count, object host) => Fill(Pick(127), "count", count, "host", host);
+        public static string StatusSettingsOld => Pick(128);
+        public static string StatusSettingsOldHint => Pick(129);
+        public static string StatusShiftPoints => Pick(130);
+        public static string StatusSilent(object port) => Fill(Pick(131), "port", port);
+        public static string StatusSwitchOffHint => Pick(132);
+        public static string StatusSwitchedOff => Pick(133);
+        public static string StatusTelemetry => Pick(134);
+        public static string StatusTryNow => Pick(135);
+        public static string StatusTrying => Pick(136);
+        public static string StatusUnplug => Pick(137);
+        public static string StatusUpdateEverything => Pick(138);
+        public static string StatusUpdates => Pick(139);
+        public static string TabsAbout => Pick(140);
+        public static string TabsButtons => Pick(141);
+        public static string TabsSettings => Pick(142);
+        public static string TabsStatus => Pick(143);
 
         private static bool IsLanguage(string code)
         {
@@ -194,7 +203,7 @@ namespace Pitrig.SimHub
             "{cost} ms per update, {rate} updates a second. Configurator link: {packets} packets, {errors} errors.",
             "Pitrig telemetry for SimHub",
             "UPDATES",
-            "Updates come with the Pitrig configurator: it checks for a new version and replaces this plugin in SimHub.",
+            "Updates come with the Pitrig configurator. The plugin shows a new version on the Status tab, and its button starts the whole update.",
             "Version {version}",
             "Website",
             "Hide pop-up: {block}",
@@ -270,6 +279,7 @@ namespace Pitrig.SimHub
             "No shift data",
             "RaceRoom upshift",
             "SimHub car settings",
+            "Update after the game: SimHub and the board restart.",
             "BOARDS",
             "The configurator cannot reach the plugin.",
             "Change port",
@@ -282,6 +292,8 @@ namespace Pitrig.SimHub
             "Update the board in the configurator.",
             "In the Pitrig configurator, which passes this telemetry on.",
             "The plugin leaves every port alone until you switch it on.",
+            "Pitrig {version} is out.",
+            "It updates the configurator, this plugin and the board.",
             "No Pitrig board found",
             "Connect one by USB. A Guition ESP32-4848S040 is found after the configurator has connected to it once.",
             "Not connected",
@@ -295,11 +307,15 @@ namespace Pitrig.SimHub
             "Port {port} is used by another program. Trying again every 5 s.",
             "The configurator cannot reach the plugin until the port is free.",
             "Board ready. Start a game and the values appear on it.",
+            "The new plugin {version} is in place, but SimHub still runs the old one.",
+            "Restart SimHub to load it.",
             "Next try in {seconds} s. Not working? Unplug the cable and plug it in again.",
             "In safe mode. Open the configurator to repair it.",
             "Send telemetry to boards",
             "Sending {count} values",
             "Sending {count} values to {host}",
+            "The board cannot read its saved settings, so it shows its built-in dashboard.",
+            "They were saved by another Pitrig version. Open the configurator to bring them back.",
             "Shift points",
             "{port}: the board did not answer",
             "Switch it off to leave the boards' ports to other programs.",
@@ -308,6 +324,8 @@ namespace Pitrig.SimHub
             "Try now",
             "Trying now…",
             "Unplug the cable and plug it in again, or try now.",
+            "Update everything",
+            "UPDATES",
             "About",
             "Buttons",
             "Settings",
@@ -333,7 +351,7 @@ namespace Pitrig.SimHub
             "{cost} ms pro Aktualisierung, Aktualisierungen pro Sekunde: {rate}. Verbindung zum Konfigurator – Pakete: {packets}, Fehler: {errors}.",
             "Pitrig-Telemetrie für SimHub",
             "UPDATES",
-            "Updates kommen mit dem Pitrig-Konfigurator: Er sucht nach einer neuen Version und ersetzt dieses Plugin in SimHub.",
+            "Updates kommen mit dem Pitrig-Konfigurator. Das Plugin zeigt eine neue Version im Status-Tab, und sein Knopf startet das ganze Update.",
             "Version {version}",
             "Website",
             "Pop-up ausblenden: {block}",
@@ -409,6 +427,7 @@ namespace Pitrig.SimHub
             "Keine Schaltdaten",
             "RaceRoom-Hochschaltpunkt",
             "SimHub-Fahrzeugeinstellungen",
+            "Aktualisiere nach dem Spiel: SimHub und das Board starten neu.",
             "BOARDS",
             "Der Konfigurator kann das Plugin nicht erreichen.",
             "Port ändern",
@@ -421,6 +440,8 @@ namespace Pitrig.SimHub
             "Aktualisiere das Board im Konfigurator.",
             "Im Pitrig-Konfigurator, der diese Telemetrie weitergibt.",
             "Das Plugin lässt alle Ports in Ruhe, bis Sie die Option einschalten.",
+            "Pitrig {version} ist da.",
+            "Es aktualisiert den Konfigurator, dieses Plugin und das Board.",
             "Kein Pitrig-Board gefunden",
             "Verbinden Sie eines per USB. Ein Guition ESP32-4848S040 wird gefunden, nachdem sich der Konfigurator einmal mit ihm verbunden hat.",
             "Nicht verbunden",
@@ -434,11 +455,15 @@ namespace Pitrig.SimHub
             "Port {port} wird von einem anderen Programm benutzt. Neuer Versuch alle 5 s.",
             "Der Konfigurator erreicht das Plugin erst, wenn der Port frei ist.",
             "Board bereit. Starte ein Spiel, dann erscheinen die Werte darauf.",
+            "Das neue Plugin {version} ist da, aber SimHub nutzt noch das alte.",
+            "Starte SimHub neu, um es zu laden.",
             "Nächster Versuch in {seconds} s. Hilft das nicht? Ziehe das Kabel ab und stecke es wieder ein.",
             "Im abgesicherten Modus. Öffnen Sie den Konfigurator, um das Board zu reparieren.",
             "Telemetrie an Boards senden",
             "Werte werden gesendet: {count}",
             "Werte werden an {host} gesendet: {count}",
+            "Das Board kann seine gespeicherten Einstellungen nicht lesen und zeigt das eingebaute Dashboard.",
+            "Eine andere Pitrig-Version hat sie gespeichert. Öffne den Konfigurator, um sie zurückzuholen.",
             "Schaltpunkte",
             "{port}: Das Board hat nicht geantwortet",
             "Schalten Sie die Option aus, um die Ports der Boards anderen Programmen zu überlassen.",
@@ -447,6 +472,8 @@ namespace Pitrig.SimHub
             "Jetzt versuchen",
             "Versuche es jetzt…",
             "Ziehe das Kabel ab und stecke es wieder ein, oder versuche es jetzt.",
+            "Alles aktualisieren",
+            "UPDATES",
             "Über",
             "Tasten",
             "Einstellungen",
@@ -472,7 +499,7 @@ namespace Pitrig.SimHub
             "{cost} ms por actualización; actualizaciones por segundo: {rate}. Conexión con el configurador (paquetes: {packets}; errores: {errors}).",
             "Telemetría de Pitrig para SimHub",
             "ACTUALIZACIONES",
-            "Las actualizaciones llegan con el configurador de Pitrig: busca una versión nueva y reemplaza este plugin en SimHub.",
+            "Las actualizaciones llegan con el configurador de Pitrig. El plugin muestra la versión nueva en la pestaña de estado y su botón inicia toda la actualización.",
             "Versión {version}",
             "Sitio web",
             "Ocultar ventana emergente: {block}",
@@ -548,6 +575,7 @@ namespace Pitrig.SimHub
             "Sin datos de cambio",
             "RaceRoom, subida de marcha",
             "Ajustes del auto en SimHub",
+            "Actualiza después del juego: SimHub y la placa se reinician.",
             "PLACAS",
             "El configurador no puede comunicarse con el plugin.",
             "Cambiar puerto",
@@ -560,6 +588,8 @@ namespace Pitrig.SimHub
             "Actualiza la placa en el configurador.",
             "En el configurador de Pitrig, que le reenvía esta telemetría.",
             "El plugin no toca ningún puerto hasta que lo actives.",
+            "Ya está Pitrig {version}.",
+            "Actualiza el configurador, este plugin y la placa.",
             "No se encontró ninguna placa Pitrig",
             "Conecta una por USB. Una Guition ESP32-4848S040 se detecta después de que el configurador se haya conectado a ella una vez.",
             "No conectado",
@@ -573,11 +603,15 @@ namespace Pitrig.SimHub
             "El puerto {port} lo usa otro programa. Reintentando cada 5 s.",
             "El configurador no puede llegar al plugin hasta que el puerto esté libre.",
             "Placa lista. Inicia un juego y los valores aparecerán en ella.",
+            "El plugin nuevo {version} ya está, pero SimHub sigue usando el anterior.",
+            "Reinicia SimHub para cargarlo.",
             "Próximo intento en {seconds} s. ¿No funciona? Desconecta el cable y vuelve a conectarlo.",
             "En modo seguro. Abre el configurador para repararla.",
             "Enviar telemetría a las placas",
             "Enviando valores: {count}",
             "Enviando valores a {host}: {count}",
+            "La placa no puede leer sus ajustes guardados y muestra su panel integrado.",
+            "Los guardó otra versión de Pitrig. Abre el configurador para recuperarlos.",
             "Puntos de cambio",
             "{port}: la placa no respondió",
             "Desactívalo para dejar los puertos de las placas a otros programas.",
@@ -586,6 +620,8 @@ namespace Pitrig.SimHub
             "Probar ahora",
             "Probando ahora…",
             "Desconecta el cable y vuelve a conectarlo, o inténtalo ahora.",
+            "Actualizar todo",
+            "ACTUALIZACIONES",
             "Acerca de",
             "Botones",
             "Ajustes",
@@ -611,7 +647,7 @@ namespace Pitrig.SimHub
             "업데이트당 {cost} ms, 초당 {rate}회. Configurator 연결: 패킷 {packets}개, 오류 {errors}개.",
             "SimHub용 Pitrig 텔레메트리",
             "업데이트",
-            "업데이트는 Pitrig Configurator와 함께 제공됩니다. Configurator가 새 버전을 확인하고 SimHub의 이 플러그인을 교체합니다.",
+            "업데이트는 Pitrig Configurator와 함께 제공됩니다. 플러그인이 상태 탭에 새 버전을 보여 주고, 버튼으로 전체 업데이트를 시작합니다.",
             "버전 {version}",
             "웹사이트",
             "팝업 숨기기: {block}",
@@ -687,6 +723,7 @@ namespace Pitrig.SimHub
             "시프트 데이터 없음",
             "RaceRoom 업시프트",
             "SimHub 차량 설정",
+            "게임이 끝난 뒤 업데이트하세요. SimHub와 보드가 다시 시작됩니다.",
             "보드",
             "Configurator가 플러그인에 연결할 수 없습니다.",
             "포트 변경",
@@ -699,6 +736,8 @@ namespace Pitrig.SimHub
             "구성 도구에서 보드를 업데이트하세요.",
             "Pitrig Configurator가 사용 중이며 이 텔레메트리를 보드로 전달합니다.",
             "켜기 전까지 플러그인은 어떤 포트도 사용하지 않습니다.",
+            "Pitrig {version}이(가) 나왔습니다.",
+            "Configurator, 이 플러그인, 보드를 업데이트합니다.",
             "Pitrig 보드를 찾지 못했습니다",
             "USB로 보드를 연결하십시오. Guition ESP32-4848S040은 Configurator가 한 번 연결한 뒤에 찾을 수 있습니다.",
             "연결 안 됨",
@@ -712,11 +751,15 @@ namespace Pitrig.SimHub
             "포트 {port}을(를) 다른 프로그램이 사용 중입니다. 5초마다 다시 시도합니다.",
             "포트가 비워질 때까지 구성 도구가 플러그인에 연결할 수 없습니다.",
             "보드가 준비되었습니다. 게임을 시작하면 값이 표시됩니다.",
+            "새 플러그인 {version}이(가) 설치되었지만 SimHub는 아직 이전 플러그인을 사용합니다.",
+            "SimHub를 다시 시작하면 불러옵니다.",
             "{seconds}초 후 다시 시도합니다. 안 되면 케이블을 뺐다가 다시 꽂으세요.",
             "안전 모드입니다. Configurator를 열어 보드를 복구하십시오.",
             "보드로 텔레메트리 전송",
             "값 {count}개 전송 중",
             "{host}(으)로 값 {count}개 전송 중",
+            "보드가 저장된 설정을 읽을 수 없어 기본 대시보드를 표시합니다.",
+            "다른 Pitrig 버전에서 저장한 설정입니다. Configurator를 열어 되돌리세요.",
             "시프트 포인트",
             "{port}: 보드가 응답하지 않았습니다",
             "끄면 보드 포트를 다른 프로그램이 사용할 수 있습니다.",
@@ -725,6 +768,8 @@ namespace Pitrig.SimHub
             "지금 시도",
             "지금 시도하는 중…",
             "케이블을 뺐다가 다시 꽂거나 지금 시도하세요.",
+            "모두 업데이트",
+            "업데이트",
             "정보",
             "버튼",
             "설정",
@@ -750,7 +795,7 @@ namespace Pitrig.SimHub
             "Aktualizacja: {cost} ms, {rate} na sekundę. Połączenie z konfiguratorem: pakiety — {packets}, błędy — {errors}.",
             "Telemetria Pitrig dla SimHub",
             "AKTUALIZACJE",
-            "Aktualizacje przychodzą z konfiguratorem Pitrig: sprawdza on nową wersję i wymienia tę wtyczkę w SimHub.",
+            "Aktualizacje przychodzą z konfiguratorem Pitrig. Wtyczka pokazuje nową wersję na karcie stanu, a jej przycisk uruchamia całą aktualizację.",
             "Wersja {version}",
             "Strona internetowa",
             "Ukryj okno wyskakujące: {block}",
@@ -826,6 +871,7 @@ namespace Pitrig.SimHub
             "Brak danych o zmianie biegów",
             "RaceRoom, sygnał zmiany biegu",
             "Ustawienia samochodu w SimHub",
+            "Zaktualizuj po grze: SimHub i płytka uruchomią się ponownie.",
             "PŁYTKI",
             "Konfigurator nie może połączyć się z wtyczką.",
             "Zmień port",
@@ -838,6 +884,8 @@ namespace Pitrig.SimHub
             "Zaktualizuj płytkę w konfiguratorze.",
             "W konfiguratorze Pitrig, który przekazuje tę telemetrię dalej.",
             "Wtyczka nie używa żadnego portu, dopóki jej nie włączysz.",
+            "Jest już Pitrig {version}.",
+            "Zaktualizuje konfigurator, tę wtyczkę i płytkę.",
             "Nie znaleziono płytki Pitrig",
             "Podłącz ją przez USB. Płytka Guition ESP32-4848S040 zostanie znaleziona, gdy konfigurator połączy się z nią choć raz.",
             "Nie połączono",
@@ -851,11 +899,15 @@ namespace Pitrig.SimHub
             "Port {port} jest zajęty przez inny program. Próbuję ponownie co 5 s.",
             "Konfigurator nie połączy się z wtyczką, dopóki port nie będzie wolny.",
             "Płytka gotowa. Uruchom grę, a wartości pojawią się na niej.",
+            "Nowa wtyczka {version} jest już na miejscu, ale SimHub nadal używa starej.",
+            "Uruchom SimHub ponownie, aby ją wczytać.",
             "Następna próba za {seconds} s. Nie pomaga? Wyjmij kabel i włóż go ponownie.",
             "Tryb awaryjny. Otwórz konfigurator, aby naprawić płytkę.",
             "Wysyłaj telemetrię do płytek",
             "Wysyłane wartości: {count}",
             "Wysyłane wartości: {count}, do {host}",
+            "Płytka nie może odczytać zapisanych ustawień, więc pokazuje wbudowany pulpit.",
+            "Zapisała je inna wersja Pitrig. Otwórz konfigurator, aby je przywrócić.",
             "Punkty zmiany biegów",
             "{port}: płytka nie odpowiedziała",
             "Wyłącz, aby zostawić porty płytek innym programom.",
@@ -864,6 +916,8 @@ namespace Pitrig.SimHub
             "Spróbuj teraz",
             "Próbuję teraz…",
             "Wyjmij kabel i włóż go ponownie albo spróbuj teraz.",
+            "Zaktualizuj wszystko",
+            "AKTUALIZACJE",
             "O wtyczce",
             "Przyciski",
             "Ustawienia",
@@ -889,7 +943,7 @@ namespace Pitrig.SimHub
             "Оновлення: {cost} мс, {rate} за секунду. Зв’язок із конфігуратором: пакетів — {packets}, помилок — {errors}.",
             "Телеметрія Pitrig для SimHub",
             "ОНОВЛЕННЯ",
-            "Оновлення приходять разом із конфігуратором Pitrig: він перевіряє нову версію й замінює цей плагін у SimHub.",
+            "Оновлення приходять разом із конфігуратором Pitrig. Плагін показує нову версію на вкладці стану, а його кнопка запускає все оновлення.",
             "Версія {version}",
             "Сайт",
             "Сховати спливне вікно: {block}",
@@ -965,6 +1019,7 @@ namespace Pitrig.SimHub
             "Немає даних про перемикання",
             "RaceRoom, сигнал перемикання",
             "Налаштування автомобіля в SimHub",
+            "Оновіть після гри: SimHub і плата перезапустяться.",
             "ПЛАТИ",
             "Конфігуратор не може зв’язатися з плагіном.",
             "Змінити порт",
@@ -977,6 +1032,8 @@ namespace Pitrig.SimHub
             "Оновіть плату в конфігураторі.",
             "У конфігураторі Pitrig, який передає цю телеметрію далі.",
             "Плагін не чіпає жодного порту, доки ви його не ввімкнете.",
+            "Вийшов Pitrig {version}.",
+            "Оновлюються конфігуратор, цей плагін і плата.",
             "Плату Pitrig не знайдено",
             "Під’єднайте її через USB. Плату Guition ESP32-4848S040 плагін знаходить після того, як конфігуратор хоча б раз під’єднався до неї.",
             "Не під’єднано",
@@ -990,11 +1047,15 @@ namespace Pitrig.SimHub
             "Порт {port} зайнятий іншою програмою. Пробую ще раз кожні 5 с.",
             "Конфігуратор не бачить плагін, поки порт не вільний.",
             "Плата готова. Запустіть гру, і на ній з’являться значення.",
+            "Новий плагін {version} уже на місці, але SimHub ще працює зі старим.",
+            "Перезапустіть SimHub, щоб його завантажити.",
             "Наступна спроба через {seconds} с. Не допомогло? Вийміть і вставте кабель.",
             "Безпечний режим. Відкрийте конфігуратор, щоб відновити плату.",
             "Надсилати телеметрію на плати",
             "Надсилається значень: {count}",
             "Надсилається значень: {count}, на {host}",
+            "Плата не може прочитати збережені налаштування, тому показує вбудований дашборд.",
+            "Їх зберегла інша версія Pitrig. Відкрийте конфігуратор, щоб їх повернути.",
             "Точки перемикання",
             "{port}: плата не відповіла",
             "Вимкніть, щоб звільнити порти плат для інших програм.",
@@ -1003,6 +1064,8 @@ namespace Pitrig.SimHub
             "Спробувати зараз",
             "Пробую зараз…",
             "Вийміть і вставте кабель або спробуйте зараз.",
+            "Оновити все",
+            "ОНОВЛЕННЯ",
             "Про плагін",
             "Кнопки",
             "Налаштування",

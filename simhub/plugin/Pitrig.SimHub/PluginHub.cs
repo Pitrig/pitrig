@@ -28,6 +28,7 @@ namespace Pitrig.SimHub
         private readonly ConfiguratorLink link;
         private readonly BoardManager boards;
         private readonly UsageReporter usage;
+        private readonly ReleaseCheck releases = new ReleaseCheck();
         private readonly object linkGate = new object();
         private Timer linkRetry;
         private volatile string error;
@@ -37,6 +38,7 @@ namespace Pitrig.SimHub
         private int settingsDirty;
         private int stateStale = 1;
         private volatile bool running;
+        private volatile bool playing;
         private int linkPort = -1;
         private long costNanoseconds;
         private int updates;
@@ -62,6 +64,10 @@ namespace Pitrig.SimHub
 
         public string RunningGame => state.Status != null ? state.GameName : null;
 
+        public ReleaseCheck Releases => releases;
+
+        public bool Playing => playing;
+
         public ConfiguratorLink Link => link;
 
         public BoardManager Boards => boards;
@@ -80,6 +86,7 @@ namespace Pitrig.SimHub
             Interlocked.Exchange(ref stateStale, 1);
             Apply(plugin.Settings);
             usage.Start();
+            releases.Start();
         }
 
         public void Detach(PitrigPlugin plugin)
@@ -152,6 +159,7 @@ namespace Pitrig.SimHub
 
         public void Update(PluginManager pluginManager, GameData data)
         {
+            playing = data != null && data.GameRunning;
             if (!running) return;
             var started = clock.ElapsedTicks;
             var now = clock.Elapsed.TotalMilliseconds;
@@ -172,6 +180,7 @@ namespace Pitrig.SimHub
                 values.Set(index, ReadField(fields[index]));
             }
             link.Publish(values, state.Inputs);
+            boards.Playing = playing;
             boards.WakeAll();
             Measure(started, now);
         }

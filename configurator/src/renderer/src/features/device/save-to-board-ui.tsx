@@ -7,6 +7,7 @@ import { updateBoardFromRelease } from '@/features/updates/update-store'
 import { useDeviceStore } from './device-store'
 import { useDraftState } from './draft-state'
 import { saveDraftToBoard, useSaveToBoardStore } from './save-to-board-store'
+import { releaseDropsLink } from '@shared/app-updates'
 import { t } from '@shared/ui-text'
 
 function SaveLabel({ active, children }: { active: boolean; children: string }): React.JSX.Element {
@@ -63,7 +64,11 @@ export function SaveToBoardButton({
 export function FirmwareBehindGate(): React.JSX.Element | null {
   const message = useSaveToBoardStore((state) => state.firmwareBehind)
   const dismiss = useSaveToBoardStore((state) => state.dismissFirmwareBehind)
-  const selfUpdating = useDeviceStore((state) => state.session?.firmware?.storageAvailable === true)
+  const selfUpdating = useDeviceStore(
+    (state) =>
+      state.session?.firmware?.storageAvailable === true &&
+      !releaseDropsLink(state.session, state.connection)
+  )
   if (!message) return null
   return (
     <ModalDialog

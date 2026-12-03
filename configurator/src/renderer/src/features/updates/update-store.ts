@@ -24,9 +24,9 @@ export const useUpdateStore = create<UpdateStore>((set) => ({
   dismiss: (key) => set((current) => ({ dismissed: [...current.dismissed, key] }))
 }))
 
-export async function installAppUpdate(): Promise<boolean> {
+export async function installAppUpdate(resume = false): Promise<boolean> {
   flushKeptDraft()
-  return window.pitrig.installAppUpdate()
+  return window.pitrig.installAppUpdate({ resume })
 }
 
 export function subscribeToUpdates(): () => void {
@@ -54,7 +54,9 @@ export async function checkForUpdates(): Promise<void> {
   }
 }
 
-export async function updateBoardFromRelease(): Promise<void> {
+export async function updateBoardFromRelease(
+  problem?: () => Promise<string | undefined>
+): Promise<void> {
   if (useUpdateStore.getState().preparing) return
   useUpdateStore.setState({ preparing: true, feedback: undefined })
   let prepared: PrepareFirmwareResult
@@ -67,6 +69,11 @@ export async function updateBoardFromRelease(): Promise<void> {
   }
   if (!prepared.ok) {
     useUpdateStore.setState({ feedback: { kind: 'error', message: prepared.error.message } })
+    return
+  }
+  const blocked = await problem?.()
+  if (blocked !== undefined) {
+    useUpdateStore.setState({ feedback: { kind: 'error', message: blocked } })
     return
   }
   useFirmwareUpdateStore.getState().setSource(prepared.value)
