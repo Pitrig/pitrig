@@ -6,6 +6,9 @@ namespace Pitrig.SimHub
     {
         private const string Iracing = "IRacing";
         private const string Acc = "AssettoCorsaCompetizione";
+        private const string Lmu = "LMU";
+        private const string LmuSectorFlag = "DataCorePlugin.GameRawData.Data.mSectorFlag0";
+        private const int LmuSectorYellow = 1;
         private const string NewData = "DataCorePlugin.GameData.NewData.";
         private const string AccGraphics = "DataCorePlugin.GameRawData.Graphics.";
         private const string AccRed = "GlobalRed";
@@ -57,21 +60,29 @@ namespace Pitrig.SimHub
             switch (state.GameName)
             {
                 case Acc:
-                    var extra = 0;
-                    for (var sector = 0; sector < 3; sector += 1)
-                    {
-                        if (Truthy(AccGraphic(state, AccSectorYellow + (sector + 1)))) extra |= 1 << (SectorYellow + sector);
-                    }
-                    if (extra != 0) extra |= 1 << AnySectorYellow;
+                    var extra = SectorBits(sector => Truthy(AccGraphic(state, AccSectorYellow + sector)));
                     if (Truthy(AccGraphic(state, AccWhite))) extra |= 1 << FinalLap;
                     else if (Code(AccGraphic(state, AccFlag)) == AccWhiteFlag) extra |= 1 << SlowCar;
                     if ((bits & (1 << Yellow)) != 0) extra |= 1 << DoubleYellow;
                     return extra;
                 case Iracing:
                     return ((Computed.Integer(state.Manager.GetPropertyValue(IracingFlags)) >> IracingDebrisBit) & 1) == 1 ? 1 << Debris : 0;
+                case Lmu:
+                    return SectorBits(sector =>
+                        Computed.Number(state.Manager.GetPropertyValue(LmuSectorFlag + sector)) == LmuSectorYellow);
                 default:
                     return 0;
             }
+        }
+
+        private static int SectorBits(Func<int, bool> yellow)
+        {
+            var bits = 0;
+            for (var sector = 1; sector <= 3; sector += 1)
+            {
+                if (yellow(sector)) bits |= 1 << (SectorYellow + sector - 1);
+            }
+            return bits == 0 ? 0 : bits | 1 << AnySectorYellow;
         }
 
         public static object AccGraphic(TelemetryState state, string pascalName)

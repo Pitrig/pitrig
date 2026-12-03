@@ -10,6 +10,11 @@ namespace Pitrig.SimHub
         private const string AccCompound = "DataCorePlugin.GameRawData.Graphics.tyreCompound";
         private const string AccTyreSet = "DataCorePlugin.GameRawData.Graphics.currentTyreSet";
         private const string SlipRatio = "DataCorePlugin.GameRawData.Physics.SlipRatio0";
+        private const string Lmu = "LMU";
+        private const string LmuWheel = "DataCorePlugin.GameRawData.CurrentPlayerTelemetry.mWheels0";
+        private const string LmuPatchSpeed = ".mLongitudinalPatchVel";
+        private const string LmuGroundSpeed = ".mLongitudinalGroundVel";
+        private const double MinimumGroundSpeed = 1;
         private const double GripLimit = 0.2;
         private const double MovingKmh = 10;
         private const int Locking = 1;
@@ -31,12 +36,37 @@ namespace Pitrig.SimHub
         public static double? SlipState(TelemetryState state, FieldComputation computation)
         {
             var status = state.Status;
-            if (status == null || (state.GameName != Acc && state.GameName != Ac)) return null;
-            var ratio = Computed.Number(state.Manager?.GetPropertyValue(SlipRatio + Wheels[computation]));
+            if (status == null) return null;
+            var ratio = Ratio(state, Wheels[computation]);
             if (ratio == null) return null;
             if (status.SpeedKmh < MovingKmh) return 0;
             if (ratio < -GripLimit) return Locking;
             return ratio > GripLimit ? Spinning : 0;
+        }
+
+        private static double? Ratio(TelemetryState state, int wheel)
+        {
+            switch (state.GameName)
+            {
+                case Acc:
+                case Ac:
+                    return Raw(state, SlipRatio + wheel);
+                case Lmu:
+                    return LmuRatio(Raw(state, LmuWheel + wheel + LmuPatchSpeed), Raw(state, LmuWheel + wheel + LmuGroundSpeed));
+                default:
+                    return null;
+            }
+        }
+
+        private static double? LmuRatio(double? patch, double? ground)
+        {
+            if (patch == null || ground == null) return null;
+            return Math.Abs(ground.Value) < MinimumGroundSpeed ? 0 : -patch / ground;
+        }
+
+        private static double? Raw(TelemetryState state, string property)
+        {
+            return Computed.Number(state.Manager?.GetPropertyValue(property));
         }
 
         public static bool AccWet(TelemetryState state)

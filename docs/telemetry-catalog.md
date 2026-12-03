@@ -29,8 +29,8 @@ Games lists which of the games the SimHub plugin reads per game send a field; `a
 | `engine.rpm_percent` | `08` | `float32` | `percent` | `fast` | `computed` | any | Engine speed as a percentage of maximum RPM. |
 | `engine.shift_percent` | `5y` | `float32` | `percent` | `fast` | `computed` | any | Engine speed as a percentage of the current gear's shift point. |
 | `engine.shift_progress` | `SP` | `float32` | `percent` | `fast` | `computed` | any | How far the current gear has gone from the car's first shift light to its full shift-light bar. |
-| `engine.running` | `09` | `boolean` | `boolean` | `normal` | `optional` | ACC, AC, AC EVO | Whether the engine is running. |
-| `engine.ignition` | `0a` | `boolean` | `boolean` | `normal` | `optional` | ACC, AC | Whether ignition is enabled. |
+| `engine.running` | `09` | `boolean` | `boolean` | `normal` | `optional` | ACC, AC, AC EVO, LMU | Whether the engine is running. |
+| `engine.ignition` | `0a` | `boolean` | `boolean` | `normal` | `optional` | ACC, AC, LMU | Whether ignition is enabled. |
 | `engine.starter` | `0b` | `boolean` | `boolean` | `normal` | `game_specific` | ACC, LMU | Whether the starter is active. |
 | `engine.water_temperature` | `0c` | `float32` | `celsius` | `slow` | `optional` | any | Engine coolant temperature. |
 | `engine.oil_temperature` | `0d` | `float32` | `celsius` | `slow` | `optional` | any | Engine oil temperature. |
@@ -186,7 +186,7 @@ Games lists which of the games the SimHub plugin reads per game send a field; `a
 | `vehicle.lights.turn_right` | `TR` | `boolean` | `boolean` | `changes` | `game_specific` | ACC, AC EVO | Whether the right direction indicator is on. |
 | `vehicle.lights.rain` | `RN` | `boolean` | `boolean` | `changes` | `game_specific` | ACC, AC EVO | Whether the rear rain light is on. |
 | `vehicle.lights.flashing` | `Lf` | `boolean` | `boolean` | `changes` | `game_specific` | ACC | Whether the headlights are flashing (ACC). |
-| `vehicle.wiper_level` | `WP` | `uint32` | `position` | `changes` | `game_specific` | ACC, AC EVO | Wiper speed as a number: 0 off, then the game's steps upward; ACC goes to 3, AC EVO to 4. |
+| `vehicle.wiper_level` | `WP` | `uint32` | `position` | `changes` | `game_specific` | ACC, AC EVO, LMU | Wiper speed as a number: 0 off, then the game's steps upward; ACC and LMU go to 3, AC EVO to 4. |
 | `vehicle.damage.aero` | `2f` | `float32` | `percent` | `slow` | `game_specific` | ACC, AC, LMU | Aerodynamic damage level. |
 | `vehicle.damage.front_grade` | `DF` | `uint32` | `count` | `slow` | `game_specific` | ACC, AC | Front damage grade the game reports, 0 for none. |
 | `vehicle.damage.rear_grade` | `DB` | `uint32` | `count` | `slow` | `game_specific` | ACC, AC | Rear damage grade the game reports, 0 for none. |
@@ -211,14 +211,14 @@ Games lists which of the games the SimHub plugin reads per game send a field; `a
 | `session.flag.checkered` | `2p` | `boolean` | `boolean` | `normal` | `common` | any | Whether a checkered flag is active. Derived from `session.flag.bits`, bit 7; never sent. |
 | `session.flag.black_white` | `2q` | `boolean` | `boolean` | `normal` | `game_specific` | any | Whether a black-and-white warning flag is active. Derived from `session.flag.bits`, bit 8; never sent. |
 | `session.flag.black_orange` | `2r` | `boolean` | `boolean` | `normal` | `optional` | any | Whether a black-and-orange mechanical flag is active. Derived from `session.flag.bits`, bit 9; never sent. |
-| `session.flag.sector_1_yellow` | `Fa` | `boolean` | `boolean` | `normal` | `game_specific` | any | Whether a yellow flag is out in sector 1 (ACC). Derived from `session.flag.bits`, bit 10; never sent. |
-| `session.flag.sector_2_yellow` | `Fb` | `boolean` | `boolean` | `normal` | `game_specific` | any | Whether a yellow flag is out in sector 2 (ACC). Derived from `session.flag.bits`, bit 11; never sent. |
-| `session.flag.sector_3_yellow` | `Fc` | `boolean` | `boolean` | `normal` | `game_specific` | any | Whether a yellow flag is out in sector 3 (ACC). Derived from `session.flag.bits`, bit 12; never sent. |
+| `session.flag.sector_1_yellow` | `Fa` | `boolean` | `boolean` | `normal` | `game_specific` | any | Whether a yellow flag is out in sector 1 (ACC, LMU). Derived from `session.flag.bits`, bit 10; never sent. |
+| `session.flag.sector_2_yellow` | `Fb` | `boolean` | `boolean` | `normal` | `game_specific` | any | Whether a yellow flag is out in sector 2 (ACC, LMU). Derived from `session.flag.bits`, bit 11; never sent. |
+| `session.flag.sector_3_yellow` | `Fc` | `boolean` | `boolean` | `normal` | `game_specific` | any | Whether a yellow flag is out in sector 3 (ACC, LMU). Derived from `session.flag.bits`, bit 12; never sent. |
 | `session.flag.debris` | `Fd` | `boolean` | `boolean` | `normal` | `game_specific` | any | Whether the debris flag is out (iRacing). Derived from `session.flag.bits`, bit 13; never sent. |
 | `session.flag.slow_car` | `Fs` | `boolean` | `boolean` | `normal` | `game_specific` | any | Whether the white flag warns of a slow car ahead (ACC). Derived from `session.flag.bits`, bit 14; never sent. |
 | `session.flag.final_lap` | `Fl` | `boolean` | `boolean` | `normal` | `game_specific` | any | Whether the white flag marks the final lap (ACC). Derived from `session.flag.bits`, bit 15; never sent. |
 | `session.flag.double_yellow` | `Fy` | `boolean` | `boolean` | `normal` | `game_specific` | any | Whether the yellow flag is a double yellow (ACC). Derived from `session.flag.bits`, bit 16; never sent. |
-| `session.flag.sector_yellow` | `Fe` | `boolean` | `boolean` | `normal` | `game_specific` | any | Whether a yellow flag is out in any sector (ACC). Derived from `session.flag.bits`, bit 17; never sent. |
+| `session.flag.sector_yellow` | `Fe` | `boolean` | `boolean` | `normal` | `game_specific` | any | Whether a yellow flag is out in any sector (ACC, LMU). Derived from `session.flag.bits`, bit 17; never sent. |
 | `session.local_yellow` | `2s` | `boolean` | `boolean` | `normal` | `game_specific` | iRacing, LMU | Whether a local yellow is active. |
 | `session.safety_car` | `2t` | `boolean` | `boolean` | `normal` | `game_specific` | iRacing, LMU | Whether the safety car is active. |
 | `session.penalty.active` | `2v` | `boolean` | `boolean` | `normal` | `game_specific` | ACC, AC, iRacing, LMU | Whether the player has an active penalty. |
@@ -278,7 +278,7 @@ Games lists which of the games the SimHub plugin reads per game send a field; `a
 
 | Canonical name | ID | Type | Unit | Rate | Availability | Games | Meaning |
 |---|---:|---|---|---|---|---|---|
-| `environment.weather_code` | `WX` | `uint32` | `position` | `slow` | `game_specific` | ACC, iRacing | Weather now as a code: 0 clear by day, 1 clear by night, 2 drizzle, 3 light rain, 4 medium rain, 5 heavy rain, 6 storm, 7 cloudy, 8 heavy cloud, 9 overcast by day, 10 overcast by night. |
+| `environment.weather_code` | `WX` | `uint32` | `position` | `slow` | `game_specific` | ACC, iRacing, LMU | Weather now as a code: 0 clear by day, 1 clear by night, 2 drizzle, 3 light rain, 4 medium rain, 5 heavy rain, 6 storm, 7 cloudy, 8 heavy cloud, 9 overcast by day, 10 overcast by night. |
 | `environment.weather_code_10` | `X1` | `uint32` | `position` | `slow` | `game_specific` | ACC | Weather in 10 minutes, coded like environment.weather_code. |
 | `environment.weather_code_30` | `X3` | `uint32` | `position` | `slow` | `game_specific` | ACC | Weather in 30 minutes, coded like environment.weather_code. |
 | `track.condition_level` | `TG` | `uint32` | `position` | `slow` | `game_specific` | ACC, iRacing, LMU | Track condition as a level: 0 green, 1 fast, 2 optimum or dry, 3 greasy, 4 damp, 5 wet, 6 flooded. |
@@ -520,10 +520,10 @@ Games lists which of the games the SimHub plugin reads per game send a field; `a
 
 | Canonical name | ID | Type | Unit | Rate | Availability | Games | Meaning |
 |---|---:|---|---|---|---|---|---|
-| `tyre.front_left.slip_state` | `6x` | `uint32` | `position` | `fast` | `game_specific` | ACC, AC | Whether the front-left wheel locks or spins: 0 neither, 1 locking (the wheel turns more than 20 % slower than the car moves), 2 spinning (more than 20 % faster), from the game's own slip ratio; 0 below 10 km/h, empty where the game gives no slip ratio. |
-| `tyre.front_right.slip_state` | `6y` | `uint32` | `position` | `fast` | `game_specific` | ACC, AC | Whether the front-right wheel locks or spins: 0 neither, 1 locking (the wheel turns more than 20 % slower than the car moves), 2 spinning (more than 20 % faster), from the game's own slip ratio; 0 below 10 km/h, empty where the game gives no slip ratio. |
-| `tyre.rear_left.slip_state` | `6z` | `uint32` | `position` | `fast` | `game_specific` | ACC, AC | Whether the rear-left wheel locks or spins: 0 neither, 1 locking (the wheel turns more than 20 % slower than the car moves), 2 spinning (more than 20 % faster), from the game's own slip ratio; 0 below 10 km/h, empty where the game gives no slip ratio. |
-| `tyre.rear_right.slip_state` | `70` | `uint32` | `position` | `fast` | `game_specific` | ACC, AC | Whether the rear-right wheel locks or spins: 0 neither, 1 locking (the wheel turns more than 20 % slower than the car moves), 2 spinning (more than 20 % faster), from the game's own slip ratio; 0 below 10 km/h, empty where the game gives no slip ratio. |
+| `tyre.front_left.slip_state` | `6x` | `uint32` | `position` | `fast` | `game_specific` | ACC, AC, LMU | Whether the front-left wheel locks or spins: 0 neither, 1 locking (the wheel turns more than 20 % slower than the car moves), 2 spinning (more than 20 % faster), from the game's own slip ratio, or in LMU from its wheel speeds; 0 below 10 km/h, empty where the game gives neither. |
+| `tyre.front_right.slip_state` | `6y` | `uint32` | `position` | `fast` | `game_specific` | ACC, AC, LMU | Whether the front-right wheel locks or spins: 0 neither, 1 locking (the wheel turns more than 20 % slower than the car moves), 2 spinning (more than 20 % faster), from the game's own slip ratio, or in LMU from its wheel speeds; 0 below 10 km/h, empty where the game gives neither. |
+| `tyre.rear_left.slip_state` | `6z` | `uint32` | `position` | `fast` | `game_specific` | ACC, AC, LMU | Whether the rear-left wheel locks or spins: 0 neither, 1 locking (the wheel turns more than 20 % slower than the car moves), 2 spinning (more than 20 % faster), from the game's own slip ratio, or in LMU from its wheel speeds; 0 below 10 km/h, empty where the game gives neither. |
+| `tyre.rear_right.slip_state` | `70` | `uint32` | `position` | `fast` | `game_specific` | ACC, AC, LMU | Whether the rear-right wheel locks or spins: 0 neither, 1 locking (the wheel turns more than 20 % slower than the car moves), 2 spinning (more than 20 % faster), from the game's own slip ratio, or in LMU from its wheel speeds; 0 below 10 km/h, empty where the game gives neither. |
 | `tyre.front_left.pressure_state` | `Ha` | `uint32` | `position` | `fast` | `computed` | any | How the front-left tyre pressure reads: 0 live, 1 locking under braking, 2 spinning under throttle, 3 a held value from the Lovely Plugin; locking and spinning as the wheel's slip state reports them. |
 | `tyre.front_right.pressure_state` | `Hb` | `uint32` | `position` | `fast` | `computed` | any | How the front-right tyre pressure reads: 0 live, 1 locking under braking, 2 spinning under throttle, 3 a held value from the Lovely Plugin; locking and spinning as the wheel's slip state reports them. |
 | `tyre.rear_left.pressure_state` | `Hc` | `uint32` | `position` | `fast` | `computed` | any | How the rear-left tyre pressure reads: 0 live, 1 locking under braking, 2 spinning under throttle, 3 a held value from the Lovely Plugin; locking and spinning as the wheel's slip state reports them. |

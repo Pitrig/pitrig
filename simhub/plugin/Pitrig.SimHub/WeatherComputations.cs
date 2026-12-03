@@ -1,3 +1,5 @@
+using System;
+
 namespace Pitrig.SimHub
 {
     internal static class WeatherComputations
@@ -14,10 +16,14 @@ namespace Pitrig.SimHub
         private const string IracingClock = "DataCorePlugin.GameRawData.Telemetry.SessionTimeOfDay";
         private const string IracingWetness = "DataCorePlugin.GameRawData.Telemetry.TrackWetness";
         private const string LmuWetness = "DataCorePlugin.GameRawData.Data.mAvgPathWetness";
+        private const string LmuRain = "DataCorePlugin.GameRawData.Data.mRaining";
+        private const string LmuCloud = "DataCorePlugin.GameRawData.Data.mDarkCloud";
+        private const string LmuClock = "DataCorePlugin.GameRawData.LMUNativeTelemetry.scoring.scoringInfo.mTimeOfDay";
         private const double SecondsPerDay = 86400;
         private const double DayStart = 7 * 3600;
         private const double DayEnd = 21 * 3600;
 
+        private const int RainSteps = 5;
         private const int ClearDay = 0;
         private const int ClearNight = 1;
         private const int Drizzle = 2;
@@ -46,6 +52,10 @@ namespace Pitrig.SimHub
                     return Rain(Raw(state, source), Daylight(Raw(state, AccClock)));
                 case Iracing:
                     return minutesAhead == 0 ? Sky(Raw(state, IracingSkies), Daylight(Raw(state, IracingClock))) : null;
+                case Lmu:
+                    return minutesAhead == 0
+                        ? LmuSky(Raw(state, LmuRain), Raw(state, LmuCloud), Daylight(Raw(state, LmuClock)))
+                        : null;
                 default:
                     return null;
             }
@@ -104,6 +114,16 @@ namespace Pitrig.SimHub
                 default:
                     return null;
             }
+        }
+
+        private static double? LmuSky(double? rain, double? cloud, bool day)
+        {
+            if (rain == null) return null;
+            if (rain > 0) return Drizzle + Math.Min((int)(rain.Value * RainSteps), RainSteps - 1);
+            if (cloud == null || cloud < 0.25) return day ? ClearDay : ClearNight;
+            if (cloud < 0.5) return Cloudy;
+            if (cloud < 0.75) return HeavyCloud;
+            return day ? OvercastDay : OvercastNight;
         }
 
         private static double? IracingLevel(double? wetness)
