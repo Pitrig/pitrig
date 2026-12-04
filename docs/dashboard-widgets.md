@@ -19,7 +19,8 @@ it is worth setting to something the dashboard means rather than leaving as the
 generated default. A screen with `in_loop: false` stays out of the order swipes
 and next or previous screen move through: a swipe on it does nothing, and only a
 screen rule, a `goto_screen` tap or the return home shows it, which keeps an idle
-screen out of reach mid-race. The first screen and the home screen stay in.
+screen out of reach mid-race. While a screen rule shows it, screen buttons choose the
+screen underneath, which appears when the rule ends. The first screen and the home screen stay in.
 
 `dashboard.shared_layers` holds up to four widget trees that several screens
 draw (ADR 0048). A layer names its screens in `screens`, each with an optional

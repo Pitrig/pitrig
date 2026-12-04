@@ -54,6 +54,10 @@ class Controls final {
   void step_display(int delta, std::uint64_t now_us);
   void step_leds(int delta, bool toggle);
   void show_screen(std::uint8_t screen);
+  void move_to_screen(std::uint8_t screen);
+  void step_screen(int delta, bool wrap);
+  [[nodiscard]] bool rule_covers() const;
+  [[nodiscard]] std::uint8_t chosen_screen() const;
   void post(const DashboardCommand& command);
   void release_memory();
   [[nodiscard]] std::uint32_t read_unsigned(telemetry::Handle handle) const;

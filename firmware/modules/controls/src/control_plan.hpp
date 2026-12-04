@@ -41,6 +41,8 @@ struct Plan {
   std::uint8_t rule_count{};
   std::uint8_t switch_slot{kNone};
   std::uint8_t home_screen{};
+  std::uint8_t screen_count{};
+  std::uint32_t loop_mask{};
   std::uint32_t home_after_ms{};
   bool session_dismissals{};
   telemetry::Handle buttons{};

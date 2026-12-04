@@ -80,6 +80,10 @@ void build_plan(const configuration::DashboardConfiguration& dashboard,
   plan.switch_slot = slot_of(dashboard, configuration::text_view(controls.position_switch.slot));
   const std::uint8_t home = screen_of(dashboard, configuration::text_view(controls.home_screen));
   plan.home_screen = home == kNone ? 0 : home;
+  plan.screen_count = static_cast<std::uint8_t>(dashboard.screen_count);
+  for (std::size_t index = 0; index < dashboard.screen_count; ++index) {
+    plan.loop_mask |= dashboard.screens[index].in_loop ? 1U << index : 0U;
+  }
   plan.home_after_ms = controls.home_after_ms;
   plan.session_dismissals = dismisses_for_session(dashboard);
   plan.buttons = registry.resolve(kButtonsField);

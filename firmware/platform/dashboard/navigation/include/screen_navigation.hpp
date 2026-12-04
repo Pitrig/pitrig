@@ -48,8 +48,6 @@ class Controller final {
   void set_loop(std::uint32_t mask) { loop_mask_ = mask; }
 
  private:
-  [[nodiscard]] bool in_loop(std::size_t index) const { return ((loop_mask_ >> index) & 1U) != 0; }
-
   struct Binding {
     Controller* controller{};
     lv_obj_t* object{};

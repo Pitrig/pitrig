@@ -4,6 +4,7 @@
 #include "control_state.hpp"
 #include "controls.hpp"
 #include "logger.hpp"
+#include "screen_loop.hpp"
 #include "value_conditions.hpp"
 
 namespace pitrig::controls {
@@ -55,8 +56,12 @@ void Controls::follow_rules(const std::uint64_t now_us) {
     return;
   }
   if (wanted != kNone) {
-    if (state_->rule_screen == kNone) {
-      state_->rule_return = active_screen();
+    const std::uint8_t active = active_screen();
+    const bool stays = active != wanted || configuration::screen_in_loop(plan_->loop_mask, wanted);
+    if (active != state_->rule_screen && stays) {
+      state_->rule_return = active;
+    } else if (state_->rule_return == kNone) {
+      state_->rule_return = plan_->home_screen;
     }
     state_->rule_screen = wanted;
     show_screen(wanted);
