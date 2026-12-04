@@ -11,6 +11,7 @@ under `.claude/rules/` load when a matching file is read, and can be read direct
 | `.claude/rules/configurator.md` | `configurator/**` | the three-way split, where a new IPC channel goes, the debug application and branding, draft and stores, live telemetry, save to board, workspaces, templates, pnpm traps |
 | `.claude/rules/dashboard-editor.md` | `configurator/src/renderer/src/features/configuration/**` | the editor's five directories and what stays out of the document |
 | `.claude/rules/codegen.md` | generator sources and outputs | the six generators, their inputs and outputs |
+| `.claude/rules/build-and-ci.md` | `.github/**`, `.vscode/**`, `firmware/**`, `tools/**` | build fragments, what CI runs, the VS Code tasks |
 | `.claude/rules/docs.md` | `docs/**`, root markdown | which document owns what, the anchors and ADR numbers to keep |
 
 Three cooperating pieces: **firmware** on the ESP32 device, a desktop **configurator** that authors
@@ -42,18 +43,7 @@ cd firmware && idf.py -B build-jc1060p470c -DIDF_TARGET=esp32p4 -DSDKCONFIG=sdkc
 cd firmware && idf.py -B build-devkit -DIDF_TARGET=esp32s3 -DSDKCONFIG=sdkconfig.generated.devkit -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.esp32s3-devkit" build
 ```
 
-Fragments appended to `SDKCONFIG_DEFAULTS` select what a build trades; the figures are in
-[docs/runtime-performance.md](docs/runtime-performance.md), ADR 0027 and ADR 0032:
-
-| Fragment | Selects | What it changes |
-| --- | --- | --- |
-| `sdkconfig.defaults.debug` | `CONFIG_PITRIG_DEBUG` | observation only — `@PR:DIAG` and the overlay — never product behaviour (ADR 0028) |
-| `sdkconfig.defaults.render-partial` | `PITRIG_DISPLAY_RENDER_PARTIAL`, P4 | the fastest mode, accepting the seam; `CONFIG_PITRIG_DISPLAY_RENDER_FULL_STRIPS`, the tear-free strip mode, is the default |
-| `sdkconfig.defaults.color-24bit` | `CONFIG_PITRIG_DISPLAY_COLOR_24BIT`, P4 | RGB888 end to end; the render strips move to external RAM |
-| `sdkconfig.defaults.vsync-lock` | `CONFIG_PITRIG_DISPLAY_VSYNC_LOCK`, P4 | frames scheduled from the telemetry burst (ADR 0032); off by default |
-| `sdkconfig.defaults.uncapped` | `CONFIG_PITRIG_DISPLAY_UNCAPPED`, P4 | no pacing hold; a measurement option, not a shipping one |
-| `sdkconfig.defaults.jit` | `CONFIG_PITRIG_DISPLAY_JIT`, P4 | the experiment vsync-lock superseded, kept for comparison |
-| `sdkconfig.defaults.jtag-fallback` | `CONFIG_PITRIG_USB_SERIAL_JTAG_FALLBACK`, P4 | the link moves to the USB-Serial-JTAG port when native USB has no host (ADR 0029); for a board without its native connector, never a release |
+Build fragments, CI and the VS Code tasks: `.claude/rules/build-and-ci.md`.
 
 Flash and monitor use the same `-B` build directory: `idf.py -B build-t-display -p <port> flash monitor`.
 Switching boards switches `IDF_TARGET`; `esp32p4` uses `dependencies.lock.esp32p4`. A clean checkout
@@ -64,28 +54,6 @@ LED outputs like every other board.
 `configurator/package.json` versions the desktop application and names the release tag;
 `firmware/version.txt` is the board's own, read into `PROJECT_VER` and reported by `@PR:INFO` and
 the OTA status.
-
-**CI** ([.github/workflows/build.yml](.github/workflows/build.yml)) runs on a push to `release` and
-on demand: `checks` (`check_pinned_dependencies.py` before anything is installed, the six
-generators with `--check`, `check_debug_isolation.py --check`, the configurator's typecheck and
-lint), `simhub-plugin` (the Release DLL built on `windows-latest` against
-a SimHub pinned by digest, and checked for the development build's `*.Debug.cs` types),
-`configurator` (electron-builder on Windows only; macOS is built locally with `pnpm run package`; the
-installer carries the DLL and copies it into SimHub through `configurator/installer/simhub-plugin.nsh`),
-`firmware` (four boards in `espressif/idf:v6.0.2`, pinned by digest), then a **draft** release with the installers, the
-Windows `latest.yml` and blockmap the configurator updates itself from (ADR 0037), the DLL and
-four OTA images, its notes written by `tools/release_notes.py` from the files actually built
-and the version's `CHANGELOG.md` entry. Packages are checked for debug traces (an `app.asar` grep);
-nothing is signed. Actions are pinned by commit
-SHA and tool versions are exact (ADR 0042); the token only reads, except in the release job.
-
-**VS Code** ([.vscode/tasks.json](.vscode/tasks.json)) carries eleven `Pitrig: Build …` tasks,
-`Pitrig: Build All Firmware` (sequential, esp32s3 first), `Pitrig: Flash` / `Monitor` /
-`Flash and Monitor` over a picked build directory, `Pitrig: Check Generated Contracts` and
-`Regenerate Contracts`, and `Configurator: …` / `Debugger: …` for both Electron applications; there
-is deliberately no default build task. The port is chosen, not
-typed: `tools/pick-serial-port.py` lists the ports present, stars the flashable one, offers `auto`,
-and `PITRIG_PORT` overrides the prompt.
 
 ## Configurator (Electron + React 19 + TypeScript, pnpm)
 
@@ -129,14 +97,7 @@ python3 -m tools.codegen.ui_strings
 python3 -m tools.codegen.control_protocol
 ```
 
-| Generator | Sources | Outputs |
-| --- | --- | --- |
-| `configuration_schema` | `configuration/configuration_schema.json` | the firmware contract and validator headers, `configurator/src/shared/configuration-schema.ts`, `docs/configuration-schema.md` |
-| `telemetry_catalog` | `telemetry/telemetry_catalog.json`, `telemetry/simhub_generic_mappings.json`, `telemetry/released_wire_ids.json`, the frozen released catalog `telemetry/*_v1.json` | the ten system fields as `firmware/services/telemetry/include/telemetry_system_fields_generated.hpp`, `configurator/src/shared/telemetry-catalog.ts` and `simhub-data.ts`, `docs/telemetry-catalog.md`, `simhub/plugin/Pitrig.SimHub/TelemetryCatalog.g.cs` (ADR 0051) |
-| `led_font` | `fonts/led_bitmap_font.json` | `firmware/components/led/include/led_font_generated.hpp`, `configurator/src/shared/led-font.ts` |
-| `font_catalog` | `fonts/google_fonts_snapshot.json`, `fonts/google_fonts_selection.json` (`--refresh` re-fetches) | `configurator/src/main/font-library/google-fonts-catalog.json` |
-| `ui_strings` | `i18n/en.json`, `uk.json`, `ko.json`, `pl.json`, `de.json`, `es.json` | `configurator/src/shared/ui-string-keys.ts` and one `ui-strings-<locale>.ts` each, read through `t()` in `ui-text.ts`; the `simhub.` keys as `simhub/plugin/Pitrig.SimHub/UiStrings.g.cs` (ADR 0031) |
-| `control_protocol` | `configuration/control_protocol.json` | the `@PR:` and `@PT:` prefixes as `firmware/services/control_protocol/include/control_protocol_generated.hpp`, `configurator/src/shared/control-protocol.ts` and `simhub/plugin/Pitrig.SimHub/ControlProtocol.g.cs`; its `--check` also fails on a prefix written by hand (ADR 0044) |
+Sources and outputs of each: `.claude/rules/codegen.md`.
 
 ## Configuration is three documents
 
