@@ -22,6 +22,7 @@ namespace {
 constexpr char kTag[] = "display";
 constexpr int kLvglTaskCore = PITRIG_RENDER_CORE;
 constexpr std::uint32_t kInitialFrameTimeoutMs = 1'000;
+constexpr int kLvglTaskStackBytes = 10'240;
 constexpr std::uint32_t kTaskMaxSleepMs = 16;
 constexpr std::uint32_t kTimerPeriodMs = 2;
 
@@ -216,6 +217,7 @@ lv_display_t* initialize(const driver::Driver& selected_driver, const std::uint8
   }
 
   lvgl_port_cfg_t lvgl_config = ESP_LVGL_PORT_INIT_CONFIG();
+  lvgl_config.task_stack = kLvglTaskStackBytes;
   lvgl_config.task_affinity = kLvglTaskCore;
   lvgl_config.task_max_sleep_ms = kTaskMaxSleepMs;
   lvgl_config.timer_period_ms = kTimerPeriodMs;

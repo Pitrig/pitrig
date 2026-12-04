@@ -12,8 +12,8 @@
   },
   "jc1060p470c": {
    "sdkconfig": "PITRIG_FACTORY_BOARD_GUITION_JC1060P470C",
-   "product": {"internal_ram": 176000, "external_ram": 640000, "image": 2097152},
-   "debug": {"internal_ram": 176000, "external_ram": 640000, "image": 2097152}
+   "product": {"internal_ram": 173000, "external_ram": 640000, "image": 2097152},
+   "debug": {"internal_ram": 173000, "external_ram": 640000, "image": 2097152}
   },
   "esp32s3-devkit": {
    "sdkconfig": "PITRIG_FACTORY_BOARD_ESP32S3_DEVKIT",
