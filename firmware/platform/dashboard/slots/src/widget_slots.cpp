@@ -45,6 +45,7 @@ bool Controller::add(lv_obj_t* const container, const std::span<lv_obj_t* const>
     Page& page = pages_[page_count_ + offset];
     page = {};
     page.object = pages[offset];
+    frame::mark_page(page.object);
     page.in_loop = source.in_loop;
     page.loop_while = source.loop_while;
     page.trigger = source.trigger;
@@ -122,6 +123,11 @@ void Controller::clear() {
 }
 
 void Controller::wake() { refresh(false); }
+
+void Controller::set_page_shown(const PageShown callback, void* const context) {
+  page_shown_ = callback;
+  page_shown_context_ = context;
+}
 
 void Controller::evaluate(lv_timer_t* const timer) {
   auto* const controller = static_cast<Controller*>(lv_timer_get_user_data(timer));
@@ -260,16 +266,23 @@ std::uint8_t Controller::selection(const Slot& slot) {
 }
 
 void Controller::refresh(const bool shown_only) {
+  bool revealed = false;
   for (std::size_t index = 0; index < count_; ++index) {
     const Slot& slot = slots_[index];
-    if (shown_only && !frame::on_shown_screen(slot.container)) {
+    const bool viewed = frame::in_view(slot.container);
+    if (shown_only && !viewed) {
       continue;
     }
     const std::uint8_t showing = selection(slot);
     for (std::uint8_t offset = 0; offset < slot.page_count; ++offset) {
       const std::uint8_t page = static_cast<std::uint8_t>(slot.first_page + offset);
-      lv_obj_set_hidden(pages_[page].object, page != showing);
+      lv_obj_t* const object = pages_[page].object;
+      revealed = revealed || (viewed && page == showing && lv_obj_is_hidden(object));
+      lv_obj_set_hidden(object, page != showing);
     }
+  }
+  if (revealed && page_shown_ != nullptr) {
+    page_shown_(page_shown_context_);
   }
 }
 

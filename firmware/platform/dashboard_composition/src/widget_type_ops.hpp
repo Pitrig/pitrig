@@ -72,6 +72,8 @@ struct ValueWidgetOps : WidgetOpsCommon<Storage> {
 
   static void wake(void* const context) { Common::storage(context).collection.wake(); }
 
+  static void catch_up(void* const context) { Common::storage(context).collection.catch_up(); }
+
   static void follow(void* const context, const std::uintptr_t from, const std::uintptr_t to,
                      const std::size_t size) {
     Common::storage(context).collection.follow(from, to, size);
@@ -180,6 +182,9 @@ template <typename Ops, typename Storage>
   };
   if constexpr (requires { &Ops::wake; }) {
     descriptor.wake = &Ops::wake;
+  }
+  if constexpr (requires { &Ops::catch_up; }) {
+    descriptor.catch_up = &Ops::catch_up;
   }
   if constexpr (requires { &Ops::follow; }) {
     descriptor.follow = &Ops::follow;

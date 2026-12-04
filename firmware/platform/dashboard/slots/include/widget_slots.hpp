@@ -13,6 +13,8 @@ namespace pitrig::dashboard::slots {
 
 class Controller final {
  public:
+  using PageShown = void (*)(void* context);
+
   Controller() = default;
   ~Controller();
   Controller(const Controller&) = delete;
@@ -25,6 +27,8 @@ class Controller final {
                          const frame::ModifierReaders& modifier_readers);
 
   [[nodiscard]] bool start();
+
+  void set_page_shown(PageShown callback, void* context);
 
   void wake();
 
@@ -97,6 +101,8 @@ class Controller final {
   std::array<Page, configuration::kMaximumSlotWidgets * configuration::kMaximumSlotPages> pages_{};
   std::size_t page_count_{};
   lv_timer_t* timer_{};
+  PageShown page_shown_{};
+  void* page_shown_context_{};
 };
 
 }

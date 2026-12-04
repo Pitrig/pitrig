@@ -35,6 +35,41 @@ document that holds the panel rate, and ±1 fps below it.
 
 ## Guition JC1060P470C (ESP32-P4)
 
+### 2026-12-04 — the next buffer copied at the swap, only its stale rows
+
+The reconcile copy starts as soon as a frame is queued and copies only the rows
+the next buffer missed (ADR 0027). *Before* is dd2f211d, the same bench the
+same morning; both builds carry `sdkconfig.defaults.jtag-fallback`, use
+`roboto_bold` and name no image. A range is the spread of the two runs.
+
+| Document | fps | render ms | before fps | before render ms |
+| --- | ---: | ---: | ---: | ---: |
+| `text_only` | 58.9 | 2.09–2.10 | 58.9 | 1.97–1.98 |
+| `text_16` | 58.9 | 7.74–7.79 | 58.8 | 7.82 |
+| `text_32` | 58.9 | 12.77–12.90 | 51.0–51.3 | 13.18–13.35 |
+| `text_32_plain` | 58.8 | 11.79–11.86 | 53.3–54.1 | 12.11–12.13 |
+| `text_32_shapes` | 54.8–54.9 | 14.91–14.95 | 46.0–46.1 | 15.40–15.49 |
+| `text_64` | 29.6 | 30.22–30.39 | 29.6–29.6 | 30.10–30.27 |
+| `huge_text_4` | 58.8 | 6.40–6.41 | 58.9 | 6.60–6.72 |
+| `shapes_96` | 58.9 | 6.68–6.80 | 58.7–58.8 | 6.80–6.87 |
+| `arcs_12` | 58.8–58.9 | 5.40–5.50 | 58.8 | 5.37–5.52 |
+| `bars_24` | 58.9 | 8.53–8.60 | 58.4–58.7 | 8.46–8.63 |
+| `full_screen_bar` | 44.0–44.3 | 18.33–18.36 | 42.3 | 17.65–18.46 |
+| `indicators_12` | 54.2–55.7 | 8.85–8.86 | 53.7–54.1 | 8.76–8.97 |
+| `graphs_6` | 30.0–30.4 | 27.79–28.08 | 28.3–29.0 | 27.61–28.39 |
+| `graphs_6_sweep` | 58.9 | 3.20–3.23 | 58.8 | 3.24–3.25 |
+| `sprites_24` | 58.9 | 10.71–10.77 | 56.5–56.7 | 11.01–11.18 |
+| `nested_containers` | 58.9 | 10.38–10.42 | 56.6–57.1 | 10.61–10.76 |
+| `all_widgets` | 58.7–58.9 | 9.95–10.00 | 49.8–50.0 | 10.51–10.53 |
+
+Faster wherever the copy held the frame: `all_widgets` 50 → 58.9 fps, `text_32`
+51 → 58.9, `text_32_plain` 53.5 → 58.8, `text_32_shapes` 46 → 54.9. The copy
+per swap fell from 1.23 MB to about 0.54 MB on the Endurance 7-inch main screen,
+which now runs 58.9 fps instead of the 47.7 of 2026-12-03 (Endurance Clean 58.9
+instead of 48.3, Race and Rally 59 as before; the templates also stopped
+smoothing whole numbers since). `text_only` renders 0.12 ms longer while the copy
+runs beside it; it holds the panel rate.
+
 ### 2026-11-25 — LVGL 9.6
 
 The debugger's seventeen patterns on the `lvgl-9.6` branch: LVGL 9.6.0~1 with

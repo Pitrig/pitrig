@@ -17,6 +17,7 @@ using WidgetUpdateInstance = bool (*)(void* context, std::uint8_t index);
 using WidgetRebind = bool (*)(void* context);
 using WidgetSyncCount = bool (*)(void* context, std::uint8_t count);
 using WidgetWake = void (*)(void* context);
+using WidgetCatchUp = void (*)(void* context);
 using WidgetFollow = void (*)(void* context, std::uintptr_t from, std::uintptr_t to,
                               std::size_t size);
 
@@ -31,6 +32,7 @@ struct WidgetDescriptor {
   WidgetRebind rebind{};
   WidgetSyncCount sync_count{};
   WidgetWake wake{};
+  WidgetCatchUp catch_up{};
   WidgetFollow follow{};
   void* context{};
 };
@@ -58,6 +60,7 @@ class WidgetManager final {
   [[nodiscard]] configuration::WidgetType type_at(std::size_t index) const;
   [[nodiscard]] bool sync_count(configuration::WidgetType type, std::uint8_t count);
   void wake_all() const;
+  void catch_up_all() const;
   void follow(std::uintptr_t from, std::uintptr_t to, std::size_t size) const;
 
  private:

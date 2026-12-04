@@ -12,7 +12,8 @@ namespace pitrig::dashboard::frame {
 [[nodiscard]] bool lock_lvgl();
 void unlock_lvgl();
 
-[[nodiscard]] bool on_shown_screen(const lv_obj_t* object);
+[[nodiscard]] bool in_view(const lv_obj_t* object);
+void mark_page(lv_obj_t* page);
 
 inline constexpr std::uint32_t kRenderPeriodMs = LV_DEF_REFR_PERIOD;
 
@@ -83,6 +84,8 @@ class Collection {
       lv_timer_ready(timer_);
     }
   }
+
+  void catch_up() { render(true); }
 
   void set_renders_when_hidden(const bool renders) { renders_when_hidden_ = renders; }
 
@@ -160,7 +163,7 @@ class Collection {
     const bool gated = shown_only && !renders_when_hidden_;
     for (std::size_t index = 0; index < count_; ++index) {
       State& state = states_[index];
-      if (state.container == nullptr || (gated && !on_shown_screen(state.container))) {
+      if (state.container == nullptr || (gated && !in_view(state.container))) {
         continue;
       }
       derived().render_state(state);

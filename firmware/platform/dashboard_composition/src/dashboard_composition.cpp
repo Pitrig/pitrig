@@ -54,6 +54,10 @@ telemetry::TelemetryRead read_lap_timer_modifier(void* const context) {
 
 void wake_widgets(void* const context) { static_cast<Dashboard*>(context)->widgets.wake_all(); }
 
+void catch_up_widgets(void* const context) {
+  static_cast<Dashboard*>(context)->widgets.catch_up_all();
+}
+
 void on_screen_shown(void* const context) {
   Dashboard& dashboard = *static_cast<Dashboard*>(context);
   dashboard.widgets.wake_all();
@@ -102,6 +106,7 @@ void on_telemetry_updated(const events::Event&, void* const context) {
     log::warn(kTag, "Failed to lock LVGL for slots and screen navigation");
     return true;
   }
+  dashboard.slots.set_page_shown(&catch_up_widgets, &dashboard);
   const bool attached = screens::attach_slots(configuration, dashboard);
   dashboard.navigation.attach(layout.screens);
   dashboard.navigation.set_transition(configuration.dashboard.transition);

@@ -51,6 +51,8 @@ Dashboards with an image that plays its frames, such as the Endurance, Race and 
 - **Configurator.** My class in the Endurance templates no longer shows last lap times and the CLOSING or LOSING note, and its rows stand as in All classes.
 - **Configurator.** The telemetry field list has short names, group and game filters, and the description of the field below it.
 - **Configurator.** Positions, lap numbers and counts in the Endurance, Race and 4-inch templates change at once instead of gliding.
+- **Display boards.** Widgets on a slot page that is not showing no longer take drawing time.
+- **Guition JC1060P470C.** Busy screens, such as the Endurance main screen, draw more frames per second.
 
 **Fixed**
 

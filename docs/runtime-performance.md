@@ -210,11 +210,14 @@ per-screen tuning:
   frame in 5.1 ms sweeping, 21.4 ms scrolling smooth traces and 29.6 ms
   scrolling noise on the Guition ESP32-4848S040, and in 3.1, 20.4 and 27.8 ms
   on the JC1060P470C.
-- **Screens that are not shown cost nothing**, so splitting a dense dashboard
-  across screens buys frame budget directly; transitions are tear-free and do
-  not tax the steady state. Widget timers and the slot controller skip instances
-  whose screen is neither active nor animating out, and showing a screen wakes
-  them once so it catches up on the next refresh. Graph widgets are the one
+- **Screens and slot pages that are not shown cost nothing**, so splitting a
+  dense dashboard across screens or slot pages buys frame budget directly;
+  transitions are tear-free and do not tax the steady state. Widget timers and
+  the slot controller skip instances whose screen is neither active nor
+  animating out, and widget timers skip the widgets of a slot page that is not
+  showing. Showing a screen wakes them once so it catches up on the next
+  refresh; a page that comes up brings its widgets up to date before the next
+  frame. Graph widgets are the one
   exception — their sampler keeps running and the render is what drains its
   ring, so skipping one would lose history.
 - **Verify, don't guess**: apply the document and read `render_us` and
