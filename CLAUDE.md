@@ -2,102 +2,58 @@
 
 @AGENTS.md
 
-Guidance for Claude Code in this repository. AGENTS.md above is the working agreement. The rules
-under `.claude/rules/` load when a matching file is read, and can be read directly while planning:
+Pitrig has three cooperating pieces: **firmware** on an ESP32 board, a desktop **configurator**
+(Electron, React 19, TypeScript, pnpm) that authors and uploads configuration over serial, and a
+**SimHub** plugin on the PC that feeds telemetry over the same link. The architecture is
+[docs/architecture.md](docs/architecture.md); decisions are in [docs/adr/](docs/adr).
+
+## Hard rules
+
+- Follow an approved plan to its end. Write a plan of more than three steps to the plan file named
+  at session start, and mark each step as it finishes.
+- For a fix, give the whole plan first and change code only after the user agrees.
+- Never state what a game, the plugin or a board sends or does without running it; say "not
+  checked" instead.
+- Before building a mechanism, look for one that exists (`graphify explain` or `affected`, then
+  grep) and name it. Build only what was asked.
+- A large change (60 lines or 4 files and more) gets an independent `reviewer` pass before commit
+  and push.
+- Commit, branch or push only when the user asked in their latest message.
+- A change to the schema, the telemetry catalog or anything the configurator, plugin and board send
+  each other runs the Compatibility mixes in AGENTS.md before it is committed.
+- Hooks run the fast checks when you finish and gate `git commit` and `git push`: fix what they
+  report, never work around them.
+
+## Where the details are
+
+The rules under `.claude/rules/` load when a matching file is read. Read them directly while
+planning, and read `build-and-ci.md` before the first firmware build of a session:
 
 | Rule | Loads for | Holds |
 | --- | --- | --- |
 | `.claude/rules/firmware.md` | `firmware/**` | layering constraints, `EXTRA_COMPONENT_DIRS`, startup consequences, boards, the vendored patch stack |
+| `.claude/rules/build-and-ci.md` | `.github/**`, `.vscode/**`, `firmware/**`, `tools/**` | firmware build commands per board and the environment trap, build fragments, what CI runs, the VS Code tasks |
 | `.claude/rules/configurator.md` | `configurator/**` | the three-way split, where a new IPC channel goes, the debug application and branding, draft and stores, live telemetry, save to board, workspaces, templates, pnpm traps |
 | `.claude/rules/dashboard-editor.md` | `configurator/src/renderer/src/features/configuration/**` | the editor's five directories and what stays out of the document |
 | `.claude/rules/codegen.md` | generator sources and outputs | the six generators, their inputs and outputs |
-| `.claude/rules/build-and-ci.md` | `.github/**`, `.vscode/**`, `firmware/**`, `tools/**` | build fragments, what CI runs, the VS Code tasks |
 | `.claude/rules/docs.md` | `docs/**`, root markdown | which document owns what, the anchors and ADR numbers to keep |
 
-Three cooperating pieces: **firmware** on the ESP32 device, a desktop **configurator** that authors
-and uploads configuration over serial, and **SimHub** on the PC feeding telemetry over the same link.
-The architecture is [docs/architecture.md](docs/architecture.md); the configuration contract is
+Before touching configuration code on either side, read
 [docs/device-configuration.md](docs/device-configuration.md),
 [docs/dashboard-widgets.md](docs/dashboard-widgets.md) and
-[docs/control-protocol.md](docs/control-protocol.md) — read them before touching config code on
-either side; decisions are in [docs/adr/](docs/adr). Links are not followed automatically: read the
-file.
+[docs/control-protocol.md](docs/control-protocol.md). Links are not followed automatically.
 
-## Firmware builds (ESP-IDF, C++20)
-
-Source the environment with `source tools/idf-env.sh firmware/build-x` from the root or
-`cd firmware && source ../tools/idf-env.sh build-x`: the argument is a **path from the current
-directory**, and a bare name from the root returns 1 and prints both forms. The script takes the
-Python virtualenv that build directory was configured with, because a mismatched interpreter makes
-`idf.py` refuse to build and suggest `fullclean`, which throws the build away. Plain
-`source <idf-path>/export.sh` is enough for a build directory that does not exist yet.
-
-Run from `firmware/`. Each board is a build directory plus a generated sdkconfig; always pass both
-`-DSDKCONFIG` and `-DSDKCONFIG_DEFAULTS` so board defaults are not lost. ESP-IDF applies
-`sdkconfig.defaults.<IDF_TARGET>` on its own.
+## Checks
 
 ```bash
-cd firmware && idf.py -B build-t-display -DIDF_TARGET=esp32s3 -DSDKCONFIG=sdkconfig.generated.t-display -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.t-display-s3" build
-cd firmware && idf.py -B build-guition -DIDF_TARGET=esp32s3 -DSDKCONFIG=sdkconfig.generated.guition -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.guition-esp32-4848s040" build
-cd firmware && idf.py -B build-jc1060p470c -DIDF_TARGET=esp32p4 -DSDKCONFIG=sdkconfig.generated.jc1060p470c -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.guition-jc1060p470c" build
-cd firmware && idf.py -B build-devkit -DIDF_TARGET=esp32s3 -DSDKCONFIG=sdkconfig.generated.devkit -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.esp32s3-devkit" build
-```
-
-Build fragments, CI and the VS Code tasks: `.claude/rules/build-and-ci.md`.
-
-Flash and monitor use the same `-B` build directory: `idf.py -B build-t-display -p <port> flash monitor`.
-Switching boards switches `IDF_TARGET`; `esp32p4` uses `dependencies.lock.esp32p4`. A clean checkout
-runs `reconfigure` **twice** before `build`, because the vendored `esp_lvgl_port` is patched during
-configure, after ESP-IDF has collected requirements. The DevKitC-1 has no display and drives four
-LED outputs like every other board.
-
-`configurator/package.json` versions the desktop application and names the release tag;
-`firmware/version.txt` is the board's own, read into `PROJECT_VER` and reported by `@PR:INFO` and
-the OTA status.
-
-## Configurator (Electron + React 19 + TypeScript, pnpm)
-
-```bash
-cd configurator && pnpm install && pnpm run dev
-cd configurator && pnpm run dev:debug
-cd configurator && pnpm run typecheck
-cd configurator && pnpm run lint
-cd configurator && pnpm run build
-cd configurator && pnpm run package
-```
-
-`dev:debug` starts the second application from the same package (serial console, telemetry bench,
-`@PR:DIAG` charts); `typecheck` covers three projects; `build:debug` and `package:debug` do the same
-for the debugger into `out-debug/` and `dist-debug/`. There is no test runner. The package's
-`postinstall` runs `install-electron`, because since 44.9 Electron no longer fetches its binary on
-install; without it `pnpm run dev` fails with `Error: Electron uninstall`.
-
-## Checks and generated contracts
-
-```bash
+cd configurator && pnpm run typecheck && pnpm run lint
+python3 -m tools.codegen.<generator> --check
 python3 tools/check_debug_isolation.py --check
 python3 tools/check_pinned_dependencies.py
 ```
 
-The first records the `#if PITRIG_DEBUG` hooks production firmware carries and fails when the set
-changes; run it without `--check` to accept a deliberate change (ADR 0028). The second fails on a
-dependency, action, image or tool version not pinned to one exact version, on a lock file
-component no `idf_component.yml` pins, and on a pnpm workspace without the seven-day and trust
-rules (ADR 0042).
-
-Six generators own checked-in code, each run with `python3 -m` **from the repository root** and
-each accepting `--check`; never hand-edit an output:
-
-```bash
-python3 -m tools.codegen.configuration_schema
-python3 -m tools.codegen.telemetry_catalog
-python3 -m tools.codegen.led_font
-python3 -m tools.codegen.font_catalog
-python3 -m tools.codegen.ui_strings
-python3 -m tools.codegen.control_protocol
-```
-
-Sources and outputs of each: `.claude/rules/codegen.md`.
+Generators run from the repository root; the six names are in `.claude/rules/codegen.md`. The
+configurator has no test runner, and no test suites are added (AGENTS.md).
 
 ## Configuration is three documents
 
@@ -110,8 +66,7 @@ serialized root section.
 
 ## Conventions
 
-AGENTS.md holds the rules: about 300 lines a file, no comments, minimal documentation. Firmware is
-C++20 with `.clang-format` Google style, 100 columns, left pointer alignment and case-sensitive
-include sorting; 2-space indent everywhere (4 in `CMakeLists.txt`), LF, final newline. The example
-configurations in `configurator/src/main/templates/bundled/` are starting points, not inheritance
-profiles.
+Firmware is C++20 with `.clang-format` Google style, 100 columns, left pointer alignment and
+case-sensitive include sorting; 2-space indent everywhere (4 in `CMakeLists.txt`), LF, final newline.
+The example configurations in `configurator/src/main/templates/bundled/` are starting points, not
+inheritance profiles.

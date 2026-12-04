@@ -6,7 +6,41 @@ paths:
   - "tools/**"
 ---
 
-# Build fragments, CI and VS Code
+# Firmware builds, build fragments, CI and VS Code
+
+Firmware is ESP-IDF and C++20. Source the environment with `source tools/idf-env.sh firmware/build-x`
+from the root or `cd firmware && source ../tools/idf-env.sh build-x`: the argument is a **path from
+the current directory**, and a bare name from the root returns 1 and prints both forms. The script
+takes the Python virtualenv that build directory was configured with, because a mismatched
+interpreter makes `idf.py` refuse to build and suggest `fullclean`, which throws the build away.
+Plain `source <idf-path>/export.sh` is enough for a build directory that does not exist yet.
+
+Run from `firmware/`. Each board is a build directory plus a generated sdkconfig; always pass both
+`-DSDKCONFIG` and `-DSDKCONFIG_DEFAULTS` so board defaults are not lost. ESP-IDF applies
+`sdkconfig.defaults.<IDF_TARGET>` on its own.
+
+```bash
+cd firmware && idf.py -B build-t-display -DIDF_TARGET=esp32s3 -DSDKCONFIG=sdkconfig.generated.t-display -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.t-display-s3" build
+cd firmware && idf.py -B build-guition -DIDF_TARGET=esp32s3 -DSDKCONFIG=sdkconfig.generated.guition -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.guition-esp32-4848s040" build
+cd firmware && idf.py -B build-jc1060p470c -DIDF_TARGET=esp32p4 -DSDKCONFIG=sdkconfig.generated.jc1060p470c -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.guition-jc1060p470c" build
+cd firmware && idf.py -B build-devkit -DIDF_TARGET=esp32s3 -DSDKCONFIG=sdkconfig.generated.devkit -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.esp32s3-devkit" build
+```
+
+Flash and monitor use the same `-B` build directory: `idf.py -B build-t-display -p <port> flash monitor`.
+Switching boards switches `IDF_TARGET`; `esp32p4` uses `dependencies.lock.esp32p4`. A clean checkout
+runs `reconfigure` **twice** before `build`, because the vendored `esp_lvgl_port` is patched during
+configure, after ESP-IDF has collected requirements. The DevKitC-1 has no display and drives four
+LED outputs like every other board.
+
+`configurator/package.json` versions the desktop application and names the release tag;
+`firmware/version.txt` is the board's own, read into `PROJECT_VER` and reported by `@PR:INFO` and
+the OTA status.
+
+`check_debug_isolation.py --check` records the `#if PITRIG_DEBUG` hooks production firmware carries
+and fails when the set changes; run it without `--check` to accept a deliberate change (ADR 0028).
+`check_pinned_dependencies.py` fails on a dependency, action, image or tool version not pinned to
+one exact version, on a lock file component no `idf_component.yml` pins, and on a pnpm workspace
+without the seven-day and trust rules (ADR 0042).
 
 Fragments appended to `SDKCONFIG_DEFAULTS` select what a build trades; the figures are in
 [docs/runtime-performance.md](../../docs/runtime-performance.md), ADR 0027 and ADR 0032:
