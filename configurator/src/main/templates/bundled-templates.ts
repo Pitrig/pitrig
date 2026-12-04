@@ -2,8 +2,13 @@ import { BUNDLED_TEMPLATE_PREFIX, type TemplateCredit } from '../../shared/templ
 import type { UiStringKey, UiStringParameters } from '../../shared/ui-string-keys'
 import enduranceClean from './bundled/endurance-clean.pitrigdash?asset'
 import endurance from './bundled/endurance.pitrigdash?asset'
+import endurance4 from './bundled/endurance-4.pitrigdash?asset'
+import endurance4Clean from './bundled/endurance-4-clean.pitrigdash?asset'
 import gfRallyMode from './bundled/gf-rally-mode.pitrigdash?asset'
 import lilygoLap from './bundled/lilygo-lap.json'
+import race from './bundled/race.pitrigdash?asset'
+import rally from './bundled/rally.pitrigdash?asset'
+import rally4 from './bundled/rally-4.pitrigdash?asset'
 import retroCluster from './bundled/retro-cluster.json'
 import roundDial480 from './bundled/round-dial-480.json'
 
@@ -34,6 +39,19 @@ export const BUNDLED_TEMPLATE_SOURCES: readonly BundledTemplateSource[] = [
     file: enduranceClean,
     variant: { family: 'endurance', label: 'templates.variants.clean' }
   },
+  { id: `${BUNDLED_TEMPLATE_PREFIX}race`, file: race },
+  { id: `${BUNDLED_TEMPLATE_PREFIX}rally`, file: rally },
+  {
+    id: `${BUNDLED_TEMPLATE_PREFIX}endurance-4`,
+    file: endurance4,
+    variant: { family: 'endurance-4', label: 'templates.variants.full' }
+  },
+  {
+    id: `${BUNDLED_TEMPLATE_PREFIX}endurance-4-clean`,
+    file: endurance4Clean,
+    variant: { family: 'endurance-4', label: 'templates.variants.clean' }
+  },
+  { id: `${BUNDLED_TEMPLATE_PREFIX}rally-4`, file: rally4 },
   {
     id: `${BUNDLED_TEMPLATE_PREFIX}gf-rally-mode`,
     file: gfRallyMode,

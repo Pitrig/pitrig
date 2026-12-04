@@ -23,10 +23,11 @@ a release says when either applies.
 
 ## Unreleased
 
-Dashboards with an image that plays its frames, such as the two Endurance templates, need the new firmware: an older board refuses them. The configurator stops a save to a board on 0.5.1 or older. It shows an early 0.6.0 build as up to date: install the new firmware there with Install from a file first.
+Dashboards with an image that plays its frames, such as the Endurance, Race and Rally templates, need the new firmware: an older board refuses them. The configurator stops a save to a board on 0.5.1 or older. It shows an early 0.6.0 build as up to date, but that build can restart with these templates: install the new firmware there with Install from a file first.
 
 **Added**
 
+- **Configurator.** New templates: Race and Rally for 7-inch boards, Rally and Endurance/Race (one for both) for 4-inch boards.
 - **Display boards, Configurator.** An image with several frames can play them by itself, each for a set time.
 - **SimHub plugin, Configurator.** The plugin shows a new Pitrig release, and its Update everything button updates the configurator, the plugin and the boards; it asks for the board's port and confirms before writing.
 - **SimHub plugin.** Le Mans Ultimate sends wheel lock and spin, sector yellow flags, the wipers, the weather and whether a lap counts.
@@ -34,6 +35,8 @@ Dashboards with an image that plays its frames, such as the two Endurance templa
 
 **Changed**
 
+- **Configurator.** The Endurance templates keep every card, row and state in its own named group, for easier editing by hand.
+- **Configurator.** A yellow sector in the 7-inch Endurance also shows on its best laps and lap review pages.
 - **Configurator.** A click on the canvas selects the widget you see, not an empty slot or a hidden widget above it.
 - **Configurator.** A widget dragged on the canvas stays in its group while the pointer is inside the group.
 - **Configurator.** Dragging a selected widget on the canvas moves that widget, not the group around it.
@@ -44,6 +47,7 @@ Dashboards with an image that plays its frames, such as the two Endurance templa
 - **Configurator.** The Endurance wiper icon shows the speed, and the engine icon turns grey with the ignition off.
 - **SimHub plugin.** In Le Mans Ultimate without TeamLINQ, the whole-tyre temperature and its grade follow the mean of the inner layer of the rubber.
 - **SimHub plugin.** With TeamLINQ on, most fields come from it first, and the plugin's own sources fill the rest.
+- **Configurator.** My class in the Endurance templates no longer shows last lap times and the CLOSING or LOSING note, and its rows stand as in All classes.
 - **Configurator.** The telemetry field list has short names, group and game filters, and the description of the field below it.
 
 **Fixed**
@@ -54,6 +58,7 @@ Dashboards with an image that plays its frames, such as the two Endurance templa
 - **Display boards.** A screen button no longer closes the idle screen: it picks the screen that appears after it.
 - **Display boards.** A board no longer stays on its idle screen after a save.
 - **Display boards.** A dashboard with groups inside groups no longer restarts the board.
+- **Configurator.** Endurance Clean shows incidents, DRS, launch, yellow sectors, flag pop-ups and the weather in their places, not up to 20 px too low.
 - **Configurator.** The grey engine icon of the Endurance templates no longer has a dark box behind it, and I/O tyre colours use 100 °C as the hot end; in Le Mans Ultimate M follows its own number too.
 - **Configurator.** A busy port of another USB device no longer hides that no board was found.
 - **Configurator.** A board with a special build on its service port is no longer offered a release that would cut its connection.
