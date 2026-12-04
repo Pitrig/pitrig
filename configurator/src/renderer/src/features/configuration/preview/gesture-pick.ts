@@ -1,8 +1,13 @@
+import { useCallback, useEffect, useRef } from 'react'
+
 import { isContainer } from '@shared/configuration-access'
 import { findWidget, selectionTarget, useDashboardEditorStore } from '../dashboard-editor'
-import { type Marquee, type Placement, intersects, marqueeBounds } from './canvas-geometry'
+import { type Interaction, type Marquee, type Placement, intersects, marqueeBounds } from './canvas-geometry'
 import type { WidgetSelection } from '../dashboard-editor'
-import type { CanvasContext } from './canvas-gesture-context'
+import type { CanvasContext, Press } from './canvas-gesture-context'
+import { unseenLayers } from './canvas-layer-state'
+import { openedChain } from './opened-chain'
+import { outermostOf } from './selection-tree'
 
 type Point = { x: number; y: number }
 
@@ -39,16 +44,81 @@ export function nextUnder(context: CanvasContext, point: Point): string | undefi
   return stack[(index + 1) % stack.length]
 }
 
-function layerUnder(event: React.MouseEvent): string | undefined {
-  for (const element of document.elementsFromPoint(event.clientX, event.clientY)) {
-    const layer = element.closest('[data-layer]')?.getAttribute('data-layer')
-    if (layer) return layer
+function layersUnder(event: React.MouseEvent): string[] {
+  return document
+    .elementsFromPoint(event.clientX, event.clientY)
+    .map((element) => element.closest('[data-layer]')?.getAttribute('data-layer'))
+    .filter((id): id is string => Boolean(id))
+}
+
+function layerUnder(context: CanvasContext, event: React.MouseEvent): string | undefined {
+  const { layers, drillIn } = context
+  const { hidden, empty } = unseenLayers(context)
+  const opened = new Set(
+    layers
+      .filter(({ ancestors = [] }) => ancestors.some(({ id }) => id !== undefined && id === drillIn))
+      .map(({ configuration }) => configuration.id)
+  )
+  let unseen: string | undefined
+  let inside: string | undefined
+  for (const id of layersUnder(event)) {
+    if (id === drillIn && inside !== undefined) return inside
+    if (!hidden.has(id) && !empty.has(id)) return id
+    unseen ??= id
+    if (opened.has(id)) inside ??= id
   }
-  return undefined
+  return unseen
+}
+
+function pressUnder(
+  context: CanvasContext,
+  event: React.MouseEvent,
+  id: string,
+  deep: boolean
+): Press | undefined {
+  const { configuration, drillIn, locked, selectedIds } = context
+  const target = selectionTarget(configuration, layerUnder(context, event) ?? id, {
+    entered: drillIn,
+    deep,
+    blocked: (candidate) => Boolean(locked[candidate])
+  })
+  if (target === undefined) return undefined
+  const outermost = outermostOf(configuration, selectedIds)
+  const held = layersUnder(event).find(
+    (layer) =>
+      layer !== target &&
+      outermost.includes(layer) &&
+      openedChain(configuration, layer).includes(target)
+  )
+  return held === undefined ? { widget: target } : { widget: held, click: target }
+}
+
+export function usePressAt(
+  context: CanvasContext
+): (event: React.MouseEvent, id: string, deep: boolean) => Press | undefined {
+  const latest = useRef(context)
+  useEffect(() => {
+    latest.current = context
+  })
+  return useCallback((event, id, deep) => pressUnder(latest.current, event, id, deep), [])
+}
+
+export function settlePress(
+  context: CanvasContext,
+  press: { alt: boolean; toggle?: string; click?: string },
+  gesture: Interaction
+): void {
+  if (press.toggle) {
+    context.extendSelection(press.toggle)
+    return
+  }
+  const next =
+    press.alt && gesture.mode === 'move' ? nextUnder(context, gesture.start) : press.click
+  if (next) context.select({ type: 'widget', id: next })
 }
 
 export function openContainer(context: CanvasContext, event: React.MouseEvent): void {
-  const id = layerUnder(event)
+  const id = layerUnder(context, event)
   if (id === undefined) return
   const target = selectionTarget(context.configuration, id, { entered: context.drillIn })
   const opening = target ? findWidget(context.configuration, target)?.widget : undefined

@@ -52,6 +52,7 @@ export function settleMove(
   const parent = parentContainerId(draft, interaction.target)
   const landing = landingLevel(
     context,
+    interaction.placement,
     box,
     excludedFrom(movedId, interaction.followers),
     0,

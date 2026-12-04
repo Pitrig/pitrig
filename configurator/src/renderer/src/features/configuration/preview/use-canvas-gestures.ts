@@ -22,7 +22,7 @@ import { commitMove, commitResize, drawLevel, finishDraw } from './gesture-commi
 import { dropAsCopy, settleMove } from './gesture-drop'
 import { moveFollowers, preferences, resizeSubjects, snapField } from './gesture-fields'
 import { useFrameCommits } from './gesture-frame'
-import { finishMarquee, lockedAt, nextUnder, prepareSelection } from './gesture-pick'
+import { finishMarquee, lockedAt, prepareSelection, settlePress } from './gesture-pick'
 import { type DocumentMark, markDocument, restoreDocument } from './gesture-session'
 import { MOVE_THRESHOLD_PX, type PressFrame, openFrame, trackPointer } from './press-frame'
 import { isPrimaryPress } from './platform-keys'
@@ -34,6 +34,7 @@ interface GestureRun {
   alt: boolean
   unselected?: boolean
   toggle?: string
+  click?: string
   mark?: DocumentMark
 }
 
@@ -99,7 +100,8 @@ export function useCanvasGestures(
     event: React.PointerEvent<SVGElement>,
     target: WidgetSelection,
     mode: InteractionMode,
-    placement: Placement
+    placement: Placement,
+    click?: string
   ): void => {
     if (!isPrimaryPress(event)) return
     event.preventDefault()
@@ -113,6 +115,7 @@ export function useCanvasGestures(
     const group = widget === undefined ? [] : selected
     if (!begin(event) || !run.current) return
     run.current.toggle = toggle
+    run.current.click = click
     run.current.unselected = unselected
     const frame = run.current.frame
     setInteraction({
@@ -213,11 +216,7 @@ export function useCanvasGestures(
       finishEdit()
     } else {
       commits.drop()
-      if (finished?.toggle) context.extendSelection(finished.toggle)
-      else if (finished?.alt && gesture.mode === 'move') {
-        const next = nextUnder(context, { x: gesture.start.x, y: gesture.start.y })
-        if (next) context.select({ type: 'widget', id: next })
-      }
+      if (finished) settlePress(context, finished, gesture)
     }
     setInteraction(undefined)
     setDropContainer(undefined)

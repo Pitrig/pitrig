@@ -3,9 +3,10 @@ import { findWidget } from '../dashboard-editor'
 import { outermostOf } from './selection-tree'
 import type { ScaleSubject } from '../editor/geometry-commands'
 import { contentArea } from './preview-geometry-paint'
-import { containerAt, intersects, type Follower, type Placement } from './canvas-geometry'
+import { containerAt, covers, intersects, type Follower, type Placement, type PreviewLayer } from './canvas-geometry'
 import type { SnapField, SnapPreferences } from './snapping'
 import { snapMode, type CanvasContext } from './canvas-gesture-context'
+import { unseenLayers } from './canvas-layer-state'
 import { useDeviceStore } from '@/features/device/device-store'
 
 export function preferences(
@@ -92,8 +93,36 @@ function holds(box: Placement | undefined, point: { x: number; y: number }): boo
   )
 }
 
+export function containerUnder(
+  context: CanvasContext,
+  box: Placement,
+  layers: readonly PreviewLayer[] = context.layers,
+  excluded: ReadonlySet<string> = new Set()
+): string | undefined {
+  const { hidden } = unseenLayers(context)
+  const shown = layers.filter(({ configuration: { id } }) => !hidden.has(id ?? ''))
+  return containerAt(shown, context.placements, box, excluded, context.locked, context.hidden)
+}
+
+function entered(
+  context: CanvasContext,
+  start: Placement,
+  parent: string | undefined,
+  staying: boolean
+): PreviewLayer[] {
+  const home = context.layers.find(({ configuration: { id } }) => id !== undefined && id === parent)
+  const outer = home ? [...(home.ancestors ?? []), home.configuration] : []
+  return context.layers.filter(({ configuration, ancestors = [] }) => {
+    if (staying && !ancestors.some(({ id }) => id === parent)) return false
+    const paged = [...ancestors, configuration].some(({ type }) => type === 'slot')
+    if (outer.includes(configuration) || (!home && !paged)) return true
+    return !covers(context.placements.get(configuration.id ?? ''), start)
+  })
+}
+
 export function landingLevel(
   context: CanvasContext,
+  start: Placement,
   box: Placement | undefined,
   excluded: ReadonlySet<string>,
   followers: number,
@@ -101,17 +130,12 @@ export function landingLevel(
   pointer: { x: number; y: number }
 ): string | undefined {
   if (!box || followers > 0) return parent
-  const found = containerAt(
-    context.layers,
-    context.placements,
-    box,
-    excluded,
-    context.locked,
-    context.hidden
-  )
-  if (found !== undefined) return holds(context.placements.get(found), pointer) ? found : parent
   const parentBox = parent === undefined ? undefined : context.placements.get(parent)
-  return parentBox !== undefined && intersects(box, parentBox) ? parent : undefined
+  const middle = { x: box.x + box.width / 2, y: box.y + box.height / 2 }
+  const staying = holds(parentBox, pointer) || holds(parentBox, middle)
+  const found = containerUnder(context, box, entered(context, start, parent, staying), excluded)
+  if (found !== undefined) return holds(context.placements.get(found), pointer) ? found : parent
+  return staying || (parentBox !== undefined && intersects(box, parentBox)) ? parent : undefined
 }
 
 export function resizeSubjects(

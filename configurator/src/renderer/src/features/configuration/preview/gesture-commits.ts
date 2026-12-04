@@ -1,5 +1,5 @@
 import { moveSelection, scaleWidgets } from '../editor/geometry-commands'
-import { type Draw, type Interaction, containerAt } from './canvas-geometry'
+import { type Draw, type Interaction } from './canvas-geometry'
 import { useDashboardEditorStore } from '../dashboard-editor'
 import { useSnapStore } from '../editor/snap-store'
 import { resolveResize } from './snap-resize'
@@ -12,7 +12,7 @@ import {
   drawnBox,
   minimumDrawnSize
 } from './canvas-gesture-context'
-import { excludedFrom, landingLevel, preferences, snapField } from './gesture-fields'
+import { containerUnder, excludedFrom, landingLevel, preferences, snapField } from './gesture-fields'
 
 function heldAxis(modifiers: Modifiers, dx: number, dy: number): 'x' | 'y' | undefined {
   if (!modifiers.shiftKey) return undefined
@@ -42,7 +42,7 @@ export function commitMove(
   }
   const level = keeping
     ? gesture.level
-    : landingLevel(context, loose, excluded, gesture.followers.length, gesture.level, pointer)
+    : landingLevel(context, gesture.placement, loose, excluded, gesture.followers.length, gesture.level, pointer)
   const resolved = resolveMove(
     gesture.placement,
     dx,
@@ -110,7 +110,7 @@ export function drawLevel(context: CanvasContext, pending: Draw): string | undef
   if (pending.tool === 'slot') return undefined
   const box = drawnBox(pending.start, pending.current)
   if (box.width < 1 || box.height < 1) return context.drillIn
-  return containerAt(context.layers, context.placements, box, new Set(), context.locked, context.hidden)
+  return containerUnder(context, box)
 }
 
 export function finishDraw(context: CanvasContext, pending: Draw): void {
@@ -120,11 +120,7 @@ export function finishDraw(context: CanvasContext, pending: Draw): void {
     box.width >= minimum.width && box.height >= minimum.height
       ? box
       : defaultToolBox(pending.tool, pending.start, context.display)
-  const into =
-    pending.tool === 'slot'
-      ? 'screen'
-      : (containerAt(context.layers, context.placements, drawn, new Set(), context.locked, context.hidden) ??
-        'screen')
+  const into = pending.tool === 'slot' ? 'screen' : (containerUnder(context, drawn) ?? 'screen')
   const added = createWidget(pending.tool, context.display, { placement: drawn, into })
   if (added) context.select(added)
   if (!useDashboardEditorStore.getState().toolSticky) context.setActiveTool('select')

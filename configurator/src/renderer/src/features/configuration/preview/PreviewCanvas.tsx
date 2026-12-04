@@ -9,23 +9,18 @@ import { flattenScreen } from './preview-layers'
 import { useCanvasSurface } from './shared-layer-preview'
 import { WidgetLayers } from './WidgetLayers'
 import { type WidgetSelection, absolutePlacements, useDashboardEditorStore } from '../dashboard-editor'
-import {
-  type InteractionMode,
-  type Placement,
-  logicalPoint,
-  marqueeBounds
-} from './canvas-geometry'
+import { type Placement, logicalPoint, marqueeBounds } from './canvas-geometry'
 import { useHiddenLayers, useOpenedSlot } from './canvas-layer-state'
 import { useLiveRevision } from '@/features/telemetry/live-telemetry'
 import { canvasValues } from './preview-values'
 import { useSampleValuesStore } from './sample-values-store'
 import { resolveGridSize, useSnapStore } from '../editor/snap-store'
-import { drawnBox, unionOf, type CanvasContext } from './canvas-gesture-context'
+import { drawnBox, unionOf, type CanvasContext, type Press } from './canvas-gesture-context'
 import { useCanvasGestures } from './use-canvas-gestures'
 import { useCanvasInsert } from './use-canvas-insert'
 import { useCanvasView } from './use-canvas-view'
 import { useScreenScale } from './use-screen-scale'
-import { openContainer } from './gesture-pick'
+import { openContainer, usePressAt } from './gesture-pick'
 import { isPrimaryPress } from './platform-keys'
 import { CanvasWidgetLayer } from './CanvasWidgetLayer'
 import { ClippedAwayOutlines, ContainerHints, InsertGhost, TapTargets } from './CanvasDecorations'
@@ -90,6 +85,8 @@ export function Widgets({
     configuration,
     display,
     layers,
+    slotPage,
+    values,
     placements,
     gridSize,
     snap,
@@ -106,6 +103,7 @@ export function Widgets({
     setActiveTool
   }
 
+  const pressAt = usePressAt(context)
   const { spaceHeld } = useCanvasView(svgRef, display)
   const screenScale = useScreenScale(svgRef, view)
   const { insertAt, fittedInsert, placePendingInsert, updateGhost } = useCanvasInsert(
@@ -135,12 +133,10 @@ export function Widgets({
   )
 
   const beginMove = useCallback(
-    (
-      event: React.PointerEvent<SVGElement>,
-      target: WidgetSelection,
-      mode: InteractionMode,
-      placement: Placement
-    ): void => gesturesRef.current.beginInteraction(event, target, mode, placement),
+    (event: React.PointerEvent<SVGElement>, press: Press, placement: Placement): void => {
+      const target: WidgetSelection = { type: 'widget', id: press.widget }
+      gesturesRef.current.beginInteraction(event, target, 'move', placement, press.click)
+    },
     []
   )
 
@@ -200,12 +196,12 @@ export function Widgets({
             key={id ?? layer.configurationOrder}
             layer={layer}
             layerIndex={layerIndex}
-            configuration={configuration}
             placements={placements}
             values={values}
             behind={layer.behind}
             dimmed={isolated !== undefined && id !== isolated && !opened.has(id ?? '')}
             gestureIdle={gestureIdle}
+            pressAt={pressAt}
             openMenu={openMenu}
             beginMove={beginMove}
           />

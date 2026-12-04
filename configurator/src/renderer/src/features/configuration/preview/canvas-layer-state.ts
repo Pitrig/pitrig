@@ -5,6 +5,9 @@ import type { DeviceConfiguration } from '@shared/device'
 
 import { findWidget } from '../dashboard-editor'
 import { type PreviewLayer, visibleSlotPage } from './canvas-geometry'
+import type { CanvasContext } from './canvas-gesture-context'
+import { openedChain } from './opened-chain'
+import { authoredStyleOf } from './preview-values'
 
 export function useHiddenLayers(
   layers: readonly PreviewLayer[],
@@ -19,6 +22,31 @@ export function useHiddenLayers(
     }
     return effective
   }, [layers, hidden])
+}
+
+function showsNothing(layer: PreviewLayer, slotPage: Record<string, number>): boolean {
+  if (layer.configuration.type !== 'slot') return false
+  const page = pagesOf(layer.configuration)[visibleSlotPage(layer.configuration, slotPage)]
+  return page === undefined || widgetsOf(page).length === 0
+}
+
+export function unseenLayers(context: CanvasContext): {
+  hidden: ReadonlySet<string>
+  empty: ReadonlySet<string>
+} {
+  const { configuration, layers, slotPage, values, drillIn, selectedIds } = context
+  const opened = [...selectedIds, ...(drillIn ? openedChain(configuration, drillIn) : [])]
+  const hidden = new Set<string>()
+  const empty = new Set<string>()
+  for (const layer of layers) {
+    const { configuration: widget, parentId } = layer
+    const id = widget.id
+    if (id === undefined || opened.includes(id)) continue
+    const covered = parentId !== undefined && hidden.has(parentId)
+    if (covered || values.styleFor(widget, authoredStyleOf(widget)).hidden) hidden.add(id)
+    else if (showsNothing(layer, slotPage)) empty.add(id)
+  }
+  return { hidden, empty }
 }
 
 export function useOpenedSlot(

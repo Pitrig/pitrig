@@ -11,8 +11,9 @@ import {
 import type { PendingInsert } from '../editor/store'
 import { fitWidgetToDisplay, placeTemplateWidget } from '../editor/insert-template'
 import { clamp } from '../editor/placement'
-import { type Placement, containerAt, logicalPoint } from './canvas-geometry'
+import { type Placement, logicalPoint } from './canvas-geometry'
 import type { CanvasContext } from './canvas-gesture-context'
+import { containerUnder } from './gesture-fields'
 import { useDeviceStore } from '@/features/device/device-store'
 import { withEditGroup } from '@/features/device/edit-group'
 
@@ -57,14 +58,7 @@ export function useCanvasInsert(
     const point = logicalPoint(svgRef.current, event.clientX, event.clientY)
     if (!point) return false
     const box = centeredOn(point, fittedInsert, display)
-    const into = containerAt(
-      context.layers,
-      context.placements,
-      box,
-      new Set(),
-      context.locked,
-      context.hidden
-    )
+    const into = containerUnder(context, box)
     let added: WidgetSelection | undefined
     withEditGroup(() => {
       added = placeTemplateWidget(pendingInsert, display, point)

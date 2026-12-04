@@ -9,6 +9,7 @@ import type {
   Placement,
   PreviewLayer
 } from './canvas-geometry'
+import type { PreviewValues } from './preview-values'
 import type { SnapGuide, GapLabel, SnapMode } from './snapping'
 import type { CanvasTool } from '../editor/store'
 import type { useSnapStore } from '../editor/snap-store'
@@ -30,11 +31,18 @@ export interface Modifiers {
   altKey: boolean
 }
 
+export interface Press {
+  widget: string
+  click?: string
+}
+
 export interface CanvasContext {
   svgRef: RefObject<SVGSVGElement | null>
   configuration: DeviceConfiguration
   display: DisplayDescriptor
   layers: PreviewLayer[]
+  slotPage: Record<string, number>
+  values: PreviewValues
   placements: Map<string, Placement>
   gridSize: number
   snap: ReturnType<typeof useSnapStore.getState>
@@ -62,7 +70,8 @@ export interface GestureHandlers {
     event: React.PointerEvent<SVGElement>,
     target: WidgetSelection,
     mode: InteractionMode,
-    placement: Placement
+    placement: Placement,
+    click?: string
   ) => void
   movePointer: (event: React.PointerEvent<SVGSVGElement>) => void
   finishPointer: (event: React.PointerEvent<SVGSVGElement>) => void

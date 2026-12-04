@@ -34,6 +34,9 @@ Dashboards with an image that plays its frames, such as the two Endurance templa
 
 **Changed**
 
+- **Configurator.** A click on the canvas selects the widget you see, not an empty slot or a hidden widget above it.
+- **Configurator.** A widget dragged on the canvas stays in its group while the pointer is inside the group.
+- **Configurator.** Dragging a selected widget on the canvas moves that widget, not the group around it.
 - **Configurator.** Releases no longer carry a macOS build; Pitrig is released for Windows, and macOS can be built from source.
 - **Development.** The configurator remembers the SimHub connection and can reset it.
 - **Development.** The Protocol page shows one telemetry indicator instead of link measurements.
