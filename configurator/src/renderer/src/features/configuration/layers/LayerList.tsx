@@ -23,8 +23,6 @@ import { useSlotPeekStore } from '../preview/slot-peek-store'
 import { SlotPages } from './SlotPages'
 import { t } from '@shared/ui-text'
 
-const MAXIMUM_INLINE_CHIPS = 4
-
 export function LayerList({
   widgets,
   flat = false,
@@ -88,7 +86,6 @@ export function LayerList({
         const held = heldCount(widget)
         const container = widget.type === 'shape'
         const slot = widget.type === 'slot' && pagesOf(widget).length > 0 ? widget : undefined
-        const crowded = slot !== undefined && pagesOf(slot).length > MAXIMUM_INLINE_CHIPS
         const holds = held > 0 || slot !== undefined
         const open = holds && (query.trim() !== '' || Boolean(opened[id]))
         const band = dropTarget?.id === id && dropTarget.page === undefined ? dropTarget.band : undefined
@@ -124,8 +121,6 @@ export function LayerList({
               setDropTarget(undefined)
             }}
             className={`relative flex items-center gap-1 rounded-md border min-h-6 px-2 ${
-              crowded ? 'flex-wrap' : ''
-            } ${
               selected ? 'border-sky-500! bg-sky-500/10' : 'border-transparent! hover:bg-muted'
             } ${dragged?.includes(id) ? 'opacity-50' : ''} ${
               band === 'inside' ? 'ring-2 ring-inset ring-sky-400' : ''
@@ -157,12 +152,13 @@ export function LayerList({
             >
               {holds ? (open ? '▾' : '▸') : '·'}
             </button>
+            <div className="flex min-w-0 flex-1 flex-wrap items-center justify-end gap-0.5">
             {renaming === id ? (
               <RenameField id={id} onDone={() => setRenaming(undefined)} />
             ) : (
               <button
                 type="button"
-                className={`min-w-0 flex-1 truncate text-left ${hidden[id] ? 'text-muted-foreground line-through' : ''}`}
+                className={`${slot ? 'min-w-20' : 'min-w-0'} flex-1 truncate text-left ${hidden[id] ? 'text-muted-foreground line-through' : ''}`}
                 title={t('layers.layerList.typeDoubleClickToRename', { type: widget.type })}
                 onClick={(event) =>
                   event.shiftKey ? extendSelection(id) : select({ type: 'widget', id })
@@ -172,6 +168,10 @@ export function LayerList({
                 {id}
               </button>
             )}
+            {slot ? (
+              <SlotChips slot={slot} size="sm" flow dropOf={(page) => pageDrop(id, page, rowState)} />
+            ) : null}
+            </div>
             {problem?.widgetId === id ? (
               <span
                 role="img"
@@ -180,11 +180,7 @@ export function LayerList({
                 className="size-2 flex-none rounded-full bg-red-500"
               />
             ) : null}
-            {slot ? (
-              crowded ? null : <SlotChips slot={slot} size="sm" dropOf={(page) => pageDrop(id, page, rowState)} />
-            ) : (
-              <span className="flex-none text-muted-foreground">{widget.type}</span>
-            )}
+            {slot ? null : <span className="flex-none text-muted-foreground">{widget.type}</span>}
             {container ? (
               <span
                 title={t('layers.layerList.widgetsHeld', { count: held })}
@@ -239,11 +235,6 @@ export function LayerList({
                 <Eye aria-hidden className="size-3" />
               )}
             </button>
-            {slot && crowded ? (
-              <div className="basis-full pl-9">
-                <SlotChips slot={slot} size="sm" wrap dropOf={(page) => pageDrop(id, page, rowState)} />
-              </div>
-            ) : null}
           </div>
             {open ? (
               <div className="ml-3 border-l border-violet-500/40 pl-1">

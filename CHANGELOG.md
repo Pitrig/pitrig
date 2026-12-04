@@ -35,6 +35,7 @@ Dashboards with an image that plays its frames, such as the Endurance, Race and 
 
 **Changed**
 
+- **Configurator.** In the layer list, the page buttons of every slot stay in its row and wrap on the right.
 - **Configurator.** The Endurance templates keep every card, row and state in its own named group, for easier editing by hand.
 - **Configurator.** A yellow sector in the 7-inch Endurance also shows on its best laps and lap review pages.
 - **Configurator.** A click on the canvas selects the widget you see, not an empty slot or a hidden widget above it.

@@ -20,18 +20,24 @@ export function SlotChips({
   slot,
   size,
   wrap = false,
+  flow = false,
   dropOf
 }: {
   slot: SlotWidgetConfiguration
   size: keyof typeof SIZES
   wrap?: boolean
+  flow?: boolean
   dropOf?: (page: number) => PageDrop
 }): React.JSX.Element | null {
   const slotPage = useDashboardEditorStore((state) => state.slotPage)
   if (slot.id === undefined) return null
   const current = visibleSlotPage(slot, slotPage)
   return (
-    <div className={`flex items-center gap-0.5 ${wrap ? 'min-w-0 flex-wrap' : 'flex-none'}`}>
+    <div
+      className={
+        flow ? 'contents' : `flex items-center gap-0.5 ${wrap ? 'min-w-0 flex-wrap' : 'flex-none'}`
+      }
+    >
       {pagesOf(slot).map((page, index) => (
         <PageChip
           key={index}
