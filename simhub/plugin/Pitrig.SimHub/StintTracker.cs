@@ -4,7 +4,7 @@ namespace Pitrig.SimHub
 {
     internal sealed class StintTracker
     {
-        private static readonly TimeSpan RestartJump = TimeSpan.FromSeconds(5);
+        private const double RestartJumpSeconds = 5;
 
         private double? lastAt;
         private int startLap;
@@ -29,7 +29,8 @@ namespace Pitrig.SimHub
 
         public void Update(bool inPit, bool halted, int completedLaps, TimeSpan sessionTimeLeft, double now)
         {
-            var restarted = timeLeft > TimeSpan.Zero && sessionTimeLeft > timeLeft + RestartJump;
+            var restarted = timeLeft > TimeSpan.Zero &&
+                            sessionTimeLeft.TotalSeconds - timeLeft.TotalSeconds > RestartJumpSeconds;
             if (restarted || (wasInPit && !inPit)) Reset(completedLaps);
             timeLeft = sessionTimeLeft;
             wasInPit = inPit;

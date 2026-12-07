@@ -371,6 +371,11 @@ enum class SlotDismiss : std::uint8_t {
   session,
 };
 
+enum class SlotDurationFrom : std::uint8_t {
+  rule_end,
+  rule_start,
+};
+
 enum class ControlTrigger : std::uint8_t {
   conditions,
   telemetry_idle,
@@ -909,6 +914,7 @@ struct SlotPageConfiguration {
   SlotTrigger trigger{SlotTrigger::none};
   ValueSourceConfiguration source{};
   std::uint16_t duration_ms{};
+  SlotDurationFrom duration_from{SlotDurationFrom::rule_end};
   float change_step{};
   SlotDismiss dismiss{SlotDismiss::next_event};
   std::uint32_t dismiss_ms{};
@@ -1815,6 +1821,27 @@ inline constexpr std::array<std::string_view, 3> kSlotDismissNames{{
   for (std::size_t index = 0; index < kSlotDismissNames.size(); ++index) {
     if (kSlotDismissNames[index] == name) {
       value = static_cast<SlotDismiss>(index);
+      return true;
+    }
+  }
+  return false;
+}
+
+inline constexpr std::array<std::string_view, 2> kSlotDurationFromNames{{
+    "rule_end",
+    "rule_start",
+}};
+
+[[nodiscard]] inline std::string_view slot_duration_from_name(const SlotDurationFrom value) {
+  const auto index = static_cast<std::size_t>(value);
+  return index < kSlotDurationFromNames.size() ? kSlotDurationFromNames[index] : std::string_view{};
+}
+
+[[nodiscard]] inline bool slot_duration_from_from_name(const std::string_view name,
+                                                  SlotDurationFrom& value) {
+  for (std::size_t index = 0; index < kSlotDurationFromNames.size(); ++index) {
+    if (kSlotDurationFromNames[index] == name) {
+      value = static_cast<SlotDurationFrom>(index);
       return true;
     }
   }

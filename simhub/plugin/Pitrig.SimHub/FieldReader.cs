@@ -15,37 +15,55 @@ namespace Pitrig.SimHub
 
         public static string Read(TelemetryState state, TelemetryField field)
         {
+            var sharedFirst = state.TeamLinqFirst;
+            var first = sharedFirst ? Shared(state, field, out var held) : Own(state, field, out held);
+            if (held || !state.TeamLinqAvailable) return first ?? field.Fallback;
+            var second = sharedFirst ? Own(state, field, out held) : Shared(state, field, out held);
+            return held ? second : first ?? field.Fallback;
+        }
+
+        private static string Own(TelemetryState state, TelemetryField field, out bool held)
+        {
+            held = false;
             var source = SourceOf(field, state.GameName);
-            object value;
-            object provided = null;
             try
             {
-                provided = state.UseTeamLinq ? Provided(state, field) : null;
-                value = provided != null
-                    ? Converted(state.Manager, field, provided)
-                    : source != null
-                        ? state.Status == null ? null : GameValue(state.Manager, source)
-                        : field.Computation == FieldComputation.None
-                            ? Property(state.Manager, field)
-                            : Converted(state.Manager, field, Computed.Evaluate(state, field.Computation));
+                var value = source != null
+                    ? state.Status == null ? null : GameValue(state.Manager, source)
+                    : field.Computation == FieldComputation.None
+                        ? Property(state.Manager, field)
+                        : Converted(state.Manager, field, Computed.Evaluate(state, field.Computation));
+                return Formatted(field, value, source == null ? field.Scale : 1, out held);
             }
             catch (Exception exception) when (exception is FormatException ||
                                               exception is InvalidCastException ||
                                               exception is OverflowException)
             {
-                return field.Fallback;
+                return null;
             }
-            if (value == null) return field.Fallback;
+        }
+
+        private static string Shared(TelemetryState state, TelemetryField field, out bool held)
+        {
+            held = false;
             try
             {
-                return Format(field, value, source == null && provided == null ? field.Scale : 1) ?? field.Fallback;
+                var provided = Provided(state, field);
+                return provided == null ? null : Formatted(field, Converted(state.Manager, field, provided), 1, out held);
             }
             catch (Exception exception) when (exception is FormatException ||
                                               exception is InvalidCastException ||
                                               exception is OverflowException)
             {
-                return field.Fallback;
+                return null;
             }
+        }
+
+        private static string Formatted(TelemetryField field, object value, double scale, out bool held)
+        {
+            var text = value == null ? null : Format(field, value, scale);
+            held = !string.IsNullOrWhiteSpace(text) && !(value is TimeSpan span && span <= TimeSpan.Zero);
+            return text;
         }
 
         private static object Provided(TelemetryState state, TelemetryField field)

@@ -29,7 +29,7 @@ namespace Pitrig.SimHub
             var opponents = (status.Opponents ?? new List<Opponent>())
                 .Where(car => car.TrackPositionPercent.HasValue && car.IsConnected && car.IsCarInGarage != true)
                 .ToList();
-            var classes = Standings.ClassIndices(RacePlaces.Overall(opponents));
+            var classes = Standings.ClassIndices(RacePlaces.Overall(status.Opponents));
             var racing = status.SessionTypeName?.IndexOf(RaceSession, StringComparison.OrdinalIgnoreCase) >= 0;
             var classmates = RacePlaces.Classmates(status.Opponents, player);
             var ahead = RacePlaces.Neighbour(classmates, player, -1);

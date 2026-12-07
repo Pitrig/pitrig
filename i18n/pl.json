@@ -697,6 +697,7 @@
         "loopWhile": "Zostawia tę stronę w pętli tylko wtedy, gdy spełniona jest jedna z jej reguł, więc strona z danymi, których gra nie wysyła, wypada z pętli. Inna strona musi zostać w pętli bez tej opcji.",
         "trigger": "Co samo wywołuje tę stronę ponad pętlą. Bez wyzwalacza na tę stronę można przejść tylko przez dotknięcie slotu.",
         "duration": "Jak długo strona pozostaje widoczna. Wyzwalacz zmiany wartości wymaga tego ustawienia; przy regułach zero pokazuje stronę tylko, dopóki reguła jest spełniona.",
+        "durationFrom": "Od kiedy liczony jest czas trwania: dopóki reguła jest spełniona i potem przez czas trwania (rule_end) albo przez czas trwania od chwili, gdy reguła zaczyna być spełniona (rule_start). Przy rule_start strona znika po upływie czasu, nawet jeśli reguła jest nadal spełniona, i wraca dopiero, gdy reguły przestaną być spełnione i znów będą spełnione. Wymaga czasu trwania większego od 0.",
         "homeAfter": "Jak długo bez dotknięcia ani przycisku sterującego tym slotem, zanim wróci on do swojej pierwszej strony w pętli. 0 oznacza, że nigdy nie wraca.",
         "dismiss": "Jak długo ta strona pozostaje ukryta, gdy przycisk ją ukryje: do ponownego zadziałania jej wyzwalacza (next_event), przez ustalony czas (timed) albo do ponownego rozpoczęcia sesji (session).",
         "changeStep": "Co liczy się jako zmiana: obserwowana wartość musi przejść do innego kroku tej wielkości, więc 1 śledzi pełne stopnie temperatury podawanej w dziesiątych. 0 liczy każdą zmianę."
@@ -811,6 +812,7 @@
       "loopWhile": "Tylko gdy reguła jest spełniona",
       "trigger": "Wyzwalacz",
       "duration": "Czas trwania",
+      "durationFrom": "Liczony od",
       "threshold": "Próg",
       "closeThisSlot": "Zamknij ten slot",
       "editPagesOnTheCanvas": "Edytuj strony na płótnie",
@@ -2912,6 +2914,7 @@
       "sourceOfLabelUsesTheLap2": "Źródło {number} ({label}) używa stopera okrążeń z polem „{binding}”, a stoper zastępuje pole „{lapTimer}”.",
       "whereDismissesForATime": "{where} wymaga dismiss_ms przy ukrywaniu po czasie, a w innym przypadku nie może mieć dismiss_ms.",
       "whereCountsANegativeStep": "{where} ustawia krok zmiany poniżej 0.",
+      "whereCountsFromARuleStart": "{where} liczy czas trwania od początku reguły, co wymaga wyzwalacza porównania i czasu trwania większego od 0.",
       "whereStepsWithoutAChange": "{where} ustawia krok zmiany, ale czyta go tylko strona, która pojawia się przy zmianie."
     },
     "widgetValues": {
@@ -3134,6 +3137,7 @@
       "buttonsFull": "Wszystkie przyciski ({count}) są w użyciu. Najpierw usuń jeden.",
       "actionsFull": "Dashboard może mieć najwyżej {count} działań. Najpierw usuń jedno.",
       "holdOnly": "Tylko podczas przytrzymania",
+      "holdOnlyOutOfLoop": "Ta strona jest poza pętlą, więc przycisk pokazuje ją tylko podczas przytrzymania.",
       "options": "Opcje: {action}"
     },
     "miniScreen": {
@@ -3346,12 +3350,15 @@
       "restore": "Przywróć {value}",
       "lovely": "Dane Lovely Plugin",
       "lovelyHint": "Szacowany czas okrążenia i delta, ciśnienie i temperatura opon oraz paliwo.",
-      "lovelyUse": "Używaj",
+      "lovelyPrimary": "Główne źródło",
+      "lovelyPrimaryPitrig": "Pitrig",
+      "lovelyPrimaryLovely": "Lovely Plugin",
       "lovelyDisabled": "Wyłączone w SimHub w Add/remove features. Te liczby pochodzą z SimHub.",
-      "lovelyOff": "Nieużywane. Te liczby pochodzą z SimHub.",
-      "lovelyIdle": "Gotowe. Te liczby będą z Lovely podczas jazdy.",
+      "lovelyIdlePitrig": "Gotowe. Podczas jazdy najpierw Pitrig, a braki uzupełnia Lovely.",
+      "lovelyIdleLovely": "Gotowe. Podczas jazdy najpierw Lovely, a braki uzupełnia Pitrig.",
       "lovelyEmpty": "Lovely nic teraz nie wysyła. Te liczby pochodzą z SimHub.",
-      "lovelyWorking": "Działa. Czego Lovely nie wysyła, pochodzi z SimHub.",
+      "lovelyWorkingPitrig": "Działa. Najpierw Pitrig, braki uzupełnia Lovely.",
+      "lovelyWorkingLovely": "Działa. Najpierw Lovely, braki uzupełnia Pitrig.",
       "limits": "Od {minimum} do {maximum}"
     },
     "about": {

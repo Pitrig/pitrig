@@ -8,7 +8,8 @@ namespace Pitrig.SimHub
 {
     internal sealed partial class Standings
     {
-        private static string[] Table(List<Opponent> cars, Opponent player, Dictionary<string, int> indices, bool racing)
+        private static string[] Table(List<Opponent> cars, Opponent player, Dictionary<string, int> indices, bool racing,
+            int shownRows)
         {
             var rows = new string[TableRows];
             if (cars.Count == 0) return rows;
@@ -17,7 +18,7 @@ namespace Pitrig.SimHub
             var place = Place(player);
             var scroll = place <= TableAround + 1
                 ? 1
-                : Math.Max(1, Math.Min(place - TableAround, cars.Count - (TableRows - 1)));
+                : Math.Max(1, Math.Min(place - TableAround, cars.Count - (shownRows - 1)));
             rows[0] = TableRow(leader, null, leader, indices, racing, best);
             for (var row = 1; row < TableRows; row += 1)
             {

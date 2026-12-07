@@ -13,6 +13,8 @@ namespace Pitrig.SimHub
     {
         private const string GameRunning = "DataCorePlugin.GameRunning";
         private const string Registered = "LovelyPlugin.TeamLINQ.Held.Tyres";
+        private const int PitrigFirst = 0;
+        private const int LovelyFirst = 1;
 
         private static readonly string[] Values =
         {
@@ -25,7 +27,13 @@ namespace Pitrig.SimHub
         };
 
         private readonly PitrigPlugin plugin;
-        private readonly SHToggleCheckbox use = new SHToggleCheckbox { Content = UiText.SettingsLovelyUse };
+        private readonly ComboBox primary = new ComboBox
+        {
+            ItemsSource = new[] { UiText.SettingsLovelyPrimaryPitrig, UiText.SettingsLovelyPrimaryLovely },
+            MinWidth = 160,
+            HorizontalAlignment = HorizontalAlignment.Left
+        };
+        private readonly StackPanel choice;
         private readonly SHButtonSecondary install = new SHButtonSecondary
         {
             Content = UiText.SettingsLovelyInstall,
@@ -37,7 +45,15 @@ namespace Pitrig.SimHub
         public LovelySettings(PitrigPlugin plugin, Action<Action<PluginSettings>> change)
         {
             this.plugin = plugin;
-            use.Click += (sender, arguments) => change(settings => settings.TeamLinq = use.IsChecked == true);
+            choice = PageParts.Stack(PageParts.Caption(UiText.SettingsLovelyPrimary), primary);
+            primary.SelectionChanged += (sender, arguments) =>
+            {
+                var lovelyFirst = primary.SelectedIndex == LovelyFirst;
+                if (primary.SelectedIndex >= 0 && lovelyFirst != plugin.Settings.TeamLinq)
+                {
+                    change(settings => settings.TeamLinq = lovelyFirst);
+                }
+            };
             install.Click += (sender, arguments) => ConfiguratorApp.Start(LovelyPlugin.Website);
             var status = new Grid();
             status.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
@@ -48,7 +64,7 @@ namespace Pitrig.SimHub
             status.Children.Add(state);
             Section = PageParts.Section(UiText.SettingsDataSource, AdaptivePanel.Row(
                 SettingRows.Label(UiText.SettingsLovely, PageParts.Caption(UiText.SettingsLovelyHint), status),
-                PageParts.Stack(use, install)));
+                PageParts.Stack(choice, install)));
             Show();
         }
 
@@ -57,10 +73,11 @@ namespace Pitrig.SimHub
         public void Show()
         {
             var installed = LovelyPlugin.Installed;
-            use.Visibility = installed ? Visibility.Visible : Visibility.Collapsed;
+            choice.Visibility = installed ? Visibility.Visible : Visibility.Collapsed;
             install.Visibility = installed ? Visibility.Collapsed : Visibility.Visible;
             var chosen = plugin.Settings.TeamLinq;
-            if (use.IsChecked != chosen) use.IsChecked = chosen;
+            var index = chosen ? LovelyFirst : PitrigFirst;
+            if (primary.SelectedIndex != index) primary.SelectedIndex = index;
             Describe(installed, chosen, out var tone, out var text);
             dot.Fill = PageParts.ToneBrush(tone);
             if (state.Text != text) state.Text = text;
@@ -79,18 +96,14 @@ namespace Pitrig.SimHub
                 tone = chosen ? Tone.Waiting : Tone.Idle;
                 text = UiText.SettingsLovelyDisabled;
             }
-            else if (!chosen)
-            {
-                text = UiText.SettingsLovelyOff;
-            }
             else if (!Positive(manager, GameRunning))
             {
-                text = UiText.SettingsLovelyIdle;
+                text = chosen ? UiText.SettingsLovelyIdleLovely : UiText.SettingsLovelyIdlePitrig;
             }
             else if (Values.Any(value => Positive(manager, value)))
             {
                 tone = Tone.Good;
-                text = UiText.SettingsLovelyWorking;
+                text = chosen ? UiText.SettingsLovelyWorkingLovely : UiText.SettingsLovelyWorkingPitrig;
             }
             else
             {

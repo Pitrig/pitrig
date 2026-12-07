@@ -76,78 +76,81 @@ namespace Pitrig.SimHub
         public static string SettingsLovelyDisabled => Pick(69);
         public static string SettingsLovelyEmpty => Pick(70);
         public static string SettingsLovelyHint => Pick(71);
-        public static string SettingsLovelyIdle => Pick(72);
-        public static string SettingsLovelyInstall => Pick(73);
-        public static string SettingsLovelyMissing => Pick(74);
-        public static string SettingsLovelyOff => Pick(75);
-        public static string SettingsLovelyUse => Pick(76);
-        public static string SettingsLovelyWorking => Pick(77);
-        public static string SettingsRearBrakes => Pick(78);
-        public static string SettingsRestore(object value) => Fill(Pick(79), "value", value);
-        public static string SettingsTemperatures => Pick(80);
-        public static string SettingsTemperaturesHint => Pick(81);
-        public static string SettingsThisMachine(object addresses) => Fill(Pick(82), "addresses", addresses);
-        public static string SettingsWetTyres => Pick(83);
-        public static string SettingsWindowProblem => Pick(84);
-        public static string ShiftsF1RevLights => Pick(85);
-        public static string ShiftsIracingCar => Pick(86);
-        public static string ShiftsIracingGear => Pick(87);
-        public static string ShiftsMaximumRpm => Pick(88);
-        public static string ShiftsNoGame => Pick(89);
-        public static string ShiftsNoShiftData => Pick(90);
-        public static string ShiftsRaceroomUpshift => Pick(91);
-        public static string ShiftsSimhubCarSettings => Pick(92);
-        public static string StatusAfterTheGame => Pick(93);
-        public static string StatusBoards => Pick(94);
-        public static string StatusCannotReach => Pick(95);
-        public static string StatusChangePort => Pick(96);
-        public static string StatusConfigurator => Pick(97);
-        public static string StatusConnected => Pick(98);
-        public static string StatusConnectedFirmware(object firmware) => Fill(Pick(99), "firmware", firmware);
-        public static string StatusConnecting => Pick(100);
-        public static string StatusCurrentCar => Pick(101);
-        public static string StatusFirmwareOld(object expected, object firmware) => Fill(Pick(102), "expected", expected, "firmware", firmware);
-        public static string StatusFirmwareOldHint => Pick(103);
-        public static string StatusInConfigurator => Pick(104);
-        public static string StatusLeavesPortsAlone => Pick(105);
-        public static string StatusNewRelease(object version) => Fill(Pick(106), "version", version);
-        public static string StatusNewReleaseHint => Pick(107);
-        public static string StatusNoBoard => Pick(108);
-        public static string StatusNoBoardHint => Pick(109);
-        public static string StatusNotConnected => Pick(110);
-        public static string StatusNotListening => Pick(111);
-        public static string StatusNotListeningFor(object error) => Fill(Pick(112), "error", error);
-        public static string StatusNothingToSend => Pick(113);
-        public static string StatusNothingToSendTo(object host) => Fill(Pick(114), "host", host);
-        public static string StatusOpenToChange => Pick(115);
-        public static string StatusPlaying(object game, object speed, object values) => Fill(Pick(116), "game", game, "speed", speed, "values", values);
-        public static string StatusPortBusy => Pick(117);
-        public static string StatusPortUsed(object port) => Fill(Pick(118), "port", port);
-        public static string StatusPortUsedHint => Pick(119);
-        public static string StatusReady => Pick(120);
-        public static string StatusRestartSimHub(object version) => Fill(Pick(121), "version", version);
-        public static string StatusRestartSimHubHint => Pick(122);
-        public static string StatusRetryIn(object seconds) => Fill(Pick(123), "seconds", seconds);
-        public static string StatusSafeMode => Pick(124);
-        public static string StatusSendTelemetry => Pick(125);
-        public static string StatusSending(object count) => Fill(Pick(126), "count", count);
-        public static string StatusSendingTo(object count, object host) => Fill(Pick(127), "count", count, "host", host);
-        public static string StatusSettingsOld => Pick(128);
-        public static string StatusSettingsOldHint => Pick(129);
-        public static string StatusShiftPoints => Pick(130);
-        public static string StatusSilent(object port) => Fill(Pick(131), "port", port);
-        public static string StatusSwitchOffHint => Pick(132);
-        public static string StatusSwitchedOff => Pick(133);
-        public static string StatusTelemetry => Pick(134);
-        public static string StatusTryNow => Pick(135);
-        public static string StatusTrying => Pick(136);
-        public static string StatusUnplug => Pick(137);
-        public static string StatusUpdateEverything => Pick(138);
-        public static string StatusUpdates => Pick(139);
-        public static string TabsAbout => Pick(140);
-        public static string TabsButtons => Pick(141);
-        public static string TabsSettings => Pick(142);
-        public static string TabsStatus => Pick(143);
+        public static string SettingsLovelyIdleLovely => Pick(72);
+        public static string SettingsLovelyIdlePitrig => Pick(73);
+        public static string SettingsLovelyInstall => Pick(74);
+        public static string SettingsLovelyMissing => Pick(75);
+        public static string SettingsLovelyPrimary => Pick(76);
+        public static string SettingsLovelyPrimaryLovely => Pick(77);
+        public static string SettingsLovelyPrimaryPitrig => Pick(78);
+        public static string SettingsLovelyWorkingLovely => Pick(79);
+        public static string SettingsLovelyWorkingPitrig => Pick(80);
+        public static string SettingsRearBrakes => Pick(81);
+        public static string SettingsRestore(object value) => Fill(Pick(82), "value", value);
+        public static string SettingsTemperatures => Pick(83);
+        public static string SettingsTemperaturesHint => Pick(84);
+        public static string SettingsThisMachine(object addresses) => Fill(Pick(85), "addresses", addresses);
+        public static string SettingsWetTyres => Pick(86);
+        public static string SettingsWindowProblem => Pick(87);
+        public static string ShiftsF1RevLights => Pick(88);
+        public static string ShiftsIracingCar => Pick(89);
+        public static string ShiftsIracingGear => Pick(90);
+        public static string ShiftsMaximumRpm => Pick(91);
+        public static string ShiftsNoGame => Pick(92);
+        public static string ShiftsNoShiftData => Pick(93);
+        public static string ShiftsRaceroomUpshift => Pick(94);
+        public static string ShiftsSimhubCarSettings => Pick(95);
+        public static string StatusAfterTheGame => Pick(96);
+        public static string StatusBoards => Pick(97);
+        public static string StatusCannotReach => Pick(98);
+        public static string StatusChangePort => Pick(99);
+        public static string StatusConfigurator => Pick(100);
+        public static string StatusConnected => Pick(101);
+        public static string StatusConnectedFirmware(object firmware) => Fill(Pick(102), "firmware", firmware);
+        public static string StatusConnecting => Pick(103);
+        public static string StatusCurrentCar => Pick(104);
+        public static string StatusFirmwareOld(object expected, object firmware) => Fill(Pick(105), "expected", expected, "firmware", firmware);
+        public static string StatusFirmwareOldHint => Pick(106);
+        public static string StatusInConfigurator => Pick(107);
+        public static string StatusLeavesPortsAlone => Pick(108);
+        public static string StatusNewRelease(object version) => Fill(Pick(109), "version", version);
+        public static string StatusNewReleaseHint => Pick(110);
+        public static string StatusNoBoard => Pick(111);
+        public static string StatusNoBoardHint => Pick(112);
+        public static string StatusNotConnected => Pick(113);
+        public static string StatusNotListening => Pick(114);
+        public static string StatusNotListeningFor(object error) => Fill(Pick(115), "error", error);
+        public static string StatusNothingToSend => Pick(116);
+        public static string StatusNothingToSendTo(object host) => Fill(Pick(117), "host", host);
+        public static string StatusOpenToChange => Pick(118);
+        public static string StatusPlaying(object game, object speed, object values) => Fill(Pick(119), "game", game, "speed", speed, "values", values);
+        public static string StatusPortBusy => Pick(120);
+        public static string StatusPortUsed(object port) => Fill(Pick(121), "port", port);
+        public static string StatusPortUsedHint => Pick(122);
+        public static string StatusReady => Pick(123);
+        public static string StatusRestartSimHub(object version) => Fill(Pick(124), "version", version);
+        public static string StatusRestartSimHubHint => Pick(125);
+        public static string StatusRetryIn(object seconds) => Fill(Pick(126), "seconds", seconds);
+        public static string StatusSafeMode => Pick(127);
+        public static string StatusSendTelemetry => Pick(128);
+        public static string StatusSending(object count) => Fill(Pick(129), "count", count);
+        public static string StatusSendingTo(object count, object host) => Fill(Pick(130), "count", count, "host", host);
+        public static string StatusSettingsOld => Pick(131);
+        public static string StatusSettingsOldHint => Pick(132);
+        public static string StatusShiftPoints => Pick(133);
+        public static string StatusSilent(object port) => Fill(Pick(134), "port", port);
+        public static string StatusSwitchOffHint => Pick(135);
+        public static string StatusSwitchedOff => Pick(136);
+        public static string StatusTelemetry => Pick(137);
+        public static string StatusTryNow => Pick(138);
+        public static string StatusTrying => Pick(139);
+        public static string StatusUnplug => Pick(140);
+        public static string StatusUpdateEverything => Pick(141);
+        public static string StatusUpdates => Pick(142);
+        public static string TabsAbout => Pick(143);
+        public static string TabsButtons => Pick(144);
+        public static string TabsSettings => Pick(145);
+        public static string TabsStatus => Pick(146);
 
         private static bool IsLanguage(string code)
         {
@@ -258,12 +261,15 @@ namespace Pitrig.SimHub
             "Turned off in SimHub under Add/remove features. These numbers come from SimHub.",
             "Lovely sends nothing right now. These numbers come from SimHub.",
             "Lap estimate and delta, tyre pressures and temperatures, and fuel.",
-            "Ready. These numbers come from Lovely when you drive.",
+            "Ready. When you drive, Lovely comes first and Pitrig fills the gaps.",
+            "Ready. When you drive, Pitrig comes first and Lovely fills the gaps.",
             "Get the Lovely Plugin",
             "Not installed. These numbers come from SimHub.",
-            "Not used. These numbers come from SimHub.",
-            "Use",
-            "Working. What Lovely does not send comes from SimHub.",
+            "Primary source",
+            "Lovely Plugin",
+            "Pitrig",
+            "Working. Lovely comes first, Pitrig fills the gaps.",
+            "Working. Pitrig comes first, Lovely fills the gaps.",
             "Rear brakes",
             "Restore {value}",
             "TEMPERATURE WINDOWS",
@@ -406,12 +412,15 @@ namespace Pitrig.SimHub
             "In SimHub unter Add/remove features ausgeschaltet. Diese Werte kommen von SimHub.",
             "Lovely sendet gerade nichts. Diese Werte kommen von SimHub.",
             "Rundenprognose und Delta, Reifendruck und -temperatur sowie Kraftstoff.",
-            "Bereit. Beim Fahren kommen diese Werte von Lovely.",
+            "Bereit. Beim Fahren kommt Lovely zuerst, Pitrig füllt die Lücken.",
+            "Bereit. Beim Fahren kommt Pitrig zuerst, Lovely füllt die Lücken.",
             "Lovely Plugin herunterladen",
             "Nicht installiert. Diese Werte kommen von SimHub.",
-            "Nicht verwendet. Diese Werte kommen von SimHub.",
-            "Verwenden",
-            "Läuft. Was Lovely nicht sendet, kommt von SimHub.",
+            "Hauptquelle",
+            "Lovely Plugin",
+            "Pitrig",
+            "Läuft. Lovely kommt zuerst, Pitrig füllt die Lücken.",
+            "Läuft. Pitrig kommt zuerst, Lovely füllt die Lücken.",
             "Bremsen hinten",
             "{value} wiederherstellen",
             "TEMPERATURFENSTER",
@@ -554,12 +563,15 @@ namespace Pitrig.SimHub
             "Desactivado en SimHub en Add/remove features. Estos valores vienen de SimHub.",
             "Lovely no envía nada ahora. Estos valores vienen de SimHub.",
             "Vuelta estimada y delta, presión y temperatura de neumáticos, y combustible.",
-            "Listo. Estos valores vendrán de Lovely al conducir.",
+            "Listo. Al conducir, primero Lovely; lo que falte viene de Pitrig.",
+            "Listo. Al conducir, primero Pitrig; lo que falte viene de Lovely.",
             "Descargar el Lovely Plugin",
             "No instalado. Estos valores vienen de SimHub.",
-            "No se usa. Estos valores vienen de SimHub.",
-            "Usar",
-            "Funciona. Lo que Lovely no envía viene de SimHub.",
+            "Fuente principal",
+            "Lovely Plugin",
+            "Pitrig",
+            "Funciona. Primero Lovely; lo que falte viene de Pitrig.",
+            "Funciona. Primero Pitrig; lo que falte viene de Lovely.",
             "Frenos traseros",
             "Restaurar {value}",
             "VENTANAS DE TEMPERATURA",
@@ -702,12 +714,15 @@ namespace Pitrig.SimHub
             "SimHub의 Add/remove features에서 꺼져 있습니다. 이 값은 SimHub에서 가져옵니다.",
             "Lovely가 지금 아무것도 보내지 않습니다. 이 값은 SimHub에서 가져옵니다.",
             "예상 랩과 델타, 타이어 압력과 온도, 연료.",
-            "준비되었습니다. 주행 중에는 이 값을 Lovely에서 가져옵니다.",
+            "준비되었습니다. 주행 중에는 Lovely 값을 먼저 쓰고, 없는 값은 Pitrig에서 가져옵니다.",
+            "준비되었습니다. 주행 중에는 Pitrig 값을 먼저 쓰고, 없는 값은 Lovely에서 가져옵니다.",
             "Lovely Plugin 받기",
             "설치되어 있지 않습니다. 이 값은 SimHub에서 가져옵니다.",
-            "사용하지 않습니다. 이 값은 SimHub에서 가져옵니다.",
-            "사용",
-            "작동 중입니다. Lovely가 보내지 않는 값은 SimHub에서 가져옵니다.",
+            "기본 소스",
+            "Lovely Plugin",
+            "Pitrig",
+            "작동 중입니다. Lovely 값을 먼저 쓰고, 없는 값은 Pitrig에서 가져옵니다.",
+            "작동 중입니다. Pitrig 값을 먼저 쓰고, 없는 값은 Lovely에서 가져옵니다.",
             "뒤 브레이크",
             "{value} 복원",
             "온도 범위",
@@ -850,12 +865,15 @@ namespace Pitrig.SimHub
             "Wyłączone w SimHub w Add/remove features. Te liczby pochodzą z SimHub.",
             "Lovely nic teraz nie wysyła. Te liczby pochodzą z SimHub.",
             "Szacowany czas okrążenia i delta, ciśnienie i temperatura opon oraz paliwo.",
-            "Gotowe. Te liczby będą z Lovely podczas jazdy.",
+            "Gotowe. Podczas jazdy najpierw Lovely, a braki uzupełnia Pitrig.",
+            "Gotowe. Podczas jazdy najpierw Pitrig, a braki uzupełnia Lovely.",
             "Pobierz Lovely Plugin",
             "Nie zainstalowano. Te liczby pochodzą z SimHub.",
-            "Nieużywane. Te liczby pochodzą z SimHub.",
-            "Używaj",
-            "Działa. Czego Lovely nie wysyła, pochodzi z SimHub.",
+            "Główne źródło",
+            "Lovely Plugin",
+            "Pitrig",
+            "Działa. Najpierw Lovely, braki uzupełnia Pitrig.",
+            "Działa. Najpierw Pitrig, braki uzupełnia Lovely.",
             "Tylne hamulce",
             "Przywróć {value}",
             "OKNA TEMPERATUR",
@@ -998,12 +1016,15 @@ namespace Pitrig.SimHub
             "Вимкнено в SimHub у розділі Add/remove features. Ці числа беруться з SimHub.",
             "Lovely зараз нічого не надсилає. Ці числа беруться з SimHub.",
             "Оцінка кола й дельта, тиск і температура шин, пальне.",
-            "Готово. Ці числа братимуться з Lovely, коли ви їдете.",
+            "Готово. Коли ви їдете, спершу Lovely, а чого бракує, дає Pitrig.",
+            "Готово. Коли ви їдете, спершу Pitrig, а чого бракує, дає Lovely.",
             "Завантажити Lovely Plugin",
             "Не встановлено. Ці числа беруться з SimHub.",
-            "Не використовується. Ці числа беруться з SimHub.",
-            "Використовувати",
-            "Працює. Чого Lovely не надсилає, береться з SimHub.",
+            "Головне джерело",
+            "Lovely Plugin",
+            "Pitrig",
+            "Працює. Спершу Lovely, а чого бракує, дає Pitrig.",
+            "Працює. Спершу Pitrig, а чого бракує, дає Lovely.",
             "Задні гальма",
             "Повернути {value}",
             "ВІКНА ТЕМПЕРАТУРИ",

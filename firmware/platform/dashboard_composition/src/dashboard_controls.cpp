@@ -30,19 +30,24 @@ class ControlTarget final : public controls::DashboardTarget {
 
   [[nodiscard]] std::uint8_t active_screen() const override { return active_.load(); }
 
+  [[nodiscard]] bool shown_by_rule() const override { return rule_shown_.load(); }
+
   void set_backlight(const std::uint8_t percent) override {
     (void)display::set_backlight(percent);
   }
 
  private:
   static void drain(lv_timer_t* timer);
-  static void apply(const controls::DashboardCommand& command);
+  void apply(const controls::DashboardCommand& command);
 
   StaticQueue_t queue_storage_{};
   std::array<std::uint8_t, kQueueLength * sizeof(controls::DashboardCommand)> queue_buffer_{};
   QueueHandle_t queue_{};
   lv_timer_t* timer_{};
   std::atomic<std::uint8_t> active_{};
+  std::atomic<bool> rule_shown_{};
+  std::size_t commanded_{};
+  bool by_rule_{};
 };
 
 ControlTarget g_control_target;
@@ -70,9 +75,14 @@ void ControlTarget::drain(lv_timer_t* const timer) {
   }
   controls::DashboardCommand command{};
   while (xQueueReceive(target->queue_, &command, 0) == pdTRUE) {
-    apply(command);
+    target->apply(command);
   }
-  target->active_.store(static_cast<std::uint8_t>(instance().navigation.active()));
+  const std::size_t active = instance().navigation.active();
+  if (active != target->commanded_) {
+    target->by_rule_ = false;
+  }
+  target->rule_shown_.store(target->by_rule_);
+  target->active_.store(static_cast<std::uint8_t>(active));
 }
 
 void ControlTarget::apply(const controls::DashboardCommand& command) {
@@ -80,9 +90,13 @@ void ControlTarget::apply(const controls::DashboardCommand& command) {
   switch (command.kind) {
     case controls::CommandKind::step_screen:
       dashboard.navigation.step(command.delta, command.wrap);
+      commanded_ = dashboard.navigation.active();
+      by_rule_ = false;
       break;
     case controls::CommandKind::show_screen:
       dashboard.navigation.show(command.screen);
+      commanded_ = dashboard.navigation.active();
+      by_rule_ = command.by_rule;
       break;
     case controls::CommandKind::step_page:
       dashboard.slots.step(command.slot, command.delta, command.wrap);

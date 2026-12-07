@@ -44,7 +44,9 @@ namespace Pitrig.SimHub
             }
             var wheel = Brakes[computation];
             var window = wheel < 2 ? state.Bands.FrontBrake : state.Bands.RearBrake;
-            return Within(Celsius(TeamLinq.Positive(state, SharedBrakes[wheel]) ?? Brake(status, wheel), status), window);
+            var brake = TeamLinq.First(state, wheel, (shared, index) => TeamLinq.Positive(shared, SharedBrakes[index]),
+                (own, index) => Computed.Positive(Brake(own.Status, index)));
+            return Within(Celsius(brake, status), window);
         }
 
         private static double? Within(double? celsius, double[] window)

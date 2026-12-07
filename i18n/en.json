@@ -687,6 +687,7 @@
         "loopWhile": "Keeps this page in the loop only while one of its rules holds, so a page for data the game does not send drops out of the cycle. Another page must stay in the loop without it.",
         "trigger": "What raises this page over the loop on its own. Without one the page is reached only by tapping the slot.",
         "duration": "How long the page stays up. A value-changed trigger needs one; with rules, zero shows the page only while a rule holds.",
+        "durationFrom": "Where the duration counts from: while a rule holds and then for the duration (rule_end), or for the duration from the moment a rule starts to hold (rule_start). rule_start takes the page down when the time is up even if the rule still holds, and brings it back only after the rules stop holding and hold again. It needs a duration above 0.",
         "homeAfter": "How long without a tap or a button working on this slot before it goes back to its first page in the loop. 0 never does.",
         "dismiss": "How long this page stays away once a button dismisses it: until its trigger fires anew (next_event), for a set time (timed), or until the session starts again (session).",
         "changeStep": "What counts as a change: the watched value has to move into another step of this size, so 1 watches whole degrees of a temperature that arrives in tenths. 0 counts every change."
@@ -801,6 +802,7 @@
       "loopWhile": "Only while a rule holds",
       "trigger": "Trigger",
       "duration": "Duration",
+      "durationFrom": "Counted from",
       "threshold": "Threshold",
       "closeThisSlot": "Close this slot",
       "editPagesOnTheCanvas": "Edit pages on the canvas",
@@ -2878,6 +2880,7 @@
       "sourceOfLabelUsesTheLap2": "Source {number} of {label} uses the lap timer on \"{binding}\"; it stands in for \"{lapTimer}\".",
       "whereDismissesForATime": "{where} needs dismiss_ms with a timed dismissal, and no dismiss_ms otherwise.",
       "whereCountsANegativeStep": "{where} sets a change step below 0.",
+      "whereCountsFromARuleStart": "{where} counts its duration from the start of a rule, which needs a comparison trigger and a duration above 0.",
       "whereStepsWithoutAChange": "{where} sets a change step, but only a page that appears on a change reads it."
     },
     "widgetValues": {
@@ -3098,6 +3101,7 @@
       "buttonsFull": "All {count} buttons are in use. Remove one first.",
       "actionsFull": "A dashboard holds {count} actions at most. Remove one first.",
       "holdOnly": "Only while held",
+      "holdOnlyOutOfLoop": "This page is out of the loop, so a button shows it only while held.",
       "options": "Options: {action}"
     },
     "miniScreen": {
@@ -3312,12 +3316,15 @@
       "restore": "Restore {value}",
       "lovely": "Lovely Plugin data",
       "lovelyHint": "Lap estimate and delta, tyre pressures and temperatures, and fuel.",
-      "lovelyUse": "Use",
+      "lovelyPrimary": "Primary source",
+      "lovelyPrimaryPitrig": "Pitrig",
+      "lovelyPrimaryLovely": "Lovely Plugin",
       "lovelyDisabled": "Turned off in SimHub under Add/remove features. These numbers come from SimHub.",
-      "lovelyOff": "Not used. These numbers come from SimHub.",
-      "lovelyIdle": "Ready. These numbers come from Lovely when you drive.",
+      "lovelyIdlePitrig": "Ready. When you drive, Pitrig comes first and Lovely fills the gaps.",
+      "lovelyIdleLovely": "Ready. When you drive, Lovely comes first and Pitrig fills the gaps.",
       "lovelyEmpty": "Lovely sends nothing right now. These numbers come from SimHub.",
-      "lovelyWorking": "Working. What Lovely does not send comes from SimHub.",
+      "lovelyWorkingPitrig": "Working. Pitrig comes first, Lovely fills the gaps.",
+      "lovelyWorkingLovely": "Working. Lovely comes first, Pitrig fills the gaps.",
       "limits": "From {minimum} to {maximum}"
     },
     "about": {

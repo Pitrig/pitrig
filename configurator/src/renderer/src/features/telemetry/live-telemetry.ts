@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { TELEMETRY_IDLE_MS } from '@shared/configuration-schema'
 import { deriveValue, derivedEntryOf } from '@shared/telemetry-derived'
 
 import {
@@ -14,6 +15,9 @@ const SLOW_INTERVAL_MS = 100
 
 let table: TelemetrySnapshot = emptySnapshot()
 let live = false
+let stale = false
+let receiving = false
+let lastSnapshotAt = Number.NEGATIVE_INFINITY
 let frameRevision = 0
 let slowRevision = 0
 let framePending = false
@@ -25,15 +29,21 @@ function notify(listeners: ReadonlySet<() => void>): void {
   for (const listener of listeners) listener()
 }
 
-function onFrame(): void {
-  framePending = false
+function bumpFrame(): void {
   frameRevision += 1
   notify(frameListeners)
+}
+
+function onFrame(): void {
+  framePending = false
+  bumpFrame()
 }
 
 function receive(snapshot: TelemetrySnapshot): void {
   table = snapshot
   live = snapshot.live
+  stale = false
+  lastSnapshotAt = performance.now()
   if (framePending) return
   framePending = true
   requestAnimationFrame(onFrame)
@@ -42,19 +52,28 @@ function receive(snapshot: TelemetrySnapshot): void {
 function clear(): void {
   if (!live) return
   live = false
+  stale = false
   table = emptySnapshot()
-  frameRevision += 1
-  notify(frameListeners)
+  bumpFrame()
+}
+
+function markStaleWhenIdle(): void {
+  const idle = !receiving && performance.now() - lastSnapshotAt >= TELEMETRY_IDLE_MS
+  if (stale === (live && idle)) return
+  stale = live && idle
+  bumpFrame()
 }
 
 export function startLiveTelemetry(): () => void {
   const bridge = telemetryBridge()
   const stopSnapshots = bridge.onSnapshot(receive)
   const stopStatus = bridge.onStatus((status) => {
+    receiving = status.receiving
     if (!status.running) clear()
   })
   let slowFrame = frameRevision
   const slowTimer = window.setInterval(() => {
+    markStaleWhenIdle()
     if (slowFrame === frameRevision) return
     slowFrame = frameRevision
     slowRevision += 1
@@ -89,6 +108,10 @@ export function useSlowRevision(): number {
 
 export function telemetryIsLive(): boolean {
   return live
+}
+
+export function telemetryIsCurrent(): boolean {
+  return live && !stale
 }
 
 export function readLiveValue(binding: string | undefined): TelemetryValue {

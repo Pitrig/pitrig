@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 
@@ -74,9 +75,9 @@ namespace Pitrig.SimHub
             switch (state.GameName)
             {
                 case Acc:
-                    return Reported(state) ?? Whole(FlagBits.AccGraphic(state, "Penalty"));
+                    return Reported(state, (own, name) => Computed.Number(FlagBits.AccGraphic(own, "Penalty")));
                 case Lmu:
-                    return Reported(state) ?? Whole(state.Manager.GetPropertyValue(LmuCount));
+                    return Reported(state, (own, name) => Computed.Number(own.Manager.GetPropertyValue(LmuCount)));
                 case Ac:
                     return Whole(state.Manager.GetPropertyValue(AcFlags)) is int flag ? flag == AcPenaltyFlag ? 1 : 0 : (int?)null;
                 case Iracing:
@@ -88,9 +89,11 @@ namespace Pitrig.SimHub
             }
         }
 
-        private static int? Reported(TelemetryState state)
+        private static int? Reported(TelemetryState state, Func<TelemetryState, string, double?> own)
         {
-            return TeamLinq.Number(state, Shared) is double number ? (int)number : (int?)null;
+            return TeamLinq.First(state, Shared, (shared, name) => TeamLinq.Number(shared, name), own) is double number
+                ? (int)number
+                : (int?)null;
         }
 
         private static int? Whole(object value)

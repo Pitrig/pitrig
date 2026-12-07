@@ -60,8 +60,9 @@ banner.
   entries give single games their own source.
   A `format` may be a list of steps, each with `below` or `up_to` a magnitude,
   so a value keeps fewer decimals as it grows.
-  A mapping's `teamlinq` lists `LovelyPlugin.TeamLINQ.*` properties the plugin reads first while
-  its TeamLINQ setting is on (ADR 0052); `{code}` in a wheel family is `wheel_codes` (FL, FR, RL, RR).
+  A mapping's `teamlinq` lists the `LovelyPlugin.TeamLINQ.*` properties of the TeamLINQ source,
+  read first when it is the primary source and otherwise only where Pitrig has no value (ADR 0052);
+  `{code}` in a wheel family is `wheel_codes` (FL, FR, RL, RR).
 - `led_font` — `fonts/led_bitmap_font.json` (four faces as rows of `#` and
   space) → `firmware/components/led/include/led_font_generated.hpp` and
   `configurator/src/shared/led-font.ts`; both sides need the same glyphs.

@@ -58,6 +58,12 @@ namespace Pitrig.SimHub
             for (var channel = 0; channel < samples.Length; channel += 1) samples[channel] = new List<double>();
         }
 
+        public void Reset()
+        {
+            foreach (var list in samples) list.Clear();
+            Array.Clear(means, 0, means.Length);
+        }
+
         public static bool Covers(FieldComputation computation)
         {
             return Channels.ContainsKey(computation);
@@ -65,8 +71,8 @@ namespace Pitrig.SimHub
 
         public double? Mean(TelemetryState state, FieldComputation computation)
         {
-            var channel = Channels[computation];
-            return Shared(state, channel) ?? means[channel];
+            return TeamLinq.First(state, Channels[computation], (shared, channel) => Shared(shared, channel),
+                (own, channel) => own.Averages.means[channel]);
         }
 
         private static double? Shared(TelemetryState state, int channel)

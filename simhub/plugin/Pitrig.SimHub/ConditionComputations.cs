@@ -65,7 +65,12 @@ namespace Pitrig.SimHub
 
         private static double Zone(TelemetryState state, int zone)
         {
-            if (TeamLinq.Positive(state, SharedZones[zone]) is double shared) return shared;
+            return TeamLinq.First(state, zone, (shared, index) => TeamLinq.Positive(shared, SharedZones[index]),
+                (own, index) => OwnZone(own, index)) ?? 0;
+        }
+
+        private static double OwnZone(TelemetryState state, int zone)
+        {
             var status = state.Status;
             switch (zone)
             {

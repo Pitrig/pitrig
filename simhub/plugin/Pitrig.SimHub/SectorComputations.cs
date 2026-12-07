@@ -6,9 +6,9 @@ namespace Pitrig.SimHub
 {
     internal static class SectorComputations
     {
-        private const string Lmu = "LMU";
+        internal const string Lmu = "LMU";
         private const string Scoring = "DataCorePlugin.GameRawData.PlayerNativeScoring.";
-        private const double FinishedLapHoldMs = 5000;
+        private const double FinishedLapHoldMs = 6000;
         private const int LastSector = 3;
         private const string RaceSession = "race";
 
@@ -44,7 +44,7 @@ namespace Pitrig.SimHub
             double total = 0;
             for (var sector = 1; sector <= 3; sector++)
             {
-                var best = Best(state, sector);
+                var best = OptimalSector(state, sector);
                 if (best == null) return null;
                 total += best.Value;
             }
@@ -98,7 +98,12 @@ namespace Pitrig.SimHub
         private static double? Current(TelemetryState state, int sector)
         {
             if (sector >= LastSector) return null;
-            if (TeamLinq.Seconds(state, "Session.S" + sector + "Time") is double shared) return shared;
+            return TeamLinq.First(state, sector, (shared, index) => TeamLinq.Seconds(shared, "Session.S" + index + "Time"),
+                (own, index) => OwnCurrent(own, index));
+        }
+
+        private static double? OwnCurrent(TelemetryState state, int sector)
+        {
             if (state.GameName == Lmu)
             {
                 return sector == 1
@@ -110,7 +115,17 @@ namespace Pitrig.SimHub
 
         private static double? Last(TelemetryState state, int sector)
         {
-            if (TeamLinq.Seconds(state, "Session.S" + sector + "LastTime") is double shared) return shared;
+            return TeamLinq.First(state, sector, (shared, index) => TeamLinq.Seconds(shared, "Session.S" + index + "LastTime"),
+                (own, index) => OwnLast(own, index));
+        }
+
+        internal static double? LmuLastLapSeconds(TelemetryState state)
+        {
+            return Positive(Scored(state, "mLastLapTime"));
+        }
+
+        internal static double? OwnLast(TelemetryState state, int sector)
+        {
             if (state.GameName == Lmu)
             {
                 switch (sector)
@@ -137,7 +152,25 @@ namespace Pitrig.SimHub
 
         private static double? Best(TelemetryState state, int sector)
         {
-            if (TeamLinq.Seconds(state, "Session.S" + sector + "BestTime") is double shared) return shared;
+            return TeamLinq.First(state, sector, (shared, index) => TeamLinq.Seconds(shared, "Session.S" + index + "BestTime"),
+                (own, index) => OwnBest(own, index));
+        }
+
+        private static double? OptimalSector(TelemetryState state, int sector)
+        {
+            return TeamLinq.First(state, sector, (shared, index) => TeamLinq.Seconds(shared, "Session.S" + index + "BestTime"),
+                (own, index) => own.GameName == Lmu
+                    ? Faster(own.SectorBests.Best(index), OwnBest(own, index))
+                    : OwnBest(own, index));
+        }
+
+        private static double? Faster(double? one, double? other)
+        {
+            return one == null ? other : other == null ? one : Math.Min(one.Value, other.Value);
+        }
+
+        private static double? OwnBest(TelemetryState state, int sector)
+        {
             if (state.GameName == Lmu)
             {
                 switch (sector)

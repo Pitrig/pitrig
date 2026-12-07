@@ -70,7 +70,7 @@ namespace Pitrig.SimHub
                 case FieldComputation.DamageRepairRight:
                     return ConditionComputations.ZoneRepairTime(state, 3);
                 case FieldComputation.DamageHits:
-                    return (double)state.Hits.Count;
+                    return state.Hits.Shown(state.Now);
                 case FieldComputation.FlagBits:
                     return FlagBits.Value(state);
                 case FieldComputation.TrackCondition:
@@ -172,7 +172,7 @@ namespace Pitrig.SimHub
                 case FieldComputation.PenaltyType:
                     return state.Penalties.Type(state);
                 case FieldComputation.CheckeredShown:
-                    return status == null ? (bool?)null : state.CheckeredShown;
+                    return status == null ? (bool?)null : state.Finish.CheckeredShown;
                 case FieldComputation.ClassPosition:
                     return RaceComputations.ClassPosition(state);
                 case FieldComputation.ClassPositionsGained:
@@ -231,6 +231,11 @@ namespace Pitrig.SimHub
             {
                 return null;
             }
+        }
+
+        public static double? Positive(double? value)
+        {
+            return value > 0 ? value : null;
         }
 
         public static int Integer(object value)

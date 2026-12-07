@@ -518,6 +518,11 @@
       "default": "next_event",
       "doc": "How long a raised page stays away once a button dismisses it. next_event brings it back the next time its trigger fires anew: a value that changes again, or a comparison that stops holding and then holds again. timed keeps it away for dismiss_ms whatever happens. session keeps it away until the board restarts or the game starts a new session."
     },
+    "SlotDurationFrom": {
+      "json_values": ["rule_end", "rule_start"],
+      "default": "rule_end",
+      "doc": "Where duration_ms of a conditions page starts to count. rule_end keeps the page up while a rule holds and for duration_ms after it stops. rule_start keeps it up for duration_ms from the moment a rule starts to hold, takes it down then even if the rule still holds, and raises it again only after the rules stop holding and then hold again, which is what a popup over a lap or a penalty wants."
+    },
     "ControlTrigger": {
       "json_values": ["conditions", "telemetry_idle"],
       "default": "conditions",
@@ -1118,7 +1123,8 @@
         { "name": "loop_while", "kind": "bool", "default": false, "doc": "Keeps this loop page in the sequence a tap cycles only while one of its conditions over source holds, so a page for data the game does not send drops out of the cycle and the slot moves on when it is showing. Needs in_loop, no trigger, a source and at least one condition; another loop page without it must remain." },
         { "name": "trigger", "kind": "enum", "enum": "SlotTrigger" },
         { "name": "source", "kind": "struct", "struct": "ValueSourceConfiguration", "doc": "Telemetry this page watches. Required by both triggers and by loop_while, and rejected without one, so a binding never sits unread." },
-        { "name": "duration_ms", "kind": "uint16", "default": 0, "maximum": "kMaximumHoldMs", "doc": "How long the page stays up after its event fires, after which the slot returns to whichever loop page was last selected. Required by value_changed, which would otherwise show a single frame; with conditions, 0 keeps the page up only while a rule holds. Bounded like a styling hold." },
+        { "name": "duration_ms", "kind": "uint16", "default": 0, "maximum": "kMaximumHoldMs", "doc": "How long the page stays up after its event fires, after which the slot returns to whichever loop page was last selected. Required by value_changed, which would otherwise show a single frame; with conditions, 0 keeps the page up only while a rule holds, and duration_from says where the time counts from. Bounded like a styling hold." },
+        { "name": "duration_from", "kind": "enum", "enum": "SlotDurationFrom", "doc": "Where duration_ms counts from on a conditions page. rule_start needs the conditions trigger and duration_ms above 0, and is rejected otherwise." },
         { "name": "change_step", "kind": "float", "default": 0, "doc": "What value_changed counts as a change: the watched value divided by this and rounded has to move, so 1 watches whole degrees of a temperature that arrives in tenths. 0 counts every change. Never negative, and carried only by value_changed." },
         { "name": "dismiss", "kind": "enum", "enum": "SlotDismiss", "doc": "What a dismiss_page button does to this page while it is raised: how long it then stays away. Only a page with a trigger is ever raised, so on any other page this is never read." },
         { "name": "dismiss_ms", "kind": "uint32", "default": 0, "maximum": "kMaximumDismissMs", "doc": "How long a timed dismissal keeps the page away. Required by timed and rejected by the other dismissals." },

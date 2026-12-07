@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using GameReaderCommon;
 
 namespace Pitrig.SimHub
@@ -12,9 +11,7 @@ namespace Pitrig.SimHub
         internal const int StatusSessionBest = 3;
         private const int StatusInvalid = 4;
         private const string AllTimeBestLiveDelta = "PersistantTrackerPlugin.AllTimeBestLiveDeltaSeconds";
-        private const string IracingGame = "IRacing";
-        private const int LeaderPosition = 1;
-        private const string IracingLapsRemaining = "DataCorePlugin.GameRawData.Telemetry.SessionLapsRemain";
+        private const string SharedAllTimeDelta = "LapTime.AllTimeBestLiveDeltaSeconds";
 
         public static double? LiveDelta(TelemetryState state)
         {
@@ -24,8 +21,8 @@ namespace Pitrig.SimHub
         public static double? AllTimeLiveDelta(TelemetryState state)
         {
             if (Computed.Seconds(state.Status?.AllTimeBest) == null) return null;
-            if (TeamLinq.Number(state, "LapTime.AllTimeBestLiveDeltaSeconds") is double shared && shared != 0) return shared * 1000;
-            return Computed.Number(state.Manager.GetPropertyValue(AllTimeBestLiveDelta)) * 1000;
+            return TeamLinq.First(state, SharedAllTimeDelta, (shared, name) => TeamLinq.Signed(shared, name),
+                (own, name) => Computed.Number(own.Manager.GetPropertyValue(AllTimeBestLiveDelta))) * 1000;
         }
 
         public static double? LiveDeltaSeconds(TelemetryState state)
@@ -97,40 +94,7 @@ namespace Pitrig.SimHub
 
         public static double? LapsRemaining(TelemetryState state)
         {
-            var status = state.Status;
-            if (status == null) return null;
-            if (status.TotalLaps > 0) return RaceLapsRemaining(state);
-            return LapsToFlag(state);
-        }
-
-        public static double? LapsToFlag(TelemetryState state)
-        {
-            var status = state.Status;
-            var lap = LapSeconds(state);
-            if (status == null || lap == null) return null;
-            var left = status.SessionTimeLeft.TotalSeconds;
-            if (left <= 0) return 1;
-            var driven = state.LapTimerStale ? 0 : status.CurrentLapTime.TotalSeconds;
-            var toLine = Math.Max(lap.Value - driven, 0);
-            return 1 + Math.Ceiling(Math.Max(left - toLine, 0) / lap.Value);
-        }
-
-        public static double? LeaderLapsToFlag(TelemetryState state)
-        {
-            var status = state.Status;
-            var player = state.Player;
-            var leader = status?.Opponents?.FirstOrDefault(car => car.Position == LeaderPosition);
-            if (leader == null || player == null || leader.IsPlayer) return null;
-            var pace = Computed.Seconds(leader.BestLapTime) ?? Computed.Seconds(leader.LastLapTime);
-            if (!(pace > 0) || !leader.CurrentLapHighPrecision.HasValue || !player.CurrentLapHighPrecision.HasValue) return null;
-            var left = status.SessionTimeLeft.TotalSeconds;
-            var leaderAt = leader.CurrentLapHighPrecision.Value;
-            var leaderToLine = (Math.Ceiling(leaderAt) - leaderAt) * pace.Value;
-            var leaderFinish = Math.Ceiling(leaderAt) + (left <= leaderToLine ? 0 : Math.Ceiling((left - leaderToLine) / pace.Value));
-            var playerAt = player.CurrentLapHighPrecision.Value;
-            var behind = Math.Floor(leaderAt - playerAt);
-            var playerFinish = leaderFinish - behind;
-            return Math.Max(Math.Ceiling(playerFinish - playerAt), 1);
+            return state.Status == null ? null : state.Target.Laps;
         }
 
         public static double? DistanceRemaining(StatusDataBase status)
@@ -139,12 +103,6 @@ namespace Pitrig.SimHub
             var position = status?.TrackPositionPercent ?? double.NaN;
             if (!(length > 0) || double.IsNaN(position)) return null;
             return length * (1 - Math.Min(Math.Max(position, 0), 1));
-        }
-
-        public static double? RaceLapsRemaining(TelemetryState state)
-        {
-            if (state.GameName == IracingGame) return Computed.Number(state.Manager.GetPropertyValue(IracingLapsRemaining));
-            return state.Status?.RemainingLaps;
         }
 
         public static double? LapSeconds(TelemetryState state)

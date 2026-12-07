@@ -690,6 +690,7 @@
         "loopWhile": "Mantiene esta página en el ciclo solo mientras se cumpla una de sus reglas, así que una página con datos que el juego no envía sale del ciclo. Otra página debe quedar en el ciclo sin esta opción.",
         "trigger": "Lo que hace aparecer esta página automáticamente, por encima del ciclo. Sin disparador, solo se llega a la página tocando el slot.",
         "duration": "Cuánto tiempo se queda visible la página. Un disparador de cambio de valor la necesita; con reglas, cero muestra la página solo mientras se cumple una regla.",
+        "durationFrom": "Desde cuándo cuenta la duración: mientras se cumple una regla y después durante la duración (rule_end), o durante la duración desde el momento en que una regla empieza a cumplirse (rule_start). Con rule_start la página se retira al acabar el tiempo aunque la regla siga cumpliéndose, y vuelve solo cuando las reglas dejan de cumplirse y se cumplen de nuevo. Necesita una duración mayor que 0.",
         "homeAfter": "Cuánto tiempo sin toques ni botones que actúen sobre este slot antes de que vuelva a su primera página del ciclo. Con 0 no vuelve nunca.",
         "dismiss": "Cuánto tiempo se mantiene oculta esta página cuando un botón la descarta: hasta que su disparador se vuelve a activar (next_event), durante un tiempo fijo (timed) o hasta que vuelve a empezar la sesión (session).",
         "changeStep": "Qué cuenta como cambio: el valor vigilado tiene que pasar a otro paso de este tamaño, así que 1 vigila grados enteros de una temperatura que llega en décimas. 0 cuenta cada cambio."
@@ -804,6 +805,7 @@
       "loopWhile": "Solo mientras se cumpla una regla",
       "trigger": "Disparador",
       "duration": "Duración",
+      "durationFrom": "Contado desde",
       "threshold": "Umbral",
       "closeThisSlot": "Cerrar este slot",
       "editPagesOnTheCanvas": "Editar las páginas en el lienzo",
@@ -2890,6 +2892,7 @@
       "sourceOfLabelUsesTheLap2": "El origen {number} de {label} usa el cronómetro de vuelta con «{binding}»; el cronómetro sustituye a «{lapTimer}».",
       "whereDismissesForATime": "{where} necesita dismiss_ms con un descarte temporizado, y ningún dismiss_ms en otro caso.",
       "whereCountsANegativeStep": "{where} fija un paso de cambio menor que 0.",
+      "whereCountsFromARuleStart": "{where} cuenta su duración desde el inicio de una regla, lo que necesita un disparador de comparación y una duración mayor que 0.",
       "whereStepsWithoutAChange": "{where} fija un paso de cambio, pero solo lo lee una página que aparece con un cambio."
     },
     "widgetValues": {
@@ -3111,6 +3114,7 @@
       "buttonsFull": "Todos los botones están en uso: {count}. Quita uno primero.",
       "actionsFull": "Un dashboard admite como máximo {count} acciones. Quita una primero.",
       "holdOnly": "Solo mientras se mantiene",
+      "holdOnlyOutOfLoop": "Esta página está fuera del ciclo, así que un botón solo la muestra mientras se mantiene.",
       "options": "Opciones: {action}"
     },
     "miniScreen": {
@@ -3323,12 +3327,15 @@
       "restore": "Restaurar {value}",
       "lovely": "Datos del Lovely Plugin",
       "lovelyHint": "Vuelta estimada y delta, presión y temperatura de neumáticos, y combustible.",
-      "lovelyUse": "Usar",
+      "lovelyPrimary": "Fuente principal",
+      "lovelyPrimaryPitrig": "Pitrig",
+      "lovelyPrimaryLovely": "Lovely Plugin",
       "lovelyDisabled": "Desactivado en SimHub en Add/remove features. Estos valores vienen de SimHub.",
-      "lovelyOff": "No se usa. Estos valores vienen de SimHub.",
-      "lovelyIdle": "Listo. Estos valores vendrán de Lovely al conducir.",
+      "lovelyIdlePitrig": "Listo. Al conducir, primero Pitrig; lo que falte viene de Lovely.",
+      "lovelyIdleLovely": "Listo. Al conducir, primero Lovely; lo que falte viene de Pitrig.",
       "lovelyEmpty": "Lovely no envía nada ahora. Estos valores vienen de SimHub.",
-      "lovelyWorking": "Funciona. Lo que Lovely no envía viene de SimHub.",
+      "lovelyWorkingPitrig": "Funciona. Primero Pitrig; lo que falte viene de Lovely.",
+      "lovelyWorkingLovely": "Funciona. Primero Lovely; lo que falte viene de Pitrig.",
       "limits": "De {minimum} a {maximum}"
     },
     "about": {

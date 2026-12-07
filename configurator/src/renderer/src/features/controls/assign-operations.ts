@@ -8,6 +8,7 @@ import { arrayOf } from '@shared/configuration-access'
 import { PAGE_ACTIONS, SCREEN_ACTIONS, SLOT_ACTIONS } from '@shared/control-actions'
 import type { DeviceConfiguration } from '@shared/device'
 import { ensureControls } from '@/features/configuration/dashboard-editor'
+import { holdsOnly } from './action-rows'
 import { HELD_BY, isHeldAction, keyOfBinding, targetOf, type ActionTarget } from './action-targets'
 import {
   buttonAt,
@@ -18,6 +19,7 @@ import {
   sourcesOf,
   type Chip
 } from './assign-model'
+import { blocksOf } from './blocks'
 import { watchedButtons } from './watched-buttons'
 
 export type Problem = 'buttons' | 'actions'
@@ -85,8 +87,18 @@ function releaseIfIdle(configuration: DeviceConfiguration, number: number): void
   if (idle && buttons && number <= buttons.length) buttons[number - 1] = {}
 }
 
-function newBinding(target: ActionTarget, number: number, template: ControlBinding | undefined): ControlBinding {
-  const held = template?.action !== undefined && isHeldAction(template.action)
+function heldOnlyIn(configuration: DeviceConfiguration, target: ActionTarget): boolean {
+  if (target.action !== 'show_page') return false
+  return holdsOnly(target, blocksOf(configuration).find((block) => block.id === target.slot))
+}
+
+function newBinding(
+  target: ActionTarget,
+  number: number,
+  template: ControlBinding | undefined,
+  heldOnly: boolean
+): ControlBinding {
+  const held = template?.action !== undefined ? isHeldAction(template.action) : heldOnly
   const binding: ControlBinding = {
     button: number,
     action: held ? (HELD_BY[target.action] ?? target.action) : target.action
@@ -127,7 +139,7 @@ function addBinding(
   }
   const list = bindingList(configuration)
   if (list.length >= MAXIMUM_CONTROL_BINDINGS) return 'actions'
-  list.push(newBinding(target, number, rowBindings(configuration, key)[0]))
+  list.push(newBinding(target, number, rowBindings(configuration, key)[0], heldOnlyIn(configuration, target)))
   return undefined
 }
 

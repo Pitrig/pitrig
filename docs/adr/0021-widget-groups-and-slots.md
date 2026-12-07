@@ -183,7 +183,9 @@ car and starts reading as a stuck dashboard. `value_changed` requires one — a
 momentary trigger with no duration is a page that never appears — while
 `conditions` may leave it at zero and hold the page exactly as long as a rule
 matches. Re-firing restarts the duration, so a trigger that keeps going keeps its
-page up.
+page up. A `conditions` page with `duration_from: rule_start` fires only when its
+rules start to match, so its duration counts from that moment and a rule that
+keeps matching does not keep the page up.
 
 Priority among triggered pages is **document order**: the first page whose event
 is live wins. There is no rank field, because the array is already an order and

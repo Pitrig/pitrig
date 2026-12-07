@@ -3,7 +3,7 @@ import { type FontSpec, type TextAlignment, type WidgetConfiguration } from '@sh
 import { type TelemetryValue, UNAVAILABLE, conditionValue } from '@shared/telemetry-value'
 import { type AuthoredStyle, type ResolvedStyle, type StyledFrame, blinkVisible, matchedCondition, resolveWidgetStyle } from '@shared/widget-style'
 import { previewFontFamily } from '@/features/font-library/font-face-store'
-import { liveElapsedMs, readLiveValue, telemetryIsLive } from '@/features/telemetry/live-telemetry'
+import { liveElapsedMs, readLiveValue, telemetryIsCurrent, telemetryIsLive } from '@/features/telemetry/live-telemetry'
 import { DEFAULT_BORDER_COLOR, DEFAULT_FILL_COLOR, DEFAULT_TEXT_COLOR } from './preview-theme'
 import { readSampleValue } from './sample-values'
 import { type GlyphMetrics, measureGlyphs } from './text-metrics'
@@ -38,7 +38,8 @@ export const SAMPLE_PREVIEW_VALUES: PreviewValues = valuesFrom(
 )
 
 export function canvasValues(revision: number, sampled: boolean): PreviewValues {
-  return sampled && !telemetryIsLive() ? SAMPLE_PREVIEW_VALUES : createLiveValues(revision)
+  if (telemetryIsCurrent() || (!sampled && !telemetryIsLive())) return createLiveValues(revision)
+  return sampled ? SAMPLE_PREVIEW_VALUES : createPreviewValues()
 }
 
 interface RuleState {

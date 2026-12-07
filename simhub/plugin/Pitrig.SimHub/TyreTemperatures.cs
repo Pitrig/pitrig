@@ -51,7 +51,8 @@ namespace Pitrig.SimHub
 
         public static double? Shown(TelemetryState state, int wheel)
         {
-            return TeamLinq.Positive(state, SharedTemperatures[wheel]) ?? Reading(state, wheel);
+            return TeamLinq.First(state, wheel, (shared, index) => TeamLinq.Positive(shared, SharedTemperatures[index]),
+                (own, index) => Computed.Positive(Reading(own, index)));
         }
 
         public static double? Reading(TelemetryState state, int wheel)

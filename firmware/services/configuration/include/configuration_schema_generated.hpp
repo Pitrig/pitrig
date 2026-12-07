@@ -632,12 +632,13 @@ inline constexpr std::array<std::string_view, 19> kShapeWidgetConfigurationKeys{
     "widgets",
 }};
 
-inline constexpr std::array<std::string_view, 10> kSlotPageConfigurationKeys{{
+inline constexpr std::array<std::string_view, 11> kSlotPageConfigurationKeys{{
     "in_loop",
     "loop_while",
     "trigger",
     "source",
     "duration_ms",
+    "duration_from",
     "change_step",
     "dismiss",
     "dismiss_ms",

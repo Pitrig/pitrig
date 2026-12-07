@@ -98,6 +98,22 @@ bool Controller::dismissal_holds(Page& page, const bool fires) {
   return false;
 }
 
+void Controller::rebase(const Slot& slot) {
+  for (std::uint8_t offset = 0; offset < slot.page_count; ++offset) {
+    Page& page = pages_[slot.first_page + offset];
+    if (page.read == nullptr) {
+      continue;
+    }
+    if (page.trigger == configuration::SlotTrigger::value_changed) {
+      const std::optional<double> value = compared(page);
+      page.last_value = value.value_or(page.last_value);
+      page.has_last = value.has_value();
+    } else if (page.trigger == configuration::SlotTrigger::conditions) {
+      page.holding = matches(page);
+    }
+  }
+}
+
 Controller::Slot* Controller::find(const std::size_t index) {
   for (std::size_t slot = 0; slot < count_; ++slot) {
     if (slots_[slot].index == index) {

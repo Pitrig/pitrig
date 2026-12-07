@@ -26,10 +26,8 @@ void LapTimer::advance_to(const std::int64_t now_us) {
     return;
   }
 
-  const std::int64_t last_arrival_us =
-      telemetry_reader_ != nullptr ? telemetry_reader_->last_arrival_us() : 0;
   const std::int64_t telemetry_deadline_us =
-      std::max(state_.last_telemetry_clock_us, last_arrival_us) + state_.telemetry_timeout_us;
+      state_.last_telemetry_clock_us + state_.telemetry_timeout_us;
   const std::int64_t effective_now_us =
       std::min(std::max(now_us, state_.last_clock_us), telemetry_deadline_us);
   const std::int64_t elapsed_us = effective_now_us - state_.last_clock_us;

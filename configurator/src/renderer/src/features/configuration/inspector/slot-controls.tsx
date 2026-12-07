@@ -2,6 +2,7 @@ import {
   MAXIMUM_DISMISS_MS,
   MAXIMUM_IDLE_RETURN_MS,
   SLOT_DISMISS_VALUES,
+  SLOT_DURATION_FROM_VALUES,
   type SlotPageConfiguration,
   type SlotWidgetConfiguration
 } from '@shared/configuration-schema'
@@ -96,5 +97,31 @@ export function DismissFields({
         />
       ) : null}
     </>
+  )
+}
+
+export function DurationFromField({
+  page,
+  change
+}: {
+  page: SlotPageConfiguration
+  change: (mutation: (next: SlotPageConfiguration) => void) => void
+}): React.JSX.Element {
+  return (
+    <SelectField
+      label={t('inspector.slotPagesEditor.durationFrom')}
+      hint={t('inspector.hints.slot.durationFrom')}
+      value={page.duration_from ?? 'rule_end'}
+      options={SLOT_DURATION_FROM_VALUES}
+      disabledOptions={page.duration_ms ? undefined : ['rule_start']}
+      modified={authored(page.duration_from, 'rule_end')}
+      onReset={() => change((next) => { delete next.duration_from })}
+      onChange={(value) =>
+        change((next) => {
+          if (value === 'rule_end') delete next.duration_from
+          else next.duration_from = value
+        })
+      }
+    />
   )
 }

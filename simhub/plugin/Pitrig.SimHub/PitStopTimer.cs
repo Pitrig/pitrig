@@ -2,26 +2,44 @@ namespace Pitrig.SimHub
 {
     internal sealed class PitStopTimer
     {
-        private double? enteredAt;
+        private bool cameFromTrack;
+        private double? stopMs;
+        private double? lastTickAt;
 
         public double? LastMs { get; private set; }
 
         public void Reset()
         {
-            enteredAt = null;
+            cameFromTrack = false;
+            stopMs = null;
+            lastTickAt = null;
             LastMs = null;
         }
 
-        public void Update(bool inPitLane, double now)
+        public void Suspend()
         {
-            if (inPitLane)
+            lastTickAt = null;
+        }
+
+        public void Update(bool inPitLane, bool paused, double now)
+        {
+            var step = lastTickAt == null ? 0 : now - lastTickAt.Value;
+            lastTickAt = now;
+            if (paused)
             {
-                if (enteredAt == null) enteredAt = now;
+                cameFromTrack = false;
                 return;
             }
-            if (enteredAt == null) return;
-            LastMs = now - enteredAt.Value;
-            enteredAt = null;
+            if (!inPitLane)
+            {
+                if (stopMs != null) LastMs = stopMs;
+                stopMs = null;
+                cameFromTrack = true;
+                return;
+            }
+            if (stopMs != null) stopMs += step;
+            else if (cameFromTrack) stopMs = 0;
+            cameFromTrack = false;
         }
     }
 }

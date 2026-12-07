@@ -118,6 +118,7 @@ priority. See [ADR 0021](adr/0021-widget-groups-and-slots.md).
 | `source` | object | Telemetry binding the trigger watches. Required by both triggers. |
 | `conditions` | array ≤4 | `op`, `value`. First match raises the page. For `trigger: conditions` only. |
 | `duration_ms` | 0..10000 | How long the page stays up after its event fires. Required by `value_changed`; with `conditions`, 0 holds the page only while a rule matches. |
+| `duration_from` | `rule_end`, `rule_start` | Where a `conditions` page counts `duration_ms` from. `rule_end`, the default, holds the page while a rule matches and for `duration_ms` after. `rule_start` holds it for `duration_ms` from the moment a rule starts to match, takes it down then even if the rule still matches, and raises it again only after the rules stop matching and match again. `rule_start` needs `trigger: conditions` and `duration_ms` above 0. |
 | `change_step` | ≥ 0 | What `value_changed` counts as a change: the value divided by it and rounded must move, so 1 watches whole degrees. 0, the default, counts every change. |
 | `dismiss` | `next_event`, `timed`, `session` | How long a raised page stays away once a button dismisses it: until its trigger fires anew, for `dismiss_ms`, or until the board restarts or a session starts again. |
 | `dismiss_ms` | 0..600000 | How long a `timed` dismissal lasts. Required by `timed`, rejected by the others. |
@@ -127,7 +128,9 @@ one seen, which is what makes a momentary aid such as ABS or traction control
 readable without naming a threshold. The comparison is exact, so it suits
 booleans and discrete levels rather than a float that drifts. The first reading
 is what a change is measured against rather than a change in itself, so a slot
-does not flash its alerts at startup.
+does not flash its alerts at startup. While a screen is hidden its slots do not
+watch their pages; when it shows again they start from the values of that
+moment, so what happened while it was hidden raises nothing.
 
 These rules are deliberately separate from the styling `conditions` every widget
 has: which page a slot shows and how a widget is painted are different questions
@@ -360,7 +363,9 @@ conversions, tyre pressure starting in psi, and writes nothing else. Its "as in
 SimHub" choice writes `unit` instead, a units field such as `units.temperature`:
 the conversion that field's value picks replaces `scale` and `offset`, so the
 number follows the unit SimHub shows while every rule stays in the catalog's
-unit. `significant` keeps at most that many digits by dropping decimals as the
+unit. A unit whose numbers come out more than about three times smaller than the
+catalog's shows at least one decimal, more than about thirty times smaller at least
+two: bar keeps two, psi and gallons one. `significant` keeps at most that many digits by dropping decimals as the
 value grows: `decimals: 2` with `significant: 3` gives 5.23, 23.5 and 235. The
 transform accepts every numeric binding and also a text binding whose source
 parses as a plain number. A source that does not parse renders the placeholder,

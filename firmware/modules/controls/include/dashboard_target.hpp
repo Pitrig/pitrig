@@ -22,6 +22,7 @@ struct DashboardCommand {
   std::uint8_t screen{};
   std::uint8_t slot{};
   std::uint8_t page{};
+  bool by_rule{};
 };
 
 class DashboardTarget {
@@ -30,6 +31,7 @@ class DashboardTarget {
 
   virtual bool post(const DashboardCommand& command) = 0;
   [[nodiscard]] virtual std::uint8_t active_screen() const = 0;
+  [[nodiscard]] virtual bool shown_by_rule() const = 0;
   virtual void set_backlight(std::uint8_t percent) = 0;
 };
 

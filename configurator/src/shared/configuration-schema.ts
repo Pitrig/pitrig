@@ -175,6 +175,9 @@ export const CONTROL_ACTION_VALUES: readonly ControlAction[] = ['next_screen', '
 export type SlotDismiss = 'next_event' | 'timed' | 'session'
 export const SLOT_DISMISS_VALUES: readonly SlotDismiss[] = ['next_event', 'timed', 'session']
 
+export type SlotDurationFrom = 'rule_end' | 'rule_start'
+export const SLOT_DURATION_FROM_VALUES: readonly SlotDurationFrom[] = ['rule_end', 'rule_start']
+
 export type ControlTrigger = 'conditions' | 'telemetry_idle'
 export const CONTROL_TRIGGER_VALUES: readonly ControlTrigger[] = ['conditions', 'telemetry_idle']
 
@@ -775,6 +778,7 @@ export interface SlotPageConfiguration {
   trigger?: SlotTrigger
   source?: ValueSourceConfiguration
   duration_ms?: number
+  duration_from?: SlotDurationFrom
   change_step?: number
   dismiss?: SlotDismiss
   dismiss_ms?: number
@@ -1008,7 +1012,7 @@ export const SCHEMA_OBJECT_KEYS: Record<string, readonly string[]> = {
   TableWidgetConfiguration: ['type', 'id', 'placement', 'z_index', 'padding', 'border', 'title', 'background_color', 'background_grad_color', 'background_grad_dir', 'background_inset_px', 'fill_corners', 'action', 'condition_source', 'color_ramp', 'conditions', 'rows', 'columns', 'row_height_px', 'row_gap_px', 'row_color', 'player_cell', 'player_row_color', 'player_text_color', 'class_cell', 'class_1_color', 'class_2_color', 'class_3_color', 'class_4_color'],
   TrackMapWidgetConfiguration: ['type', 'id', 'placement', 'z_index', 'padding', 'border', 'title', 'background_color', 'background_grad_color', 'background_grad_dir', 'background_inset_px', 'fill_corners', 'action', 'condition_source', 'color_ramp', 'conditions', 'line_color', 'line_width_px', 'sector_mark_color', 'pit_lane_color', 'finish_line_color', 'car_color', 'car_size_px', 'player_color', 'player_size_px', 'player_border_color', 'ahead_color', 'behind_color', 'lapping_color', 'lapped_color', 'pit_car_color', 'class_1_color', 'class_2_color', 'class_3_color', 'class_4_color', 'fit_rotation', 'rotation_deg', 'refresh_ms', 'view', 'follow_zoom_percent', 'source', 'zoom_out_from', 'zoom_out_to', 'zoom_out_percent', 'position_color', 'player_position_color', 'position_font'],
   ShapeWidgetConfiguration: ['type', 'id', 'placement', 'z_index', 'padding', 'border', 'title', 'background_color', 'background_grad_color', 'background_grad_dir', 'background_inset_px', 'fill_corners', 'action', 'condition_source', 'color_ramp', 'conditions', 'kind', 'clip_children', 'widgets'],
-  SlotPageConfiguration: ['in_loop', 'loop_while', 'trigger', 'source', 'duration_ms', 'change_step', 'dismiss', 'dismiss_ms', 'conditions', 'widgets'],
+  SlotPageConfiguration: ['in_loop', 'loop_while', 'trigger', 'source', 'duration_ms', 'duration_from', 'change_step', 'dismiss', 'dismiss_ms', 'conditions', 'widgets'],
   SlotWidgetConfiguration: ['type', 'id', 'placement', 'z_index', 'padding', 'border', 'title', 'background_color', 'background_grad_color', 'background_grad_dir', 'background_inset_px', 'fill_corners', 'action', 'condition_source', 'color_ramp', 'conditions', 'clip_children', 'home_after_ms', 'pages'],
   ScreenConfiguration: ['id', 'background_color', 'in_loop', 'widgets'],
   LayerScreen: ['screen', 'x', 'y'],

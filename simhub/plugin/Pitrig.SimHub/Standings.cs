@@ -115,7 +115,7 @@ namespace Pitrig.SimHub
             var classmates = RacePlaces.Classmates(cars, player);
             inClass = Build(classmates, player, car => RacePlaces.PlaceIn(classmates, car), indices, racing, true);
             fastest = Fastest(cars, player, indices);
-            table = Table(cars, player, indices, racing);
+            table = Table(cars, player, indices, racing, fastest == null ? TableRows : TableRows - 1);
             relative = Relative(cars, player, indices);
             if (fastest != null)
             {
@@ -175,12 +175,15 @@ namespace Pitrig.SimHub
                 .Select(group => new
                 {
                     Name = group.Key,
-                    Best = group.Select(car => Computed.Seconds(car.BestLapTime)).Min() ?? double.MaxValue
+                    Best = group.Select(car => Computed.Seconds(car.BestLapTime)).Min(),
+                    Front = group.Min(car => Place(car))
                 })
-                .OrderBy(entry => entry.Best)
                 .ToList();
             var indices = new Dictionary<string, int>();
             if (classes.Count < 2) return indices;
+            classes = classes.All(entry => entry.Best != null)
+                ? classes.OrderBy(entry => entry.Best).ToList()
+                : classes.OrderBy(entry => entry.Front).ToList();
             for (var rank = 0; rank < classes.Count; rank++)
             {
                 indices[classes[rank].Name] = Math.Min(rank + 1, ClassColours);

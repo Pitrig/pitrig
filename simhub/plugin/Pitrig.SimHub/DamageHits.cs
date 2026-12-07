@@ -10,8 +10,22 @@ namespace Pitrig.SimHub
 
         private double? last;
         private double? lastRise;
+        private double? resetAt;
 
         public uint Count { get; private set; }
+
+        public void Reset(double now)
+        {
+            last = null;
+            lastRise = null;
+            Count = 0;
+            resetAt = now;
+        }
+
+        public double? Shown(double now)
+        {
+            return resetAt != null && now - resetAt.Value < QuietMs ? null : (double?)Count;
+        }
 
         public void Update(TelemetryState state)
         {

@@ -124,9 +124,9 @@ namespace Pitrig.SimHub
 
         private static string Laps(Opponent car, Opponent player, bool isAhead)
         {
-            if (car.CurrentLap == null || player.CurrentLap == null) return null;
-            var difference = car.CurrentLap.Value - player.CurrentLap.Value;
-            return (isAhead ? "+" : "-") + Math.Abs(difference).ToString(CultureInfo.InvariantCulture) + "L";
+            if (!car.CurrentLapHighPrecision.HasValue || !player.CurrentLapHighPrecision.HasValue) return null;
+            var laps = Math.Floor(Math.Abs(car.CurrentLapHighPrecision.Value - player.CurrentLapHighPrecision.Value));
+            return (isAhead ? "+" : "-") + laps.ToString(CultureInfo.InvariantCulture) + "L";
         }
 
         private static string Status(double? time, double? sessionBest)

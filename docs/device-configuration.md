@@ -222,7 +222,8 @@ because without one it has nothing to draw.
 
 The canvas draws live telemetry whenever the [SimHub plugin](simhub-plugin.md)
 answers the bridge the Protocol page shows, with the widget's `unavailable_text`
-for a value the stream does not carry, and sample values when it is not (a
+for a value the stream does not carry, and sample values when it is not or has
+sent nothing for the board's two-second idle time (a
 switch in the canvas status bar turns them into each source's zero placeholder).
 While the
 configurator holds a board the bridge forwards the plugin's stream to it

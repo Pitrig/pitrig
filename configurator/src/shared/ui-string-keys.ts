@@ -251,6 +251,7 @@ export type UiStringKey =
   | 'controls.assign.guideStart'
   | 'controls.assign.guideStep'
   | 'controls.assign.holdOnly'
+  | 'controls.assign.holdOnlyOutOfLoop'
   | 'controls.assign.notNow'
   | 'controls.assign.number'
   | 'controls.assign.options'
@@ -1171,6 +1172,7 @@ export type UiStringKey =
   | 'inspector.hints.slot.changeStep'
   | 'inspector.hints.slot.dismiss'
   | 'inspector.hints.slot.duration'
+  | 'inspector.hints.slot.durationFrom'
   | 'inspector.hints.slot.homeAfter'
   | 'inspector.hints.slot.loop'
   | 'inspector.hints.slot.loopWhile'
@@ -1332,6 +1334,7 @@ export type UiStringKey =
   | 'inspector.slotPagesEditor.closeThisSlot'
   | 'inspector.slotPagesEditor.deletePageNumber'
   | 'inspector.slotPagesEditor.duration'
+  | 'inspector.slotPagesEditor.durationFrom'
   | 'inspector.slotPagesEditor.editPagesOnTheCanvas'
   | 'inspector.slotPagesEditor.inLoop'
   | 'inspector.slotPagesEditor.lengthPageS'
@@ -2476,6 +2479,7 @@ export type UiStringKey =
   | 'validation.widgetRules.whereAppearsOnAChange2'
   | 'validation.widgetRules.whereAppearsOnAComparison'
   | 'validation.widgetRules.whereCountsANegativeStep'
+  | 'validation.widgetRules.whereCountsFromARuleStart'
   | 'validation.widgetRules.whereDismissesForATime'
   | 'validation.widgetRules.whereHasATriggerBut'
   | 'validation.widgetRules.whereHasNoTriggerSo'
@@ -3222,6 +3226,7 @@ export interface UiStringParameters {
   'validation.widgetRules.whereAppearsOnAChange2': { where: string | number }
   'validation.widgetRules.whereAppearsOnAComparison': { where: string | number }
   'validation.widgetRules.whereCountsANegativeStep': { where: string | number }
+  'validation.widgetRules.whereCountsFromARuleStart': { where: string | number }
   'validation.widgetRules.whereDismissesForATime': { where: string | number }
   'validation.widgetRules.whereHasATriggerBut': { where: string | number }
   'validation.widgetRules.whereHasNoTriggerSo': { where: string | number }

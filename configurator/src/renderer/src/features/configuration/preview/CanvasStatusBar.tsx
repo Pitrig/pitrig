@@ -7,7 +7,7 @@ import { clamp } from '../editor/placement'
 import { MAXIMUM_GRID_PX, MAXIMUM_TOLERANCE_PX, MINIMUM_GRID_PX, MINIMUM_TOLERANCE_PX, resolveGridSize, useSnapStore } from '../editor/snap-store'
 import { BoardPicker } from './BoardPicker'
 import { useSampleValuesStore } from './sample-values-store'
-import { telemetryIsLive, useSlowRevision } from '@/features/telemetry/live-telemetry'
+import { telemetryIsCurrent, useSlowRevision } from '@/features/telemetry/live-telemetry'
 import { type Placement, clampPan, viewForBox } from './canvas-geometry'
 import { useDeviceStore } from '@/features/device/device-store'
 import { t } from '@shared/ui-text'
@@ -26,7 +26,7 @@ export function CanvasStatusBar({ display }: { display: DisplayDescriptor }): Re
   const sampled = useSampleValuesStore((state) => state.enabled)
   const setSampled = useSampleValuesStore((state) => state.setEnabled)
   useSlowRevision()
-  const live = telemetryIsLive()
+  const live = telemetryIsCurrent()
 
   const [zoomDraft, setZoomDraft] = useState<string>()
 

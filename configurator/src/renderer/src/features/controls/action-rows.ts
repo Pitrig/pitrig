@@ -17,6 +17,7 @@ export interface ActionRow extends ActionTarget {
   shown: boolean
   block?: Block
   broken?: boolean
+  heldOnly?: boolean
 }
 
 export interface ActionGroup {
@@ -61,6 +62,10 @@ function blockHint(block: Block): string {
   return captions.length === block.loop
     ? captions.join(' · ')
     : t('controls.rows.turnsPages', { count: block.loop })
+}
+
+export function holdsOnly(target: ActionTarget, block: Block | undefined): boolean {
+  return target.action === 'show_page' && block?.pages[(target.page ?? 1) - 1]?.inLoop === false
 }
 
 function pageTitle(block: Block, number: number): string {
@@ -150,7 +155,12 @@ function addBlocks(rows: Rows, allowed: ReadonlySet<ControlAction>, blocks: read
         ...block.pages.map((page) => ({ action: 'show_page' as const, slot, page: page.number }))
       ]
       for (const target of others) {
-        rows.add('blocks', target, { title: titleOf(target, block), shown: false, block })
+        rows.add('blocks', target, {
+          title: titleOf(target, block),
+          shown: false,
+          block,
+          ...(holdsOnly(target, block) ? { heldOnly: true } : {})
+        })
       }
     }
     if (block.raised && allowed.has('dismiss_page')) {

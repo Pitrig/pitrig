@@ -683,6 +683,7 @@
         "loopWhile": "Hält diese Seite nur im Umlauf, solange eine ihrer Regeln gilt, sodass eine Seite für Daten, die das Spiel nicht sendet, aus dem Umlauf fällt. Eine andere Seite muss ohne diese Option im Umlauf bleiben.",
         "trigger": "Was diese Seite von selbst über den Umlauf einblendet. Ohne Auslöser ist die Seite nur durch Tippen auf den Slot erreichbar.",
         "duration": "Wie lange die Seite eingeblendet bleibt. Ein Auslöser bei Wertänderung braucht eine Dauer; bei Regeln zeigt null die Seite nur, solange eine Regel zutrifft.",
+        "durationFrom": "Ab wann die Dauer zählt: solange eine Regel zutrifft und danach für die Dauer (rule_end) oder für die Dauer ab dem Moment, in dem eine Regel zuzutreffen beginnt (rule_start). Mit rule_start verschwindet die Seite nach Ablauf der Zeit, auch wenn die Regel noch zutrifft, und erscheint erst wieder, wenn die Regeln nicht mehr zutreffen und dann wieder zutreffen. Braucht eine Dauer über 0.",
         "homeAfter": "Wie lange der Slot ohne Tippen und ohne eine auf ihn wirkende Taste bleibt, bevor er zu seiner ersten Seite im Umlauf zurückkehrt. Bei 0 geschieht das nie.",
         "dismiss": "Wie lange diese Seite wegbleibt, nachdem eine Taste sie ausgeblendet hat: bis ihr Auslöser wieder anspricht (next_event), für eine feste Zeit (timed) oder bis die Session neu beginnt (session).",
         "changeStep": "Was als Änderung zählt: Der beobachtete Wert muss in einen anderen Schritt dieser Größe wechseln, also beobachtet 1 ganze Grad einer Temperatur, die in Zehnteln ankommt. 0 zählt jede Änderung."
@@ -797,6 +798,7 @@
       "loopWhile": "Nur solange eine Regel gilt",
       "trigger": "Auslöser",
       "duration": "Dauer",
+      "durationFrom": "Gezählt ab",
       "threshold": "Schwellenwert",
       "closeThisSlot": "Diesen Slot schließen",
       "editPagesOnTheCanvas": "Seiten auf der Arbeitsfläche bearbeiten",
@@ -2868,6 +2870,7 @@
       "sourceOfLabelUsesTheLap2": "Quelle {number} von {label} nutzt den Rundentimer für „{binding}“; er ist aber nur als Ersatz für „{lapTimer}“ gedacht.",
       "whereDismissesForATime": "{where} braucht dismiss_ms bei zeitgesteuertem Ausblenden und sonst kein dismiss_ms.",
       "whereCountsANegativeStep": "{where} setzt einen Änderungsschritt unter 0.",
+      "whereCountsFromARuleStart": "{where} zählt die Dauer ab dem Beginn einer Regel; dafür braucht es einen Auslöser bei Vergleich und eine Dauer über 0.",
       "whereStepsWithoutAChange": "{where} setzt einen Änderungsschritt, aber nur eine Seite, die bei einer Änderung erscheint, liest ihn."
     },
     "widgetValues": {
@@ -3088,6 +3091,7 @@
       "buttonsFull": "Alle {count} Tasten sind belegt. Entfernen Sie zuerst eine.",
       "actionsFull": "Ein Dashboard fasst höchstens {count} Funktionen. Entfernen Sie zuerst eine.",
       "holdOnly": "Nur beim Halten",
+      "holdOnlyOutOfLoop": "Diese Seite ist außerhalb des Umlaufs, daher zeigt eine Taste sie nur beim Halten.",
       "options": "Optionen: {action}"
     },
     "miniScreen": {
@@ -3300,12 +3304,15 @@
       "restore": "{value} wiederherstellen",
       "lovely": "Daten des Lovely Plugins",
       "lovelyHint": "Rundenprognose und Delta, Reifendruck und -temperatur sowie Kraftstoff.",
-      "lovelyUse": "Verwenden",
+      "lovelyPrimary": "Hauptquelle",
+      "lovelyPrimaryPitrig": "Pitrig",
+      "lovelyPrimaryLovely": "Lovely Plugin",
       "lovelyDisabled": "In SimHub unter Add/remove features ausgeschaltet. Diese Werte kommen von SimHub.",
-      "lovelyOff": "Nicht verwendet. Diese Werte kommen von SimHub.",
-      "lovelyIdle": "Bereit. Beim Fahren kommen diese Werte von Lovely.",
+      "lovelyIdlePitrig": "Bereit. Beim Fahren kommt Pitrig zuerst, Lovely füllt die Lücken.",
+      "lovelyIdleLovely": "Bereit. Beim Fahren kommt Lovely zuerst, Pitrig füllt die Lücken.",
       "lovelyEmpty": "Lovely sendet gerade nichts. Diese Werte kommen von SimHub.",
-      "lovelyWorking": "Läuft. Was Lovely nicht sendet, kommt von SimHub.",
+      "lovelyWorkingPitrig": "Läuft. Pitrig kommt zuerst, Lovely füllt die Lücken.",
+      "lovelyWorkingLovely": "Läuft. Lovely kommt zuerst, Pitrig füllt die Lücken.",
       "limits": "Von {minimum} bis {maximum}"
     },
     "about": {

@@ -5,23 +5,30 @@ namespace Pitrig.SimHub
 {
     internal static class FuelComputations
     {
-        private const string PerLap = "DataCorePlugin.Computed.Fuel_LitersPerLap";
+        private const string PerLapProperty = "DataCorePlugin.Computed.Fuel_LitersPerLap";
         private const string LapsRemainingProperty = "DataCorePlugin.Computed.Fuel_RemainingLaps";
         private const string TimeRemainingProperty = "DataCorePlugin.Computed.Fuel_RemainingTime";
-        private const string TeamLinqAverage = "Fuel.Average5";
-        private const string TeamLinqPerLap = "Fuel.PerLap";
-        private const string TeamLinqAverageHeld = "Held.FuelAverage5";
-        private const string TeamLinqPerLapHeld = "Held.FuelPerLap";
+        private const string UnitProperty = "DataCorePlugin.GameData.NewData.FuelUnit";
+        private const string Gallons = "Gallons";
+        private const double SmallestLitres = 0.1;
+        private const double SmallestGallons = 0.03;
+        private const string SharedAverage = "Fuel.Average5";
+        private const string SharedPerLap = "Fuel.PerLap";
+        private const string SharedAverageHeld = "Held.FuelAverage5";
+        private const string SharedPerLapHeld = "Held.FuelPerLap";
 
         public static double? Required(TelemetryState state)
         {
-            return (LapsLeft(state) + state.FuelMarginLaps) * PerLapFuel(state);
+            var perLap = PerLap(state, out _);
+            if (perLap == null) return null;
+            return state.Finish.Finished ? 0 : (state.Target.FuelLaps + state.FuelMarginLaps) * perLap;
         }
 
         public static double? ToAdd(TelemetryState state)
         {
             var required = Required(state);
             if (required == null) return null;
+            if (state.Finish.Finished) return 0;
             var fuel = state.Status.Fuel;
             var refuel = Math.Max(required.Value + state.FuelMargin - fuel, 0);
             var capacity = Capacity(state);
@@ -30,82 +37,66 @@ namespace Pitrig.SimHub
 
         public static double? AtFinish(TelemetryState state)
         {
-            var required = Required(state);
-            return required == null ? null : (double?)Math.Max(state.Status.Fuel - required.Value, 0);
+            var used = state.Target.FuelLaps * PerLap(state, out _);
+            return used == null ? null : (double?)Math.Max(state.Status.Fuel - used.Value, 0);
         }
 
         public static bool? PitNow(TelemetryState state)
         {
             var status = state.Status;
-            var perLap = PerLapFuel(state);
+            var perLap = PerLap(state, out _);
             if (status == null || perLap == null) return null;
-            if (status.IsInPitLane > 0 || status.IsInPit > 0 || status.CompletedLaps < 1) return false;
+            if (state.Finish.Finished || status.IsInPitLane > 0 || status.IsInPit > 0 || status.CompletedLaps < 1) return false;
             var usable = status.Fuel - state.FuelMargin;
             if (usable >= Required(state)) return false;
-            var lapToGo = 1 - Math.Max(0, Math.Min(1, status.TrackPositionPercent));
+            var lapToGo = 1 - state.Progress.Position;
             return usable / perLap.Value - lapToGo < 1 + state.FuelMarginLaps;
         }
 
         public static bool? AverageHeld(TelemetryState state)
         {
-            if (state.Status == null) return null;
-            return TeamLinq.Flag(state,
-                TeamLinq.Positive(state, TeamLinqAverage) != null ? TeamLinqAverageHeld : TeamLinqPerLapHeld);
+            if (state.Status == null || PerLap(state, out var shared) == null || !shared) return null;
+            return TeamLinq.Flag(state, TeamLinq.Positive(state, SharedAverage) != null ? SharedAverageHeld : SharedPerLapHeld);
         }
 
         public static object LapsRemaining(TelemetryState state)
         {
-            return state.Status?.Fuel / SharedPerLap(state) ?? state.Manager.GetPropertyValue(LapsRemainingProperty);
+            var perLap = PerLap(state, out _);
+            if (perLap == null) return state.Manager.GetPropertyValue(LapsRemainingProperty);
+            if (TooSmall(state, perLap.Value)) return null;
+            return state.Status.Fuel / perLap.Value;
         }
 
         public static object TimeRemaining(TelemetryState state)
         {
-            var reported = state.Manager.GetPropertyValue(TimeRemainingProperty);
-            var shared = SharedPerLap(state);
-            if (state.Status == null || shared == null) return reported;
-            var own = Computed.Number(state.Manager.GetPropertyValue(PerLap));
-            if (own > 0 && reported is TimeSpan time && time > TimeSpan.Zero)
-            {
-                return TimeSpan.FromSeconds(time.TotalSeconds * own.Value / shared.Value);
-            }
-            var seconds = state.Status.Fuel / shared * TimingComputations.LapSeconds(state);
-            return seconds == null ? reported : TimeSpan.FromSeconds(seconds.Value);
+            var perLap = PerLap(state, out _);
+            if (perLap == null) return state.Manager.GetPropertyValue(TimeRemainingProperty);
+            if (TooSmall(state, perLap.Value)) return null;
+            var seconds = state.Status.Fuel / perLap.Value * LapSeconds(state);
+            return seconds == null ? null : (object)TimeSpan.FromSeconds(seconds.Value);
         }
 
-        private static double? LapsLeft(TelemetryState state)
+        private static double? PerLap(TelemetryState state, out bool shared)
         {
-            switch (SessionComputations.TimedSession(state))
-            {
-                case true:
-                    return (TimingComputations.LeaderLapsToFlag(state) ?? TimingComputations.LapsToFlag(state)) -
-                           LapDriven(state);
-                case false:
-                    return TimingComputations.RaceLapsRemaining(state);
-                default:
-                    return state.Status != null && state.TimedSessionSeen ? 1 - LapDriven(state) : (double?)null;
-            }
+            shared = false;
+            if (state.Status == null) return null;
+            return TeamLinq.First(state,
+                current => TeamLinq.Positive(current, SharedAverage) ?? TeamLinq.Positive(current, SharedPerLap),
+                current => Computed.Number(current.Manager.GetPropertyValue(PerLapProperty)) is double own && own > 0
+                    ? own
+                    : (double?)null,
+                out shared);
         }
 
-        private static double LapDriven(TelemetryState state)
+        private static bool TooSmall(TelemetryState state, double perLap)
         {
-            if (state.LapTimerStale) return 0;
-            var position = Math.Max(0, Math.Min(1, state.Status.TrackPositionPercent));
-            var lap = TimingComputations.LapSeconds(state);
-            if (lap == null || !(lap > 0)) return position;
-            return Math.Min(position, Math.Max(0, Math.Min(1, state.Status.CurrentLapTime.TotalSeconds / lap.Value)));
+            var unit = state.Manager.GetPropertyValue(UnitProperty) as string;
+            return perLap < (string.Equals(unit, Gallons, StringComparison.OrdinalIgnoreCase) ? SmallestGallons : SmallestLitres);
         }
 
-        private static double? PerLapFuel(TelemetryState state)
+        private static double? LapSeconds(TelemetryState state)
         {
-            var shared = SharedPerLap(state);
-            if (shared != null) return shared;
-            var perLap = Computed.Number(state.Manager.GetPropertyValue(PerLap));
-            return perLap > 0 ? perLap : null;
-        }
-
-        private static double? SharedPerLap(TelemetryState state)
-        {
-            return TeamLinq.Positive(state, TeamLinqAverage) ?? TeamLinq.Positive(state, TeamLinqPerLap);
+            return state.CleanLapSeconds ?? Computed.Seconds(state.Status.BestLapTime);
         }
 
         private static double Capacity(TelemetryState state)

@@ -7,6 +7,7 @@ namespace Pitrig.SimHub
     internal static class CarComputations
     {
         private const double KilopascalsPerBar = 100;
+        private const string SharedTurbo = "Info.Turbo";
         private const double MinimumSlipSpeed = 3;
         private const double DegreesPerRadian = 180 / Math.PI;
         private const double StandardGravity = 9.80665;
@@ -23,11 +24,15 @@ namespace Pitrig.SimHub
 
         public static double? TurboPressure(TelemetryState state)
         {
-            var status = state.Status;
-            if (status == null) return null;
-            if (TeamLinq.Positive(state, "Info.Turbo") is double shared) return shared * KilopascalsPerBar;
-            if (status.MaxTurboBar > 0) return status.TurboBar * KilopascalsPerBar;
-            if (status.MaxTurbo > 0) return status.Turbo * KilopascalsPerBar;
+            if (state.Status == null) return null;
+            return TeamLinq.First(state, SharedTurbo, (shared, name) => TeamLinq.Positive(shared, name),
+                (own, name) => OwnTurbo(own.Status)) * KilopascalsPerBar;
+        }
+
+        private static double? OwnTurbo(StatusDataBase status)
+        {
+            if (status.MaxTurboBar > 0) return status.TurboBar;
+            if (status.MaxTurbo > 0) return status.Turbo;
             return null;
         }
 

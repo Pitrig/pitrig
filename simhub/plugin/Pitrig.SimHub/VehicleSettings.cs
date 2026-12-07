@@ -26,6 +26,8 @@ namespace Pitrig.SimHub
         private const string AcHasDrs = "DataCorePlugin.GameRawData.StaticInfo.HasDRS";
         private const string AccGame = "AssettoCorsaCompetizione";
         private const string AccFlashingLights = "FlashingLights";
+        private const string SharedDrs = "DRS.Status";
+        private const string SharedEngineMap = "Vehicle.EngineMap";
         private const int DrsNone = 0;
         private const int DrsClosed = 1;
         private const int IracingDrsAvailable = 2;
@@ -56,7 +58,8 @@ namespace Pitrig.SimHub
 
         public static string EngineMap(TelemetryState state)
         {
-            double? map = TeamLinq.Positive(state, "Vehicle.EngineMap") ?? state.Status?.EngineMap;
+            var map = TeamLinq.First(state, SharedEngineMap, (shared, name) => TeamLinq.Positive(shared, name),
+                (own, name) => own.Status?.EngineMap is int value && value >= 0 ? value : (double?)null);
             return map >= 0 ? Text(map.Value) : null;
         }
 
@@ -101,7 +104,7 @@ namespace Pitrig.SimHub
                 case Iracing:
                     return Drs(state) == IracingDrsAvailable;
                 case Ac:
-                    return AcDrs(state, "DRS.Available", AcDrsAvailable);
+                    return AcDrsAvailableNow(state);
                 default:
                     return status.DRSAvailable != 0;
             }
@@ -116,7 +119,7 @@ namespace Pitrig.SimHub
                 case Iracing:
                     return Drs(state) == IracingDrsOpen;
                 case Ac:
-                    return AcDrs(state, "DRS.Enabled", AcDrsEnabled);
+                    return AcDrsEnabledNow(state);
                 default:
                     return status.DRSEnabled != 0;
             }
@@ -130,9 +133,12 @@ namespace Pitrig.SimHub
                 case Iracing:
                     return Drs(state);
                 case Ac:
-                    if (!(TeamLinq.Switch(state, "DRS.Status") ?? Raw(state, AcHasDrs) > 0)) return DrsNone;
-                    if (AcDrs(state, "DRS.Enabled", AcDrsEnabled)) return IracingDrsOpen;
-                    return AcDrs(state, "DRS.Available", AcDrsAvailable) ? IracingDrsAvailable : DrsClosed;
+                    if (!AcDrs(state, SharedDrs, (own, name) => Raw(own, AcHasDrs) is double has ? has > 0 : (bool?)null))
+                    {
+                        return DrsNone;
+                    }
+                    if (AcDrsEnabledNow(state)) return IracingDrsOpen;
+                    return AcDrsAvailableNow(state) ? IracingDrsAvailable : DrsClosed;
                 default:
                     return null;
             }
@@ -147,10 +153,10 @@ namespace Pitrig.SimHub
 
         private static bool HasHybrid(TelemetryState state)
         {
-            return state.GameName == Ac ? Raw(state, AcHasErs) > 0 : BatteryPercent(state) > 0;
+            return state.GameName == Ac ? Raw(state, AcHasErs) > 0 : state.HybridSeen;
         }
 
-        private static double? BatteryPercent(TelemetryState state)
+        internal static double? BatteryPercent(TelemetryState state)
         {
             switch (state.GameName)
             {
@@ -172,17 +178,34 @@ namespace Pitrig.SimHub
 
         private static int Drs(TelemetryState state)
         {
-            return (int)(TeamLinq.Number(state, "DRS.Status") ?? Whole(state, IracingDrs));
+            return (int)(TeamLinq.First(state, SharedDrs, (shared, name) => TeamLinq.Number(shared, name),
+                (own, name) => Whole(own, IracingDrs)) ?? 0);
         }
 
-        private static bool AcDrs(TelemetryState state, string shared, string own)
+        private static bool AcDrsEnabledNow(TelemetryState state)
         {
-            return TeamLinq.Switch(state, shared) ?? Whole(state, own) != 0;
+            return AcDrs(state, "DRS.Enabled", (own, name) => NonZero(Whole(own, AcDrsEnabled)));
         }
 
-        private static int Whole(TelemetryState state, string property)
+        private static bool AcDrsAvailableNow(TelemetryState state)
         {
-            return Computed.Integer(state.Manager.GetPropertyValue(property));
+            return AcDrs(state, "DRS.Available", (own, name) => NonZero(Whole(own, AcDrsAvailable)));
+        }
+
+        private static bool AcDrs(TelemetryState state, string shared, Func<TelemetryState, string, bool?> own)
+        {
+            return TeamLinq.First(state, shared, (current, name) => TeamLinq.Switch(current, name), own) == true;
+        }
+
+        private static bool? NonZero(int? value)
+        {
+            return value.HasValue ? value.Value != 0 : (bool?)null;
+        }
+
+        private static int? Whole(TelemetryState state, string property)
+        {
+            var raw = state.Manager.GetPropertyValue(property);
+            return raw == null ? (int?)null : Computed.Integer(raw);
         }
 
         private static double? Raw(TelemetryState state, string property)

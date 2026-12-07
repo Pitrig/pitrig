@@ -17,7 +17,7 @@ import { Group } from './Group'
 import { t } from '@shared/ui-text'
 import { GROUP_ICONS } from './icons'
 import { CheckboxField, NumberField, SelectField } from './fields'
-import { DismissFields } from './slot-controls'
+import { DismissFields, DurationFromField } from './slot-controls'
 import { LoopWhileFields, SlotPageRules } from './slot-page-rules'
 
 export function SlotPagesEditor({ slot }: { slot: SlotWidgetConfiguration }): React.JSX.Element {
@@ -108,6 +108,7 @@ export function SlotPagesEditor({ slot }: { slot: SlotWidgetConfiguration }): Re
                 delete next.source
                 delete next.conditions
                 delete next.duration_ms
+                delete next.duration_from
                 delete next.change_step
               })
             }
@@ -119,12 +120,16 @@ export function SlotPagesEditor({ slot }: { slot: SlotWidgetConfiguration }): Re
                   delete next.source
                   delete next.conditions
                   delete next.duration_ms
+                  delete next.duration_from
                   delete next.change_step
                   return
                 }
                 next.trigger = chosen
                 delete next.loop_while
-                if (chosen === 'value_changed') delete next.conditions
+                if (chosen === 'value_changed') {
+                  delete next.conditions
+                  delete next.duration_from
+                }
                 if (chosen === 'conditions') delete next.change_step
                 if (chosen === 'value_changed' && !next.duration_ms) next.duration_ms = 2000
                 if (chosen === 'conditions' && !next.conditions?.length) {
@@ -154,14 +159,24 @@ export function SlotPagesEditor({ slot }: { slot: SlotWidgetConfiguration }): Re
                 min={0}
                 max={MAXIMUM_HOLD_MS}
                 modified={authored(page.duration_ms, 0)}
-                onReset={() => change((next) => { delete next.duration_ms })}
+                onReset={() =>
+                  change((next) => {
+                    delete next.duration_ms
+                    delete next.duration_from
+                  })
+                }
                 onChange={(duration_ms) =>
                   change((next) => {
-                    if (duration_ms <= 0) delete next.duration_ms
-                    else next.duration_ms = Math.min(MAXIMUM_HOLD_MS, duration_ms)
+                    if (duration_ms > 0) {
+                      next.duration_ms = Math.min(MAXIMUM_HOLD_MS, duration_ms)
+                      return
+                    }
+                    delete next.duration_ms
+                    delete next.duration_from
                   })
                 }
               />
+              {trigger === 'conditions' ? <DurationFromField page={page} change={change} /> : null}
               {trigger === 'value_changed' ? (
                 <NumberField
                   label={t('inspector.slotPagesEditor.changeStep')}

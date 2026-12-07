@@ -19,18 +19,23 @@ import { buttonLit, inputLit, useInputTester } from './input-tester'
 function Toggle({
   label,
   checked,
+  locked = false,
+  hint,
   onChange
 }: {
   label: string
   checked: boolean
+  locked?: boolean
+  hint?: string
   onChange: (checked: boolean) => void
 }): React.JSX.Element {
   return (
-    <label className="flex items-center gap-1 text-muted-foreground">
+    <label className="flex items-center gap-1 text-muted-foreground" title={hint}>
       <input
         type="checkbox"
         className="size-3.5"
         checked={checked}
+        disabled={locked}
         onChange={(event) => onChange(event.target.checked)}
       />
       {label}
@@ -97,13 +102,22 @@ function Options({ row }: { row: Row }): React.JSX.Element | null {
         />
       ) : null}
       {HELD_BY[row.action] ? (
-        <Toggle
-          label={t('controls.assign.holdOnly')}
-          checked={first.action !== undefined && isHeldAction(first.action)}
-          onChange={(held) => setRowOption(row.key, { held })}
-        />
+        <HoldToggle row={row} held={first.action !== undefined && isHeldAction(first.action)} />
       ) : null}
     </div>
+  )
+}
+
+function HoldToggle({ row, held }: { row: Row; held: boolean }): React.JSX.Element {
+  const locked = row.heldOnly === true && held
+  return (
+    <Toggle
+      label={t('controls.assign.holdOnly')}
+      checked={held}
+      locked={locked}
+      {...(row.heldOnly ? { hint: t('controls.assign.holdOnlyOutOfLoop') } : {})}
+      onChange={(next) => setRowOption(row.key, { held: next })}
+    />
   )
 }
 

@@ -7,8 +7,11 @@ namespace Pitrig.SimHub
     {
         private const string Acc = "AssettoCorsaCompetizione";
         private const string TeamLinqHeld = "Held.Tyres";
-        private const string TeamLinqCompound = "LovelyPlugin.TeamLINQ.Tyres.Compound";
+        private const string TeamLinqCompound = "Tyres.Compound";
         private const int HeldState = 3;
+
+        private static readonly string[] Front = { "FL", "FR" };
+        private static readonly string[] Rear = { "RL", "RR" };
 
         private static readonly Dictionary<FieldComputation, FieldComputation> Pressures =
             new Dictionary<FieldComputation, FieldComputation>
@@ -33,9 +36,9 @@ namespace Pitrig.SimHub
                 case FieldComputation.TyresHeld:
                     return Held(state);
                 case FieldComputation.TyreFrontCompound:
-                    return Compound(state, "FL", "FR");
+                    return Compound(state, Front);
                 case FieldComputation.TyreRearCompound:
-                    return Compound(state, "RL", "RR");
+                    return Compound(state, Rear);
                 default:
                     return PressureState(state, Pressures[computation]);
             }
@@ -51,22 +54,24 @@ namespace Pitrig.SimHub
         {
             var held = Held(state);
             if (held == null) return null;
-            if (held.Value) return HeldState;
-            return TyreStates.SlipState(state, slip) ?? 0;
+            var own = TyreStates.SlipState(state, slip);
+            if (held.Value && (state.TeamLinqFirst || own == null)) return HeldState;
+            return own ?? 0;
         }
 
-        private static string Compound(TelemetryState state, string left, string right)
+        private static string Compound(TelemetryState state, string[] wheels)
         {
             if (state.Status == null) return null;
-            if (!state.UseTeamLinq || state.GameName == Acc) return TyreStates.CompoundName(state);
-            var names = new[] { CompoundOf(state, left), CompoundOf(state, right) }
-                .Where(name => !string.IsNullOrEmpty(name)).Distinct().ToArray();
-            return names.Length == 0 ? TyreStates.CompoundName(state) : string.Join("/", names);
+            if (state.GameName == Acc) return TyreStates.CompoundName(state);
+            return TeamLinq.FirstText(state, wheels, (shared, pair) => SharedCompound(shared, pair),
+                (own, pair) => TyreStates.CompoundName(own));
         }
 
-        private static string CompoundOf(TelemetryState state, string wheel)
+        private static string SharedCompound(TelemetryState state, string[] wheels)
         {
-            return state.Manager.GetPropertyValue(TeamLinqCompound + wheel)?.ToString().Trim().ToUpperInvariant();
+            var names = wheels.Select(wheel => TeamLinq.Text(state, TeamLinqCompound + wheel)?.ToUpperInvariant())
+                .Where(name => !string.IsNullOrEmpty(name)).Distinct().ToArray();
+            return names.Length == 0 ? null : string.Join("/", names);
         }
     }
 }

@@ -23,7 +23,7 @@ a release says when either applies.
 
 ## Unreleased
 
-Dashboards with an image that plays its frames, such as the Endurance, Race and Rally templates, need the new firmware: an older board refuses them. The configurator stops a save to a board on 0.5.1 or older. It shows an early 0.6.0 build as up to date, but that build can restart with these templates: install the new firmware there with Install from a file first.
+Dashboards with an image that plays its frames, such as the Endurance, Race and Rally templates, need the new firmware: an older board refuses them. So do pop-ups that stay a set time from when their rule starts, which the Endurance and Race templates now use. An older configurator cannot open such a dashboard. The configurator stops a save to a board on 0.5.1 or older. It shows an early 0.6.0 build as up to date, but that build can restart with these templates or refuse to save them: install the new firmware there with Install from a file first.
 
 **Added**
 
@@ -32,6 +32,7 @@ Dashboards with an image that plays its frames, such as the Endurance, Race and 
 - **SimHub plugin, Configurator.** The plugin shows a new Pitrig release, and its Update everything button updates the configurator, the plugin and the boards; it asks for the board's port and confirms before writing.
 - **SimHub plugin.** Le Mans Ultimate sends wheel lock and spin, sector yellow flags, the wipers, the weather and whether a lap counts.
 - **SimHub plugin.** The Status page says when SimHub still runs the old plugin and when a board cannot read its saved settings.
+- **Display boards, Configurator.** A pop-up page can stay a set time from when its rule starts and then step aside, even while the rule still holds.
 
 **Changed**
 
@@ -47,12 +48,28 @@ Dashboards with an image that plays its frames, such as the Endurance, Race and 
 - **Configurator.** The idle line of the Endurance templates is a row of dashes that moves faster and evenly.
 - **Configurator.** The Endurance wiper icon shows the speed, and the engine icon turns grey with the ignition off.
 - **SimHub plugin.** In Le Mans Ultimate without TeamLINQ, the whole-tyre temperature and its grade follow the mean of the inner layer of the rubber.
-- **SimHub plugin.** With TeamLINQ on, most fields come from it first, and the plugin's own sources fill the rest.
+- **SimHub plugin.** With Lovely Plugin installed, the Settings tab picks the first source, Pitrig or TeamLINQ, and the other fills what the first leaves empty; all the fuel figures come from one source.
 - **Configurator.** My class in the Endurance templates no longer shows last lap times and the CLOSING or LOSING note, and its rows stand as in All classes.
 - **Configurator.** The telemetry field list has short names, group and game filters, and the description of the field below it.
 - **Configurator.** Positions, lap numbers and counts in the Endurance, Race and 4-inch templates change at once instead of gliding.
 - **Display boards.** Widgets on a slot page that is not showing no longer take drawing time.
 - **Guition JC1060P470C.** Busy screens, such as the Endurance main screen, draw more frames per second.
+- **Configurator.** In the pit lane only LIMITER OFF blinks in the templates, and the 4-inch Endurance templates show it on a small plate.
+- **Configurator.** Drizzle and heavy rain have clearer weather icons in the templates.
+- **Configurator.** Fuel time in the 7-inch Endurance templates reads hours and minutes from one hour on.
+- **Configurator.** The low-fuel banner of the 4-inch Endurance templates shows for 8 s, then steps aside.
+- **Configurator.** The 4-inch damage page stays 4 s, and fuel from 100 l shows without a decimal.
+- **Configurator.** A flag pop-up in the 7-inch Endurance templates shows above an alert pop-up.
+- **Display boards.** With "As in SimHub" units, numbers show at least two decimals in bar and one in psi and gallons.
+- **Display boards.** A pop-up for a change made while its screen was hidden no longer opens when the screen comes back.
+- **SimHub plugin.** Fuel time is the fuel laps times the last clean lap, else the best lap, and fuel laps and time stay empty below 0.1 l per lap.
+- **SimHub plugin.** Laps left follow the leader in a timed race, read 1 once the leader finishes and 0 once you finish.
+- **SimHub plugin.** Fuel to finish leaves out the part of the lap already driven and reads 0 once you finish.
+- **SimHub plugin.** A lap limit of 1000 laps or more counts as none, so such a race runs on its clock.
+- **SimHub plugin.** Fuel at finish is the plain forecast at the line, without the margins.
+- **SimHub plugin.** Damage hits and tyre averages start again with each session.
+- **SimHub plugin.** In Le Mans Ultimate the optimal lap adds the best sectors of valid laps.
+- **SimHub plugin.** Hybrid values stay at 0 % instead of disappearing.
 
 **Fixed**
 
@@ -67,6 +84,23 @@ Dashboards with an image that plays its frames, such as the Endurance, Race and 
 - **Configurator.** A busy port of another USB device no longer hides that no board was found.
 - **Configurator.** A board with a special build on its service port is no longer offered a release that would cut its connection.
 - **Display boards.** A bar with a see-through colour shows what is behind it instead of remains of an older picture.
+- **SimHub plugin.** Assetto Corsa Competizione shows a race lap as invalid from the moment you leave the track, and the last lap colour and best lap follow it.
+- **Configurator.** Lap, penalty and flag pop-ups in the 7-inch Endurance and Race templates leave after a few seconds instead of hiding the delta while their rule holds.
+- **Display boards.** A board no longer stays on its idle screen when data flows again.
+- **Display boards.** The lap timer stops when the game stops its lap time, for example while paused.
+- **SimHub plugin.** LAST STOP counts only a stop entered from the track, not time in the garage or a move to the pit box through the menu.
+- **SimHub plugin.** The standings keep your row when you are last of 11 or more cars.
+- **SimHub plugin.** Class colours no longer swap at the session start, and a class rival just ahead no longer shows +1L.
+- **SimHub plugin.** In Assetto Corsa Competizione a yellow flag no longer also raises a double yellow.
+- **SimHub plugin.** The sector review no longer flickers as it ends.
+- **Configurator.** With no car ahead, the 7-inch Endurance templates show a dash instead of an old gap.
+- **Configurator.** A new binding starts in the new field's units, and the Units box recognises the templates' psi.
+- **Configurator.** A button only holds a page that is out of its slot's loop, which the board would otherwise skip, and a new button on a row takes the row's kind.
+- **Configurator.** The preview no longer keeps the last live values after SimHub closes.
+- **SimHub plugin.** Laps left no longer flicker during a lap, and fuel to finish no longer jumps at the line.
+- **SimHub plugin.** Checkered flag was shown no longer turns on from a flag before the race starts.
+- **SimHub plugin.** Stint, energy and sector fields no longer stop in an Assetto Corsa race over laps.
+- **SimHub plugin.** In the second lap of a timed race, laps left come from the all-time best, not the slow start lap.
 
 ## 0.6.0 — 2026-12-03 — firmware 0.6.0
 

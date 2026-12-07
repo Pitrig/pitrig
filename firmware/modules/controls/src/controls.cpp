@@ -170,16 +170,22 @@ std::uint8_t Controls::active_screen() const {
   return dashboard_ == nullptr ? 0 : dashboard_->active_screen();
 }
 
-void Controls::post(const DashboardCommand& command) {
-  if (dashboard_ != nullptr && !dashboard_->post(command)) {
-    log::warn(kTag, "Dashboard command dropped");
+bool Controls::post(const DashboardCommand& command) {
+  if (dashboard_ == nullptr) {
+    return false;
   }
+  if (!dashboard_->post(command)) {
+    log::warn(kTag, "Dashboard command dropped");
+    return false;
+  }
+  if (command.kind == CommandKind::show_screen || command.kind == CommandKind::step_screen) {
+    state_->rule_request = kNone;
+  }
+  return true;
 }
 
-void Controls::show_screen(const std::uint8_t screen) {
-  if (screen != kNone) {
-    post({.kind = CommandKind::show_screen, .screen = screen});
-  }
+bool Controls::show_screen(const std::uint8_t screen) {
+  return screen != kNone && post({.kind = CommandKind::show_screen, .screen = screen});
 }
 
 }

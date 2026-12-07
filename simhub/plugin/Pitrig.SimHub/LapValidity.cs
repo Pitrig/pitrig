@@ -18,6 +18,7 @@ namespace Pitrig.SimHub
         private static readonly TimeSpan TimerRestart = TimeSpan.FromSeconds(1);
         private static readonly TimeSpan BoundaryWindow = TimeSpan.FromSeconds(5);
 
+        private readonly AccBroadcastLap accBroadcast = new AccBroadcastLap();
         private int? lap;
         private bool leftTrack;
         private bool? current;
@@ -50,15 +51,17 @@ namespace Pitrig.SimHub
             if (status == null) return;
             TrackTimer(status.CurrentLapTime);
             if (status.CompletedLaps != lap) CountLap(status.CompletedLaps);
-            var shared = state.GameName == Acc ? null : TeamLinq.Switch(state, SharedInvalid);
-            current = shared ?? (state.GameName == Iracing ? IracingVerdict(state) : GameVerdict(state));
+            current = TeamLinq.First(state,
+                shared => shared.GameName == Acc ? null : TeamLinq.Switch(shared, SharedInvalid),
+                own => own.GameName == Iracing ? own.Validity.IracingVerdict(own) : own.Validity.GameVerdict(own),
+                out var fromShared);
             if (current != true) carriedOver = false;
-            if (!carriedOver || state.GameName != Lmu && shared == null) running = Worse(running, current);
+            if (!carriedOver || !Lingers(state, fromShared)) running = Worse(running, current);
         }
 
         public bool? Invalid(TelemetryState state)
         {
-            return state.Status == null ? null : current;
+            return state.Status == null ? null : Worse(running, current);
         }
 
         public bool? Valid(TelemetryState state)
@@ -109,6 +112,11 @@ namespace Pitrig.SimHub
             leftTrack = false;
         }
 
+        private static bool Lingers(TelemetryState state, bool fromShared)
+        {
+            return fromShared || state.GameName == Lmu || state.GameName == Acc;
+        }
+
         private static bool? Worse(bool? lapSoFar, bool? now)
         {
             if (lapSoFar == true || now == true) return true;
@@ -124,10 +132,10 @@ namespace Pitrig.SimHub
             return surface == null ? (bool?)null : false;
         }
 
-        private static bool? GameVerdict(TelemetryState state)
+        private bool? GameVerdict(TelemetryState state)
         {
             var game = state.GameName ?? string.Empty;
-            if (game == Acc && Raw(state, AccValidLap) is double valid) return valid != 1;
+            if (game == Acc) return AccVerdict(state);
             if (game.StartsWith(F1Prefix, StringComparison.Ordinal) && Raw(state, F1LapInvalid) is double invalid)
             {
                 return invalid != 0;
@@ -137,6 +145,13 @@ namespace Pitrig.SimHub
                 return lmuInvalid || state.Status.LapInvalidated;
             }
             return state.Status.LapInvalidated ? true : (bool?)null;
+        }
+
+        private bool? AccVerdict(TelemetryState state)
+        {
+            var flagged = accBroadcast.Invalid(state.Status);
+            if (Raw(state, AccValidLap) is double valid) return valid != 1 || flagged == true;
+            return flagged ?? (state.Status.LapInvalidated ? true : (bool?)null);
         }
 
         private static double? Raw(TelemetryState state, string property)

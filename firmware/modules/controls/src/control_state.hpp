@@ -28,6 +28,9 @@ struct State {
   std::uint8_t hold_return{kNone};
   std::uint8_t rule_screen{kNone};
   std::uint8_t rule_return{kNone};
+  std::uint8_t rule_request{kNone};
+  bool rule_seen{};
+  std::uint8_t net_screen{kNone};
   std::uint32_t elapsed_ms{};
   bool has_elapsed{};
   std::uint8_t display_percent{kHighestLevel};

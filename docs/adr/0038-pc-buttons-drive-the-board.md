@@ -49,9 +49,12 @@ without any keeps the previous actions that still apply to it.
 into actions: one step per press, a repeat after 400 ms and then every 150 ms
 for a binding that asks for it, held screens and pages until release. Telemetry
 silent for 1.5 s releases every button, so a stopped plugin never leaves one
-down. Rules take the first that holds and go back when it ends unless the
-screen was moved meanwhile; under a rule screen that is out of the loop, a
-button moves the screen to go back to instead. A rule with `trigger: telemetry_idle` holds
+down. Rules take the first that holds and go back when it ends if the last screen
+asked for was the rule's own, even when the switch had not landed yet; under a
+rule screen that is out of the loop, a button moves the screen to go back to
+instead. With no rule holding and no button down, a screen that only rules show and
+that a rule opened goes back to the screen before the rule, or home, once; a
+screen opened by a button or a touch stays. A rule with `trigger: telemetry_idle` holds
 while no telemetry has arrived for `kTelemetryIdleMs` (2 s, the lamps' idle gate)
 or none since start, which is the idle screen of a closed game; the dashboard returns home after its idle time,
 where any screen change counts as activity; a session that starts again, seen as

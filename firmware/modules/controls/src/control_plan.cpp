@@ -70,6 +70,7 @@ void build_plan(const configuration::DashboardConfiguration& dashboard,
     const configuration::ControlRule& source = controls.rules[index];
     Rule& rule = plan.rules[plan.rule_count++];
     rule.screen = screen_of(dashboard, configuration::text_view(source.screen));
+    plan.rule_mask |= rule.screen < 32U ? 1U << rule.screen : 0U;
     rule.trigger = source.trigger;
     rule.source = registry.resolve(configuration::value_binding_view(source.source.binding));
     rule.condition_count = source.condition_count;
