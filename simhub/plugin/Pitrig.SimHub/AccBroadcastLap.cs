@@ -28,9 +28,7 @@ namespace Pitrig.SimHub
                 var lap = car == null ? null : Read(ref currentLap, car, "CurrentLap");
                 return lap == null ? null : Read(ref isInvalid, lap, "IsInvalid") as bool?;
             }
-            catch (Exception exception) when (exception is InvalidOperationException ||
-                                              exception is IndexOutOfRangeException ||
-                                              exception is TargetInvocationException)
+            catch (Exception)
             {
                 return null;
             }

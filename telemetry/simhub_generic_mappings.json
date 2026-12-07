@@ -100,7 +100,7 @@
     "session.class_participants": { "property": "DataCorePlugin.GameData.NewData.PlayerClassOpponentsCount", "format": "0", "unavailable_when": { "op": "at_or_below", "value": 0 } },
     "session.time_elapsed": { "property": "DataCorePlugin.GameData.NewData.GuessedElaspedGameTime", "conversion": "timespan_ms" },
     "session.time_remaining": { "property": "DataCorePlugin.GameData.NewData.SessionTimeLeft", "conversion": "timespan_ms", "teamlinq": [{ "property": "LovelyPlugin.TeamLINQ.Session.TimeLeft" }] },
-    "session.laps_remaining": { "computed": "LapsRemaining", "format": "0", "teamlinq": [{ "property": "LovelyPlugin.TeamLINQ.Session.RemainingLaps" }] },
+    "session.laps_remaining": { "computed": "LapsRemaining", "format": "0" },
     "session.is_timed": { "computed": "TimedSession", "conversion": "boolean" },
     "session.finished": { "conversion": "boolean", "games": { "lmu": { "property": "DataCorePlugin.GameRawData.CurrentPlayer.mFinishStatus", "values": { "1": true }, "default": false } } },
     "session.checkered": { "computed": "CheckeredShown", "conversion": "boolean" },

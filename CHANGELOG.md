@@ -48,7 +48,7 @@ Dashboards with an image that plays its frames, such as the Endurance, Race and 
 - **Configurator.** The idle line of the Endurance templates is a row of dashes that moves faster and evenly.
 - **Configurator.** The Endurance wiper icon shows the speed, and the engine icon turns grey with the ignition off.
 - **SimHub plugin.** In Le Mans Ultimate without TeamLINQ, the whole-tyre temperature and its grade follow the mean of the inner layer of the rubber.
-- **SimHub plugin.** With Lovely Plugin installed, the Settings tab picks the first source, Pitrig or TeamLINQ, and the other fills what the first leaves empty; all the fuel figures come from one source.
+- **SimHub plugin.** With Lovely Plugin installed, the Settings tab picks the first source, Pitrig or TeamLINQ, and the other fills what the first leaves empty; all the fuel figures come from one source, and laps left always from Pitrig.
 - **Configurator.** My class in the Endurance templates no longer shows last lap times and the CLOSING or LOSING note, and its rows stand as in All classes.
 - **Configurator.** The telemetry field list has short names, group and game filters, and the description of the field below it.
 - **Configurator.** Positions, lap numbers and counts in the Endurance, Race and 4-inch templates change at once instead of gliding.
@@ -64,6 +64,7 @@ Dashboards with an image that plays its frames, such as the Endurance, Race and 
 - **Display boards.** A pop-up for a change made while its screen was hidden no longer opens when the screen comes back.
 - **SimHub plugin.** Fuel time is the fuel laps times the last clean lap, else the best lap, and fuel laps and time stay empty below 0.1 l per lap.
 - **SimHub plugin.** Laps left follow the leader in a timed race, read 1 once the leader finishes and 0 once you finish.
+- **SimHub plugin.** Laps left stay empty on the Assetto Corsa grid until the start.
 - **SimHub plugin.** Fuel to finish leaves out the part of the lap already driven and reads 0 once you finish.
 - **SimHub plugin.** A lap limit of 1000 laps or more counts as none, so such a race runs on its clock.
 - **SimHub plugin.** Fuel at finish is the plain forecast at the line, without the margins.
@@ -101,6 +102,7 @@ Dashboards with an image that plays its frames, such as the Endurance, Race and 
 - **SimHub plugin.** Checkered flag was shown no longer turns on from a flag before the race starts.
 - **SimHub plugin.** Stint, energy and sector fields no longer stop in an Assetto Corsa race over laps.
 - **SimHub plugin.** In the second lap of a timed race, laps left come from the all-time best, not the slow start lap.
+- **SimHub plugin.** In the first lap of a race the fuel figures stay empty instead of a far too high fuel to finish.
 
 ## 0.6.0 — 2026-12-03 — firmware 0.6.0
 

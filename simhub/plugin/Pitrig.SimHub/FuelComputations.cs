@@ -62,7 +62,7 @@ namespace Pitrig.SimHub
         public static object LapsRemaining(TelemetryState state)
         {
             var perLap = PerLap(state, out _);
-            if (perLap == null) return state.Manager.GetPropertyValue(LapsRemainingProperty);
+            if (perLap == null) return FirstRaceLap(state) ? null : state.Manager.GetPropertyValue(LapsRemainingProperty);
             if (TooSmall(state, perLap.Value)) return null;
             return state.Status.Fuel / perLap.Value;
         }
@@ -70,7 +70,7 @@ namespace Pitrig.SimHub
         public static object TimeRemaining(TelemetryState state)
         {
             var perLap = PerLap(state, out _);
-            if (perLap == null) return state.Manager.GetPropertyValue(TimeRemainingProperty);
+            if (perLap == null) return FirstRaceLap(state) ? null : state.Manager.GetPropertyValue(TimeRemainingProperty);
             if (TooSmall(state, perLap.Value)) return null;
             var seconds = state.Status.Fuel / perLap.Value * LapSeconds(state);
             return seconds == null ? null : (object)TimeSpan.FromSeconds(seconds.Value);
@@ -79,13 +79,18 @@ namespace Pitrig.SimHub
         private static double? PerLap(TelemetryState state, out bool shared)
         {
             shared = false;
-            if (state.Status == null) return null;
+            if (state.Status == null || FirstRaceLap(state)) return null;
             return TeamLinq.First(state,
                 current => TeamLinq.Positive(current, SharedAverage) ?? TeamLinq.Positive(current, SharedPerLap),
                 current => Computed.Number(current.Manager.GetPropertyValue(PerLapProperty)) is double own && own > 0
                     ? own
                     : (double?)null,
                 out shared);
+        }
+
+        private static bool FirstRaceLap(TelemetryState state)
+        {
+            return state.Progress.Count == 0 && SessionComputations.Kind(state) == SessionComputations.Race;
         }
 
         private static bool TooSmall(TelemetryState state, double perLap)

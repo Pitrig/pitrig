@@ -95,6 +95,7 @@ While SimHub has loaded the Lovely Plugin, its TeamLINQ values and Pitrig's own 
 **Primary source** setting picks which one a field reads first; the other fills in only where the first holds
 nothing, zero included for TeamLINQ ([ADR 0052](adr/0052-teamlinq-field-source.md)). The fuel figures follow
 the source of the fuel per lap, and the lap estimate, the delta and its status the source of the estimate.
+The laps left are always Pitrig's own, as the fuel figures count the same laps.
 The lap estimate and delta, with the delta's status, the fuel left in laps and time and the tyre
 temperature grades are computed from the same values. SimHub's session estimate counts only once
 the session has a best lap.
@@ -201,20 +202,22 @@ the clock. In a race's first two laps the all-time best comes first, as the star
 lap slow. The laps left are 1 once the leader has crossed the line after the clock or the flag
 shows, and 0 once the player has finished; a session with neither a time nor a lap limit has none,
 and so does a timed race before its start while the lap timer already runs, as in ACC's wait in the
-pits. Before the start the car's place counts back from the start line. The fuel figures cover the
-reserve laps and the distance to the player's finish — the laps left less the part of the current
-lap driven, by the lap timer once it runs from the line, else by the place on the lap — and are 0
-once the player has finished, when the pit call is also off; an iRacing race over laps takes
-iRacing's count as it is. That distance and the leader's place hold a jump of more than a quarter
-lap for one second of game time, so the place, the timer and the count moving a few frames apart at
-the line do not move them. When the time left rises more than 5 s beyond the game time, or falls
-more than 5 s faster than real time, as in a replay seek, the leader tracking starts afresh, and a
-clock that has run out takes the moment it ran out from the time left. Fuel laps are the fuel over
-the fuel per lap, whichever source gives it, and fuel time those laps times the last clean lap,
-else the session's best lap; both are empty while the fuel per lap is under 0.1 l (0.03 US gal),
-and SimHub's own `Fuel_RemainingLaps` and `Fuel_RemainingTime` show only while no source has a fuel
-per lap. The Settings tab's fuel margin and averages start from the defaults the mapping's
-`parameters` name.
+pits, and always in Assetto Corsa, whose clock then still holds the wait before the race. Before
+the start the car's place counts back from the start line. The fuel figures cover the reserve laps
+and the distance to the player's finish — the laps left less the part of the current lap driven, by
+the lap timer once it runs from the line, else by the place on the lap — and are 0 once the player
+has finished, when the pit call is also off; an iRacing race over laps takes iRacing's count as it
+is. That distance and the leader's place hold a jump of more than a quarter lap for one second of
+game time, so the place, the timer and the count moving a few frames apart at the line do not move
+them. When the time left rises more than 5 s beyond the game time, or falls more than 5 s faster
+than real time, as in a replay seek, the leader tracking starts afresh, and a clock that has run
+out takes the moment it ran out from the time left. Fuel laps are the fuel over the fuel per lap,
+whichever source gives it, and fuel time those laps times the last clean lap, else the session's
+best lap; both are empty while the fuel per lap is under 0.1 l (0.03 US gal), and SimHub's own
+`Fuel_RemainingLaps` and `Fuel_RemainingTime` show only while no source has a fuel per lap. In a
+race the fuel figures stay empty until the player's first lap is done, as the fuel per lap from
+SimHub and from TeamLINQ alike is far off right after the start. The Settings tab's fuel margin and
+averages start from the defaults the mapping's `parameters` name.
 
 ## Buttons
 

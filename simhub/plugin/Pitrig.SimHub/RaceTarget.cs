@@ -5,6 +5,7 @@ namespace Pitrig.SimHub
     internal sealed class RaceTarget
     {
         private const string Iracing = "IRacing";
+        private const string AssettoCorsa = "AssettoCorsa";
         private const string IracingLapsRemaining = "DataCorePlugin.GameRawData.Telemetry.SessionLapsRemain";
         private const double IracingUnlimitedLaps = 32767;
         private const double TimerAtZero = 0.05;
@@ -43,7 +44,7 @@ namespace Pitrig.SimHub
             if (finish.CheckeredShown || state.Leader.Finished) return count + 1;
             if (timed == false) return LapRace(state, count, out iracingLaps);
             if (timed != true) return null;
-            if (progress.BeforeStart && !progress.StartSeen && progress.Timer > TimerAtZero) return null;
+            if (progress.BeforeStart && !progress.StartSeen && (progress.Timer > TimerAtZero || state.GameName == AssettoCorsa)) return null;
             return state.Leader.Target ?? Own(state, race, count);
         }
 
