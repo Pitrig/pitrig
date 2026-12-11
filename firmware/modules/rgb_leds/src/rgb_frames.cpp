@@ -91,6 +91,7 @@ void pace(TickType_t& wake, const std::uint32_t period_ms) {
 void RgbLeds::task_entry(void* const context) { static_cast<RgbLeds*>(context)->run(); }
 
 void RgbLeds::run() {
+  prepare_wheel();
   (void)esp_task_wdt_add(nullptr);
   TickType_t wake = xTaskGetTickCount();
   while (running_.load()) {

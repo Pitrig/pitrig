@@ -31,6 +31,8 @@ struct Area {
 
 [[nodiscard]] led::Color wheel(float turn);
 
+void prepare_wheel();
+
 using Parts = std::span<const configuration::LedPart>;
 
 class Surface final {

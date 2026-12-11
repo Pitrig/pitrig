@@ -41,7 +41,7 @@ Dashboards with an image that plays its frames, such as the Endurance, Race and 
 **Changed**
 
 - **Configurator.** In the layer list, the page buttons of every slot stay in its row and wrap on the right.
-- **All boards, Configurator.** The rainbow on an LED matrix runs diagonally instead of row by row, and every LED rainbow changes colour at an even pace instead of pausing on red, green and blue.
+- **All boards, Configurator.** The rainbow on an LED matrix runs diagonally instead of row by row, and every LED rainbow shows each colour and each blend between two colours equally wide instead of pausing on red, green and blue.
 - **Configurator.** The squares of the chequered flag on an LED matrix move evenly.
 - **Configurator.** The Endurance templates keep every card, row and state in its own named group, for easier editing by hand.
 - **Configurator.** A yellow sector in the 7-inch Endurance also shows on its best laps and lap review pages.

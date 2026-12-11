@@ -2,17 +2,61 @@
 #include <array>
 #include <cmath>
 #include <cstddef>
+#include <cstdint>
 
 #include "led_paint.hpp"
 
 namespace pitrig::rgb_leds {
 namespace {
 
+constexpr std::size_t kSectors = 6;
+constexpr std::size_t kQuarters = 4;
+constexpr std::size_t kParts = kSectors * kQuarters;
 constexpr std::size_t kEvenSteps = 192;
-constexpr std::size_t kSamples = 384;
+constexpr std::size_t kSamples = 768;
 constexpr float kLampGamma = 2.2F;
+constexpr float kFullTurn = 6.28318531F;
 
-using Lab = std::array<float, 3>;
+struct Emitter {
+  float x;
+  float y;
+  float millicandela;
+};
+
+constexpr std::array<Emitter, 3> kEmitters{
+    {{0.6961F, 0.3038F, 405.0F}, {0.1022F, 0.8285F, 690.0F}, {0.1332F, 0.0435F, 190.0F}}};
+
+constexpr std::array<led::Color, kSectors> kKeys{
+    {{255, 0, 0}, {255, 255, 0}, {0, 255, 0}, {0, 255, 255}, {0, 0, 255}, {255, 0, 255}}};
+
+using Triple = std::array<float, 3>;
+using Matrix = std::array<Triple, 3>;
+using KeyHues = std::array<float, kSectors>;
+
+constexpr Matrix kXyzToCones{{{0.8189330101F, 0.3618667424F, -0.1288597137F},
+                              {0.0329845436F, 0.9293118715F, 0.0361456387F},
+                              {0.0482003018F, 0.2643662691F, 0.6338517070F}}};
+
+constexpr Matrix light_to_cones() {
+  float total = 0.0F;
+  for (const Emitter& emitter : kEmitters) {
+    total += emitter.millicandela;
+  }
+  Matrix matrix{};
+  for (std::size_t channel = 0; channel < kEmitters.size(); ++channel) {
+    const Emitter& emitter = kEmitters[channel];
+    const float luminance = emitter.millicandela / total;
+    const Triple xyz{emitter.x / emitter.y * luminance, luminance,
+                     (1.0F - emitter.x - emitter.y) / emitter.y * luminance};
+    for (std::size_t row = 0; row < matrix.size(); ++row) {
+      matrix[row][channel] = kXyzToCones[row][0] * xyz[0] + kXyzToCones[row][1] * xyz[1] +
+                             kXyzToCones[row][2] * xyz[2];
+    }
+  }
+  return matrix;
+}
+
+constexpr Matrix kLightToCones = light_to_cones();
 
 [[nodiscard]] led::Color hue_color(const float turn) {
   const float hue = (turn - std::floor(turn)) * 6.0F;
@@ -39,53 +83,82 @@ using Lab = std::array<float, 3>;
   return std::pow(static_cast<float>(channel) / 255.0F, kLampGamma);
 }
 
-[[nodiscard]] Lab perceived(const float turn) {
-  const led::Color color = hue_color(turn);
-  const float red = light(color.red);
-  const float green = light(color.green);
-  const float blue = light(color.blue);
-  const float l = std::cbrt(0.4122214708F * red + 0.5363325363F * green + 0.0514459929F * blue);
-  const float m = std::cbrt(0.2119034982F * red + 0.6806995451F * green + 0.1073969566F * blue);
-  const float s = std::cbrt(0.0883024619F * red + 0.2817188376F * green + 0.6299787005F * blue);
-  return {0.2104542553F * l + 0.7936177850F * m - 0.0040720468F * s,
-          1.9779984951F * l - 2.4285922050F * m + 0.4505937099F * s,
-          0.0259040371F * l + 0.7827717662F * m - 0.8086757660F * s};
+[[nodiscard]] Triple perceived(const led::Color color) {
+  const Triple lamp{light(color.red), light(color.green), light(color.blue)};
+  Triple cone{};
+  for (std::size_t row = 0; row < cone.size(); ++row) {
+    cone[row] = std::cbrt(kLightToCones[row][0] * lamp[0] + kLightToCones[row][1] * lamp[1] +
+                          kLightToCones[row][2] * lamp[2]);
+  }
+  return {0.2104542553F * cone[0] + 0.7936177850F * cone[1] - 0.0040720468F * cone[2],
+          1.9779984951F * cone[0] - 2.4285922050F * cone[1] + 0.4505937099F * cone[2],
+          0.0259040371F * cone[0] + 0.7827717662F * cone[1] - 0.8086757660F * cone[2]};
 }
 
-[[nodiscard]] float distance(const Lab& from, const Lab& to) {
-  return std::hypot(from[0] - to[0], from[1] - to[1], from[2] - to[2]);
+[[nodiscard]] float hue_of(const led::Color color) {
+  const Triple lab = perceived(color);
+  return std::atan2(lab[2], lab[1]);
 }
 
-[[nodiscard]] float sample_turn(const std::size_t sample) {
-  return static_cast<float>(sample) / static_cast<float>(kSamples);
+[[nodiscard]] float wrapped(const float angle) {
+  return angle - kFullTurn * std::round(angle / kFullTurn);
+}
+
+[[nodiscard]] float sample_turn(const float sample) {
+  return sample / static_cast<float>(kSamples);
+}
+
+[[nodiscard]] KeyHues key_hues() {
+  KeyHues hues{};
+  for (std::size_t sector = 0; sector < kSectors; ++sector) {
+    hues[sector] = hue_of(kKeys[sector]);
+  }
+  return hues;
+}
+
+[[nodiscard]] std::size_t part_of(const std::size_t sample, const KeyHues& keys) {
+  const float turn = sample_turn(static_cast<float>(sample) + 0.5F);
+  const std::size_t sector =
+      std::min(static_cast<std::size_t>(turn * static_cast<float>(kSectors)), kSectors - 1);
+  const float span = wrapped(keys[(sector + 1) % kSectors] - keys[sector]);
+  const float done = wrapped(hue_of(hue_color(turn)) - keys[sector]) / span;
+  const float quarter =
+      std::clamp(done * static_cast<float>(kQuarters), 0.0F, static_cast<float>(kQuarters - 1));
+  return sector * kQuarters + static_cast<std::size_t>(quarter);
+}
+
+template <typename Visit>
+void walk_samples(const KeyHues& keys, Visit&& visit) {
+  Triple previous = perceived(hue_color(0.0F));
+  for (std::size_t sample = 0; sample < kSamples; ++sample) {
+    const Triple next = perceived(hue_color(sample_turn(static_cast<float>(sample + 1))));
+    const float length = std::hypot(next[0] - previous[0], next[1] - previous[1],
+                                    next[2] - previous[2]);
+    visit(sample, length, part_of(sample, keys));
+    previous = next;
+  }
 }
 
 [[nodiscard]] std::array<float, kEvenSteps + 1> even_steps() {
-  float total = 0.0F;
-  Lab previous = perceived(0.0F);
-  for (std::size_t sample = 1; sample <= kSamples; ++sample) {
-    const Lab next = perceived(sample_turn(sample));
-    total += distance(previous, next);
-    previous = next;
-  }
+  const KeyHues keys = key_hues();
+  std::array<float, kParts> parts{};
+  walk_samples(keys, [&parts](std::size_t, const float length, const std::size_t part) {
+    parts[part] += length;
+  });
+  constexpr float kStepShare = static_cast<float>(kParts) / static_cast<float>(kEvenSteps);
   std::array<float, kEvenSteps + 1> steps{};
   steps[kEvenSteps] = 1.0F;
   float travelled = 0.0F;
   std::size_t step = 1;
-  previous = perceived(0.0F);
-  for (std::size_t sample = 1; sample <= kSamples && step < kEvenSteps; ++sample) {
-    const Lab next = perceived(sample_turn(sample));
-    const float length = distance(previous, next);
-    while (step < kEvenSteps &&
-           travelled + length >= total * static_cast<float>(step) / kEvenSteps) {
+  walk_samples(keys, [&](const std::size_t sample, const float length, const std::size_t part) {
+    const float share = length / parts[part];
+    while (step < kEvenSteps && travelled + share >= kStepShare * static_cast<float>(step)) {
       const float into =
-          length > 0.0F ? (total * static_cast<float>(step) / kEvenSteps - travelled) / length
-                        : 0.0F;
-      steps[step++] = sample_turn(sample - 1) + into / static_cast<float>(kSamples);
+          share > 0.0F ? (kStepShare * static_cast<float>(step) - travelled) / share : 0.0F;
+      steps[step++] = sample_turn(static_cast<float>(sample) + into);
     }
-    travelled += length;
-    previous = next;
-  }
+    travelled += share;
+  });
   return steps;
 }
 
@@ -100,5 +173,7 @@ using Lab = std::array<float, 3>;
 }
 
 led::Color wheel(const float turn) { return hue_color(evened(turn)); }
+
+void prepare_wheel() { static_cast<void>(evened(0.0F)); }
 
 }

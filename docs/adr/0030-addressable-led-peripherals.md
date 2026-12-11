@@ -294,7 +294,12 @@ into the next on the 16 ms LED clock; a pixel clear in either frame changes half
 way instead. On a panel the rainbow takes its hue from the diagonal, `x + y`,
 rather than from the row-by-row lamp order, flowing from the top left, back with
 `inverted` and from the middle diagonal with `mirrored`; strips are unchanged.
-Every rainbow spaces its hues by how far the colour moves to the eye (OKLab,
-after the lamp gamma), so it no longer pauses on red, green and blue.
+Every rainbow gives each of its six colours, and each quarter of the hue
+between two of them, the same share of the turn, and crosses a share at an even
+pace in OKLab after the lamp gamma, so no colour or blend is wider than another
+and nothing pauses. The colours are a WS2812B lamp's: the datasheet's middle
+dominant wavelengths, 622.5, 523.5 and 466 nm, on the CIE 1931 locus, at its
+middle intensities, 405, 690 and 190 mcd. Spaced by OKLab distance alone, the
+first version, blue took twice its share and the yellow-green blend half of it.
 A stored document lacking the field fades, and only a layer that turns it off is
 refused by an earlier firmware and configurator.
