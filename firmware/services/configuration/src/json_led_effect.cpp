@@ -89,6 +89,7 @@ constexpr std::string_view kName = "hardware.effects";
          read_integer(object, "sprite_frame", config.sprite_frame, kName, failure) &&
          read_boolean(object, "sprite_scaled", config.sprite_scaled, kName, failure) &&
          read_boolean(object, "sprite_loop", config.sprite_loop, kName, failure) &&
+         read_boolean(object, "sprite_blend", config.sprite_blend, kName, failure) &&
          read_text(object, "text", config.text, kName, failure) &&
          read_enum(object, "font", config.font, led_font_from_name, kName, failure);
 }

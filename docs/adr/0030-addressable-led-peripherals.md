@@ -285,3 +285,16 @@ limiter uncovered the full bar under it half the time. The ground is now laid
 before the blink is decided, in the firmware and the preview alike, and the
 presets give their flashing layers a black one. No bundled template had a
 ground and a blink together, so none of them changes how it looks.
+
+**Schema 29, version kept — pictures fade, a panel's rainbow runs diagonally.** Sixteen
+frames is all an eight-by-eight picture holds, so a flag that crosses the panel
+moves almost a lamp a frame, and at 110 ms a frame that reads as steps. The
+optional `sprite_blend`, on unless a layer turns it off, fades each looping frame
+into the next on the 16 ms LED clock; a pixel clear in either frame changes half
+way instead. On a panel the rainbow takes its hue from the diagonal, `x + y`,
+rather than from the row-by-row lamp order, flowing from the top left, back with
+`inverted` and from the middle diagonal with `mirrored`; strips are unchanged.
+Every rainbow spaces its hues by how far the colour moves to the eye (OKLab,
+after the lamp gamma), so it no longer pauses on red, green and blue.
+A stored document lacking the field fades, and only a layer that turns it off is
+refused by an earlier firmware and configurator.

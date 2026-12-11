@@ -128,7 +128,7 @@ inline constexpr std::array<std::string_view, 6> kLedColorRuleKeys{{
     "hold_ms",
 }};
 
-inline constexpr std::array<std::string_view, 30> kLedEffectKeys{{
+inline constexpr std::array<std::string_view, 31> kLedEffectKeys{{
     "type",
     "id",
     "parts",
@@ -157,6 +157,7 @@ inline constexpr std::array<std::string_view, 30> kLedEffectKeys{{
     "sprite_frame",
     "sprite_scaled",
     "sprite_loop",
+    "sprite_blend",
     "text",
     "font",
 }};

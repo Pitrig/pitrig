@@ -66,6 +66,7 @@ export function applyEffectType(
     delete effect.sprite
     delete effect.sprite_frame
     delete effect.sprite_loop
+    delete effect.sprite_blend
   }
   if (type !== 'text') {
     delete effect.text

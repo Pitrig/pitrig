@@ -332,6 +332,7 @@ export interface LedEffect {
   sprite_frame?: number
   sprite_scaled?: boolean
   sprite_loop?: boolean
+  sprite_blend?: boolean
   text?: string
   font?: LedFont
 }
@@ -978,7 +979,7 @@ export const SCHEMA_OBJECT_KEYS: Record<string, readonly string[]> = {
   LedSpriteConfiguration: ['id', 'width', 'height', 'frame_count', 'palette', 'pixels'],
   LedPart: ['from', 'count', 'reversed'],
   LedColorRule: ['op', 'value', 'color', 'background_color', 'blink_ms', 'hold_ms'],
-  LedEffect: ['type', 'id', 'parts', 'layout', 'panel_mask', 'source', 'minimum', 'maximum', 'gate', 'condition_source', 'conditions', 'hysteresis', 'hold_ms', 'blink_ms', 'mirrored', 'inverted', 'color', 'background_color', 'color_rules', 'stops', 'steps', 'animation', 'speed_ms', 'span', 'sprite', 'sprite_frame', 'sprite_scaled', 'sprite_loop', 'text', 'font'],
+  LedEffect: ['type', 'id', 'parts', 'layout', 'panel_mask', 'source', 'minimum', 'maximum', 'gate', 'condition_source', 'conditions', 'hysteresis', 'hold_ms', 'blink_ms', 'mirrored', 'inverted', 'color', 'background_color', 'color_rules', 'stops', 'steps', 'animation', 'speed_ms', 'span', 'sprite', 'sprite_frame', 'sprite_scaled', 'sprite_loop', 'sprite_blend', 'text', 'font'],
   LedSegmentConfiguration: ['count', 'direction'],
   HardwareDeviceConfiguration: ['type', 'id', 'pin', 'chip', 'brightness', 'gamma', 'current_limit_ma', 'count', 'segments', 'width', 'height', 'order', 'origin', 'rotation_deg', 'effects', 'sprites'],
   UartTelemetryConfiguration: ['port', 'tx_pin', 'rx_pin', 'baud_rate', 'silence_esp_logs'],

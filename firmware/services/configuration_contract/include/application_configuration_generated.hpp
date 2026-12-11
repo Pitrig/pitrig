@@ -524,6 +524,7 @@ struct LedEffect {
   std::uint8_t sprite_frame{};
   bool sprite_scaled{false};
   bool sprite_loop{false};
+  bool sprite_blend{true};
   std::array<char, kLedTextCapacity> text{};
   LedFont font{LedFont::regular_4x6};
 

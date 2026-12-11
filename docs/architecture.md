@@ -271,7 +271,12 @@ colour order each chip family reads, the gamma table, the brightness scaling and
 the current clamp, the mapping from a matrix cell to its place in the chain, and
 the four compiled bitmap faces a matrix draws text with. Gamma and brightness are
 computed in 16 bits, and while the picture moves, the fraction the 8-bit wire cannot
-carry is dithered across frames. It knows nothing of the
+carry is dithered across frames above its eighth step; below it a lamp holds the
+nearest step, because a dim lamp switching between two steps is seen flickering.
+An output sent over DMA and short enough to send in 3 ms is sent four times a
+frame with fresh dithering, and there every colour of a lamp dithers once its brightest one passes
+that step, so colours blend without steps and too fast to flicker.
+It knows nothing of the
 configuration contract, so the module translates
 ([ADR 0030](adr/0030-addressable-led-peripherals.md)). The input
 component registers the board's pointer with the LVGL port and nothing else —

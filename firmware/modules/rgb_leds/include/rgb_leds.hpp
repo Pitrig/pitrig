@@ -49,6 +49,9 @@ class RgbLeds final {
 
   void run();
   void render(std::uint64_t now_us);
+  void refresh();
+  void settle_transmissions();
+  [[nodiscard]] bool any_refreshing() const;
   [[nodiscard]] bool paint_output(std::size_t output, std::uint64_t now_us);
   [[nodiscard]] conditions::Watched watched_value(const EffectBinding& binding) const;
   [[nodiscard]] bool gate_holds(std::size_t output, std::size_t effect,
@@ -63,6 +66,8 @@ class RgbLeds final {
   std::array<std::uint8_t, kMaximumOutputs> quiet_frames_{};
   std::array<bool, kMaximumOutputs> in_flight_{};
   std::array<std::uint8_t, kMaximumOutputs> flushed_brightness_{};
+  std::array<led::Trim, kMaximumOutputs> trims_{};
+  std::array<bool, kMaximumOutputs> refreshing_{};
   configuration::HardwareDeviceConfiguration* device_store_{};
   configuration::FieldLabelSet* label_store_{};
   std::uint8_t label_count_{};

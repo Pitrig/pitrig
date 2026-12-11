@@ -60,27 +60,6 @@ void paint_gauge(const Surface& surface, const LedEffect& effect, const led::Col
   }
 }
 
-[[nodiscard]] led::Color wheel(const float turn) {
-  const float hue = (turn - std::floor(turn)) * 6.0F;
-  const auto sector = static_cast<int>(hue);
-  const auto rise = static_cast<std::uint8_t>((hue - sector) * 255.0F);
-  const auto fall = static_cast<std::uint8_t>(255 - rise);
-  switch (sector) {
-    case 0:
-      return {255, rise, 0};
-    case 1:
-      return {fall, 255, 0};
-    case 2:
-      return {0, 255, rise};
-    case 3:
-      return {0, fall, 255};
-    case 4:
-      return {rise, 0, 255};
-    default:
-      return {255, 0, fall};
-  }
-}
-
 [[nodiscard]] std::uint32_t scatter(std::uint32_t value) {
   value ^= value >> 16;
   value *= 0x7FEB352DU;

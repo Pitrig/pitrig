@@ -169,17 +169,32 @@ export function EffectEditor({
               modified={authored(effect.sprite_loop, false)}
               onChange={(checked) => update((next) => {
                 if (checked) next.sprite_loop = true
-                else delete next.sprite_loop
+                else {
+                  delete next.sprite_loop
+                  delete next.sprite_blend
+                }
               })}
             />
             {effect.sprite_loop ? (
-              <NumberField
-                label={t('modules.effectEditor.frameHolds')}
-                suffix="ms"
-                value={effect.speed_ms ?? 1000}
-                {...fieldBounds('LedEffect', 'speed_ms')}
-                onChange={(value) => update((next) => { next.speed_ms = wholeValue('LedEffect', 'speed_ms', value) })}
-              />
+              <>
+                <NumberField
+                  label={t('modules.effectEditor.frameHolds')}
+                  suffix="ms"
+                  value={effect.speed_ms ?? 1000}
+                  {...fieldBounds('LedEffect', 'speed_ms')}
+                  onChange={(value) => update((next) => { next.speed_ms = wholeValue('LedEffect', 'speed_ms', value) })}
+                />
+                <CheckboxField
+                  label={t('modules.effectEditor.blendFrames')}
+                  hint={t('modules.hints.effect.blend')}
+                  checked={effect.sprite_blend ?? true}
+                  modified={authored(effect.sprite_blend, true)}
+                  onChange={(checked) => update((next) => {
+                    if (checked) delete next.sprite_blend
+                    else next.sprite_blend = false
+                  })}
+                />
+              </>
             ) : (
               <NumberField
                 label={t('modules.effectEditor.frame')}

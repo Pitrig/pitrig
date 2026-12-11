@@ -2,7 +2,14 @@ import { rampColor } from './color-ramp'
 import { rangeFraction } from './telemetry-value'
 import { colorsOf, newRuleState, type LayerColors, type LedRuleState } from './led-colors'
 import { OFF, isMatrix, lampsOf } from './led-render'
-import { paintSprite, paintStripSprite, paintText, panelOf, spriteOf } from './led-matrix-paint'
+import {
+  paintRainbow,
+  paintSprite,
+  paintStripSprite,
+  paintText,
+  panelOf,
+  spriteOf
+} from './led-matrix-paint'
 import { paintAnimation, scaled } from './led-motion'
 import { fillLayer, place, surfaceSize, surfacesOf, type Surface } from './led-surface'
 import type { HardwareDeviceConfiguration, LedEffect, RgbColor } from './configuration-schema'
@@ -93,6 +100,10 @@ function paintSurface(
   }
 }
 
+function sweepsDiagonally(effect: LedEffect): boolean {
+  return (effect.type ?? 'solid') === 'animation' && (effect.animation ?? 'rainbow') === 'rainbow'
+}
+
 function paintMatrix(
   frame: RgbColor[],
   device: HardwareDeviceConfiguration,
@@ -104,6 +115,10 @@ function paintMatrix(
 ): void {
   const panel = panelOf(device, frame, effect)
   if (!panel) return
+  if (sweepsDiagonally(effect)) {
+    paintRainbow(panel, effect, input.elapsedMs)
+    return
+  }
   if ((effect.type ?? 'solid') === 'sprite') {
     paintSprite(panel, device, effect, value, colors.tint, input.elapsedMs)
     return
@@ -138,7 +153,7 @@ export function paintOutput(
     const own = started === 0 ? input : { ...input, elapsedMs: input.elapsedMs - started }
     const value = valueOf(effect, input.values?.[index], input.value)
     const type = effect.type ?? 'solid'
-    if (isMatrix(device) && (type === 'sprite' || type === 'text')) {
+    if (isMatrix(device) && (type === 'sprite' || type === 'text' || sweepsDiagonally(effect))) {
       paintMatrix(frame, device, effect, own, colors, input.valueText?.[index], value)
       continue
     }

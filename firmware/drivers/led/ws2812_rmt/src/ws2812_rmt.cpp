@@ -101,7 +101,7 @@ driver::Handle open(const driver::Configuration& configuration) {
   ESP_LOGI(kTag, "Pin %d clocks %u lamps from %u symbols%s", configuration.pin,
            static_cast<unsigned>(configuration.lamps), static_cast<unsigned>(taken->symbols),
            taken->with_dma ? " over dma" : "");
-  return {.index = static_cast<std::uint8_t>(index)};
+  return {.index = static_cast<std::uint8_t>(index), .dma = taken->with_dma};
 }
 
 bool transmit(const driver::Handle handle, const std::span<const std::uint8_t> bytes) {

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstddef>
 #include <cstdint>
 
 #include "freertos/FreeRTOS.h"
@@ -25,6 +26,8 @@ struct EffectState {
 
 inline constexpr char kLedTag[] = "rgb_leds";
 inline constexpr std::uint32_t kFramePeriodMs = 16;
+inline constexpr std::uint32_t kRefreshesPerFrame = 4;
+inline constexpr std::size_t kRefreshedWireBytes = 300;
 inline constexpr std::uint8_t kDitherTailFrames = 30;
 inline constexpr std::uint32_t kTaskStackBytes = 6144;
 inline constexpr UBaseType_t kTaskPriority = 3;

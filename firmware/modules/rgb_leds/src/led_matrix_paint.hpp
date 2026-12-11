@@ -31,6 +31,9 @@ void paint_sprite(const Panel& panel, const configuration::LedSpriteConfiguratio
                   const configuration::LedEffect& effect, std::optional<double> value,
                   std::optional<led::Color> tint, std::uint64_t elapsed_us);
 
+void paint_rainbow(const Panel& panel, const configuration::LedEffect& effect,
+                   std::uint64_t elapsed_us);
+
 void paint_strip_sprite(const Surface& surface, const configuration::LedSpriteConfiguration* sprite,
                         const configuration::LedEffect& effect, std::optional<double> value,
                         std::optional<led::Color> tint, std::uint64_t elapsed_us);

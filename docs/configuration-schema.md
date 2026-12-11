@@ -221,6 +221,7 @@ Also carries the properties of [`ValueRange`](#valuerange), flattened: they are 
 | `sprite_frame` | integer, 0..16 | `0` |
 | `sprite_scaled` | boolean | `false` |
 | `sprite_loop` | boolean | `false` |
+| `sprite_blend` | boolean | `true` |
 | `text` | string, max 31 bytes | empty |
 | `font` | `LedFont` | `regular_4x6` |
 

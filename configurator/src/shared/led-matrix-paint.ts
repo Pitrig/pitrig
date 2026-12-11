@@ -1,6 +1,8 @@
 import { glyphRow, textWidth, LED_FACES, type LedFontName } from './led-font'
 import { areaOf, maskHolds, matrixLamp, shapeOf, type LampArea } from './led-render'
 import { place, surfaceSize, type Surface } from './led-surface'
+import { mixed } from './led-motion'
+import { wheel } from './led-rainbow'
 import { rangeFraction } from './telemetry-value'
 import type {
   HardwareDeviceConfiguration,
@@ -40,25 +42,38 @@ export function spriteOf(
   return (device.sprites ?? []).find((sprite) => sprite.id === id)
 }
 
-export function spriteFrameIndex(
+interface SpriteFrames {
+  from: number
+  to: number
+  level: number
+}
+
+function held(frame: number): SpriteFrames {
+  return { from: frame, to: frame, level: 0 }
+}
+
+function spriteFrames(
   sprite: LedSpriteConfiguration,
   effect: LedEffect,
   value: number | undefined,
   elapsedMs: number
-): number {
+): SpriteFrames {
   const frames = sprite.frame_count ?? 1
   const last = frames - 1
   if (value !== undefined && effect.sprite_scaled) {
-    return Math.min(Math.trunc(rangeFraction(value, effect.minimum, effect.maximum) * frames), last)
+    return held(Math.min(Math.trunc(rangeFraction(value, effect.minimum, effect.maximum) * frames), last))
   }
   if (value !== undefined) {
     const rounded = Math.round(value)
-    return rounded <= 0 ? 0 : Math.min(rounded, last)
+    return held(rounded <= 0 ? 0 : Math.min(rounded, last))
   }
   if (effect.sprite_loop && frames > 1) {
-    return Math.floor(elapsedMs / ((effect.speed_ms ?? 1000) || 1000)) % frames
+    const period = (effect.speed_ms ?? 1000) || 1000
+    const from = Math.floor(elapsedMs / period) % frames
+    if (effect.sprite_blend === false) return held(from)
+    return { from, to: (from + 1) % frames, level: Math.floor(((elapsedMs % period) * 255) / period) }
   }
-  return Math.min(effect.sprite_frame ?? 0, last)
+  return held(Math.min(effect.sprite_frame ?? 0, last))
 }
 
 function inkOf(
@@ -72,6 +87,25 @@ function inkOf(
   return tint && Number.parseInt(entry.color.slice(-6), 16) !== 0 ? tint : entry.color
 }
 
+function inksOf(
+  sprite: LedSpriteConfiguration,
+  effect: LedEffect,
+  value: number | undefined,
+  tint: RgbColor | undefined,
+  elapsedMs: number,
+  size: number
+): ((pixel: number) => RgbColor | undefined) | undefined {
+  const pixels = sprite.pixels ?? ''
+  const { from, to, level } = spriteFrames(sprite, effect, value, elapsedMs)
+  if (Math.max(from, to) * size + size > pixels.length) return undefined
+  return (pixel) => {
+    const start = inkOf(sprite, pixels[from * size + pixel], tint)
+    const end = inkOf(sprite, pixels[to * size + pixel], tint)
+    if (start && end) return level === 0 ? start : mixed(start, end, level)
+    return level < 128 ? start : end
+  }
+}
+
 export function paintStripSprite(
   surface: Surface,
   sprite: LedSpriteConfiguration,
@@ -81,12 +115,11 @@ export function paintStripSprite(
   elapsedMs: number
 ): void {
   const width = sprite.width ?? 8
-  const pixels = sprite.pixels ?? ''
-  const base = spriteFrameIndex(sprite, effect, value, elapsedMs) * width
-  if (base + width > pixels.length) return
+  const inks = inksOf(sprite, effect, value, tint, elapsedMs, width)
+  if (!inks) return
   const shown = Math.min(width, surfaceSize(surface))
   for (let lamp = 0; lamp < shown; ++lamp) {
-    const ink = inkOf(sprite, pixels[base + lamp], tint)
+    const ink = inks(lamp)
     if (ink) place(surface, lamp, ink)
   }
 }
@@ -103,16 +136,27 @@ export function paintSprite(
   if (!sprite) return
   const width = sprite.width ?? 8
   const height = sprite.height ?? 8
-  const pixels = sprite.pixels ?? ''
-  const area = width * height
-  const base = spriteFrameIndex(sprite, effect, value, elapsedMs) * area
-  if (base + area > pixels.length) return
+  const inks = inksOf(sprite, effect, value, tint, elapsedMs, width * height)
+  if (!inks) return
   const originX = Math.trunc((panel.area.width - width) / 2)
   const originY = Math.trunc((panel.area.height - height) / 2)
   for (let y = 0; y < height; ++y) {
     for (let x = 0; x < width; ++x) {
-      const ink = inkOf(sprite, pixels[base + y * width + x], tint)
+      const ink = inks(y * width + x)
       if (ink) put(panel, originX + x, originY + y, ink)
+    }
+  }
+}
+
+export function paintRainbow(panel: Panel, effect: LedEffect, elapsedMs: number): void {
+  const period = (effect.speed_ms ?? 1000) || 1000
+  const phase = (elapsedMs % period) / period
+  const diagonals = panel.area.width + panel.area.height - 1
+  for (let y = 0; y < panel.area.height; ++y) {
+    for (let x = 0; x < panel.area.width; ++x) {
+      let rank = effect.mirrored ? Math.abs(2 * (x + y) - (diagonals - 1)) : x + y
+      if (effect.inverted) rank = diagonals - 1 - rank
+      put(panel, x, y, wheel(phase - rank / diagonals))
     }
   }
 }

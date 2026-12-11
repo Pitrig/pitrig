@@ -175,6 +175,7 @@ bool RgbLeds::start(events::EventBus& event_bus, const telemetry::ITelemetryRegi
     quiet_frames_[slot] = 0;
     in_flight_[slot] = false;
     flushed_brightness_[slot] = 0;
+    refreshing_[slot] = false;
     for (std::uint8_t effect = 0; effect < device.effect_count; ++effect) {
       const configuration::LedEffect& layer = device.effects[effect];
       states_[slot * kMaximumEffects + effect] = {};

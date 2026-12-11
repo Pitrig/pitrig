@@ -95,11 +95,15 @@ export function chequerSprite(
     frame_count: frames,
     palette: shades('#FFFFFF'),
     pixels: paint(width, height, frames, (x, y, phase) => {
-      const shift = Math.round(phase * square * 2)
-      const lit =
-        (Math.floor((x + shift) / square) + Math.floor(y / square)) % 2 === 0
-      if (!lit) return 0
-      return 0.6 + 0.4 * Math.cos(2 * Math.PI * ((x + y) / span - phase))
+      const covered = squareCover(x + phase * square * 2, Math.floor(y / square), square)
+      return covered * (0.6 + 0.4 * Math.cos(2 * Math.PI * ((x + y) / span - phase)))
     })
   }
+}
+
+function squareCover(start: number, row: number, square: number): number {
+  const lit = (at: number): number => ((Math.floor(at / square) + row) % 2 === 0 ? 1 : 0)
+  const edge = (Math.floor(start / square) + 1) * square
+  if (edge >= start + 1) return lit(start)
+  return (edge - start) * lit(start) + (start + 1 - edge) * lit(edge)
 }

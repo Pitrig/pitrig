@@ -23,7 +23,7 @@ a release says when either applies.
 
 ## Unreleased
 
-Dashboards with an image that plays its frames, such as the Endurance, Race and Rally templates, need the new firmware: an older board refuses them. So do pop-ups that stay a set time from when their rule starts, which the Endurance and Race templates now use. An older configurator cannot open such a dashboard. The configurator stops a save to a board on 0.5.1 or older. It shows an early 0.6.0 build as up to date, but that build can restart with these templates or refuse to save them: install the new firmware there with Install from a file first.
+Dashboards with an image that plays its frames, such as the Endurance, Race and Rally templates, need the new firmware: an older board refuses them. So do pop-ups that stay a set time from when their rule starts, which the Endurance and Race templates now use. An older configurator cannot open such a dashboard. The configurator stops a save to a board on 0.5.1 or older. It shows an early 0.6.0 build as up to date, but that build can restart with these templates or refuse to save them: install the new firmware there with Install from a file first. An LED layer with frame fading turned off also needs the new firmware and configurator.
 
 **Added**
 
@@ -33,10 +33,13 @@ Dashboards with an image that plays its frames, such as the Endurance, Race and 
 - **SimHub plugin.** Le Mans Ultimate sends wheel lock and spin, sector yellow flags, the wipers, the weather and whether a lap counts.
 - **SimHub plugin.** The Status page says when SimHub still runs the old plugin and when a board cannot read its saved settings.
 - **Display boards, Configurator.** A pop-up page can stay a set time from when its rule starts and then step aside, even while the rule still holds.
+- **All boards, Configurator.** A looping LED picture fades from one frame into the next, so the matrix flags move smoothly; a layer can turn this off.
 
 **Changed**
 
 - **Configurator.** In the layer list, the page buttons of every slot stay in its row and wrap on the right.
+- **All boards, Configurator.** The rainbow on an LED matrix runs diagonally instead of row by row, and every LED rainbow changes colour at an even pace instead of pausing on red, green and blue.
+- **Configurator.** The squares of the chequered flag on an LED matrix move evenly.
 - **Configurator.** The Endurance templates keep every card, row and state in its own named group, for easier editing by hand.
 - **Configurator.** A yellow sector in the 7-inch Endurance also shows on its best laps and lap review pages.
 - **Configurator.** A click on the canvas selects the widget you see, not an empty slot or a hidden widget above it.
@@ -74,6 +77,7 @@ Dashboards with an image that plays its frames, such as the Endurance, Race and 
 
 **Fixed**
 
+- **All boards.** Dim LEDs no longer flicker while an LED picture moves, and on a small matrix or strip colours blend without visible steps.
 - **LilyGO T-Display-S3.** Flags and other large changes no longer tear diagonally across the screen.
 - **SimHub plugin.** A penalty shows a type in Le Mans Ultimate, Assetto Corsa and iRacing, an iRacing disqualification counts as one, and a further penalty reopens a closed alert.
 - **SimHub plugin.** With TeamLINQ on, Assetto Corsa Competizione no longer shows valid laps as invalid.
