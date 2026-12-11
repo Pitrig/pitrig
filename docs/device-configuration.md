@@ -292,9 +292,10 @@ deselect on Layers.
 
 The **Controls** workspace works like a game's controls screen: the actions of
 the open dashboard on the left, the button that does each on the right. **Assign**
-on an action takes the next input SimHub reports, **Assign the main actions one
-by one** walks through the basic ones, and a button that does something
-already asks before it is replaced. The page asks the plugin for every input
+on an action takes the next input SimHub reports, or one of the board's own
+buttons, which it offers as Button 1 and Button 2 on a T-Display-S3 and which
+need no SimHub (there it ignores the board's own gamepad as SimHub reports it); **Assign the main actions one by one** walks through the basic
+ones, and a button that does something already asks before it is replaced. The page asks the plugin for every input
 change while it is open and lights each action and input as it is held; on a
 board with a display a small screen shows where the action acts. An action is
 logical button N of [ADR 0038](adr/0038-pc-buttons-drive-the-board.md): the

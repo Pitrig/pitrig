@@ -3,9 +3,10 @@
 Status: Accepted. Builds on [ADR 0020](0020-screen-navigation.md) and
 [ADR 0021](0021-widget-groups-and-slots.md), whose screens and slots the
 buttons now move, on [ADR 0024](0024-separate-configuration-documents.md), whose
-documents carry the new sections, and on
+documents carry the new sections, on
 [ADR 0035](0035-simhub-plugin-feeds-the-board.md), whose plugin carries the
-button states.
+button states, and on [ADR 0029](0029-single-link-and-composite-usb-gamepad.md),
+whose gamepad the board's own keys feed.
 
 ## Context
 
@@ -34,22 +35,43 @@ without them the plugin keeps the last ones it was told or reads both from the
 board's documents. A condition's `bit_set` reads one logical button out of
 `input.buttons`, so a widget or a lamp can follow one.
 
-**The wiring and the actions live apart.** Which PC input is logical button N,
-its name and the switch positions are the modules document's `inputs`, a
-section marked `host_only` in the schema: firmware accepts the key, keeps it in
-the stored payload and generates no structure for it. What the buttons do on a
+**The wiring and the actions live apart.** Which inputs press logical button N,
+its name and the switch positions are the modules document's `inputs`. Firmware
+accepts the section, keeps it in the stored payload and reads only the board's
+own keys among the sources; the rest is marked `host_only` in the schema and
+gets no structure. What the buttons do on a
 dashboard is `dashboard.controls` — the actions, the slot the switch drives,
 the rules that bring a screen forward on a game event and the idle return home
 — with a return-home time per slot and a dismissal behaviour per slot page.
 Changing the dashboard keeps the wiring. A template brings its own actions; one
 without any keeps the previous actions that still apply to it.
 
+**A board's own keys are logical buttons too.** The input driver contract gives
+the keys a board carries itself, such as the T-Display-S3's two beside its USB
+connector, as a count and a read of the held ones. A source `board:key<N>` in a
+logical button of `inputs` is key N, counted from 1. Firmware reads these
+sources into a mask of keys per button and nothing else of `inputs`, so it
+refuses no document over them and a key the board lacks does nothing;
+`@PR:INFO` reports `keys=<n>`. The `keys` component reads
+them every 5 ms on an `esp_timer` and takes a state seen twice in a row; key 1 is
+the upper key as the picture stands, so a display turned 180° swaps them. Every
+change goes out as the buttons of the USB gamepad, key N as button N, whether a
+dashboard uses the key or not, while native USB is the board's link.
+`kMaximumBoardKeys` is 32, the gamepad's buttons, so more keys, a matrix or an
+encoder's steps fit without another schema change. A key is a source id rather
+than a field of its own, so the schema version stays and nothing earlier refuses
+it: firmware that predates it never parses `inputs`, a configurator that
+predates it shows the id as one more input, and the plugin takes it for an input
+SimHub never reports, so a board with a key wired counts as wired and hears only
+its own wiring.
+
 **The board does the timing.** The `controls` module samples both fields every
 10 ms on its own task, runs only while a dashboard has controls, and turns edges
 into actions: one step per press, a repeat after 400 ms and then every 150 ms
-for a binding that asks for it, held screens and pages until release. Telemetry
-silent for 1.5 s releases every button, so a stopped plugin never leaves one
-down. Rules take the first that holds and go back when it ends if the last screen
+for a binding that asks for it, held screens and pages until release. It adds
+the board's keys to the plugin's buttons, so they work without SimHub. Telemetry
+silent for 1.5 s releases every button the plugin holds, so a stopped plugin
+never leaves one down. Rules take the first that holds and go back when it ends if the last screen
 asked for was the rule's own, even when the switch had not landed yet; under a
 rule screen that is out of the loop, a button moves the screen to go back to
 instead. With no rule holding and no button down, a screen that only rules show and
@@ -77,3 +99,8 @@ LED brightness and the all-off switch last until the next restart.
   board restarts, and a board on firmware older than schema 27 refuses
   `controls` like any unknown property.
 - Hold and repeat timings are fixed in firmware rather than configured.
+- The board's keys need firmware that reports `keys`; older firmware keeps the
+  wiring and does nothing with it. A key wired both as `board:key<N>` and,
+  through SimHub, as the board's own gamepad button presses twice on a tap
+  shorter than the trip through the PC; the Controls page does not take that
+  gamepad from SimHub while it authors a board with keys.

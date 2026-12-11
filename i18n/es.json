@@ -2440,7 +2440,8 @@
       "clearedEntry": "{output} (antes {from})",
       "widgetLabel": "«{name}» en la pantalla {number}",
       "unnamedWidget": "widget",
-      "unnamedImage": "imagen"
+      "unnamedImage": "imagen",
+      "keysCleared": "Esta placa no tiene estos botones propios, así que se quitaron de los controles: {list}."
     }
   },
   "configs": {
@@ -2957,7 +2958,8 @@
       "theSwitchTurnsSlotSlot": "El selector controla el slot «{slot}», que el dashboard no tiene.",
       "theHomeScreenScreenIs": "La pantalla de inicio «{screen}» no está en el dashboard.",
       "ownerWaitsForSilence": "{owner} espera a que se detenga la telemetría, así que no lleva ningún valor de telemetría ni ninguna comparación.",
-      "theHomeScreenLeavesTheLoop": "La pantalla de inicio «{screen}» está fuera del orden de deslizamiento. La pantalla de inicio tiene que quedarse en él."
+      "theHomeScreenLeavesTheLoop": "La pantalla de inicio «{screen}» está fuera del orden de deslizamiento. La pantalla de inicio tiene que quedarse en él.",
+      "boardKeyMissing": "Esta placa no tiene un botón {key} propio. Quítalo en la página «Controles»."
     },
     "draftRules": {
       "labelLeavesNoRoomFor": "{label} mide {width} px de ancho, pero el ancho de línea, el borde, el margen interior y el radio de esquina necesitan {used}, así que al trazado le quedan menos de los {minimum} que necesita.",
@@ -3137,6 +3139,13 @@
       "controlsAndEvents": "También puedes asignar PitrigPlugin.Button1 a Button16 en SimHub, en «Controls and events». La acción se sigue eligiendo en esta página.",
       "noAction": "sin acción",
       "noButtons": "Aún no hay botones."
+    },
+    "boardKeys": {
+      "key": "Botón {number}",
+      "onBoard": "Botón {number} de la placa",
+      "pressOrChoose": "Pulsa un botón de tu volante o elige uno de la placa…",
+      "choose": "Elige un botón de la placa…",
+      "oldFirmware": "El firmware de esta placa aún no lee sus propios botones. Para usarlos, actualiza su firmware en la página «Firmware»."
     }
   },
   "telemetry": {

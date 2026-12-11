@@ -69,6 +69,7 @@ export const MAXIMUM_LED_COLOR_RULES = 4
 export const LED_TEXT_CAPACITY = 32
 export const MAXIMUM_INPUT_BUTTONS = 16
 export const MAXIMUM_INPUT_SOURCES = 4
+export const MAXIMUM_BOARD_KEYS = 32
 export const MAXIMUM_SWITCH_POSITIONS = 12
 export const INPUT_NAME_CAPACITY = 24
 export const INPUT_SOURCE_CAPACITY = 96

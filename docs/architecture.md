@@ -97,7 +97,7 @@ What each directory holds:
   allocation, no name lookup). It reaches no LVGL header:
   the dashboard is opaque to it through `dashboard_composition::instance()`.
 - `interfaces/` — `display` and `input` in one component, `transport` in its own.
-- `components/` — `display`, `input`, `led`. They depend on interfaces, never on
+- `components/` — `display`, `input`, `keys`, `led`. They depend on interfaces, never on
   a concrete driver and never on a service, so `led` knows nothing of the
   configuration contract and the module translates for it.
 - `drivers/` — `t_display_s3`, `guition_esp32_4848s040`, `guition_jc1060p470c`,
@@ -284,7 +284,10 @@ component registers the board's pointer with the LVGL port and nothing else —
 the board descriptor carries its input driver as a nullable pointer, so a board
 with no digitizer is a board fact rather than a special case in the core, and a
 digitizer that fails to answer is logged and survived rather than fatal
-([ADR 0019](adr/0019-input-interface-and-touch.md)).
+([ADR 0019](adr/0019-input-interface-and-touch.md)). The keys component reads the
+keys a board carries itself through the same driver, on an `esp_timer` every 5 ms,
+and hands each change to the core, which sends it as the USB gamepad's buttons
+([ADR 0038](adr/0038-pc-buttons-drive-the-board.md)).
 
 Components own capability-level behavior but do not access board-specific hardware directly.
 
@@ -301,8 +304,8 @@ the `hardware` section into chains, binds each layer's telemetry once, and
 repaints every output on its own task at sixty frames a second, so none of its
 work runs on a transport read task. Its one event is `LedControl`, which scales
 or blanks what it sends; the `telemetry_idle` gate reads the arrival timestamp
-the telemetry state service keeps. `controls` samples `input.buttons` and
-`input.switch` on its own task while a dashboard has controls and turns them
+the telemetry state service keeps. `controls` samples `input.buttons`,
+`input.switch` and the board's own keys on its own task while a dashboard has controls and turns them
 into screen and page commands through `controls::DashboardTarget`, which the
 dashboard composition drains on an LVGL timer, into backlight steps and into
 `LedControl` events ([ADR 0038](adr/0038-pc-buttons-drive-the-board.md)).

@@ -1,5 +1,7 @@
 #pragma once
 
+#include <cstdint>
+
 #include "transport.hpp"
 
 namespace pitrig::board_registry {
@@ -18,6 +20,11 @@ class TelemetryComposition final {
                                    const configuration::ApplicationConfiguration& configuration);
 
   void silence_logs();
+
+  [[nodiscard]] bool send_gamepad_buttons(std::uint32_t buttons);
+
+ private:
+  bool usb_selected_{};
 };
 
 }

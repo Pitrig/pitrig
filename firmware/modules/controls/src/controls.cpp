@@ -49,7 +49,7 @@ bool Controls::plan_matches(const telemetry::ITelemetryRegistry& registry,
   if (candidate == nullptr) {
     return false;
   }
-  build_plan(configuration.dashboard, registry, *candidate);
+  build_plan(configuration, registry, *candidate);
   const bool same = *candidate == *plan_;
   candidate->~Plan();
   heap_caps_free(candidate);
@@ -59,7 +59,7 @@ bool Controls::plan_matches(const telemetry::ITelemetryRegistry& registry,
 bool Controls::start(events::EventBus& event_bus, const telemetry::ITelemetryRegistry& registry,
                      const telemetry::ITelemetryReader& reader,
                      configuration::ConfigurationService& settings,
-                     DashboardTarget* const dashboard,
+                     DashboardTarget* const dashboard, const keys::Keys* const keys,
                      const configuration::ApplicationConfiguration& configuration) {
   if (running_.load()) {
     return true;
@@ -79,8 +79,9 @@ bool Controls::start(events::EventBus& event_bus, const telemetry::ITelemetryReg
     release_memory();
     return false;
   }
-  build_plan(configuration.dashboard, registry, *plan_);
+  build_plan(configuration, registry, *plan_);
   event_bus_ = &event_bus;
+  keys_ = keys;
   reader_ = &reader;
   settings_ = &settings;
   dashboard_ = dashboard;

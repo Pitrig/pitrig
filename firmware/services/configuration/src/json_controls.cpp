@@ -1,6 +1,9 @@
 #include "json_controls.hpp"
 
+#include <charconv>
+#include <cstdint>
 #include <string_view>
+#include <system_error>
 
 #include "configuration_schema_generated.hpp"
 #include "json_readers.hpp"
@@ -39,6 +42,33 @@ namespace {
                     });
 }
 
+[[nodiscard]] std::uint32_t board_key_of(const cJSON* const source) {
+  constexpr std::string_view kPrefix = "board:key";
+  const cJSON* const id = member(source, "id");
+  const std::string_view text = cJSON_IsString(id) ? id->valuestring : "";
+  if (!text.starts_with(kPrefix)) {
+    return 0;
+  }
+  const std::string_view digits = text.substr(kPrefix.size());
+  unsigned key = 0;
+  const auto [end, error] = std::from_chars(digits.data(), digits.data() + digits.size(), key);
+  const bool whole = error == std::errc{} && end == digits.data() + digits.size();
+  return whole && key >= 1 && key <= kMaximumBoardKeys ? 1U << (key - 1U) : 0U;
+}
+
+[[nodiscard]] std::uint32_t board_keys_of(const cJSON* const button) {
+  const cJSON* const sources = member(button, "sources");
+  if (!cJSON_IsArray(sources)) {
+    return 0;
+  }
+  std::uint32_t keys = 0;
+  const cJSON* source = nullptr;
+  cJSON_ArrayForEach(source, sources) {
+    keys |= board_key_of(source);
+  }
+  return keys;
+}
+
 [[nodiscard]] bool parse_switch(const cJSON* const object, ControlSwitch& control,
                                 ValidationFailure& failure) {
   constexpr std::string_view kName = "dashboard.controls.switch";
@@ -70,6 +100,20 @@ bool parse_controls(const cJSON* const object, ControlsConfiguration& controls,
                       return parse_rule(rule, parsed, failure);
                     },
                     "rules");
+}
+
+void read_inputs(const cJSON* const object, InputsConfiguration& inputs) {
+  const cJSON* const buttons = member(object, "buttons");
+  if (!cJSON_IsArray(buttons)) {
+    return;
+  }
+  const cJSON* button = nullptr;
+  cJSON_ArrayForEach(button, buttons) {
+    if (inputs.button_count == inputs.buttons.size()) {
+      return;
+    }
+    inputs.buttons[inputs.button_count++].board_keys = board_keys_of(button);
+  }
 }
 
 }

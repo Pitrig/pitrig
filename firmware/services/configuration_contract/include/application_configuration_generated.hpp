@@ -82,6 +82,7 @@ inline constexpr std::size_t kMaximumLedColorRules = 4;
 inline constexpr std::size_t kLedTextCapacity = 32;
 inline constexpr std::size_t kMaximumInputButtons = 16;
 inline constexpr std::size_t kMaximumInputSources = 4;
+inline constexpr std::size_t kMaximumBoardKeys = 32;
 inline constexpr std::size_t kMaximumSwitchPositions = 12;
 inline constexpr std::size_t kInputNameCapacity = 24;
 inline constexpr std::size_t kInputSourceCapacity = 96;
@@ -1083,10 +1084,24 @@ struct DashboardConfiguration {
   bool operator==(const DashboardConfiguration&) const = default;
 };
 
+struct InputButton {
+  std::uint32_t board_keys{};
+
+  bool operator==(const InputButton&) const = default;
+};
+
+struct InputsConfiguration {
+  std::uint8_t button_count{};
+  std::array<InputButton, kMaximumInputButtons> buttons{};
+
+  bool operator==(const InputsConfiguration&) const = default;
+};
+
 struct ApplicationConfiguration {
   BoardConfiguration board{};
   std::uint8_t device_count{};
   std::array<HardwareDeviceConfiguration, kMaximumHardwareDevices> hardware{};
+  InputsConfiguration inputs{};
   std::uint8_t module_field_count{};
   std::array<TelemetryFieldEntry, kMaximumModuleFields> module_fields{};
   std::uint8_t module_label_set_count{};

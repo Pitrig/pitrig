@@ -81,8 +81,9 @@ The configuration is transferred and stored as three independent documents. Each
 | `kLedPanelMaskCapacity` | 65 | Panel mask storage including the terminator (64 usable digits). Four pixels to a digit covers the whole 16 by 16 panel a matrix may have, and an eight by eight one spends sixteen characters on saying where a layer shows. |
 | `kMaximumLedColorRules` | 4 | Colour rules one layer may carry. Four is the normal, caution, warning and limit band kMaximumWidgetConditions covers for a widget, and a rule costs every layer of every device the room to hold one, which is why it is stated separately rather than shared. |
 | `kLedTextCapacity` | 32 | Static text a text effect may carry including the terminator (31 usable bytes). |
-| `kMaximumInputButtons` | 16 | Logical buttons PC inputs can drive. They reach the board as the bits of input.buttons, so this is also how many of that field's bits mean anything. |
-| `kMaximumInputSources` | 4 | PC inputs one logical button answers to, so a wheel button and a keyboard key can press the same one. |
+| `kMaximumInputButtons` | 16 | Logical buttons PC inputs and board keys can drive. PC inputs reach the board as the bits of input.buttons, so this is also how many of that field's bits mean anything. |
+| `kMaximumInputSources` | 4 | Inputs one logical button answers to, PC inputs and board keys together, so a wheel button and a key on the board can press the same one. |
+| `kMaximumBoardKeys` | 32 | Keys a board may carry itself, such as the two beside the T-Display-S3's USB connector. Key N is also button N of the board's USB gamepad, whose 32 buttons set this bound. |
 | `kMaximumSwitchPositions` | 12 | Positions of the one multi-position switch, the most a rotary switch on a rim offers. Position N reaches the board as the value N of input.switch. |
 | `kInputNameCapacity` | 24 | Bytes for a logical button's name, terminator included. |
 | `kInputSourceCapacity` | 96 | Bytes for one PC input as SimHub names it, terminator included. A joystick button carries the device's whole product name, which is what sizes this. |
@@ -790,7 +791,7 @@ A game event, or a silent link, that brings a screen forward: while the rule hol
 
 ### ControlsConfiguration
 
-What the logical buttons do on this dashboard, the rules that switch screens on game events, and where it goes after a while without presses. Which PC input is which logical button belongs to the modules document's inputs, so changing the dashboard keeps that wiring and a template can bring its own actions.
+What the logical buttons do on this dashboard, the rules that switch screens on game events, and where it goes after a while without presses. Which PC input or board key is which logical button belongs to the modules document's inputs, so changing the dashboard keeps that wiring and a template can bring its own actions.
 
 | Property | Type | Default |
 | --- | --- | --- |
@@ -866,7 +867,7 @@ Owns the typed widget storage as one pool shared by every screen; a screen holds
 
 ### InputSource
 
-One PC input, named as SimHub's Controls and events list shows it.
+One input: a PC input, named as SimHub's Controls and events list shows it, or board:key<N> for key N on the board itself, counted from 1 as the board numbers its keys.
 
 | Property | Type | Default |
 | --- | --- | --- |
@@ -874,7 +875,7 @@ One PC input, named as SimHub's Controls and events list shows it.
 
 ### InputButton
 
-One logical button: what it is called and the PC inputs that press it. Its number is its place in the list, counted from 1.
+One logical button: what it is called and the inputs that press it. Its number is its place in the list, counted from 1.
 
 | Property | Type | Default |
 | --- | --- | --- |
@@ -891,7 +892,7 @@ The multi-position switch: one PC input per position, the first being position 1
 
 ### InputsConfiguration
 
-Which PC inputs press the logical buttons and set the switch. Read by the configurator and by the SimHub plugin, which turns the inputs into the input.buttons and input.switch fields; the board keeps the section in its document and never reads it.
+Which inputs press the logical buttons, and which PC inputs set the switch. The configurator and the SimHub plugin read the PC inputs, which the plugin turns into the input.buttons and input.switch fields; the board reads only the board:key<N> sources and keeps the rest in its document unread.
 
 | Property | Type | Default |
 | --- | --- | --- |

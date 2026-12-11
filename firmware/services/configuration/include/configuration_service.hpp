@@ -117,6 +117,7 @@ class ConfigurationService {
   [[nodiscard]] bool save_settings(const DeviceSettings& settings);
 
   [[nodiscard]] std::uint8_t panel_count() const { return validation_profile_.display.panel_count; }
+  [[nodiscard]] std::uint8_t key_count() const { return validation_profile_.key_count; }
   [[nodiscard]] std::optional<PanelChoice> panel() const;
   [[nodiscard]] bool choose_panel(PanelChoice choice);
   [[nodiscard]] bool confirm_panel(std::uint8_t panel);

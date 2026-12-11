@@ -7,6 +7,7 @@ import { arrayOf } from '@shared/configuration-access'
 import type { DeviceConfiguration } from '@shared/device'
 import { t } from '@shared/ui-text'
 import { keyOfBinding } from './action-targets'
+import { boardKeyOf } from '@shared/board-keys'
 import { inputLabel } from './inputs-document'
 
 export interface Chip {
@@ -23,6 +24,8 @@ export function sameInput(left: string | undefined, right: string | undefined): 
 }
 
 export function shortLabel(id: string): string {
+  const key = boardKeyOf(id)
+  if (key !== undefined) return t('controls.boardKeys.key', { number: key })
   const label = inputLabel(id)
   return SHORT_TAIL.exec(label)?.[1] ?? label
 }

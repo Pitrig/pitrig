@@ -2430,7 +2430,8 @@
       "clearedEntry": "{output} (was {from})",
       "widgetLabel": "\"{name}\" on screen {number}",
       "unnamedWidget": "widget",
-      "unnamedImage": "image"
+      "unnamedImage": "image",
+      "keysCleared": "This board does not have these buttons of its own, so they were removed from the controls: {list}."
     }
   },
   "configs": {
@@ -2945,7 +2946,8 @@
       "theSwitchTurnsSlotSlot": "The switch turns slot \"{slot}\", which the dashboard does not have.",
       "theHomeScreenScreenIs": "The home screen \"{screen}\" is not on the dashboard.",
       "ownerWaitsForSilence": "{owner} waits for telemetry to stop, so it takes no telemetry value and no comparison.",
-      "theHomeScreenLeavesTheLoop": "The home screen \"{screen}\" is left out of the swipe order. The home screen has to stay in it."
+      "theHomeScreenLeavesTheLoop": "The home screen \"{screen}\" is left out of the swipe order. The home screen has to stay in it.",
+      "boardKeyMissing": "This board has no button {key} of its own. Remove it on the Controls page."
     },
     "draftRules": {
       "labelLeavesNoRoomFor": "{label} is {width} pixels wide, but its line width, border, padding and corner radius need {used}, so its plot gets less than the {minimum} it needs.",
@@ -3124,6 +3126,13 @@
       "controlsAndEvents": "You can also assign PitrigPlugin.Button1 to Button16 in SimHub under Controls and events. The action still comes from this page.",
       "noAction": "no action",
       "noButtons": "No buttons yet."
+    },
+    "boardKeys": {
+      "key": "Button {number}",
+      "onBoard": "Button {number} on the board",
+      "pressOrChoose": "Press a button on your wheel or choose one on the board…",
+      "choose": "Choose a button on the board…",
+      "oldFirmware": "This board's firmware does not read its own buttons yet. Update it on the Firmware page to use them."
     }
   },
   "telemetry": {

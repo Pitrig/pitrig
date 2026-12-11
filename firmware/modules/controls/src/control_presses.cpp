@@ -3,6 +3,7 @@
 #include "control_plan.hpp"
 #include "control_state.hpp"
 #include "controls.hpp"
+#include "keys.hpp"
 #include "led_control_events.hpp"
 #include "screen_loop.hpp"
 
@@ -19,11 +20,26 @@ constexpr std::uint32_t kButtonMask = (1U << kButtonCount) - 1U;
 
 }
 
+std::uint32_t Controls::board_buttons() const {
+  if (keys_ == nullptr) {
+    return 0;
+  }
+  const std::uint32_t held = keys_->held();
+  std::uint32_t buttons{};
+  for (std::size_t button = 0; button < kButtonCount; ++button) {
+    if ((held & plan_->board_keys[button]) != 0) {
+      buttons |= 1U << button;
+    }
+  }
+  return buttons;
+}
+
 void Controls::follow_buttons(const std::uint64_t now_us) {
   const std::int64_t arrival = reader_->last_arrival_us();
   const bool stale =
       arrival <= 0 || now_us - static_cast<std::uint64_t>(arrival) > kStaleInputUs;
-  const std::uint32_t buttons = stale ? 0U : read_unsigned(plan_->buttons) & kButtonMask;
+  const std::uint32_t buttons =
+      ((stale ? 0U : read_unsigned(plan_->buttons)) | board_buttons()) & kButtonMask;
   const std::uint32_t pressed = buttons & ~state_->held;
   const std::uint32_t released = state_->held & ~buttons;
   state_->held = buttons;

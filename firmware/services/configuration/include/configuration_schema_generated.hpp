@@ -757,6 +757,16 @@ inline constexpr std::array<std::string_view, 8> kDashboardConfigurationKeys{{
     "units",
 }};
 
+inline constexpr std::array<std::string_view, 2> kInputButtonKeys{{
+    "name",
+    "sources",
+}};
+
+inline constexpr std::array<std::string_view, 2> kInputsConfigurationKeys{{
+    "buttons",
+    "switch",
+}};
+
 inline constexpr std::array<std::string_view, 7> kApplicationConfigurationKeys{{
     "board",
     "hardware",

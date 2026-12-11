@@ -46,6 +46,7 @@ struct Plan {
   std::uint32_t rule_mask{};
   std::uint32_t home_after_ms{};
   bool session_dismissals{};
+  std::array<std::uint32_t, kButtonCount> board_keys{};
   telemetry::Handle buttons{};
   telemetry::Handle position{};
   telemetry::Handle elapsed{};
@@ -55,7 +56,7 @@ struct Plan {
 
 [[nodiscard]] bool controls_used(const configuration::DashboardConfiguration& dashboard);
 
-void build_plan(const configuration::DashboardConfiguration& dashboard,
+void build_plan(const configuration::ApplicationConfiguration& configuration,
                 const telemetry::ITelemetryRegistry& registry, Plan& plan);
 
 [[nodiscard]] bool repeats(configuration::ControlAction action);

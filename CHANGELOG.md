@@ -23,7 +23,7 @@ a release says when either applies.
 
 ## Unreleased
 
-Dashboards with an image that plays its frames, such as the Endurance, Race and Rally templates, need the new firmware: an older board refuses them. So do pop-ups that stay a set time from when their rule starts, which the Endurance and Race templates now use. An older configurator cannot open such a dashboard. The configurator stops a save to a board on 0.5.1 or older. It shows an early 0.6.0 build as up to date, but that build can restart with these templates or refuse to save them: install the new firmware there with Install from a file first. An LED layer with frame fading turned off also needs the new firmware and configurator. A turned display needs the new firmware too: on older firmware, or after a rollback to it, the display is upright.
+Dashboards with an image that plays its frames, such as the Endurance, Race and Rally templates, need the new firmware: an older board refuses them. So do pop-ups that stay a set time from when their rule starts, which the Endurance and Race templates now use. An older configurator cannot open such a dashboard. The configurator stops a save to a board on 0.5.1 or older. It shows an early 0.6.0 build as up to date, but that build can restart with these templates or refuse to save them: install the new firmware there with Install from a file first. An LED layer with frame fading turned off also needs the new firmware and configurator. A turned display needs the new firmware too: on older firmware, or after a rollback to it, the display is upright. The T-Display-S3's own buttons need the new firmware as well.
 
 **Added**
 
@@ -36,6 +36,7 @@ Dashboards with an image that plays its frames, such as the Endurance, Race and 
 - **All boards, Configurator.** A looping LED picture fades from one frame into the next, so the matrix flags move smoothly; a layer can turn this off.
 - **Display boards, Configurator.** The Firmware page can turn the display 180° for a board mounted upside down, at no cost in speed.
 - **Configurator, SimHub plugin.** The Contact section links the Pitrig Discord server.
+- **LilyGO T-Display-S3, Configurator.** The two buttons on the front of the board can change screens and pages and do every other action of the Controls page, without SimHub, and the PC sees them as gamepad buttons.
 
 **Changed**
 

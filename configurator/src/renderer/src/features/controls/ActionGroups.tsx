@@ -9,6 +9,7 @@ import { keyOf } from './action-targets'
 import { ActionRow } from './ActionRow'
 import { hasInput } from './assign-model'
 import { arm, reveal, startGuide, useAssignStore } from './assign-store'
+import { boardKeysOf } from './board-keys'
 
 function groupTitle(key: ActionGroup['key']): string {
   return t(`controls.groups.${key}`)
@@ -34,6 +35,7 @@ export function ActionGroups({
   )
   const unassigned = guideTargetsOf(draft).some((target) => !hasInput(draft, keyOf(target)))
   const rows = groups.flatMap((group) => group.rows)
+  const ready = listening || boardKeysOf(draft).length > 0
   return (
     <div className="space-y-4">
       {groups.map((group, index) => {
@@ -51,7 +53,7 @@ export function ActionGroups({
                 {groupTitle(group.key)}
               </h4>
               {index === 0 && unassigned && !guiding ? (
-                <Button variant="outline" disabled={!listening} onClick={startGuide}>
+                <Button variant="outline" disabled={!ready} onClick={startGuide}>
                   {t('controls.assign.guideStart')}
                 </Button>
               ) : null}
@@ -74,7 +76,7 @@ export function ActionGroups({
               const row = rows.find((candidate) => candidate.key === key)
               if (!row) return
               reveal(key)
-              if (listening) arm(row)
+              if (ready) arm(row)
             }}
           />
         </div>

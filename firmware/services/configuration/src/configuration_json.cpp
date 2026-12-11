@@ -182,6 +182,11 @@ void reset_section(Section& section) {
     }
   }
 
+  if (owns(keys, "inputs")) {
+    reset_section(configuration.inputs);
+    read_inputs(member(root, "inputs"), configuration.inputs);
+  }
+
   if (owns(keys, "telemetry_transport")) {
     reset_section(configuration.telemetry_transport);
     configuration.telemetry_transport_present = false;

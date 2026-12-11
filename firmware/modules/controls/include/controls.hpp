@@ -10,6 +10,10 @@
 #include "telemetry_registry.hpp"
 #include "telemetry_state.hpp"
 
+namespace pitrig::keys {
+class Keys;
+}
+
 namespace pitrig::controls {
 
 struct Binding;
@@ -29,7 +33,7 @@ class Controls final {
                            const telemetry::ITelemetryRegistry& registry,
                            const telemetry::ITelemetryReader& reader,
                            configuration::ConfigurationService& settings,
-                           DashboardTarget* dashboard,
+                           DashboardTarget* dashboard, const keys::Keys* keys,
                            const configuration::ApplicationConfiguration& configuration);
   void stop();
 
@@ -43,6 +47,7 @@ class Controls final {
   void run();
   void tick(std::uint64_t now_us);
   void follow_buttons(std::uint64_t now_us);
+  [[nodiscard]] std::uint32_t board_buttons() const;
   void press(const Binding& binding, std::uint64_t now_us, bool repeated);
   void release(const Binding& binding);
   void follow_switch();
@@ -69,6 +74,7 @@ class Controls final {
   const telemetry::ITelemetryReader* reader_{};
   configuration::ConfigurationService* settings_{};
   DashboardTarget* dashboard_{};
+  const keys::Keys* keys_{};
   Plan* plan_{};
   State* state_{};
   std::uint8_t led_percent_{100};

@@ -258,6 +258,7 @@ struct ValidationContext {
   bool uart_supported{};
   bool native_usb_cdc_supported{};
   TelemetryTransportId default_transport{TelemetryTransportId::native_usb_cdc};
+  std::uint8_t key_count{};
   const IDashboardColorMap* dashboard_colors{};
 };
 

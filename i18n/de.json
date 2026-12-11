@@ -2421,7 +2421,8 @@
       "clearedEntry": "{output} (vorher {from})",
       "widgetLabel": "„{name}“ auf Bildschirm {number}",
       "unnamedWidget": "Widget",
-      "unnamedImage": "Bild"
+      "unnamedImage": "Bild",
+      "keysCleared": "Dieses Board hat keine solchen eigenen Tasten, daher wurden sie aus der Steuerung entfernt: {list}."
     }
   },
   "configs": {
@@ -2935,7 +2936,8 @@
       "theSwitchTurnsSlotSlot": "Der Schalter blättert durch Slot „{slot}“, den das Dashboard nicht hat.",
       "theHomeScreenScreenIs": "Der Startbildschirm „{screen}“ ist nicht im Dashboard.",
       "ownerWaitsForSilence": "{owner} wartet darauf, dass die Telemetrie ausbleibt, und nimmt daher weder einen Telemetriewert noch einen Vergleich.",
-      "theHomeScreenLeavesTheLoop": "Der Startbildschirm „{screen}“ ist aus der Wischfolge genommen. Der Startbildschirm muss in ihr bleiben."
+      "theHomeScreenLeavesTheLoop": "Der Startbildschirm „{screen}“ ist aus der Wischfolge genommen. Der Startbildschirm muss in ihr bleiben.",
+      "boardKeyMissing": "Dieses Board hat keine eigene Taste {key}. Entfernen Sie sie auf der Seite „Steuerung“."
     },
     "draftRules": {
       "labelLeavesNoRoomFor": "{label} ist {width} Pixel breit, aber Linienbreite, Kontur, Innenabstand und Eckenradius brauchen {used}, sodass dem Diagramm weniger als die nötigen {minimum} bleiben.",
@@ -3114,6 +3116,13 @@
       "controlsAndEvents": "Sie können PitrigPlugin.Button1 bis Button16 auch in SimHub unter „Controls and events“ zuweisen. Die Funktion wählen Sie weiterhin auf dieser Seite.",
       "noAction": "keine Funktion",
       "noButtons": "Noch keine Tasten."
+    },
+    "boardKeys": {
+      "key": "Taste {number}",
+      "onBoard": "Taste {number} am Board",
+      "pressOrChoose": "Drücken Sie eine Taste am Lenkrad oder wählen Sie eine Taste am Board…",
+      "choose": "Wählen Sie eine Taste am Board…",
+      "oldFirmware": "Die Firmware dieses Boards liest seine eigenen Tasten noch nicht. Um die Tasten zu nutzen, aktualisieren Sie die Firmware auf der Seite „Firmware“."
     }
   },
   "telemetry": {

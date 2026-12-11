@@ -84,9 +84,8 @@ twice.
 
 - A host sees one Pitrig device on one cable: a COM port for SimHub telemetry
   and a gamepad, at the same time.
-- Nothing feeds the gamepad yet. `usb_gamepad::send()` has no caller — Pitrig
-  has no button or encoder input, only a touch digitizer. Wiring an input source
-  to it is a separate change.
+- A board's own keys feed the gamepad's buttons, key N as button N, while
+  native USB is the board's link (ADR 0038). The axes and the hat stay unused.
 - The boot arena and `Application` no longer carry a second link's buffers.
 - A P4 board can no longer be talked to over its JTAG port while SimHub streams
   on the CDC port. That was the development convenience the second link bought,

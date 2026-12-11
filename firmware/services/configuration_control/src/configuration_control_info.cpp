@@ -19,12 +19,13 @@ void ConfigurationControl::send_info() {
   int written = std::snprintf(
       reinterpret_cast<char*>(io_buffer_.data()), io_buffer_.size(),
       PITRIG_CONTROL_PREFIX "OK:INFO:board=%.*s,firmware=%s,schema=%u,storage=%u,safe_mode=%u,"
-      "boot_failures=%u,reset_reason=%.*s,last_phase=%.*s",
+      "boot_failures=%u,reset_reason=%.*s,last_phase=%.*s,keys=%u",
       static_cast<int>(board.size()), board.data(), esp_app_get_description()->version,
       static_cast<unsigned>(kConfigurationSchemaVersion), status.storage_available ? 1U : 0U,
       health.safe_mode ? 1U : 0U, static_cast<unsigned>(health.consecutive_failures),
       static_cast<int>(reset_reason.size()), reset_reason.data(),
-      static_cast<int>(last_phase.size()), last_phase.data());
+      static_cast<int>(last_phase.size()), last_phase.data(),
+      static_cast<unsigned>(service_->key_count()));
   for (std::size_t index = 0; written > 0 && index < kConfigurationDocumentCount; ++index) {
     const auto document = static_cast<ConfigurationDocument>(index);
     const std::string_view name = configuration_document_name(document);

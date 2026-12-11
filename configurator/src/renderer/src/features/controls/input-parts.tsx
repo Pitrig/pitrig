@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils'
 import { t } from '@shared/ui-text'
 import { inputLabel } from './inputs-document'
 import { armOther, cancel } from './assign-store'
+import { boardKeyOf } from '@shared/board-keys'
 import { useInputTester, type InputCapture } from './input-tester'
 
 export function Lamp({ lit }: { lit: boolean }): React.JSX.Element {
@@ -27,9 +28,10 @@ export function InputChip({
   lit: boolean
   onRemove: () => void
 }): React.JSX.Element {
+  const title = boardKeyOf(id) === undefined ? id : inputLabel(id)
   return (
     <span
-      title={id}
+      title={title}
       className={cn(
         'flex max-w-56 items-center gap-1 rounded border px-1.5 py-0.5 font-mono text-[10px]',
         lit ? 'border-emerald-400/60 text-emerald-300' : 'text-muted-foreground'
@@ -38,7 +40,7 @@ export function InputChip({
       <span className="truncate">{inputLabel(id)}</span>
       <button
         type="button"
-        aria-label={t('controls.inputParts.removeInput', { input: id })}
+        aria-label={t('controls.inputParts.removeInput', { input: title })}
         className="flex-none hover:text-foreground"
         onClick={onRemove}
       >

@@ -227,10 +227,10 @@ The plugin adds `Button1` to `Button16` and `SwitchPosition1` to
 document's `inputs` names the inputs behind each logical button and switch
 position ([ADR 0038](adr/0038-pc-buttons-drive-the-board.md)); the plugin keeps
 it, and the actions of `dashboard.controls`, from the last read of each board.
-Each board hears only the inputs its own wiring names; a board with no wiring
-hears every board's. A bit of `input.buttons` is set, for that board, while a
-named input or an action is held, and a
-press shorter than 60 ms still lasts 60 ms on the board. SimHub fires an action
+Each board hears only the inputs its own wiring names; a board with no wiring,
+not even a key of its own (`board:…`), hears every board's. A bit of
+`input.buttons` is set, for that board, while a named input or an action is
+held, and a press shorter than 60 ms still lasts 60 ms on the board. SimHub fires an action
 from an event or its web API without a release, so an action counts as held
 only while some input is down, and as a tap otherwise. `input.switch` keeps the
 last position pressed. A dashboard with `controls` is sent both, and

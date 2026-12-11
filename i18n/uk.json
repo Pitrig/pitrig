@@ -2459,7 +2459,8 @@
       "clearedEntry": "{output} (було {from})",
       "widgetLabel": "«{name}» на екрані {number}",
       "unnamedWidget": "віджет",
-      "unnamedImage": "зображення"
+      "unnamedImage": "зображення",
+      "keysCleared": "На цій платі немає таких кнопок, тому їх вилучено з керування: {list}."
     }
   },
   "configs": {
@@ -2979,7 +2980,8 @@
       "theSwitchTurnsSlotSlot": "Перемикач гортає слот «{slot}», якого немає в дашборді.",
       "theHomeScreenScreenIs": "Головного екрана «{screen}» немає в дашборді.",
       "ownerWaitsForSilence": "{owner} чекає, поки зникне телеметрія, тому не бере ні значення телеметрії, ні порівняння.",
-      "theHomeScreenLeavesTheLoop": "Головний екран «{screen}» вилучено з порядку свайпів. Головний екран має лишатися в ньому."
+      "theHomeScreenLeavesTheLoop": "Головний екран «{screen}» вилучено з порядку свайпів. Головний екран має лишатися в ньому.",
+      "boardKeyMissing": "Ця плата не має власної кнопки {key}. Вилучіть її на сторінці «Керування»."
     },
     "draftRules": {
       "labelLeavesNoRoomFor": "{label} має ширину {width} px, але товщина лінії, рамка, відступи й радіус кутів потребують {used} px, тож графіку лишається менше потрібних {minimum} px.",
@@ -3160,6 +3162,13 @@
       "controlsAndEvents": "Кнопку можна призначити й у SimHub у розділі Controls and events: від PitrigPlugin.Button1 до Button16. Дію для неї все одно вибирають на цій сторінці.",
       "noAction": "дії немає",
       "noButtons": "Кнопок ще немає."
+    },
+    "boardKeys": {
+      "key": "Кнопка {number}",
+      "onBoard": "Кнопка {number} на платі",
+      "pressOrChoose": "Натисніть кнопку на кермі або виберіть кнопку на платі…",
+      "choose": "Виберіть кнопку на платі…",
+      "oldFirmware": "Прошивка цієї плати ще не читає її власні кнопки. Щоб користуватися ними, оновіть прошивку на сторінці «Прошивка»."
     }
   },
   "telemetry": {

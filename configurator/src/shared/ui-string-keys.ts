@@ -274,6 +274,11 @@ export type UiStringKey =
   | 'controls.blocks.track_weather'
   | 'controls.blocks.transmission'
   | 'controls.blocks.tyres'
+  | 'controls.boardKeys.choose'
+  | 'controls.boardKeys.key'
+  | 'controls.boardKeys.oldFirmware'
+  | 'controls.boardKeys.onBoard'
+  | 'controls.boardKeys.pressOrChoose'
   | 'controls.buttonList.addButton'
   | 'controls.buttonList.allButtonsUsed'
   | 'controls.buttonList.fourInputsAtMost'
@@ -393,6 +398,7 @@ export type UiStringKey =
   | 'dashboard.transfer.dashboardDropped'
   | 'dashboard.transfer.imageEntry'
   | 'dashboard.transfer.imagesResized'
+  | 'dashboard.transfer.keysCleared'
   | 'dashboard.transfer.movedEntry'
   | 'dashboard.transfer.noDisplay'
   | 'dashboard.transfer.pinsCleared'
@@ -2336,6 +2342,7 @@ export type UiStringKey =
   | 'validation.configuration.theConfigurationCouldNotBe'
   | 'validation.configuration.theValueAtPathIs'
   | 'validation.controls.actionNumber'
+  | 'validation.controls.boardKeyMissing'
   | 'validation.controls.ownerHasNoComparison'
   | 'validation.controls.ownerNamesAScreenIt'
   | 'validation.controls.ownerNamesASlotIt'
@@ -2587,6 +2594,8 @@ export interface UiStringParameters {
   'controls.assign.number': { number: string | number }
   'controls.assign.options': { action: string | number }
   'controls.assign.waiting': { number: string | number }
+  'controls.boardKeys.key': { number: string | number }
+  'controls.boardKeys.onBoard': { number: string | number }
   'controls.buttonList.allButtonsUsed': { count: number }
   'controls.buttonList.fourInputsAtMost': { count: number }
   'controls.buttonList.removeName': { name: string | number }
@@ -2625,6 +2634,7 @@ export interface UiStringParameters {
   'dashboard.transfer.clearedEntry': { from: string | number, output: string | number }
   'dashboard.transfer.imageEntry': { height: string | number, image: string | number, width: string | number }
   'dashboard.transfer.imagesResized': { count: number, list: string | number }
+  'dashboard.transfer.keysCleared': { list: string | number }
   'dashboard.transfer.movedEntry': { from: string | number, output: string | number, to: string | number }
   'dashboard.transfer.pinsCleared': { count: number, list: string | number }
   'dashboard.transfer.pinsMoved': { count: number, list: string | number }
@@ -3099,6 +3109,7 @@ export interface UiStringParameters {
   'validation.configuration.theConfigurationCouldNotBe': { detail: string | number }
   'validation.configuration.theValueAtPathIs': { maximum: string | number, path: string | number, value: string | number }
   'validation.controls.actionNumber': { number: string | number }
+  'validation.controls.boardKeyMissing': { key: string | number }
   'validation.controls.ownerHasNoComparison': { owner: string | number }
   'validation.controls.ownerNamesAScreenIt': { action: string | number, owner: string | number }
   'validation.controls.ownerNamesASlotIt': { action: string | number, owner: string | number }

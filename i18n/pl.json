@@ -2459,7 +2459,8 @@
       "clearedEntry": "{output} (wcześniej {from})",
       "widgetLabel": "„{name}” na ekranie {number}",
       "unnamedWidget": "widżet",
-      "unnamedImage": "obraz"
+      "unnamedImage": "obraz",
+      "keysCleared": "Ta płytka nie ma takich przycisków, więc usunięto je ze sterowania: {list}."
     }
   },
   "configs": {
@@ -2979,7 +2980,8 @@
       "theSwitchTurnsSlotSlot": "Przełącznik zmienia strony slotu „{slot}”, którego nie ma w dashboardzie.",
       "theHomeScreenScreenIs": "Ekranu głównego „{screen}” nie ma w dashboardzie.",
       "ownerWaitsForSilence": "{owner} czeka, aż telemetria ustanie, więc nie przyjmuje ani wartości telemetrii, ani porównania.",
-      "theHomeScreenLeavesTheLoop": "Ekran główny „{screen}” jest poza kolejnością przesuwania. Ekran główny musi w niej zostać."
+      "theHomeScreenLeavesTheLoop": "Ekran główny „{screen}” jest poza kolejnością przesuwania. Ekran główny musi w niej zostać.",
+      "boardKeyMissing": "Ta płytka nie ma własnego przycisku {key}. Usuń go na stronie Sterowanie."
     },
     "draftRules": {
       "labelLeavesNoRoomFor": "{label} ma {width} px szerokości, ale grubość linii, obramowanie, margines wewnętrzny i promień narożników wymagają {used} px, więc na wykres zostaje mniej niż potrzebne {minimum} px.",
@@ -3160,6 +3162,13 @@
       "controlsAndEvents": "Możesz też przypisać PitrigPlugin.Button1 do Button16 w SimHub w sekcji Controls and events. Działanie nadal wybierasz na tej stronie.",
       "noAction": "brak działania",
       "noButtons": "Nie ma jeszcze przycisków."
+    },
+    "boardKeys": {
+      "key": "Przycisk {number}",
+      "onBoard": "Przycisk {number} na płytce",
+      "pressOrChoose": "Naciśnij przycisk na kierownicy lub wybierz przycisk na płytce…",
+      "choose": "Wybierz przycisk na płytce…",
+      "oldFirmware": "Firmware tej płytki nie odczytuje jeszcze jej własnych przycisków. Aby z nich korzystać, zaktualizuj firmware na stronie Firmware."
     }
   },
   "telemetry": {

@@ -49,10 +49,14 @@ bool controls_used(const configuration::DashboardConfiguration& dashboard) {
          !configuration::text_view(controls.position_switch.slot).empty();
 }
 
-void build_plan(const configuration::DashboardConfiguration& dashboard,
+void build_plan(const configuration::ApplicationConfiguration& configuration,
                 const telemetry::ITelemetryRegistry& registry, Plan& plan) {
+  const configuration::DashboardConfiguration& dashboard = configuration.dashboard;
   const configuration::ControlsConfiguration& controls = dashboard.controls;
   plan = {};
+  for (std::size_t index = 0; index < configuration.inputs.button_count; ++index) {
+    plan.board_keys[index] = configuration.inputs.buttons[index].board_keys;
+  }
   for (std::size_t index = 0; index < controls.binding_count; ++index) {
     const configuration::ControlBinding& source = controls.bindings[index];
     Binding& binding = plan.bindings[plan.binding_count++];

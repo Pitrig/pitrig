@@ -111,13 +111,15 @@ export interface BoardProfile {
   telemetryUartBaudRate?: number
   transports: { uart: boolean; nativeUsbCdc: boolean }
   led: LedDescriptor
+  keys?: number
 }
 
 export const BOARD_PROFILES: Record<PitrigBoardId, BoardProfile> = {
   t_display_s3: {
     display: { width: 320, height: 170, configurable: false },
     transports: { uart: true, nativeUsbCdc: true },
-    led: { outputs: 4, pins: [1, 2, 10, 11, 12, 13, 16, 17, 18, 21] }
+    led: { outputs: 4, pins: [1, 2, 10, 11, 12, 13, 16, 17, 18, 21] },
+    keys: 2
   },
   guition_esp32_4848s040: {
     display: { width: 480, height: 480, configurable: false },
@@ -203,6 +205,7 @@ export interface DeviceInfo {
   documents: Record<ConfigurationDocumentId, ConfigurationDocumentState>
   storageAvailable: boolean
   health?: DeviceHealth
+  keyCount?: number
 }
 
 export interface FontAssetDeviceInfo {

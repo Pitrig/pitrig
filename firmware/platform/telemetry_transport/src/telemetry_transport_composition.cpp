@@ -11,6 +11,7 @@
 #include "usb_fallback_transport.hpp"
 #elif !CONFIG_PITRIG_FACTORY_BOARD_GUITION_ESP32_4848S040
 #include "usb_cdc_transport.hpp"
+#include "usb_gamepad.hpp"
 #endif
 
 namespace pitrig::transport {
@@ -30,9 +31,11 @@ UsbCdcTransport g_usb;
 ITransport* TelemetryComposition::select(
     const board_registry::BoardDefinition& board,
     const configuration::ApplicationConfiguration& configuration) {
+  usb_selected_ = false;
   switch (board_registry::telemetry_transport_id(board, configuration)) {
     case configuration::TelemetryTransportId::native_usb_cdc:
 #if !CONFIG_PITRIG_FACTORY_BOARD_GUITION_ESP32_4848S040
+      usb_selected_ = true;
       return &g_usb;
 #else
       break;
@@ -54,6 +57,15 @@ ITransport* TelemetryComposition::select(
       break;
   }
   return nullptr;
+}
+
+bool TelemetryComposition::send_gamepad_buttons(const std::uint32_t buttons) {
+#if CONFIG_PITRIG_USB_SERIAL_JTAG_FALLBACK || CONFIG_PITRIG_FACTORY_BOARD_GUITION_ESP32_4848S040
+  (void)buttons;
+  return false;
+#else
+  return usb_selected_ && usb_gamepad::send({.buttons = buttons});
+#endif
 }
 
 void TelemetryComposition::silence_logs() {

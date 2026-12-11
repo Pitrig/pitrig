@@ -1,5 +1,5 @@
 idf_component_register(SRCS "src/display_driver.cpp" "src/frame_presenter.cpp"
-                            "src/panel_scan.cpp"
+                            "src/input_driver.cpp" "src/panel_scan.cpp"
                        INCLUDE_DIRS "include"
                        REQUIRES interfaces
                        PRIV_REQUIRES esp_driver_dma esp_driver_gpio esp_lcd esp_mm esp_timer)

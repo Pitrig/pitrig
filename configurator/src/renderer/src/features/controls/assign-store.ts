@@ -5,6 +5,7 @@ import { guideTargetsOf, rowTitles } from './action-rows'
 import { keyOf, type ActionTarget } from './action-targets'
 import { hasInput, keysOfInput, positionOfInput } from './assign-model'
 import { attach, takeOver, type Problem } from './assignments'
+import { boardKeyId } from '@shared/board-keys'
 import { armCapture, type InputCapture } from './input-tester'
 
 export interface Clash {
@@ -111,6 +112,11 @@ function pressed(target: ActionTarget, input: string): void {
   const problem = attach(target, input)
   if (problem) fail(problem)
   else done()
+}
+
+export function chooseBoardKey(target: ActionTarget, key: number): void {
+  armCapture(undefined)
+  pressed(target, boardKeyId(key))
 }
 
 export function resolveClash(choice: 'replace' | 'both' | 'cancel'): void {

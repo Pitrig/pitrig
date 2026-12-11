@@ -136,6 +136,7 @@ export function parseDeviceInfo(line: string): DeviceInfo {
     documents[document] = parseDocumentState(fields.get(document))
   }
   const health = parseDeviceHealth(fields)
+  const keyCount = Number(fields.get('keys'))
   return {
     boardId: board,
     firmwareVersion,
@@ -143,7 +144,8 @@ export function parseDeviceInfo(line: string): DeviceInfo {
     display: BOARD_PROFILES[board].display,
     documents,
     storageAvailable: fields.get('storage') === '1',
-    ...(health ? { health } : {})
+    ...(health ? { health } : {}),
+    ...(fields.has('keys') && Number.isInteger(keyCount) && keyCount >= 0 ? { keyCount } : {})
   }
 }
 

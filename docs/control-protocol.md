@@ -15,7 +15,7 @@ and no program writes either by hand ([ADR 0044](adr/0044-generated-protocol-tok
 
 ```text
 @PR:INFO
-@PR:OK:INFO:board=t_display_s3,firmware=<version>,schema=24,storage=1,safe_mode=0,boot_failures=0,reset_reason=power_on,last_phase=none,dashboard=valid:3,modules=absent:0,protocol=valid:1
+@PR:OK:INFO:board=t_display_s3,firmware=<version>,schema=24,storage=1,safe_mode=0,boot_failures=0,reset_reason=power_on,last_phase=none,keys=2,dashboard=valid:3,modules=absent:0,protocol=valid:1
 ```
 
 Fields:
@@ -37,6 +37,9 @@ Fields:
 - `last_phase` is how far the **previous** boot got: `none`, `configuration`,
   `link`, `display`, `assets`, `composition` or `complete`. On a board that
   keeps crashing this is the field that says what is crashing it;
+- `keys` is how many keys the board carries itself, `0` on a board with none
+  ([ADR 0038](adr/0038-pc-buttons-drive-the-board.md)); firmware that predates
+  them leaves the field out;
 - one field per configuration document, named after it and spelled
   `<outcome>:<generation>`. The outcome is `absent`, `malformed_record`,
   `unsupported_schema`, `corrupt_payload`, `rejected` or `valid`; the generation
