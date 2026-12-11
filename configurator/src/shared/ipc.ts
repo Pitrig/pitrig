@@ -28,6 +28,7 @@ import type {
   SerialPortSummary
 } from './device'
 import type { DeviceDisplayPanelRequest } from './display-panel'
+import type { DeviceDisplayRotationRequest } from './display-rotation'
 import type {
   InstallPluginRequest,
   InstallPluginResult,
@@ -159,6 +160,7 @@ export interface PitrigApi {
   ) => Promise<DeviceResult<DeviceConfigurationResetResult>>
   rebootDevice: () => Promise<DeviceResult<DeviceState>>
   setDisplayPanel: (request: DeviceDisplayPanelRequest) => Promise<DeviceResult<DeviceState>>
+  setDisplayRotation: (request: DeviceDisplayRotationRequest) => Promise<DeviceResult<DeviceState>>
   listFontLibrary: () => Promise<FontLibrarySnapshot>
   readFontFaces: (request: FontFacesRequest) => Promise<FontFaceBytes[]>
   importFontFace: (

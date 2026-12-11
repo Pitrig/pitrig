@@ -23,7 +23,7 @@ a release says when either applies.
 
 ## Unreleased
 
-Dashboards with an image that plays its frames, such as the Endurance, Race and Rally templates, need the new firmware: an older board refuses them. So do pop-ups that stay a set time from when their rule starts, which the Endurance and Race templates now use. An older configurator cannot open such a dashboard. The configurator stops a save to a board on 0.5.1 or older. It shows an early 0.6.0 build as up to date, but that build can restart with these templates or refuse to save them: install the new firmware there with Install from a file first. An LED layer with frame fading turned off also needs the new firmware and configurator.
+Dashboards with an image that plays its frames, such as the Endurance, Race and Rally templates, need the new firmware: an older board refuses them. So do pop-ups that stay a set time from when their rule starts, which the Endurance and Race templates now use. An older configurator cannot open such a dashboard. The configurator stops a save to a board on 0.5.1 or older. It shows an early 0.6.0 build as up to date, but that build can restart with these templates or refuse to save them: install the new firmware there with Install from a file first. An LED layer with frame fading turned off also needs the new firmware and configurator. A turned display needs the new firmware too: on older firmware, or after a rollback to it, the display is upright.
 
 **Added**
 
@@ -34,6 +34,7 @@ Dashboards with an image that plays its frames, such as the Endurance, Race and 
 - **SimHub plugin.** The Status page says when SimHub still runs the old plugin and when a board cannot read its saved settings.
 - **Display boards, Configurator.** A pop-up page can stay a set time from when its rule starts and then step aside, even while the rule still holds.
 - **All boards, Configurator.** A looping LED picture fades from one frame into the next, so the matrix flags move smoothly; a layer can turn this off.
+- **Display boards, Configurator.** The Firmware page can turn the display 180° for a board mounted upside down, at no cost in speed.
 
 **Changed**
 

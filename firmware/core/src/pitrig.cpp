@@ -46,15 +46,21 @@ bool initialize_display(Application& application, const board_registry::BoardDef
     log::info(kTag, "Board declares no display; running without a dashboard");
     return false;
   }
+  const bool turned = application.services.configuration.rotation().value_or(
+                          configuration::DisplayRotation::upright) ==
+                      configuration::DisplayRotation::turned;
+  if (turned) {
+    log::info(kTag, "Display turned 180 degrees");
+  }
   application.display =
-      display::initialize(*board.display, panel,
+      display::initialize(*board.display, panel, turned,
                           application.services.configuration.settings().display_brightness);
   if (application.display == nullptr) {
     log::error(kTag, "Display did not come up; running without a dashboard");
     return false;
   }
-  const bool touch =
-      board.input != nullptr && input::initialize(*board.input, application.display) != nullptr;
+  const bool touch = board.input != nullptr &&
+                     input::initialize(*board.input, application.display, turned) != nullptr;
   if (board.input != nullptr && !touch) {
     log::warn(kTag, "Touch input unavailable; running without a pointer");
   }

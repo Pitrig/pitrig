@@ -56,7 +56,7 @@ void release() {
          gpio_set_level(kBacklightPin, 0) == ESP_OK && gpio_set_level(kReadPin, 1) == ESP_OK;
 }
 
-driver::Configuration initialize_panel() {
+driver::Configuration initialize_panel(const bool turned) {
   const esp_lcd_i80_bus_config_t bus_config = {
       .dc_gpio_num = kDataCommandPin,
       .wr_gpio_num = kWriteClockPin,
@@ -135,7 +135,7 @@ driver::Configuration initialize_panel() {
     return {};
   }
 
-  if (!presenter.start(hardware.io)) {
+  if (!presenter.start(hardware.io, turned)) {
     ESP_LOGE(kTag, "No memory for the frame");
     release();
     return {};
@@ -167,13 +167,13 @@ driver::Configuration initialize_panel() {
 
 namespace {
 
-driver::Configuration initialize(std::uint8_t) {
+driver::Configuration initialize(std::uint8_t, const bool turned) {
   ESP_LOGI(kTag, "Initializing ST7789 display driver");
   if (!enable_display_power()) {
     ESP_LOGE(kTag, "Display power pins are unavailable");
     return {};
   }
-  return initialize_panel();
+  return initialize_panel(turned);
 }
 
 void on_display_ready() {

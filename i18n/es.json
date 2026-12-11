@@ -1830,6 +1830,15 @@
       "confirm": "¿Cambiar de panel LCD y reiniciar la placa?",
       "switched": "La placa se reinició con el nuevo ajuste del panel."
     },
+    "displayRotation": {
+      "title": "Orientación del panel LCD",
+      "description": "Gira el panel LCD 180° cuando la placa está montada boca abajo. Tras un cambio, la placa se reinicia.",
+      "needsFirmware": "Actualiza el firmware para girar el panel LCD.",
+      "upright": "Normal",
+      "turned": "Girado 180°",
+      "confirm": "¿Girar el panel LCD y reiniciar la placa?",
+      "switched": "La placa se reinició con la nueva orientación del panel LCD."
+    },
     "boardUpdate": {
       "readingTheBoard": "Leyendo lo que contiene la placa…",
       "keepingACopy": "Guardando una copia de la configuración de la placa en «Configuraciones»…",

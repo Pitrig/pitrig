@@ -1818,6 +1818,15 @@
       "confirm": "Display-Panel wechseln und das Board neu starten?",
       "switched": "Das Board wurde mit der neuen Panel-Einstellung neu gestartet."
     },
+    "displayRotation": {
+      "title": "Display-Ausrichtung",
+      "description": "Drehen Sie das Display um 180°, wenn das Board kopfüber montiert ist. Nach einer Änderung startet das Board neu.",
+      "needsFirmware": "Aktualisieren Sie die Firmware, um das Display zu drehen.",
+      "upright": "Normal",
+      "turned": "Um 180° gedreht",
+      "confirm": "Display drehen und das Board neu starten?",
+      "switched": "Das Board wurde mit der neuen Display-Ausrichtung neu gestartet."
+    },
     "boardUpdate": {
       "readingTheBoard": "Inhalt des Boards wird gelesen…",
       "keepingACopy": "Kopie der Board-Konfiguration wird unter „Setups“ abgelegt…",

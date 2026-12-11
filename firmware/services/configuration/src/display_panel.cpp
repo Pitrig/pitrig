@@ -35,7 +35,7 @@ using RecordBytes = std::array<std::uint8_t, 4>;
                                      const std::uint8_t panel_count, Record& record) {
   RecordBytes bytes{};
   std::size_t size{};
-  const StorageRead read = storage.read_board(bytes, size);
+  const StorageRead read = storage.read_board(BoardRecord::panel, bytes, size);
   if (read == StorageRead::absent) {
     return RecordRead::absent;
   }
@@ -49,7 +49,7 @@ using RecordBytes = std::array<std::uint8_t, 4>;
 
 bool write_record(IConfigurationStorage& storage, const Record& record) {
   const RecordBytes bytes{kRecordVersion, record.mode, record.panel, record.tries};
-  return storage.write_board(bytes);
+  return storage.write_board(BoardRecord::panel, bytes);
 }
 
 [[nodiscard]] bool check_running(const Record& record) {
@@ -124,7 +124,7 @@ bool try_next(IConfigurationStorage& storage, const std::uint8_t panel_count) {
 }
 
 std::optional<PanelChoice> ConfigurationService::panel() const {
-  const std::lock_guard<std::mutex> guard(panel_lock_);
+  const std::lock_guard<std::mutex> guard(board_record_lock_);
   if (storage_ == nullptr || !status_.storage_available) {
     return std::nullopt;
   }
@@ -132,19 +132,19 @@ std::optional<PanelChoice> ConfigurationService::panel() const {
 }
 
 bool ConfigurationService::choose_panel(const PanelChoice choice) {
-  const std::lock_guard<std::mutex> guard(panel_lock_);
+  const std::lock_guard<std::mutex> guard(board_record_lock_);
   return storage_ != nullptr && status_.storage_available &&
          display_panel::store(*storage_, choice, panel_count());
 }
 
 bool ConfigurationService::confirm_panel(const std::uint8_t panel) {
-  const std::lock_guard<std::mutex> guard(panel_lock_);
+  const std::lock_guard<std::mutex> guard(board_record_lock_);
   return storage_ != nullptr && status_.storage_available &&
          display_panel::confirm(*storage_, panel, panel_count());
 }
 
 bool ConfigurationService::try_next_panel() {
-  const std::lock_guard<std::mutex> guard(panel_lock_);
+  const std::lock_guard<std::mutex> guard(board_record_lock_);
   return storage_ != nullptr && status_.storage_available &&
          display_panel::try_next(*storage_, panel_count());
 }

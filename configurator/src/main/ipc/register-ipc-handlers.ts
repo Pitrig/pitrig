@@ -7,6 +7,7 @@ import {
   isConfigurationResetRequest,
   isConnectRequest,
   isDisplayPanelRequest,
+  isDisplayRotationRequest,
   isJsonDocumentRequest
 } from './request-guards'
 import {
@@ -25,6 +26,7 @@ import {
   type DeviceState
 } from '../../shared/device'
 import { DEVICE_DISPLAY_PANEL_SET_CHANNEL } from '../../shared/display-panel'
+import { DEVICE_DISPLAY_ROTATION_SET_CHANNEL } from '../../shared/display-rotation'
 import { APP_GET_INFO_CHANNEL, type AppInfo } from '../../shared/ipc'
 import { SAVE_TO_BOARD_CHANNEL, type SaveToBoardResult } from '../../shared/save-to-board'
 import type { AppServices } from '../app-services'
@@ -98,6 +100,12 @@ export function registerIpcHandlers({
       return invalidConfigurationRequest()
     }
     return deviceService.setDisplayPanel(request.panel)
+  })
+  ipcMain.handle(DEVICE_DISPLAY_ROTATION_SET_CHANNEL, (_event, request: unknown) => {
+    if (!isDisplayRotationRequest(request)) {
+      return invalidConfigurationRequest()
+    }
+    return deviceService.setDisplayRotation(request.rotation)
   })
   ipcMain.handle(SAVE_TO_BOARD_CHANNEL, (_event, request: unknown) => {
     if (!isJsonDocumentRequest(request)) {

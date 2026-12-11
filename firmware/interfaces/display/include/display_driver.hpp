@@ -63,7 +63,7 @@ struct FrameStrip {
 
 struct Driver {
   const char* name;
-  Configuration (*initialize)(std::uint8_t panel);
+  Configuration (*initialize)(std::uint8_t panel, bool turned);
   void (*release)();
   void (*on_display_ready)();
   int backlight_pin{-1};

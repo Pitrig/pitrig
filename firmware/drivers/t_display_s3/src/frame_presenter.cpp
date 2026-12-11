@@ -23,8 +23,9 @@ constexpr int kTransferPollUs = 3;
 
 }
 
-bool FramePresenter::start(const esp_lcd_panel_io_handle_t io) {
+bool FramePresenter::start(const esp_lcd_panel_io_handle_t io, const bool turned) {
   io_ = io;
+  turned_ = turned;
   frame_ = static_cast<std::uint16_t*>(
       heap_caps_aligned_calloc(kCacheLineBytes, 1, kFrameBytes, MALLOC_CAP_SPIRAM));
   for (std::uint16_t*& chunk : chunks_) {
@@ -174,34 +175,43 @@ void FramePresenter::join_areas() {
 
 void FramePresenter::send_areas() {
   const auto areas = std::span(areas_).first(area_count_);
-  std::sort(areas.begin(), areas.end(),
-            [](const Area& first, const Area& second) { return first.right > second.right; });
+  std::sort(areas.begin(), areas.end(), [this](const Area& first, const Area& second) {
+    return first_panel_row(first) < first_panel_row(second);
+  });
   for (const Area& area : areas) {
     send(area);
   }
 }
 
+int FramePresenter::first_panel_row(const Area& area) const {
+  return turned_ ? area.left : kHorizontalResolution - area.right;
+}
+
+int FramePresenter::end_panel_row(const Area& area) const {
+  return turned_ ? area.right : kHorizontalResolution - area.left;
+}
+
 void FramePresenter::send(const Area& area) {
-  const int first_row = kHorizontalResolution - area.right;
-  const int end_row = kHorizontalResolution - area.left;
+  const int start = first_panel_row(area);
+  const int end = end_panel_row(area);
   const int columns = area.bottom - area.top;
-  int row = first_row;
-  int chunk_end = std::min(first_row + kChunkRows, end_row);
+  int row = start;
+  int chunk_end = std::min(start + kChunkRows, end);
   std::size_t chunk = 0;
   rotate(chunks_[chunk], area, row, chunk_end);
-  set_window(area, first_row, end_row);
-  scan_.wait_until_safe(first_row, end_row, columns);
-  while (row < end_row) {
+  set_window(area, start, end);
+  scan_.wait_until_safe(start, end, columns);
+  while (row < end) {
     const auto bytes =
         static_cast<std::size_t>((chunk_end - row) * columns) * sizeof(std::uint16_t);
     transfers_.fetch_add(1, std::memory_order_acquire);
-    if (esp_lcd_panel_io_tx_color(io_, row == first_row ? kMemoryWrite : kMemoryWriteContinue,
+    if (esp_lcd_panel_io_tx_color(io_, row == start ? kMemoryWrite : kMemoryWriteContinue,
                                   chunks_[chunk], bytes) != ESP_OK) {
       transfers_.fetch_sub(1, std::memory_order_release);
     }
     row = chunk_end;
-    if (row < end_row) {
-      chunk_end = std::min(row + kChunkRows, end_row);
+    if (row < end) {
+      chunk_end = std::min(row + kChunkRows, end);
       chunk ^= 1U;
       while (transfers_.load(std::memory_order_acquire) > 1) {
         esp_rom_delay_us(kTransferPollUs);
@@ -213,9 +223,11 @@ void FramePresenter::send(const Area& area) {
 }
 
 void FramePresenter::set_window(const Area& area, const int first_row, const int end_row) {
+  const int first_column = turned_ ? kVerticalResolution - area.bottom : area.top;
+  const int last_column = turned_ ? kVerticalResolution - 1 - area.top : area.bottom - 1;
   const std::array<std::uint8_t, 4> columns = {
-      0, static_cast<std::uint8_t>(kColumnGap + area.top), 0,
-      static_cast<std::uint8_t>(kColumnGap + area.bottom - 1)};
+      0, static_cast<std::uint8_t>(kColumnGap + first_column), 0,
+      static_cast<std::uint8_t>(kColumnGap + last_column)};
   const std::array<std::uint8_t, 4> rows = {
       static_cast<std::uint8_t>(first_row >> 8), static_cast<std::uint8_t>(first_row),
       static_cast<std::uint8_t>((end_row - 1) >> 8), static_cast<std::uint8_t>(end_row - 1)};
@@ -223,17 +235,30 @@ void FramePresenter::set_window(const Area& area, const int first_row, const int
   (void)esp_lcd_panel_io_tx_param(io_, kRowAddress, rows.data(), rows.size());
 }
 
-void FramePresenter::rotate(std::uint16_t* const target, const Area& area, const int first_row,
-                            const int end_row) const {
+template <bool kTurned>
+void FramePresenter::rotate_as(std::uint16_t* const target, const Area& area, const int first_row,
+                               const int end_row) const {
+  constexpr int kStep = kTurned ? 1 : -1;
   const int columns = area.bottom - area.top;
+  const int first_pixel = kTurned ? first_row : kHorizontalResolution - 1 - first_row;
   for (int column = 0; column < columns; ++column) {
-    const std::uint16_t* source = frame_ + (area.top + column) * kHorizontalResolution +
-                                  (kHorizontalResolution - 1 - first_row);
+    const int line = kTurned ? area.bottom - 1 - column : area.top + column;
+    const std::uint16_t* source = frame_ + line * kHorizontalResolution + first_pixel;
     std::uint16_t* pixel = target + column;
     for (int row = first_row; row < end_row; ++row) {
-      *pixel = *source--;
+      *pixel = *source;
+      source += kStep;
       pixel += columns;
     }
+  }
+}
+
+void FramePresenter::rotate(std::uint16_t* const target, const Area& area, const int first_row,
+                            const int end_row) const {
+  if (turned_) {
+    rotate_as<true>(target, area, first_row, end_row);
+  } else {
+    rotate_as<false>(target, area, first_row, end_row);
   }
 }
 

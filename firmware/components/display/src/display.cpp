@@ -198,13 +198,13 @@ bool refresh_and_wait(lv_display_t* const display, const std::uint32_t timeout_m
 }
 
 lv_display_t* initialize(const driver::Driver& selected_driver, const std::uint8_t panel,
-                         const std::uint8_t backlight_percent) {
+                         const bool turned, const std::uint8_t backlight_percent) {
   if (selected_driver.initialize == nullptr || selected_driver.release == nullptr ||
       selected_driver.on_display_ready == nullptr) {
     ESP_LOGE(kTag, "Board display driver is incomplete");
     return nullptr;
   }
-  const driver::Configuration hardware = selected_driver.initialize(panel);
+  const driver::Configuration hardware = selected_driver.initialize(panel, turned);
   if (!driver::succeeded(hardware)) {
     ESP_LOGE(kTag, "Board display driver did not bring its panel up");
     return nullptr;

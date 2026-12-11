@@ -15,7 +15,6 @@ constexpr char kPartition[] = "pitrig_cfg";
 constexpr char kNamespace[] = "pitrig_cfg";
 constexpr char kSettingsKey[] = "settings";
 constexpr char kBoardNamespace[] = "pitrig_board";
-constexpr char kBoardKey[] = "panel";
 
 std::array<char, NVS_KEY_NAME_MAX_SIZE> key_for(const ConfigurationDocument document) {
   const std::string_view name = configuration_document_name(document);
@@ -23,6 +22,10 @@ std::array<char, NVS_KEY_NAME_MAX_SIZE> key_for(const ConfigurationDocument docu
   const std::size_t length = std::min(name.size(), key.size() - 1U);
   std::copy_n(name.begin(), length, key.begin());
   return key;
+}
+
+[[nodiscard]] const char* board_key(const BoardRecord record) {
+  return record == BoardRecord::rotation ? "rotation" : "panel";
 }
 
 }
@@ -62,13 +65,15 @@ bool NvsConfigurationStorage::write_settings(const std::span<const std::uint8_t>
   return write_key(kNamespace, kSettingsKey, data);
 }
 
-StorageRead NvsConfigurationStorage::read_board(const std::span<std::uint8_t> destination,
+StorageRead NvsConfigurationStorage::read_board(const BoardRecord record,
+                                                const std::span<std::uint8_t> destination,
                                                 std::size_t& size) {
-  return read_key(kBoardNamespace, kBoardKey, destination, size);
+  return read_key(kBoardNamespace, board_key(record), destination, size);
 }
 
-bool NvsConfigurationStorage::write_board(const std::span<const std::uint8_t> data) {
-  return write_key(kBoardNamespace, kBoardKey, data);
+bool NvsConfigurationStorage::write_board(const BoardRecord record,
+                                          const std::span<const std::uint8_t> data) {
+  return write_key(kBoardNamespace, board_key(record), data);
 }
 
 bool NvsConfigurationStorage::holds_documents() {

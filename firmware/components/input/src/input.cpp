@@ -11,17 +11,32 @@ constexpr std::uint8_t kGestureMinimumVelocityPx = 1;
 
 constexpr std::uint8_t kGestureMinimumDistancePx = 20;
 
+void turn(esp_lcd_touch_handle_t touch) {
+  bool mirror_x{};
+  bool mirror_y{};
+  if (esp_lcd_touch_get_mirror_x(touch, &mirror_x) == ESP_OK) {
+    (void)esp_lcd_touch_set_mirror_x(touch, !mirror_x);
+  }
+  if (esp_lcd_touch_get_mirror_y(touch, &mirror_y) == ESP_OK) {
+    (void)esp_lcd_touch_set_mirror_y(touch, !mirror_y);
+  }
+}
+
 }
 
 namespace pitrig::input {
 
-lv_indev_t* initialize(const driver::Driver& selected_driver, lv_display_t* const display) {
+lv_indev_t* initialize(const driver::Driver& selected_driver, lv_display_t* const display,
+                       const bool turned) {
   if (selected_driver.initialize == nullptr) {
     return nullptr;
   }
   const driver::Configuration hardware = selected_driver.initialize();
   if (hardware.touch == nullptr) {
     return nullptr;
+  }
+  if (turned) {
+    turn(hardware.touch);
   }
 
   lvgl_port_touch_cfg_t touch_configuration = {};

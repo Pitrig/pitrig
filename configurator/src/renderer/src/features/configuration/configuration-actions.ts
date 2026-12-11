@@ -17,6 +17,7 @@ import {
   type PitrigBoardId
 } from '@shared/device'
 import type { DeviceDisplayPanel } from '@shared/display-panel'
+import type { DisplayRotation } from '@shared/display-rotation'
 import {
   transferConfiguration,
   type LayoutFit,
@@ -181,6 +182,13 @@ export async function setDisplayPanel(panel: DeviceDisplayPanel): Promise<Action
   if (!(await confirmAction(t('firmware.displayPanel.confirm')))) return undefined
   return run('display panel', () => window.pitrig.setDisplayPanel({ panel }), () =>
     t('firmware.displayPanel.switched')
+  )
+}
+
+export async function setDisplayRotation(rotation: DisplayRotation): Promise<ActionFeedback | undefined> {
+  if (!(await confirmAction(t('firmware.displayRotation.confirm')))) return undefined
+  return run('display rotation', () => window.pitrig.setDisplayRotation({ rotation }), () =>
+    t('firmware.displayRotation.switched')
   )
 }
 

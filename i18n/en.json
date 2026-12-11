@@ -1823,6 +1823,15 @@
       "confirm": "Switch the display panel and restart the board?",
       "switched": "The board restarted with the new panel setting."
     },
+    "displayRotation": {
+      "title": "Display orientation",
+      "description": "Turn the display 180° when the board is mounted upside down. The board restarts after a change.",
+      "needsFirmware": "Update the firmware to turn the display.",
+      "upright": "Normal",
+      "turned": "Turned 180°",
+      "confirm": "Turn the display and restart the board?",
+      "switched": "The board restarted with the new display orientation."
+    },
     "boardUpdate": {
       "readingTheBoard": "Reading what the board holds…",
       "keepingACopy": "Keeping a copy of the board's configuration in Configs…",

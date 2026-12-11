@@ -38,11 +38,12 @@ import {
   clearImagePackage,
   uploadPackage
 } from './device-uploads'
-import { requestResponse, sendControlCommand, writeDisplayPanel } from './pitrig-protocol'
+import { requestResponse, sendControlCommand, writeDisplayPanel, writeDisplayRotation, type BoardWrite } from './pitrig-protocol'
 import { BoardDocumentReads } from './board-document-reads'
 import { t } from '@shared/ui-text'
 import { CONTROL_PREFIX } from '@shared/control-protocol'
 import type { DeviceDisplayPanel } from '@shared/display-panel'
+import type { DisplayRotation } from '@shared/display-rotation'
 
 const REBOOT_TIMEOUT_MS = 2_000
 
@@ -263,22 +264,27 @@ export class DeviceService {
   }
 
   async rebootAndReconnect(): Promise<DeviceResult<DeviceState>> {
-    return this.stateOperation('restart', async () => {
-      const connection = this.getState().connection
-      const rebooted = await this.reboot()
-      if (!rebooted.ok || !connection) return rebooted
-      return this.connection.reconnect(connection)
-    })
+    return this.restartAfter()
   }
 
   async setDisplayPanel(panel: DeviceDisplayPanel): Promise<DeviceResult<DeviceState>> {
+    return this.restartAfter((port, onTraffic) => writeDisplayPanel(port, panel, onTraffic))
+  }
+
+  async setDisplayRotation(rotation: DisplayRotation): Promise<DeviceResult<DeviceState>> {
+    return this.restartAfter((port, onTraffic) => writeDisplayRotation(port, rotation, onTraffic))
+  }
+
+  private async restartAfter(write?: BoardWrite): Promise<DeviceResult<DeviceState>> {
     return this.stateOperation('restart', async () => {
       const connection = this.getState().connection
-      const written = await this.owner.command(async ({ port, traffic }) => {
-        await writeDisplayPanel(port, panel, sentTraffic(traffic))
-        return success(this.getState())
-      })
-      if (!written.ok) return written
+      if (write) {
+        const written = await this.owner.command(async ({ port, traffic }) => {
+          await write(port, sentTraffic(traffic))
+          return success(this.getState())
+        })
+        if (!written.ok) return written
+      }
       const rebooted = await this.reboot()
       if (!rebooted.ok || !connection) return rebooted
       return this.connection.reconnect(connection)

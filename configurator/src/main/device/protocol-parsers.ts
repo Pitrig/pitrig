@@ -17,6 +17,7 @@ import { DeviceServiceError } from './device-errors'
 import { t } from '@shared/ui-text'
 import { CONTROL_PREFIX } from '@shared/control-protocol'
 import type { DeviceDisplayPanel } from '@shared/display-panel'
+import { isDisplayRotation, type DisplayRotation } from '@shared/display-rotation'
 
 export function parseDisplayPanel(line: string, panelCount: number): DeviceDisplayPanel {
   const prefix = `${CONTROL_PREFIX}OK:PANEL:`
@@ -24,6 +25,13 @@ export function parseDisplayPanel(line: string, panelCount: number): DeviceDispl
   if (value === 'check') return 'check'
   const panel = /^[0-9]$/.test(value) ? Number(value) : Number.NaN
   if (Number.isInteger(panel) && panel < panelCount) return panel
+  throw new DeviceServiceError('not_pitrig', t('device.protocolParsers.theDeviceReturnedMalformedInfo'))
+}
+
+export function parseDisplayRotation(line: string): DisplayRotation {
+  const prefix = `${CONTROL_PREFIX}OK:ROTATION:`
+  const value = line.startsWith(prefix) ? Number(line.slice(prefix.length).trim()) : Number.NaN
+  if (isDisplayRotation(value)) return value
   throw new DeviceServiceError('not_pitrig', t('device.protocolParsers.theDeviceReturnedMalformedInfo'))
 }
 

@@ -1,5 +1,6 @@
 import type { DeviceError } from './device-error'
 import type { DisplayPanel, SessionDisplayPanel } from './display-panel'
+import type { SessionDisplayRotation } from './display-rotation'
 import type { FirmwareUpdateState } from './firmware-update'
 import type { ImageAssetState } from './image-assets'
 import type { UsbPortKind } from './usb-ports'
@@ -225,6 +226,7 @@ export interface DeviceSession {
   imageAssets?: ImageAssetState
   firmware?: FirmwareUpdateState
   displayPanel?: SessionDisplayPanel
+  displayRotation?: SessionDisplayRotation
   restartOwed?: boolean
 }
 

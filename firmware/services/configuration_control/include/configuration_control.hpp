@@ -62,6 +62,7 @@ class ConfigurationControl {
   void send_info();
   void send_diagnostics();
   void handle_panel(std::span<const std::uint8_t> argument);
+  void handle_rotation(std::span<const std::uint8_t> argument);
   [[nodiscard]] bool await_composition();
   [[nodiscard]] bool take_document(std::span<const std::uint8_t> argument, bool expect_payload,
                                    ConfigurationDocument& document,

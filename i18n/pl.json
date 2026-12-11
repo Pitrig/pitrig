@@ -1842,6 +1842,15 @@
       "confirm": "Zmienić panel wyświetlacza i uruchomić płytkę ponownie?",
       "switched": "Płytka uruchomiła się ponownie z nowym ustawieniem panelu."
     },
+    "displayRotation": {
+      "title": "Orientacja wyświetlacza",
+      "description": "Obróć wyświetlacz o 180°, gdy płytka jest zamontowana do góry nogami. Po zmianie płytka uruchamia się ponownie.",
+      "needsFirmware": "Zaktualizuj firmware, aby obrócić wyświetlacz.",
+      "upright": "Normalna",
+      "turned": "Obrócona o 180°",
+      "confirm": "Obrócić wyświetlacz i uruchomić płytkę ponownie?",
+      "switched": "Płytka uruchomiła się ponownie z nową orientacją wyświetlacza."
+    },
     "boardUpdate": {
       "readingTheBoard": "Odczytywanie zawartości płytki…",
       "keepingACopy": "Zapisywanie kopii konfiguracji płytki na stronie Konfiguracje…",

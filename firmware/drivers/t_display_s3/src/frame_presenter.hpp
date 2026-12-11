@@ -22,7 +22,7 @@ class FramePresenter {
   static constexpr std::size_t kMaximumTransferBytes =
       kChunkRows * kVerticalResolution * sizeof(std::uint16_t);
 
-  [[nodiscard]] bool start(esp_lcd_panel_io_handle_t io);
+  [[nodiscard]] bool start(esp_lcd_panel_io_handle_t io, bool turned);
   void stop();
   void present(const driver::FrameStrip& strip);
 
@@ -52,8 +52,12 @@ class FramePresenter {
   void join_areas();
   void send_areas();
   void send(const Area& area);
+  [[nodiscard]] int first_panel_row(const Area& area) const;
+  [[nodiscard]] int end_panel_row(const Area& area) const;
   void set_window(const Area& area, int first_row, int end_row);
   void rotate(std::uint16_t* target, const Area& area, int first_row, int end_row) const;
+  template <bool kTurned>
+  void rotate_as(std::uint16_t* target, const Area& area, int first_row, int end_row) const;
 
   esp_lcd_panel_io_handle_t io_{};
   PanelScan scan_{};
@@ -68,6 +72,7 @@ class FramePresenter {
   std::size_t pending_copies_{};
   std::atomic<int> transfers_{};
   bool attached_{};
+  bool turned_{};
 };
 
 }

@@ -23,6 +23,7 @@ import {
 } from './serial-request'
 import { CONTROL_PREFIX } from '@shared/control-protocol'
 import type { DeviceDisplayPanel } from '@shared/display-panel'
+import type { DisplayRotation } from '@shared/display-rotation'
 
 export { requestResponse, sendControlCommand } from './serial-request'
 
@@ -31,6 +32,8 @@ const COMPOSITION_HOLD_MS = 10_000
 const ASSET_CLEAR_TIMEOUT_MS = 30_000
 
 export type StoredConfiguration = Pick<DeviceSession, 'configuration' | 'newerDocuments'>
+
+export type BoardWrite = (port: SerialPort, onTraffic: TrafficCallback) => Promise<void>
 
 function configurationTimeout(port: SerialPort, payloadBytes: number): number {
   const baud = Math.max(port.baudRate, 9_600)
@@ -251,6 +254,21 @@ export async function writeDisplayPanel(
     port,
     `${CONTROL_PREFIX}PANEL:${panel}\n`,
     `${CONTROL_PREFIX}OK:PANEL:${panel}:reboot_required=1`,
+    writeTimeout(port, 0),
+    onTraffic,
+    'board_refused'
+  )
+}
+
+export async function writeDisplayRotation(
+  port: SerialPort,
+  rotation: DisplayRotation,
+  onTraffic: TrafficCallback
+): Promise<void> {
+  await requestResponse(
+    port,
+    `${CONTROL_PREFIX}ROTATION:${rotation}\n`,
+    `${CONTROL_PREFIX}OK:ROTATION:${rotation}:reboot_required=1`,
     writeTimeout(port, 0),
     onTraffic,
     'board_refused'
