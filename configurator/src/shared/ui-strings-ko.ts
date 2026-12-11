@@ -219,6 +219,7 @@ export const KO_UI_STRINGS: Readonly<Record<string, string>> = {
   'contact.section.copied': '복사됨',
   'contact.section.copyEmail': '이메일 복사',
   'contact.section.description': '질문이나 아이디어, 시작되지 않는 보드에 대한 내용은 개발자에게 바로 전달됩니다. 문제가 있으면 “지원용 세부 정보”를 메시지에 붙여 넣으십시오.',
+  'contact.section.discord': 'Discord',
   'contact.section.form': '문의 양식',
   'contact.section.title': '문의',
   'controls.actionLine.repeatWhileHeld': '누르는 동안 반복',

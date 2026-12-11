@@ -3171,6 +3171,7 @@
       "title": "Contacto",
       "description": "Una pregunta, una placa que no arranca o una idea llegan directamente al desarrollador. Si tienes un problema, pega en tu mensaje los detalles para el soporte.",
       "form": "Formulario de contacto",
+      "discord": "Discord",
       "copyEmail": "Copiar correo",
       "copied": "Copiado"
     }
@@ -3363,6 +3364,7 @@
       "contact": "CONTACTO",
       "contactText": "Una pregunta, una placa que no arranca o una idea llegan directamente al desarrollador.",
       "contactForm": "Formulario de contacto",
+      "discord": "Discord",
       "statistics": "ESTADÍSTICAS",
       "statisticsText": "Pitrig envía estadísticas de uso anónimas: un número de instalación aleatorio, si Pitrig ya se había usado antes en este PC, las versiones del plugin y de SimHub, el modelo de placa y el juego en ejecución. Ni nombres ni archivos. El interruptor está en la página «Info» del configurador de Pitrig.",
       "license": "LICENCIA",

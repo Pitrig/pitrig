@@ -222,6 +222,7 @@ export const DE_UI_STRINGS: Readonly<Record<string, string>> = {
   'contact.section.copied': 'Kopiert',
   'contact.section.copyEmail': 'E-Mail-Adresse kopieren',
   'contact.section.description': 'Eine Frage, ein Board, das nicht startet, oder eine Idee – Ihre Nachricht geht direkt an den Entwickler. Fügen Sie bei einem Problem die Details für den Support in Ihre Nachricht ein.',
+  'contact.section.discord': 'Discord',
   'contact.section.form': 'Kontaktformular',
   'contact.section.title': 'Kontakt',
   'controls.actionLine.repeatWhileHeld': 'Beim Halten wiederholen',

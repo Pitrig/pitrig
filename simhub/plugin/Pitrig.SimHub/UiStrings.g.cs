@@ -7,150 +7,151 @@ namespace Pitrig.SimHub
         public static string AboutContact => Pick(0);
         public static string AboutContactForm => Pick(1);
         public static string AboutContactText => Pick(2);
-        public static string AboutGuides => Pick(3);
-        public static string AboutIntro => Pick(4);
-        public static string AboutLicense => Pick(5);
-        public static string AboutLicenseText => Pick(6);
-        public static string AboutLinks => Pick(7);
-        public static string AboutReadLicense => Pick(8);
-        public static string AboutReportProblem => Pick(9);
-        public static string AboutSourceCode => Pick(10);
-        public static string AboutStatistics => Pick(11);
-        public static string AboutStatisticsText => Pick(12);
-        public static string AboutTechnical => Pick(13);
-        public static string AboutTechnicalText(object cost, object errors, object packets, object rate) => Fill(Pick(14), "cost", cost, "errors", errors, "packets", packets, "rate", rate);
-        public static string AboutTitle => Pick(15);
-        public static string AboutUpdates => Pick(16);
-        public static string AboutUpdatesText => Pick(17);
-        public static string AboutVersion(object version) => Fill(Pick(18), "version", version);
-        public static string AboutWebsite => Pick(19);
-        public static string ActionsDismissPage(object block) => Fill(Pick(20), "block", block);
-        public static string ActionsDisplayBrighter => Pick(21);
-        public static string ActionsDisplayDimmer => Pick(22);
-        public static string ActionsHoldPage(object block, object page) => Fill(Pick(23), "block", block, "page", page);
-        public static string ActionsHoldScreen(object screen) => Fill(Pick(24), "screen", screen);
-        public static string ActionsHomeScreen => Pick(25);
-        public static string ActionsLedsBrighter => Pick(26);
-        public static string ActionsLedsDimmer => Pick(27);
-        public static string ActionsLedsToggle => Pick(28);
-        public static string ActionsNextPage(object block) => Fill(Pick(29), "block", block);
-        public static string ActionsNextScreen => Pick(30);
-        public static string ActionsPreviousPage(object block) => Fill(Pick(31), "block", block);
-        public static string ActionsPreviousScreen => Pick(32);
-        public static string ActionsShowPage(object block, object page) => Fill(Pick(33), "block", block, "page", page);
-        public static string ActionsShowScreen(object screen) => Fill(Pick(34), "screen", screen);
-        public static string ButtonsButton(object number) => Fill(Pick(35), "number", number);
-        public static string ButtonsChange => Pick(36);
-        public static string ButtonsDoesNothing(object button) => Fill(Pick(37), "button", button);
-        public static string ButtonsExperts => Pick(38);
-        public static string ButtonsExpertsText => Pick(39);
-        public static string ButtonsNoAction => Pick(40);
-        public static string ButtonsNoPosition => Pick(41);
-        public static string ButtonsNone => Pick(42);
-        public static string ButtonsPosition(object position) => Fill(Pick(43), "position", position);
-        public static string ButtonsPressAny => Pick(44);
-        public static string ButtonsRotary => Pick(45);
-        public static string ButtonsSwitchPosition(object position) => Fill(Pick(46), "position", position);
-        public static string ButtonsTest => Pick(47);
-        public static string ButtonsTurns(object block) => Fill(Pick(48), "block", block);
-        public static string ButtonsYours => Pick(49);
-        public static string PartsGetConfigurator => Pick(50);
-        public static string PartsOpenConfigurator => Pick(51);
-        public static string SettingsAdvanced => Pick(52);
-        public static string SettingsAverageLaps => Pick(53);
-        public static string SettingsAverages => Pick(54);
-        public static string SettingsAveragesHint => Pick(55);
-        public static string SettingsDataSource => Pick(56);
-        public static string SettingsDryTyres => Pick(57);
-        public static string SettingsFrontBrakes => Pick(58);
-        public static string SettingsFuel => Pick(59);
-        public static string SettingsFuelHint => Pick(60);
-        public static string SettingsFuelLapsHint => Pick(61);
-        public static string SettingsFuelMargin => Pick(62);
-        public static string SettingsFuelMarginLaps => Pick(63);
-        public static string SettingsGuideHint => Pick(64);
-        public static string SettingsLimits(object maximum, object minimum) => Fill(Pick(65), "maximum", maximum, "minimum", minimum);
-        public static string SettingsListenPort => Pick(66);
-        public static string SettingsListenPortHint => Pick(67);
-        public static string SettingsLovely => Pick(68);
-        public static string SettingsLovelyDisabled => Pick(69);
-        public static string SettingsLovelyEmpty => Pick(70);
-        public static string SettingsLovelyHint => Pick(71);
-        public static string SettingsLovelyIdleLovely => Pick(72);
-        public static string SettingsLovelyIdlePitrig => Pick(73);
-        public static string SettingsLovelyInstall => Pick(74);
-        public static string SettingsLovelyMissing => Pick(75);
-        public static string SettingsLovelyPrimary => Pick(76);
-        public static string SettingsLovelyPrimaryLovely => Pick(77);
-        public static string SettingsLovelyPrimaryPitrig => Pick(78);
-        public static string SettingsLovelyWorkingLovely => Pick(79);
-        public static string SettingsLovelyWorkingPitrig => Pick(80);
-        public static string SettingsRearBrakes => Pick(81);
-        public static string SettingsRestore(object value) => Fill(Pick(82), "value", value);
-        public static string SettingsTemperatures => Pick(83);
-        public static string SettingsTemperaturesHint => Pick(84);
-        public static string SettingsThisMachine(object addresses) => Fill(Pick(85), "addresses", addresses);
-        public static string SettingsWetTyres => Pick(86);
-        public static string SettingsWindowProblem => Pick(87);
-        public static string ShiftsF1RevLights => Pick(88);
-        public static string ShiftsIracingCar => Pick(89);
-        public static string ShiftsIracingGear => Pick(90);
-        public static string ShiftsMaximumRpm => Pick(91);
-        public static string ShiftsNoGame => Pick(92);
-        public static string ShiftsNoShiftData => Pick(93);
-        public static string ShiftsRaceroomUpshift => Pick(94);
-        public static string ShiftsSimhubCarSettings => Pick(95);
-        public static string StatusAfterTheGame => Pick(96);
-        public static string StatusBoards => Pick(97);
-        public static string StatusCannotReach => Pick(98);
-        public static string StatusChangePort => Pick(99);
-        public static string StatusConfigurator => Pick(100);
-        public static string StatusConnected => Pick(101);
-        public static string StatusConnectedFirmware(object firmware) => Fill(Pick(102), "firmware", firmware);
-        public static string StatusConnecting => Pick(103);
-        public static string StatusCurrentCar => Pick(104);
-        public static string StatusFirmwareOld(object expected, object firmware) => Fill(Pick(105), "expected", expected, "firmware", firmware);
-        public static string StatusFirmwareOldHint => Pick(106);
-        public static string StatusInConfigurator => Pick(107);
-        public static string StatusLeavesPortsAlone => Pick(108);
-        public static string StatusNewRelease(object version) => Fill(Pick(109), "version", version);
-        public static string StatusNewReleaseHint => Pick(110);
-        public static string StatusNoBoard => Pick(111);
-        public static string StatusNoBoardHint => Pick(112);
-        public static string StatusNotConnected => Pick(113);
-        public static string StatusNotListening => Pick(114);
-        public static string StatusNotListeningFor(object error) => Fill(Pick(115), "error", error);
-        public static string StatusNothingToSend => Pick(116);
-        public static string StatusNothingToSendTo(object host) => Fill(Pick(117), "host", host);
-        public static string StatusOpenToChange => Pick(118);
-        public static string StatusPlaying(object game, object speed, object values) => Fill(Pick(119), "game", game, "speed", speed, "values", values);
-        public static string StatusPortBusy => Pick(120);
-        public static string StatusPortUsed(object port) => Fill(Pick(121), "port", port);
-        public static string StatusPortUsedHint => Pick(122);
-        public static string StatusReady => Pick(123);
-        public static string StatusRestartSimHub(object version) => Fill(Pick(124), "version", version);
-        public static string StatusRestartSimHubHint => Pick(125);
-        public static string StatusRetryIn(object seconds) => Fill(Pick(126), "seconds", seconds);
-        public static string StatusSafeMode => Pick(127);
-        public static string StatusSendTelemetry => Pick(128);
-        public static string StatusSending(object count) => Fill(Pick(129), "count", count);
-        public static string StatusSendingTo(object count, object host) => Fill(Pick(130), "count", count, "host", host);
-        public static string StatusSettingsOld => Pick(131);
-        public static string StatusSettingsOldHint => Pick(132);
-        public static string StatusShiftPoints => Pick(133);
-        public static string StatusSilent(object port) => Fill(Pick(134), "port", port);
-        public static string StatusSwitchOffHint => Pick(135);
-        public static string StatusSwitchedOff => Pick(136);
-        public static string StatusTelemetry => Pick(137);
-        public static string StatusTryNow => Pick(138);
-        public static string StatusTrying => Pick(139);
-        public static string StatusUnplug => Pick(140);
-        public static string StatusUpdateEverything => Pick(141);
-        public static string StatusUpdates => Pick(142);
-        public static string TabsAbout => Pick(143);
-        public static string TabsButtons => Pick(144);
-        public static string TabsSettings => Pick(145);
-        public static string TabsStatus => Pick(146);
+        public static string AboutDiscord => Pick(3);
+        public static string AboutGuides => Pick(4);
+        public static string AboutIntro => Pick(5);
+        public static string AboutLicense => Pick(6);
+        public static string AboutLicenseText => Pick(7);
+        public static string AboutLinks => Pick(8);
+        public static string AboutReadLicense => Pick(9);
+        public static string AboutReportProblem => Pick(10);
+        public static string AboutSourceCode => Pick(11);
+        public static string AboutStatistics => Pick(12);
+        public static string AboutStatisticsText => Pick(13);
+        public static string AboutTechnical => Pick(14);
+        public static string AboutTechnicalText(object cost, object errors, object packets, object rate) => Fill(Pick(15), "cost", cost, "errors", errors, "packets", packets, "rate", rate);
+        public static string AboutTitle => Pick(16);
+        public static string AboutUpdates => Pick(17);
+        public static string AboutUpdatesText => Pick(18);
+        public static string AboutVersion(object version) => Fill(Pick(19), "version", version);
+        public static string AboutWebsite => Pick(20);
+        public static string ActionsDismissPage(object block) => Fill(Pick(21), "block", block);
+        public static string ActionsDisplayBrighter => Pick(22);
+        public static string ActionsDisplayDimmer => Pick(23);
+        public static string ActionsHoldPage(object block, object page) => Fill(Pick(24), "block", block, "page", page);
+        public static string ActionsHoldScreen(object screen) => Fill(Pick(25), "screen", screen);
+        public static string ActionsHomeScreen => Pick(26);
+        public static string ActionsLedsBrighter => Pick(27);
+        public static string ActionsLedsDimmer => Pick(28);
+        public static string ActionsLedsToggle => Pick(29);
+        public static string ActionsNextPage(object block) => Fill(Pick(30), "block", block);
+        public static string ActionsNextScreen => Pick(31);
+        public static string ActionsPreviousPage(object block) => Fill(Pick(32), "block", block);
+        public static string ActionsPreviousScreen => Pick(33);
+        public static string ActionsShowPage(object block, object page) => Fill(Pick(34), "block", block, "page", page);
+        public static string ActionsShowScreen(object screen) => Fill(Pick(35), "screen", screen);
+        public static string ButtonsButton(object number) => Fill(Pick(36), "number", number);
+        public static string ButtonsChange => Pick(37);
+        public static string ButtonsDoesNothing(object button) => Fill(Pick(38), "button", button);
+        public static string ButtonsExperts => Pick(39);
+        public static string ButtonsExpertsText => Pick(40);
+        public static string ButtonsNoAction => Pick(41);
+        public static string ButtonsNoPosition => Pick(42);
+        public static string ButtonsNone => Pick(43);
+        public static string ButtonsPosition(object position) => Fill(Pick(44), "position", position);
+        public static string ButtonsPressAny => Pick(45);
+        public static string ButtonsRotary => Pick(46);
+        public static string ButtonsSwitchPosition(object position) => Fill(Pick(47), "position", position);
+        public static string ButtonsTest => Pick(48);
+        public static string ButtonsTurns(object block) => Fill(Pick(49), "block", block);
+        public static string ButtonsYours => Pick(50);
+        public static string PartsGetConfigurator => Pick(51);
+        public static string PartsOpenConfigurator => Pick(52);
+        public static string SettingsAdvanced => Pick(53);
+        public static string SettingsAverageLaps => Pick(54);
+        public static string SettingsAverages => Pick(55);
+        public static string SettingsAveragesHint => Pick(56);
+        public static string SettingsDataSource => Pick(57);
+        public static string SettingsDryTyres => Pick(58);
+        public static string SettingsFrontBrakes => Pick(59);
+        public static string SettingsFuel => Pick(60);
+        public static string SettingsFuelHint => Pick(61);
+        public static string SettingsFuelLapsHint => Pick(62);
+        public static string SettingsFuelMargin => Pick(63);
+        public static string SettingsFuelMarginLaps => Pick(64);
+        public static string SettingsGuideHint => Pick(65);
+        public static string SettingsLimits(object maximum, object minimum) => Fill(Pick(66), "maximum", maximum, "minimum", minimum);
+        public static string SettingsListenPort => Pick(67);
+        public static string SettingsListenPortHint => Pick(68);
+        public static string SettingsLovely => Pick(69);
+        public static string SettingsLovelyDisabled => Pick(70);
+        public static string SettingsLovelyEmpty => Pick(71);
+        public static string SettingsLovelyHint => Pick(72);
+        public static string SettingsLovelyIdleLovely => Pick(73);
+        public static string SettingsLovelyIdlePitrig => Pick(74);
+        public static string SettingsLovelyInstall => Pick(75);
+        public static string SettingsLovelyMissing => Pick(76);
+        public static string SettingsLovelyPrimary => Pick(77);
+        public static string SettingsLovelyPrimaryLovely => Pick(78);
+        public static string SettingsLovelyPrimaryPitrig => Pick(79);
+        public static string SettingsLovelyWorkingLovely => Pick(80);
+        public static string SettingsLovelyWorkingPitrig => Pick(81);
+        public static string SettingsRearBrakes => Pick(82);
+        public static string SettingsRestore(object value) => Fill(Pick(83), "value", value);
+        public static string SettingsTemperatures => Pick(84);
+        public static string SettingsTemperaturesHint => Pick(85);
+        public static string SettingsThisMachine(object addresses) => Fill(Pick(86), "addresses", addresses);
+        public static string SettingsWetTyres => Pick(87);
+        public static string SettingsWindowProblem => Pick(88);
+        public static string ShiftsF1RevLights => Pick(89);
+        public static string ShiftsIracingCar => Pick(90);
+        public static string ShiftsIracingGear => Pick(91);
+        public static string ShiftsMaximumRpm => Pick(92);
+        public static string ShiftsNoGame => Pick(93);
+        public static string ShiftsNoShiftData => Pick(94);
+        public static string ShiftsRaceroomUpshift => Pick(95);
+        public static string ShiftsSimhubCarSettings => Pick(96);
+        public static string StatusAfterTheGame => Pick(97);
+        public static string StatusBoards => Pick(98);
+        public static string StatusCannotReach => Pick(99);
+        public static string StatusChangePort => Pick(100);
+        public static string StatusConfigurator => Pick(101);
+        public static string StatusConnected => Pick(102);
+        public static string StatusConnectedFirmware(object firmware) => Fill(Pick(103), "firmware", firmware);
+        public static string StatusConnecting => Pick(104);
+        public static string StatusCurrentCar => Pick(105);
+        public static string StatusFirmwareOld(object expected, object firmware) => Fill(Pick(106), "expected", expected, "firmware", firmware);
+        public static string StatusFirmwareOldHint => Pick(107);
+        public static string StatusInConfigurator => Pick(108);
+        public static string StatusLeavesPortsAlone => Pick(109);
+        public static string StatusNewRelease(object version) => Fill(Pick(110), "version", version);
+        public static string StatusNewReleaseHint => Pick(111);
+        public static string StatusNoBoard => Pick(112);
+        public static string StatusNoBoardHint => Pick(113);
+        public static string StatusNotConnected => Pick(114);
+        public static string StatusNotListening => Pick(115);
+        public static string StatusNotListeningFor(object error) => Fill(Pick(116), "error", error);
+        public static string StatusNothingToSend => Pick(117);
+        public static string StatusNothingToSendTo(object host) => Fill(Pick(118), "host", host);
+        public static string StatusOpenToChange => Pick(119);
+        public static string StatusPlaying(object game, object speed, object values) => Fill(Pick(120), "game", game, "speed", speed, "values", values);
+        public static string StatusPortBusy => Pick(121);
+        public static string StatusPortUsed(object port) => Fill(Pick(122), "port", port);
+        public static string StatusPortUsedHint => Pick(123);
+        public static string StatusReady => Pick(124);
+        public static string StatusRestartSimHub(object version) => Fill(Pick(125), "version", version);
+        public static string StatusRestartSimHubHint => Pick(126);
+        public static string StatusRetryIn(object seconds) => Fill(Pick(127), "seconds", seconds);
+        public static string StatusSafeMode => Pick(128);
+        public static string StatusSendTelemetry => Pick(129);
+        public static string StatusSending(object count) => Fill(Pick(130), "count", count);
+        public static string StatusSendingTo(object count, object host) => Fill(Pick(131), "count", count, "host", host);
+        public static string StatusSettingsOld => Pick(132);
+        public static string StatusSettingsOldHint => Pick(133);
+        public static string StatusShiftPoints => Pick(134);
+        public static string StatusSilent(object port) => Fill(Pick(135), "port", port);
+        public static string StatusSwitchOffHint => Pick(136);
+        public static string StatusSwitchedOff => Pick(137);
+        public static string StatusTelemetry => Pick(138);
+        public static string StatusTryNow => Pick(139);
+        public static string StatusTrying => Pick(140);
+        public static string StatusUnplug => Pick(141);
+        public static string StatusUpdateEverything => Pick(142);
+        public static string StatusUpdates => Pick(143);
+        public static string TabsAbout => Pick(144);
+        public static string TabsButtons => Pick(145);
+        public static string TabsSettings => Pick(146);
+        public static string TabsStatus => Pick(147);
 
         private static bool IsLanguage(string code)
         {
@@ -192,6 +193,7 @@ namespace Pitrig.SimHub
             "CONTACT",
             "Contact form",
             "A question, a board that will not start or an idea goes straight to the developer.",
+            "Discord",
             "Guides",
             "Pitrig finds its boards by itself and sends each one the telemetry its dashboard uses. While the configurator is connected to a board, it passes the telemetry on.",
             "LICENSE",
@@ -343,6 +345,7 @@ namespace Pitrig.SimHub
             "KONTAKT",
             "Kontaktformular",
             "Eine Frage, ein Board, das nicht startet, oder eine Idee – Ihre Nachricht geht direkt an den Entwickler.",
+            "Discord",
             "Anleitungen",
             "Pitrig findet seine Boards selbst und sendet jedem die Telemetrie, die sein Dashboard nutzt. Solange der Konfigurator mit einem Board verbunden ist, gibt er die Telemetrie weiter.",
             "LIZENZ",
@@ -494,6 +497,7 @@ namespace Pitrig.SimHub
             "CONTACTO",
             "Formulario de contacto",
             "Una pregunta, una placa que no arranca o una idea llegan directamente al desarrollador.",
+            "Discord",
             "Guías",
             "Pitrig encuentra sus placas por sí solo y envía a cada una la telemetría que usa su dashboard. Mientras el configurador está conectado a una placa, es él quien la reenvía.",
             "LICENCIA",
@@ -645,6 +649,7 @@ namespace Pitrig.SimHub
             "문의",
             "문의 양식",
             "질문, 시작되지 않는 보드, 아이디어는 개발자에게 바로 전달됩니다.",
+            "Discord",
             "가이드",
             "Pitrig는 보드를 스스로 찾아 각 보드의 대시보드가 사용하는 텔레메트리를 보냅니다. Configurator가 보드에 연결되어 있는 동안에는 Configurator가 텔레메트리를 전달합니다.",
             "라이선스",
@@ -796,6 +801,7 @@ namespace Pitrig.SimHub
             "KONTAKT",
             "Formularz kontaktowy",
             "Pytanie, płytka, która się nie uruchamia, albo pomysł trafia prosto do twórcy.",
+            "Discord",
             "Poradniki",
             "Pitrig sam znajduje swoje płytki i wysyła każdej telemetrię, której używa jej dashboard. Gdy z płytką połączony jest konfigurator, to on przekazuje telemetrię.",
             "LICENCJA",
@@ -947,6 +953,7 @@ namespace Pitrig.SimHub
             "КОНТАКТИ",
             "Форма зворотного зв’язку",
             "Запитання, плата, що не запускається, чи ідея — усе це надходить безпосередньо розробникові.",
+            "Discord",
             "Посібники",
             "Pitrig сам знаходить свої плати й надсилає кожній телеметрію, яку використовує її дашборд. Поки до плати під’єднано конфігуратор, телеметрію передає він.",
             "ЛІЦЕНЗІЯ",

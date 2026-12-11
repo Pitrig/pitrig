@@ -23,7 +23,8 @@ const CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000
 const PAGES: Record<UpdatePage, string> = {
   release: LATEST_RELEASE_PAGE,
   simhub: 'https://www.simhubdash.com/download-2/',
-  contact: 'https://www.pitrig.com/contact'
+  contact: 'https://www.pitrig.com/contact',
+  discord: 'https://discord.gg/er2VUvXr4M'
 }
 
 export class UpdateService {

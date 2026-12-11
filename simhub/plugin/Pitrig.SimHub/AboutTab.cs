@@ -12,6 +12,7 @@ namespace Pitrig.SimHub
         private const string Issues = Repository + "/issues";
         private const string Contact = Website + "/contact";
         private const string Email = "contact.pitrig@gmail.com";
+        private const string Discord = "https://discord.gg/er2VUvXr4M";
         private const string License = "https://www.apache.org/licenses/LICENSE-2.0";
         private const double WordmarkHeight = 44;
         private const double TitleSize = 16;
@@ -55,6 +56,7 @@ namespace Pitrig.SimHub
                         PageParts.Text(UiText.AboutContactText),
                         Links(
                             PageParts.Link(UiText.AboutContactForm, Contact),
+                            PageParts.Link(UiText.AboutDiscord, Discord),
                             PageParts.Link(Email, "mailto:" + Email))),
                     PageParts.Section(UiText.AboutStatistics, PageParts.Text(UiText.AboutStatisticsText)),
                     PageParts.Section(UiText.AboutLicense,

@@ -3194,6 +3194,7 @@
       "title": "Kontakt",
       "description": "Pytanie, płytka, która nie chce się uruchomić, albo pomysł — wszystko trafia prosto do twórcy. Jeśli masz problem, wklej do wiadomości szczegóły dla pomocy technicznej.",
       "form": "Formularz kontaktowy",
+      "discord": "Discord",
       "copyEmail": "Kopiuj adres e-mail",
       "copied": "Skopiowano"
     }
@@ -3386,6 +3387,7 @@
       "contact": "KONTAKT",
       "contactText": "Pytanie, płytka, która się nie uruchamia, albo pomysł trafia prosto do twórcy.",
       "contactForm": "Formularz kontaktowy",
+      "discord": "Discord",
       "statistics": "STATYSTYKI",
       "statisticsText": "Pitrig wysyła anonimowe statystyki użycia: losowy numer instalacji, czy Pitrig był już używany na tym komputerze, wersje wtyczki i SimHub, model płytki oraz uruchomioną grę. Bez nazw i plików. Przełącznik jest na stronie „Informacje” konfiguratora Pitrig.",
       "license": "LICENCJA",

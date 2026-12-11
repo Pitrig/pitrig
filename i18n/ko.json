@@ -3125,6 +3125,7 @@
       "title": "문의",
       "description": "질문이나 아이디어, 시작되지 않는 보드에 대한 내용은 개발자에게 바로 전달됩니다. 문제가 있으면 “지원용 세부 정보”를 메시지에 붙여 넣으십시오.",
       "form": "문의 양식",
+      "discord": "Discord",
       "copyEmail": "이메일 복사",
       "copied": "복사됨"
     }
@@ -3317,6 +3318,7 @@
       "contact": "문의",
       "contactText": "질문, 시작되지 않는 보드, 아이디어는 개발자에게 바로 전달됩니다.",
       "contactForm": "문의 양식",
+      "discord": "Discord",
       "statistics": "통계",
       "statisticsText": "Pitrig는 익명 사용 통계를 보냅니다: 무작위 설치 번호, 이 컴퓨터에서 Pitrig를 사용한 적이 있는지, 플러그인과 SimHub 버전, 보드 모델, 실행 중인 게임. 이름이나 파일은 보내지 않습니다. 스위치는 Pitrig Configurator의 “정보” 페이지에 있습니다.",
       "license": "라이선스",

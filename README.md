@@ -12,7 +12,8 @@
 <p align="center">
   <b><a href="https://www.pitrig.com/flash">Flash a board</a></b> ·
   <b><a href="https://www.pitrig.com/download">Download the configurator</a></b> ·
-  <b><a href="https://www.pitrig.com/docs">Guides</a></b>
+  <b><a href="https://www.pitrig.com/docs">Guides</a></b> ·
+  <b><a href="https://discord.gg/er2VUvXr4M">Discord</a></b>
 </p>
 
 Turn an off-the-shelf ESP32 board into a sim racing dashboard. Flash it from your
@@ -127,6 +128,7 @@ serial console, telemetry bench, firmware upload and raw document editing.
 ## Contact
 
 Questions, bug reports and hardware requests: [contact.pitrig@gmail.com](mailto:contact.pitrig@gmail.com).
+Chat with other Pitrig users and ask quick questions on [Discord](https://discord.gg/er2VUvXr4M).
 
 ## Licence
 

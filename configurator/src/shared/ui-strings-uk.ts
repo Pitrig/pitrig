@@ -228,6 +228,7 @@ export const UK_UI_STRINGS: Readonly<Record<string, string>> = {
   'contact.section.copied': 'Скопійовано',
   'contact.section.copyEmail': 'Копіювати email',
   'contact.section.description': 'Запитання, плата, що не запускається, чи ідея — усе це надходить безпосередньо розробнику. Якщо маєте проблему, вставте в повідомлення дані для підтримки.',
+  'contact.section.discord': 'Discord',
   'contact.section.form': 'Форма зворотного зв’язку',
   'contact.section.title': 'Контакти',
   'controls.actionLine.repeatWhileHeld': 'Повторювати під час утримання',

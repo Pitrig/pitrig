@@ -3148,6 +3148,7 @@
       "title": "Kontakt",
       "description": "Eine Frage, ein Board, das nicht startet, oder eine Idee – Ihre Nachricht geht direkt an den Entwickler. Fügen Sie bei einem Problem die Details für den Support in Ihre Nachricht ein.",
       "form": "Kontaktformular",
+      "discord": "Discord",
       "copyEmail": "E-Mail-Adresse kopieren",
       "copied": "Kopiert"
     }
@@ -3340,6 +3341,7 @@
       "contact": "KONTAKT",
       "contactText": "Eine Frage, ein Board, das nicht startet, oder eine Idee – Ihre Nachricht geht direkt an den Entwickler.",
       "contactForm": "Kontaktformular",
+      "discord": "Discord",
       "statistics": "STATISTIK",
       "statisticsText": "Pitrig sendet eine anonyme Nutzungsstatistik: eine zufällige Installationsnummer, ob Pitrig auf diesem Computer schon genutzt wurde, die Versionen von Plugin und SimHub, das Board-Modell und das laufende Spiel. Keine Namen oder Dateien. Der Schalter ist auf der Seite „Info“ des Pitrig-Konfigurators.",
       "license": "LIZENZ",

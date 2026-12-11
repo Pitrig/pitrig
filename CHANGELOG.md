@@ -35,6 +35,7 @@ Dashboards with an image that plays its frames, such as the Endurance, Race and 
 - **Display boards, Configurator.** A pop-up page can stay a set time from when its rule starts and then step aside, even while the rule still holds.
 - **All boards, Configurator.** A looping LED picture fades from one frame into the next, so the matrix flags move smoothly; a layer can turn this off.
 - **Display boards, Configurator.** The Firmware page can turn the display 180° for a board mounted upside down, at no cost in speed.
+- **Configurator, SimHub plugin.** The Contact section links the Pitrig Discord server.
 
 **Changed**
 

@@ -3159,6 +3159,7 @@
       "title": "Contact",
       "description": "A question, a board that will not start or an idea goes straight to the developer. With a problem, paste the details for support into your message.",
       "form": "Contact form",
+      "discord": "Discord",
       "copyEmail": "Copy email",
       "copied": "Copied"
     }
@@ -3352,6 +3353,7 @@
       "contact": "CONTACT",
       "contactText": "A question, a board that will not start or an idea goes straight to the developer.",
       "contactForm": "Contact form",
+      "discord": "Discord",
       "statistics": "STATISTICS",
       "statisticsText": "Pitrig sends anonymous usage statistics: a random install number, whether Pitrig was used on this computer before, the plugin and SimHub versions, the board model and the game that runs. No names or files. The switch is on the Info page of the Pitrig configurator.",
       "license": "LICENSE",

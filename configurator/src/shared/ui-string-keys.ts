@@ -219,6 +219,7 @@ export type UiStringKey =
   | 'contact.section.copied'
   | 'contact.section.copyEmail'
   | 'contact.section.description'
+  | 'contact.section.discord'
   | 'contact.section.form'
   | 'contact.section.title'
   | 'controls.actionLine.repeatWhileHeld'

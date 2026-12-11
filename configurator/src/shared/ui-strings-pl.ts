@@ -228,6 +228,7 @@ export const PL_UI_STRINGS: Readonly<Record<string, string>> = {
   'contact.section.copied': 'Skopiowano',
   'contact.section.copyEmail': 'Kopiuj adres e-mail',
   'contact.section.description': 'Pytanie, płytka, która nie chce się uruchomić, albo pomysł — wszystko trafia prosto do twórcy. Jeśli masz problem, wklej do wiadomości szczegóły dla pomocy technicznej.',
+  'contact.section.discord': 'Discord',
   'contact.section.form': 'Formularz kontaktowy',
   'contact.section.title': 'Kontakt',
   'controls.actionLine.repeatWhileHeld': 'Powtarzaj podczas przytrzymania',

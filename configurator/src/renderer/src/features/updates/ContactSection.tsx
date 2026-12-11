@@ -25,6 +25,13 @@ export function ContactSection(): React.JSX.Element {
           >
             {t('contact.section.form')}
           </Button>
+          <Button
+            variant="outline"
+            className={ACTION}
+            onClick={() => void window.pitrig.openUpdatePage({ page: 'discord' })}
+          >
+            {t('contact.section.discord')}
+          </Button>
           <Button variant="outline" className={ACTION} onClick={() => void copy(CONTACT_EMAIL)}>
             {copied ? t('contact.section.copied') : t('contact.section.copyEmail')}
           </Button>
