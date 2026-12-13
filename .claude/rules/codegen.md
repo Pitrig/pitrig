@@ -41,7 +41,7 @@ banner.
   (the ten fields the firmware reads itself; it knows no other name, ADR 0051),
   `configurator/src/shared/telemetry-catalog.ts`,
   `configurator/src/shared/simhub-data.ts`, `docs/telemetry-catalog.md`,
-  `simhub/plugin/Pitrig.SimHub/TelemetryCatalog.g.cs`. Regenerate all consumers
+  `simhub/plugin/Pitrig.SimHub/Generated/TelemetryCatalog.g.cs`. Regenerate all consumers
   together. Every field names its wire id (a wheel family names one per wheel in
   `wire_ids`); `telemetry/released_wire_ids.json` lists every id a release has
   sent, and the run fails when one of them is missing or names another field, so
@@ -84,14 +84,14 @@ banner.
   `PLURAL_CATEGORIES` in `catalog.py` lists for its locale; placeholders are
   `{name}`, and `$note` is data for the translator. A locale lacking a key of
   `en.json` fails the run. Keys under `simhub.` skip those tables and become the
-  plugin's `simhub/plugin/Pitrig.SimHub/UiStrings.g.cs`; they may not be plural
+  plugin's `simhub/plugin/Pitrig.SimHub/Generated/UiStrings.g.cs`; they may not be plural
   (ADR 0031).
 - `control_protocol` — `configuration/control_protocol.json` (the `@PR:` and
   `@PT:` line prefixes) →
   `firmware/services/control_protocol/include/control_protocol_generated.hpp`
   (`PITRIG_CONTROL_PREFIX` to join with a literal, `protocol::kControlPrefix`
   to compare), `configurator/src/shared/control-protocol.ts` and
-  `simhub/plugin/Pitrig.SimHub/ControlProtocol.g.cs`. A run also scans
+  `simhub/plugin/Pitrig.SimHub/Generated/ControlProtocol.g.cs`. A run also scans
   `firmware/`, `configurator/src/` and `simhub/plugin/` and fails on a line
   that holds a prefix or spells one in characters, so code never writes `@PR:`
   itself (ADR 0044).

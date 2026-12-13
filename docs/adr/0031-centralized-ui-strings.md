@@ -73,7 +73,7 @@ the Info page says so in those four languages.
 
 **The SimHub plugin reads the same catalog.** Keys under `simhub.` are its text:
 the generator leaves them out of the configurator's tables and writes them to
-`simhub/plugin/Pitrig.SimHub/UiStrings.g.cs` as members of `UiText`. They cannot
+`simhub/plugin/Pitrig.SimHub/Generated/UiStrings.g.cs` as members of `UiText`. They cannot
 be plural messages, because .NET Framework has no CLDR plural rules. The plugin
 takes the language the configurator saved in `%APPDATA%\Pitrig\language.json`,
 else the Windows display language, once per SimHub run; its name and

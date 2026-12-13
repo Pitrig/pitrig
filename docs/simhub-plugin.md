@@ -114,8 +114,8 @@ SimHub's reader structures and want a live session to confirm. AC EVO reads each
 tread left to right, so a left wheel's inner edge is its right one and a right
 wheel's its left one.
 
-A field with no single property is computed in `Computed.cs` and the classes
-beside it, named by the mapping's `computed` key: the gaps come from
+A field with no single property is computed in `Telemetry/Computed.cs` and the
+classes in the folders beside it, named by the mapping's `computed` key: the gaps come from
 SimHub's leaderboard, and so do the class position, the class position of the
 player's row, and the places gained, that row's starting position less its
 current one. Outside a race the gaps are best-lap differences, because SimHub's

@@ -9,7 +9,7 @@ LABEL = "control protocol"
 OUTPUTS = {
     ROOT / "firmware/services/control_protocol/include/control_protocol_generated.hpp": "cpp",
     ROOT / "configurator/src/shared/control-protocol.ts": "typescript",
-    ROOT / "simhub/plugin/Pitrig.SimHub/ControlProtocol.g.cs": "csharp",
+    ROOT / "simhub/plugin/Pitrig.SimHub/Generated/ControlProtocol.g.cs": "csharp",
 }
 
 SCANNED = {
