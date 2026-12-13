@@ -81,6 +81,7 @@ Dashboards with an image that plays its frames, such as the Endurance, Race and 
 **Fixed**
 
 - **Guition JC1060P470C.** The backlight turns off again before the board restarts.
+- **Configurator.** Telemetry, button reports and the plugin's status from SimHub are no longer dropped when sent together.
 - **All boards.** Dim LEDs no longer flicker while an LED picture moves, and on a small matrix or strip colours blend without visible steps.
 - **LilyGO T-Display-S3.** Flags and other large changes no longer tear diagonally across the screen.
 - **SimHub plugin.** A penalty shows a type in Le Mans Ultimate, Assetto Corsa and iRacing, an iRacing disqualification counts as one, and a further penalty reopens a closed alert.

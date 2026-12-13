@@ -83,12 +83,6 @@ export async function openPluginListener(request: PluginListenerRequest): Promis
     const at = performance.now()
     const payload = payloadOf(datagram)
     if (!payload) return
-    const sequence = datagram.readUInt32LE(3)
-    const idle = at - previousAt >= SOURCE_IDLE_MS
-    previousAt = at
-    const gap = expected === undefined || idle ? 0 : distance(sequence - expected)
-    if (gap < 0 && gap >= -REORDER_WINDOW) return
-    expected = (sequence + 1) % SEQUENCE_MODULUS
     if (isPluginStatus(payload)) {
       statusListener?.(parsePluginStatus(payload.toString('latin1')))
       return
@@ -97,6 +91,12 @@ export async function openPluginListener(request: PluginListenerRequest): Promis
       inputListener?.(parsePluginInput(payload.toString('utf8')))
       return
     }
+    const sequence = datagram.readUInt32LE(3)
+    const idle = at - previousAt >= SOURCE_IDLE_MS
+    previousAt = at
+    const gap = expected === undefined || idle ? 0 : distance(sequence - expected)
+    if (gap < 0 && gap >= -REORDER_WINDOW) return
+    expected = (sequence + 1) % SEQUENCE_MODULUS
     packetListener?.({ payload, at, rejected: hasControlLine(payload) })
   })
   return {
