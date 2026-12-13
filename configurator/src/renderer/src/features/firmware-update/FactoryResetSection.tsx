@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { useBoardActivityReason } from '@/features/device/board-activity'
 import { useDeviceStore } from '@/features/device/device-store'
-import { useSaveToBoardStore } from '@/features/device/save-to-board-store'
+import { useSaveToBoardStore } from '@/features/device/save/save-to-board-store'
 import {
   resetBoardConfiguration,
   restartBoard,

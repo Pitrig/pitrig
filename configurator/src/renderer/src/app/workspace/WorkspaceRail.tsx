@@ -17,7 +17,7 @@ import { useDeviceStore } from '@/features/device/device-store'
 import { canonicalJson } from '@shared/configuration-access'
 import type { DeviceConfiguration } from '@shared/device'
 import type { ConfigurationDocumentId } from '@shared/configuration-schema'
-import { useDraftState } from '@/features/device/draft-state'
+import { useDraftState } from '@/features/device/draft/draft-state'
 import { useWorkspaceStore, WORKSPACE_TABS, type WorkspaceTab } from './workspace-store'
 import { t } from '@shared/ui-text'
 

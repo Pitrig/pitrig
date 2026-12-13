@@ -7,7 +7,7 @@ import {
 import type { DeviceConfiguration, DeviceSession, DeviceState } from '../../shared/device'
 import { t } from '@shared/ui-text'
 import type { ConfigLibraryService } from '../configs/config-library-service'
-import { parseDeviceConfigurationJson } from './configuration-json'
+import { parseDeviceConfigurationJson } from './protocol/configuration-json'
 import type { DeviceService } from './device-service'
 
 const CONVERTED_DOCUMENTS: readonly ConfigurationDocumentId[] = ['protocol', 'modules', 'dashboard']

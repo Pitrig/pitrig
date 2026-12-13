@@ -5,7 +5,7 @@ import { bridgeErrorMessage, operationErrorMessage } from '@/features/device/bri
 import { useDashboardEditorStore } from '@/features/configuration/dashboard-editor'
 import { dashboardForSave } from '@/features/configuration/editor/template-settings-focus'
 import { formatConfiguration, useDeviceStore } from '@/features/device/device-store'
-import { hasUnsavedWork } from '@/features/device/unsaved-work'
+import { hasUnsavedWork } from '@/features/device/draft/unsaved-work'
 import { validateConfigurationDocument } from '@shared/configuration-validate'
 import { newerDocumentsReason } from '@shared/newer-documents'
 import {

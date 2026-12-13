@@ -2,7 +2,7 @@ import { useState } from 'react'
 
 import { Select, type SelectOption } from '@/components/ui/select'
 import { useBoardActivityReason } from '@/features/device/board-activity'
-import { useSaveToBoardStore } from '@/features/device/save-to-board-store'
+import { useSaveToBoardStore } from '@/features/device/save/save-to-board-store'
 import type { ActionFeedback } from '@/features/configuration/configuration-actions'
 
 interface BoardChoiceSectionProps {

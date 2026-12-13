@@ -10,10 +10,10 @@ import {
 import type { SessionDisplayPanel } from '@shared/display-panel'
 import type { SessionDisplayRotation } from '@shared/display-rotation'
 import { DeviceServiceError } from './device-errors'
-import { parseFirmwareUpdateInfo, parseFontAssetInfo, parseImageAssetInfo } from './asset-info-parsers'
-import { parseDeviceInfo, parseDisplayPanel, parseDisplayRotation } from './protocol-parsers'
-import { requestResponse, type TrafficCallback } from './serial-request'
-import { readConfiguration } from './pitrig-protocol'
+import { parseFirmwareUpdateInfo, parseFontAssetInfo, parseImageAssetInfo } from './protocol/asset-info-parsers'
+import { parseDeviceInfo, parseDisplayPanel, parseDisplayRotation } from './protocol/protocol-parsers'
+import { requestResponse, type TrafficCallback } from './serial/serial-request'
+import { readConfiguration } from './protocol/pitrig-protocol'
 import { CONTROL_PREFIX } from '@shared/control-protocol'
 
 const PROBE_TIMEOUT_MS = 1_000

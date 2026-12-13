@@ -5,7 +5,7 @@ import type { WidgetConfiguration } from '@shared/configuration-schema'
 import { completePlacement } from '@/features/configuration/dashboard-editor'
 import { PreviewImageOverrides } from '@/features/configuration/preview/preview-assets'
 import { flattenScreen } from '@/features/configuration/preview/preview-layers'
-import { WidgetLayers } from '@/features/configuration/preview/WidgetLayers'
+import { WidgetLayers } from '@/features/configuration/preview/widgets/WidgetLayers'
 import { useTemplatesStore } from './templates-store'
 
 export function WidgetTemplateThumbnail({

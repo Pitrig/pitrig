@@ -1,6 +1,6 @@
 import { colorAlpha } from '@shared/color-alpha'
 import type { FillCorners, WidgetInsets } from '@shared/configuration-schema'
-import { normalizeColor } from './preview-values'
+import { normalizeColor } from './values/preview-values'
 import type { Placement } from './canvas-geometry'
 
 export function squareFill(configuration: {

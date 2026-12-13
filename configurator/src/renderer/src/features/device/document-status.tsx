@@ -2,7 +2,7 @@ import { Badge } from '@/components/ui/badge'
 import { t } from '@shared/ui-text'
 import type { ConfigurationDocumentId } from '@shared/configuration-schema'
 import { useDeviceStore } from './device-store'
-import { useDraftState } from './draft-state'
+import { useDraftState } from './draft/draft-state'
 
 export function DocumentStatusChip({
   document

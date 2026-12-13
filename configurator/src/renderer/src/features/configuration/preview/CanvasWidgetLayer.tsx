@@ -7,11 +7,11 @@ import {
   type Placement,
   type PreviewLayer
 } from './canvas-geometry'
-import type { Press } from './canvas-gesture-context'
-import type { PreviewValues } from './preview-values'
+import type { Press } from './gestures/canvas-gesture-context'
+import type { PreviewValues } from './values/preview-values'
 import { HitArea } from './CanvasOverlays'
 import { isMacPlatform } from './platform-keys'
-import { WidgetBody } from './WidgetBody'
+import { WidgetBody } from './widgets/WidgetBody'
 
 export const CanvasWidgetLayer = memo(function CanvasWidgetLayer({
   layer,

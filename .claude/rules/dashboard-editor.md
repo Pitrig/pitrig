@@ -7,16 +7,18 @@ paths:
 
 `features/configuration/` is split six ways, each with its own directory.
 
-- `preview/` draws the canvas: `PreviewCanvas` and its chrome, the pure
-  geometry in `canvas-geometry.ts`, one renderer per widget type, and the parts
-  a gesture needs — `snapping.ts`, where a move, a resize and a drawn corner
-  all resolve (a neighbour's edge first, then a gap the row already has, then
-  the grid, which pulls only near a line, within the level the box lives in);
+- `preview/` draws the canvas: `PreviewCanvas` and its chrome (the tabs over it
+  in `toolbar/`), the pure geometry in `canvas-geometry.ts`, one renderer per
+  widget type in `widgets/` (the track map's in `track-map/`), the values a
+  preview draws in `values/`, and the parts a gesture needs in `gestures/` —
+  `snapping.ts`, where a move, a resize and a drawn corner all resolve (a
+  neighbour's edge first, then a gap the row already has, then the grid, which
+  pulls only near a line, within the level the box lives in), and
   `press-frame.ts`, which reads the client-to-logical scale and origin once at
-  the press and holds the 4 px threshold, so a click writes nothing; `ToolPalette` and
-  `widget-creation.ts`, which turn a drawn box into a widget; `CanvasStatusBar`
-  for the zoom and the snapping switches; and `ContextMenu` with its entries in
-  `menu-entries.ts`, shared with the layer list.
+  the press and holds the 4 px threshold, so a click writes nothing. At its root
+  stay `ToolPalette` and `widget-creation.ts`, which turn a drawn box into a
+  widget; `CanvasStatusBar` for the zoom and the snapping switches; and
+  `ContextMenu` with its entries in `menu-entries.ts`, shared with the layer list.
 - `inspector/` is the property panel: the shell dispatches by widget type into
   `widget-editors`, over shared `section-editors`, `styling-editors` and the
   form primitives in `fields.tsx`. Layout is a folding `Group` with a summary of
@@ -28,7 +30,9 @@ paths:
   `<input type="color">`, so the dashboard's existing colours are reachable
   inside the picker. With nothing selected it shows the dashboard's settings and
   `ScreenChangesSection`: the screen rules and the idle return home of
-  `dashboard.controls`.
+  `dashboard.controls`. The gauge, indicator, table and track-map editors are in
+  `widgets/`, the telemetry picker in `telemetry-picker/`, the colour picker in
+  `color/` and a slot's pages in `slots/`.
 - `editor/` is the document layer: view state and the active tool in
   `store.ts`, panel sizes and group folds in `panel-store.ts`, snapping
   preferences in `snap-store.ts`, access and mutation in `document.ts`, and one
@@ -75,7 +79,7 @@ whenever the SimHub plugin answers the bridge (`createLiveValues`, ADR
 0034), the widget's
 `unavailable_text` only for a value that stream lacks (`started`, as the board
 does after its first line), and, with no bridge, the static
-`SAMPLE_PREVIEW_VALUES` (`sample-values.ts`) while the "Sample values" switch is
+`SAMPLE_PREVIEW_VALUES` (`preview/values/sample-values.ts`) while the "Sample values" switch is
 on, else each source's placeholder;
 template thumbnails draw the sample values through `SampledPreview`, the insert
 ghost keeps `createPreviewValues`; all stay static. The

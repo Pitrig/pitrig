@@ -7,8 +7,8 @@ import type {
 import { PITRIG_USB_IDENTITY, usbIdentity } from '../../shared/usb-ports'
 import type { ConnectionManager } from './device-connection'
 import { DeviceServiceError } from './device-errors'
-import { connectWhenReady, type PortFinder } from './device-scan'
-import { closePort } from './serial-port-lifecycle'
+import { connectWhenReady, type PortFinder } from './serial/device-scan'
+import { closePort } from './serial/serial-port-lifecycle'
 import { t } from '@shared/ui-text'
 
 export interface InstallClaim {

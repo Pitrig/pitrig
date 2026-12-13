@@ -22,14 +22,14 @@ import {
   resetDeviceConfiguration,
   saveDeviceConfiguration,
   validateDeviceConfiguration
-} from './device-config-commands'
+} from './protocol/device-config-commands'
 import { ConnectionManager, type OpenedDevice } from './device-connection'
 import { DeviceHeartbeat } from './device-heartbeat'
 import { LinkOwner } from './link-owner'
 import { claimPortForInstall, type InstallClaim } from './install-claim'
-import type { PortClaims } from './port-leases'
-import { closePort } from './serial-port-lifecycle'
-import { sentTraffic } from './serial-traffic-reporter'
+import type { PortClaims } from './serial/port-leases'
+import { closePort } from './serial/serial-port-lifecycle'
+import { sentTraffic } from './serial/serial-traffic-reporter'
 import {
   advanceFirmwareSession,
   advanceFontSession,
@@ -37,9 +37,9 @@ import {
   clearFontPackage,
   clearImagePackage,
   uploadPackage
-} from './device-uploads'
-import { requestResponse, sendControlCommand, writeDisplayPanel, writeDisplayRotation, type BoardWrite } from './pitrig-protocol'
-import { BoardDocumentReads } from './board-document-reads'
+} from './uploads/device-uploads'
+import { requestResponse, sendControlCommand, writeDisplayPanel, writeDisplayRotation, type BoardWrite } from './protocol/pitrig-protocol'
+import { BoardDocumentReads } from './protocol/board-document-reads'
 import { t } from '@shared/ui-text'
 import { CONTROL_PREFIX } from '@shared/control-protocol'
 import type { DeviceDisplayPanel } from '@shared/display-panel'

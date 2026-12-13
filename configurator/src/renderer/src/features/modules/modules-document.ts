@@ -7,7 +7,7 @@ import {
   type LedEffect,
   type LedSpriteConfiguration
 } from '@shared/configuration-schema'
-import type { ProfileParts } from './profile-types'
+import type { ProfileParts } from './profiles/profile-types'
 import {
   BOARD_PROFILES,
   type DeviceConfiguration,

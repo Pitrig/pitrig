@@ -1,7 +1,7 @@
 import { Eye, EyeOff, Lock, LockOpen, Ungroup } from 'lucide-react'
 
 import { useDeviceStore } from '@/features/device/device-store'
-import { useDraftProblem } from '@/features/device/draft-problem'
+import { useDraftProblem } from '@/features/device/draft/draft-problem'
 import { withEditGroup } from '@/features/device/edit-group'
 import { isContainer, pagesOf, stackOrder } from '@shared/configuration-access'
 import type { WidgetConfiguration } from '@shared/configuration-schema'
@@ -17,7 +17,7 @@ import { childrenOf, heldCount, matchesQuery } from './layer-filter'
 import { pageDrop } from './page-drop'
 import { useLayerOpenStore } from './layer-open-store'
 import { RenameField } from './RenameField'
-import { SlotChips } from '../preview/SlotChips'
+import { SlotChips } from '../preview/toolbar/SlotChips'
 import { useSlotPeekStore } from '../preview/slot-peek-store'
 // eslint-disable-next-line import-x/no-cycle
 import { SlotPages } from './SlotPages'

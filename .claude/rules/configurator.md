@@ -6,7 +6,8 @@ paths:
 # Configurator guidance
 
 Standard electron-vite three-way split: `main/` (Node — serial, the device
-service and the protocol under `device/`, where `asset-upload.ts` and
+service and the protocol under `device/`: the port in `serial/`, the commands
+and replies in `protocol/`, and `uploads/`, where `asset-upload.ts` and
 `device-uploads.ts` are the one `SCF1` engine font, image and firmware upload
 all run through; `assets/` holds the base every asset service extends and the
 file chooser; then the `font-library/` face store and Google Fonts catalog, the
@@ -66,8 +67,8 @@ The draft is one aggregate `DeviceConfiguration`, sliced into the three device
 documents at the edges: `shared/configuration-documents.ts` holds `documentOf` /
 `mergeDocument` / `documentsDiffering`, and more than the protocol, the save
 orchestrator, live apply and the Configs page see three —
-`features/device/draft-state.ts`, `board-sync-store.ts`, `device-store.ts`,
-`features/modules/use-board-preview.ts`,
+`features/device/draft/draft-state.ts`, `save/board-sync-store.ts`,
+`device-store.ts`, `features/modules/preview/use-board-preview.ts`,
 `features/templates/DashboardSection.tsx` and `shared/configuration-validate.ts`
 each work a document at a time, and `app/workspace/WorkspaceRail.tsx` marks the
 rail from the same answer. The draft owns its board identity and works fully
@@ -78,13 +79,13 @@ Modules is authored the same way — the same `createConfiguration` /
 no free LED pins the Add button is disabled with the reason beside it.
 
 Board state that several pages read is a hook or a store, never one page's
-local state: `features/device/draft-state.ts` (one memoized answer to whether
+local state: `features/device/draft/draft-state.ts` (one memoized answer to whether
 the draft parses, which documents differ from what the board **stores** and
 **shows**, and what holds live apply back — seven components ask per frame
-during a drag), `save-to-board-store.ts` (a save that outlives the button and
-the remount a restart causes), `live-apply-store.ts`, `board-sync-store.ts`
-(the divergence question that gates live apply) and `document-status.tsx` (the
-chip the Protocol page and the Modules preview draw). The store keeps
+during a drag), `save/save-to-board-store.ts` (a save that outlives the button
+and the remount a restart causes), `save/live-apply-store.ts`,
+`save/board-sync-store.ts` (the divergence question that gates live apply) and
+`document-status.tsx` (the chip the Protocol page and the Modules preview draw). The store keeps
 `activeConfiguration` (stored) apart from
 `runningConfiguration` (shown); a live `@PR:APPLY` moves the second and a save
 moves both. The main process polls `@PR:INFO` every five seconds while the link
@@ -115,7 +116,7 @@ what it hands on can be written to the board as it stands. The relay yields
 while `LinkOwner` gives the link to a turn and drops what arrives meanwhile, and
 the plugin's once-a-second repeat is what repairs the gap; it drops the plugin's
 datagrams too while the Modules simulator drives the board through
-`telemetry-bridge:simulate` (`features/modules/board-simulation.ts`). `telemetry-tap.ts`
+`telemetry-bridge:simulate` (`features/modules/preview/board-simulation.ts`). `telemetry-tap.ts`
 decodes into three fixed arrays indexed by catalog slot and keeps the **source
 string** for every field, not only the text ones, so the preview shows what the
 board shows. The magic, the version, the
@@ -129,7 +130,7 @@ with the application, dialing the plugin on loopback, and the product entry
 point is the only one that registers it — the debugger has none. Its request
 carries the desired state, `PluginHandover` (`plugin-handover.ts`) keeps the
 ports held and the boards handed back, and every port open goes through
-`PortLeases` in `device/port-leases.ts`: a lease asks the plugin to let go
+`PortLeases` in `device/serial/port-leases.ts`: a lease asks the plugin to let go
 before the open, survives a reboot and the scan's second open, and ends with a
 handback on disconnect. A board the plugin feeds counts as found in the scan
 without being opened. The renderer sends what to stream through
@@ -145,7 +146,7 @@ In the renderer the table lives outside React in
 `features/telemetry/live-telemetry.ts`; a snapshot bumps a revision at most once
 per animation frame (and a slower one at 10 Hz for the 330-row catalog table),
 so nothing re-renders while the bridge is stopped. `PreviewCanvas` reads live
-values per frame and the lamp preview (`features/modules/LedPreview.tsx` over
+values per frame and the lamp preview (`features/modules/preview/LedPreview.tsx` over
 `preview-values.ts`) with it, while the catalog table in
 `features/protocol/CatalogSection.tsx` reads them on the slower revision.
 `WidgetLayers` backs template thumbnails (sample values) and the insert ghost

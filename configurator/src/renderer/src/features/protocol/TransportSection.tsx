@@ -1,7 +1,7 @@
 import { useState } from 'react'
 
 import { EmptyState, PageSection } from '@/app/workspace/PageShell'
-import { SaveToBoardButton } from '@/features/device/save-to-board-ui'
+import { SaveToBoardButton } from '@/features/device/save/save-to-board-ui'
 import { useDeviceStore } from '@/features/device/device-store'
 import { mutateDraftConfiguration } from '@/features/configuration/editor/document'
 import { CheckboxField, NumberField, SelectField } from '@/features/configuration/inspector/fields'

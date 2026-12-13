@@ -1,9 +1,9 @@
 import { BOARD_PROFILES, DEFAULT_BAUD_RATE, type PitrigBoardId } from '../../shared/device'
 import { BOARD_INSTALL, linkMovesToAnotherConnector } from '../../shared/first-install'
 import { PITRIG_USB_IDENTITY, usbIdentity, usbPortKind } from '../../shared/usb-ports'
-import type { PortFinder } from '../device/device-scan'
+import type { PortFinder } from '../device/serial/device-scan'
 import type { InstallClaim } from '../device/install-claim'
-import { serialIdentity } from '../device/port-registry'
+import { serialIdentity } from '../device/serial/port-registry'
 
 const SAME_CONNECTOR_MS = 40_000
 const OTHER_CONNECTOR_MS = 5 * 60_000

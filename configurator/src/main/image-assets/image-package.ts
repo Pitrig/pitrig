@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto'
 import { promisify } from 'node:util'
 import { deflateRaw } from 'node:zlib'
 
-import { crc32 } from '../device/asset-crc'
+import { crc32 } from '../device/uploads/asset-crc'
 import {
   IMAGE_ID_PATTERN,
   IMAGE_PACKAGE_DATA_OFFSET,

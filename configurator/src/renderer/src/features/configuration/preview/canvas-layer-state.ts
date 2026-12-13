@@ -5,9 +5,9 @@ import type { DeviceConfiguration } from '@shared/device'
 
 import { findWidget } from '../dashboard-editor'
 import { type PreviewLayer, visibleSlotPage } from './canvas-geometry'
-import type { CanvasContext } from './canvas-gesture-context'
+import type { CanvasContext } from './gestures/canvas-gesture-context'
 import { openedChain } from './opened-chain'
-import { authoredStyleOf } from './preview-values'
+import { authoredStyleOf } from './values/preview-values'
 
 export function useHiddenLayers(
   layers: readonly PreviewLayer[],

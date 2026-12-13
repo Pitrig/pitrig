@@ -8,7 +8,7 @@ import { t } from '@shared/ui-text'
 import { PropertyRow } from './PropertyRow'
 import { IconTextInput } from './IconPicker'
 import { NumberInput, SelectField } from './fields'
-import { TelemetryBindingField } from './TelemetryBindingField'
+import { TelemetryBindingField } from './telemetry-picker/TelemetryBindingField'
 
 export function SourceEditor({ source, index, removable, onChange, onRemove }: {
   source: TextSourceConfiguration

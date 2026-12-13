@@ -4,7 +4,7 @@ import type { WidgetConfiguration } from '@shared/configuration-schema'
 import { completePlacement } from '../dashboard-editor'
 import { clipsChildren, intersection, visibleSlotPage, type PreviewLayer, type Placement } from './canvas-geometry'
 import { SCREEN_BACKGROUND } from './preview-theme'
-import { normalizeColor } from './preview-values'
+import { normalizeColor } from './values/preview-values'
 
 function paintsBehindChildren(widget: WidgetConfiguration): string | undefined {
   if (widget.type === 'slot' || (widget.background_inset_px ?? 0) !== 0) return undefined

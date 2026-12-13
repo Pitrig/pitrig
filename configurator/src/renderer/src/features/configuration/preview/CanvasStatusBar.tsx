@@ -6,7 +6,7 @@ import { MAXIMUM_ZOOM, MINIMUM_ZOOM, absolutePlacement, useDashboardEditorStore 
 import { clamp } from '../editor/placement'
 import { MAXIMUM_GRID_PX, MAXIMUM_TOLERANCE_PX, MINIMUM_GRID_PX, MINIMUM_TOLERANCE_PX, resolveGridSize, useSnapStore } from '../editor/snap-store'
 import { BoardPicker } from './BoardPicker'
-import { useSampleValuesStore } from './sample-values-store'
+import { useSampleValuesStore } from './values/sample-values-store'
 import { telemetryIsCurrent, useSlowRevision } from '@/features/telemetry/live-telemetry'
 import { type Placement, clampPan, viewForBox } from './canvas-geometry'
 import { useDeviceStore } from '@/features/device/device-store'

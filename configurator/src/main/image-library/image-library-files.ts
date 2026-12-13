@@ -2,7 +2,7 @@ import { mkdir, readFile, readdir, rm, stat } from 'node:fs/promises'
 import { basename, join } from 'node:path'
 
 import { IMAGE_ID_PATTERN } from '../../shared/image-assets'
-import { crc32 } from '../device/asset-crc'
+import { crc32 } from '../device/uploads/asset-crc'
 import type { ConvertedImage, PackageImage } from '../image-assets/image-package'
 import { encodePlanesAsPng } from '../image-assets/image-pixels'
 import { writeFileAtomic } from '../write-file-atomic'

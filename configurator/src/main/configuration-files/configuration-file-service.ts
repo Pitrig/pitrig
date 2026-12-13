@@ -14,7 +14,7 @@ import {
   MAXIMUM_DASHBOARD_FILE_SIZE
 } from '../../shared/dashboard-files'
 import type { DeviceConfiguration } from '../../shared/device'
-import { parseDeviceConfigurationJson } from '../device/configuration-json'
+import { parseDeviceConfigurationJson } from '../device/protocol/configuration-json'
 import type { RecentConfigurations } from '../configs/recent-configurations'
 import { isDashboardFile, type DashboardFileService } from '../dashboard-files/dashboard-file-service'
 import { writeFileAtomic } from '../write-file-atomic'

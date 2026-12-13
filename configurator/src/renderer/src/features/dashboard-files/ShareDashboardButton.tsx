@@ -1,7 +1,7 @@
 import { useState } from 'react'
 
 import { Button } from '@/components/ui/button'
-import { useDraftState } from '@/features/device/draft-state'
+import { useDraftState } from '@/features/device/draft/draft-state'
 import { t } from '@shared/ui-text'
 import { ShareDashboardDialog } from './ShareDashboardDialog'
 

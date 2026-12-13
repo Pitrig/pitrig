@@ -17,7 +17,7 @@ import {
 } from '../../shared/config-library'
 import { MAXIMUM_CONFIGURATION_TEXT_SIZE } from '../../shared/configuration-documents'
 import type { DeviceConfiguration } from '../../shared/device'
-import { parseDeviceConfigurationJson } from '../device/configuration-json'
+import { parseDeviceConfigurationJson } from '../device/protocol/configuration-json'
 import type { RecentConfigurations } from './recent-configurations'
 import { writeFileAtomic } from '../write-file-atomic'
 import { t } from '@shared/ui-text'
