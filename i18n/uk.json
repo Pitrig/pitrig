@@ -144,14 +144,14 @@
     },
     "assetUpload": {
       "preparingLabelStorage": "Підготовка сховища {label}",
-      "uploadedReceivedOfBytelengthBytes": "Передано {received} з {byteLength} байтів",
       "validatingAndCommittingTheLabel": "Перевірка й остаточний запис пакета {label}",
       "theDeviceReturnedAnInvalid": "Пристрій повернув недійсне підтвердження передавання {label}.",
       "theDeviceDidNotAnswer": "Пристрій не надіслав відповіді {responsePrefix}.",
       "theSerialPortClosedDuring": "Послідовний порт закрився під час передавання.",
       "theUploadWasCancelled": "Передавання скасовано.",
       "theDeviceReturnedAMalformed": "Пристрій повернув підтвердження для {label} у неправильному форматі.",
-      "theDeviceReturnedAnInvalid2": "Пристрій повернув недійсне підтвердження для {label}."
+      "theDeviceReturnedAnInvalid2": "Пристрій повернув недійсне підтвердження для {label}.",
+      "uploadedReceivedOfTotal": "Передано {received} з {total}"
     },
     "deviceConnection": {
       "aDeviceIsAlreadyConnected": "Пристрій уже під’єднано.",
@@ -483,7 +483,9 @@
       "theFaceCouldNotBe": "Не вдалося вилучити накреслення.",
       "theBoardCouldNotBe": "Не вдалося зв’язатися з платою.",
       "nameRemovedFromTheLibrary": "{name} вилучено з бібліотеки.",
-      "boardFontPackageErasedRestart": "Пакет шрифтів на платі стерто. Перезапустіть плату, а потім збережіть, щоб знову встановити шрифти."
+      "boardFontPackageErasedRestart": "Пакет шрифтів на платі стерто. Перезапустіть плату, а потім збережіть, щоб знову встановити шрифти.",
+      "inUse": "використовується",
+      "imported": "Імпортований"
     },
     "unresolvedFontsDialog": {
       "fontsThisDashboardNeeds": "Шрифти, потрібні цьому дашборду",
@@ -545,11 +547,33 @@
       "notAnObject": "не є об’єктом",
       "notAFontLibrary": "не є бібліотекою шрифтів",
       "thatFileIsTooSmall": "Цей файл замалий, щоб бути накресленням шрифту.",
-      "thatFaceIsLargerThan": "Це накреслення більше за весь розділ шрифтів розміром 3 MiB."
+      "thatFaceIsLargerThan": "Це накреслення більше за весь розділ шрифтів розміром 3 MiB.",
+      "thatFileIsNotA": "Цей файл не є накресленням шрифту TTF або OTF."
     },
     "footprint": "Сімейств: {families} з {maximum} · {kilobytes} з 3 MiB",
     "dialog": {
       "filter": "Шрифти OpenType"
+    },
+    "weights": {
+      "thin": "Тонкий",
+      "extraLight": "Дуже світлий",
+      "light": "Світлий",
+      "regular": "Звичайний",
+      "medium": "Середній",
+      "semiBold": "Напівжирний",
+      "bold": "Жирний",
+      "extraBold": "Дуже жирний",
+      "black": "Наджирний",
+      "italic": "{weight} курсив"
+    },
+    "categories": {
+      "sansSerif": "Без засічок",
+      "serif": "Із засічками",
+      "display": "Декоративні",
+      "handwriting": "Рукописні",
+      "monospace": "Моноширинні",
+      "icons": "Піктограми",
+      "other": "Інші"
     }
   },
   "inspector": {
@@ -803,13 +827,18 @@
       "insertTheNameIcon": "Вставити піктограму {name}",
       "searchAllIcons": "Пошук серед усіх піктограм",
       "nothingMatches": "Жодна піктограма не відповідає запиту «{query}».",
-      "firstShownOfTotal": "Перші {shown} з {total} — введіть більше, щоб звузити пошук."
+      "firstShownOfTotal": "Перші {shown} з {total} — введіть більше, щоб звузити пошук.",
+      "groupCar": "Авто",
+      "groupTiming": "Хронометраж",
+      "groupWeather": "Погода",
+      "groupAlerts": "Попередження",
+      "groupMarks": "Позначки"
     },
     "slotPagesEditor": {
       "pages": "Сторінки",
       "addPage": "Додати сторінку",
       "inLoop": "У циклі",
-      "loopWhile": "Лише поки правило виконується",
+      "loopWhile": "Поки правило виконується",
       "trigger": "Тригер",
       "duration": "Тривалість",
       "durationFrom": "Відлік від",
@@ -846,7 +875,8 @@
       "allGroups": "Усі",
       "game": "Гра",
       "anyGame": "Будь-яка гра",
-      "gameCount": "Ігор: {count}"
+      "gameCount": "Ігор: {count}",
+      "binding": "Прив’язка"
     },
     "widgetInspector": {
       "selectAnExistingWidgetOn": "Виберіть наявний віджет на дисплеї.",
@@ -929,7 +959,8 @@
       "lampNumber": "Лампа {number}",
       "lampNumberLightsAtThis": "Лампа {number} засвічується на цій частці діапазону",
       "lampNumberColour": "Колір лампи {number}",
-      "removeLampNumber": "Вилучити лампу {number}"
+      "removeLampNumber": "Вилучити лампу {number}",
+      "fromValue": "Від"
     },
     "ringEditor": {
       "centreAngle": "Кут центру",
@@ -981,7 +1012,10 @@
       "bottom": "Знизу",
       "inset": "Внутрішній відступ",
       "axis": "Вісь",
-      "borderRadius": "{border} {radius}"
+      "borderRadius": "{border} {radius}",
+      "filled": "Із заповненням",
+      "noFill": "Без заповнення",
+      "widthPxBorder": "Рамка {width} px"
     },
     "widgetEditors": {
       "bitmap": "Зображення",
@@ -1003,7 +1037,15 @@
       "addImagesFirst": "Додайте зображення на сторінці «Зображення», щоб вибрати одне з них тут.",
       "imageIsNowhere": "«{image}» немає ні на цьому комп’ютері, ні на платі, тож плата не прийме цей дашборд. Додайте його на сторінці «Зображення».",
       "imageNotOnBoardYet": "«{image}» ще немає на платі. Його встановить команда «Зберегти на плату».",
-      "imageOnlyOnBoard": "«{image}» є лише на платі. На цьому комп’ютері копії немає, тож файл дашборда, яким ви поділитеся, буде без нього."
+      "imageOnlyOnBoard": "«{image}» є лише на платі. На цьому комп’ютері копії немає, тож файл дашборда, яким ви поділитеся, буде без нього.",
+      "countFrames": {
+        "$plural": {
+          "one": "{count} кадр",
+          "few": "{count} кадри",
+          "many": "{count} кадрів",
+          "other": "{count} кадру"
+        }
+      }
     },
     "trackMapEditor": {
       "track": "Траса",
@@ -1182,7 +1224,6 @@
     },
     "effectEditor": {
       "paints": "Малює",
-      "from": "Від",
       "colour": "Колір",
       "picture": "Малюнок",
       "playFrames": "Відтворювати кадри",
@@ -1298,14 +1339,18 @@
       "matrix": "Матриця",
       "addNoun": "Додати: {noun}",
       "boardPublishesNoFreePins": "Плата {board} поки не надає вільних пінів для LED, тож прошивка відхилить пристрій на ній.",
-      "nothingIsWiredYetAdd": "Ще нічого не під’єднано. Додайте пристрій ({noun}), щоб описати його пін і те, що він показує.",
       "matrices": "Матриці",
       "strips": "Стрічки",
-      "eachNounOwnsOneData": "Кожен пристрій ({noun}) займає один пін даних і один канал передавання; плата керує одним пристроєм на кожен пін для LED, який вона надає.",
       "noMatrices": "Немає матриць",
       "noStrips": "Немає стрічок",
       "pinNumber": "пін {pin}",
-      "removeDeviceNumber": "Вилучити пристрій {number}"
+      "removeDeviceNumber": "Вилучити пристрій {number}",
+      "addStrip": "Додати стрічку",
+      "addMatrix": "Додати матрицю",
+      "eachStripOwnsOneData": "Кожна стрічка займає один пін даних і один канал передавання; плата керує одним пристроєм на кожен пін для LED, який вона надає.",
+      "eachMatrixOwnsOneData": "Кожна матриця займає один пін даних і один канал передавання; плата керує одним пристроєм на кожен пін для LED, який вона надає.",
+      "nothingIsWiredYetAddStrip": "Ще нічого не під’єднано. Додайте стрічку, щоб описати її пін і те, що вона показує.",
+      "nothingIsWiredYetAddMatrix": "Ще нічого не під’єднано. Додайте матрицю, щоб описати її пін і те, що вона показує."
     },
     "noConfiguration": {
       "peripheralsLiveInTheSame": "Периферійні пристрої зберігаються в тій самій чернетці, що й дашборд, тож плату під’єднувати не потрібно.",
@@ -1582,6 +1627,12 @@
       "warning": "До {amps} А на білому і з цією яскравістю. USB дає близько {usb} А.",
       "ownSupply": "З власним блоком живлення задайте його межу.",
       "limitTo": "Межа {current_limit_ma} мА"
+    },
+    "direction": {
+      "alongTheRun": "уперед",
+      "backwards": "назад",
+      "outFromTheMiddle": "від середини назовні",
+      "inFromTheEnds": "від країв усередину"
     }
   },
   "documents": {
@@ -1663,7 +1714,8 @@
       "selectAPngJpegOr": "Виберіть зображення PNG, JPEG або BMP.",
       "theConnectedFirmwareDoesNot": "Прошивка під’єднаного пристрою не підтримує передавання зображень.",
       "imageStorageIsUnavailableOn": "Сховище зображень на цьому пристрої недоступне.",
-      "restartTheDeviceBeforeUploading": "Перезапустіть пристрій, перш ніж передавати інший пакет зображень."
+      "restartTheDeviceBeforeUploading": "Перезапустіть пристрій, перш ніж передавати інший пакет зображень.",
+      "selectPicture": "Вибрати зображення"
     },
     "imagePackage": {
       "nameHasNoImageFile": "«{name}» не має файлу зображення.",
@@ -1796,15 +1848,15 @@
     "traceNumber": "Крива {number}",
     "deviceNumber": "Пристрій {number}",
     "layerNumber": "Шар {number}",
-    "sharedLayerNumber": "Спільний шар {number}"
+    "sharedLayerNumber": "Спільний шар {number}",
+    "unknownError": "Невідома помилка."
   },
   "firmware": {
     "firmwarePage": {
       "keepTheBoardsFirmware": "Підтримуйте прошивку плати в актуальному стані.",
       "connectABoardToSee": "Під’єднайте плату, щоб побачити її прошивку.",
       "restartBoard": "Перезапустити плату",
-      "percent": " · {percent}%",
-      "image": "Зображення"
+      "percent": " · {percent}%"
     },
     "firmwareStatus": {
       "boardRuns": "На {board} працює",
@@ -1926,7 +1978,8 @@
       "cancelledErased": "Встановлення скасовано після стирання плати. Повторіть встановлення, щоб повернути Pitrig.",
       "installed": "Pitrig {version} встановлено.",
       "installedCopy": "Pitrig {version} встановлено. Стара конфігурація лежить у розділі «Конфігурації» як «{backup}».",
-      "notAnswering": "Pitrig {version} встановлено, але плата ще не відповіла. Під’єднайте її, коли вона запуститься."
+      "notAnswering": "Pitrig {version} встановлено, але плата ще не відповіла. Під’єднайте її, коли вона запуститься.",
+      "chipNotSupportedYet": "На цій платі стоїть чип ESP32-P4 v{revision}. Pitrig поки не працює на цьому чипі. На платі нічого не змінено."
     },
     "firmwareUpdateService": {
       "readingName": "Читання файлу {name}",
@@ -2070,6 +2123,17 @@
       },
       "pluginSilent": "SimHub працює, але його плагін не відповідає, тому Pitrig не бачить, чи працює гра. Закрийте SimHub і спробуйте ще раз.",
       "downloadStalled": "Завантаження зупинилося. Перевірте зв’язок і спробуйте ще раз."
+    },
+    "button": {
+      "count": {
+        "$plural": {
+          "one": "Оновлення ({count})",
+          "few": "Оновлення ({count})",
+          "many": "Оновлення ({count})",
+          "other": "Оновлення ({count})"
+        }
+      },
+      "label": "Оновлення"
     }
   },
   "protocol": {
@@ -2147,7 +2211,9 @@
       "whateverThisBoardWasBuilt": "те, на що розрахована ця плата.",
       "iKnowWhatTheseDo": "Я знаю, що вони роблять, — дозвольте змінити їх",
       "notPermanentBefore": "Тут немає нічого остаточного: ",
-      "notPermanentAfter": " угорі вікна перебирає швидкості, на яких відповідає плата Pitrig, а плату, до якої взагалі немає зв’язку, однаково можна прошити через USB."
+      "notPermanentAfter": " угорі вікна перебирає швидкості, на яких відповідає плата Pitrig, а плату, до якої взагалі немає зв’язку, однаково можна прошити через USB.",
+      "boardDefault": "Типове для плати",
+      "nativeUsbCdc": "Власний USB (CDC)"
     }
   },
   "templates": {
@@ -2197,13 +2263,20 @@
       "pickTheDashboardToTake": "Виберіть дашборд, з якого взяти екран.",
       "addsLength": "додає {length}",
       "lengthWidgets": "віджетів: {length}",
-      "thisDashboardAlreadyHoldsMaximum": "Цей дашборд уже містить максимальну для плати кількість екранів — {mAXIMUM_SCREENS}."
+      "thisDashboardAlreadyHoldsMaximum": "Цей дашборд уже містить максимальну для плати кількість екранів — {mAXIMUM_SCREENS}.",
+      "onlyCountMoreScreensFit": {
+        "$plural": {
+          "one": "Вміститься ще лише {count} екран, а додається: {adding}.",
+          "few": "Вмістяться ще лише {count} екрани, а додається: {adding}.",
+          "many": "Вміститься ще лише {count} екранів, а додається: {adding}.",
+          "other": "Вміститься ще лише {count} екрана, а додається: {adding}."
+        }
+      }
     },
     "saveToTemplates": {
       "keepThisDashboardOrThe": "Зберегти цей дашборд або вибраний віджет у бібліотеці шаблонів",
       "descriptionOptional": "Опис (необов’язково)",
       "aNameNeedsAtLeast": "Назва має містити принаймні одну літеру або цифру.",
-      "theWholeDashboardGoesTo": "Увесь дашборд потрапить до бібліотеки дашбордів — {draft}.",
       "rPMGauge": "Тахометр",
       "raceLayout": "Гоночний макет",
       "greenBelow6000RedAbove": "Зелений до 6000, вище — червоний",
@@ -2211,7 +2284,15 @@
       "replaceTheSavedKindId": "Замінити збережений шаблон ({kind}) «{id}»?",
       "theTemplateWasNotSaved": "Шаблон не збережено.",
       "theSelectedWidgetGoesTo": "Вибраний віджет потрапить до бібліотеки віджетів у розмірі {width} × {height}.",
-      "theSelectedWidgetAndEverything": "Вибраний віджет і все, що в ньому, потрапить до бібліотеки віджетів у розмірі {width} × {height}."
+      "theSelectedWidgetAndEverything": "Вибраний віджет і все, що в ньому, потрапить до бібліотеки віджетів у розмірі {width} × {height}.",
+      "theWholeDashboardWithScreens": {
+        "$plural": {
+          "one": "Увесь дашборд потрапить до бібліотеки дашбордів — його єдиний екран і все, що на ньому.",
+          "few": "Увесь дашборд потрапить до бібліотеки дашбордів — усі {count} екрани й усе, що на них.",
+          "many": "Увесь дашборд потрапить до бібліотеки дашбордів — усі {count} екранів і все, що на них.",
+          "other": "Увесь дашборд потрапить до бібліотеки дашбордів — усі {count} екрана й усе, що на них."
+        }
+      }
     },
     "templatesPage": {
       "readingTheLibrary": "Читання бібліотеки…",
@@ -2387,7 +2468,11 @@
       "resetTheSavedConfigurationTo": "Скинути збережену конфігурацію до заводської конфігурації, вбудованої в плату?",
       "factoryConfigurationSavedRestartThe": "Збережену конфігурацію стерто. Перезапустіть плату, щоб запустити заводську.",
       "restartTheConnectedPitrigBoard": "Перезапустити під’єднану плату Pitrig зараз?",
-      "convertTheDraftFromFrom": "Перенести чернетку з {from} на {to}? {outcome}"
+      "convertTheDraftFromFrom": "Перенести чернетку: {from} → {to}? {outcome}",
+      "fileNameSaved": "{fileName} збережено.",
+      "configurationSaved": "Конфігурацію збережено.",
+      "boardIsRestarting": "Плата перезапускається.",
+      "aBoardWithNoDisplay": "плата без дисплея"
     },
     "boardLabels": {
       "thisBoardHasNoDisplay": "Ця плата не має дисплея, тому дашборд не переноситься, а переносяться лише периферійні пристрої.",
@@ -2460,7 +2545,8 @@
       "widgetLabel": "«{name}» на екрані {number}",
       "unnamedWidget": "віджет",
       "unnamedImage": "зображення",
-      "keysCleared": "На цій платі немає таких кнопок, тому їх вилучено з керування: {list}."
+      "keysCleared": "На цій платі немає таких кнопок, тому їх вилучено з керування: {list}.",
+      "outputNumber": "вихід {number}"
     }
   },
   "configs": {
@@ -2679,7 +2765,8 @@
       "theDashboardAlreadyHoldsAs": "Дашборд уже містить стільки віджетів типу «{label}», скільки вміщує плата.",
       "labelHintDragABox": "{label} — {hint}. Намалюйте прямокутник на дисплеї або клацніть, щоб розмістити віджет.",
       "doubleClickKeepsIt": "Подвійний клік тримає інструмент увімкненим до Esc.",
-      "keptOn": "{label}, тримається увімкненим"
+      "keptOn": "{label}, тримається увімкненим",
+      "image": "Зображення"
     },
     "menuEntries": {
       "copy": "Копіювати",
@@ -2731,6 +2818,13 @@
       "regroupedOut": "«{widget}» вийшов із «{group}»",
       "undo": "Скасувати",
       "unlock": "Розблокувати {widget}"
+    },
+    "canvasGeometry": {
+      "arrowNext": "→ далі",
+      "arrowPrevious": "→ назад"
+    },
+    "sampleValues": {
+      "sample": "Зразок"
     }
   },
   "shortcuts": {
@@ -2963,7 +3057,8 @@
       "theConfigurationCouldNotBe": "Не вдалося прочитати конфігурацію{detail}.",
       "configurationMustBeAJson": "Конфігурація має бути об’єктом JSON.",
       "configurationMustTargetASupported": "Конфігурація має бути призначена для підтримуваної плати.",
-      "theValueAtPathIs": "Значення «{path}» — {value}; плата приймає від −{maximum} до {maximum}."
+      "theValueAtPathIs": "Значення «{path}» — {value}; плата приймає від −{maximum} до {maximum}.",
+      "documentExceedsDeviceLimit": "Конфігурація «{document}» перевищує ліміт пристрою в байтах: {limit}."
     },
     "controls": {
       "thePcButtons": "Кнопки на комп’ютері",
@@ -3520,7 +3615,8 @@
       "savingPercent": "Зберігаю… {percent} %",
       "savedLabel": "Збережено ✓",
       "notSavedLabel": "Не збережено",
-      "cancelled": "Збереження скасовано"
+      "cancelled": "Збереження скасовано",
+      "boardDisconnected": "Плату від’єднано. Під’єднайте її та збережіть знову."
     },
     "saveError": {
       "busy": "Плата зайнята.",
@@ -3550,7 +3646,8 @@
     },
     "unreadable": {
       "title": "Збережену чернетку не вдалося прочитати",
-      "detail": "Її відкладено як draft-recovery.unreadable.json."
+      "detail": "Її відкладено як draft-recovery.unreadable.json.",
+      "notSetAside": "Збережену чернетку не вдалося ні прочитати, ні відкласти. Вона лишається в {path}, доки її не замінить наступна зміна."
     },
     "keepFailed": {
       "title": "Не вдалося зберегти чернетку",

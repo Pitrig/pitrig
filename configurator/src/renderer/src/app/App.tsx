@@ -29,7 +29,7 @@ import { useModulesStore } from '@/features/modules/modules-store'
 import { useDeviceStore } from '@/features/device/device-store'
 import { FirmwarePage } from '@/features/firmware-update/FirmwarePage'
 import { useBoardUpdateStore } from '@/features/firmware-update/board-update-store'
-import { UpdateBanner } from '@/features/updates/UpdateBanner'
+import { UpdatesButton } from '@/features/updates/UpdatesButton'
 import { UpdateAllDialog } from '@/features/updates/UpdateAllDialog'
 import { subscribeToUpdateAll, useUpdateAllStore } from '@/features/updates/update-all-store'
 import { subscribeToUpdates } from '@/features/updates/update-store'
@@ -87,7 +87,10 @@ export function App(): React.JSX.Element {
   return (
     <div className="grid h-screen overflow-hidden grid-rows-[3.5rem_auto_minmax(0,1fr)_2.5rem] bg-background text-foreground">
       <header className="flex items-center justify-between border-b px-5">
-        <img alt={t('app.app.pitrig')} src={wordmark} className="h-6 w-auto flex-none" />
+        <div className="flex items-center gap-4">
+          <img alt={t('app.app.pitrig')} src={wordmark} className="h-6 w-auto flex-none" />
+          <UpdatesButton />
+        </div>
         <DeviceConnection onDetailedStatusChange={setDeviceStatusText} />
       </header>
 
@@ -95,7 +98,6 @@ export function App(): React.JSX.Element {
         <SafeModeBanner />
         <SchemaBanner />
         <NewerBoardBanner />
-        <UpdateBanner />
       </div>
 
       <main className="flex min-h-0 overflow-hidden">

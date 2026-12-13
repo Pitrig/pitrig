@@ -8,6 +8,7 @@ import {
 } from '@shared/templates'
 import type { DeviceConfiguration } from '@shared/device'
 import type { PreviewImages } from '@/features/configuration/preview/preview-assets'
+import { t } from '@shared/ui-text'
 
 export const NO_TEMPLATES: TemplateLibrary = { dashboards: [], widgets: [], unreadable: 0 }
 
@@ -94,7 +95,7 @@ export const useTemplatesStore = create<TemplatesStore>((set, get) => ({
       } else set({ error: result.error.message })
     } catch (error) {
       set({
-        error: error instanceof Error ? error.message : 'Failed to read the template library.'
+        error: error instanceof Error ? error.message : t('common.unknownError')
       })
     } finally {
       set({ loading: false })

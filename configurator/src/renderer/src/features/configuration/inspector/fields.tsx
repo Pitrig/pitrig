@@ -38,7 +38,7 @@ export function SliderField({ label, value, min, max, softMin, softMax, step, su
   )
 }
 
-export function SelectInput<T extends string>({ id, value, options, disabledOptions, onChange }: { id?: string; value: string; options: readonly T[]; disabledOptions?: readonly string[]; onChange: (value: T) => void }): React.JSX.Element {
+export function SelectInput<T extends string>({ id, value, options, disabledOptions, labelOf, onChange }: { id?: string; value: string; options: readonly T[]; disabledOptions?: readonly string[]; labelOf?: (option: T) => string; onChange: (value: T) => void }): React.JSX.Element {
   return (
     <Select
       id={id}
@@ -46,7 +46,7 @@ export function SelectInput<T extends string>({ id, value, options, disabledOpti
       value={value as T}
       options={[
         ...(value === '' ? [{ value: '' as T, label: t('inspector.fields.notSet') }] : []),
-        ...options.map((option) => ({ value: option, label: option, disabled: disabledOptions?.includes(option) }))
+        ...options.map((option) => ({ value: option, label: labelOf ? labelOf(option) : option, disabled: disabledOptions?.includes(option) }))
       ]}
       onChange={onChange}
     />
@@ -78,11 +78,11 @@ export function NumberField({ label, value, min, max, step, suffix, allowZero, o
   )
 }
 
-export function SelectField<T extends string>({ label, value, options, disabledOptions, onChange, block, ...meta }: PropertyMeta & { label: string; value: string; options: readonly T[]; disabledOptions?: readonly string[]; onChange: (value: T) => void; block?: boolean }): React.JSX.Element {
+export function SelectField<T extends string>({ label, value, options, disabledOptions, labelOf, onChange, block, ...meta }: PropertyMeta & { label: string; value: string; options: readonly T[]; disabledOptions?: readonly string[]; labelOf?: (option: T) => string; onChange: (value: T) => void; block?: boolean }): React.JSX.Element {
   const id = useId()
   return (
     <PropertyRow label={label} controlId={id} block={block} {...meta}>
-      <SelectInput id={id} value={value} options={options} disabledOptions={disabledOptions} onChange={onChange} />
+      <SelectInput id={id} value={value} options={options} disabledOptions={disabledOptions} labelOf={labelOf} onChange={onChange} />
     </PropertyRow>
   )
 }

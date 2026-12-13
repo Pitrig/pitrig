@@ -17,9 +17,10 @@ import { useFontFaceStore, previewFontFamily } from './font-face-store'
 import {
   dashboardFontFootprint,
   findFontEntry,
-  kilobytes,
   useFontLibraryStore
 } from './font-library-store'
+import { fontOriginLabel } from './font-labels'
+import { kilobytes } from '@shared/byte-size'
 import { t } from '@shared/ui-text'
 import { confirmAction } from '@/components/ui/confirm-store'
 
@@ -219,7 +220,7 @@ export function FontsPage(): React.JSX.Element {
                     icons={icons}
                   />
                   <span className="block text-[11px] text-muted-foreground">
-                    {`${entry.origin} · ${kilobytes(entry.bytes)}${used.includes(entry.id) ? ' · in use' : ''}`}
+                    {`${fontOriginLabel(entry.origin)} · ${kilobytes(entry.bytes)}${used.includes(entry.id) ? ` · ${t('fonts.fontsPage.inUse')}` : ''}`}
                   </span>
                 </span>
                 {entry.origin === 'bundled' ? (

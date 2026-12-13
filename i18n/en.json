@@ -145,14 +145,14 @@
     },
     "assetUpload": {
       "preparingLabelStorage": "Preparing {label} storage",
-      "uploadedReceivedOfBytelengthBytes": "Uploaded {received} of {byteLength} bytes",
       "validatingAndCommittingTheLabel": "Validating and committing the {label} package",
       "theDeviceReturnedAnInvalid": "The device returned an invalid {label} upload acknowledgement.",
       "theDeviceDidNotAnswer": "The device did not answer {responsePrefix}.",
       "theSerialPortClosedDuring": "The serial port closed during the upload.",
       "theUploadWasCancelled": "The upload was cancelled.",
       "theDeviceReturnedAMalformed": "The device returned a malformed {label} acknowledgement.",
-      "theDeviceReturnedAnInvalid2": "The device returned an invalid {label} acknowledgement."
+      "theDeviceReturnedAnInvalid2": "The device returned an invalid {label} acknowledgement.",
+      "uploadedReceivedOfTotal": "Uploaded {received} of {total}"
     },
     "deviceConnection": {
       "aDeviceIsAlreadyConnected": "A device is already connected.",
@@ -473,7 +473,9 @@
       "theFaceCouldNotBe": "The face could not be removed.",
       "theBoardCouldNotBe": "The board could not be reached.",
       "nameRemovedFromTheLibrary": "{name} removed from the library.",
-      "boardFontPackageErasedRestart": "Board font package erased. Restart the board, then save to reinstall."
+      "boardFontPackageErasedRestart": "Board font package erased. Restart the board, then save to reinstall.",
+      "inUse": "in use",
+      "imported": "Imported"
     },
     "unresolvedFontsDialog": {
       "fontsThisDashboardNeeds": "Fonts this dashboard needs",
@@ -535,11 +537,33 @@
       "notAnObject": "not an object",
       "notAFontLibrary": "not a font library",
       "thatFileIsTooSmall": "That file is too small to be a font face.",
-      "thatFaceIsLargerThan": "That face is larger than the whole 3 MiB font partition."
+      "thatFaceIsLargerThan": "That face is larger than the whole 3 MiB font partition.",
+      "thatFileIsNotA": "That file is not a TTF or OTF font face."
     },
     "footprint": "{families} of {maximum} families · {kilobytes} of 3 MiB",
     "dialog": {
       "filter": "OpenType fonts"
+    },
+    "weights": {
+      "thin": "Thin",
+      "extraLight": "ExtraLight",
+      "light": "Light",
+      "regular": "Regular",
+      "medium": "Medium",
+      "semiBold": "SemiBold",
+      "bold": "Bold",
+      "extraBold": "ExtraBold",
+      "black": "Black",
+      "italic": "{weight} Italic"
+    },
+    "categories": {
+      "sansSerif": "Sans Serif",
+      "serif": "Serif",
+      "display": "Display",
+      "handwriting": "Handwriting",
+      "monospace": "Monospace",
+      "icons": "Icons",
+      "other": "Other"
     }
   },
   "inspector": {
@@ -793,7 +817,12 @@
       "insertTheNameIcon": "Insert the {name} icon",
       "searchAllIcons": "Search all icons",
       "nothingMatches": "No icon matches “{query}”.",
-      "firstShownOfTotal": "The first {shown} of {total} — type more to narrow it down."
+      "firstShownOfTotal": "The first {shown} of {total} — type more to narrow it down.",
+      "groupCar": "Car",
+      "groupTiming": "Timing",
+      "groupWeather": "Weather",
+      "groupAlerts": "Alerts",
+      "groupMarks": "Marks"
     },
     "slotPagesEditor": {
       "pages": "Pages",
@@ -836,7 +865,8 @@
       "allGroups": "All",
       "game": "Game",
       "anyGame": "Any game",
-      "gameCount": "Games: {count}"
+      "gameCount": "Games: {count}",
+      "binding": "Binding"
     },
     "widgetInspector": {
       "selectAnExistingWidgetOn": "Select an existing widget on the display.",
@@ -919,7 +949,8 @@
       "lampNumber": "Lamp {number}",
       "lampNumberLightsAtThis": "Lamp {number} lights at this fraction of the range",
       "lampNumberColour": "Lamp {number} colour",
-      "removeLampNumber": "Remove lamp {number}"
+      "removeLampNumber": "Remove lamp {number}",
+      "fromValue": "From"
     },
     "ringEditor": {
       "centreAngle": "Centre angle",
@@ -971,7 +1002,10 @@
       "bottom": "Bottom",
       "inset": "Inset",
       "axis": "Axis",
-      "borderRadius": "{border} {radius}"
+      "borderRadius": "{border} {radius}",
+      "filled": "Filled",
+      "noFill": "No fill",
+      "widthPxBorder": "{width} px border"
     },
     "widgetEditors": {
       "bitmap": "Bitmap",
@@ -993,7 +1027,13 @@
       "addImagesFirst": "Add images on the Images page to choose one here.",
       "imageIsNowhere": "\"{image}\" is neither on this PC nor on the board, so the board will refuse this dashboard. Add it on the Images page.",
       "imageNotOnBoardYet": "\"{image}\" is not on the board yet. Save to board installs it.",
-      "imageOnlyOnBoard": "Only the board holds \"{image}\". This PC has no copy, so a shared dashboard file goes without it."
+      "imageOnlyOnBoard": "Only the board holds \"{image}\". This PC has no copy, so a shared dashboard file goes without it.",
+      "countFrames": {
+        "$plural": {
+          "one": "{count} frame",
+          "other": "{count} frames"
+        }
+      }
     },
     "trackMapEditor": {
       "track": "Track",
@@ -1168,7 +1208,6 @@
     },
     "effectEditor": {
       "paints": "Paints",
-      "from": "From",
       "colour": "Colour",
       "picture": "Picture",
       "playFrames": "Play frames",
@@ -1284,14 +1323,18 @@
       "matrix": "Matrix",
       "addNoun": "Add {noun}",
       "boardPublishesNoFreePins": "{board} publishes no free pins for LEDs yet, so a device on it would be refused by the firmware.",
-      "nothingIsWiredYetAdd": "Nothing is wired yet. Add a {noun} to describe its pin and what it shows.",
       "matrices": "Matrices",
       "strips": "Strips",
-      "eachNounOwnsOneData": "Each {noun} owns one data pin and one transmit channel; a board drives one device per LED pin it publishes.",
       "noMatrices": "No matrices",
       "noStrips": "No strips",
       "pinNumber": "pin {pin}",
-      "removeDeviceNumber": "Remove device {number}"
+      "removeDeviceNumber": "Remove device {number}",
+      "addStrip": "Add strip",
+      "addMatrix": "Add matrix",
+      "eachStripOwnsOneData": "Each strip owns one data pin and one transmit channel; a board drives one device per LED pin it publishes.",
+      "eachMatrixOwnsOneData": "Each matrix owns one data pin and one transmit channel; a board drives one device per LED pin it publishes.",
+      "nothingIsWiredYetAddStrip": "Nothing is wired yet. Add a strip to describe its pin and what it shows.",
+      "nothingIsWiredYetAddMatrix": "Nothing is wired yet. Add a matrix to describe its pin and what it shows."
     },
     "noConfiguration": {
       "peripheralsLiveInTheSame": "Peripherals live in the same draft the dashboard uses, so this needs no board plugged in.",
@@ -1568,6 +1611,12 @@
       "warning": "Up to {amps} A at full white and this brightness. USB gives about {usb} A.",
       "ownSupply": "With a power supply of its own, set its limit.",
       "limitTo": "Limit to {current_limit_ma} mA"
+    },
+    "direction": {
+      "alongTheRun": "along the run",
+      "backwards": "backwards",
+      "outFromTheMiddle": "out from the middle",
+      "inFromTheEnds": "in from the ends"
     }
   },
   "documents": {
@@ -1650,7 +1699,8 @@
       "selectAPngJpegOr": "Select a PNG, JPEG or BMP image.",
       "theConnectedFirmwareDoesNot": "The connected firmware does not support image upload.",
       "imageStorageIsUnavailableOn": "Image storage is unavailable on this device.",
-      "restartTheDeviceBeforeUploading": "Restart the device before uploading another image package."
+      "restartTheDeviceBeforeUploading": "Restart the device before uploading another image package.",
+      "selectPicture": "Select image"
     },
     "imagePackage": {
       "nameHasNoImageFile": "\"{name}\" has no image file.",
@@ -1777,15 +1827,15 @@
     "traceNumber": "Trace {number}",
     "deviceNumber": "Device {number}",
     "layerNumber": "Layer {number}",
-    "sharedLayerNumber": "Shared layer {number}"
+    "sharedLayerNumber": "Shared layer {number}",
+    "unknownError": "Unknown error."
   },
   "firmware": {
     "firmwarePage": {
       "keepTheBoardsFirmware": "Keep the board's firmware up to date.",
       "connectABoardToSee": "Connect a board to see its firmware.",
       "restartBoard": "Restart board",
-      "percent": " · {percent}%",
-      "image": "Image"
+      "percent": " · {percent}%"
     },
     "firmwareStatus": {
       "boardRuns": "{board} runs",
@@ -1907,7 +1957,8 @@
       "cancelledErased": "Install cancelled after the board was erased. Install again to bring Pitrig back.",
       "installed": "Pitrig {version} is installed.",
       "installedCopy": "Pitrig {version} is installed. The old setup is in Configs as “{backup}”.",
-      "notAnswering": "Pitrig {version} is installed, but the board has not answered yet. Connect it once it has started."
+      "notAnswering": "Pitrig {version} is installed, but the board has not answered yet. Connect it once it has started.",
+      "chipNotSupportedYet": "This board has an ESP32-P4 v{revision} chip. Pitrig does not run on this chip yet. Nothing on the board was changed."
     },
     "firmwareUpdateService": {
       "readingName": "Reading {name}",
@@ -2051,6 +2102,15 @@
       },
       "pluginSilent": "SimHub is running, but its plugin does not answer, so Pitrig cannot see whether a game runs. Close SimHub, then try again.",
       "downloadStalled": "The download stopped. Check the connection, then try again."
+    },
+    "button": {
+      "count": {
+        "$plural": {
+          "one": "Updates ({count})",
+          "other": "Updates ({count})"
+        }
+      },
+      "label": "Updates"
     }
   },
   "protocol": {
@@ -2129,7 +2189,9 @@
       "iKnowWhatTheseDo": "I know what these do — let me change them",
       "$note": "Wraps an emphasised control name: the Before half is drawn, then the control, then the After half.",
       "notPermanentBefore": "Nothing here is permanent: ",
-      "notPermanentAfter": " at the top of the window walks the speeds a Pitrig board answers on, and a board that cannot be reached at all can still be flashed over USB."
+      "notPermanentAfter": " at the top of the window walks the speeds a Pitrig board answers on, and a board that cannot be reached at all can still be flashed over USB.",
+      "boardDefault": "Board default",
+      "nativeUsbCdc": "Native USB (CDC)"
     }
   },
   "templates": {
@@ -2180,13 +2242,18 @@
       "pickTheDashboardToTake": "Pick the dashboard to take a screen from.",
       "addsLength": "adds {length}",
       "lengthWidgets": "{length} widgets",
-      "thisDashboardAlreadyHoldsMaximum": "This dashboard already holds {mAXIMUM_SCREENS} screens, which is all a board has."
+      "thisDashboardAlreadyHoldsMaximum": "This dashboard already holds {mAXIMUM_SCREENS} screens, which is all a board has.",
+      "onlyCountMoreScreensFit": {
+        "$plural": {
+          "one": "Only {count} more screen fits; that would add {adding}.",
+          "other": "Only {count} more screens fit; that would add {adding}."
+        }
+      }
     },
     "saveToTemplates": {
       "keepThisDashboardOrThe": "Keep this dashboard, or the selected widget, in the template library",
       "descriptionOptional": "Description (optional)",
       "aNameNeedsAtLeast": "A name needs at least one letter or digit.",
-      "theWholeDashboardGoesTo": "The whole dashboard goes to the dashboard library — {draft}.",
       "rPMGauge": "RPM gauge",
       "raceLayout": "Race layout",
       "greenBelow6000RedAbove": "Green below 6000, red above",
@@ -2194,7 +2261,13 @@
       "replaceTheSavedKindId": "Replace the saved {kind} \"{id}\"?",
       "theTemplateWasNotSaved": "The template was not saved.",
       "theSelectedWidgetGoesTo": "The selected widget goes to the widget library, at {width} × {height}.",
-      "theSelectedWidgetAndEverything": "The selected widget and everything inside it goes to the widget library, at {width} × {height}."
+      "theSelectedWidgetAndEverything": "The selected widget and everything inside it goes to the widget library, at {width} × {height}.",
+      "theWholeDashboardWithScreens": {
+        "$plural": {
+          "one": "The whole dashboard goes to the dashboard library — its one screen and everything on it.",
+          "other": "The whole dashboard goes to the dashboard library — all {count} screens and everything on them."
+        }
+      }
     },
     "templatesPage": {
       "readingTheLibrary": "Reading the library…",
@@ -2369,7 +2442,11 @@
       "resetTheSavedConfigurationTo": "Reset the saved configuration to the board-only factory configuration?",
       "factoryConfigurationSavedRestartThe": "Saved configuration erased. Restart the board to run the factory one.",
       "restartTheConnectedPitrigBoard": "Restart the connected Pitrig board now?",
-      "convertTheDraftFromFrom": "Convert the draft from {from} to {to}? {outcome}"
+      "convertTheDraftFromFrom": "Convert the draft from {from} to {to}? {outcome}",
+      "fileNameSaved": "{fileName} saved.",
+      "configurationSaved": "Configuration saved.",
+      "boardIsRestarting": "Board is restarting.",
+      "aBoardWithNoDisplay": "a board with no display"
     },
     "boardLabels": {
       "thisBoardHasNoDisplay": "This board has no display, so the dashboard is left behind and only its peripherals carry over.",
@@ -2431,7 +2508,8 @@
       "widgetLabel": "\"{name}\" on screen {number}",
       "unnamedWidget": "widget",
       "unnamedImage": "image",
-      "keysCleared": "This board does not have these buttons of its own, so they were removed from the controls: {list}."
+      "keysCleared": "This board does not have these buttons of its own, so they were removed from the controls: {list}.",
+      "outputNumber": "output {number}"
     }
   },
   "configs": {
@@ -2644,7 +2722,8 @@
       "theDashboardAlreadyHoldsAs": "The dashboard already holds as many {label} widgets as the board has room for.",
       "labelHintDragABox": "{label} — {hint}. Drag a box on the display, or click to place one.",
       "doubleClickKeepsIt": "Double-click keeps the tool on until Esc.",
-      "keptOn": "{label}, kept on"
+      "keptOn": "{label}, kept on",
+      "image": "Image"
     },
     "menuEntries": {
       "copy": "Copy",
@@ -2696,6 +2775,13 @@
       "regroupedOut": "“{widget}” left “{group}”",
       "undo": "Undo",
       "unlock": "Unlock {widget}"
+    },
+    "canvasGeometry": {
+      "arrowNext": "→ next",
+      "arrowPrevious": "→ prev"
+    },
+    "sampleValues": {
+      "sample": "Sample"
     }
   },
   "shortcuts": {
@@ -2929,7 +3015,8 @@
       "theConfigurationCouldNotBe": "The configuration could not be read{detail}.",
       "configurationMustBeAJson": "Configuration must be a JSON object.",
       "configurationMustTargetASupported": "Configuration must target a supported board.",
-      "theValueAtPathIs": "The value at \"{path}\" is {value}; the board accepts −{maximum} to {maximum}."
+      "theValueAtPathIs": "The value at \"{path}\" is {value}; the board accepts −{maximum} to {maximum}.",
+      "documentExceedsDeviceLimit": "The {document} configuration exceeds the {limit}-byte device limit."
     },
     "controls": {
       "thePcButtons": "The PC buttons",
@@ -3486,7 +3573,8 @@
       "savingPercent": "Saving… {percent} %",
       "savedLabel": "Saved ✓",
       "notSavedLabel": "Not saved",
-      "cancelled": "Saving cancelled"
+      "cancelled": "Saving cancelled",
+      "boardDisconnected": "The board was disconnected. Connect it and save again."
     },
     "saveError": {
       "busy": "The board is busy.",
@@ -3516,7 +3604,8 @@
     },
     "unreadable": {
       "title": "The saved draft could not be read",
-      "detail": "It was set aside as draft-recovery.unreadable.json."
+      "detail": "It was set aside as draft-recovery.unreadable.json.",
+      "notSetAside": "The kept draft could not be read or set aside. It stays at {path} until your next change replaces it."
     },
     "keepFailed": {
       "title": "Your draft could not be kept",

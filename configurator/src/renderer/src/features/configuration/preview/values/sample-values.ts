@@ -9,8 +9,8 @@ import {
   SAMPLE_ZERO_PREFIXES,
   type SampleEntry
 } from './sample-data'
+import { t } from '@shared/ui-text'
 
-const FALLBACK_TEXT = 'Sample'
 const WHEEL_NAME = /^(tyre|brake|suspension)\.(front|rear)_(left|right)\.(\w+)$/
 const WHEEL_INDEX: Readonly<Record<string, number>> = {
   front_left: 0,
@@ -34,7 +34,7 @@ function sampleOf(entry: TelemetryCatalogEntry): SampleEntry {
   const exact = SAMPLE_FIELDS[entry.name]
   if (exact !== undefined) return exact
   if (entry.type === 'boolean') return false
-  if (entry.type === 'text') return FALLBACK_TEXT
+  if (entry.type === 'text') return t('canvas.sampleValues.sample')
   const wheel = wheelSample(entry.name)
   if (wheel !== undefined) return wheel
   if (entry.labels !== undefined || SAMPLE_ZERO_PREFIXES.some((prefix) => entry.name.startsWith(prefix))) return 0

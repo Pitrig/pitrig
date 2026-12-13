@@ -6,6 +6,7 @@ import { t } from '@shared/ui-text'
 import { Badge } from '@/components/ui/badge'
 import { FaceSpecimen } from './FaceSpecimen'
 import { variantLabel } from './font-catalog-store'
+import { fontCategoryLabel } from './font-labels'
 
 const DWELL_MS = 150
 
@@ -76,7 +77,7 @@ export function FontCatalogRow({
           </span>
           <FaceSpecimen cssFamily={previewFamily} tabularDigits={tabularDigits} />
           <span className="block truncate text-[0.65rem] text-muted-foreground">
-            {family.category}
+            {fontCategoryLabel(family.category)}
             {unavailable ? t('fonts.fontCatalogRow.previewUnavailable') : ''}
           </span>
         </span>

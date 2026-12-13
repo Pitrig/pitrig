@@ -43,7 +43,7 @@ export function toDeviceError(error: unknown): DeviceError {
     }
   }
 
-  const message = error instanceof Error ? error.message : 'Unknown serial error.'
+  const message = error instanceof Error ? error.message : t('common.unknownError')
   const normalized = message.toLowerCase()
   if (normalized.includes('resource busy') || normalized.includes('cannot lock')) {
     return {

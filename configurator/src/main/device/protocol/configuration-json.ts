@@ -90,8 +90,7 @@ export function prepareDeviceConfigurationJson(
     const limit = CONFIGURATION_DOCUMENTS[document].maxPayload
     if (Buffer.byteLength(payload, 'utf8') > limit) {
       throw new Error(
-        `The ${t(`documents.labelLower.${document}`)} configuration exceeds ` +
-          `the ${limit}-byte device limit.`
+        t('validation.configuration.documentExceedsDeviceLimit', { document: t(`documents.labelLower.${document}`), limit })
       )
     }
     payloads[document] = payload

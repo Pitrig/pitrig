@@ -40,6 +40,7 @@ Dashboards with an image that plays its frames, such as the Endurance, Race and 
 
 **Changed**
 
+- **Configurator.** An Updates button in the header lists available updates, in place of the banner that moved the page.
 - **Configurator.** In the layer list, the page buttons of every slot stay in its row and wrap on the right.
 - **All boards, Configurator.** The rainbow on an LED matrix runs diagonally instead of row by row, and every LED rainbow shows each colour and each blend between two colours equally wide instead of pausing on red, green and blue.
 - **Configurator.** The squares of the chequered flag on an LED matrix move evenly.
@@ -81,6 +82,14 @@ Dashboards with an image that plays its frames, such as the Endurance, Race and 
 **Fixed**
 
 - **Guition JC1060P470C.** The backlight turns off again before the board restarts.
+- **Configurator.** Font weights, icon groups and other texts that stayed English or used a wrong word are translated.
+- **Configurator.** Inspector labels are no longer cut off in Ukrainian, German and Polish.
+- **Configurator.** The canvas zoom, grid and reach boxes show their range instead of silently changing a value.
+- **Configurator.** Save progress shows kilobytes and megabytes instead of bytes.
+- **Configurator.** Coloured borders show their own colour instead of the plain grey one.
+- **Configurator.** A board unplugged during a save gives one notice: connect it and save again.
+- **Configurator.** A broken kept draft that cannot be set aside is no longer reported as set aside.
+- **Configurator.** The first install says that ESP32-P4 v3 chips are not supported yet, instead of a revision error.
 - **Configurator.** Telemetry, button reports and the plugin's status from SimHub are no longer dropped when sent together.
 - **All boards.** Dim LEDs no longer flicker while an LED picture moves, and on a small matrix or strip colours blend without visible steps.
 - **LilyGO T-Display-S3.** Flags and other large changes no longer tear diagonally across the screen.

@@ -11,7 +11,8 @@ import { catalogPreviewFamily, useFontCatalogStore } from './font-catalog-store'
 import { FontCatalogRow } from './FontCatalogRow'
 import { useFontFaceStore } from './font-face-store'
 import { FontPickerRow } from './FontPickerRow'
-import { dashboardFontFootprint, kilobytes, useFontLibraryStore } from './font-library-store'
+import { dashboardFontFootprint, useFontLibraryStore } from './font-library-store'
+import { kilobytes } from '@shared/byte-size'
 import { t } from '@shared/ui-text'
 
 const CATALOG_RESULT_LIMIT = 60

@@ -47,7 +47,7 @@ export function FontFamilyPicker({ family, onChange }: { family?: string; onChan
   )
 }
 
-export function FontFamilyField({ label = 'Font', family, onChange, hint }: { label?: string; family?: string; onChange: (family: string) => void; hint?: string }): React.JSX.Element {
+export function FontFamilyField({ label = t('inspector.fontFields.font'), family, onChange, hint }: { label?: string; family?: string; onChange: (family: string) => void; hint?: string }): React.JSX.Element {
   return (
     <PropertyRow label={label} hint={hint}>
       <FontFamilyPicker family={family} onChange={onChange} />

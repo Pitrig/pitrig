@@ -6,6 +6,7 @@ import { crc32 } from './asset-crc'
 import { exchangeLines } from '../serial/line-exchange'
 import { isBusyToken } from '../serial/serial-request'
 import { t } from '@shared/ui-text'
+import { kilobytes } from '@shared/byte-size'
 import { CONTROL_PREFIX } from '@shared/control-protocol'
 
 const FRAME_MAGIC = Buffer.from('SCF1', 'ascii')
@@ -113,7 +114,7 @@ export async function uploadAssetPackage(
         stage: 'uploading',
         completed: received,
         total: packageBytes.byteLength,
-        message: t('device.assetUpload.uploadedReceivedOfBytelengthBytes', { received: received, byteLength: packageBytes.byteLength })
+        message: t('device.assetUpload.uploadedReceivedOfTotal', { received: kilobytes(received), total: kilobytes(packageBytes.byteLength) })
       })
       ++sequence
     }

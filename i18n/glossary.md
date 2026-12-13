@@ -55,6 +55,13 @@ introduces it.
 | PC | комп’ютер | komputer | PC | PC | PC |
 | invalid | недійсний | nieprawidłowy | 잘못된 | ungültig | no válido |
 | lap / gear | коло / передача | okrążenie / bieg | 랩 / 기어 | Runde / Gang | vuelta / marcha |
+| frame (of an animation) | кадр | klatka | 프레임 | Frame (der) | fotograma |
+| fill / no fill (of a box) | заповнення / без заповнення | wypełnienie / bez wypełnienia | 채우기 있음 / 채우기 없음 | Füllung / ohne Füllung | relleno / sin relleno |
+| border (of a box) | рамка | obramowanie | 테두리 | Kontur | borde |
+| board default | типове для плати | domyślne dla płytki | 보드 기본값 | Board-Vorgabe | predeterminado de la placa |
+| Updates (the header button) | Оновлення | Aktualizacje | 업데이트 | Updates | Actualizaciones |
+| imported (a font, beside bundled) | імпортований | zaimportowana | 가져옴 | importiert | importada |
+| font weight names (Thin … Black, Italic) | Тонкий … Наджирний, курсив | Cienki … Ciężki, kursywa | Thin … Black, Italic | Thin … Black, Italic | Fina … Ultranegrita, cursiva |
 
 ## Style
 

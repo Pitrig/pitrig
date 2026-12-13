@@ -6,7 +6,7 @@ import {
   PITRIG_BOARD_IDS,
   type DeviceConfiguration
 } from '@shared/device'
-import type { KeptDraft } from '@shared/draft-keeper'
+import type { KeptDraft, UnreadableDraft } from '@shared/draft-keeper'
 import { templatePartsOf } from '@shared/template-parts'
 import { t } from '@shared/ui-text'
 import { useDashboardEditorStore } from '@/features/configuration/dashboard-editor'
@@ -27,12 +27,15 @@ function lastChange(savedAt: string): string {
   return t('draft.restored.other', { date: moment.toLocaleDateString(), time })
 }
 
-function reportUnreadable(): void {
+function reportUnreadable(unreadable: UnreadableDraft | undefined): void {
   showNotice({
     source: UNREADABLE_SOURCE,
     kind: 'error',
     title: t('draft.unreadable.title'),
-    detail: t('draft.unreadable.detail')
+    detail:
+      unreadable === undefined || unreadable.setAside
+        ? t('draft.unreadable.detail')
+        : t('draft.unreadable.notSetAside', { path: unreadable.path })
   })
 }
 
@@ -85,7 +88,8 @@ export async function restoreKeptDraft(): Promise<boolean> {
     adopt(configuration, kept.draft)
     return true
   }
-  if (kept.kind === 'draft') await draftKeeper.markUnreadable().catch(() => false)
-  reportUnreadable()
+  const unreadable =
+    kept.kind === 'draft' ? await draftKeeper.markUnreadable().catch(() => undefined) : kept
+  reportUnreadable(unreadable)
   return false
 }

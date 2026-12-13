@@ -1,5 +1,5 @@
 import { app } from 'electron'
-import { existsSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
+import { copyFileSync, existsSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 import {
@@ -9,8 +9,11 @@ import {
   DRAFT_RECOVERY_VERSION,
   type DraftKeeperRead,
   type KeptDraft,
-  type KeptDraftRequest
+  type KeptDraftRequest,
+  type UnreadableDraft
 } from '../../shared/draft-keeper'
+
+let refusedDraftStays = false
 
 function recoveryPath(): string {
   return join(app.getPath('userData'), DRAFT_RECOVERY_FILE)
@@ -56,6 +59,8 @@ export function keepDraft(request: KeptDraftRequest): boolean {
   try {
     writeFileSync(temporary, JSON.stringify(kept))
     renameSync(temporary, path)
+    if (refusedDraftStays) forgetTries()
+    refusedDraftStays = false
     return true
   } catch (error) {
     rmSync(temporary, { force: true })
@@ -78,15 +83,32 @@ function parseKept(text: string): KeptDraft | undefined {
   return sound ? { version, savedAt, fileName, configuration, settings } : undefined
 }
 
-export function markUnreadable(): boolean {
+function setAside(): boolean {
   try {
     renameSync(recoveryPath(), unreadablePath())
-    forgetTries()
+    return true
+  } catch (error) {
+    console.error('[draft-keeper] could not rename the kept draft aside', error)
+  }
+  try {
+    copyFileSync(recoveryPath(), unreadablePath())
+    rmSync(recoveryPath())
     return true
   } catch (error) {
     console.error('[draft-keeper] could not set the kept draft aside', error)
     return false
   }
+}
+
+export function markUnreadable(): UnreadableDraft {
+  const moved = setAside()
+  if (moved) forgetTries()
+  else refusedDraftStays = true
+  return { kind: 'unreadable', setAside: moved, path: recoveryPath() }
+}
+
+export function survived(): void {
+  if (!refusedDraftStays) forgetTries()
 }
 
 export function readKeptDraft(): DraftKeeperRead {
@@ -97,11 +119,11 @@ export function readKeptDraft(): DraftKeeperRead {
   } catch (error) {
     console.error('[draft-keeper] the kept draft is not readable', error)
   }
-  markUnreadable()
-  return { kind: 'unreadable' }
+  return markUnreadable()
 }
 
 export function clearKeptDraft(): void {
   forgetTries()
   rmSync(recoveryPath(), { force: true })
+  refusedDraftStays = false
 }

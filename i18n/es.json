@@ -143,14 +143,14 @@
     },
     "assetUpload": {
       "preparingLabelStorage": "Preparando el almacenamiento de {label}",
-      "uploadedReceivedOfBytelengthBytes": "Enviados {received} de {byteLength} bytes",
       "validatingAndCommittingTheLabel": "Validando y confirmando el paquete de {label}",
       "theDeviceReturnedAnInvalid": "El dispositivo devolvió una confirmación de envío de {label} no válida.",
       "theDeviceDidNotAnswer": "El dispositivo no respondió con {responsePrefix}.",
       "theSerialPortClosedDuring": "El puerto serie se cerró durante el envío.",
       "theUploadWasCancelled": "Se canceló el envío.",
       "theDeviceReturnedAMalformed": "El dispositivo devolvió una confirmación de {label} con formato incorrecto.",
-      "theDeviceReturnedAnInvalid2": "El dispositivo devolvió una confirmación de {label} no válida."
+      "theDeviceReturnedAnInvalid2": "El dispositivo devolvió una confirmación de {label} no válida.",
+      "uploadedReceivedOfTotal": "Enviados {received} de {total}"
     },
     "deviceConnection": {
       "aDeviceIsAlreadyConnected": "Ya hay un dispositivo conectado.",
@@ -476,7 +476,9 @@
       "theFaceCouldNotBe": "No se pudo quitar la variante.",
       "theBoardCouldNotBe": "No se pudo contactar con la placa.",
       "nameRemovedFromTheLibrary": "Se quitó {name} de la biblioteca.",
-      "boardFontPackageErasedRestart": "Paquete de fuentes de la placa borrado. Reinicia la placa y luego guarda para reinstalarlo."
+      "boardFontPackageErasedRestart": "Paquete de fuentes de la placa borrado. Reinicia la placa y luego guarda para reinstalarlo.",
+      "inUse": "en uso",
+      "imported": "Importada"
     },
     "unresolvedFontsDialog": {
       "fontsThisDashboardNeeds": "Fuentes que necesita este dashboard",
@@ -538,11 +540,33 @@
       "notAnObject": "no es un objeto",
       "notAFontLibrary": "no es una biblioteca de fuentes",
       "thatFileIsTooSmall": "Ese archivo es demasiado pequeño para ser una variante de fuente.",
-      "thatFaceIsLargerThan": "Esa variante ocupa más que toda la partición de fuentes de 3 MiB."
+      "thatFaceIsLargerThan": "Esa variante ocupa más que toda la partición de fuentes de 3 MiB.",
+      "thatFileIsNotA": "Ese archivo no es una variante de fuente TTF ni OTF."
     },
     "footprint": "{families} de {maximum} familias · {kilobytes} de 3 MiB",
     "dialog": {
       "filter": "Fuentes OpenType"
+    },
+    "weights": {
+      "thin": "Fina",
+      "extraLight": "Extraligera",
+      "light": "Ligera",
+      "regular": "Normal",
+      "medium": "Media",
+      "semiBold": "Seminegrita",
+      "bold": "Negrita",
+      "extraBold": "Extranegrita",
+      "black": "Ultranegrita",
+      "italic": "{weight} cursiva"
+    },
+    "categories": {
+      "sansSerif": "Sin serifa",
+      "serif": "Con serifa",
+      "display": "Decorativa",
+      "handwriting": "Manuscrita",
+      "monospace": "Monoespaciada",
+      "icons": "Iconos",
+      "other": "Otra"
     }
   },
   "inspector": {
@@ -796,7 +820,12 @@
       "insertTheNameIcon": "Insertar el icono {name}",
       "searchAllIcons": "Buscar en todos los iconos",
       "nothingMatches": "Ningún icono coincide con «{query}».",
-      "firstShownOfTotal": "Se muestran los primeros {shown} de {total}: escribe más para acotar la búsqueda."
+      "firstShownOfTotal": "Se muestran los primeros {shown} de {total}: escribe más para acotar la búsqueda.",
+      "groupCar": "Auto",
+      "groupTiming": "Tiempos",
+      "groupWeather": "Clima",
+      "groupAlerts": "Alertas",
+      "groupMarks": "Símbolos"
     },
     "slotPagesEditor": {
       "pages": "Páginas",
@@ -839,7 +868,8 @@
       "allGroups": "Todos",
       "game": "Juego",
       "anyGame": "Cualquier juego",
-      "gameCount": "Juegos: {count}"
+      "gameCount": "Juegos: {count}",
+      "binding": "Vínculo"
     },
     "widgetInspector": {
       "selectAnExistingWidgetOn": "Selecciona un widget existente en la pantalla.",
@@ -922,7 +952,8 @@
       "lampNumber": "Luz {number}",
       "lampNumberLightsAtThis": "La luz {number} se enciende en esta fracción del rango",
       "lampNumberColour": "Color de la luz {number}",
-      "removeLampNumber": "Quitar la luz {number}"
+      "removeLampNumber": "Quitar la luz {number}",
+      "fromValue": "Desde"
     },
     "ringEditor": {
       "centreAngle": "Ángulo central",
@@ -974,7 +1005,10 @@
       "bottom": "Abajo",
       "inset": "Reducción",
       "axis": "Eje",
-      "borderRadius": "{border} {radius}"
+      "borderRadius": "{border} {radius}",
+      "filled": "Con relleno",
+      "noFill": "Sin relleno",
+      "widthPxBorder": "Borde de {width} px"
     },
     "widgetEditors": {
       "bitmap": "Mapa de bits",
@@ -996,7 +1030,14 @@
       "addImagesFirst": "Añade imágenes en la página «Imágenes» para elegir una aquí.",
       "imageIsNowhere": "«{image}» no está ni en este PC ni en la placa, así que la placa rechazará este dashboard. Añádela en la página «Imágenes».",
       "imageNotOnBoardYet": "«{image}» todavía no está en la placa. «Guardar en la placa» la instala.",
-      "imageOnlyOnBoard": "Solo la placa tiene «{image}». Este PC no tiene ninguna copia, así que un archivo de dashboard compartido no la incluirá."
+      "imageOnlyOnBoard": "Solo la placa tiene «{image}». Este PC no tiene ninguna copia, así que un archivo de dashboard compartido no la incluirá.",
+      "countFrames": {
+        "$plural": {
+          "one": "{count} fotograma",
+          "many": "{count} fotogramas",
+          "other": "{count} fotogramas"
+        }
+      }
     },
     "trackMapEditor": {
       "track": "Circuito",
@@ -1173,7 +1214,6 @@
     },
     "effectEditor": {
       "paints": "Pinta",
-      "from": "Desde",
       "colour": "Color",
       "picture": "Dibujo",
       "playFrames": "Reproducir fotogramas",
@@ -1289,14 +1329,18 @@
       "matrix": "Matriz",
       "addNoun": "Añadir {noun}",
       "boardPublishesNoFreePins": "La placa {board} aún no ofrece pines libres para LED, así que el firmware rechazaría cualquier dispositivo en ella.",
-      "nothingIsWiredYetAdd": "Todavía no hay nada conectado. Añade una {noun} para indicar su pin y lo que muestra.",
       "matrices": "Matrices",
       "strips": "Tiras",
-      "eachNounOwnsOneData": "Cada {noun} ocupa un pin de datos y un canal de transmisión; una placa controla un dispositivo por cada pin de LED que ofrece.",
       "noMatrices": "No hay matrices",
       "noStrips": "No hay tiras",
       "pinNumber": "pin {pin}",
-      "removeDeviceNumber": "Quitar el dispositivo {number}"
+      "removeDeviceNumber": "Quitar el dispositivo {number}",
+      "addStrip": "Añadir tira",
+      "addMatrix": "Añadir matriz",
+      "eachStripOwnsOneData": "Cada tira ocupa un pin de datos y un canal de transmisión; una placa controla un dispositivo por cada pin de LED que ofrece.",
+      "eachMatrixOwnsOneData": "Cada matriz ocupa un pin de datos y un canal de transmisión; una placa controla un dispositivo por cada pin de LED que ofrece.",
+      "nothingIsWiredYetAddStrip": "Todavía no hay nada conectado. Añade una tira para indicar su pin y lo que muestra.",
+      "nothingIsWiredYetAddMatrix": "Todavía no hay nada conectado. Añade una matriz para indicar su pin y lo que muestra."
     },
     "noConfiguration": {
       "peripheralsLiveInTheSame": "Los periféricos están en el mismo borrador que usa el dashboard, así que no hace falta tener una placa conectada.",
@@ -1573,6 +1617,12 @@
       "warning": "Hasta {amps} A en blanco total y con este brillo. El USB da unos {usb} A.",
       "ownSupply": "Con una fuente de alimentación propia, ajusta su límite.",
       "limitTo": "Limitar a {current_limit_ma} mA"
+    },
+    "direction": {
+      "alongTheRun": "hacia delante",
+      "backwards": "hacia atrás",
+      "outFromTheMiddle": "del centro hacia fuera",
+      "inFromTheEnds": "de los extremos hacia dentro"
     }
   },
   "documents": {
@@ -1654,7 +1704,8 @@
       "selectAPngJpegOr": "Selecciona una imagen PNG, JPEG o BMP.",
       "theConnectedFirmwareDoesNot": "El firmware del dispositivo conectado no admite el envío de imágenes.",
       "imageStorageIsUnavailableOn": "El almacenamiento de imágenes no está disponible en este dispositivo.",
-      "restartTheDeviceBeforeUploading": "Reinicia el dispositivo antes de enviar otro paquete de imágenes."
+      "restartTheDeviceBeforeUploading": "Reinicia el dispositivo antes de enviar otro paquete de imágenes.",
+      "selectPicture": "Seleccionar imagen"
     },
     "imagePackage": {
       "nameHasNoImageFile": "«{name}» no tiene archivo de imagen.",
@@ -1784,15 +1835,15 @@
     "traceNumber": "Curva {number}",
     "deviceNumber": "Dispositivo {number}",
     "layerNumber": "Capa {number}",
-    "sharedLayerNumber": "Capa compartida {number}"
+    "sharedLayerNumber": "Capa compartida {number}",
+    "unknownError": "Error desconocido."
   },
   "firmware": {
     "firmwarePage": {
       "keepTheBoardsFirmware": "Mantén actualizado el firmware de la placa.",
       "connectABoardToSee": "Conecta una placa para ver su firmware.",
       "restartBoard": "Reiniciar placa",
-      "percent": " · {percent}%",
-      "image": "Imagen"
+      "percent": " · {percent}%"
     },
     "firmwareStatus": {
       "boardRuns": "{board} ejecuta",
@@ -1914,7 +1965,8 @@
       "cancelledErased": "Instalación cancelada después de borrar la placa. Instala de nuevo para recuperar Pitrig.",
       "installed": "Pitrig {version} está instalado.",
       "installedCopy": "Pitrig {version} está instalado. La configuración anterior está en «Configuraciones» como «{backup}».",
-      "notAnswering": "Pitrig {version} está instalado, pero la placa aún no ha respondido. Conéctala cuando haya arrancado."
+      "notAnswering": "Pitrig {version} está instalado, pero la placa aún no ha respondido. Conéctala cuando haya arrancado.",
+      "chipNotSupportedYet": "Esta placa tiene un chip ESP32-P4 v{revision}. Pitrig todavía no funciona en este chip. No se cambió nada en la placa."
     },
     "firmwareUpdateService": {
       "readingName": "Leyendo {name}",
@@ -2058,6 +2110,16 @@
       },
       "pluginSilent": "SimHub está abierto, pero su plugin no responde y Pitrig no puede ver si hay un juego en marcha. Cierra SimHub y reintenta.",
       "downloadStalled": "La descarga se detuvo. Revisa la conexión y reintenta."
+    },
+    "button": {
+      "count": {
+        "$plural": {
+          "one": "Actualizaciones ({count})",
+          "many": "Actualizaciones ({count})",
+          "other": "Actualizaciones ({count})"
+        }
+      },
+      "label": "Actualizaciones"
     }
   },
   "protocol": {
@@ -2135,7 +2197,9 @@
       "whateverThisBoardWasBuilt": "lo que esta placa esté preparada para usar.",
       "iKnowWhatTheseDo": "Sé lo que hacen: déjame cambiarlos",
       "notPermanentBefore": "Nada de esto es permanente: ",
-      "notPermanentAfter": " en la parte superior de la ventana prueba una a una las velocidades a las que responde una placa Pitrig, y una placa con la que no hay ninguna comunicación aún se puede flashear por USB."
+      "notPermanentAfter": " en la parte superior de la ventana prueba una a una las velocidades a las que responde una placa Pitrig, y una placa con la que no hay ninguna comunicación aún se puede flashear por USB.",
+      "boardDefault": "Predeterminado de la placa",
+      "nativeUsbCdc": "USB nativo (CDC)"
     }
   },
   "templates": {
@@ -2185,13 +2249,19 @@
       "pickTheDashboardToTake": "Elige el dashboard del que quieres tomar una pantalla.",
       "addsLength": "añade {length}",
       "lengthWidgets": "Widgets: {length}",
-      "thisDashboardAlreadyHoldsMaximum": "Este dashboard ya tiene {mAXIMUM_SCREENS} pantallas, que es el máximo de una placa."
+      "thisDashboardAlreadyHoldsMaximum": "Este dashboard ya tiene {mAXIMUM_SCREENS} pantallas, que es el máximo de una placa.",
+      "onlyCountMoreScreensFit": {
+        "$plural": {
+          "one": "Solo cabe {count} pantalla más; eso añadiría {adding}.",
+          "many": "Solo caben {count} pantallas más; eso añadiría {adding}.",
+          "other": "Solo caben {count} pantallas más; eso añadiría {adding}."
+        }
+      }
     },
     "saveToTemplates": {
       "keepThisDashboardOrThe": "Guardar este dashboard, o el widget seleccionado, en la biblioteca de plantillas",
       "descriptionOptional": "Descripción (opcional)",
       "aNameNeedsAtLeast": "Un nombre necesita al menos una letra o un dígito.",
-      "theWholeDashboardGoesTo": "Todo el dashboard va a la biblioteca de dashboards: {draft}.",
       "rPMGauge": "Indicador de RPM",
       "raceLayout": "Diseño de carrera",
       "greenBelow6000RedAbove": "Verde por debajo de 6000, rojo por encima",
@@ -2199,7 +2269,14 @@
       "replaceTheSavedKindId": "¿Reemplazar el {kind} guardado «{id}»?",
       "theTemplateWasNotSaved": "No se guardó la plantilla.",
       "theSelectedWidgetGoesTo": "El widget seleccionado va a la biblioteca de widgets, con un tamaño de {width} × {height}.",
-      "theSelectedWidgetAndEverything": "El widget seleccionado y todo lo que contiene van a la biblioteca de widgets, con un tamaño de {width} × {height}."
+      "theSelectedWidgetAndEverything": "El widget seleccionado y todo lo que contiene van a la biblioteca de widgets, con un tamaño de {width} × {height}.",
+      "theWholeDashboardWithScreens": {
+        "$plural": {
+          "one": "Todo el dashboard va a la biblioteca de dashboards: su única pantalla y todo lo que contiene.",
+          "many": "Todo el dashboard va a la biblioteca de dashboards: sus {count} pantallas y todo lo que contienen.",
+          "other": "Todo el dashboard va a la biblioteca de dashboards: sus {count} pantallas y todo lo que contienen."
+        }
+      }
     },
     "templatesPage": {
       "readingTheLibrary": "Leyendo la biblioteca…",
@@ -2374,7 +2451,11 @@
       "resetTheSavedConfigurationTo": "¿Restablecer la configuración guardada a la configuración de fábrica propia de la placa?",
       "factoryConfigurationSavedRestartThe": "Se borró la configuración guardada. Reinicia la placa para ejecutar la de fábrica.",
       "restartTheConnectedPitrigBoard": "¿Reiniciar ahora la placa Pitrig conectada?",
-      "convertTheDraftFromFrom": "¿Convertir el borrador de {from} a {to}? {outcome}"
+      "convertTheDraftFromFrom": "¿Convertir el borrador de {from} a {to}? {outcome}",
+      "fileNameSaved": "Se guardó {fileName}.",
+      "configurationSaved": "Configuración guardada.",
+      "boardIsRestarting": "La placa se está reiniciando.",
+      "aBoardWithNoDisplay": "una placa sin pantalla"
     },
     "boardLabels": {
       "thisBoardHasNoDisplay": "Esta placa no tiene pantalla, así que el dashboard se descarta y solo se conservan sus periféricos.",
@@ -2441,7 +2522,8 @@
       "widgetLabel": "«{name}» en la pantalla {number}",
       "unnamedWidget": "widget",
       "unnamedImage": "imagen",
-      "keysCleared": "Esta placa no tiene estos botones propios, así que se quitaron de los controles: {list}."
+      "keysCleared": "Esta placa no tiene estos botones propios, así que se quitaron de los controles: {list}.",
+      "outputNumber": "salida {number}"
     }
   },
   "configs": {
@@ -2657,7 +2739,8 @@
       "theDashboardAlreadyHoldsAs": "El dashboard ya tiene tantos widgets de tipo «{label}» como caben en la placa.",
       "labelHintDragABox": "{label} — {hint}. Arrastra un recuadro en la pantalla o haz clic para colocar uno.",
       "doubleClickKeepsIt": "El doble clic mantiene la herramienta activa hasta Esc.",
-      "keptOn": "{label}, se mantiene activa"
+      "keptOn": "{label}, se mantiene activa",
+      "image": "Imagen"
     },
     "menuEntries": {
       "copy": "Copiar",
@@ -2709,6 +2792,13 @@
       "regroupedOut": "«{widget}» salió de «{group}»",
       "undo": "Deshacer",
       "unlock": "Desbloquear {widget}"
+    },
+    "canvasGeometry": {
+      "arrowNext": "→ sig.",
+      "arrowPrevious": "→ ant."
+    },
+    "sampleValues": {
+      "sample": "Ejemplo"
     }
   },
   "shortcuts": {
@@ -2941,7 +3031,8 @@
       "theConfigurationCouldNotBe": "No se pudo leer la configuración{detail}.",
       "configurationMustBeAJson": "La configuración debe ser un objeto JSON.",
       "configurationMustTargetASupported": "La configuración debe ser para una placa compatible.",
-      "theValueAtPathIs": "El valor de «{path}» es {value}; la placa acepta de −{maximum} a {maximum}."
+      "theValueAtPathIs": "El valor de «{path}» es {value}; la placa acepta de −{maximum} a {maximum}.",
+      "documentExceedsDeviceLimit": "La configuración «{document}» supera el límite de {limit} bytes del dispositivo."
     },
     "controls": {
       "thePcButtons": "Los botones del PC",
@@ -3497,7 +3588,8 @@
       "savingPercent": "Guardando… {percent} %",
       "savedLabel": "Guardado ✓",
       "notSavedLabel": "No guardado",
-      "cancelled": "Guardado cancelado"
+      "cancelled": "Guardado cancelado",
+      "boardDisconnected": "La placa se desconectó. Conéctala y vuelve a guardar."
     },
     "saveError": {
       "busy": "La placa está ocupada.",
@@ -3527,7 +3619,8 @@
     },
     "unreadable": {
       "title": "No se pudo leer el borrador guardado",
-      "detail": "Se apartó como draft-recovery.unreadable.json."
+      "detail": "Se apartó como draft-recovery.unreadable.json.",
+      "notSetAside": "El borrador guardado no se pudo leer ni apartar. Sigue en {path} hasta que el próximo cambio lo reemplace."
     },
     "keepFailed": {
       "title": "No se pudo conservar el borrador",

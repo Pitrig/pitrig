@@ -116,11 +116,13 @@ async function identify(session: RomSession, archive: ReleaseArchive): Promise<C
   const revision = await readRevision(session, found)
   const { minimum, maximum } = archive.revisions
   if (revision < minimum || revision > maximum) {
+    const chipTooNew = found.chip === 'esp32p4' && Math.floor(revision / 100) >= 3
     throw new InstallFailure('revision_unsupported', {
       chip: found.name,
       revision: revisionLabel(revision),
       minimum: revisionLabel(minimum),
-      maximum: revisionLabel(maximum)
+      maximum: revisionLabel(maximum),
+      ...(chipTooNew ? { chipTooNew: 1 } : {})
     })
   }
   return found

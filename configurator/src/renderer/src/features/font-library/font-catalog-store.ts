@@ -3,6 +3,7 @@ import { create } from 'zustand'
 import type { FontCatalogFamily, FontVariant } from '@shared/font-library'
 
 import { catalogFontFamily, registerCatalogFace } from './font-face-store'
+import { t } from '@shared/ui-text'
 
 const MAXIMUM_CONCURRENT_PREVIEWS = 4
 
@@ -89,19 +90,20 @@ export function catalogPreviewFamily(
 }
 
 const WEIGHT_NAMES: Readonly<Record<string, string>> = {
-  '100': 'Thin',
-  '200': 'ExtraLight',
-  '300': 'Light',
-  '400': 'Regular',
-  '500': 'Medium',
-  '600': 'SemiBold',
-  '700': 'Bold',
-  '800': 'ExtraBold',
-  '900': 'Black'
+  '100': t('fonts.weights.thin'),
+  '200': t('fonts.weights.extraLight'),
+  '300': t('fonts.weights.light'),
+  '400': t('fonts.weights.regular'),
+  '500': t('fonts.weights.medium'),
+  '600': t('fonts.weights.semiBold'),
+  '700': t('fonts.weights.bold'),
+  '800': t('fonts.weights.extraBold'),
+  '900': t('fonts.weights.black')
 }
 
 export function variantLabel(variant: FontVariant): string {
   const italic = variant.endsWith('italic')
   const weight = italic ? variant.slice(0, -'italic'.length) : variant
-  return `${WEIGHT_NAMES[weight] ?? weight}${italic ? ' Italic' : ''}`
+  const name = WEIGHT_NAMES[weight] ?? weight
+  return italic ? t('fonts.weights.italic', { weight: name }) : name
 }

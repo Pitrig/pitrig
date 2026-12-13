@@ -19,7 +19,7 @@ import {
   type TemplateKind
 } from '@shared/templates'
 import { screensOf } from '@shared/configuration-access'
-import { BOARD_PROFILES, type DeviceConfiguration } from '@shared/device'
+import { BOARD_PROFILES } from '@shared/device'
 import type { TemplateParts } from '@shared/template-parts'
 import { ScreenGallery } from './ScreenGallery'
 import { useTemplatesStore } from './templates-store'
@@ -158,7 +158,7 @@ export function SaveToTemplatesDialog({ onClose }: { onClose: () => void }): Rea
                       width: box?.width ?? 0,
                       height: box?.height ?? 0
                     })
-                : t('templates.saveToTemplates.theWholeDashboardGoesTo', { draft: screenSummary(draft) })}
+                : t('templates.saveToTemplates.theWholeDashboardWithScreens', { count: Math.max(screensOf(draft).length, 1) })}
             </p>
           </div>
         </div>
@@ -180,13 +180,6 @@ export function SaveToTemplatesDialog({ onClose }: { onClose: () => void }): Rea
         </div>
     </ModalDialog>
   )
-}
-
-function screenSummary(draft: DeviceConfiguration | undefined): string {
-  const screens = Math.max(screensOf(draft).length, 1)
-  return screens === 1
-    ? 'its one screen and everything on it'
-    : `all ${screens} screens and everything on them`
 }
 
 function countsAsGroup(widget: { type: string }): boolean {

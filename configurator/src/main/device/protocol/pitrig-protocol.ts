@@ -79,7 +79,7 @@ async function readConfigurationDocument(
       expectBoard(error.board, expectedBoard, rejectionCode)
       throw error
     }
-    const message = error instanceof Error ? error.message : 'Unknown configuration error.'
+    const message = error instanceof Error ? error.message : t('common.unknownError')
     throw new DeviceServiceError('damaged_reply', message)
   }
   expectBoard(configuration.board, expectedBoard, rejectionCode)

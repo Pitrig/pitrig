@@ -85,7 +85,10 @@ the same tokens the user reads and edits in the JSON editor and in
 `docs/configuration-schema.md`, and translating them would desynchronise the UI
 from the document. Strings that are identity as well as display — an icon's
 `name`, an LED effect's `id` — stay out until they are split into an id and a
-label, because localising them breaks lookup and corrupts saved documents.
+label, because localising them breaks lookup and corrupts saved documents. The
+telemetry catalog's field titles, descriptions and categories stay English in
+every locale: they are written once in `telemetry/telemetry_catalog.json`, so
+adding a field needs no translation.
 
 ## Consequences
 

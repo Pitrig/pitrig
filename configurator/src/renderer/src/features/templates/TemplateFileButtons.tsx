@@ -2,7 +2,7 @@ import { FolderOpen, Share2 } from 'lucide-react'
 import { useState } from 'react'
 
 import { Button } from '@/components/ui/button'
-import { kilobytes } from '@/features/font-library/font-library-store'
+import { kilobytes } from '@shared/byte-size'
 import type { TemplateKind } from '@shared/templates'
 import { t } from '@shared/ui-text'
 import { useTemplatesStore } from './templates-store'

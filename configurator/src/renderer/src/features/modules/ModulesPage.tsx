@@ -43,10 +43,23 @@ const TYPE: Record<ModulesView, HardwareDeviceType> = {
   matrix: 'rgb_matrix'
 }
 
+const KIND_TEXT: Record<ModulesView, { add: string; ownsOnePin: string; nothingWired: string }> = {
+  leds: {
+    add: t('modules.modulesPage.addStrip'),
+    ownsOnePin: t('modules.modulesPage.eachStripOwnsOneData'),
+    nothingWired: t('modules.modulesPage.nothingIsWiredYetAddStrip')
+  },
+  matrix: {
+    add: t('modules.modulesPage.addMatrix'),
+    ownsOnePin: t('modules.modulesPage.eachMatrixOwnsOneData'),
+    nothingWired: t('modules.modulesPage.nothingIsWiredYetAddMatrix')
+  }
+}
+
 function addBlocked(
   draft: DeviceConfiguration,
   devices: readonly HardwareDeviceConfiguration[],
-  noun: string
+  view: ModulesView
 ): string | undefined {
   const outputs = maximumOutputsOf(draft)
   if (devices.length >= outputs) {
@@ -58,7 +71,7 @@ function addBlocked(
   if (freePins(draft, -1).length > 0) return undefined
   return ledPinsOf(draft).length === 0
     ? t('modules.modulesPage.boardPublishesNoFreePins', { board: boardName(draft.board) })
-    : t('modules.modulesPage.eachNounOwnsOneData', { noun })
+    : KIND_TEXT[view].ownsOnePin
 }
 
 export function ModulesPage(): React.JSX.Element {
@@ -78,8 +91,7 @@ export function ModulesPage(): React.JSX.Element {
     .map((device, index) => ({ device, index }))
     .filter(({ device }) => device.type === type)
   const active = mine.find(({ index }) => index === selected) ?? mine[0]
-  const noun = view === 'matrix' ? 'matrix' : 'strip'
-  const blocked = draft ? addBlocked(draft, all, noun) : undefined
+  const blocked = draft ? addBlocked(draft, all, view) : undefined
   useSelectionGuard(active?.device)
   useModulesShortcuts(active?.index ?? -1, {
     history: draft !== undefined,
@@ -124,7 +136,6 @@ export function ModulesPage(): React.JSX.Element {
               />
               <DeviceList
                 view={view}
-                noun={noun}
                 mine={mine}
                 activeIndex={active?.index}
                 blocked={blocked}
@@ -156,14 +167,12 @@ function OneLine({ text }: { text: string }): React.JSX.Element {
 
 function DeviceList({
   view,
-  noun,
   mine,
   activeIndex,
   blocked,
   draft
 }: {
   view: ModulesView
-  noun: string
   mine: ReadonlyArray<{ device: HardwareDeviceConfiguration; index: number }>
   activeIndex: number | undefined
   blocked: string | undefined
@@ -175,16 +184,16 @@ function DeviceList({
   return (
     <PageSection
       title={view === 'matrix' ? t('modules.modulesPage.matrices') : t('modules.modulesPage.strips')}
-      description={t('modules.modulesPage.eachNounOwnsOneData', { noun: noun })}
+      description={KIND_TEXT[view].ownsOnePin}
       actions={
         <button
           type="button"
           disabled={blocked !== undefined}
-          title={blocked ?? t('modules.modulesPage.eachNounOwnsOneData', { noun: noun })}
+          title={blocked ?? KIND_TEXT[view].ownsOnePin}
           className="flex h-7 items-center gap-1 rounded border px-2 text-xs hover:bg-white/5 disabled:opacity-40"
           onClick={() => select(addDevice(draft, type))}
         >
-          <Plus className="size-3.5" /> {t('modules.modulesPage.addNoun', { noun: noun })}
+          <Plus className="size-3.5" /> {KIND_TEXT[view].add}
         </button>
       }
     >
@@ -194,7 +203,7 @@ function DeviceList({
           icon={<Puzzle aria-hidden="true" className="size-6" />}
           title={view === 'matrix' ? t('modules.modulesPage.noMatrices') : t('modules.modulesPage.noStrips')}
         >
-          <p>{t('modules.modulesPage.nothingIsWiredYetAdd', { noun: noun })}</p>
+          <p>{KIND_TEXT[view].nothingWired}</p>
         </EmptyState>
       ) : (
         <div className="flex flex-wrap gap-1">

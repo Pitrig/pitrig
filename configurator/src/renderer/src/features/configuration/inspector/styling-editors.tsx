@@ -123,8 +123,8 @@ export function BoxEditor({ widget, update }: {
     authored(widget.background_inset_px, 0) ||
     widget.background_grad_color !== undefined
   const summary = [
-    widget.background_color ? 'Filled' : 'No fill',
-    borderWidth > 0 ? `${borderWidth} px border` : undefined
+    widget.background_color ? t('inspector.stylingEditors.filled') : t('inspector.stylingEditors.noFill'),
+    borderWidth > 0 ? t('inspector.stylingEditors.widthPxBorder', { width: borderWidth }) : undefined
   ]
     .filter(Boolean)
     .join(' · ')

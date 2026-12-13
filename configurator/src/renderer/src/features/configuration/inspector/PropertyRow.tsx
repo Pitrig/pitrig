@@ -22,12 +22,12 @@ export function PropertyRow({
   children: React.ReactNode
 }): React.JSX.Element {
   const name = (
-    <span className="flex min-w-0 items-center gap-1 text-muted-foreground">
+    <span className="relative flex min-w-0 items-center gap-1 text-muted-foreground">
       <label htmlFor={controlId} className="min-w-0 line-clamp-2" title={label}>
         {label}
       </label>
       {hint ? <InfoHint text={hint} label={label} /> : null}
-      {modified && onReset ? <ResetDot label={label} onReset={onReset} /> : null}
+      {modified && onReset ? <ResetDot label={label} onReset={onReset} inGap={!block} /> : null}
     </span>
   )
   if (block) {
@@ -39,20 +39,28 @@ export function PropertyRow({
     )
   }
   return (
-    <div className="grid grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-2">
+    <div className="grid grid-cols-[7.5rem_minmax(0,1fr)] items-center gap-2">
       {name}
       <div className="min-w-0">{children}</div>
     </div>
   )
 }
 
-function ResetDot({ label, onReset }: { label: string; onReset: () => void }): React.JSX.Element {
+function ResetDot({
+  label,
+  onReset,
+  inGap
+}: {
+  label: string
+  onReset: () => void
+  inGap: boolean
+}): React.JSX.Element {
   return (
     <button
       type="button"
       title={t('inspector.propertyRow.labelIsSetInThis', { label: label })}
       aria-label={t('inspector.propertyRow.clearLabel', { label: label })}
-      className="size-3 shrink-0 rounded-full p-[3px] hover:bg-muted"
+      className={`shrink-0 rounded-full hover:bg-muted ${inGap ? 'absolute -right-2 top-1/2 z-10 size-2 -translate-y-1/2 p-px' : 'size-3 p-[3px]'}`}
       onClick={(event) => {
         event.preventDefault()
         event.stopPropagation()

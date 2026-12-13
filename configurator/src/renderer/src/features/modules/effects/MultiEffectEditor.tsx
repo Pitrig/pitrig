@@ -11,7 +11,7 @@ import {
   SelectField
 } from '@/features/configuration/inspector/fields'
 import { t } from '@shared/ui-text'
-import { applyDirection, directionOf, LAYER_DIRECTIONS, LED_EFFECT_USES_DIRECTION } from './direction'
+import { applyDirection, directionLabel, directionOf, LAYER_DIRECTIONS, LED_EFFECT_USES_DIRECTION } from './direction'
 import { wholeValue } from '../field-values'
 import { applyLayout, applyParts } from './lamp-parts'
 import { LampsField } from './LampsField'
@@ -118,6 +118,7 @@ export function MultiEffectEditor({
           label={labelOf(t('modules.effectEditor.direction'), direction === undefined)}
           value={direction ?? directionOf(first)}
           options={LAYER_DIRECTIONS}
+          labelOf={directionLabel}
           onChange={(next) => update((effect) => applyDirection(effect, next))}
         />
       ) : null}

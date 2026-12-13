@@ -263,7 +263,7 @@ function prepareConfiguration(
   } catch (error) {
     return failure({
       code: 'invalid_request',
-      message: error instanceof Error ? error.message : 'Invalid device configuration.'
+      message: error instanceof Error ? error.message : t('common.unknownError')
     })
   }
 }

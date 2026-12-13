@@ -78,7 +78,7 @@ export async function saveConfigurationFile(): Promise<ActionFeedback | undefine
     if (!result.ok) return { kind: 'error', message: result.error.message }
     if (!result.value.saved) return undefined
     useDeviceStore.getState().markDraftWritten(draft, result.value.fileName)
-    return { kind: 'success', message: `${result.value.fileName ?? 'Configuration'} saved.` }
+    return { kind: 'success', message: result.value.fileName ? t('dashboard.configurationActions.fileNameSaved', { fileName: result.value.fileName }) : t('dashboard.configurationActions.configurationSaved') }
   } catch (error) {
     return { kind: 'error', message: bridgeErrorMessage(error) }
   }
@@ -152,7 +152,7 @@ const NO_DISPLAY = { width: 0, height: 0 }
 
 function sizeLabel(size: { width: number; height: number }): string {
   return size.width === 0 || size.height === 0
-    ? 'a board with no display'
+    ? t('dashboard.configurationActions.aBoardWithNoDisplay')
     : `${size.width} × ${size.height}`
 }
 
@@ -194,7 +194,7 @@ export async function setDisplayRotation(rotation: DisplayRotation): Promise<Act
 
 export async function restartBoard(): Promise<ActionFeedback | undefined> {
   if (!(await confirmAction(t('dashboard.configurationActions.restartTheConnectedPitrigBoard')))) return undefined
-  return run('reboot', () => window.pitrig.rebootDevice(), () => 'Board is restarting.')
+  return run('reboot', () => window.pitrig.rebootDevice(), () => t('dashboard.configurationActions.boardIsRestarting'))
 }
 
 async function run<T>(

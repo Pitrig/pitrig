@@ -84,13 +84,13 @@ export function ImageEditor({ selection, widget }: { selection: WidgetSelection;
   const image = widget.image ?? ''
   return (
     <>
-      <Group id="Image" title={t('firmware.firmwarePage.image')} icon={GROUP_ICONS.image} summary={widget.image || t('inspector.widgetEditors.unassigned')}>
+      <Group id="Image" title={t('canvas.toolPalette.image')} icon={GROUP_ICONS.image} summary={widget.image || t('inspector.widgetEditors.unassigned')}>
         <SelectField label={t('inspector.widgetEditors.bitmap')} hint={t('inspector.hints.image.image')} block value={widget.image ?? ''} options={choices} modified={authored(widget.image, '')} onReset={() => update((next) => { delete next.image })} onChange={(value) => update((next) => { if (value) next.image = value; else delete next.image })} />
         {names.length === 0 ? <Hint>{t('inspector.widgetEditors.addImagesFirst')}</Hint> : null}
         {widget.image && !inLibrary && !onBoard ? <Hint>{t('inspector.widgetEditors.imageIsNowhere', { image })}</Hint> : null}
         {widget.image && inLibrary && !onBoard && session ? <Hint>{t('inspector.widgetEditors.imageNotOnBoardYet', { image })}</Hint> : null}
         {widget.image && !inLibrary && onBoard ? <Hint>{t('inspector.widgetEditors.imageOnlyOnBoard', { image })}</Hint> : null}
-        {known ? <p className="text-muted-foreground">{`${known.width} × ${known.height} · ${known.format}${sheet ? ` · ${frames} frames` : ''}`}</p> : null}
+        {known ? <p className="text-muted-foreground">{`${known.width} × ${known.height} · ${known.format}${sheet ? ` · ${t('inspector.widgetEditors.countFrames', { count: frames })}` : ''}`}</p> : null}
         {sheet ? (
           <>
             <TelemetryBindingField label={t('inspector.widgetEditors.frameFrom')} hint={t('inspector.hints.image.frameSource')} value={frameBinding} onReset={() => update((next) => { delete next.sprite_frame_source })} onChange={(value) => update((next) => {

@@ -60,7 +60,7 @@ export function IndicatorEditor({ selection, widget }: { selection: WidgetSelect
               <NumberInput title={t('inspector.indicatorEditor.blinkFromThisFractionOf')} value={widget.blink_threshold ?? 2} step="any" onChange={(value) => update((next) => { next.blink_threshold = value })} />
               <NumberInput title={t('inspector.indicatorEditor.blinkPeriodInMilliseconds')} value={widget.blink_ms ?? 0} {...fieldBounds('indicator', 'blink_ms')} onChange={(value) => update((next) => { next.blink_ms = value })} />
             </div>
-            <div className="grid grid-cols-2 gap-1 pt-0.5 text-[10px] text-muted-foreground"><span>{t('modules.effectEditor.from')}</span><span>{t('inspector.indicatorEditor.periodMs')}</span></div>
+            <div className="grid grid-cols-2 gap-1 pt-0.5 text-[10px] text-muted-foreground"><span>{t('inspector.indicatorEditor.fromValue')}</span><span>{t('inspector.indicatorEditor.periodMs')}</span></div>
           </PropertyRow>
         </Advanced>
       </Group>

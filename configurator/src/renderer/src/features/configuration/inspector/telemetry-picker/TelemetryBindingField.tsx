@@ -15,7 +15,7 @@ const MINIMUM_WIDTH_PX = 480
 const HEIGHT_PX = 560
 const DETAILS_MINIMUM_HEIGHT_PX = 400
 
-export function TelemetryBindingField({ value, onChange, onReset, label = 'Binding', hint = t('inspector.hints.data.binding') }: { value: string; onChange: (value: string) => void; onReset?: () => void; label?: string; hint?: string }): React.JSX.Element {
+export function TelemetryBindingField({ value, onChange, onReset, label = t('inspector.telemetryBindingField.binding'), hint = t('inspector.hints.data.binding') }: { value: string; onChange: (value: string) => void; onReset?: () => void; label?: string; hint?: string }): React.JSX.Element {
   const buttonId = useId()
   const listId = useId()
   const searchRef = useRef<HTMLInputElement>(null)

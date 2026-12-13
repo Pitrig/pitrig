@@ -58,7 +58,7 @@ export function faceProblem(bytes: Uint8Array): string | undefined {
   const signature = new DataView(bytes.buffer, bytes.byteOffset, 4).getUint32(0, false)
   return SFNT_SIGNATURES.some((candidate) => candidate === signature)
     ? undefined
-    : 'That file is not a TTF or OTF font face.'
+    : t('fonts.fontLibraryFiles.thatFileIsNotA')
 }
 
 export function displayName(family: string, variant: FontVariant): string {

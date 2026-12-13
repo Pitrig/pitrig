@@ -78,6 +78,20 @@ function showFailure(message: string, documents?: ConfigurationDocumentId[]): vo
   })
 }
 
+function showSaveFailure(message: string, documents?: ConfigurationDocumentId[]): void {
+  if (useDeviceStore.getState().status === 'connected') {
+    showFailure(message, documents)
+    return
+  }
+  useSaveToBoardStore.setState({ failed: true })
+  showNotice({
+    source: SOURCE,
+    kind: 'error',
+    title: t('notices.save.notSaved'),
+    detail: t('notices.save.boardDisconnected')
+  })
+}
+
 export async function saveDraftToBoard(
   documents?: ConfigurationDocumentId[]
 ): Promise<void> {
@@ -119,7 +133,7 @@ export async function saveDraftToBoard(
       } else if (result.error.code === 'cancelled') {
         showCancelled()
       } else {
-        showFailure(result.error.message, documents)
+        showSaveFailure(result.error.message, documents)
       }
       return
     }
@@ -153,7 +167,7 @@ export async function saveDraftToBoard(
       detail: describeSave(result.value)
     })
   } catch (error) {
-    showFailure(operationErrorMessage(error), documents)
+    showSaveFailure(operationErrorMessage(error), documents)
   } finally {
     stopProgress()
     useSaveToBoardStore.setState({ running: false, progress: undefined })

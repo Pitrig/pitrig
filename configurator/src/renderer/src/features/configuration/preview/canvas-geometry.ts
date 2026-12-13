@@ -4,6 +4,7 @@ import { clamp } from '../editor/placement'
 import type { ScaleSubject } from '../editor/geometry-commands'
 import type { CanvasTool } from '../editor/store'
 import type { WidgetSelection } from '../dashboard-editor'
+import { t } from '@shared/ui-text'
 
 export interface PreviewLayer {
   configuration: WidgetConfiguration
@@ -60,7 +61,7 @@ export function visibleSlotPage(
 export function actionLabel(action: WidgetAction | undefined): string {
   if (!action || action.type === 'none') return ''
   if (action.type === 'goto_screen') return `→ ${action.screen ?? ''}`
-  return action.type === 'next_screen' ? '→ next' : '→ prev'
+  return action.type === 'next_screen' ? t('canvas.canvasGeometry.arrowNext') : t('canvas.canvasGeometry.arrowPrevious')
 }
 
 

@@ -14,8 +14,8 @@ import { SIMHUB_BAUD_RATE } from '@shared/simhub-data'
 import { t } from '@shared/ui-text'
 
 const TRANSPORT_LABELS: Record<TelemetryTransportId, string> = {
-  board_default: 'Board default',
-  native_usb_cdc: 'Native USB (CDC)',
+  board_default: t('protocol.transportSection.boardDefault'),
+  native_usb_cdc: t('protocol.transportSection.nativeUsbCdc'),
   uart: 'UART'
 }
 

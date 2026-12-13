@@ -23,6 +23,7 @@ import {
 } from '@/features/configuration/inspector/fields'
 import {
   applyDirection,
+  directionLabel,
   directionOf,
   LAYER_DIRECTIONS,
   LED_EFFECT_USES_DIRECTION
@@ -273,6 +274,7 @@ export function EffectEditor({
             hint={t('modules.hints.effect.shape')}
             value={directionOf(effect)}
             options={LAYER_DIRECTIONS}
+            labelOf={directionLabel}
             modified={directionOf(effect) !== 'along the run'}
             onChange={(direction) => update((next) => applyDirection(next, direction))}
           />

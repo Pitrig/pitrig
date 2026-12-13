@@ -4,6 +4,7 @@ import { type ApplicationConfiguration, type WidgetConfiguration, type WidgetPla
 import { BOARD_PROFILES, type PitrigBoardId } from './device'
 import { scaleAxis, scaleWidgetFields } from './layout-transfer-fields'
 import { repairArcThickness, repairFrameInset } from './layout-transfer-repairs'
+import { t } from './ui-text'
 
 export interface DisplaySize {
   width: number
@@ -78,7 +79,7 @@ function carryOutputs(
     const pin = output.pin ?? -1
     if (offered.includes(pin)) continue
     const free = offered.find((candidate) => !taken.has(candidate))
-    const name = output.id || `output ${index + 1}`
+    const name = output.id || t('dashboard.transfer.outputNumber', { number: index + 1 })
     if (free === undefined) {
       delete output.pin
       note({ kind: 'led_pin_cleared', screenIndex: 0, widgetId: name, from: pin })
