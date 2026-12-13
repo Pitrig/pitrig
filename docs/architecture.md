@@ -443,8 +443,10 @@ the board profile while no device is connected. See
 Drivers implement hardware-specific functionality.
 
 Board-specific display continuity measures stay out of the generic display
-interface. The Guition JC1060P470C driver blanks its backlight from an ESP-IDF
-shutdown handler before a software reset. Keeping the ESP32-P4 MIPI-DSI display
+interface. ESP-IDF shutdown handlers blank the backlight before a software
+reset: the display component stops the LEDC output that dims it, and the Guition
+JC1060P470C driver drives its pin low for the time before dimming starts, since
+LEDC takes the pin over the GPIO matrix. Keeping the ESP32-P4 MIPI-DSI display
 interrupts cache-safe during flash writes is a build measure rather than driver
 code: `CONFIG_LCD_DSI_ISR_CACHE_SAFE` in the P4 defaults, plus the first of the
 version-pinned `esp_lvgl_port` patches under `firmware/patches/` — a stack of
