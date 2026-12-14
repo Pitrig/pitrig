@@ -34,7 +34,8 @@ LED outputs like every other board.
 
 `configurator/package.json` versions the desktop application and names the release tag;
 `firmware/version.txt` is the board's own, read into `PROJECT_VER` and reported by `@PR:INFO` and
-the OTA status.
+the OTA status. `tools/release.py prepare X.Y.Z` raises both, the plugin's `<Version>` and the bug
+report form together, and records what the release sends (CONTRIBUTING.md, Releasing).
 
 `check_debug_isolation.py --check` records the `#if PITRIG_DEBUG` hooks production firmware carries
 and fails when the set changes; run it without `--check` to accept a deliberate change (ADR 0028).
@@ -56,8 +57,9 @@ Fragments appended to `SDKCONFIG_DEFAULTS` select what a build trades; the figur
 | `sdkconfig.defaults.jtag-fallback` | `CONFIG_PITRIG_USB_SERIAL_JTAG_FALLBACK`, P4 | the link moves to the USB-Serial-JTAG port when native USB has no host (ADR 0029); for a board without its native connector, never a release |
 
 **CI** ([.github/workflows/build.yml](../../.github/workflows/build.yml)) runs on a push to `release` and
-on demand: `checks` (`check_pinned_dependencies.py` before anything is installed, the six
-generators with `--check`, `check_debug_isolation.py --check`, the configurator's typecheck and
+on demand: `checks` (`check_pinned_dependencies.py` before anything is installed, on `release`
+`tools/release.py check`, which stops a release with unmatched versions, an undated changelog heading
+or an unrecorded wire id or schema, the six generators with `--check`, `check_debug_isolation.py --check`, the configurator's typecheck and
 lint), `simhub-plugin` (the Release DLL built on `windows-latest` against
 a SimHub pinned by digest, and checked for the development build's `*.Debug.cs` types),
 `configurator` (electron-builder on Windows only; macOS is built locally with `pnpm run package`; the

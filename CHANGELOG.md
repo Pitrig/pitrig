@@ -29,6 +29,7 @@ Boards need no update. The new tyre surface temperature needs this SimHub plugin
 
 - **SimHub plugin.** New field: the tyre surface temperature, the mean across the tread, in Le Mans Ultimate, Assetto Corsa and AC EVO.
 - **SimHub plugin.** The tyre carcass temperature now works in Le Mans Ultimate.
+- **Development.** `tools/release.py` prepares a release, and CI refuses one whose versions, changelog heading or telemetry records are incomplete.
 - **Development.** The telemetry catalog fails when a released field changes its type, unit, text or the word of a code.
 
 **Changed**
