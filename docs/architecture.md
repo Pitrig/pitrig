@@ -246,8 +246,9 @@ A board whose display is sold with more than one panel picks it before the
 configuration loads, because the colour profile belongs to the panel. With no
 panel confirmed, the board lays a screen check over the dashboard after
 composition and restarts into the next panel until one is held or ten tries
-end, waiting while a host writes or uploads (ADR 0048). A second board record
-turns the picture 180°; the display and touch drivers apply it as they start.
+end, waiting while a host writes or uploads (ADR 0048, panel variants). A second
+board record turns the picture 180°; the display and touch drivers apply it as
+they start.
 
 The bounded Module Manager stores compile-time descriptors with function
 pointers and explicit contexts; a module composition registers the available

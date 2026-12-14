@@ -23,15 +23,15 @@ screen out of reach mid-race. While a screen rule shows it, screen buttons choos
 screen underneath, which appears when the rule ends. The first screen and the home screen stay in.
 
 `dashboard.shared_layers` holds up to four widget trees that several screens
-draw (ADR 0048). A layer names its screens in `screens`, each with an optional
-`x` and `y` offset, and carries a `widgets` array like a screen's, with at most
-64 at its top level. The board composes it once and draws it above the
-widgets of every screen it names, never below them. Its widgets count once
-against the pools and the payload, and a slot on it is one slot, so its page
-and its control bindings are the same on every screen. A layer's id is never a
-screen's, and taps and screen rules name screens only. While screens slide the
-layer stays still, and a layer that another screen shows elsewhere or not at
-all jumps or disappears when the move starts.
+draw (ADR 0048, shared layers). A layer names its screens in `screens`, each
+with an optional `x` and `y` offset, and carries a `widgets` array like a
+screen's, with at most 64 at its top level. The board composes it once and draws
+it above the widgets of every screen it names, never below them. Its widgets
+count once against the pools and the payload, and a slot on it is one slot, so
+its page and its control bindings are the same on every screen. A layer's id is
+never a screen's, and taps and screen rules name screens only. While screens
+slide the layer stays still, and a layer that another screen shows elsewhere or
+not at all jumps or disappears when the move starts.
 
 `dashboard.transition` says how a move between screens is drawn, and applies to
 every move whether a swipe or a tap asked for it. `slide` is the default and is

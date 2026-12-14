@@ -17,12 +17,13 @@ answers decides what to fix first.
 a new firmware), `save` (a save to board finished), `bridge` (the SimHub plugin
 delivered data, with its version) and `crash` (a renderer or child process gone,
 by type and reason). From the release after 0.5.1 it also posts `panel` (the
-display a board is set to drive, ADR 0048, which is no proof of a right picture),
-`dashboard` (the starter a board's stored dashboard came from and whether it was
-changed, else `own` or `none`) and `setup` (one `key:value` for each count, size
-band, choice from a fixed list and widget type, and the language). All are worked
-out from the stored configuration the configurator already holds. The site
-refuses a value outside its own list, so free text never reaches the database.
+display a board is set to drive, ADR 0048 on panel variants, which is no proof
+of a right picture), `dashboard` (the starter a board's stored dashboard came
+from and whether it was changed, else `own` or `none`) and `setup` (one
+`key:value` for each count, size band, choice from a fixed list and widget type,
+and the language). All are worked out from the stored configuration the
+configurator already holds. The site refuses a value outside its own list, so
+free text never reaches the database.
 
 **The SimHub plugin posts to the same address**: `plugin` once a day while SimHub
 runs it, with SimHub's version from its uninstall entry; `game` when a game runs,

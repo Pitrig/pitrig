@@ -145,11 +145,11 @@ were exactly the widgets one screen could reference, so a screen could hold the
 whole pool and the pool could hold no more than a screen; what an author ran out
 of was never the total but the mix — 24 images against 96 texts, whatever the
 dashboard was actually made of. They are now dashboard-wide pools that outsize
-any one screen: text 96 → 160, shape 64 → 96, image 24 → 64, bar 32 → 48, arc
-16 → 24, indicator 8 → 12, graph 4 → 6, slot 8 → 12, together 422 against the
-255 references a screen can address — the uint8 that counts them, and the only
-hard wall left. A payload carries around 370 widgets at the ~350 bytes one
-measures, so the document is the tighter bound of the two.
+any one screen. That first raise took text 96 → 160, shape 64 → 96, image
+24 → 64, bar 32 → 48, arc 16 → 24, indicator 8 → 12, graph 4 → 6, slot 8 → 12,
+together 422 against the 255 references a screen can address — the uint8 that
+counts them, and the only hard wall left. A payload carries around 370 widgets
+at the ~350 bytes one measures, so the document is the tighter bound of the two.
 
 It cost what this ADR predicted it would: external RAM and nothing else.
 `.ext_ram.bss` went from 165,208 to 271,824 bytes and `ApplicationConfiguration`,
@@ -176,6 +176,10 @@ and 4,540 for the deepest `APPLY` of the bench patterns, so its stack is now
 7,680. The command line, the command and the stored record share one
 payload-sized buffer, and fonts, images and firmware upload on one task, which
 left every board 14 KB more internal RAM and about 380 KB more external RAM.
+A fourth raise, in release 0.6.0, took shape from 128 to 240. It came in one
+change with shared layers, tables and field tables, so its RAM cost was not
+measured on its own. The current caps are the `kMaximum*` limits the
+configuration schema generates.
 
 What external RAM is left bounds the fonts and images: at startup a board copies
 every face of its package and decodes every image the dashboard draws into it.

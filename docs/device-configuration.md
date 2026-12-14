@@ -106,8 +106,7 @@ Presence rules:
 - A missing property inside a present component uses that component's bounded
   firmware default.
 - A missing telemetry transport uses the immutable board default.
-- The default telemetry UART baud rate is `921600` and matches the checked-in
-  complete SimHub profile and the configurator profile generator's fallback.
+- The default telemetry UART baud rate is `921600`.
 - The Guition ESP32-4848S040 is the exception, and it is expressed in documents
   rather than in the default: its telemetry runs over the board's CH340 bridge,
   which does not hold `921600`, so the configurator fills

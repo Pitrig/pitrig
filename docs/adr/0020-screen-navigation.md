@@ -9,7 +9,7 @@ leave the swipe loop. Amended by
 controller now also switches the display into its tear-free rendering mode for
 the duration of every transition and back one refresh after the new screen
 settles, so the frame-rate trade the amendment below describes still holds but
-the drawing underneath it changed. Extended by [ADR 0048](0048-shared-layers.md): a shared layer
+the drawing underneath it changed. Extended by [ADR 0048, shared layers](0048-shared-layers.md): a shared layer
 on the display's top layer is shown, hidden or moved when a screen is shown.
 
 ## Context

@@ -49,10 +49,10 @@ paths:
   document aside, records the diff (`shared/template-settings.ts`) into the
   choice and gives each choice its own undo history. Whatever replaces the
   document clears it through `resetEditorState`.
-- `layers/` holds the layer list's parts under `LayersPanel.tsx`; `configs/`
-  holds the Configs page's parts under `ConfigsPage.tsx` — the recent list
-  (files and the library's copies in one list), the board line with `Load from
-  board`, the size notes and the feedback note. The setup card (board, file
+- `layers/` holds the layer list's parts under `LayersPanel.tsx`.
+- `configs/` holds the Configs page's parts under `ConfigsPage.tsx` — the recent
+  list (files and the library's copies in one list), the board line with `Load
+  from board`, the size notes and the feedback note. The setup card (board, file
   actions, converting to the connected board) stays inline in the page; the
   factory reset is on Firmware, and per-document tools and raw JSON are the
   debugger's.

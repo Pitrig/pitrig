@@ -38,9 +38,11 @@ new section, and a new document needs a reason. Who owns what:
 
 ADRs are cited by bare number from `firmware/utils/pitrig_config/Kconfig`,
 `configuration/configuration_schema.json` and `.vscode/tasks.json`, and by
-number in prose everywhere: never renumber, merge or delete an ADR file. Nothing
-validates markdown links, so when a section moves keep the anchors others link
-to (`device-configuration.md#authoring-in-the-configurator`,
+number in prose everywhere: never renumber, merge or delete an ADR file. Two
+ADRs carry 0048, so cite either with its subject: "ADR 0048, panel variants" or
+"ADR 0048, shared layers". Nothing validates markdown links, so when a section
+moves keep the anchors others link to
+(`device-configuration.md#authoring-in-the-configurator`,
 `control-protocol.md#control-commands`, the ADR 0018 amendment on the image
 cache) or update every reference. Claude Code reads only `CLAUDE.md` and its
 `@`-imports at startup and these rules only when a matching file is read; plain

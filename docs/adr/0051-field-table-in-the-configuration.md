@@ -22,8 +22,9 @@ field the rule of [ADR 0049](0049-derived-telemetry-fields.md) and its source's
 wire id, and, host-only, the name the wire id was released under. The firmware
 gives a slot to the union of both tables and ten system fields it reads itself
 (the lap timer, controls, the track map), which keep a permanent slot; it knows
-no field names. An `APPLY` keeps the slot of every field both tables share, and
-a handle carries a generation, so a stale one reads unavailable.
+no field names. An `APPLY` keeps a slot only for a field whose definition it
+does not change (ADR 0005 gives the rule), and a handle carries a generation, so
+a stale one reads unavailable.
 
 **The configurator writes the tables.** Files, templates and the draft keep
 names; `toBoardDocument` writes wire ids and the table when a document goes to a

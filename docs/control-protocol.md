@@ -164,9 +164,9 @@ them is answered `@PR:ERR:unknown_document`.
 | `@PR:RESET:<doc>` | `@PR:OK:RESET:<doc>:reboot_required=1` | Remove one saved document. |
 | `@PR:RESET` | `@PR:OK:RESET:reboot_required=1` | Remove every saved document. |
 | `@PR:REBOOT` | `@PR:OK:REBOOTING` | Restart the device. |
-| `@PR:PANEL` | `@PR:OK:PANEL:<index\|check>` | Read which display panel the board drives, or `check` while its screen asks; after the check's last try, the panel it drives (ADR 0048). |
+| `@PR:PANEL` | `@PR:OK:PANEL:<index\|check>` | Read which display panel the board drives, or `check` while its screen asks; after the check's last try, the panel it drives (ADR 0048, panel variants). |
 | `@PR:PANEL:<index\|check>` | `@PR:OK:PANEL:<index\|check>:reboot_required=1` | Store the panel, or a new screen check, for the next start. |
-| `@PR:ROTATION` | `@PR:OK:ROTATION:<0\|180>` | Read whether the board turns its picture 180° for a board mounted upside down (ADR 0048). |
+| `@PR:ROTATION` | `@PR:OK:ROTATION:<0\|180>` | Read whether the board turns its picture 180° for a board mounted upside down (ADR 0048, panel variants). |
 | `@PR:ROTATION:<0\|180>` | `@PR:OK:ROTATION:<0\|180>:reboot_required=1` | Store the turn for the next start. |
 
 `reboot_required` on a save is a property of the document, generated from the
@@ -238,7 +238,7 @@ writes, and which `RESET` erases with the rest. A four-byte board record in its
 own namespace, `pitrig_board`, holds the display panel that `PANEL` reads and
 writes, and a two-byte `rotation` record beside it — a version and the quarter
 turns, 0 or 2 — holds the turn `ROTATION` reads and writes; `RESET` keeps both
-(ADR 0048).
+(ADR 0048, panel variants).
 
 Records of any earlier schema are unsupported and are not migrated. That
 document falls back to its compiled factory payload while the other two load

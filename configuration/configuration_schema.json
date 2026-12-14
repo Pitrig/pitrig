@@ -38,7 +38,7 @@
     },
     "kMaximumSharedLayers": {
       "value": 4,
-      "doc": "Shared layers one dashboard may hold (ADR 0048). Each is one widget tree drawn above every screen it names, so a widget shown on several screens costs its pools and its payload once."
+      "doc": "Shared layers one dashboard may hold (ADR 0048, shared layers). Each is one widget tree drawn above every screen it names, so a widget shown on several screens costs its pools and its payload once."
     },
     "kMaximumWidgetsPerLayer": {
       "value": 64,
@@ -1210,7 +1210,7 @@
     },
 
     "SharedLayerConfiguration": {
-      "doc": "Widgets drawn above the widgets of several screens and composed once (ADR 0048). Its widgets are placed in screen coordinates, as on a screen, and moved by the offset of the screen being shown. A slot on a layer is one slot on every screen, so its page and its control bindings are shared.",
+      "doc": "Widgets drawn above the widgets of several screens and composed once (ADR 0048, shared layers). Its widgets are placed in screen coordinates, as on a screen, and moved by the offset of the screen being shown. A slot on a layer is one slot on every screen, so its page and its control bindings are shared.",
       "fields": [
         { "name": "id", "kind": "text", "capacity": "kWidgetIdCapacity", "default": "", "doc": "Unique among the layers and never a screen's id, so a goto_screen tap or a screen rule cannot name a layer." },
         { "name": "screen_count", "kind": "uint8", "default": 0, "serialized": false },
@@ -1338,7 +1338,7 @@
         { "name": "screen_count", "kind": "uint8", "default": 0, "serialized": false },
         { "name": "screens", "kind": "array", "struct": "ScreenConfiguration", "capacity": "kMaximumScreens", "count_field": "screen_count" },
         { "name": "shared_layer_count", "kind": "uint8", "default": 0, "serialized": false },
-        { "name": "shared_layers", "kind": "array", "struct": "SharedLayerConfiguration", "capacity": "kMaximumSharedLayers", "count_field": "shared_layer_count", "doc": "Widgets several screens draw, stored and composed once and drawn above each named screen's own widgets (ADR 0048)." },
+        { "name": "shared_layers", "kind": "array", "struct": "SharedLayerConfiguration", "capacity": "kMaximumSharedLayers", "count_field": "shared_layer_count", "doc": "Widgets several screens draw, stored and composed once and drawn above each named screen's own widgets (ADR 0048, shared layers)." },
         { "name": "text_widget_count", "kind": "uint8", "default": 0, "serialized": false },
         { "name": "text_widgets", "kind": "array", "struct": "TextWidgetConfiguration", "capacity": "kMaximumTextWidgets", "count_field": "text_widget_count", "serialized": false },
         { "name": "shape_widget_count", "kind": "uint8", "default": 0, "serialized": false },

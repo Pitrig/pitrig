@@ -34,7 +34,7 @@ planning, and read `build-and-ci.md` before the first firmware build of a sessio
 | `.claude/rules/firmware.md` | `firmware/**` | layering constraints, `EXTRA_COMPONENT_DIRS`, startup consequences, boards, the vendored patch stack |
 | `.claude/rules/build-and-ci.md` | `.github/**`, `.vscode/**`, `firmware/**`, `tools/**` | firmware build commands per board and the environment trap, build fragments, what CI runs, the VS Code tasks |
 | `.claude/rules/configurator.md` | `configurator/**` | the three-way split, where a new IPC channel goes, the debug application and branding, draft and stores, live telemetry, save to board, workspaces, templates, pnpm traps |
-| `.claude/rules/dashboard-editor.md` | `configurator/src/renderer/src/features/configuration/**` | the editor's five directories and what stays out of the document |
+| `.claude/rules/dashboard-editor.md` | `configurator/src/renderer/src/features/configuration/**` | the editor's six directories and what stays out of the document |
 | `.claude/rules/codegen.md` | generator sources and outputs | the six generators, their inputs and outputs |
 | `.claude/rules/docs.md` | `docs/**`, root markdown | which document owns what, the anchors and ADR numbers to keep |
 
