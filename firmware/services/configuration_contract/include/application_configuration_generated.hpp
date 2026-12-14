@@ -82,6 +82,7 @@ inline constexpr std::size_t kMaximumLedColorRules = 4;
 inline constexpr std::size_t kLedTextCapacity = 32;
 inline constexpr std::size_t kMaximumInputButtons = 16;
 inline constexpr std::size_t kMaximumInputSources = 4;
+inline constexpr std::size_t kMaximumBoardKeys = 32;
 inline constexpr std::size_t kMaximumSwitchPositions = 12;
 inline constexpr std::size_t kInputNameCapacity = 24;
 inline constexpr std::size_t kInputSourceCapacity = 96;
@@ -371,6 +372,11 @@ enum class SlotDismiss : std::uint8_t {
   session,
 };
 
+enum class SlotDurationFrom : std::uint8_t {
+  rule_end,
+  rule_start,
+};
+
 enum class ControlTrigger : std::uint8_t {
   conditions,
   telemetry_idle,
@@ -519,6 +525,7 @@ struct LedEffect {
   std::uint8_t sprite_frame{};
   bool sprite_scaled{false};
   bool sprite_loop{false};
+  bool sprite_blend{true};
   std::array<char, kLedTextCapacity> text{};
   LedFont font{LedFont::regular_4x6};
 
@@ -804,6 +811,8 @@ struct ImageWidgetConfiguration {
   std::uint8_t sprite_frame{};
   ValueSourceConfiguration sprite_frame_source{};
   bool sprite_frame_source_present{false};
+  bool sprite_loop{false};
+  std::uint16_t speed_ms{100};
   std::uint32_t recolor{kTransparentColor};
   std::uint8_t recolor_opa{255};
 
@@ -907,6 +916,7 @@ struct SlotPageConfiguration {
   SlotTrigger trigger{SlotTrigger::none};
   ValueSourceConfiguration source{};
   std::uint16_t duration_ms{};
+  SlotDurationFrom duration_from{SlotDurationFrom::rule_end};
   float change_step{};
   SlotDismiss dismiss{SlotDismiss::next_event};
   std::uint32_t dismiss_ms{};
@@ -1074,10 +1084,24 @@ struct DashboardConfiguration {
   bool operator==(const DashboardConfiguration&) const = default;
 };
 
+struct InputButton {
+  std::uint32_t board_keys{};
+
+  bool operator==(const InputButton&) const = default;
+};
+
+struct InputsConfiguration {
+  std::uint8_t button_count{};
+  std::array<InputButton, kMaximumInputButtons> buttons{};
+
+  bool operator==(const InputsConfiguration&) const = default;
+};
+
 struct ApplicationConfiguration {
   BoardConfiguration board{};
   std::uint8_t device_count{};
   std::array<HardwareDeviceConfiguration, kMaximumHardwareDevices> hardware{};
+  InputsConfiguration inputs{};
   std::uint8_t module_field_count{};
   std::array<TelemetryFieldEntry, kMaximumModuleFields> module_fields{};
   std::uint8_t module_label_set_count{};
@@ -1813,6 +1837,27 @@ inline constexpr std::array<std::string_view, 3> kSlotDismissNames{{
   for (std::size_t index = 0; index < kSlotDismissNames.size(); ++index) {
     if (kSlotDismissNames[index] == name) {
       value = static_cast<SlotDismiss>(index);
+      return true;
+    }
+  }
+  return false;
+}
+
+inline constexpr std::array<std::string_view, 2> kSlotDurationFromNames{{
+    "rule_end",
+    "rule_start",
+}};
+
+[[nodiscard]] inline std::string_view slot_duration_from_name(const SlotDurationFrom value) {
+  const auto index = static_cast<std::size_t>(value);
+  return index < kSlotDurationFromNames.size() ? kSlotDurationFromNames[index] : std::string_view{};
+}
+
+[[nodiscard]] inline bool slot_duration_from_from_name(const std::string_view name,
+                                                  SlotDurationFrom& value) {
+  for (std::size_t index = 0; index < kSlotDurationFromNames.size(); ++index) {
+    if (kSlotDurationFromNames[index] == name) {
+      value = static_cast<SlotDurationFrom>(index);
       return true;
     }
   }

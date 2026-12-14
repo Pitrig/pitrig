@@ -11,12 +11,15 @@ import { arrayOf } from '@shared/configuration-access'
 import { BOARD_PROFILES, type DeviceConfiguration, type PitrigBoardId } from '@shared/device'
 import { t } from '@shared/ui-text'
 import { controlsOf, mutateDraftConfiguration } from '@/features/configuration/dashboard-editor'
+import { boardKeyOf } from '@shared/board-keys'
 
 export type InputTarget = { kind: 'button'; index: number } | { kind: 'position'; index: number }
 
 const PLUGIN_PREFIX = /^[A-Za-z]+Plugin\./
 
 export function inputLabel(id: string): string {
+  const key = boardKeyOf(id)
+  if (key !== undefined) return t('controls.boardKeys.onBoard', { number: key })
   return id.replace(PLUGIN_PREFIX, '').replace(/_/g, ' ')
 }
 

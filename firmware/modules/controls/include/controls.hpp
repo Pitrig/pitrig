@@ -10,6 +10,10 @@
 #include "telemetry_registry.hpp"
 #include "telemetry_state.hpp"
 
+namespace pitrig::keys {
+class Keys;
+}
+
 namespace pitrig::controls {
 
 struct Binding;
@@ -29,7 +33,7 @@ class Controls final {
                            const telemetry::ITelemetryRegistry& registry,
                            const telemetry::ITelemetryReader& reader,
                            configuration::ConfigurationService& settings,
-                           DashboardTarget* dashboard,
+                           DashboardTarget* dashboard, const keys::Keys* keys,
                            const configuration::ApplicationConfiguration& configuration);
   void stop();
 
@@ -43,18 +47,25 @@ class Controls final {
   void run();
   void tick(std::uint64_t now_us);
   void follow_buttons(std::uint64_t now_us);
+  [[nodiscard]] std::uint32_t board_buttons() const;
   void press(const Binding& binding, std::uint64_t now_us, bool repeated);
   void release(const Binding& binding);
   void follow_switch();
   void follow_rules(std::uint64_t now_us);
+  void leave_rule_screen();
+  void rescue_rule_screen();
   [[nodiscard]] bool telemetry_idle(std::uint64_t now_us) const;
   void return_home(std::uint64_t now_us);
   void follow_session();
   void store_brightness(std::uint64_t now_us, bool force);
   void step_display(int delta, std::uint64_t now_us);
   void step_leds(int delta, bool toggle);
-  void show_screen(std::uint8_t screen);
-  void post(const DashboardCommand& command);
+  bool show_screen(std::uint8_t screen);
+  void move_to_screen(std::uint8_t screen);
+  void step_screen(int delta, bool wrap);
+  [[nodiscard]] bool rule_covers() const;
+  [[nodiscard]] std::uint8_t chosen_screen() const;
+  bool post(const DashboardCommand& command);
   void release_memory();
   [[nodiscard]] std::uint32_t read_unsigned(telemetry::Handle handle) const;
   [[nodiscard]] std::uint8_t active_screen() const;
@@ -63,6 +74,7 @@ class Controls final {
   const telemetry::ITelemetryReader* reader_{};
   configuration::ConfigurationService* settings_{};
   DashboardTarget* dashboard_{};
+  const keys::Keys* keys_{};
   Plan* plan_{};
   State* state_{};
   std::uint8_t led_percent_{100};

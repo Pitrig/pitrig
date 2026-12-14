@@ -45,10 +45,12 @@ bool Controller::add(lv_obj_t* const container, const std::span<lv_obj_t* const>
     Page& page = pages_[page_count_ + offset];
     page = {};
     page.object = pages[offset];
+    frame::mark_page(page.object);
     page.in_loop = source.in_loop;
     page.loop_while = source.loop_while;
     page.trigger = source.trigger;
     page.duration_ms = source.duration_ms;
+    page.duration_from = source.duration_from;
     page.change_step = source.change_step;
     page.dismiss = source.dismiss;
     page.dismiss_ms = source.dismiss_ms;
@@ -122,6 +124,11 @@ void Controller::clear() {
 }
 
 void Controller::wake() { refresh(false); }
+
+void Controller::set_page_shown(const PageShown callback, void* const context) {
+  page_shown_ = callback;
+  page_shown_context_ = context;
+}
 
 void Controller::evaluate(lv_timer_t* const timer) {
   auto* const controller = static_cast<Controller*>(lv_timer_get_user_data(timer));
@@ -201,26 +208,29 @@ std::uint8_t Controller::next_looping(const Slot& slot, const std::uint8_t from,
   return from;
 }
 
+std::optional<double> Controller::compared(const Page& page) const {
+  const std::optional<double> value = conditions::watch(page.read(page.read_context)).number;
+  if (!value.has_value() || page.change_step <= 0.0F) {
+    return value;
+  }
+  return std::round(*value / page.change_step);
+}
+
 bool Controller::raised(Page& page) {
   if (page.read == nullptr || page.trigger == configuration::SlotTrigger::none) {
     return false;
   }
-  const conditions::Watched watched = conditions::watch(page.read(page.read_context));
-  const std::optional<double>& value = watched.number;
-
   bool fires = false;
   if (page.trigger == configuration::SlotTrigger::value_changed) {
-    if (value.has_value()) {
-      const double compared =
-          page.change_step > 0.0F ? std::round(*value / page.change_step) : *value;
-      fires = page.has_last && compared != page.last_value;
-      page.last_value = compared;
-      page.has_last = true;
-    } else {
-      page.has_last = false;
-    }
+    const std::optional<double> value = compared(page);
+    fires = value.has_value() && page.has_last && *value != page.last_value;
+    page.last_value = value.value_or(page.last_value);
+    page.has_last = value.has_value();
   } else {
-    fires = matches(page);
+    const bool holds = matches(page);
+    fires = holds && (page.duration_from == configuration::SlotDurationFrom::rule_end ||
+                      !page.holding);
+    page.holding = holds;
   }
 
   if (page.dismissed && dismissal_holds(page, fires)) {
@@ -260,16 +270,28 @@ std::uint8_t Controller::selection(const Slot& slot) {
 }
 
 void Controller::refresh(const bool shown_only) {
+  bool revealed = false;
   for (std::size_t index = 0; index < count_; ++index) {
-    const Slot& slot = slots_[index];
-    if (shown_only && !frame::on_shown_screen(slot.container)) {
+    Slot& slot = slots_[index];
+    const bool viewed = frame::in_view(slot.container);
+    if (shown_only && !viewed) {
+      slot.watched = false;
       continue;
     }
+    if (!slot.watched) {
+      rebase(slot);
+    }
+    slot.watched = viewed;
     const std::uint8_t showing = selection(slot);
     for (std::uint8_t offset = 0; offset < slot.page_count; ++offset) {
       const std::uint8_t page = static_cast<std::uint8_t>(slot.first_page + offset);
-      lv_obj_set_hidden(pages_[page].object, page != showing);
+      lv_obj_t* const object = pages_[page].object;
+      revealed = revealed || (viewed && page == showing && lv_obj_is_hidden(object));
+      lv_obj_set_hidden(object, page != showing);
     }
+  }
+  if (revealed && page_shown_ != nullptr) {
+    page_shown_(page_shown_context_);
   }
 }
 

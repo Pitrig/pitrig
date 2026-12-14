@@ -75,7 +75,8 @@ Hardware hardware;
   return io;
 }
 
-[[nodiscard]] esp_lcd_panel_handle_t create_panel(const esp_lcd_panel_io_handle_t io) {
+[[nodiscard]] esp_lcd_panel_handle_t create_panel(const esp_lcd_panel_io_handle_t io,
+                                                  const bool turned) {
   const esp_lcd_rgb_panel_config_t rgb_config = {
       .clk_src = LCD_CLK_SRC_DEFAULT,
       .timings =
@@ -146,7 +147,7 @@ Hardware hardware;
       .flags =
           {
               .use_mipi_interface = false,
-              .mirror_by_cmd = false,
+              .mirror_by_cmd = turned,
               .enable_io_multiplex = false,
           },
   };
@@ -187,7 +188,7 @@ void release() {
   (void)gpio_set_level(kBacklightPin, 0);
 }
 
-driver::Configuration initialize(std::uint8_t) {
+driver::Configuration initialize(std::uint8_t, const bool turned) {
   ESP_LOGI(kTag, "Initializing 480x480 ST7701(S) RGB display");
   if (!configure_backlight()) {
     ESP_LOGE(kTag, "Backlight pin is unavailable");
@@ -199,7 +200,7 @@ driver::Configuration initialize(std::uint8_t) {
     release();
     return {};
   }
-  hardware.panel = create_panel(hardware.io);
+  hardware.panel = create_panel(hardware.io, turned);
   if (hardware.panel == nullptr) {
     ESP_LOGE(kTag, "ST7701 panel did not come up");
     release();
@@ -213,8 +214,8 @@ driver::Configuration initialize(std::uint8_t) {
       .vertical_resolution = kVerticalResolution,
       .buffer_size = kHorizontalResolution * kRenderStripRows,
       .swap_xy = false,
-      .mirror_x = false,
-      .mirror_y = false,
+      .mirror_x = turned,
+      .mirror_y = turned,
       .bus_type = driver::BusType::rgb,
       .color_format = driver::ColorFormat::rgb565,
       .double_buffer = true,

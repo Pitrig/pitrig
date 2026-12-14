@@ -5,6 +5,7 @@
 #include "esp_lvgl_port.h"
 #include "lvgl.h"
 #include "pitrig_features.hpp"
+#include "screen_loop.hpp"
 
 namespace pitrig::dashboard::navigation {
 namespace {
@@ -242,21 +243,16 @@ void Controller::on_gesture(lv_event_t* const event) {
 
 void Controller::step(const int delta, const bool wrap) {
   const std::size_t count = screens_.size();
-  if (count < 2 || !in_loop(active_)) {
+  if (count < 2 || !configuration::screen_in_loop(loop_mask_, active_)) {
     return;
   }
-  for (std::size_t moved = 1; moved < count; ++moved) {
-    if (!wrap && (delta > 0 ? active_ + moved >= count : moved > active_)) {
-      return;
-    }
-    const std::size_t next =
-        delta > 0 ? (active_ + moved) % count : (active_ + count - moved) % count;
-    if (in_loop(next) && screens_[next] != nullptr) {
-      load(next, delta > 0);
-      active_ = next;
-      return;
-    }
+  const std::size_t next =
+      configuration::next_screen_in_loop(loop_mask_, count, active_, delta, wrap);
+  if (next == active_ || screens_[next] == nullptr) {
+    return;
   }
+  load(next, delta > 0);
+  active_ = next;
 }
 
 }

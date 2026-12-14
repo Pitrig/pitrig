@@ -37,6 +37,14 @@ static_assert(LV_GRADIENT_MAX_STOPS >= 3);
   return area;
 }
 
+[[nodiscard]] bool opaque(const State& state) {
+  if (!state.gradient) {
+    return configuration::color_alpha(state.ramp.from) >= LV_OPA_MAX;
+  }
+  return std::all_of(state.grad.stops, state.grad.stops + state.grad.stops_count,
+                     [](const lv_grad_stop_t& stop) { return stop.opa >= LV_OPA_MAX; });
+}
+
 void invalidate(const State& state, const lv_area_t& area) {
   if (area.x2 < area.x1 || area.y2 < area.y1) {
     return;
@@ -89,7 +97,7 @@ void on_draw(lv_event_t* const event) {
 void on_cover_check(lv_event_t* const event) {
   auto* const info = static_cast<lv_cover_check_info_t*>(lv_event_get_param(event));
   const auto& state = *static_cast<const State*>(lv_event_get_user_data(event));
-  if (info->res == LV_COVER_RES_MASKED || state.drawn_length <= 0 ||
+  if (info->res == LV_COVER_RES_MASKED || state.drawn_length <= 0 || !opaque(state) ||
       lv_obj_get_style_opa_recursive(state.fill, LV_PART_MAIN) < LV_OPA_MAX) {
     return;
   }

@@ -158,16 +158,23 @@ waited for scan-out, so it is unchanged.
   is the tear-free mode closest to partial's frame rates. LVGL renders only the
   damage into 60-line internal-RAM strips; an AXI-GDMA channel carries each
   full-width strip into the hidden frame buffer and the CPU copies the narrow
-  ones, while a reconcile task at the flush worker's priority copies the whole
-  previous frame into that buffer on a second channel, in 96-row pieces fired
-  at frame start, and strips wait only for the pieces they overlap. Every DMA
+  ones, while a reconcile task at the flush worker's priority brings the next
+  buffer up to date on a second channel: as soon as a frame is queued it
+  copies from that frame the rows the next buffer has missed, in pieces of at
+  most 96 rows, and strips wait only for the pieces they overlap. The rows are
+  what the worker itself wrote, kept per buffer in 8-row groups, so every
+  write into a buffer is recorded, a frame copies only the rows the two frames
+  before it changed, and the copy runs during the next frame's widget passes;
+  while widened frames are drawn nothing is copied ahead. Every DMA
   wait carries a timeout that retires the engine to a CPU path rather than
   starving the pipeline into the watchdog. Reconciling only the stale
   rectangles was built first and removed — a bookkeeping gap showed as stale
-  fill sectors on arcs, and the whole-frame copy hides behind any frame that
-  renders longer than it copies — as was the DMA2D engine (`esp_async_fbcpy`),
-  which wedges on narrow PSRAM destinations and, rarely but reproducibly, on
-  full-width copies under load. The frame's last strip queues the swap and
+  fill sectors on arcs — and the whole-frame copy that followed, fired at the
+  frame's first strip, kept a dense screen waiting for it after its widget
+  passes: the Endurance 7-inch main screen ran 48 fps. The DMA2D engine
+  (`esp_async_fbcpy`) is rejected: it wedges on narrow PSRAM destinations and,
+  rarely but reproducibly, on full-width copies under load. The frame's last
+  strip queues the swap and
   waits for the previous one to latch: rendering past the panel measured well
   above 60 fps and was rejected by eye, because irregular dropped frames read
   as judder, so the pipeline paces to the panel and every rendered frame is
@@ -259,8 +266,8 @@ widened, whatever the dashboard is really worth.
 settle gate stays shut until eight consecutive frames have covered less than
 half the screen, or four seconds have passed, counted in time rather than
 frames, for a dashboard whose ordinary damage really is the whole screen. While
-it is shut the display keeps drawing whichever mode is believed — both are
-correct — but nothing is measured and nothing is probed. Once open, each mode
+it is shut the display draws what changed and reconciles the rest — right for
+any damage — but nothing is measured and nothing is probed. Once open, each mode
 seeds from the cheapest of its first four frames, because frame cost has a hard
 floor and a one-sided tail. Two events that used to share one threshold are
 told apart: ordinary drift in the winner's cost, by half, only stops the loser
@@ -405,3 +412,34 @@ The feed runs at 60.0 Hz and the panel at 60.4, so about 0.4 refreshes a second
 have nothing new to show on any scheduling. `text_16`, `huge_text_4`,
 `guition-reference` and `round-screen-480` are not light and keep their
 latencies of 40–45 ms.
+
+## Amendment: the T-Display-S3 sends complete frames behind the scan
+
+The T-Display-S3's ST7789 scans its 320 rows along the long side of the
+landscape picture, while the driver wrote that picture line by line across
+them. Both moved at once, so a full redraw showed a diagonal seam in a new
+place every time. The board has no tearing-effect line, but its read pin works:
+the panel answers `GSCAN` with the row it is scanning.
+
+The driver now takes LVGL's strips through `present` in the display interface,
+which carries whether a strip ends the frame, so the driver knows nothing of
+LVGL. Strips go into a PSRAM copy of the frame, full-width ones by DMA while
+LVGL draws the next. After the last one each changed rectangle is turned into
+the panel's row order, 32 rows at a time, and sent once the scan is far enough
+past it, or not yet near it: writing a row is faster than scanning one. Panel
+porches of 4 rows and the fastest frame rate bring a scan to about 8.1 ms,
+where it took 16.4. The time of a row is measured at startup, and a panel whose
+position cannot be read is written without waiting.
+
+Arrival of a value at the board to the changed picture, on 880 fps video and
+24 to 27 changes, with an experimental build of the same design (`±` is the
+standard error):
+
+| | Before | After |
+| --- | ---: | ---: |
+| Full screen, mean over it | 13.8 ± 0.2 ms | 13.7 ± 0.4 ms |
+| Full screen, last part | 20.4 ms | 17.0 ms |
+
+It costs about 22 KB of internal RAM for the two row buffers, about 3.5 KB for
+the copy channel and 106 KB of PSRAM. Frames stop at the panel's rate: the
+`lilygo-lap` lap time draws about 110 frames a second where it drew 200.

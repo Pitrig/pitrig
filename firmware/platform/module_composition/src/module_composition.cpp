@@ -69,7 +69,8 @@ bool start_controls(void* const context) {
   }
   *binding.started =
       binding.module->start(*binding.event_bus, *binding.registry, *binding.telemetry,
-                            *binding.settings, binding.dashboard, *binding.configuration);
+                            *binding.settings, binding.dashboard, binding.keys,
+                            *binding.configuration);
   if (!*binding.started) {
     log::error(kTag, "Button controls did not start");
   }
@@ -115,7 +116,7 @@ bool start(Modules& modules, events::EventBus& event_bus,
            const telemetry::ITelemetryReader& telemetry,
            const led::driver::Driver* const led_driver,
            configuration::ConfigurationService& settings,
-           controls::DashboardTarget* const dashboard,
+           controls::DashboardTarget* const dashboard, const keys::Keys* const keys,
            const configuration::ApplicationConfiguration& configuration) {
   static_assert(static_cast<std::size_t>(Module::lap_timer) == 0);
   static_assert(static_cast<std::size_t>(Module::rgb_leds) == 1);
@@ -159,6 +160,7 @@ bool start(Modules& modules, events::EventBus& event_bus,
       .telemetry = &telemetry,
       .settings = &settings,
       .dashboard = dashboard,
+      .keys = keys,
       .configuration = &configuration,
       .started = &modules.controls_started,
   };

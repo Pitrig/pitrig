@@ -8,11 +8,12 @@ import {
   type PitrigBoardId
 } from '@shared/device'
 import type { SessionDisplayPanel } from '@shared/display-panel'
+import type { SessionDisplayRotation } from '@shared/display-rotation'
 import { DeviceServiceError } from './device-errors'
-import { parseFirmwareUpdateInfo, parseFontAssetInfo, parseImageAssetInfo } from './asset-info-parsers'
-import { parseDeviceInfo, parseDisplayPanel } from './protocol-parsers'
-import { requestResponse, type TrafficCallback } from './serial-request'
-import { readConfiguration } from './pitrig-protocol'
+import { parseFirmwareUpdateInfo, parseFontAssetInfo, parseImageAssetInfo } from './protocol/asset-info-parsers'
+import { parseDeviceInfo, parseDisplayPanel, parseDisplayRotation } from './protocol/protocol-parsers'
+import { requestResponse, type TrafficCallback } from './serial/serial-request'
+import { readConfiguration } from './protocol/pitrig-protocol'
 import { CONTROL_PREFIX } from '@shared/control-protocol'
 
 const PROBE_TIMEOUT_MS = 1_000
@@ -22,6 +23,7 @@ const IMAGE_INFO_REQUEST = `${CONTROL_PREFIX}IMAGE:INFO\n`
 const FONT_INFO_REQUEST = `${CONTROL_PREFIX}FONT:INFO\n`
 const FIRMWARE_INFO_REQUEST = `${CONTROL_PREFIX}FW:INFO\n`
 const PANEL_REQUEST = `${CONTROL_PREFIX}PANEL\n`
+const ROTATION_REQUEST = `${CONTROL_PREFIX}ROTATION\n`
 const LINK_ERRORS: readonly DeviceErrorCode[] = [
   'no_answer',
   'permission_denied',
@@ -72,13 +74,15 @@ export async function probePitrig(
     onTraffic
   )
   const displayPanel = await probeDisplayPanel(port, info.boardId, onTraffic)
+  const displayRotation = await probeDisplayRotation(port, info.boardId, onTraffic)
   return {
     info,
     ...stored,
     ...(fontAssets ? { fontAssets } : {}),
     ...(imageAssets ? { imageAssets } : {}),
     ...(firmware ? { firmware } : {}),
-    ...(displayPanel === undefined ? {} : { displayPanel })
+    ...(displayPanel === undefined ? {} : { displayPanel }),
+    ...(displayRotation === undefined ? {} : { displayRotation })
   }
 }
 
@@ -100,6 +104,30 @@ async function probeDisplayPanel(
       STARTUP_BUSY_MS
     )
     return parseDisplayPanel(line, panels.length)
+  } catch (error) {
+    if (isUnknownCommand(error)) return 'unsupported'
+    if (error instanceof DeviceServiceError && !LINK_ERRORS.includes(error.code)) return undefined
+    throw error
+  }
+}
+
+async function probeDisplayRotation(
+  port: SerialPort,
+  board: PitrigBoardId,
+  onTraffic: TrafficCallback
+): Promise<SessionDisplayRotation | undefined> {
+  if (!BOARD_PROFILES[board].display) return undefined
+  try {
+    const line = await requestResponse(
+      port,
+      ROTATION_REQUEST,
+      `${CONTROL_PREFIX}OK:ROTATION:`,
+      PROBE_TIMEOUT_MS,
+      onTraffic,
+      'not_pitrig',
+      STARTUP_BUSY_MS
+    )
+    return parseDisplayRotation(line)
   } catch (error) {
     if (isUnknownCommand(error)) return 'unsupported'
     if (error instanceof DeviceServiceError && !LINK_ERRORS.includes(error.code)) return undefined

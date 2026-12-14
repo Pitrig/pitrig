@@ -14,7 +14,7 @@ import {
   type DeviceSession
 } from '../../shared/device'
 import { DeviceService } from '../device/device-service'
-import { parseDeviceConfigurationJson } from '../device/configuration-json'
+import { parseDeviceConfigurationJson } from '../device/protocol/configuration-json'
 import { FontAssetService } from '../font-assets/font-asset-service'
 import type { ImageAssetService } from '../image-assets/image-asset-service'
 import type { ImageLibraryService } from '../image-library/image-library-service'

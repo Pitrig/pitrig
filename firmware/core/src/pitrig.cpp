@@ -39,6 +39,26 @@ namespace {
 
 constexpr char kTag[] = "pitrig";
 
+bool display_turned(Application& application) {
+  return application.services.configuration.rotation().value_or(
+             configuration::DisplayRotation::upright) == configuration::DisplayRotation::turned;
+}
+
+bool send_key_buttons(const std::uint32_t held, void* const context) {
+  return static_cast<Application*>(context)->platform.telemetry_transport.send_gamepad_buttons(
+      held);
+}
+
+void start_keys(Application& application, const board_registry::BoardDefinition& board) {
+  if (board.input == nullptr || board.input->keys.count == 0) {
+    return;
+  }
+  if (!application.keys.start(*board.input, display_turned(application), &send_key_buttons,
+                              &application)) {
+    log::warn(kTag, "Board keys unavailable");
+  }
+}
+
 bool initialize_display(Application& application, const board_registry::BoardDefinition& board,
                         const configuration::ApplicationConfiguration& configuration,
                         const std::uint8_t panel) {
@@ -46,16 +66,21 @@ bool initialize_display(Application& application, const board_registry::BoardDef
     log::info(kTag, "Board declares no display; running without a dashboard");
     return false;
   }
+  const bool turned = display_turned(application);
+  if (turned) {
+    log::info(kTag, "Display turned 180 degrees");
+  }
   application.display =
-      display::initialize(*board.display, panel,
+      display::initialize(*board.display, panel, turned,
                           application.services.configuration.settings().display_brightness);
   if (application.display == nullptr) {
     log::error(kTag, "Display did not come up; running without a dashboard");
     return false;
   }
+  const bool has_touch = board.input != nullptr && board.input->initialize != nullptr;
   const bool touch =
-      board.input != nullptr && input::initialize(*board.input, application.display) != nullptr;
-  if (board.input != nullptr && !touch) {
+      has_touch && input::initialize(*board.input, application.display, turned) != nullptr;
+  if (has_touch && !touch) {
     log::warn(kTag, "Touch input unavailable; running without a pointer");
   }
   if (!dashboard_composition::show_startup_screen(application.display, configuration)) {
@@ -109,7 +134,8 @@ bool compose(Application& application, const board_registry::BoardDefinition& bo
   if (!module_composition::start(application.modules, application.services.event_bus,
                                  application.services.telemetry_registry,
                                  application.services.telemetry_state, board.led,
-                                 application.services.configuration, dashboard, configuration)) {
+                                 application.services.configuration, dashboard,
+                                 &application.keys, configuration)) {
     log::error(kTag, "One or more configured modules failed to start");
   }
   if (application.display == nullptr) {
@@ -239,6 +265,7 @@ void run() {
 
   const configuration::ApplicationConfiguration& configuration =
       application.services.configuration.current();
+  start_keys(application, board);
   boot_guard::reached(boot_guard::Phase::display);
   const bool touch = initialize_display(application, board, configuration, panel.panel);
   boot_guard::reached(boot_guard::Phase::assets);

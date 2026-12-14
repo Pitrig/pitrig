@@ -28,11 +28,14 @@ import type {
   SerialPortSummary
 } from './device'
 import type { DeviceDisplayPanelRequest } from './display-panel'
+import type { DeviceDisplayRotationRequest } from './display-rotation'
 import type {
   InstallPluginRequest,
   InstallPluginResult,
+  InstallAppRequest,
   OpenUpdatePageRequest,
   PrepareFirmwareResult,
+  UpdateEverythingStart,
   UpdateStatus
 } from './app-updates'
 import type {
@@ -157,6 +160,7 @@ export interface PitrigApi {
   ) => Promise<DeviceResult<DeviceConfigurationResetResult>>
   rebootDevice: () => Promise<DeviceResult<DeviceState>>
   setDisplayPanel: (request: DeviceDisplayPanelRequest) => Promise<DeviceResult<DeviceState>>
+  setDisplayRotation: (request: DeviceDisplayRotationRequest) => Promise<DeviceResult<DeviceState>>
   listFontLibrary: () => Promise<FontLibrarySnapshot>
   readFontFaces: (request: FontFacesRequest) => Promise<FontFaceBytes[]>
   importFontFace: (
@@ -179,7 +183,9 @@ export interface PitrigApi {
   cancelPitrigInstall: () => Promise<void>
   getUpdateStatus: () => Promise<UpdateStatus>
   checkForUpdates: () => Promise<UpdateStatus>
-  installAppUpdate: () => Promise<boolean>
+  installAppUpdate: (request: InstallAppRequest) => Promise<boolean>
+  takeUpdateEverything: () => Promise<UpdateEverythingStart | undefined>
+  onUpdateEverything: (listener: () => void) => () => void
   openUpdatePage: (request: OpenUpdatePageRequest) => Promise<void>
   prepareReleaseFirmware: () => Promise<PrepareFirmwareResult>
   installSimHubPlugin: (request: InstallPluginRequest) => Promise<InstallPluginResult>

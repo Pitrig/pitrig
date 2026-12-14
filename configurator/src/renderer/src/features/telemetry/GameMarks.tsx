@@ -22,10 +22,10 @@ export function GameMarks({ entry }: { entry: TelemetryCatalogEntry }): React.JS
           key={game}
           className={cn(
             'rounded px-1 text-[9px] leading-4',
-            games.includes(game) ? 'bg-emerald-500/15 text-emerald-400' : 'bg-red-500/10 text-red-400/80'
+            games.includes(game) ? 'bg-emerald-500/15 text-emerald-400' : 'bg-muted text-muted-foreground'
           )}
         >
-          {TELEMETRY_GAMES[game]}
+          {games.includes(game) ? '✓' : '✕'} {TELEMETRY_GAMES[game]}
         </span>
       ))}
     </span>

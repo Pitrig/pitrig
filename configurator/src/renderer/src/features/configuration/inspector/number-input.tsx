@@ -34,6 +34,11 @@ export function NumberInput({
   step,
   title,
   allowZero,
+  disabled,
+  ariaLabel,
+  className,
+  limitAbove,
+  commitOnEnter,
   onChange
 }: {
   id?: string
@@ -43,6 +48,11 @@ export function NumberInput({
   step?: number | 'any'
   title?: string
   allowZero?: boolean
+  disabled?: boolean
+  ariaLabel?: string
+  className?: string
+  limitAbove?: boolean
+  commitOnEnter?: boolean
   onChange: (value: number) => void
 }): React.JSX.Element {
   const [local, change, flush] = useLiveCommit(value, onChange)
@@ -65,13 +75,23 @@ export function NumberInput({
   }, [invalid, typed])
 
   const shown = invalid && announcedFor === typed
+  const commitTyped = (): void => {
+    if (invalid) {
+      setAnnouncedFor(typed)
+      return
+    }
+    if (parsed !== undefined) onChange(parsed)
+    setTyped(undefined)
+  }
   return (
-    <span className="relative block w-full min-w-0">
+    <span className={`relative block min-w-0 ${className ? 'flex-none' : 'w-full'}`}>
       <input
         id={id}
         type="number"
         title={title}
-        className={`${CONTROL} ${invalid ? 'border-red-500!' : ''}`}
+        aria-label={ariaLabel}
+        disabled={disabled}
+        className={`${className ?? CONTROL} ${invalid ? 'border-red-500!' : ''}`}
         value={typed ?? local}
         min={min}
         max={max}
@@ -82,9 +102,15 @@ export function NumberInput({
           const raw = event.target.value
           setTyped(raw)
           const next = roundedOf(raw)
-          if (next !== undefined && !outside(next, limits)) change(next)
+          if (!commitOnEnter && next !== undefined && !outside(next, limits)) change(next)
+        }}
+        onKeyDown={(event) => {
+          if (!commitOnEnter) return
+          if (event.key === 'Enter') commitTyped()
+          if (event.key === 'Escape') setTyped(undefined)
         }}
         onBlur={() => {
+          if (commitOnEnter && !invalid && parsed !== undefined) onChange(parsed)
           setTyped(undefined)
           flush()
         }}
@@ -93,7 +119,7 @@ export function NumberInput({
         <span
           id={messageId}
           role="alert"
-          className="absolute left-0 top-full z-20 mt-0.5 whitespace-nowrap rounded border border-red-500/50 bg-background px-1.5 py-0.5 text-xs text-red-300 shadow"
+          className={`absolute left-0 z-20 whitespace-nowrap ${limitAbove ? 'bottom-full mb-0.5' : 'top-full mt-0.5'} rounded border border-red-500/50 bg-background px-1.5 py-0.5 text-xs text-red-300 shadow`}
         >
           {limitText(limits)}
         </span>

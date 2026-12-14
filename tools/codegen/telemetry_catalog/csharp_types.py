@@ -76,11 +76,31 @@ def csharp_types(computation_names: str, comparison_names: str) -> str:
 
     internal sealed class ProviderSource
     {{
-        public ProviderSource(string property, double scale)
+        public ProviderSource(
+            string property,
+            double scale,
+            bool signed,
+            string speedUnit,
+            string[] games,
+            object[] values)
         {{
             Property = property;
             Scale = scale;
+            Signed = signed;
+            SpeedUnit = speedUnit;
+            Games = games;
+            if (values == null) return;
+            Values = new System.Collections.Generic.Dictionary<double, double>();
+            for (var index = 0; index + 1 < values.Length; index += 2) Values[(double)values[index]] = (double)values[index + 1];
         }}
+
+        public bool Signed {{ get; }}
+
+        public string SpeedUnit {{ get; }}
+
+        public string[] Games {{ get; }}
+
+        public System.Collections.Generic.Dictionary<double, double> Values {{ get; }}
 
         public string Property {{ get; }}
 

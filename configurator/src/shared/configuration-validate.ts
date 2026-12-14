@@ -127,9 +127,7 @@ function validate(
     if (documentPayloadBytes(configuration, document) > limit) {
       return {
         ok: false,
-        error:
-          `The ${t(`documents.labelLower.${document}`)} configuration exceeds ` +
-          `the ${limit}-byte device limit.`
+        error: t('validation.configuration.documentExceedsDeviceLimit', { document: t(`documents.labelLower.${document}`), limit })
       }
     }
   }

@@ -4,6 +4,7 @@ idf_component_register(
          "src/configuration_control_diagnostics.cpp"
          "src/configuration_control_info.cpp"
          "src/configuration_control_panel.cpp"
+         "src/configuration_control_rotation.cpp"
     INCLUDE_DIRS "include"
     REQUIRES configuration freertos transport
     PRIV_REQUIRES boot_guard control_protocol diagnostics_command esp_app_format

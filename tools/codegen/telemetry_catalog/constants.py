@@ -37,6 +37,8 @@ PARAMETER_PATTERN = re.compile(r"\{\{([a-z][a-z0-9_]*)\}\}")
 CANONICAL_NAME_CAPACITY = 40
 
 
+MAXIMUM_TITLE_LENGTH = 44
+
 WHEEL_LABELS = {
     "front_left": "front-left",
     "front_right": "front-right",

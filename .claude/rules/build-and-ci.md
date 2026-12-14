@@ -1,0 +1,78 @@
+---
+paths:
+  - ".github/**"
+  - ".vscode/**"
+  - "firmware/**"
+  - "tools/**"
+---
+
+# Firmware builds, build fragments, CI and VS Code
+
+Firmware is ESP-IDF and C++20. Source the environment with `source tools/idf-env.sh firmware/build-x`
+from the root or `cd firmware && source ../tools/idf-env.sh build-x`: the argument is a **path from
+the current directory**, and a bare name from the root returns 1 and prints both forms. The script
+takes the Python virtualenv that build directory was configured with, because a mismatched
+interpreter makes `idf.py` refuse to build and suggest `fullclean`, which throws the build away.
+Plain `source <idf-path>/export.sh` is enough for a build directory that does not exist yet.
+
+Run from `firmware/`. Each board is a build directory plus a generated sdkconfig; always pass both
+`-DSDKCONFIG` and `-DSDKCONFIG_DEFAULTS` so board defaults are not lost. ESP-IDF applies
+`sdkconfig.defaults.<IDF_TARGET>` on its own.
+
+```bash
+cd firmware && idf.py -B build-t-display -DIDF_TARGET=esp32s3 -DSDKCONFIG=sdkconfig.generated.t-display -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.t-display-s3" build
+cd firmware && idf.py -B build-guition -DIDF_TARGET=esp32s3 -DSDKCONFIG=sdkconfig.generated.guition -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.guition-esp32-4848s040" build
+cd firmware && idf.py -B build-jc1060p470c -DIDF_TARGET=esp32p4 -DSDKCONFIG=sdkconfig.generated.jc1060p470c -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.guition-jc1060p470c" build
+cd firmware && idf.py -B build-devkit -DIDF_TARGET=esp32s3 -DSDKCONFIG=sdkconfig.generated.devkit -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.esp32s3-devkit" build
+```
+
+Flash and monitor use the same `-B` build directory: `idf.py -B build-t-display -p <port> flash monitor`.
+Switching boards switches `IDF_TARGET`; `esp32p4` uses `dependencies.lock.esp32p4`. A clean checkout
+runs `reconfigure` **twice** before `build`, because the vendored `esp_lvgl_port` is patched during
+configure, after ESP-IDF has collected requirements. The DevKitC-1 has no display and drives four
+LED outputs like every other board.
+
+`configurator/package.json` versions the desktop application and names the release tag;
+`firmware/version.txt` is the board's own, read into `PROJECT_VER` and reported by `@PR:INFO` and
+the OTA status.
+
+`check_debug_isolation.py --check` records the `#if PITRIG_DEBUG` hooks production firmware carries
+and fails when the set changes; run it without `--check` to accept a deliberate change (ADR 0028).
+`check_pinned_dependencies.py` fails on a dependency, action, image or tool version not pinned to
+one exact version, on a lock file component no `idf_component.yml` pins, and on a pnpm workspace
+without the seven-day and trust rules (ADR 0042).
+
+Fragments appended to `SDKCONFIG_DEFAULTS` select what a build trades; the figures are in
+[docs/runtime-performance.md](../../docs/runtime-performance.md), ADR 0027 and ADR 0032:
+
+| Fragment | Selects | What it changes |
+| --- | --- | --- |
+| `sdkconfig.defaults.debug` | `CONFIG_PITRIG_DEBUG` | observation only — `@PR:DIAG` and the overlay — never product behaviour (ADR 0028) |
+| `sdkconfig.defaults.render-partial` | `PITRIG_DISPLAY_RENDER_PARTIAL`, P4 | the fastest mode, accepting the seam; `CONFIG_PITRIG_DISPLAY_RENDER_FULL_STRIPS`, the tear-free strip mode, is the default |
+| `sdkconfig.defaults.color-24bit` | `CONFIG_PITRIG_DISPLAY_COLOR_24BIT`, P4 | RGB888 end to end; the render strips move to external RAM |
+| `sdkconfig.defaults.vsync-lock` | `CONFIG_PITRIG_DISPLAY_VSYNC_LOCK`, P4 | frames scheduled from the telemetry burst (ADR 0032); off by default |
+| `sdkconfig.defaults.uncapped` | `CONFIG_PITRIG_DISPLAY_UNCAPPED`, P4 | no pacing hold; a measurement option, not a shipping one |
+| `sdkconfig.defaults.jit` | `CONFIG_PITRIG_DISPLAY_JIT`, P4 | the experiment vsync-lock superseded, kept for comparison |
+| `sdkconfig.defaults.jtag-fallback` | `CONFIG_PITRIG_USB_SERIAL_JTAG_FALLBACK`, P4 | the link moves to the USB-Serial-JTAG port when native USB has no host (ADR 0029); for a board without its native connector, never a release |
+
+**CI** ([.github/workflows/build.yml](../../.github/workflows/build.yml)) runs on a push to `release` and
+on demand: `checks` (`check_pinned_dependencies.py` before anything is installed, the six
+generators with `--check`, `check_debug_isolation.py --check`, the configurator's typecheck and
+lint), `simhub-plugin` (the Release DLL built on `windows-latest` against
+a SimHub pinned by digest, and checked for the development build's `*.Debug.cs` types),
+`configurator` (electron-builder on Windows only; macOS is built locally with `pnpm run package`; the
+installer carries the DLL and copies it into SimHub through `configurator/installer/simhub-plugin.nsh`),
+`firmware` (four boards in `espressif/idf:v6.0.2`, pinned by digest), then a **draft** release with the installers, the
+Windows `latest.yml` and blockmap the configurator updates itself from (ADR 0037), the DLL and
+four OTA images, its notes written by `tools/release_notes.py` from the files actually built
+and the version's `CHANGELOG.md` entry. Packages are checked for debug traces (an `app.asar` grep);
+nothing is signed. Actions are pinned by commit
+SHA and tool versions are exact (ADR 0042); the token only reads, except in the release job.
+
+**VS Code** ([.vscode/tasks.json](../../.vscode/tasks.json)) carries eleven `Pitrig: Build …` tasks,
+`Pitrig: Build All Firmware` (sequential, esp32s3 first), `Pitrig: Flash` / `Monitor` /
+`Flash and Monitor` over a picked build directory, `Pitrig: Check Generated Contracts` and
+`Regenerate Contracts`, and `Configurator: …` / `Debugger: …` for both Electron applications; there
+is deliberately no default build task. The port is chosen, not
+typed: `tools/pick-serial-port.py` lists the ports present, stars the flashable one, offers `auto`,
+and `PITRIG_PORT` overrides the prompt.

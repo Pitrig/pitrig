@@ -3,7 +3,9 @@
 #include "control_plan.hpp"
 #include "control_state.hpp"
 #include "controls.hpp"
+#include "keys.hpp"
 #include "led_control_events.hpp"
+#include "screen_loop.hpp"
 
 namespace pitrig::controls {
 namespace {
@@ -18,11 +20,26 @@ constexpr std::uint32_t kButtonMask = (1U << kButtonCount) - 1U;
 
 }
 
+std::uint32_t Controls::board_buttons() const {
+  if (keys_ == nullptr) {
+    return 0;
+  }
+  const std::uint32_t held = keys_->held();
+  std::uint32_t buttons{};
+  for (std::size_t button = 0; button < kButtonCount; ++button) {
+    if ((held & plan_->board_keys[button]) != 0) {
+      buttons |= 1U << button;
+    }
+  }
+  return buttons;
+}
+
 void Controls::follow_buttons(const std::uint64_t now_us) {
   const std::int64_t arrival = reader_->last_arrival_us();
   const bool stale =
       arrival <= 0 || now_us - static_cast<std::uint64_t>(arrival) > kStaleInputUs;
-  const std::uint32_t buttons = stale ? 0U : read_unsigned(plan_->buttons) & kButtonMask;
+  const std::uint32_t buttons =
+      ((stale ? 0U : read_unsigned(plan_->buttons)) | board_buttons()) & kButtonMask;
   const std::uint32_t pressed = buttons & ~state_->held;
   const std::uint32_t released = state_->held & ~buttons;
   state_->held = buttons;
@@ -68,9 +85,9 @@ void Controls::press(const Binding& binding, const std::uint64_t now_us, const b
   };
   switch (binding.action) {
     case ControlAction::next_screen:
-      return step(CommandKind::step_screen, 1);
+      return step_screen(1, binding.wrap);
     case ControlAction::previous_screen:
-      return step(CommandKind::step_screen, -1);
+      return step_screen(-1, binding.wrap);
     case ControlAction::next_page:
       return step(CommandKind::step_page, 1);
     case ControlAction::previous_page:
@@ -91,17 +108,17 @@ void Controls::press(const Binding& binding, const std::uint64_t now_us, const b
   }
   switch (binding.action) {
     case ControlAction::show_screen:
-      show_screen(binding.screen);
+      move_to_screen(binding.screen);
       break;
     case ControlAction::hold_screen:
       if (state_->hold_screen == kNone) {
-        state_->hold_return = active_screen();
+        state_->hold_return = chosen_screen();
       }
       state_->hold_screen = binding.screen;
-      show_screen(binding.screen);
+      move_to_screen(binding.screen);
       break;
     case ControlAction::home_screen:
-      show_screen(plan_->home_screen);
+      move_to_screen(plan_->home_screen);
       break;
     case ControlAction::show_page:
       post({.kind = CommandKind::show_page, .slot = binding.slot, .page = binding.page});
@@ -129,11 +146,43 @@ void Controls::release(const Binding& binding) {
       state_->hold_screen != binding.screen) {
     return;
   }
-  if (active_screen() == binding.screen) {
-    show_screen(state_->hold_return);
+  if (chosen_screen() == binding.screen) {
+    move_to_screen(state_->hold_return);
   }
   state_->hold_screen = kNone;
   state_->hold_return = kNone;
+}
+
+bool Controls::rule_covers() const {
+  return state_->rule_screen != kNone && active_screen() == state_->rule_screen &&
+         !configuration::screen_in_loop(plan_->loop_mask, state_->rule_screen);
+}
+
+std::uint8_t Controls::chosen_screen() const {
+  return rule_covers() ? state_->rule_return : active_screen();
+}
+
+void Controls::move_to_screen(const std::uint8_t screen) {
+  if (screen == kNone || !rule_covers()) {
+    show_screen(screen);
+    return;
+  }
+  if (screen != state_->rule_screen) {
+    state_->rule_return = screen;
+  }
+}
+
+void Controls::step_screen(const int delta, const bool wrap) {
+  if (!rule_covers()) {
+    post({.kind = CommandKind::step_screen,
+          .delta = static_cast<std::int8_t>(delta),
+          .wrap = wrap});
+    return;
+  }
+  if (configuration::screen_in_loop(plan_->loop_mask, state_->rule_return)) {
+    state_->rule_return = static_cast<std::uint8_t>(configuration::next_screen_in_loop(
+        plan_->loop_mask, plan_->screen_count, state_->rule_return, delta, wrap));
+  }
 }
 
 void Controls::step_display(const int delta, const std::uint64_t now_us) {

@@ -7,7 +7,7 @@ idf_component_register(
   PRIV_REQUIRES board_registry boot_guard communication configuration
                 configuration_contract dashboard_composition
                 display display_color esp_timer event_bus external_memory firmware_update
-                font_assets image_assets input logger nvs_config_storage
+                font_assets image_assets input keys logger nvs_config_storage
                 partition_asset_storage
                 module_composition pitrig_config telemetry
                 telemetry_transport performance track_map value_smoothing)

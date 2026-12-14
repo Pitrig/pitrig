@@ -12,7 +12,8 @@ import { GROUP_ICONS } from './icons'
 import { CheckboxField, ColorField, IdField, SelectField } from './fields'
 import { FontFamilyField } from './font-fields'
 import { Button } from '@/components/ui/button'
-import { dashboardFontFootprint, findFontEntry, kilobytes, useFontLibraryStore } from '@/features/font-library/font-library-store'
+import { dashboardFontFootprint, findFontEntry, useFontLibraryStore } from '@/features/font-library/font-library-store'
+import { kilobytes } from '@shared/byte-size'
 
 export function ScreenEditor({ configuration }: { configuration: DeviceConfiguration }): React.JSX.Element {
   const activeScreenIndex = useDashboardEditorStore((state) => state.activeScreenIndex)

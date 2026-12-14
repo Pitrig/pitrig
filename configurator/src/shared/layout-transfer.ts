@@ -1,8 +1,10 @@
-import { childArraysOf, widgetsOf } from './configuration-access'
+import { boardKeyCount, boardKeyOf } from './board-keys'
+import { arrayOf, childArraysOf, widgetsOf } from './configuration-access'
 import { type ApplicationConfiguration, type WidgetConfiguration, type WidgetPlacement, type WidgetType } from './configuration-schema'
 import { BOARD_PROFILES, type PitrigBoardId } from './device'
 import { scaleAxis, scaleWidgetFields } from './layout-transfer-fields'
 import { repairArcThickness, repairFrameInset } from './layout-transfer-repairs'
+import { t } from './ui-text'
 
 export interface DisplaySize {
   width: number
@@ -31,6 +33,7 @@ export type LayoutTransferNoteKind =
   | 'dashboard_dropped'
   | 'led_pin_moved'
   | 'led_pin_cleared'
+  | 'board_key_cleared'
 
 export interface LayoutTransferNote {
   kind: LayoutTransferNoteKind
@@ -76,7 +79,7 @@ function carryOutputs(
     const pin = output.pin ?? -1
     if (offered.includes(pin)) continue
     const free = offered.find((candidate) => !taken.has(candidate))
-    const name = output.id || `output ${index + 1}`
+    const name = output.id || t('dashboard.transfer.outputNumber', { number: index + 1 })
     if (free === undefined) {
       delete output.pin
       note({ kind: 'led_pin_cleared', screenIndex: 0, widgetId: name, from: pin })
@@ -85,6 +88,25 @@ function carryOutputs(
     output.pin = free
     taken.add(free)
     note({ kind: 'led_pin_moved', screenIndex: 0, widgetId: name, from: pin, to: free })
+  }
+}
+
+function carryKeys(
+  configuration: ApplicationConfiguration,
+  board: PitrigBoardId,
+  note: (entry: LayoutTransferNote) => void
+): void {
+  const count = boardKeyCount(board)
+  for (const button of configuration.inputs?.buttons ?? []) {
+    const sources = arrayOf(button.sources)
+    const kept = sources.filter((source) => (boardKeyOf(source.id) ?? 0) <= count)
+    if (kept.length === sources.length) continue
+    for (const source of sources) {
+      const key = boardKeyOf(source.id) ?? 0
+      if (key > count) note({ kind: 'board_key_cleared', screenIndex: 0, from: key })
+    }
+    if (kept.length > 0) button.sources = kept
+    else delete button.sources
   }
 }
 
@@ -103,6 +125,7 @@ export function transferConfiguration(
     if (notes.length < MAXIMUM_NOTES) notes.push(entry)
   }
   carryOutputs(next, target.board, note)
+  carryKeys(next, target.board, note)
 
   if (to === undefined) {
     if (next.dashboard !== undefined) {

@@ -17,6 +17,7 @@ import {
 } from '../configuration-schema'
 import { allWidgetsOf, arrayOf, pagesOf, screensOf } from '../configuration-access'
 import { PAGE_ACTIONS, SCREEN_ACTIONS, SLOT_ACTIONS } from '../control-actions'
+import { boardKeyCount, boardKeyOf, isBoardInput } from '../board-keys'
 import { t } from '../ui-text'
 import { findBoundError } from './ranges'
 import { badBinding, badEnum, badList, type UnknownNames } from './values'
@@ -158,4 +159,17 @@ export function findControlsError(
   unknownNames: UnknownNames = 'reject'
 ): string | undefined {
   return findInputsError(configuration) ?? findDashboardControlsError(configuration, unknownNames)
+}
+
+export function findBoardKeyDraftError(configuration: ApplicationConfiguration): string | undefined {
+  const count = boardKeyCount(configuration.board)
+  for (const button of arrayOf(configuration.inputs?.buttons)) {
+    for (const { id } of arrayOf(button.sources)) {
+      const key = boardKeyOf(id)
+      if (isBoardInput(id) && (key === undefined || key < 1 || key > count)) {
+        return t('validation.controls.boardKeyMissing', { key: key ?? id ?? '' })
+      }
+    }
+  }
+  return undefined
 }

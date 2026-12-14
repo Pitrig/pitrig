@@ -86,7 +86,7 @@ export function InsertScreenDialog(): React.JSX.Element | null {
       setError(
         room === 0
           ? t('templates.insertScreenDialog.thisDashboardAlreadyHoldsMaximum', { mAXIMUM_SCREENS: MAXIMUM_SCREENS })
-          : `Only ${room} more screen${room === 1 ? '' : 's'} fit; that would add ${indices.length}.`
+          : t('templates.insertScreenDialog.onlyCountMoreScreensFit', { count: room, adding: indices.length })
       )
       return
     }

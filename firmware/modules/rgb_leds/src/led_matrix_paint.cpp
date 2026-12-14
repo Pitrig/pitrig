@@ -25,33 +25,85 @@ namespace {
   }
 }
 
-[[nodiscard]] std::size_t frame_of(const configuration::LedSpriteConfiguration& sprite,
-                                   const configuration::LedEffect& effect,
-                                   const std::optional<double> value, const std::uint64_t elapsed_us) {
+struct Frames {
+  std::size_t from{};
+  std::size_t to{};
+  std::uint8_t level{};
+};
+
+[[nodiscard]] Frames held(const std::size_t frame) { return {frame, frame, 0}; }
+
+[[nodiscard]] Frames frames_of(const configuration::LedSpriteConfiguration& sprite,
+                               const configuration::LedEffect& effect,
+                               const std::optional<double> value, const std::uint64_t elapsed_us) {
   const std::size_t last = sprite.frame_count - 1U;
   if (value.has_value() && effect.sprite_scaled) {
     const float fraction = conditions::range_fraction(*value, effect.range);
-    return std::min<std::size_t>(static_cast<std::size_t>(fraction * sprite.frame_count), last);
+    return held(std::min<std::size_t>(static_cast<std::size_t>(fraction * sprite.frame_count), last));
   }
   if (value.has_value()) {
     const double rounded = std::round(*value);
-    return rounded <= 0 ? 0 : static_cast<std::size_t>(std::min<double>(rounded, last));
+    return held(rounded <= 0 ? 0 : static_cast<std::size_t>(std::min<double>(rounded, last)));
   }
   if (effect.sprite_loop && sprite.frame_count > 1) {
-    return static_cast<std::size_t>((elapsed_us / effect_period_us(effect)) % sprite.frame_count);
+    const std::uint64_t period = effect_period_us(effect);
+    const auto from = static_cast<std::size_t>((elapsed_us / period) % sprite.frame_count);
+    if (!effect.sprite_blend) {
+      return held(from);
+    }
+    return {from, (from + 1U) % sprite.frame_count,
+            static_cast<std::uint8_t>((elapsed_us % period) * 255U / period)};
   }
-  return std::min<std::size_t>(effect.sprite_frame, last);
+  return held(std::min<std::size_t>(effect.sprite_frame, last));
 }
 
-[[nodiscard]] std::array<led::Color, configuration::kLedPaletteSize> palette_of(
-    const configuration::LedSpriteConfiguration& sprite, const std::optional<led::Color> tint) {
-  std::array<led::Color, configuration::kLedPaletteSize> palette{};
-  for (std::uint8_t index = 0; index < sprite.palette_count; ++index) {
-    const std::uint32_t rgb = sprite.palette[index].color;
-    palette[index] = tint.has_value() && rgb != 0 ? *tint : led::Color::from_rgb(rgb);
+class Inks final {
+ public:
+  Inks(const configuration::LedSpriteConfiguration& sprite, const std::optional<led::Color> tint,
+       const Frames& frames, const std::size_t frame_size)
+      : pixels_(configuration::text_view(sprite.pixels)),
+        from_(frames.from * frame_size),
+        to_(frames.to * frame_size),
+        size_(frame_size),
+        level_(frames.level),
+        count_(sprite.palette_count) {
+    for (std::uint8_t index = 0; index < count_; ++index) {
+      const std::uint32_t rgb = sprite.palette[index].color;
+      palette_[index] = tint.has_value() && rgb != 0 ? *tint : led::Color::from_rgb(rgb);
+    }
   }
-  return palette;
-}
+
+  [[nodiscard]] bool fits() const {
+    return from_ + size_ <= pixels_.size() && to_ + size_ <= pixels_.size();
+  }
+
+  [[nodiscard]] std::optional<led::Color> at(const std::size_t pixel) const {
+    const int start = ink(from_ + pixel);
+    const int end = ink(to_ + pixel);
+    if (start >= 0 && end >= 0) {
+      return palette_[start].mixed(palette_[end], level_);
+    }
+    const int shown = level_ < 128U ? start : end;
+    if (shown < 0) {
+      return std::nullopt;
+    }
+    return palette_[shown];
+  }
+
+ private:
+  [[nodiscard]] int ink(const std::size_t digit) const {
+    const int index = configuration::led_palette_digit(pixels_[digit]);
+    return index >= 0 && index < count_ ? index : -1;
+  }
+
+  std::string_view pixels_;
+  std::size_t from_;
+  std::size_t to_;
+  std::size_t size_;
+  std::uint8_t level_;
+  std::uint8_t count_;
+  std::array<led::Color, configuration::kLedPaletteSize> palette_{};
+};
 
 }
 
@@ -83,21 +135,34 @@ void paint_sprite(const Panel& panel, const configuration::LedSpriteConfiguratio
     return;
   }
   const std::size_t area = static_cast<std::size_t>(sprite->width) * sprite->height;
-  const std::string_view pixels = configuration::text_view(sprite->pixels);
-  const std::size_t base = frame_of(*sprite, effect, value, elapsed_us) * area;
-  if (base + area > pixels.size()) {
+  const Inks inks{*sprite, tint, frames_of(*sprite, effect, value, elapsed_us), area};
+  if (!inks.fits()) {
     return;
   }
-  const std::array<led::Color, configuration::kLedPaletteSize> palette = palette_of(*sprite, tint);
   const int origin_x = (panel.area.width - sprite->width) / 2;
   const int origin_y = (panel.area.height - sprite->height) / 2;
   for (std::uint8_t y = 0; y < sprite->height; ++y) {
     for (std::uint8_t x = 0; x < sprite->width; ++x) {
-      const int index = configuration::led_palette_digit(pixels[base + y * sprite->width + x]);
-      if (index < 0 || index >= sprite->palette_count) {
-        continue;
+      const std::optional<led::Color> color = inks.at(static_cast<std::size_t>(y) * sprite->width + x);
+      if (color.has_value()) {
+        panel.set(origin_x + x, origin_y + y, *color);
       }
-      panel.set(origin_x + x, origin_y + y, palette[index]);
+    }
+  }
+}
+
+void paint_rainbow(const Panel& panel, const configuration::LedEffect& effect,
+                   const std::uint64_t elapsed_us) {
+  const std::uint64_t period = effect_period_us(effect);
+  const float phase = static_cast<float>(elapsed_us % period) / static_cast<float>(period);
+  const int diagonals = panel.area.width + panel.area.height - 1;
+  for (int y = 0; y < panel.area.height; ++y) {
+    for (int x = 0; x < panel.area.width; ++x) {
+      int rank = effect.mirrored ? std::abs(2 * (x + y) - (diagonals - 1)) : x + y;
+      if (effect.inverted) {
+        rank = diagonals - 1 - rank;
+      }
+      panel.set(x, y, wheel(phase - static_cast<float>(rank) / static_cast<float>(diagonals)));
     }
   }
 }
@@ -109,17 +174,15 @@ void paint_strip_sprite(const Surface& surface,
   if (sprite == nullptr || sprite->width == 0 || sprite->height == 0) {
     return;
   }
-  const std::string_view pixels = configuration::text_view(sprite->pixels);
-  const std::size_t base = frame_of(*sprite, effect, value, elapsed_us) * sprite->width;
-  if (base + sprite->width > pixels.size()) {
+  const Inks inks{*sprite, tint, frames_of(*sprite, effect, value, elapsed_us), sprite->width};
+  if (!inks.fits()) {
     return;
   }
-  const std::array<led::Color, configuration::kLedPaletteSize> palette = palette_of(*sprite, tint);
   const std::size_t shown = std::min<std::size_t>(sprite->width, surface.size());
   for (std::size_t lamp = 0; lamp < shown; ++lamp) {
-    const int index = configuration::led_palette_digit(pixels[base + lamp]);
-    if (index >= 0 && index < sprite->palette_count) {
-      surface.set(lamp, palette[index]);
+    const std::optional<led::Color> color = inks.at(lamp);
+    if (color.has_value()) {
+      surface.set(lamp, *color);
     }
   }
 }

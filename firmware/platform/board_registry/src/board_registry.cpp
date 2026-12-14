@@ -10,6 +10,7 @@
 #include "guition_input_driver.hpp"
 #elif !CONFIG_PITRIG_FACTORY_BOARD_ESP32S3_DEVKIT
 #include "t_display_s3_display_driver.hpp"
+#include "t_display_s3_input_driver.hpp"
 #endif
 
 namespace pitrig::board_registry {
@@ -105,9 +106,10 @@ const BoardDefinition& factory_board() {
               .uart_supported = true,
               .native_usb_cdc_supported = true,
               .default_transport = configuration::TelemetryTransportId::native_usb_cdc,
+              .key_count = input::drivers::t_display_s3::get().keys.count,
           },
       .display = &display::drivers::t_display_s3::get(),
-      .input = nullptr,
+      .input = &input::drivers::t_display_s3::get(),
       .led = &led::drivers::ws2812_rmt::get(),
       .factory_configuration_json =
           {

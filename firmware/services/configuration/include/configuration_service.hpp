@@ -13,6 +13,7 @@
 #include "configuration_storage.hpp"
 #include "device_settings.hpp"
 #include "display_panel.hpp"
+#include "display_rotation.hpp"
 
 namespace pitrig::configuration {
 
@@ -116,10 +117,15 @@ class ConfigurationService {
   [[nodiscard]] bool save_settings(const DeviceSettings& settings);
 
   [[nodiscard]] std::uint8_t panel_count() const { return validation_profile_.display.panel_count; }
+  [[nodiscard]] std::uint8_t key_count() const { return validation_profile_.key_count; }
   [[nodiscard]] std::optional<PanelChoice> panel() const;
   [[nodiscard]] bool choose_panel(PanelChoice choice);
   [[nodiscard]] bool confirm_panel(std::uint8_t panel);
   [[nodiscard]] bool try_next_panel();
+
+  [[nodiscard]] bool has_display() const { return validation_profile_.display.width > 0; }
+  [[nodiscard]] std::optional<DisplayRotation> rotation() const;
+  [[nodiscard]] bool choose_rotation(DisplayRotation rotation);
 
   [[nodiscard]] ValidationFailure stage(ConfigurationDocument document,
                                         std::span<const std::uint8_t> payload);
@@ -155,7 +161,7 @@ class ConfigurationService {
   void load_settings();
 
   IConfigurationStorage* storage_{};
-  mutable std::mutex panel_lock_;
+  mutable std::mutex board_record_lock_;
   mutable std::mutex settings_lock_;
   bool settings_reset_{};
   FactoryPayloads factory_payloads_{};

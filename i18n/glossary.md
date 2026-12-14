@@ -12,6 +12,7 @@ introduces it.
 | widget | віджет | widżet | 위젯 | Widget (das) | widget (el) |
 | screen / page / slot | екран / сторінка / слот | ekran / strona / slot | 화면 / 페이지 / 슬롯 | Bildschirm / Seite / Slot | pantalla / página / slot |
 | display panel (the board's physical LCD) | панель дисплея | panel wyświetlacza | 디스플레이 패널 | Display-Panel (das) | panel LCD |
+| display orientation / turn (the display 180°) | орієнтація дисплея / повернути | orientacja wyświetlacza / obrócić | 디스플레이 방향 / 회전 | Display-Ausrichtung / drehen | orientación del panel LCD / girar |
 | layer / group | шар / група | warstwa / grupa | 레이어 / 그룹 | Ebene / Gruppe | capa / grupo |
 | shared layer | спільний шар | warstwa wspólna | 공유 레이어 | gemeinsame Ebene | capa compartida |
 | template | шаблон | szablon | 템플릿 | Vorlage | plantilla |
@@ -50,9 +51,17 @@ introduces it.
 | upload / download | передати / завантажити | przesłać / pobrać | 업로드 / 다운로드 | übertragen / herunterladen | enviar / descargar |
 | Remove / Delete | Вилучити / Видалити | Usuń | 제거 / 삭제 | Entfernen / Löschen | Quitar / Eliminar |
 | tap / tap zone | дотик / зона дотику | dotknięcie / strefa dotyku | 탭 / 탭 영역 | Tippen / Tippbereich | toque / zona táctil |
+| board button (a key on the board itself) | кнопка на платі | przycisk na płytce | 보드의 버튼 | Taste am Board | botón de la placa |
 | PC | комп’ютер | komputer | PC | PC | PC |
 | invalid | недійсний | nieprawidłowy | 잘못된 | ungültig | no válido |
 | lap / gear | коло / передача | okrążenie / bieg | 랩 / 기어 | Runde / Gang | vuelta / marcha |
+| frame (of an animation) | кадр | klatka | 프레임 | Frame (der) | fotograma |
+| fill / no fill (of a box) | заповнення / без заповнення | wypełnienie / bez wypełnienia | 채우기 있음 / 채우기 없음 | Füllung / ohne Füllung | relleno / sin relleno |
+| border (of a box) | рамка | obramowanie | 테두리 | Kontur | borde |
+| board default | типове для плати | domyślne dla płytki | 보드 기본값 | Board-Vorgabe | predeterminado de la placa |
+| Updates (the header button) | Оновлення | Aktualizacje | 업데이트 | Updates | Actualizaciones |
+| imported (a font, beside bundled) | імпортований | zaimportowana | 가져옴 | importiert | importada |
+| font weight names (Thin … Black, Italic) | Тонкий … Наджирний, курсив | Cienki … Ciężki, kursywa | Thin … Black, Italic | Thin … Black, Italic | Fina … Ultranegrita, cursiva |
 
 ## Style
 

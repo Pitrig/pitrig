@@ -285,3 +285,21 @@ limiter uncovered the full bar under it half the time. The ground is now laid
 before the blink is decided, in the firmware and the preview alike, and the
 presets give their flashing layers a black one. No bundled template had a
 ground and a blink together, so none of them changes how it looks.
+
+**Schema 29, version kept — pictures fade, a panel's rainbow runs diagonally.** Sixteen
+frames is all an eight-by-eight picture holds, so a flag that crosses the panel
+moves almost a lamp a frame, and at 110 ms a frame that reads as steps. The
+optional `sprite_blend`, on unless a layer turns it off, fades each looping frame
+into the next on the 16 ms LED clock; a pixel clear in either frame changes half
+way instead. On a panel the rainbow takes its hue from the diagonal, `x + y`,
+rather than from the row-by-row lamp order, flowing from the top left, back with
+`inverted` and from the middle diagonal with `mirrored`; strips are unchanged.
+Every rainbow gives each of its six colours, and each quarter of the hue
+between two of them, the same share of the turn, and crosses a share at an even
+pace in OKLab after the lamp gamma, so no colour or blend is wider than another
+and nothing pauses. The colours are a WS2812B lamp's: the datasheet's middle
+dominant wavelengths, 622.5, 523.5 and 466 nm, on the CIE 1931 locus, at its
+middle intensities, 405, 690 and 190 mcd. Spaced by OKLab distance alone, the
+first version, blue took twice its share and the yellow-green blend half of it.
+A stored document lacking the field fades, and only a layer that turns it off is
+refused by an earlier firmware and configurator.

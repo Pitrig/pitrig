@@ -12,7 +12,8 @@
 <p align="center">
   <b><a href="https://www.pitrig.com/flash">Flash a board</a></b> ·
   <b><a href="https://www.pitrig.com/download">Download the configurator</a></b> ·
-  <b><a href="https://www.pitrig.com/docs">Guides</a></b>
+  <b><a href="https://www.pitrig.com/docs">Guides</a></b> ·
+  <b><a href="https://discord.gg/er2VUvXr4M">Discord</a></b>
 </p>
 
 Turn an off-the-shelf ESP32 board into a sim racing dashboard. Flash it from your
@@ -38,8 +39,8 @@ whatever is already on the board.
 **2. Design the dashboard.** Install the configurator, connect the board over the
 same cable, and start from one of the five bundled dashboards or an empty
 screen. Drag widgets, bind them to telemetry, preview the result, and save to the
-board. macOS does not yet get signed packages, so run
-`xattr -dr com.apple.quarantine` on the app once after installing.
+board. Releases carry the configurator for Windows only;
+on macOS, build it with `pnpm run package`.
 
 **3. Connect SimHub.** On Windows the configurator's installer adds the Pitrig
 plugin to SimHub: restart SimHub, enable Pitrig telemetry when it asks, and
@@ -127,6 +128,7 @@ serial console, telemetry bench, firmware upload and raw document editing.
 ## Contact
 
 Questions, bug reports and hardware requests: [contact.pitrig@gmail.com](mailto:contact.pitrig@gmail.com).
+Chat with other Pitrig users and ask quick questions on [Discord](https://discord.gg/er2VUvXr4M).
 
 ## Licence
 

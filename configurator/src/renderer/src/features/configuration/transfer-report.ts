@@ -116,6 +116,15 @@ export function transferReportLines(result: LayoutTransferResult): string[] {
     )
   }
 
+  const keys = notes.filter((note) => note.kind === 'board_key_cleared')
+  if (keys.length > 0) {
+    lines.push(
+      t('dashboard.transfer.keysCleared', {
+        list: list(keys.map((note) => t('controls.boardKeys.key', { number: note.from ?? 0 })))
+      })
+    )
+  }
+
   const off = notes.filter((note) => note.kind === 'widget_off_display')
   if (off.length > 0) {
     lines.push(

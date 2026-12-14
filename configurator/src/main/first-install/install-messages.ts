@@ -49,6 +49,9 @@ export function describeFailure(failure: InstallFailure, erased: boolean): strin
         expected: detail('expected')
       })
     case 'revision_unsupported':
+      if (failure.details.chipTooNew) {
+        return t('firmware.firstInstall.chipNotSupportedYet', { revision: detail('revision') })
+      }
       return t('firmware.firstInstall.revisionUnsupported', {
         chip: detail('chip'),
         revision: detail('revision'),

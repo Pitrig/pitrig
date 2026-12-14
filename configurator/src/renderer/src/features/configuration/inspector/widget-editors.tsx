@@ -1,17 +1,18 @@
 import { Plus, Trash2 } from 'lucide-react'
 import { ConditionsEditor } from './ConditionsEditor'
-import { SlotPagesEditor } from './SlotPagesEditor'
-import { SlotHomeField } from './slot-controls'
+import { SlotPagesEditor } from './slots/SlotPagesEditor'
+import { SlotHomeField } from './slots/slot-controls'
 import { pagesOf, widgetsOf } from '@shared/configuration-access'
+import { fieldBounds } from '@shared/validate/ranges'
 import { type ImageWidgetConfiguration, MAXIMUM_TEXT_SOURCES, SHAPE_KIND_VALUES, type ShapeWidgetConfiguration, type SlotWidgetConfiguration, TEXT_ALIGNMENT_VALUES, type TextWidgetConfiguration } from '@shared/configuration-schema'
-import { DEFAULT_WIDGET_FONT_SIZE_PX, type WidgetSelection, mutateSelectedWidget } from '../dashboard-editor'
+import { DEFAULT_IMAGE_FRAME_MS, DEFAULT_WIDGET_FONT_SIZE_PX, type WidgetSelection, mutateSelectedWidget } from '../dashboard-editor'
 import { SourceEditor } from './SourceEditor'
-import { TelemetryBindingField } from './TelemetryBindingField'
+import { TelemetryBindingField } from './telemetry-picker/TelemetryBindingField'
 import { authored } from './authored'
 import { Group } from './Group'
 import { t } from '@shared/ui-text'
 import { GROUP_ICONS } from './icons'
-import { ColorField, Hint, NumberField, OptionalColorField, SelectField, TextField } from './fields'
+import { CheckboxField, ColorField, Hint, NumberField, OptionalColorField, SelectField, TextField } from './fields'
 import { FontEditor } from './font-fields'
 import { ContainerEditor } from './section-editors'
 import { BoxEditor, TitleEditor } from './styling-editors'
@@ -35,6 +36,38 @@ export function RemoveButton({ label, disabled, onClick }: { label: string; disa
   )
 }
 
+function FramePlayback({ frames, widget, update }: { frames: number; widget: ImageWidgetConfiguration; update: (mutation: (next: ImageWidgetConfiguration) => void) => void }): React.JSX.Element {
+  const playing = widget.sprite_loop ?? false
+  return (
+    <>
+      <CheckboxField
+        label={t('modules.effectEditor.playFrames')}
+        hint={t('inspector.hints.image.loop')}
+        checked={playing}
+        modified={authored(widget.sprite_loop, false)}
+        onReset={() => update((next) => {
+          delete next.sprite_loop
+          delete next.speed_ms
+        })}
+        onChange={(checked) => update((next) => {
+          if (!checked) {
+            delete next.sprite_loop
+            delete next.speed_ms
+            return
+          }
+          next.sprite_loop = true
+          delete next.sprite_frame
+        })}
+      />
+      {playing ? (
+        <NumberField label={t('modules.effectEditor.frameHolds')} suffix="ms" value={widget.speed_ms ?? DEFAULT_IMAGE_FRAME_MS} {...fieldBounds('image', 'speed_ms')} modified={authored(widget.speed_ms, DEFAULT_IMAGE_FRAME_MS)} onReset={() => update((next) => { delete next.speed_ms })} onChange={(value) => update((next) => { next.speed_ms = value })} />
+      ) : (
+        <NumberField label={t('modules.effectEditor.frame')} hint={t('inspector.hints.image.frame')} value={widget.sprite_frame ?? 0} min={0} max={frames - 1} modified={authored(widget.sprite_frame, 0)} onReset={() => update((next) => { delete next.sprite_frame })} onChange={(value) => update((next) => { next.sprite_frame = Math.min(frames - 1, Math.max(0, Math.round(value))) })} />
+      )}
+    </>
+  )
+}
+
 export function ImageEditor({ selection, widget }: { selection: WidgetSelection; widget: ImageWidgetConfiguration }): React.JSX.Element {
   const update = (mutation: (next: ImageWidgetConfiguration) => void): void => mutateSelectedWidget(selection, (next) => mutation(next as ImageWidgetConfiguration))
   const session = useDeviceStore((state) => state.session)
@@ -51,31 +84,33 @@ export function ImageEditor({ selection, widget }: { selection: WidgetSelection;
   const image = widget.image ?? ''
   return (
     <>
-      <Group id="Image" title={t('firmware.firmwarePage.image')} icon={GROUP_ICONS.image} summary={widget.image || t('inspector.widgetEditors.unassigned')}>
+      <Group id="Image" title={t('canvas.toolPalette.image')} icon={GROUP_ICONS.image} summary={widget.image || t('inspector.widgetEditors.unassigned')}>
         <SelectField label={t('inspector.widgetEditors.bitmap')} hint={t('inspector.hints.image.image')} block value={widget.image ?? ''} options={choices} modified={authored(widget.image, '')} onReset={() => update((next) => { delete next.image })} onChange={(value) => update((next) => { if (value) next.image = value; else delete next.image })} />
         {names.length === 0 ? <Hint>{t('inspector.widgetEditors.addImagesFirst')}</Hint> : null}
         {widget.image && !inLibrary && !onBoard ? <Hint>{t('inspector.widgetEditors.imageIsNowhere', { image })}</Hint> : null}
         {widget.image && inLibrary && !onBoard && session ? <Hint>{t('inspector.widgetEditors.imageNotOnBoardYet', { image })}</Hint> : null}
         {widget.image && !inLibrary && onBoard ? <Hint>{t('inspector.widgetEditors.imageOnlyOnBoard', { image })}</Hint> : null}
-        {known ? <p className="text-muted-foreground">{`${known.width} × ${known.height} · ${known.format}${sheet ? ` · ${frames} frames` : ''}`}</p> : null}
+        {known ? <p className="text-muted-foreground">{`${known.width} × ${known.height} · ${known.format}${sheet ? ` · ${t('inspector.widgetEditors.countFrames', { count: frames })}` : ''}`}</p> : null}
         {sheet ? (
           <>
             <TelemetryBindingField label={t('inspector.widgetEditors.frameFrom')} hint={t('inspector.hints.image.frameSource')} value={frameBinding} onReset={() => update((next) => { delete next.sprite_frame_source })} onChange={(value) => update((next) => {
               if (!value) { delete next.sprite_frame_source; return }
               next.sprite_frame_source = { ...next.sprite_frame_source, binding: value }
               delete next.sprite_frame
+              delete next.sprite_loop
+              delete next.speed_ms
             })} />
-            {frameBinding ? null : (
-              <NumberField label={t('modules.effectEditor.frame')} hint={t('inspector.hints.image.frame')} value={widget.sprite_frame ?? 0} min={0} max={frames - 1} modified={authored(widget.sprite_frame, 0)} onReset={() => update((next) => { delete next.sprite_frame })} onChange={(value) => update((next) => { next.sprite_frame = Math.min(frames - 1, Math.max(0, Math.round(value))) })} />
-            )}
+            {frameBinding ? null : <FramePlayback frames={frames} widget={widget} update={update} />}
           </>
         ) : null}
-        {!sheet && (widget.sprite_frame !== undefined || widget.sprite_frame_source !== undefined) ? (
+        {!sheet && (widget.sprite_frame !== undefined || widget.sprite_frame_source !== undefined || widget.sprite_loop !== undefined || widget.speed_ms !== undefined) ? (
           <div className="flex items-start gap-1">
             <Hint>{t('inspector.widgetEditors.imageHasASingleFrame', { image: widget.image ?? '' })}</Hint>
             <RemoveButton label={t('inspector.propertyRow.clearLabel', { label: t('modules.effectEditor.frame') })} onClick={() => update((next) => {
               delete next.sprite_frame
               delete next.sprite_frame_source
+              delete next.sprite_loop
+              delete next.speed_ms
             })} />
           </div>
         ) : null}

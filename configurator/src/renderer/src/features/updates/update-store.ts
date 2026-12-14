@@ -5,7 +5,7 @@ import { operationErrorMessage } from '@/features/device/bridge-errors'
 import { confirmAction } from '@/components/ui/confirm-store'
 import { useFirmwareUpdateStore } from '@/features/firmware-update/firmware-update-store'
 import { updateBoard } from '@/features/firmware-update/board-update-store'
-import { flushKeptDraft } from '@/features/device/use-draft-keeper'
+import { flushKeptDraft } from '@/features/device/draft/use-draft-keeper'
 import { t } from '@shared/ui-text'
 
 interface UpdateStore {
@@ -24,9 +24,9 @@ export const useUpdateStore = create<UpdateStore>((set) => ({
   dismiss: (key) => set((current) => ({ dismissed: [...current.dismissed, key] }))
 }))
 
-export async function installAppUpdate(): Promise<boolean> {
+export async function installAppUpdate(resume = false): Promise<boolean> {
   flushKeptDraft()
-  return window.pitrig.installAppUpdate()
+  return window.pitrig.installAppUpdate({ resume })
 }
 
 export function subscribeToUpdates(): () => void {
@@ -54,7 +54,9 @@ export async function checkForUpdates(): Promise<void> {
   }
 }
 
-export async function updateBoardFromRelease(): Promise<void> {
+export async function updateBoardFromRelease(
+  problem?: () => Promise<string | undefined>
+): Promise<void> {
   if (useUpdateStore.getState().preparing) return
   useUpdateStore.setState({ preparing: true, feedback: undefined })
   let prepared: PrepareFirmwareResult
@@ -67,6 +69,11 @@ export async function updateBoardFromRelease(): Promise<void> {
   }
   if (!prepared.ok) {
     useUpdateStore.setState({ feedback: { kind: 'error', message: prepared.error.message } })
+    return
+  }
+  const blocked = await problem?.()
+  if (blocked !== undefined) {
+    useUpdateStore.setState({ feedback: { kind: 'error', message: blocked } })
     return
   }
   useFirmwareUpdateStore.getState().setSource(prepared.value)

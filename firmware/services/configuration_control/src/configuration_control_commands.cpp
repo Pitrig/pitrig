@@ -13,13 +13,19 @@ namespace pitrig::configuration {
 namespace {
 
 [[nodiscard]] bool changes_the_device(const std::span<const std::uint8_t> command) {
-  constexpr std::array<std::string_view, 4> kWriting{"APPLY:", "SET:", "RESET", "PANEL:"};
+  constexpr std::array<std::string_view, 5> kWriting{"APPLY:", "SET:", "RESET", "PANEL:",
+                                                     "ROTATION:"};
   for (const std::string_view word : kWriting) {
     if (command.size() >= word.size() && std::equal(word.begin(), word.end(), command.begin())) {
       return true;
     }
   }
   return false;
+}
+
+[[nodiscard]] bool names(const std::span<const std::uint8_t> command, const std::string_view word) {
+  return command.size() >= word.size() && std::equal(word.begin(), word.end(), command.begin()) &&
+         (command.size() == word.size() || command[word.size()] == ':');
 }
 
 }
@@ -162,10 +168,14 @@ void ConfigurationControl::handle(const std::span<const std::uint8_t> line) {
   }
 
   constexpr std::string_view kPanel = "PANEL";
-  if (command.size() >= kPanel.size() &&
-      std::equal(kPanel.begin(), kPanel.end(), command.begin()) &&
-      (command.size() == kPanel.size() || command[kPanel.size()] == ':')) {
+  if (names(command, kPanel)) {
     handle_panel(command.subspan(kPanel.size()));
+    return;
+  }
+
+  constexpr std::string_view kRotation = "ROTATION";
+  if (names(command, kRotation)) {
+    handle_rotation(command.subspan(kRotation.size()));
     return;
   }
 

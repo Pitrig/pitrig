@@ -26,17 +26,23 @@ export interface KeptDraft {
   settings?: unknown
 }
 
+export interface UnreadableDraft {
+  kind: 'unreadable'
+  setAside: boolean
+  path: string
+}
+
 export type DraftKeeperRead =
   | { kind: 'none' }
   | { kind: 'draft'; draft: KeptDraft; tries: number }
-  | { kind: 'unreadable' }
+  | UnreadableDraft
 
 export interface DraftKeeperApi {
   keep: (request: KeptDraftRequest) => Promise<boolean>
   keepNow: (request: KeptDraftRequest) => boolean
   read: () => Promise<DraftKeeperRead>
   clear: () => Promise<void>
-  markUnreadable: () => Promise<boolean>
+  markUnreadable: () => Promise<UnreadableDraft>
   survived: () => void
 }
 

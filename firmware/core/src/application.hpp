@@ -12,6 +12,7 @@
 #include "firmware_update_service.hpp"
 #include "font_asset_service.hpp"
 #include "image_asset_service.hpp"
+#include "keys.hpp"
 #include "module_composition.hpp"
 #include "nvs_config_storage.hpp"
 #include "partition_asset_storage.hpp"
@@ -59,6 +60,7 @@ struct Application {
   ApplicationServices services;
   module_composition::Modules modules;
   communication::Composition communication{services.telemetry_registry};
+  keys::Keys keys;
   lv_display_t* display{};
   transport::ITransport* telemetry_transport{};
   std::optional<display_color::Correction> color_correction;

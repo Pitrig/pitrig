@@ -83,8 +83,16 @@ export function selectedUnit(
   const scale = number ? (transform.scale ?? 1) : 1
   const offset = number ? (transform.offset ?? 0) : 0
   return presets.find(
-    (preset) => !preset.followed && preset.scale === scale && preset.offset === offset
+    (preset) => !preset.followed && nearlyEqual(preset.scale, scale) && nearlyEqual(preset.offset, offset)
   )
+}
+
+const PRESET_MATCH_TOLERANCE = 0.001
+
+function nearlyEqual(expected: number, actual: number): boolean {
+  if (expected === actual) return true
+  if (expected === 0 || actual === 0) return false
+  return Math.abs(expected - actual) <= PRESET_MATCH_TOLERANCE * Math.max(Math.abs(expected), Math.abs(actual))
 }
 
 export function applyUnit(

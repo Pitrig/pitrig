@@ -54,7 +54,10 @@ Animation curves and triggers are excluded rather than missing. LVGL's `lv_anim`
 would cost nothing to reach, but an authored animation invalidates its widget on
 every frame for as long as it runs, and the render skip that keeps a dense
 dashboard at 60 fps is worth more than a fade. Motion comes from telemetry:
-`dashboard.smoothing`, `blink_ms`, and a sprite frame read from a source.
+`dashboard.smoothing`, `blink_ms`, and a sprite frame read from a source. A
+sprite sheet may also play its own frames ([ADR 0018](adr/0018-uploaded-image-assets.md)):
+`sprite_loop` redraws the picture alone, not the widgets around it, so it is
+meant for small ones.
 
 ### 4. Multiple screens and navigation
 

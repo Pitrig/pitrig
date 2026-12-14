@@ -1,6 +1,7 @@
 #include "value_text.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <cstdint>
 #include <iterator>
 #include <string_view>
@@ -11,6 +12,18 @@
 
 namespace pitrig::dashboard::value_text {
 namespace {
+
+constexpr float kScaleThatNeedsADecimal = 0.316227766F;
+
+[[nodiscard]] std::uint8_t unit_decimals(const float scale) {
+  std::uint8_t decimals = 0;
+  for (float size = std::fabs(scale);
+       size < kScaleThatNeedsADecimal && decimals < transformers::number_transform::kMaximumDecimals;
+       size *= 10.0F) {
+    ++decimals;
+  }
+  return decimals;
+}
 
 [[nodiscard]] bool plain_float_text(const float value,
                                     std::array<char, telemetry::kTelemetryTextCapacity>& output) {
@@ -179,6 +192,7 @@ void convert_unit(const configuration::UnitSet& units, const telemetry::Telemetr
   if (const configuration::UnitChoice* const choice = configuration::choice_for(units, code)) {
     transform.number.scale = choice->scale;
     transform.number.offset = choice->offset;
+    transform.number.decimals = std::max(transform.number.decimals, unit_decimals(choice->scale));
   }
 }
 

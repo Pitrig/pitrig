@@ -4,7 +4,7 @@ import { transferReportLines } from '@/features/configuration/transfer-report'
 import { describeAssets } from '@/features/dashboard-files/open-dashboard'
 import { useOpenReportStore } from '@/features/dashboard-files/open-report-store'
 import { useDeviceStore } from '@/features/device/device-store'
-import { hasUnsavedWork } from '@/features/device/unsaved-work'
+import { hasUnsavedWork } from '@/features/device/draft/unsaved-work'
 import {
   collectFontRequirements,
   missingFontFamilies

@@ -5,7 +5,7 @@ import { t } from '@shared/ui-text'
 import { Button } from '@/components/ui/button'
 import { useBoardActivityReason } from '@/features/device/board-activity'
 import { useDeviceStore } from '@/features/device/device-store'
-import { useDraftState } from '@/features/device/draft-state'
+import { useDraftState } from '@/features/device/draft/draft-state'
 import { readConfigurationFromBoard, type ActionFeedback } from '../configuration-actions'
 import { FeedbackNote } from './FeedbackNote'
 

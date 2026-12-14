@@ -41,7 +41,7 @@ export class AppUpdateTracker {
   install(): boolean {
     if (!this.updater || this.status.state !== 'ready') return false
     this.updater.quitAndInstall(true, true)
-    return true
+    return this.get().state === 'ready'
   }
 
   private attach(updater: AppUpdater): AppUpdater {

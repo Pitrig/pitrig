@@ -49,7 +49,7 @@ bool Controls::plan_matches(const telemetry::ITelemetryRegistry& registry,
   if (candidate == nullptr) {
     return false;
   }
-  build_plan(configuration.dashboard, registry, *candidate);
+  build_plan(configuration, registry, *candidate);
   const bool same = *candidate == *plan_;
   candidate->~Plan();
   heap_caps_free(candidate);
@@ -59,7 +59,7 @@ bool Controls::plan_matches(const telemetry::ITelemetryRegistry& registry,
 bool Controls::start(events::EventBus& event_bus, const telemetry::ITelemetryRegistry& registry,
                      const telemetry::ITelemetryReader& reader,
                      configuration::ConfigurationService& settings,
-                     DashboardTarget* const dashboard,
+                     DashboardTarget* const dashboard, const keys::Keys* const keys,
                      const configuration::ApplicationConfiguration& configuration) {
   if (running_.load()) {
     return true;
@@ -79,8 +79,9 @@ bool Controls::start(events::EventBus& event_bus, const telemetry::ITelemetryReg
     release_memory();
     return false;
   }
-  build_plan(configuration.dashboard, registry, *plan_);
+  build_plan(configuration, registry, *plan_);
   event_bus_ = &event_bus;
+  keys_ = keys;
   reader_ = &reader;
   settings_ = &settings;
   dashboard_ = dashboard;
@@ -170,16 +171,22 @@ std::uint8_t Controls::active_screen() const {
   return dashboard_ == nullptr ? 0 : dashboard_->active_screen();
 }
 
-void Controls::post(const DashboardCommand& command) {
-  if (dashboard_ != nullptr && !dashboard_->post(command)) {
-    log::warn(kTag, "Dashboard command dropped");
+bool Controls::post(const DashboardCommand& command) {
+  if (dashboard_ == nullptr) {
+    return false;
   }
+  if (!dashboard_->post(command)) {
+    log::warn(kTag, "Dashboard command dropped");
+    return false;
+  }
+  if (command.kind == CommandKind::show_screen || command.kind == CommandKind::step_screen) {
+    state_->rule_request = kNone;
+  }
+  return true;
 }
 
-void Controls::show_screen(const std::uint8_t screen) {
-  if (screen != kNone) {
-    post({.kind = CommandKind::show_screen, .screen = screen});
-  }
+bool Controls::show_screen(const std::uint8_t screen) {
+  return screen != kNone && post({.kind = CommandKind::show_screen, .screen = screen});
 }
 
 }

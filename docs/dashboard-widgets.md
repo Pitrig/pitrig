@@ -19,7 +19,8 @@ it is worth setting to something the dashboard means rather than leaving as the
 generated default. A screen with `in_loop: false` stays out of the order swipes
 and next or previous screen move through: a swipe on it does nothing, and only a
 screen rule, a `goto_screen` tap or the return home shows it, which keeps an idle
-screen out of reach mid-race. The first screen and the home screen stay in.
+screen out of reach mid-race. While a screen rule shows it, screen buttons choose the
+screen underneath, which appears when the rule ends. The first screen and the home screen stay in.
 
 `dashboard.shared_layers` holds up to four widget trees that several screens
 draw (ADR 0048). A layer names its screens in `screens`, each with an optional
@@ -117,6 +118,7 @@ priority. See [ADR 0021](adr/0021-widget-groups-and-slots.md).
 | `source` | object | Telemetry binding the trigger watches. Required by both triggers. |
 | `conditions` | array ≤4 | `op`, `value`. First match raises the page. For `trigger: conditions` only. |
 | `duration_ms` | 0..10000 | How long the page stays up after its event fires. Required by `value_changed`; with `conditions`, 0 holds the page only while a rule matches. |
+| `duration_from` | `rule_end`, `rule_start` | Where a `conditions` page counts `duration_ms` from. `rule_end`, the default, holds the page while a rule matches and for `duration_ms` after. `rule_start` holds it for `duration_ms` from the moment a rule starts to match, takes it down then even if the rule still matches, and raises it again only after the rules stop matching and match again. `rule_start` needs `trigger: conditions` and `duration_ms` above 0. |
 | `change_step` | ≥ 0 | What `value_changed` counts as a change: the value divided by it and rounded must move, so 1 watches whole degrees. 0, the default, counts every change. |
 | `dismiss` | `next_event`, `timed`, `session` | How long a raised page stays away once a button dismisses it: until its trigger fires anew, for `dismiss_ms`, or until the board restarts or a session starts again. |
 | `dismiss_ms` | 0..600000 | How long a `timed` dismissal lasts. Required by `timed`, rejected by the others. |
@@ -126,7 +128,9 @@ one seen, which is what makes a momentary aid such as ABS or traction control
 readable without naming a threshold. The comparison is exact, so it suits
 booleans and discrete levels rather than a float that drifts. The first reading
 is what a change is measured against rather than a change in itself, so a slot
-does not flash its alerts at startup.
+does not flash its alerts at startup. While a screen is hidden its slots do not
+watch their pages; when it shows again they start from the values of that
+moment, so what happened while it was hidden raises nothing.
 
 These rules are deliberately separate from the styling `conditions` every widget
 has: which page a slot shows and how a widget is painted are different questions
@@ -359,7 +363,9 @@ conversions, tyre pressure starting in psi, and writes nothing else. Its "as in
 SimHub" choice writes `unit` instead, a units field such as `units.temperature`:
 the conversion that field's value picks replaces `scale` and `offset`, so the
 number follows the unit SimHub shows while every rule stays in the catalog's
-unit. `significant` keeps at most that many digits by dropping decimals as the
+unit. A unit whose numbers come out more than about three times smaller than the
+catalog's shows at least one decimal, more than about thirty times smaller at least
+two: bar keeps two, psi and gallons one. `significant` keeps at most that many digits by dropping decimals as the
 value grows: `decimals: 2` with `significant: 3` gives 5.23, 23.5 and 235. The
 transform accepts every numeric binding and also a text binding whose source
 parses as a plain number. A source that does not parse renders the placeholder,
@@ -466,11 +472,14 @@ the table cannot state.
 - `shape` and `image` bind no telemetry of their own, except that an image
   whose asset is a **sprite sheet** draws one frame: `sprite_frame` picks it
   outright, or `sprite_frame_source` picks it from telemetry, rounded and
-  clamped to the frames the sheet holds. It is the only widget property whose
-  valid range comes from an uploaded asset rather than from the contract, and
-  a frame past the sheet is a composition error. An `alpha8` asset carries
-  coverage and no colour, so there `recolor` *is* the colour: omitted it draws
-  white, and `recolor_opa` does not apply.
+  clamped to the frames the sheet holds. `sprite_loop` plays the frames in turn
+  instead, one every `speed_ms`, and is ignored with a source or a single
+  frame. Each change redraws the whole picture, so a playing picture is kept
+  small. `sprite_frame` is the only widget property whose valid range comes from
+  an uploaded asset rather than from the contract, and a frame past the sheet is
+  a composition error, except while `sprite_loop` plays it. An `alpha8` asset
+  carries coverage and no colour, so there `recolor` *is* the colour: omitted it
+  draws white, and `recolor_opa` does not apply.
 - `track_map` binds nothing: the SimHub plugin sends the outline and every
   car's place on the lap ([ADR 0043](adr/0043-track-map.md)). The track is
   fitted inside the inner box less a margin of half the widest of the line,

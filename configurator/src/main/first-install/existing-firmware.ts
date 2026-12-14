@@ -12,7 +12,7 @@ import { BOARD_INSTALL } from '../../shared/first-install'
 import { usbPortKind, type UsbPortKind } from '../../shared/usb-ports'
 import { probePitrig } from '../device/device-probe'
 import type { InstallClaim } from '../device/install-claim'
-import { closePort, openPort } from '../device/serial-port-lifecycle'
+import { closePort, openPort } from '../device/serial/serial-port-lifecycle'
 
 const PROBE_MS: Record<UsbPortKind, number> = {
   pitrig: 3_000,

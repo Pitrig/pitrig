@@ -82,6 +82,8 @@ function typeChecks(widget: WidgetConfiguration, label: string): Check[] {
         badEnum(widget.kind, SHAPE_KIND_VALUES, label, 'kind'),
         badBoolean(widget.clip_children, label, 'clip_children')
       ]
+    case 'image':
+      return [badBoolean(widget.sprite_loop, label, 'sprite_loop')]
     case 'bar':
       return [
         badEnum(widget.orientation, BAR_ORIENTATION_VALUES, label, 'orientation'),

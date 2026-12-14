@@ -10,6 +10,14 @@ import { PropertyRow, type PropertyMeta } from './PropertyRow'
 import { usePopoverAnchor } from '@/components/ui/popover-anchor'
 import { t } from '@shared/ui-text'
 
+const GROUP_LABELS: Record<(typeof ICON_GROUPS)[number], string> = {
+  Car: t('inspector.iconPicker.groupCar'),
+  Timing: t('inspector.iconPicker.groupTiming'),
+  Weather: t('inspector.iconPicker.groupWeather'),
+  Alerts: t('inspector.iconPicker.groupAlerts'),
+  Marks: t('inspector.iconPicker.groupMarks')
+}
+
 const GRID_WIDTH_PX = 240
 const GRID_HEIGHT_PX = 288
 const SEARCH_RESULT_LIMIT = 120
@@ -40,7 +48,7 @@ function IconGroups(choice: IconChoice): React.JSX.Element {
     <>
       {ICON_GROUPS.map((group) => (
         <div key={group} className="mb-2 last:mb-0">
-          <p className="mb-1 text-[10px] uppercase tracking-wide text-muted-foreground">{group}</p>
+          <p className="mb-1 text-[10px] uppercase tracking-wide text-muted-foreground">{GROUP_LABELS[group]}</p>
           <div className="grid grid-cols-8 gap-1">
             {ICON_GLYPHS.filter((icon) => icon.group === group).map((icon) => (
               <IconButton key={icon.name} icon={icon} {...choice} />

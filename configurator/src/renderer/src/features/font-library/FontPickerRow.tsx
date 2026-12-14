@@ -4,13 +4,8 @@ import { Badge } from '@/components/ui/badge'
 import { FaceSpecimen } from './FaceSpecimen'
 import { previewFontFamily } from './font-face-store'
 import { isIconFace } from './icon-face'
-import { kilobytes } from './font-library-store'
-
-const ORIGIN_LABELS: Readonly<Record<FontLibraryEntry['origin'], string>> = {
-  bundled: 'Bundled',
-  imported: 'Imported',
-  google: 'Google Fonts'
-}
+import { fontOriginLabel } from './font-labels'
+import { kilobytes } from '@shared/byte-size'
 
 export function FontPickerRow({
   entry,
@@ -55,7 +50,7 @@ export function FontPickerRow({
           <span className="text-[0.65rem] text-muted-foreground">{kilobytes(entry.bytes)}</span>
         ) : null}
         <Badge variant="outline" className="text-[0.65rem]">
-          {ORIGIN_LABELS[entry.origin]}
+          {fontOriginLabel(entry.origin)}
         </Badge>
       </span>
     </button>

@@ -3,6 +3,7 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <span>
 
 #include "application_configuration.hpp"
@@ -13,6 +14,8 @@ namespace pitrig::dashboard::slots {
 
 class Controller final {
  public:
+  using PageShown = void (*)(void* context);
+
   Controller() = default;
   ~Controller();
   Controller(const Controller&) = delete;
@@ -25,6 +28,8 @@ class Controller final {
                          const frame::ModifierReaders& modifier_readers);
 
   [[nodiscard]] bool start();
+
+  void set_page_shown(PageShown callback, void* context);
 
   void wake();
 
@@ -51,6 +56,7 @@ class Controller final {
     frame::ValueReadCallback read{};
     void* read_context{};
     std::uint16_t duration_ms{};
+    configuration::SlotDurationFrom duration_from{};
     float change_step{};
     double last_value{};
     bool has_last{};
@@ -61,6 +67,7 @@ class Controller final {
     std::uint32_t dismissed_at{};
     bool dismissed{};
     bool rearmed{};
+    bool holding{};
   };
 
   struct Slot {
@@ -73,6 +80,7 @@ class Controller final {
     std::uint8_t held_page{kNoPage};
     std::uint32_t home_after_ms{};
     std::uint32_t touched{};
+    bool watched{true};
   };
 
   static void evaluate(lv_timer_t* timer);
@@ -81,6 +89,8 @@ class Controller final {
   void refresh(bool shown_only);
   void advance(std::size_t index);
   [[nodiscard]] bool raised(Page& page);
+  [[nodiscard]] std::optional<double> compared(const Page& page) const;
+  void rebase(const Slot& slot);
   [[nodiscard]] bool matches(const Page& page) const;
   [[nodiscard]] bool looping(const Page& page) const;
   void settle(Slot& slot) const;
@@ -97,6 +107,8 @@ class Controller final {
   std::array<Page, configuration::kMaximumSlotWidgets * configuration::kMaximumSlotPages> pages_{};
   std::size_t page_count_{};
   lv_timer_t* timer_{};
+  PageShown page_shown_{};
+  void* page_shown_context_{};
 };
 
 }

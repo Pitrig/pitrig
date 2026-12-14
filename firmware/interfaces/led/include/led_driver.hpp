@@ -16,6 +16,7 @@ inline constexpr std::uint8_t kInvalidChannel = 0xFF;
 
 struct Handle {
   std::uint8_t index{kInvalidChannel};
+  bool dma{};
 
   [[nodiscard]] constexpr bool valid() const { return index != kInvalidChannel; }
 };

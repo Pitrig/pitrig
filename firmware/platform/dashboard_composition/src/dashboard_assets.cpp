@@ -221,7 +221,8 @@ bool images_available(const configuration::ApplicationConfiguration& configurati
     const image_assets::ImageAsset* const asset = find_installed(image_assets, widget.image);
     const std::size_t frames =
         asset != nullptr ? asset->frame_count : state.images.frame_count(widget.image);
-    if (frames == 0 || widget.sprite_frame >= frames) {
+    if (frames == 0 || (!dashboard::image_widget::plays_frames(widget, frames) &&
+                        widget.sprite_frame >= frames)) {
       return false;
     }
     if (widget.sprite_frame_source_present && frames < 2) {

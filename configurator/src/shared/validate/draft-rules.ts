@@ -9,6 +9,7 @@ import { allWidgetsOf, pagesOf } from '../configuration-access'
 import { documentFonts } from '../document-fonts'
 import { t } from '../ui-text'
 import { MINIMUM_GRAPH_PLOT_WIDTH_PX, graphPlotReserve } from '../widget-box'
+import { findBoardKeyDraftError } from './controls'
 import { findFontBudgetError } from './fonts'
 import { labelOfDevice, labelOfEffect } from './hardware'
 import { findTransportDraftError } from './transport'
@@ -116,6 +117,7 @@ export function findDraftError(
     findDashboardDraftError(configuration, site) ??
     findHardwareDraftError(configuration) ??
     findTransportDraftError(configuration) ??
+    findBoardKeyDraftError(configuration) ??
     findFontBudgetError(documentFonts(configuration)) ??
     findRealError(configuration)
   )

@@ -81,8 +81,9 @@ The configuration is transferred and stored as three independent documents. Each
 | `kLedPanelMaskCapacity` | 65 | Panel mask storage including the terminator (64 usable digits). Four pixels to a digit covers the whole 16 by 16 panel a matrix may have, and an eight by eight one spends sixteen characters on saying where a layer shows. |
 | `kMaximumLedColorRules` | 4 | Colour rules one layer may carry. Four is the normal, caution, warning and limit band kMaximumWidgetConditions covers for a widget, and a rule costs every layer of every device the room to hold one, which is why it is stated separately rather than shared. |
 | `kLedTextCapacity` | 32 | Static text a text effect may carry including the terminator (31 usable bytes). |
-| `kMaximumInputButtons` | 16 | Logical buttons PC inputs can drive. They reach the board as the bits of input.buttons, so this is also how many of that field's bits mean anything. |
-| `kMaximumInputSources` | 4 | PC inputs one logical button answers to, so a wheel button and a keyboard key can press the same one. |
+| `kMaximumInputButtons` | 16 | Logical buttons PC inputs and board keys can drive. PC inputs reach the board as the bits of input.buttons, so this is also how many of that field's bits mean anything. |
+| `kMaximumInputSources` | 4 | Inputs one logical button answers to, PC inputs and board keys together, so a wheel button and a key on the board can press the same one. |
+| `kMaximumBoardKeys` | 32 | Keys a board may carry itself, such as the two beside the T-Display-S3's USB connector. Key N is also button N of the board's USB gamepad, whose 32 buttons set this bound. |
 | `kMaximumSwitchPositions` | 12 | Positions of the one multi-position switch, the most a rotary switch on a rim offers. Position N reaches the board as the value N of input.switch. |
 | `kInputNameCapacity` | 24 | Bytes for a logical button's name, terminator included. |
 | `kInputSourceCapacity` | 96 | Bytes for one PC input as SimHub names it, terminator included. A joystick button carries the device's whole product name, which is what sizes this. |
@@ -129,6 +130,7 @@ The configuration is transferred and stored as three independent documents. Each
 | `IndicatorShape` | `strip`, `arc` | How the lamps are laid out. strip runs them along the widget's orientation; arc spaces them around a sector, which is the rev ring a round dashboard is built on. A strip reads orientation, an arc reads the ring geometry, and each ignores the other's. |
 | `ControlAction` | `next_screen`, `previous_screen`, `show_screen`, `hold_screen`, `home_screen`, `next_page`, `previous_page`, `show_page`, `hold_page`, `dismiss_page`, `display_brighter`, `display_dimmer`, `leds_brighter`, `leds_dimmer`, `leds_toggle` | What a logical button does. The screen actions move the dashboard, hold_screen only while the button stays down, and home_screen returns to the controls' home screen. The page actions work on one named slot the same way, and dismiss_page sends away the page an event raised there. The display steps its backlight by a tenth between 10 and 100 % and remembers it across restarts; the LED actions scale every output by a tenth or switch them all off and on again until the next restart. |
 | `SlotDismiss` | `next_event`, `timed`, `session` | How long a raised page stays away once a button dismisses it. next_event brings it back the next time its trigger fires anew: a value that changes again, or a comparison that stops holding and then holds again. timed keeps it away for dismiss_ms whatever happens. session keeps it away until the board restarts or the game starts a new session. |
+| `SlotDurationFrom` | `rule_end`, `rule_start` | Where duration_ms of a conditions page starts to count. rule_end keeps the page up while a rule holds and for duration_ms after it stops. rule_start keeps it up for duration_ms from the moment a rule starts to hold, takes it down then even if the rule still holds, and raises it again only after the rules stop holding and then hold again, which is what a popup over a lap or a penalty wants. |
 | `ControlTrigger` | `conditions`, `telemetry_idle` | What holds a screen rule. conditions holds while one of its comparisons over the source holds. telemetry_idle holds while no telemetry has arrived for kTelemetryIdleMs, or none since the board started, which is what an idle screen for a closed game or an unplugged PC wants. |
 | `SlotTrigger` | `none`, `value_changed`, `conditions` | How telemetry raises a slot page over the ones the tap cycles. none is a plain page reached only by tapping. value_changed raises it whenever the watched value differs from the last one seen, which is what makes a momentary aid such as ABS visible without naming a threshold. conditions raises it while one of its comparisons holds. |
 | `WidgetParentKind` | `screen`, `shape`, `slot_page` | Which table parent_index addresses. Written by the parser, never authored: a widget names its parent by the index of the object that owns its coordinate space, and that object is a screen, a container shape, or one page of a slot. |
@@ -220,6 +222,7 @@ Also carries the properties of [`ValueRange`](#valuerange), flattened: they are 
 | `sprite_frame` | integer, 0..16 | `0` |
 | `sprite_scaled` | boolean | `false` |
 | `sprite_loop` | boolean | `false` |
+| `sprite_blend` | boolean | `true` |
 | `text` | string, max 31 bytes | empty |
 | `font` | `LedFont` | `regular_4x6` |
 
@@ -583,6 +586,8 @@ Also carries the properties of [`WidgetFrame`](#widgetframe), flattened: they ar
 | `image` | string, max 31 bytes | empty |
 | `sprite_frame` | integer, 0..64 | `0` |
 | `sprite_frame_source` | [`ValueSourceConfiguration`](#valuesourceconfiguration) | absent |
+| `sprite_loop` | boolean | `false` |
+| `speed_ms` | integer, 16..60000 | `100` |
 | `recolor` | string `#RRGGBB`, or `#AARRGGBB` with alpha first as SimHub writes it | `kTransparentColor` (no background) |
 | `recolor_opa` | integer, 0..255 | `255` |
 
@@ -700,6 +705,7 @@ One page of a slot: a set of widgets that share the slot's box and are shown or 
 | `trigger` | `SlotTrigger` | `none` |
 | `source` | [`ValueSourceConfiguration`](#valuesourceconfiguration) | absent |
 | `duration_ms` | integer, 0..10000 | `0` |
+| `duration_from` | `SlotDurationFrom` | `rule_end` |
 | `change_step` | number | `0` |
 | `dismiss` | `SlotDismiss` | `next_event` |
 | `dismiss_ms` | integer, 0..600000 | `0` |
@@ -785,7 +791,7 @@ A game event, or a silent link, that brings a screen forward: while the rule hol
 
 ### ControlsConfiguration
 
-What the logical buttons do on this dashboard, the rules that switch screens on game events, and where it goes after a while without presses. Which PC input is which logical button belongs to the modules document's inputs, so changing the dashboard keeps that wiring and a template can bring its own actions.
+What the logical buttons do on this dashboard, the rules that switch screens on game events, and where it goes after a while without presses. Which PC input or board key is which logical button belongs to the modules document's inputs, so changing the dashboard keeps that wiring and a template can bring its own actions.
 
 | Property | Type | Default |
 | --- | --- | --- |
@@ -861,7 +867,7 @@ Owns the typed widget storage as one pool shared by every screen; a screen holds
 
 ### InputSource
 
-One PC input, named as SimHub's Controls and events list shows it.
+One input: a PC input, named as SimHub's Controls and events list shows it, or board:key<N> for key N on the board itself, counted from 1 as the board numbers its keys.
 
 | Property | Type | Default |
 | --- | --- | --- |
@@ -869,7 +875,7 @@ One PC input, named as SimHub's Controls and events list shows it.
 
 ### InputButton
 
-One logical button: what it is called and the PC inputs that press it. Its number is its place in the list, counted from 1.
+One logical button: what it is called and the inputs that press it. Its number is its place in the list, counted from 1.
 
 | Property | Type | Default |
 | --- | --- | --- |
@@ -886,7 +892,7 @@ The multi-position switch: one PC input per position, the first being position 1
 
 ### InputsConfiguration
 
-Which PC inputs press the logical buttons and set the switch. Read by the configurator and by the SimHub plugin, which turns the inputs into the input.buttons and input.switch fields; the board keeps the section in its document and never reads it.
+Which inputs press the logical buttons, and which PC inputs set the switch. The configurator and the SimHub plugin read the PC inputs, which the plugin turns into the input.buttons and input.switch fields; the board reads only the board:key<N> sources and keeps the rest in its document unread.
 
 | Property | Type | Default |
 | --- | --- | --- |

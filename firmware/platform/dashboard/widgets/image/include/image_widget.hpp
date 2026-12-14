@@ -19,6 +19,8 @@ inline constexpr std::size_t kMaximumInstances = configuration::kMaximumImageWid
 
 using Config = configuration::ImageWidgetConfiguration;
 
+[[nodiscard]] bool plays_frames(const Config& config, std::size_t frame_count);
+
 struct State {
   frame::Painter painter{};
   lv_obj_t* container{};
@@ -27,6 +29,8 @@ struct State {
   const std::uint8_t* frames{};
   std::size_t frame_stride{};
   std::size_t frame_count{1};
+  std::uint32_t frame_ms{};
+  bool playing{};
   frame::ValueReadCallback frame_read{};
   void* frame_context{};
   std::size_t rendered_frame{};

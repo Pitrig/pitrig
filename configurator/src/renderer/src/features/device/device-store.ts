@@ -5,7 +5,7 @@ import { CONFIGURATION_DOCUMENT_IDS } from '@shared/configuration-schema'
 import type { ConfigurationDocumentId } from '@shared/configuration-schema'
 import { documentOf, documentsDiffering, mergeDocument } from '@shared/configuration-documents'
 import { useTemplateSettingsStore } from '@/features/configuration/editor/template-settings'
-import { adoptedDraft, isUnsaved, replaceDraft, stepHistory, withoutDraft } from './draft-history'
+import { adoptedDraft, isUnsaved, replaceDraft, stepHistory, withoutDraft } from './draft/draft-history'
 import type {
   DeviceActivity,
   DeviceConfiguration,
@@ -260,4 +260,4 @@ function recordHistory(current: DeviceStore): Partial<DeviceStore> {
   }
 }
 
-export { draftText, formatConfiguration } from './draft-text'
+export { draftText, formatConfiguration } from './draft/draft-text'

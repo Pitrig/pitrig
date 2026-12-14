@@ -113,6 +113,7 @@ bool create_dashboard(Application& application) {
 configuration::ValidationFailure apply_modules_document(
     Application& application, configuration::ConfigurationService& service) {
   if (restart_module(application, module_composition::Module::rgb_leds)) {
+    refresh_controls(application, service.current());
     return {};
   }
   log::error(kTag, "Applying peripherals failed; restoring the previous ones");

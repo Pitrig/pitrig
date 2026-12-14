@@ -127,4 +127,13 @@ void WidgetManager::wake_all() const {
   }
 }
 
+void WidgetManager::catch_up_all() const {
+  for (std::size_t entry = 0; entry < count_; ++entry) {
+    const Entry& candidate = entries_[entry];
+    if (candidate.created && candidate.descriptor.catch_up != nullptr) {
+      candidate.descriptor.catch_up(candidate.descriptor.context);
+    }
+  }
+}
+
 }

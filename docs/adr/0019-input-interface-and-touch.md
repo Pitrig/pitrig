@@ -77,9 +77,10 @@ a mutex when publishing and therefore cannot be published to from an interrupt,
 and ADR 0011 refuses a central scheduler. Letting LVGL deliver input keeps both
 rules intact without inventing a bridge.
 
-Buttons and encoders are out of scope here. A button is a second driver behind
-the same contract, but an encoder additionally needs a focus model — `lv_group`
-— that nothing in the dashboard has today, and that is its own decision.
+Encoders are out of scope here: one needs a focus model — `lv_group` — that
+nothing in the dashboard has today, and that is its own decision. A board's own
+keys are the same driver's second half, a count and a read of the held ones,
+and drive the dashboard as logical buttons (ADR 0038).
 
 ## Consequences
 

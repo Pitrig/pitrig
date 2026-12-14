@@ -2,18 +2,15 @@ import { useState } from 'react'
 
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { PageSection, ReadOnlyField } from '@/app/workspace/PageShell'
-import { NumberField, TextField } from '@/features/configuration/inspector/fields'
+import { PageSection } from '@/app/workspace/PageShell'
+import { NumberInput, TextInput } from '@/features/configuration/inspector/fields'
 import {
+  resetTelemetryBridge,
   setBridgeRequest,
   startTelemetryBridge,
   useBridgeStore
 } from '@/features/telemetry/bridge-store'
-import type {
-  LatencyQuantiles,
-  PluginStatus,
-  TelemetryBridgeStatus
-} from '@shared/telemetry-bridge'
+import type { PluginStatus, TelemetryBridgeStatus } from '@shared/telemetry-bridge'
 import { t } from '@shared/ui-text'
 
 export function BridgeSection(): React.JSX.Element {
@@ -24,6 +21,10 @@ export function BridgeSection(): React.JSX.Element {
 
   const apply = async (): Promise<void> => {
     setError(await startTelemetryBridge(request))
+  }
+
+  const reset = async (): Promise<void> => {
+    setError(await resetTelemetryBridge())
   }
 
   return (
@@ -44,11 +45,10 @@ export function BridgeSection(): React.JSX.Element {
             port={request.port}
             simhubHost={request.simhubHost}
             simhubPort={request.simhubPort}
-            status={status}
             onApply={() => void apply()}
+            onReset={() => void reset()}
           />
         ) : null}
-        {import.meta.env.DEV && status.running ? <Measured status={status} /> : null}
         {error ?? status.error ? (
           <p className="rounded-md border border-red-500/40 bg-red-500/10 px-2.5 py-2 text-red-200">
             {error ?? status.error}
@@ -73,7 +73,11 @@ function StateChips({ status }: { status: TelemetryBridgeStatus }): React.JSX.El
           : t('protocol.bridgeSection.pluginMissing')}
       </Badge>
       {status.running && (import.meta.env.DEV || status.plugin) ? (
-        <Badge variant="outline">
+        <Badge className="gap-1.5" variant="outline">
+          <span
+            aria-hidden
+            className={`size-2 flex-none rounded-full ${status.receiving ? 'bg-emerald-400' : 'bg-muted-foreground'}`}
+          />
           {status.receiving
             ? t('protocol.bridgeSection.receiving')
             : t('protocol.bridgeSection.waiting')}
@@ -118,122 +122,69 @@ function PluginSource({
   port,
   simhubHost,
   simhubPort,
-  status,
-  onApply
+  onApply,
+  onReset
 }: {
   busy: boolean
   port: number
   simhubHost: string
   simhubPort: number
-  status: TelemetryBridgeStatus
   onApply: () => void
+  onReset: () => void
 }): React.JSX.Element {
   return (
     <div className="space-y-2 rounded-md border bg-muted/20 p-3">
       <div className="font-medium text-foreground">{t('protocol.bridgeSection.connection')}</div>
-      <fieldset className="space-y-1 disabled:opacity-50" disabled={busy}>
-        <TextField
-          label={t('protocol.bridgeSection.simhubHost')}
-          value={simhubHost}
-          onChange={(value) => setBridgeRequest({ simhubHost: value })}
-        />
-        <NumberField
+      <fieldset
+        className="flex flex-wrap items-center gap-2 disabled:opacity-50"
+        disabled={busy}
+      >
+        <label className="flex min-w-64 flex-1 items-center gap-1.5 text-muted-foreground">
+          <span className="flex-none">{t('protocol.bridgeSection.simhubHost')}</span>
+          <TextInput
+            value={simhubHost}
+            onChange={(value) => setBridgeRequest({ simhubHost: value })}
+          />
+        </label>
+        <PortInput
           label={t('protocol.bridgeSection.simhubPort')}
-          max={65_535}
-          min={1_024}
-          step={1}
           value={simhubPort}
           onChange={(value) => setBridgeRequest({ simhubPort: value })}
         />
-        <NumberField
+        <PortInput
           label={t('protocol.bridgeSection.listenPort')}
-          max={65_535}
-          min={1_024}
-          step={1}
           value={port}
           onChange={(value) => setBridgeRequest({ port: value })}
         />
+        <Button variant="outline" onClick={onApply}>
+          {busy ? t('protocol.bridgeSection.applying') : t('protocol.bridgeSection.apply')}
+        </Button>
+        <Button variant="outline" onClick={onReset}>
+          {t('protocol.bridgeSection.reset')}
+        </Button>
       </fieldset>
       <p className="text-[11px] leading-4 text-muted-foreground">
         {t('protocol.bridgeSection.simhubHostHint')}
       </p>
-      <Button disabled={busy} variant="outline" onClick={onApply}>
-        {busy ? t('protocol.bridgeSection.applying') : t('protocol.bridgeSection.apply')}
-      </Button>
-      {status.simhubAddress ? (
-        <ReadOnlyField label={t('protocol.bridgeSection.asking')} value={status.simhubAddress} />
-      ) : null}
-      {status.sourceAddress ? (
-        <ReadOnlyField label={t('protocol.bridgeSection.sending')} value={status.sourceAddress} />
-      ) : null}
     </div>
   )
 }
 
-function Measured({ status }: { status: TelemetryBridgeStatus }): React.JSX.Element {
-  const { metrics } = status
-  return (
-    <div className="space-y-2 rounded-md border bg-muted/20 p-3">
-      <div className="font-medium text-foreground">{t('protocol.bridgeSection.measured')}</div>
-      <div className="grid gap-2 sm:grid-cols-2">
-        <Quantiles label={t('protocol.bridgeSection.addedLatency')} value={metrics.handoff} />
-        <Quantiles label={t('protocol.bridgeSection.drainLatency')} value={metrics.drain} />
-        <ReadOnlyField
-          label={t('protocol.bridgeSection.lines')}
-          value={perSecond(metrics.linesPerSecond)}
-        />
-        <ReadOnlyField
-          label={t('protocol.bridgeSection.fields')}
-          value={perSecond(metrics.fieldsPerSecond)}
-        />
-        <ReadOnlyField
-          label={t('protocol.bridgeSection.bytes')}
-          value={perSecond(metrics.bytesPerSecond)}
-        />
-        <ReadOnlyField
-          label={t('protocol.bridgeSection.packets')}
-          value={perSecond(metrics.packetsPerSecond)}
-        />
-        <ReadOnlyField
-          label={t('protocol.bridgeSection.lostPackets')}
-          value={String(metrics.lostPackets)}
-        />
-        <ReadOnlyField
-          label={t('protocol.bridgeSection.dropped')}
-          value={t('protocol.bridgeSection.droppedValue', {
-            bytes: metrics.droppedBytes,
-            errors: metrics.writeErrors
-          })}
-        />
-      </div>
-    </div>
-  )
-}
-
-function Quantiles({
+function PortInput({
   label,
-  value
+  value,
+  onChange
 }: {
   label: string
-  value: LatencyQuantiles
+  value: number
+  onChange: (value: number) => void
 }): React.JSX.Element {
   return (
-    <ReadOnlyField
-      label={label}
-      value={
-        value.samples === 0
-          ? t('protocol.bridgeSection.noSamples')
-          : t('protocol.bridgeSection.quantiles', {
-              p50: value.p50.toFixed(3),
-              p95: value.p95.toFixed(3),
-              p99: value.p99.toFixed(3),
-              max: value.max.toFixed(3)
-            })
-      }
-    />
+    <label className="flex items-center gap-1.5 text-muted-foreground">
+      {label}
+      <span className="w-20">
+        <NumberInput max={65_535} min={1_024} step={1} value={value} onChange={onChange} />
+      </span>
+    </label>
   )
-}
-
-function perSecond(value: number): string {
-  return t('protocol.bridgeSection.perSecond', { value: Math.round(value) })
 }

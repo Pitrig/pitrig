@@ -1,16 +1,18 @@
-import { useState } from 'react'
 import { Maximize2, Minus, Plus, Scan } from 'lucide-react'
 
 import type { DisplayDescriptor } from '@shared/device'
 import { MAXIMUM_ZOOM, MINIMUM_ZOOM, absolutePlacement, useDashboardEditorStore } from '../dashboard-editor'
 import { clamp } from '../editor/placement'
 import { MAXIMUM_GRID_PX, MAXIMUM_TOLERANCE_PX, MINIMUM_GRID_PX, MINIMUM_TOLERANCE_PX, resolveGridSize, useSnapStore } from '../editor/snap-store'
+import { NumberInput } from '../inspector/number-input'
 import { BoardPicker } from './BoardPicker'
-import { useSampleValuesStore } from './sample-values-store'
-import { telemetryIsLive, useSlowRevision } from '@/features/telemetry/live-telemetry'
+import { useSampleValuesStore } from './values/sample-values-store'
+import { telemetryIsCurrent, useSlowRevision } from '@/features/telemetry/live-telemetry'
 import { type Placement, clampPan, viewForBox } from './canvas-geometry'
 import { useDeviceStore } from '@/features/device/device-store'
 import { t } from '@shared/ui-text'
+
+const COMPACT_FIELD = 'h-6 rounded-md border bg-transparent px-1'
 
 export function CanvasStatusBar({ display }: { display: DisplayDescriptor }): React.JSX.Element {
   const view = useDashboardEditorStore((state) => state.view)
@@ -26,18 +28,11 @@ export function CanvasStatusBar({ display }: { display: DisplayDescriptor }): Re
   const sampled = useSampleValuesStore((state) => state.enabled)
   const setSampled = useSampleValuesStore((state) => state.setEnabled)
   useSlowRevision()
-  const live = telemetryIsLive()
-
-  const [zoomDraft, setZoomDraft] = useState<string>()
+  const live = telemetryIsCurrent()
 
   const zoomTo = (zoom: number): void => {
     const next = clamp(zoom, MINIMUM_ZOOM, MAXIMUM_ZOOM)
     setView({ zoom: next, ...clampPan(view, display, next) })
-  }
-  const commitZoom = (): void => {
-    const percent = zoomDraft === undefined ? Number.NaN : Number(zoomDraft)
-    if (Number.isFinite(percent) && percent > 0) zoomTo(percent / 100)
-    setZoomDraft(undefined)
   }
 
   return (
@@ -46,20 +41,16 @@ export function CanvasStatusBar({ display }: { display: DisplayDescriptor }): Re
         <IconButton title={t('canvas.canvasStatusBar.zoomOut')} onClick={() => zoomTo(view.zoom * 0.8)}>
           <Minus className="size-3" aria-hidden />
         </IconButton>
-        <input
-          aria-label={t('canvas.canvasStatusBar.zoom')}
-          type="number"
+        <NumberInput
+          ariaLabel={t('canvas.canvasStatusBar.zoom')}
           min={Math.round(MINIMUM_ZOOM * 100)}
           max={Math.round(MAXIMUM_ZOOM * 100)}
           step={5}
-          value={zoomDraft ?? Math.round(view.zoom * 100)}
-          className="h-6 w-14 rounded-md border bg-transparent px-1 text-right"
-          onChange={(event) => setZoomDraft(event.target.value)}
-          onBlur={commitZoom}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter') commitZoom()
-            if (event.key === 'Escape') setZoomDraft(undefined)
-          }}
+          value={Math.round(view.zoom * 100)}
+          className={`${COMPACT_FIELD} w-14 text-right`}
+          limitAbove
+          commitOnEnter
+          onChange={(percent) => zoomTo(percent / 100)}
         />
         <span>%</span>
         <IconButton title={t('canvas.canvasStatusBar.zoomIn')} onClick={() => zoomTo(view.zoom * 1.25)}>
@@ -92,9 +83,8 @@ export function CanvasStatusBar({ display }: { display: DisplayDescriptor }): Re
           onChange={(event) => snap.setSnap({ snapToGrid: event.target.checked })}
         />
         {t('canvas.canvasStatusBar.grid')}</label>
-      <input
-        aria-label={t('canvas.canvasStatusBar.gridStep')}
-        type="number"
+      <NumberInput
+        ariaLabel={t('canvas.canvasStatusBar.gridStep')}
         min={MINIMUM_GRID_PX}
         max={MAXIMUM_GRID_PX}
         value={gridSize}
@@ -104,10 +94,9 @@ export function CanvasStatusBar({ display }: { display: DisplayDescriptor }): Re
             ? t('canvas.canvasStatusBar.gridSizePxChosenForThis', { gridSize: gridSize })
             : t('canvas.canvasStatusBar.gridSizePx', { gridSize: gridSize })
         }
-        className="h-6 w-12 rounded-md border bg-transparent px-1 disabled:opacity-40"
-        onChange={(event) =>
-          snap.setSnap({ gridSize: Math.max(1, Math.round(Number(event.target.value) || 1)) })
-        }
+        className={`${COMPACT_FIELD} w-12 disabled:opacity-40`}
+        limitAbove
+        onChange={(next) => snap.setSnap({ gridSize: next })}
       />
       <label
         className="flex items-center gap-1"
@@ -130,16 +119,14 @@ export function CanvasStatusBar({ display }: { display: DisplayDescriptor }): Re
         />
         {t('canvas.canvasStatusBar.gaps')}</label>
       <label className="flex items-center gap-1" title={t('canvas.canvasStatusBar.howCloseABoxHas')}>
-        {t('canvas.canvasStatusBar.reach')}<input
-          aria-label={t('canvas.canvasStatusBar.snapReach')}
-          type="number"
+        {t('canvas.canvasStatusBar.reach')}<NumberInput
+          ariaLabel={t('canvas.canvasStatusBar.snapReach')}
           min={MINIMUM_TOLERANCE_PX}
           max={MAXIMUM_TOLERANCE_PX}
           value={snap.tolerancePx}
-          className="h-6 w-12 rounded-md border bg-transparent px-1"
-          onChange={(event) =>
-            snap.setSnap({ tolerancePx: Math.round(Number(event.target.value) || 1) })
-          }
+          className={`${COMPACT_FIELD} w-12`}
+          limitAbove
+          onChange={(next) => snap.setSnap({ tolerancePx: next })}
         />
       </label>
 

@@ -55,25 +55,35 @@ def validate_simhub_mapping(
     if "unit_property" in mapping:
         validate_unit_property(field, mapping, conversion)
     if "teamlinq" in mapping:
-        validate_teamlinq(field, mapping["teamlinq"], conversion)
+        validate_teamlinq(field, mapping["teamlinq"], conversion, games)
 
 
 TEAMLINQ_PREFIX = "LovelyPlugin.TeamLINQ."
+TEAMLINQ_KEYS = {"property", "scale", "signed", "speed_unit", "only", "values"}
+SPEED_UNITS = ("KMH", "MPH")
 
 
-def validate_teamlinq(field: dict[str, str], sources: Any, conversion: str) -> None:
+def validate_teamlinq(
+    field: dict[str, str], sources: Any, conversion: str, games: dict[str, Any]
+) -> None:
     name = field["name"]
-    if conversion not in ("number", "timespan_ms") or not isinstance(sources, list) or not sources:
-        fail(f"teamlinq lists one or more sources for a number field: {name}")
+    if conversion not in ("number", "timespan_ms", "boolean", "text") or not isinstance(sources, list) or not sources:
+        fail(f"teamlinq lists one or more sources for a field: {name}")
     for source in sources:
-        if not isinstance(source, dict) or set(source) - {"property", "scale"}:
-            fail(f"a teamlinq source holds a property and an optional scale: {name}")
+        if not isinstance(source, dict) or set(source) - TEAMLINQ_KEYS:
+            fail(f"a teamlinq source holds a property and nothing beyond {sorted(TEAMLINQ_KEYS)}: {name}")
         if not isinstance(source.get("property"), str) or not source["property"].startswith(TEAMLINQ_PREFIX):
             fail(f"a teamlinq property starts with {TEAMLINQ_PREFIX}: {name}")
         if "{" in source["property"] or "}" in source["property"]:
             fail(f"a teamlinq property keeps an unknown placeholder: {name}")
         if not isinstance(source.get("scale", 1), (int, float)):
             fail(f"a teamlinq scale is a number: {name}")
+        if not isinstance(source.get("only", []), list) or set(source.get("only", [])) - set(games):
+            fail(f"a teamlinq source names only known games: {name}")
+        if source.get("signed", True) is not True or not isinstance(source.get("values", {}), dict):
+            fail(f"a teamlinq source sets signed to true and values to a table: {name}")
+        if source.get("speed_unit", SPEED_UNITS[0]) not in SPEED_UNITS:
+            fail(f"a teamlinq speed unit is one of {SPEED_UNITS}: {name}")
 
 
 def validate_unit_property(

@@ -8,7 +8,6 @@ ROOT = Path(__file__).resolve().parent.parent
 CHANGELOG = ROOT / "CHANGELOG.md"
 
 INSTALLERS = [
-    ("macOS, Apple silicon", re.compile(r"-arm64\.dmg$")),
     ("Windows", re.compile(r"\.exe$")),
 ]
 
@@ -85,11 +84,9 @@ def render(args: argparse.Namespace) -> str:
         "| --- | --- |",
         *installer_rows(names, args.repo, args.tag),
         "",
-        "Nothing here is signed. On macOS run `xattr -dr com.apple.quarantine "
-        "/Applications/Pitrig.app` once after installing. On Windows, SmartScreen warns about "
-        "the installer: choose More info, then Run anyway. Once installed, the Windows "
-        "configurator downloads each new release by itself and installs it on restart; the "
-        "macOS one shows a link to it.",
+        "Nothing here is signed. SmartScreen warns about the installer: choose More info, then "
+        "Run anyway. Once installed, the configurator downloads each new release by itself and "
+        "installs it on restart.",
         "",
         plugin_paragraph(names, args.repo, args.tag),
         "",

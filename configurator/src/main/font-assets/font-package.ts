@@ -1,4 +1,4 @@
-import { crc32 } from '../device/asset-crc'
+import { crc32 } from '../device/uploads/asset-crc'
 import {
   FONT_FAMILY_PATTERN,
   MAXIMUM_FONT_FAMILIES,

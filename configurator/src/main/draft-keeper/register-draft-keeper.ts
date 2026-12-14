@@ -9,7 +9,7 @@ import {
   DRAFT_KEEPER_UNREADABLE_CHANNEL,
   isKeptDraftRequest
 } from '../../shared/draft-keeper'
-import { clearKeptDraft, forgetTries, keepDraft, markUnreadable, readKeptDraft } from './draft-keeper'
+import { clearKeptDraft, keepDraft, markUnreadable, readKeptDraft, survived } from './draft-keeper'
 
 export function registerDraftKeeper(): void {
   ipcMain.handle(DRAFT_KEEPER_KEEP_CHANNEL, (_event, request: unknown) =>
@@ -21,5 +21,5 @@ export function registerDraftKeeper(): void {
   ipcMain.handle(DRAFT_KEEPER_READ_CHANNEL, () => readKeptDraft())
   ipcMain.handle(DRAFT_KEEPER_CLEAR_CHANNEL, () => clearKeptDraft())
   ipcMain.handle(DRAFT_KEEPER_UNREADABLE_CHANNEL, () => markUnreadable())
-  ipcMain.on(DRAFT_KEEPER_SURVIVED_CHANNEL, () => forgetTries())
+  ipcMain.on(DRAFT_KEEPER_SURVIVED_CHANNEL, () => survived())
 }

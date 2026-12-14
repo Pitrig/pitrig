@@ -1,5 +1,7 @@
 #include "widget_collection.hpp"
 
+#include <cstdint>
+
 #include "esp_lvgl_port.h"
 
 namespace pitrig::dashboard::frame {
@@ -9,6 +11,8 @@ bool lock_lvgl() { return lvgl_port_lock(0); }
 void unlock_lvgl() { lvgl_port_unlock(); }
 
 namespace {
+
+constexpr std::uint32_t kPageFlag = 0;
 
 bool on_shown_layer(const lv_obj_t* object, const lv_obj_t* const top) {
   while (object != nullptr) {
@@ -23,13 +27,22 @@ bool on_shown_layer(const lv_obj_t* object, const lv_obj_t* const top) {
 
 }
 
-bool on_shown_screen(const lv_obj_t* const object) {
+void mark_page(lv_obj_t* const page) { lv_obj_set_user_flag(page, kPageFlag, true); }
+
+bool in_view(const lv_obj_t* const object) {
   if (object == nullptr) {
     return false;
   }
-  lv_obj_t* const screen = lv_obj_get_screen(object);
-  lv_display_t* const display = lv_obj_get_display(object);
-  if (screen == nullptr || display == nullptr) {
+  const lv_obj_t* screen = object;
+  for (lv_obj_t* parent = lv_obj_get_parent(object); parent != nullptr;
+       parent = lv_obj_get_parent(parent)) {
+    if (lv_obj_is_hidden(parent) && lv_obj_get_user_flag(parent, kPageFlag)) {
+      return false;
+    }
+    screen = parent;
+  }
+  lv_display_t* const display = lv_obj_get_display(screen);
+  if (display == nullptr) {
     return false;
   }
   lv_obj_t* const top = lv_display_get_layer_top(display);

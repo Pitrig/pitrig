@@ -97,7 +97,7 @@ What each directory holds:
   allocation, no name lookup). It reaches no LVGL header:
   the dashboard is opaque to it through `dashboard_composition::instance()`.
 - `interfaces/` — `display` and `input` in one component, `transport` in its own.
-- `components/` — `display`, `input`, `led`. They depend on interfaces, never on
+- `components/` — `display`, `input`, `keys`, `led`. They depend on interfaces, never on
   a concrete driver and never on a service, so `led` knows nothing of the
   configuration contract and the module translates for it.
 - `drivers/` — `t_display_s3`, `guition_esp32_4848s040`, `guition_jc1060p470c`,
@@ -246,7 +246,8 @@ A board whose display is sold with more than one panel picks it before the
 configuration loads, because the colour profile belongs to the panel. With no
 panel confirmed, the board lays a screen check over the dashboard after
 composition and restarts into the next panel until one is held or ten tries
-end, waiting while a host writes or uploads (ADR 0048).
+end, waiting while a host writes or uploads (ADR 0048). A second board record
+turns the picture 180°; the display and touch drivers apply it as they start.
 
 The bounded Module Manager stores compile-time descriptors with function
 pointers and explicit contexts; a module composition registers the available
@@ -271,14 +272,22 @@ colour order each chip family reads, the gamma table, the brightness scaling and
 the current clamp, the mapping from a matrix cell to its place in the chain, and
 the four compiled bitmap faces a matrix draws text with. Gamma and brightness are
 computed in 16 bits, and while the picture moves, the fraction the 8-bit wire cannot
-carry is dithered across frames. It knows nothing of the
+carry is dithered across frames above its eighth step; below it a lamp holds the
+nearest step, because a dim lamp switching between two steps is seen flickering.
+An output sent over DMA and short enough to send in 3 ms is sent four times a
+frame with fresh dithering, and there every colour of a lamp dithers once its brightest one passes
+that step, so colours blend without steps and too fast to flicker.
+It knows nothing of the
 configuration contract, so the module translates
 ([ADR 0030](adr/0030-addressable-led-peripherals.md)). The input
 component registers the board's pointer with the LVGL port and nothing else —
 the board descriptor carries its input driver as a nullable pointer, so a board
 with no digitizer is a board fact rather than a special case in the core, and a
 digitizer that fails to answer is logged and survived rather than fatal
-([ADR 0019](adr/0019-input-interface-and-touch.md)).
+([ADR 0019](adr/0019-input-interface-and-touch.md)). The keys component reads the
+keys a board carries itself through the same driver, on an `esp_timer` every 5 ms,
+and hands each change to the core, which sends it as the USB gamepad's buttons
+([ADR 0038](adr/0038-pc-buttons-drive-the-board.md)).
 
 Components own capability-level behavior but do not access board-specific hardware directly.
 
@@ -295,8 +304,8 @@ the `hardware` section into chains, binds each layer's telemetry once, and
 repaints every output on its own task at sixty frames a second, so none of its
 work runs on a transport read task. Its one event is `LedControl`, which scales
 or blanks what it sends; the `telemetry_idle` gate reads the arrival timestamp
-the telemetry state service keeps. `controls` samples `input.buttons` and
-`input.switch` on its own task while a dashboard has controls and turns them
+the telemetry state service keeps. `controls` samples `input.buttons`,
+`input.switch` and the board's own keys on its own task while a dashboard has controls and turns them
 into screen and page commands through `controls::DashboardTarget`, which the
 dashboard composition drains on an LVGL timer, into backlight steps and into
 `LedControl` events ([ADR 0038](adr/0038-pc-buttons-drive-the-board.md)).
@@ -434,8 +443,10 @@ the board profile while no device is connected. See
 Drivers implement hardware-specific functionality.
 
 Board-specific display continuity measures stay out of the generic display
-interface. The Guition JC1060P470C driver blanks its backlight from an ESP-IDF
-shutdown handler before a software reset. Keeping the ESP32-P4 MIPI-DSI display
+interface. ESP-IDF shutdown handlers blank the backlight before a software
+reset: the display component stops the LEDC output that dims it, and the Guition
+JC1060P470C driver drives its pin low for the time before dimming starts, since
+LEDC takes the pin over the GPIO matrix. Keeping the ESP32-P4 MIPI-DSI display
 interrupts cache-safe during flash writes is a build measure rather than driver
 code: `CONFIG_LCD_DSI_ISR_CACHE_SAFE` in the P4 defaults, plus the first of the
 version-pinned `esp_lvgl_port` patches under `firmware/patches/` — a stack of

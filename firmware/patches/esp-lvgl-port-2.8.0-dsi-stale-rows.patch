@@ -1,0 +1,359 @@
+diff --git a/firmware/managed_components/espressif__esp_lvgl_port/src/lvgl9/esp_lvgl_port_disp.c b/firmware/managed_components/espressif__esp_lvgl_port/src/lvgl9/esp_lvgl_port_disp.c
+--- a/firmware/managed_components/espressif__esp_lvgl_port/src/lvgl9/esp_lvgl_port_disp.c
++++ b/firmware/managed_components/espressif__esp_lvgl_port/src/lvgl9/esp_lvgl_port_disp.c
+@@ -190,6 +190,9 @@
+     uint32_t                  strip_rows;
+     uint32_t                  strip_px;
+     uint8_t                   strip_target;
++    uint8_t                   recon_target;
++    uint32_t                  stale_rows[3][8];
++    uint32_t                  drawn_rows[8];
+ #if (SOC_LCDCAM_RGB_LCD_SUPPORTED && ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(5, 0, 0))
+     lvgl_port_rgb_strips_t    *rgb;
+ #endif
+@@ -221,7 +224,7 @@
+     uint8_t strip;
+     uint8_t swap;
+     uint8_t target;
+-    uint8_t reconcile;
++    uint8_t widened;
+     uint8_t source;
+     uint8_t rgb;
+     int64_t started_us;
+@@ -285,6 +288,48 @@
+     uint8_t source;
+ } lvgl_port_recon_item_t;
+ 
++static void lvgl_port_recon_copy(lvgl_port_display_ctx_t *ctx, const lvgl_port_recon_item_t *item)
++{
++    const size_t hres = (size_t)lv_disp_get_hor_res(item->drv);
++    const uint32_t px_size = lv_color_format_get_size(lv_display_get_color_format(item->drv));
++    const uint32_t stride = (uint32_t)hres * px_size;
++    uint8_t *dst_fb = (uint8_t *)ctx->panel_fbs[item->target];
++    uint8_t *src_fb = (uint8_t *)ctx->panel_fbs[item->source];
++    const bool full_rows = item->x1 == 0U && (size_t)item->x2 == hres;
++    uint16_t done_y = item->y1;
++    while (ctx->mcp_recon != NULL && full_rows && done_y < item->y2) {
++        const uint32_t left = (uint32_t)(item->y2 - done_y);
++        const uint16_t end_y = (uint16_t)(done_y + (left > 96U ? 96U : left));
++        const size_t bytes = (size_t)(end_y - done_y) * stride;
++        if (esp_async_memcpy(ctx->mcp_recon, dst_fb + (size_t)done_y * stride,
++                             src_fb + (size_t)done_y * stride, bytes,
++                             lvgl_port_recon_mcp_done_callback, ctx) != ESP_OK) {
++            break;
++        }
++        if (xSemaphoreTake(ctx->mcp_recon_done, pdMS_TO_TICKS(500)) != pdTRUE) {
++            ctx->mcp_recon = NULL;
++            break;
++        }
++        LVGL_PORT_COPY_ADD(lvgl_port_copy_recon_dma_bytes, (uint32_t)bytes);
++        done_y = end_y;
++    }
++    if (done_y < item->y2) {
++        const uint32_t row_offset = (uint32_t)item->x1 * px_size;
++        const uint32_t row_bytes = (uint32_t)(item->x2 - item->x1) * px_size;
++        LVGL_PORT_COPY_STAMP(recon_from);
++        for (uint16_t y = done_y; y < item->y2; y++) {
++            uint8_t *src_row = src_fb + (size_t)y * stride;
++            uint8_t *dst_row = dst_fb + (size_t)y * stride;
++            esp_cache_msync(src_row, stride, ESP_CACHE_MSYNC_FLAG_DIR_M2C);
++            memcpy(dst_row + row_offset, src_row + row_offset, row_bytes);
++            esp_cache_msync(src_row, stride, ESP_CACHE_MSYNC_FLAG_DIR_M2C);
++            esp_cache_msync(dst_row, stride, ESP_CACHE_MSYNC_FLAG_DIR_C2M | ESP_CACHE_MSYNC_FLAG_INVALIDATE);
++        }
++        LVGL_PORT_COPY_SINCE(lvgl_port_copy_recon_us, recon_from);
++        LVGL_PORT_COPY_ADD(lvgl_port_copy_recon_bytes, row_bytes * (uint32_t)(item->y2 - done_y));
++    }
++}
++
+ static void lvgl_port_recon_worker(void *arg)
+ {
+     lvgl_port_display_ctx_t *ctx = (lvgl_port_display_ctx_t *)arg;
+@@ -293,40 +338,7 @@
+         if (xQueueReceive(ctx->recon_queue, &item, portMAX_DELAY) != pdTRUE) {
+             continue;
+         }
+-        const size_t hres = (size_t)lv_disp_get_hor_res(item.drv);
+-        const uint32_t px_size = lv_color_format_get_size(lv_display_get_color_format(item.drv));
+-        const uint32_t stride = (uint32_t)hres * px_size;
+-        bool copied = false;
+-        if (ctx->mcp_recon != NULL && item.x1 == 0U && (size_t)item.x2 == hres) {
+-            uint8_t *dst_band = (uint8_t *)ctx->panel_fbs[item.target] + (size_t)item.y1 * stride;
+-            uint8_t *src_band = (uint8_t *)ctx->panel_fbs[item.source] + (size_t)item.y1 * stride;
+-            if (esp_async_memcpy(ctx->mcp_recon, dst_band, src_band,
+-                                 (size_t)(item.y2 - item.y1) * stride,
+-                                 lvgl_port_recon_mcp_done_callback, ctx) == ESP_OK) {
+-                if (xSemaphoreTake(ctx->mcp_recon_done, pdMS_TO_TICKS(500)) == pdTRUE) {
+-                    copied = true;
+-                    LVGL_PORT_COPY_ADD(lvgl_port_copy_recon_dma_bytes, (uint32_t)(item.y2 - item.y1) * stride);
+-                } else {
+-                    ctx->mcp_recon = NULL;
+-                }
+-            }
+-        }
+-        if (!copied) {
+-            uint8_t *dst_fb = (uint8_t *)ctx->panel_fbs[item.target];
+-            const uint8_t *src_fb = (const uint8_t *)ctx->panel_fbs[item.source];
+-            const uint32_t row_offset = (uint32_t)item.x1 * px_size;
+-            const uint32_t row_bytes = (uint32_t)(item.x2 - item.x1) * px_size;
+-            LVGL_PORT_COPY_STAMP(recon_from);
+-            for (uint16_t y = item.y1; y < item.y2; y++) {
+-                memcpy(dst_fb + (uint32_t)y * stride + row_offset,
+-                       src_fb + (uint32_t)y * stride + row_offset, row_bytes);
+-            }
+-            esp_cache_msync(dst_fb + (uint32_t)item.y1 * stride,
+-                            (size_t)(item.y2 - item.y1) * stride,
+-                            ESP_CACHE_MSYNC_FLAG_DIR_C2M | ESP_CACHE_MSYNC_FLAG_INVALIDATE);
+-            LVGL_PORT_COPY_SINCE(lvgl_port_copy_recon_us, recon_from);
+-            LVGL_PORT_COPY_ADD(lvgl_port_copy_recon_bytes, row_bytes * (uint32_t)(item.y2 - item.y1));
+-        }
++        lvgl_port_recon_copy(ctx, &item);
+         ctx->recon_completed = (uint8_t)(ctx->recon_completed + 1U);
+         xSemaphoreGive(ctx->recon_progress);
+     }
+@@ -344,7 +356,70 @@
+     }
+     while (ctx->recon_completed < needed) {
+         xSemaphoreTake(ctx->recon_progress, portMAX_DELAY);
++    }
++}
++
++static bool lvgl_port_rows_stale(const uint32_t *rows, uint32_t group)
++{
++    return group >= 256U || (rows[group / 32U] & (1U << (group % 32U))) != 0U;
++}
++
++static void lvgl_port_rows_mark(uint32_t *rows, int y1, int y2)
++{
++    for (int group = y1 / 8; group <= (y2 - 1) / 8 && group < 256; group++) {
++        rows[group / 32] |= 1U << (group % 32);
++    }
++}
++
++static void lvgl_port_recon_fire(lvgl_port_display_ctx_t *ctx, lv_display_t *drv, uint8_t target)
++{
++    const uint32_t *stale = ctx->stale_rows[target];
++    const uint32_t vres = (uint32_t)lv_disp_get_ver_res(drv);
++    const uint16_t hres = (uint16_t)lv_disp_get_hor_res(drv);
++    uint32_t last = (vres + 7U) / 8U;
++    while (last > 0U && !lvgl_port_rows_stale(stale, last - 1U)) {
++        last--;
++    }
++    ctx->recon_fired = 0;
++    ctx->recon_completed = 0;
++    ctx->recon_target = target;
++    uint32_t group = 0;
++    while (group < last) {
++        if (!lvgl_port_rows_stale(stale, group)) {
++            group++;
++            continue;
++        }
++        uint32_t end = group + 1U;
++        while (end < last && end - group < 12U && lvgl_port_rows_stale(stale, end)) {
++            end++;
++        }
++        if (ctx->recon_fired == 15U) {
++            end = last;
++        }
++        lvgl_port_recon_item_t item = {
++            .drv = drv,
++            .ctx = ctx,
++            .x1 = 0,
++            .y1 = (uint16_t)(group * 8U),
++            .x2 = hres,
++            .y2 = (uint16_t)(end * 8U < vres ? end * 8U : vres),
++            .target = target,
++            .source = ctx->active_fb,
++        };
++        if (ctx->recon_queue != NULL) {
++            const uint8_t fired = ctx->recon_fired;
++            ctx->recon_rects[fired][0] = item.x1;
++            ctx->recon_rects[fired][1] = item.y1;
++            ctx->recon_rects[fired][2] = item.x2;
++            ctx->recon_rects[fired][3] = item.y2;
++            xQueueSend(ctx->recon_queue, &item, portMAX_DELAY);
++            ctx->recon_fired = (uint8_t)(fired + 1U);
++        } else {
++            lvgl_port_recon_copy(ctx, &item);
++        }
++        group = end;
+     }
++    memset(ctx->stale_rows[target], 0, sizeof(ctx->stale_rows[target]));
+ }
+ #endif
+ 
+@@ -1156,46 +1231,6 @@
+             continue;
+         }
+ #endif
+-        if (job.reconcile) {
+-            lvgl_port_display_ctx_t *ctx = job.ctx;
+-            const uint32_t px_size = lv_color_format_get_size(lv_display_get_color_format(job.drv));
+-            const uint32_t stride = (uint32_t)lv_disp_get_hor_res(job.drv) * px_size;
+-            const size_t band_offset = (size_t)job.y1 * stride;
+-            const size_t band_bytes = (size_t)(job.y2 - job.y1) * stride;
+-            uint8_t *dst_fb = (uint8_t *)ctx->panel_fbs[job.target] + band_offset;
+-            uint8_t *src_fb = (uint8_t *)ctx->panel_fbs[job.source] + band_offset;
+-            bool copied = false;
+-            LVGL_PORT_COPY_STAMP(band_from);
+-#if (SOC_MIPI_DSI_SUPPORTED && ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(5, 3, 0))
+-            if (ctx->mcp != NULL) {
+-                const size_t chunk = 320U * 1024U;
+-                size_t offset = 0;
+-                copied = true;
+-                while (offset < band_bytes && copied) {
+-                    const size_t length = (band_bytes - offset) < chunk ? (band_bytes - offset) : chunk;
+-                    if (esp_async_memcpy(ctx->mcp, dst_fb + offset, src_fb + offset, length,
+-                                         lvgl_port_flush_mcp_done_callback, ctx) == ESP_OK) {
+-                        xSemaphoreTake(ctx->mcp_done, portMAX_DELAY);
+-                        offset += length;
+-                    } else {
+-                        copied = false;
+-                    }
+-                }
+-            }
+-#endif
+-            if (!copied) {
+-                memcpy(dst_fb, src_fb, band_bytes);
+-#if (SOC_MIPI_DSI_SUPPORTED && ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(5, 3, 0))
+-                esp_cache_msync(dst_fb, band_bytes,
+-                                ESP_CACHE_MSYNC_FLAG_DIR_C2M | ESP_CACHE_MSYNC_FLAG_INVALIDATE);
+-#endif
+-            }
+-            LVGL_PORT_COPY_ADD(lvgl_port_copy_recon_bytes, copied ? 0U : band_bytes);
+-            LVGL_PORT_COPY_ADD(lvgl_port_copy_recon_dma_bytes, copied ? band_bytes : 0U);
+-            LVGL_PORT_COPY_SINCE(lvgl_port_copy_busy_us, band_from);
+-            __atomic_sub_fetch(&s_flush_pending, 1, __ATOMIC_SEQ_CST);
+-            continue;
+-        }
+         if (job.strip) {
+             LVGL_PORT_COPY_STAMP(strip_job_from);
+             lvgl_port_display_ctx_t *ctx = job.ctx;
+@@ -1207,6 +1242,16 @@
+             uint8_t *dst = fb + ((uint32_t)job.y1 * hres + (uint32_t)job.x1) * px_size;
+             bool copied = false;
+ #if (SOC_MIPI_DSI_SUPPORTED && ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(5, 3, 0))
++            if (job.target != ctx->recon_target) {
++                lvgl_port_recon_wait(ctx, 0, 0, 0xFFFFU, 0xFFFFU);
++                if (job.widened) {
++                    ctx->recon_fired = 0;
++                    ctx->recon_completed = 0;
++                    ctx->recon_target = job.target;
++                } else {
++                    lvgl_port_recon_fire(ctx, job.drv, job.target);
++                }
++            }
+             LVGL_PORT_COPY_STAMP(recon_wait_from);
+             lvgl_port_recon_wait(ctx, (uint16_t)job.x1, (uint16_t)job.y1,
+                                  (uint16_t)job.x2, (uint16_t)job.y2);
+@@ -1241,6 +1286,9 @@
+                 LVGL_PORT_COPY_SINCE(lvgl_port_copy_strip_us, cpu_from);
+                 LVGL_PORT_COPY_ADD(lvgl_port_copy_strip_bytes, row_bytes * rows);
+             }
++#if (SOC_MIPI_DSI_SUPPORTED && ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(5, 3, 0))
++            lvgl_port_rows_mark(ctx->drawn_rows, job.y1, job.y2);
++#endif
+             if (job.swap) {
+ #if (SOC_MIPI_DSI_SUPPORTED && ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(5, 3, 0))
+                 LVGL_PORT_COPY_STAMP(final_wait_from);
+@@ -1299,6 +1347,20 @@
+                 ctx->active_fb = job.target;
+                 ctx->swap_pending = 0U;
+                 lvgl_port_acc_swaps++;
++#if (SOC_MIPI_DSI_SUPPORTED && ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(5, 3, 0))
++                for (uint8_t buffer = 0; buffer < 3U; buffer++) {
++                    for (uint8_t word = 0; word < 8U; word++) {
++                        ctx->stale_rows[buffer][word] = buffer == job.target
++                                                        ? 0U
++                                                        : (ctx->stale_rows[buffer][word] | ctx->drawn_rows[word]);
++                    }
++                }
++                memset(ctx->drawn_rows, 0, sizeof(ctx->drawn_rows));
++                ctx->recon_target = 0xFFU;
++                if (ctx->recon_queue != NULL && (ctx->mode_best == 0U || !ctx->mode_settled)) {
++                    lvgl_port_recon_fire(ctx, job.drv, (uint8_t)((job.target + 1U) % 3U));
++                }
++#endif
+             }
+             lv_disp_flush_ready(job.drv);
+             LVGL_PORT_COPY_SINCE(lvgl_port_copy_busy_us, strip_job_from);
+@@ -1888,6 +1950,8 @@
+                 disp_ctx->panel_fbs[0] = fb0;
+                 disp_ctx->panel_fbs[1] = fb1;
+                 disp_ctx->panel_fbs[2] = fb2;
++                disp_ctx->recon_target = 0xFFU;
++                memset(disp_ctx->stale_rows, 0xFF, sizeof(disp_ctx->stale_rows));
+                 disp_ctx->mode_cost_ema[0] = 30000U;
+                 disp_ctx->mode_cost_ema[1] = 30000U;
+                 disp_ctx->mode_cost_peak[0] = 30000U;
+@@ -2349,60 +2413,9 @@
+     }
+     if (disp_ctx->flags.full_strips && disp_ctx->panel_fbs[2] != NULL
+             && lvgl_port_async_flush_start()) {
++        const uint8_t widened = (uint8_t)(disp_ctx->frame_full != 0U && disp_ctx->mode_settled != 0U);
+         if (disp_ctx->strip_rows == 0) {
+-            {
+-                disp_ctx->strip_target = (uint8_t)((disp_ctx->strip_target + 1U) % 3U);
+-                disp_ctx->recon_fired = 0;
+-                disp_ctx->recon_completed = 0;
+-                if (!disp_ctx->frame_full) {
+-                uint16_t piece_y1 = 0;
+-                const uint16_t recon_vres = (uint16_t)lv_disp_get_ver_res(drv);
+-                while (piece_y1 < recon_vres) {
+-                    uint16_t piece_y2 = (uint16_t)(piece_y1 + 96U);
+-                    if (piece_y2 > recon_vres) {
+-                        piece_y2 = recon_vres;
+-                    }
+-                    bool posted = false;
+-#if (SOC_MIPI_DSI_SUPPORTED && ESP_IDF_VERSION >= ESP_IDF_VERSION_VAL(5, 3, 0))
+-                    if (disp_ctx->recon_queue != NULL && disp_ctx->recon_fired < 16U) {
+-                        const uint8_t fired = disp_ctx->recon_fired;
+-                        disp_ctx->recon_rects[fired][0] = 0;
+-                        disp_ctx->recon_rects[fired][1] = piece_y1;
+-                        disp_ctx->recon_rects[fired][2] = (uint16_t)lv_disp_get_hor_res(drv);
+-                        disp_ctx->recon_rects[fired][3] = piece_y2;
+-                        lvgl_port_recon_item_t item = {
+-                            .drv = drv,
+-                            .ctx = disp_ctx,
+-                            .x1 = 0,
+-                            .y1 = piece_y1,
+-                            .x2 = (uint16_t)lv_disp_get_hor_res(drv),
+-                            .y2 = piece_y2,
+-                            .target = disp_ctx->strip_target,
+-                            .source = disp_ctx->active_fb,
+-                        };
+-                        if (xQueueSend(disp_ctx->recon_queue, &item, portMAX_DELAY) == pdTRUE) {
+-                            disp_ctx->recon_fired = (uint8_t)(fired + 1U);
+-                            posted = true;
+-                        }
+-                    }
+-#endif
+-                    if (!posted) {
+-                        lvgl_port_flush_job_t reconcile_job = {
+-                            .drv = drv,
+-                            .ctx = disp_ctx,
+-                            .y1 = (int)piece_y1,
+-                            .y2 = (int)piece_y2,
+-                            .reconcile = 1,
+-                            .target = disp_ctx->strip_target,
+-                            .source = disp_ctx->active_fb,
+-                        };
+-                        __atomic_add_fetch(&s_flush_pending, 1, __ATOMIC_SEQ_CST);
+-                        xQueueSend(s_flush_queue, &reconcile_job, portMAX_DELAY);
+-                    }
+-                    piece_y1 = piece_y2;
+-                }
+-                }
+-            }
++            disp_ctx->strip_target = (uint8_t)((disp_ctx->strip_target + 1U) % 3U);
+         }
+ #ifdef CONFIG_PITRIG_DISPLAY_VSYNC_LOCK
+         disp_ctx->sched_pending = 0U;
+@@ -2510,6 +2523,7 @@
+             .strip = 1,
+             .swap = swap,
+             .target = disp_ctx->strip_target,
++            .widened = widened,
+         };
+         __atomic_add_fetch(&s_flush_pending, 1, __ATOMIC_SEQ_CST);
+         xQueueSend(s_flush_queue, &job, portMAX_DELAY);

@@ -51,6 +51,7 @@ struct Modules {
     const telemetry::ITelemetryReader* telemetry{};
     configuration::ConfigurationService* settings{};
     controls::DashboardTarget* dashboard{};
+    const keys::Keys* keys{};
     const configuration::ApplicationConfiguration* configuration{};
     bool* started{};
   };
@@ -71,7 +72,7 @@ struct Modules {
                          const telemetry::ITelemetryReader& telemetry,
                          const led::driver::Driver* led_driver,
                          configuration::ConfigurationService& settings,
-                         controls::DashboardTarget* dashboard,
+                         controls::DashboardTarget* dashboard, const keys::Keys* keys,
                          const configuration::ApplicationConfiguration& configuration);
 
 [[nodiscard]] bool restart(Modules& modules, Module module,

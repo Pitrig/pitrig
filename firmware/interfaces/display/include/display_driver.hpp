@@ -50,13 +50,25 @@ struct Panel {
   const ColorProfile* color_profile{};
 };
 
+struct FrameStrip {
+  int x;
+  int y;
+  int width;
+  int height;
+  const void* pixels;
+  bool last;
+  void (*release)(void* context);
+  void* context;
+};
+
 struct Driver {
   const char* name;
-  Configuration (*initialize)(std::uint8_t panel);
+  Configuration (*initialize)(std::uint8_t panel, bool turned);
   void (*release)();
   void (*on_display_ready)();
   int backlight_pin{-1};
   std::span<const Panel> panels{};
+  void (*present)(const FrameStrip& strip){};
 };
 
 [[nodiscard]] constexpr std::uint8_t panel_count(const Driver& driver) {

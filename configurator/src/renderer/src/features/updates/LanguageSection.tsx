@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { Select, type SelectOption } from '@/components/ui/select'
-import { flushKeptDraft } from '@/features/device/use-draft-keeper'
+import { flushKeptDraft } from '@/features/device/draft/use-draft-keeper'
 import {
   MACHINE_TRANSLATED_LANGUAGES,
   UI_LANGUAGE_NAMES,

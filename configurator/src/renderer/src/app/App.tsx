@@ -9,27 +9,29 @@ import { DashboardWorkspace } from '@/features/configuration/DashboardWorkspace'
 import { saveFileWithNotice } from '@/features/notices/file-save'
 import { NoticeBar } from '@/features/notices/NoticeBar'
 import { isTextEntry } from '@/features/configuration/editor/keyboard'
-import { BoardSyncDialog } from '@/features/device/BoardSyncDialog'
-import { useBoardSync, useBoardSyncStore } from '@/features/device/board-sync-store'
+import { BoardSyncDialog } from '@/features/device/save/BoardSyncDialog'
+import { useBoardSync, useBoardSyncStore } from '@/features/device/save/board-sync-store'
 import { DeviceConnection } from '@/features/device/DeviceConnection'
 import { useAppInfo } from '@/features/device/app-info'
-import { useDraftState } from '@/features/device/draft-state'
+import { useDraftState } from '@/features/device/draft/draft-state'
 import { InfoPage } from '@/features/device/InfoPage'
-import { reportLiveApply } from '@/features/device/live-apply-store'
-import { NewerBoardBanner } from '@/features/device/NewerBoardBanner'
-import { SafeModeBanner } from '@/features/device/SafeModeBanner'
-import { SchemaBanner } from '@/features/device/SchemaBanner'
-import { FirmwareBehindGate, UnresolvedFontsGate } from '@/features/device/save-to-board-ui'
-import { useSaveToBoardStore } from '@/features/device/save-to-board-store'
-import { useDraftKeeper } from '@/features/device/use-draft-keeper'
+import { reportLiveApply } from '@/features/device/save/live-apply-store'
+import { NewerBoardBanner } from '@/features/device/banners/NewerBoardBanner'
+import { SafeModeBanner } from '@/features/device/banners/SafeModeBanner'
+import { SchemaBanner } from '@/features/device/banners/SchemaBanner'
+import { FirmwareBehindGate, UnresolvedFontsGate } from '@/features/device/save/save-to-board-ui'
+import { useSaveToBoardStore } from '@/features/device/save/save-to-board-store'
+import { useDraftKeeper } from '@/features/device/draft/use-draft-keeper'
 import { usePageRevision } from '@/features/device/use-held-session'
-import { useLiveApply } from '@/features/device/use-live-apply'
-import { useBoardPreview } from '@/features/modules/use-board-preview'
+import { useLiveApply } from '@/features/device/save/use-live-apply'
+import { useBoardPreview } from '@/features/modules/preview/use-board-preview'
 import { useModulesStore } from '@/features/modules/modules-store'
 import { useDeviceStore } from '@/features/device/device-store'
 import { FirmwarePage } from '@/features/firmware-update/FirmwarePage'
 import { useBoardUpdateStore } from '@/features/firmware-update/board-update-store'
-import { UpdateBanner } from '@/features/updates/UpdateBanner'
+import { UpdatesButton } from '@/features/updates/UpdatesButton'
+import { UpdateAllDialog } from '@/features/updates/UpdateAllDialog'
+import { subscribeToUpdateAll, useUpdateAllStore } from '@/features/updates/update-all-store'
 import { subscribeToUpdates } from '@/features/updates/update-store'
 import { subscribeToFontLibrary } from '@/features/font-library/font-library-store'
 import { subscribeToImageLibrary } from '@/features/image-assets/image-library-store'
@@ -48,6 +50,7 @@ export function App(): React.JSX.Element {
   const pageRevision = usePageRevision()
   const saving = useSaveToBoardStore((state) => state.running)
   const updating = useBoardUpdateStore((state) => state.running)
+  const updatingAll = useUpdateAllStore((state) => state.running)
   const syncQuestion = useBoardSyncStore((state) => state.question)
   const writingBoard = useDeviceStore(
     (state) => state.activity === 'save' || state.activity === 'update'
@@ -58,14 +61,15 @@ export function App(): React.JSX.Element {
 
   useEffect(() => subscribeToFontLibrary(), [])
   useEffect(() => subscribeToUpdates(), [])
+  useEffect(() => subscribeToUpdateAll(), [])
   useEffect(() => subscribeToImageLibrary(), [])
   useEffect(() => subscribeToTelemetryBridge(), [])
   useEffect(() => startLiveTelemetry(), [])
   useTelemetryInterest()
   useDraftKeeper()
-  useBoardSync(dirtyDocuments, updating || saving || writingBoard || newerBoard)
+  useBoardSync(dirtyDocuments, updating || saving || writingBoard || newerBoard, updatingAll)
 
-  const mirroring = liveApplyAllowed && !saving && !updating && syncQuestion === undefined
+  const mirroring = liveApplyAllowed && !saving && !updating && !updatingAll && syncQuestion === undefined
   useLiveApply(mirroring && layerPreview.length === 0, reportLiveApply)
   useBoardPreview(mirroring)
 
@@ -83,7 +87,10 @@ export function App(): React.JSX.Element {
   return (
     <div className="grid h-screen overflow-hidden grid-rows-[3.5rem_auto_minmax(0,1fr)_2.5rem] bg-background text-foreground">
       <header className="flex items-center justify-between border-b px-5">
-        <img alt={t('app.app.pitrig')} src={wordmark} className="h-6 w-auto flex-none" />
+        <div className="flex items-center gap-4">
+          <img alt={t('app.app.pitrig')} src={wordmark} className="h-6 w-auto flex-none" />
+          <UpdatesButton />
+        </div>
         <DeviceConnection onDetailedStatusChange={setDeviceStatusText} />
       </header>
 
@@ -91,7 +98,6 @@ export function App(): React.JSX.Element {
         <SafeModeBanner />
         <SchemaBanner />
         <NewerBoardBanner />
-        <UpdateBanner />
       </div>
 
       <main className="flex min-h-0 overflow-hidden">
@@ -102,6 +108,7 @@ export function App(): React.JSX.Element {
       <UnresolvedFontsGate />
       <FirmwareBehindGate />
       <BoardSyncDialog />
+      <UpdateAllDialog />
       <ConfirmDialogHost />
 
       <footer className="relative flex min-w-0 items-center justify-between gap-4 border-t px-5 text-xs text-muted-foreground">

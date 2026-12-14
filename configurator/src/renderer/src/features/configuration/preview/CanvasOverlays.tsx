@@ -2,7 +2,7 @@ import React from 'react'
 
 import type { DisplayDescriptor } from '@shared/device'
 import type { Placement, ResizeMode } from './canvas-geometry'
-import type { GapLabel, SnapGuide } from './snapping'
+import type { GapLabel, SnapGuide } from './gestures/snapping'
 import { t } from '@shared/ui-text'
 
 const GUIDE_COLOR = '#F472B6'

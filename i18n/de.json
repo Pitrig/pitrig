@@ -142,14 +142,14 @@
     },
     "assetUpload": {
       "preparingLabelStorage": "Speicher wird vorbereitet: {label}",
-      "uploadedReceivedOfBytelengthBytes": "{received} von {byteLength} Byte übertragen",
       "validatingAndCommittingTheLabel": "Paket wird geprüft und übernommen: {label}",
       "theDeviceReturnedAnInvalid": "Das Gerät hat eine ungültige Übertragungsbestätigung gesendet ({label}).",
       "theDeviceDidNotAnswer": "Das Gerät hat nicht auf {responsePrefix} geantwortet.",
       "theSerialPortClosedDuring": "Der serielle Port wurde während der Übertragung geschlossen.",
       "theUploadWasCancelled": "Die Übertragung wurde abgebrochen.",
       "theDeviceReturnedAMalformed": "Das Gerät hat eine fehlerhafte Bestätigung gesendet ({label}).",
-      "theDeviceReturnedAnInvalid2": "Das Gerät hat eine ungültige Bestätigung gesendet ({label})."
+      "theDeviceReturnedAnInvalid2": "Das Gerät hat eine ungültige Bestätigung gesendet ({label}).",
+      "uploadedReceivedOfTotal": "{received} von {total} übertragen"
     },
     "deviceConnection": {
       "aDeviceIsAlreadyConnected": "Es ist bereits ein Gerät verbunden.",
@@ -469,7 +469,9 @@
       "theFaceCouldNotBe": "Der Schnitt konnte nicht entfernt werden.",
       "theBoardCouldNotBe": "Das Board konnte nicht erreicht werden.",
       "nameRemovedFromTheLibrary": "{name} wurde aus der Bibliothek entfernt.",
-      "boardFontPackageErasedRestart": "Das Schriftpaket auf dem Board wurde gelöscht. Starten Sie das Board neu und speichern Sie dann, um es neu zu installieren."
+      "boardFontPackageErasedRestart": "Das Schriftpaket auf dem Board wurde gelöscht. Starten Sie das Board neu und speichern Sie dann, um es neu zu installieren.",
+      "inUse": "verwendet",
+      "imported": "Importiert"
     },
     "unresolvedFontsDialog": {
       "fontsThisDashboardNeeds": "Schriftarten, die dieses Dashboard braucht",
@@ -531,11 +533,33 @@
       "notAnObject": "kein Objekt",
       "notAFontLibrary": "keine Schriftbibliothek",
       "thatFileIsTooSmall": "Diese Datei ist zu klein für einen Schriftschnitt.",
-      "thatFaceIsLargerThan": "Dieser Schnitt ist größer als die gesamte Schriftpartition von 3 MiB."
+      "thatFaceIsLargerThan": "Dieser Schnitt ist größer als die gesamte Schriftpartition von 3 MiB.",
+      "thatFileIsNotA": "Diese Datei ist kein TTF- oder OTF-Schriftschnitt."
     },
     "footprint": "{families} von {maximum} Schriftfamilien · {kilobytes} von 3 MiB",
     "dialog": {
       "filter": "OpenType-Schriftarten"
+    },
+    "weights": {
+      "thin": "Thin",
+      "extraLight": "ExtraLight",
+      "light": "Light",
+      "regular": "Regular",
+      "medium": "Medium",
+      "semiBold": "SemiBold",
+      "bold": "Bold",
+      "extraBold": "ExtraBold",
+      "black": "Black",
+      "italic": "{weight} Italic"
+    },
+    "categories": {
+      "sansSerif": "Serifenlos",
+      "serif": "Mit Serifen",
+      "display": "Zierschrift",
+      "handwriting": "Handschrift",
+      "monospace": "Monospace",
+      "icons": "Icons",
+      "other": "Sonstige"
     }
   },
   "inspector": {
@@ -637,6 +661,7 @@
         "image": "Bilder liegen in der Bildbibliothek dieses PCs, umgerechnet auf die Größe, mit der sie gezeichnet werden; „Auf Board speichern“ installiert die Bilder, die das Dashboard zeichnet. Das Gerät skaliert und dreht nicht – passen Sie daher den Widget-Rahmen der Bitmap an.",
         "frame": "Welcher Frame eines Sprite-Sheets gezeichnet wird. Ein Sheet besteht aus mehreren Bildern, die als eines übertragen werden: Das Umschalten kostet auf dem Board nichts und belegt nur einen seiner 32 Einträge statt eines pro Bild.",
         "frameSource": "Wählt den Frame stattdessen per Telemetrie: Der Wert wird auf eine ganze Zahl gerundet und auf die Frames des Sheets begrenzt – 0 ist der erste, alles nach dem letzten bleibt beim letzten. So zeigt ein einziges Widget einen Gang, eine Flagge oder einen Satz Leuchten statt eines Stapels von Widgets.",
+        "loop": "Zeigt die Frames des Sheets nacheinander, jeden für die unter „Frame-Dauer“ eingestellte Zeit – so bewegt sich das Bild ohne Telemetrie. Ausgeschaltet zeigt das Widget einen Frame. Jeder Frame-Wechsel zeichnet auf dem Board das ganze Bild neu, also wählen Sie ein kleines Bild.",
         "recolor": "Tönt die Bitmap in Richtung dieser Farbe – so dient ein weißes Icon für jeden Zustand. Ein alpha8-Bild wird nicht getönt, sondern ist diese Farbe: Es enthält nur die Deckkraft und wird weiß gezeichnet, solange hier nichts anderes eingestellt ist.",
         "strength": "Wie stark getönt wird, von unverändert bei 0 bis ganz in der Tönungsfarbe bei 255. Ein alpha8-Bild ignoriert das – dort ist die Farbe das Bild selbst, keine Tönung darüber."
       },
@@ -682,6 +707,7 @@
         "loopWhile": "Hält diese Seite nur im Umlauf, solange eine ihrer Regeln gilt, sodass eine Seite für Daten, die das Spiel nicht sendet, aus dem Umlauf fällt. Eine andere Seite muss ohne diese Option im Umlauf bleiben.",
         "trigger": "Was diese Seite von selbst über den Umlauf einblendet. Ohne Auslöser ist die Seite nur durch Tippen auf den Slot erreichbar.",
         "duration": "Wie lange die Seite eingeblendet bleibt. Ein Auslöser bei Wertänderung braucht eine Dauer; bei Regeln zeigt null die Seite nur, solange eine Regel zutrifft.",
+        "durationFrom": "Ab wann die Dauer zählt: solange eine Regel zutrifft und danach für die Dauer (rule_end) oder für die Dauer ab dem Moment, in dem eine Regel zuzutreffen beginnt (rule_start). Mit rule_start verschwindet die Seite nach Ablauf der Zeit, auch wenn die Regel noch zutrifft, und erscheint erst wieder, wenn die Regeln nicht mehr zutreffen und dann wieder zutreffen. Braucht eine Dauer über 0.",
         "homeAfter": "Wie lange der Slot ohne Tippen und ohne eine auf ihn wirkende Taste bleibt, bevor er zu seiner ersten Seite im Umlauf zurückkehrt. Bei 0 geschieht das nie.",
         "dismiss": "Wie lange diese Seite wegbleibt, nachdem eine Taste sie ausgeblendet hat: bis ihr Auslöser wieder anspricht (next_event), für eine feste Zeit (timed) oder bis die Session neu beginnt (session).",
         "changeStep": "Was als Änderung zählt: Der beobachtete Wert muss in einen anderen Schritt dieser Größe wechseln, also beobachtet 1 ganze Grad einer Temperatur, die in Zehnteln ankommt. 0 zählt jede Änderung."
@@ -787,7 +813,12 @@
       "insertTheNameIcon": "Icon „{name}“ einfügen",
       "searchAllIcons": "Alle Icons durchsuchen",
       "nothingMatches": "Kein Icon passt zu „{query}“.",
-      "firstShownOfTotal": "Die ersten {shown} von {total} – geben Sie mehr ein, um die Suche einzugrenzen."
+      "firstShownOfTotal": "Die ersten {shown} von {total} – geben Sie mehr ein, um die Suche einzugrenzen.",
+      "groupCar": "Auto",
+      "groupTiming": "Zeitnahme",
+      "groupWeather": "Wetter",
+      "groupAlerts": "Warnungen",
+      "groupMarks": "Symbole"
     },
     "slotPagesEditor": {
       "pages": "Seiten",
@@ -796,6 +827,7 @@
       "loopWhile": "Nur solange eine Regel gilt",
       "trigger": "Auslöser",
       "duration": "Dauer",
+      "durationFrom": "Gezählt ab",
       "threshold": "Schwellenwert",
       "closeThisSlot": "Diesen Slot schließen",
       "editPagesOnTheCanvas": "Seiten auf der Arbeitsfläche bearbeiten",
@@ -824,7 +856,13 @@
       "nothingFound": "Nichts gefunden. Versuchen Sie ein anderes Wort.",
       "values": "Telemetriewerte",
       "choose": "Wert wählen",
-      "noValue": "Kein Wert"
+      "noValue": "Kein Wert",
+      "group": "Feldgruppe",
+      "allGroups": "Alle",
+      "game": "Spiel",
+      "anyGame": "Beliebiges Spiel",
+      "gameCount": "Spiele: {count}",
+      "binding": "Verknüpfung"
     },
     "widgetInspector": {
       "selectAnExistingWidgetOn": "Wählen Sie ein vorhandenes Widget auf dem Display aus.",
@@ -907,7 +945,8 @@
       "lampNumber": "Leuchte {number}",
       "lampNumberLightsAtThis": "Leuchte {number} geht bei diesem Anteil des Bereichs an",
       "lampNumberColour": "Farbe von Leuchte {number}",
-      "removeLampNumber": "Leuchte {number} entfernen"
+      "removeLampNumber": "Leuchte {number} entfernen",
+      "fromValue": "Ab"
     },
     "ringEditor": {
       "centreAngle": "Mittelwinkel",
@@ -959,7 +998,10 @@
       "bottom": "Unten",
       "inset": "Einzug",
       "axis": "Achse",
-      "borderRadius": "{border} {radius}"
+      "borderRadius": "{border} {radius}",
+      "filled": "Gefüllt",
+      "noFill": "Ohne Füllung",
+      "widthPxBorder": "Kontur {width} px"
     },
     "widgetEditors": {
       "bitmap": "Bitmap",
@@ -972,7 +1014,7 @@
       "alignment": "Ausrichtung",
       "fallback": "Ersatztext",
       "fallbackColour": "Ersatzfarbe",
-      "imageHasASingleFrame": "„{image}“ hat nur einen Frame, daher lehnt das Gerät dafür eine Frame-Auswahl oder eine Frame-Quelle ab.",
+      "imageHasASingleFrame": "„{image}“ hat nur einen Frame und braucht keine Frame-Einstellungen: Löschen Sie sie.",
       "thisShapeHoldsNoWidgets": "Diese Form enthält keine Widgets. Ziehen Sie Widgets darauf, um sie zum Container zu machen; eine leere Form mit einer Aktion ist ein unsichtbarer Tippbereich.",
       "holdsHeldWidgetSPlaced": "Enthaltene Widgets: {held}, relativ zu diesem Rahmen platziert.",
       "lengthSources": "Quellen: {length}",
@@ -981,7 +1023,13 @@
       "addImagesFirst": "Fügen Sie auf der Seite „Bilder“ Bilder hinzu, um hier eines auszuwählen.",
       "imageIsNowhere": "„{image}“ ist weder auf diesem PC noch auf dem Board, daher lehnt das Board dieses Dashboard ab. Fügen Sie es auf der Seite „Bilder“ hinzu.",
       "imageNotOnBoardYet": "„{image}“ ist noch nicht auf dem Board. „Auf Board speichern“ installiert es.",
-      "imageOnlyOnBoard": "Nur das Board hat „{image}“. Auf diesem PC gibt es keine Kopie, daher fehlt es in einer geteilten Dashboard-Datei."
+      "imageOnlyOnBoard": "Nur das Board hat „{image}“. Auf diesem PC gibt es keine Kopie, daher fehlt es in einer geteilten Dashboard-Datei.",
+      "countFrames": {
+        "$plural": {
+          "one": "{count} Frame",
+          "other": "{count} Frames"
+        }
+      }
     },
     "trackMapEditor": {
       "track": "Strecke",
@@ -1139,6 +1187,7 @@
         "panel": "Auf welchen Pixeln des Panels diese Ebene zeichnet. Klicken Sie auf ein Pixel, um es aus- oder einzuschalten, oder ziehen Sie über mehrere; „Alle“ und „Umkehren“ wirken auf das ganze Raster auf einmal. Standardmäßig sind alle Pixel gewählt, und das kostet im Dokument nichts. Die Ebene arbeitet im kleinsten Rahmen um Ihre Auswahl, sodass Text und Motive weiterhin mittig auf der gewählten Form sitzen statt auf dem Panel.",
         "sprite": "Welches Motiv des Geräts diese Ebene zeichnet. Motive entstehen auf dem Tab „Motive“, und ein Profil bringt seine eigenen mit – die Flaggen haben ihre Grafiken dabei; eine Ebene, deren Motiv das Panel nicht enthält, führt zu einem Fehler beim Zusammensetzen statt zu einem leeren Panel.",
         "loop": "Durchläuft die Frames des Motivs im eigenen Takt dieser Ebene, jeweils einen für die unter „Frame-Dauer“ eingestellte Zeit – so bewegt sich eine Grafik, ohne dass Telemetrie sie antreibt. Ausgeschaltet hält die Ebene den einen unten angegebenen Frame.",
+        "blend": "Blendet jeden Frame während der „Frame-Dauer“ in den nächsten über, sodass ein Motiv, das pro Frame um eine Leuchte wandert, gleitet statt zu springen. Für Bild-für-Bild-Animationen, die hart wechseln sollen, ausschalten.",
         "gate": "Wann diese Ebene überhaupt zeichnet. „always“ zeichnet in jedem Frame; „conditions“ zeichnet, solange eine Regel über ihren eigenen beobachteten Wert zutrifft; „telemetry idle“ zeichnet erst nach zwei Sekunden ohne Daten – genau das brauchen eine Leerlauf-Animation und eine Warnung bei Verbindungsverlust.",
         "hold": "Lässt die Ebene noch so lange weiterzeichnen, nachdem ihre Einschaltbedingung nicht mehr erfüllt ist, sodass auch ein kurzes Ereignis wie ein Eingriff der Traktionskontrolle sichtbar aufblitzt.",
         "background": "Füllt die Leuchten dieser Ebene, bevor sie zeichnet, und hält sie gefüllt, während sie blinkt, sodass die Ebenen darunter nie durchscheinen. Schwarz verdeckt sie; eine andere Farbe wird zum Untergrund, auf dem die Ebene zeichnet. Bei „Aus“ scheinen die Ebenen darunter überall dort durch, wo diese Ebene nichts zeichnet – in den Blinkpausen, zwischen den Punkten einer Animation, auf den noch nicht leuchtenden Stufen.",
@@ -1155,10 +1204,10 @@
     },
     "effectEditor": {
       "paints": "Darstellung",
-      "from": "Quelle",
       "colour": "Farbe",
       "picture": "Motiv",
       "playFrames": "Frames abspielen",
+      "blendFrames": "Frames überblenden",
       "frameHolds": "Frame-Dauer",
       "frame": "Frame",
       "framesFollowTheRange": "Frames folgen dem Bereich",
@@ -1270,14 +1319,18 @@
       "matrix": "Matrix",
       "addNoun": "{noun} hinzufügen",
       "boardPublishesNoFreePins": "{board} stellt noch keine freien Pins für LEDs bereit, daher würde die Firmware ein Gerät daran ablehnen.",
-      "nothingIsWiredYetAdd": "Noch ist nichts verdrahtet. Fügen Sie ein Gerät vom Typ {noun} hinzu, um seinen Pin und seine Anzeige zu beschreiben.",
       "matrices": "Matrizen",
       "strips": "LED-Streifen",
-      "eachNounOwnsOneData": "Jedes Gerät vom Typ {noun} belegt einen Daten-Pin und einen Sendekanal; ein Board steuert ein Gerät pro LED-Pin, den es bereitstellt.",
       "noMatrices": "Keine Matrizen",
       "noStrips": "Keine LED-Streifen",
       "pinNumber": "Pin {pin}",
-      "removeDeviceNumber": "Gerät {number} entfernen"
+      "removeDeviceNumber": "Gerät {number} entfernen",
+      "addStrip": "LED-Streifen hinzufügen",
+      "addMatrix": "Matrix hinzufügen",
+      "eachStripOwnsOneData": "Jeder LED-Streifen belegt einen Daten-Pin und einen Sendekanal; ein Board steuert ein Gerät pro LED-Pin, den es bereitstellt.",
+      "eachMatrixOwnsOneData": "Jede Matrix belegt einen Daten-Pin und einen Sendekanal; ein Board steuert ein Gerät pro LED-Pin, den es bereitstellt.",
+      "nothingIsWiredYetAddStrip": "Noch ist nichts verdrahtet. Fügen Sie einen LED-Streifen hinzu, um seinen Pin und seine Anzeige zu beschreiben.",
+      "nothingIsWiredYetAddMatrix": "Noch ist nichts verdrahtet. Fügen Sie eine Matrix hinzu, um ihren Pin und ihre Anzeige zu beschreiben."
     },
     "noConfiguration": {
       "peripheralsLiveInTheSame": "Peripheriegeräte liegen im selben Entwurf wie das Dashboard, daher muss dafür kein Board angeschlossen sein.",
@@ -1554,6 +1607,12 @@
       "warning": "Bis zu {amps} A bei vollem Weiß und dieser Helligkeit. USB liefert etwa {usb} A.",
       "ownSupply": "Bei eigenem Netzteil dessen Grenze einstellen.",
       "limitTo": "Auf {current_limit_ma} mA begrenzen"
+    },
+    "direction": {
+      "alongTheRun": "vorwärts",
+      "backwards": "rückwärts",
+      "outFromTheMiddle": "von der Mitte nach außen",
+      "inFromTheEnds": "von den Enden nach innen"
     }
   },
   "documents": {
@@ -1635,7 +1694,8 @@
       "selectAPngJpegOr": "Wählen Sie ein PNG-, JPEG- oder BMP-Bild.",
       "theConnectedFirmwareDoesNot": "Die Firmware des verbundenen Geräts unterstützt keine Bildübertragung.",
       "imageStorageIsUnavailableOn": "Auf diesem Gerät ist kein Bildspeicher verfügbar.",
-      "restartTheDeviceBeforeUploading": "Starten Sie das Gerät neu, bevor Sie ein weiteres Bildpaket übertragen."
+      "restartTheDeviceBeforeUploading": "Starten Sie das Gerät neu, bevor Sie ein weiteres Bildpaket übertragen.",
+      "selectPicture": "Bild auswählen"
     },
     "imagePackage": {
       "nameHasNoImageFile": "„{name}“ hat keine Bilddatei.",
@@ -1762,15 +1822,15 @@
     "traceNumber": "Kurve {number}",
     "deviceNumber": "Gerät {number}",
     "layerNumber": "Ebene {number}",
-    "sharedLayerNumber": "Gemeinsame Ebene {number}"
+    "sharedLayerNumber": "Gemeinsame Ebene {number}",
+    "unknownError": "Unbekannter Fehler."
   },
   "firmware": {
     "firmwarePage": {
       "keepTheBoardsFirmware": "Halten Sie die Firmware des Boards aktuell.",
       "connectABoardToSee": "Verbinden Sie ein Board, um seine Firmware zu sehen.",
       "restartBoard": "Board neu starten",
-      "percent": " · {percent} %",
-      "image": "Image"
+      "percent": " · {percent} %"
     },
     "firmwareStatus": {
       "boardRuns": "Auf {board} läuft",
@@ -1807,6 +1867,15 @@
       "check": "Auf dem Board fragen",
       "confirm": "Display-Panel wechseln und das Board neu starten?",
       "switched": "Das Board wurde mit der neuen Panel-Einstellung neu gestartet."
+    },
+    "displayRotation": {
+      "title": "Display-Ausrichtung",
+      "description": "Drehen Sie das Display um 180°, wenn das Board kopfüber montiert ist. Nach einer Änderung startet das Board neu.",
+      "needsFirmware": "Aktualisieren Sie die Firmware, um das Display zu drehen.",
+      "upright": "Normal",
+      "turned": "Um 180° gedreht",
+      "confirm": "Display drehen und das Board neu starten?",
+      "switched": "Das Board wurde mit der neuen Display-Ausrichtung neu gestartet."
     },
     "boardUpdate": {
       "readingTheBoard": "Inhalt des Boards wird gelesen…",
@@ -1883,7 +1952,8 @@
       "cancelledErased": "Installation nach dem Löschen des Boards abgebrochen. Installieren Sie erneut, um Pitrig zurückzuholen.",
       "installed": "Pitrig {version} ist installiert.",
       "installedCopy": "Pitrig {version} ist installiert. Das alte Setup liegt unter „Setups“ als „{backup}“.",
-      "notAnswering": "Pitrig {version} ist installiert, aber das Board hat noch nicht geantwortet. Verbinden Sie es, sobald es gestartet ist."
+      "notAnswering": "Pitrig {version} ist installiert, aber das Board hat noch nicht geantwortet. Verbinden Sie es, sobald es gestartet ist.",
+      "chipNotSupportedYet": "Dieses Board hat einen ESP32-P4-Chip mit der Revision v{revision}. Pitrig läuft auf diesem Chip noch nicht. Das Board wurde nicht verändert."
     },
     "firmwareUpdateService": {
       "readingName": "{name} wird gelesen",
@@ -1974,7 +2044,8 @@
         "changed": "Geändert",
         "fixed": "Behoben",
         "removed": "Entfernt"
-      }
+      },
+      "customBuild": "Dieses Board hat einen Spezial-Build, der über den Service-Port spricht. Ein Release würde diese Verbindung trennen und wird daher nicht angeboten."
     },
     "simhub": {
       "noSimHubFound": "SimHub wurde auf diesem PC nicht gefunden.",
@@ -1985,6 +2056,56 @@
       "closeToReplace": "SimHub läuft. Jetzt schließen, damit das Pitrig-Plugin ersetzt werden kann? SimHub startet danach wieder.",
       "pluginInstalled": "Das Pitrig-Plugin in SimHub ist aktuell.",
       "noBundledPlugin": "Dieser Build des Konfigurators enthält kein SimHub-Plugin."
+    },
+    "all": {
+      "title": "Alles aktualisieren",
+      "intro": "Zuerst aktualisiert sich Pitrig, dann das Plugin in SimHub, dann das Board. Pitrig, SimHub und das Board starten dabei neu.",
+      "start": "Starten",
+      "tryAgain": "Erneut versuchen",
+      "gameRuns": "Ein Spiel läuft. Schließe es zuerst: SimHub und das Board starten neu.",
+      "unsaved": "Dein Entwurf unterscheidet sich vom Board. Das Update behält den Entwurf und die Einstellungen des Boards. Um den Entwurf auf das Board zu bringen, brich ab und speichere ihn zuerst.",
+      "restarting": "Pitrig startet neu und macht hier weiter.",
+      "appNotInstalled": "Pitrig hat sein Update nicht installiert.",
+      "downloadByHand": "Pitrig {version} ist da. Lade es herunter, installiere es von Hand und versuche es erneut.",
+      "notOffered": "Dieser Build erhält keine Updates.",
+      "choosePort": "An welchem Port hängt das Board? Kein Port wird geöffnet, bevor du wählst.",
+      "anotherPort": "Dieses Board ist fertig. Noch eines aktualisieren?",
+      "usePort": "Diesen Port nutzen",
+      "skipBoard": "Überspringen",
+      "boardSkipped": "Übersprungen.",
+      "notPitrig": "{port} hat nicht als Pitrig-Board geantwortet. Es wurde keine Firmware darauf geschrieben. Wähle einen anderen Port.",
+      "confirmBoard": "{board} an {port}: Firmware {running} auf {released} aktualisieren?",
+      "updateThisBoard": "Dieses Board aktualisieren",
+      "otherPort": "Anderen Port wählen",
+      "portKind": {
+        "pitrig": "Pitrig-Board",
+        "bridge": "USB-Adapter: ein Board oder ein anderes Gerät",
+        "usb_jtag": "Espressif-Serviceport: ein Board oder ein anderer ESP32",
+        "other": "Nicht erkannt: ein anderes USB-Gerät"
+      },
+      "noBoard": "Kein Board ist verbunden.",
+      "newerSettings": "{board} enthält Einstellungen eines neueren Pitrig.",
+      "customBuild": "{board} hat einen Spezial-Build. Ein Update würde die Verbindung trennen, daher wurde es ausgelassen.",
+      "cannotUpdateItself": "{board} kann sich nicht selbst aktualisieren. Nutze „Pitrig installieren“ auf der Firmware-Seite.",
+      "settingsUnread": "{board} kann seine gespeicherten Einstellungen nicht lesen. Schließe dieses Fenster, verbinde das Board und speichere die Einstellungen darauf.",
+      "boardRuns": "{board} hat Firmware {version}.",
+      "boardNotUpdated": "{board} wurde nicht aktualisiert.",
+      "step": {
+        "app": "Pitrig",
+        "plugin": "Plugin in SimHub",
+        "board": "Board"
+      },
+      "pluginSilent": "SimHub läuft, aber sein Plugin antwortet nicht, daher sieht Pitrig nicht, ob ein Spiel läuft. Schließe SimHub und versuche es erneut.",
+      "downloadStalled": "Der Download ist stehen geblieben. Prüfe die Verbindung und versuche es erneut."
+    },
+    "button": {
+      "count": {
+        "$plural": {
+          "one": "Updates ({count})",
+          "other": "Updates ({count})"
+        }
+      },
+      "label": "Updates"
     }
   },
   "protocol": {
@@ -2032,21 +2153,7 @@
       "simhubHostHint": "Eine Loopback-Adresse hält alles auf diesem PC. Jede andere Adresse erreicht ein Plugin im lokalen Netzwerk nur für eine Vorschau: Ein Board übergibt nur ein Plugin auf diesem PC.",
       "apply": "Anwenden",
       "applying": "Wird angewendet…",
-      "asking": "Anfrage",
-      "sending": "Senden",
-      "measured": "Gemessen",
-      "addedLatency": "Durch die Brücke hinzugefügt",
-      "drainLatency": "Bis zum Board",
-      "lines": "Zeilen",
-      "fields": "Felder",
-      "bytes": "Bytes",
-      "packets": "Pakete",
-      "lostPackets": "Verlorene Pakete",
-      "dropped": "Verworfen",
-      "droppedValue": "{bytes} · Schreibfehler: {errors}",
-      "noSamples": "Noch nichts gemessen.",
-      "quantiles": "p50 {p50} · p95 {p95} · p99 {p99} · max. {max} ms",
-      "perSecond": "{value}/s"
+      "reset": "Zurücksetzen"
     },
     "bridgeService": {
       "theLinkClosed": "Die Telemetrieverbindung wurde geschlossen.",
@@ -2076,7 +2183,9 @@
       "whateverThisBoardWasBuilt": "das, wofür dieses Board gebaut wurde.",
       "iKnowWhatTheseDo": "Ich weiß, was diese Einstellungen bewirken – Änderungen erlauben",
       "notPermanentBefore": "Nichts hiervon ist endgültig: ",
-      "notPermanentAfter": " oben im Fenster probiert die Geschwindigkeiten durch, auf denen ein Pitrig-Board antwortet, und ein Board, das gar nicht erreichbar ist, lässt sich weiterhin über USB flashen."
+      "notPermanentAfter": " oben im Fenster probiert die Geschwindigkeiten durch, auf denen ein Pitrig-Board antwortet, und ein Board, das gar nicht erreichbar ist, lässt sich weiterhin über USB flashen.",
+      "boardDefault": "Board-Vorgabe",
+      "nativeUsbCdc": "Natives USB (CDC)"
     }
   },
   "templates": {
@@ -2126,13 +2235,18 @@
       "pickTheDashboardToTake": "Wählen Sie das Dashboard, aus dem Sie einen Bildschirm übernehmen.",
       "addsLength": "fügt {length} hinzu",
       "lengthWidgets": "Widgets: {length}",
-      "thisDashboardAlreadyHoldsMaximum": "Dieses Dashboard hat bereits {mAXIMUM_SCREENS} Bildschirme, mehr hat ein Board nicht."
+      "thisDashboardAlreadyHoldsMaximum": "Dieses Dashboard hat bereits {mAXIMUM_SCREENS} Bildschirme, mehr hat ein Board nicht.",
+      "onlyCountMoreScreensFit": {
+        "$plural": {
+          "one": "Nur noch {count} Bildschirm passt; das würde {adding} hinzufügen.",
+          "other": "Nur noch {count} Bildschirme passen; das würde {adding} hinzufügen."
+        }
+      }
     },
     "saveToTemplates": {
       "keepThisDashboardOrThe": "Dieses Dashboard oder das ausgewählte Widget in der Vorlagenbibliothek ablegen",
       "descriptionOptional": "Beschreibung (optional)",
       "aNameNeedsAtLeast": "Ein Name braucht mindestens einen Buchstaben oder eine Ziffer.",
-      "theWholeDashboardGoesTo": "Das ganze Dashboard kommt in die Dashboard-Bibliothek – {draft}.",
       "rPMGauge": "RPM-Anzeige",
       "raceLayout": "Renn-Layout",
       "greenBelow6000RedAbove": "Unter 6000 grün, darüber rot",
@@ -2140,7 +2254,13 @@
       "replaceTheSavedKindId": "Gespeicherte Vorlage „{id}“ ({kind}) ersetzen?",
       "theTemplateWasNotSaved": "Die Vorlage wurde nicht gespeichert.",
       "theSelectedWidgetGoesTo": "Das ausgewählte Widget kommt in die Widget-Bibliothek, in der Größe {width} × {height}.",
-      "theSelectedWidgetAndEverything": "Das ausgewählte Widget kommt mit allem, was darin liegt, in die Widget-Bibliothek, in der Größe {width} × {height}."
+      "theSelectedWidgetAndEverything": "Das ausgewählte Widget kommt mit allem, was darin liegt, in die Widget-Bibliothek, in der Größe {width} × {height}.",
+      "theWholeDashboardWithScreens": {
+        "$plural": {
+          "one": "Das ganze Dashboard kommt in die Dashboard-Bibliothek – sein einziger Bildschirm und alles darauf.",
+          "other": "Das ganze Dashboard kommt in die Dashboard-Bibliothek – alle {count} Bildschirme und alles darauf."
+        }
+      }
     },
     "templatesPage": {
       "readingTheLibrary": "Bibliothek wird gelesen…",
@@ -2314,7 +2434,11 @@
       "resetTheSavedConfigurationTo": "Gespeicherte Konfiguration auf die reine Werkskonfiguration des Boards zurücksetzen?",
       "factoryConfigurationSavedRestartThe": "Gespeicherte Konfiguration gelöscht. Starten Sie das Board neu, um die Werkskonfiguration auszuführen.",
       "restartTheConnectedPitrigBoard": "Verbundenes Pitrig-Board jetzt neu starten?",
-      "convertTheDraftFromFrom": "Entwurf von {from} für {to} konvertieren? {outcome}"
+      "convertTheDraftFromFrom": "Entwurf konvertieren ({from} → {to})? {outcome}",
+      "fileNameSaved": "{fileName} gespeichert.",
+      "configurationSaved": "Konfiguration gespeichert.",
+      "boardIsRestarting": "Das Board startet neu.",
+      "aBoardWithNoDisplay": "Board ohne Display"
     },
     "boardLabels": {
       "thisBoardHasNoDisplay": "Dieses Board hat kein Display, daher bleibt das Dashboard zurück und nur seine Peripherie wird übernommen.",
@@ -2374,7 +2498,9 @@
       "clearedEntry": "{output} (vorher {from})",
       "widgetLabel": "„{name}“ auf Bildschirm {number}",
       "unnamedWidget": "Widget",
-      "unnamedImage": "Bild"
+      "unnamedImage": "Bild",
+      "keysCleared": "Dieses Board hat keine solchen eigenen Tasten, daher wurden sie aus der Steuerung entfernt: {list}.",
+      "outputNumber": "Ausgang {number}"
     }
   },
   "configs": {
@@ -2587,7 +2713,8 @@
       "theDashboardAlreadyHoldsAs": "Das Dashboard enthält bereits so viele Widgets der Art „{label}“, wie das Board Platz bietet.",
       "labelHintDragABox": "{label} – {hint}. Ziehen Sie auf dem Display einen Rahmen auf, oder klicken Sie, um einen zu platzieren.",
       "doubleClickKeepsIt": "Doppelklick hält das Werkzeug bis Esc aktiv.",
-      "keptOn": "{label}, bleibt aktiv"
+      "keptOn": "{label}, bleibt aktiv",
+      "image": "Bild"
     },
     "menuEntries": {
       "copy": "Kopieren",
@@ -2639,6 +2766,13 @@
       "regroupedOut": "„{widget}“ hat „{group}“ verlassen",
       "undo": "Rückgängig",
       "unlock": "{widget} entsperren"
+    },
+    "canvasGeometry": {
+      "arrowNext": "→ weiter",
+      "arrowPrevious": "→ zurück"
+    },
+    "sampleValues": {
+      "sample": "Beispiel"
     }
   },
   "shortcuts": {
@@ -2834,6 +2968,7 @@
       "sourceOfLabelUsesTheLap2": "Quelle {number} von {label} nutzt den Rundentimer für „{binding}“; er ist aber nur als Ersatz für „{lapTimer}“ gedacht.",
       "whereDismissesForATime": "{where} braucht dismiss_ms bei zeitgesteuertem Ausblenden und sonst kein dismiss_ms.",
       "whereCountsANegativeStep": "{where} setzt einen Änderungsschritt unter 0.",
+      "whereCountsFromARuleStart": "{where} zählt die Dauer ab dem Beginn einer Regel; dafür braucht es einen Auslöser bei Vergleich und eine Dauer über 0.",
       "whereStepsWithoutAChange": "{where} setzt einen Änderungsschritt, aber nur eine Seite, die bei einer Änderung erscheint, liest ihn."
     },
     "widgetValues": {
@@ -2870,7 +3005,8 @@
       "theConfigurationCouldNotBe": "Die Konfiguration konnte nicht gelesen werden{detail}.",
       "configurationMustBeAJson": "Die Konfiguration muss ein JSON-Objekt sein.",
       "configurationMustTargetASupported": "Die Konfiguration muss für ein unterstütztes Board bestimmt sein.",
-      "theValueAtPathIs": "Der Wert „{path}“ ist {value}; das Board akzeptiert −{maximum} bis {maximum}."
+      "theValueAtPathIs": "Der Wert „{path}“ ist {value}; das Board akzeptiert −{maximum} bis {maximum}.",
+      "documentExceedsDeviceLimit": "Die Konfiguration „{document}“ überschreitet das Gerätelimit von {limit} Byte."
     },
     "controls": {
       "thePcButtons": "Die PC-Tastenbelegung",
@@ -2887,7 +3023,8 @@
       "theSwitchTurnsSlotSlot": "Der Schalter blättert durch Slot „{slot}“, den das Dashboard nicht hat.",
       "theHomeScreenScreenIs": "Der Startbildschirm „{screen}“ ist nicht im Dashboard.",
       "ownerWaitsForSilence": "{owner} wartet darauf, dass die Telemetrie ausbleibt, und nimmt daher weder einen Telemetriewert noch einen Vergleich.",
-      "theHomeScreenLeavesTheLoop": "Der Startbildschirm „{screen}“ ist aus der Wischfolge genommen. Der Startbildschirm muss in ihr bleiben."
+      "theHomeScreenLeavesTheLoop": "Der Startbildschirm „{screen}“ ist aus der Wischfolge genommen. Der Startbildschirm muss in ihr bleiben.",
+      "boardKeyMissing": "Dieses Board hat keine eigene Taste {key}. Entfernen Sie sie auf der Seite „Steuerung“."
     },
     "draftRules": {
       "labelLeavesNoRoomFor": "{label} ist {width} Pixel breit, aber Linienbreite, Kontur, Innenabstand und Eckenradius brauchen {used}, sodass dem Diagramm weniger als die nötigen {minimum} bleiben.",
@@ -3054,6 +3191,7 @@
       "buttonsFull": "Alle {count} Tasten sind belegt. Entfernen Sie zuerst eine.",
       "actionsFull": "Ein Dashboard fasst höchstens {count} Funktionen. Entfernen Sie zuerst eine.",
       "holdOnly": "Nur beim Halten",
+      "holdOnlyOutOfLoop": "Diese Seite ist außerhalb des Umlaufs, daher zeigt eine Taste sie nur beim Halten.",
       "options": "Optionen: {action}"
     },
     "miniScreen": {
@@ -3065,6 +3203,13 @@
       "controlsAndEvents": "Sie können PitrigPlugin.Button1 bis Button16 auch in SimHub unter „Controls and events“ zuweisen. Die Funktion wählen Sie weiterhin auf dieser Seite.",
       "noAction": "keine Funktion",
       "noButtons": "Noch keine Tasten."
+    },
+    "boardKeys": {
+      "key": "Taste {number}",
+      "onBoard": "Taste {number} am Board",
+      "pressOrChoose": "Drücken Sie eine Taste am Lenkrad oder wählen Sie eine Taste am Board…",
+      "choose": "Wählen Sie eine Taste am Board…",
+      "oldFirmware": "Die Firmware dieses Boards liest seine eigenen Tasten noch nicht. Um die Tasten zu nutzen, aktualisieren Sie die Firmware auf der Seite „Firmware“."
     }
   },
   "telemetry": {
@@ -3099,6 +3244,7 @@
       "title": "Kontakt",
       "description": "Eine Frage, ein Board, das nicht startet, oder eine Idee – Ihre Nachricht geht direkt an den Entwickler. Fügen Sie bei einem Problem die Details für den Support in Ihre Nachricht ein.",
       "form": "Kontaktformular",
+      "discord": "Discord",
       "copyEmail": "E-Mail-Adresse kopieren",
       "copied": "Kopiert"
     }
@@ -3201,7 +3347,16 @@
       "firmwareOldHint": "Aktualisiere das Board im Konfigurator.",
       "portUsed": "Port {port} wird von einem anderen Programm benutzt. Neuer Versuch alle 5 s.",
       "portUsedHint": "Der Konfigurator erreicht das Plugin erst, wenn der Port frei ist.",
-      "changePort": "Port ändern"
+      "changePort": "Port ändern",
+      "updates": "UPDATES",
+      "restartSimHub": "Das neue Plugin {version} ist da, aber SimHub nutzt noch das alte.",
+      "restartSimHubHint": "Starte SimHub neu, um es zu laden.",
+      "newRelease": "Pitrig {version} ist da.",
+      "newReleaseHint": "Es aktualisiert den Konfigurator, dieses Plugin und das Board.",
+      "settingsOld": "Das Board kann seine gespeicherten Einstellungen nicht lesen und zeigt das eingebaute Dashboard.",
+      "settingsOldHint": "Eine andere Pitrig-Version hat sie gespeichert. Öffne den Konfigurator, um sie zurückzuholen.",
+      "updateEverything": "Alles aktualisieren",
+      "afterTheGame": "Aktualisiere nach dem Spiel: SimHub und das Board starten neu."
     },
     "shifts": {
       "noGame": "Kein Spiel",
@@ -3257,12 +3412,15 @@
       "restore": "{value} wiederherstellen",
       "lovely": "Daten des Lovely Plugins",
       "lovelyHint": "Rundenprognose und Delta, Reifendruck und -temperatur sowie Kraftstoff.",
-      "lovelyUse": "Verwenden",
+      "lovelyPrimary": "Hauptquelle",
+      "lovelyPrimaryPitrig": "Pitrig",
+      "lovelyPrimaryLovely": "Lovely Plugin",
       "lovelyDisabled": "In SimHub unter Add/remove features ausgeschaltet. Diese Werte kommen von SimHub.",
-      "lovelyOff": "Nicht verwendet. Diese Werte kommen von SimHub.",
-      "lovelyIdle": "Bereit. Beim Fahren kommen diese Werte von Lovely.",
+      "lovelyIdlePitrig": "Bereit. Beim Fahren kommt Pitrig zuerst, Lovely füllt die Lücken.",
+      "lovelyIdleLovely": "Bereit. Beim Fahren kommt Lovely zuerst, Pitrig füllt die Lücken.",
       "lovelyEmpty": "Lovely sendet gerade nichts. Diese Werte kommen von SimHub.",
-      "lovelyWorking": "Läuft. Was Lovely nicht sendet, kommt von SimHub.",
+      "lovelyWorkingPitrig": "Läuft. Pitrig kommt zuerst, Lovely füllt die Lücken.",
+      "lovelyWorkingLovely": "Läuft. Lovely kommt zuerst, Pitrig füllt die Lücken.",
       "limits": "Von {minimum} bis {maximum}"
     },
     "about": {
@@ -3270,7 +3428,7 @@
       "version": "Version {version}",
       "intro": "Pitrig findet seine Boards selbst und sendet jedem die Telemetrie, die sein Dashboard nutzt. Solange der Konfigurator mit einem Board verbunden ist, gibt er die Telemetrie weiter.",
       "updates": "UPDATES",
-      "updatesText": "Updates kommen mit dem Pitrig-Konfigurator: Er sucht nach einer neuen Version und ersetzt dieses Plugin in SimHub.",
+      "updatesText": "Updates kommen mit dem Pitrig-Konfigurator. Das Plugin zeigt eine neue Version im Status-Tab, und sein Knopf startet das ganze Update.",
       "links": "LINKS",
       "website": "Website",
       "guides": "Anleitungen",
@@ -3279,6 +3437,7 @@
       "contact": "KONTAKT",
       "contactText": "Eine Frage, ein Board, das nicht startet, oder eine Idee – Ihre Nachricht geht direkt an den Entwickler.",
       "contactForm": "Kontaktformular",
+      "discord": "Discord",
       "statistics": "STATISTIK",
       "statisticsText": "Pitrig sendet eine anonyme Nutzungsstatistik: eine zufällige Installationsnummer, ob Pitrig auf diesem Computer schon genutzt wurde, die Versionen von Plugin und SimHub, das Board-Modell und das laufende Spiel. Keine Namen oder Dateien. Der Schalter ist auf der Seite „Info“ des Pitrig-Konfigurators.",
       "license": "LIZENZ",
@@ -3402,7 +3561,8 @@
       "savingPercent": "Speichern… {percent} %",
       "savedLabel": "Gespeichert ✓",
       "notSavedLabel": "Nicht gespeichert",
-      "cancelled": "Speichern abgebrochen"
+      "cancelled": "Speichern abgebrochen",
+      "boardDisconnected": "Das Board wurde getrennt. Verbinden Sie es und speichern Sie erneut."
     },
     "saveError": {
       "busy": "Das Board ist beschäftigt.",
@@ -3432,7 +3592,8 @@
     },
     "unreadable": {
       "title": "Der gesicherte Entwurf war nicht lesbar",
-      "detail": "Er wurde als draft-recovery.unreadable.json beiseitegelegt."
+      "detail": "Er wurde als draft-recovery.unreadable.json beiseitegelegt.",
+      "notSetAside": "Der gesicherte Entwurf konnte weder gelesen noch beiseitegelegt werden. Er bleibt unter {path}, bis Ihre nächste Änderung ihn ersetzt."
     },
     "keepFailed": {
       "title": "Der Entwurf konnte nicht gesichert werden",

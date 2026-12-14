@@ -34,8 +34,14 @@
   scrollbar-color: oklch(1 0 0 / 22%) transparent;
 }
 
-* {
-  border-color: var(--border);
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--border);
+  }
 }
 
 html,

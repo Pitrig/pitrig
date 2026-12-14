@@ -10,15 +10,16 @@ import type {
   DeviceState,
   SerialPortSummary
 } from '../../shared/device'
-import { listenToActivePort } from './active-port-listeners'
+import { listenToActivePort } from './serial/active-port-listeners'
 import { DeviceServiceError, failure, success, toDeviceError, toPortError } from './device-errors'
-import { PortLeases } from './port-leases'
-import { openPortFor, type PortOpening } from './port-opening'
-import { PortRegistry, type PortRecord } from './port-registry'
-import { closePort } from './serial-port-lifecycle'
-import type { SerialTrafficReporter } from './serial-traffic-reporter'
+import { PortLeases } from './serial/port-leases'
+import { openPortFor, type PortOpening } from './serial/port-opening'
+import { PortRegistry, type PortRecord } from './serial/port-registry'
+import { closePort } from './serial/serial-port-lifecycle'
+import type { SerialTrafficReporter } from './serial/serial-traffic-reporter'
 import { identifyPitrig, probePitrig } from './device-probe'
-import { reconnectToBoard, scanForDevice } from './device-scan'
+import { reconnectToBoard, scanForDevice } from './serial/device-scan'
+import { usbPortKind } from '../../shared/usb-ports'
 import { t } from '@shared/ui-text'
 
 export interface OpenedDevice {
@@ -257,7 +258,8 @@ export class ConnectionManager {
       portId: record.summary.id,
       path: record.path,
       displayName: record.summary.displayName,
-      baudRate
+      baudRate,
+      usb: usbPortKind(record.summary)
     }
     this.setState({ status: 'connected', connection, session })
   }

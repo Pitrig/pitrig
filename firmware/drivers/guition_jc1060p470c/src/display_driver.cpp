@@ -35,7 +35,7 @@ const driver::Panel kPanels[] = {
 
 void release() { pitrig_jc1060p470c_panel_release(&hardware.io, &hardware.panel); }
 
-driver::Configuration initialize(const std::uint8_t panel) {
+driver::Configuration initialize(const std::uint8_t panel, const bool turned) {
   ESP_LOGI(kTag, "Initializing 1024x600 JD9165 MIPI-DSI %s display, panel index %u",
            kTrueColor ? "RGB888" : "RGB565", static_cast<unsigned>(panel));
   if (pitrig_jc1060p470c_panel_initialize(&hardware.io, &hardware.panel, panel) != ESP_OK) {
@@ -53,8 +53,8 @@ driver::Configuration initialize(const std::uint8_t panel) {
                                    : kHorizontalResolution *
                                          (PITRIG_DISPLAY_RENDER_FULL_STRIPS != 0 ? 60 : 40),
       .swap_xy = false,
-      .mirror_x = false,
-      .mirror_y = false,
+      .mirror_x = turned,
+      .mirror_y = turned,
       .bus_type = driver::BusType::dsi,
       .color_format = kColorFormat,
       .double_buffer = true,

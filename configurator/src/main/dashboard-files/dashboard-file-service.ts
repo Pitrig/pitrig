@@ -27,7 +27,7 @@ import {
 } from '../../shared/templates'
 import { templatePartsOf } from '../../shared/template-parts'
 import { isOlder } from '../../shared/version-compare'
-import { parseDeviceConfigurationJson, parseDeviceConfigurationValue } from '../device/configuration-json'
+import { parseDeviceConfigurationJson, parseDeviceConfigurationValue } from '../device/protocol/configuration-json'
 import { parseTemplateDocument } from '../templates/template-documents'
 import { writeFileAtomic } from '../write-file-atomic'
 import { importFonts, importImages, type AssetLibraries } from './dashboard-asset-import'

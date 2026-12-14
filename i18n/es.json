@@ -143,14 +143,14 @@
     },
     "assetUpload": {
       "preparingLabelStorage": "Preparando el almacenamiento de {label}",
-      "uploadedReceivedOfBytelengthBytes": "Enviados {received} de {byteLength} bytes",
       "validatingAndCommittingTheLabel": "Validando y confirmando el paquete de {label}",
       "theDeviceReturnedAnInvalid": "El dispositivo devolvió una confirmación de envío de {label} no válida.",
       "theDeviceDidNotAnswer": "El dispositivo no respondió con {responsePrefix}.",
       "theSerialPortClosedDuring": "El puerto serie se cerró durante el envío.",
       "theUploadWasCancelled": "Se canceló el envío.",
       "theDeviceReturnedAMalformed": "El dispositivo devolvió una confirmación de {label} con formato incorrecto.",
-      "theDeviceReturnedAnInvalid2": "El dispositivo devolvió una confirmación de {label} no válida."
+      "theDeviceReturnedAnInvalid2": "El dispositivo devolvió una confirmación de {label} no válida.",
+      "uploadedReceivedOfTotal": "Enviados {received} de {total}"
     },
     "deviceConnection": {
       "aDeviceIsAlreadyConnected": "Ya hay un dispositivo conectado.",
@@ -476,7 +476,9 @@
       "theFaceCouldNotBe": "No se pudo quitar la variante.",
       "theBoardCouldNotBe": "No se pudo contactar con la placa.",
       "nameRemovedFromTheLibrary": "Se quitó {name} de la biblioteca.",
-      "boardFontPackageErasedRestart": "Paquete de fuentes de la placa borrado. Reinicia la placa y luego guarda para reinstalarlo."
+      "boardFontPackageErasedRestart": "Paquete de fuentes de la placa borrado. Reinicia la placa y luego guarda para reinstalarlo.",
+      "inUse": "en uso",
+      "imported": "Importada"
     },
     "unresolvedFontsDialog": {
       "fontsThisDashboardNeeds": "Fuentes que necesita este dashboard",
@@ -538,11 +540,33 @@
       "notAnObject": "no es un objeto",
       "notAFontLibrary": "no es una biblioteca de fuentes",
       "thatFileIsTooSmall": "Ese archivo es demasiado pequeño para ser una variante de fuente.",
-      "thatFaceIsLargerThan": "Esa variante ocupa más que toda la partición de fuentes de 3 MiB."
+      "thatFaceIsLargerThan": "Esa variante ocupa más que toda la partición de fuentes de 3 MiB.",
+      "thatFileIsNotA": "Ese archivo no es una variante de fuente TTF ni OTF."
     },
     "footprint": "{families} de {maximum} familias · {kilobytes} de 3 MiB",
     "dialog": {
       "filter": "Fuentes OpenType"
+    },
+    "weights": {
+      "thin": "Fina",
+      "extraLight": "Extraligera",
+      "light": "Ligera",
+      "regular": "Normal",
+      "medium": "Media",
+      "semiBold": "Seminegrita",
+      "bold": "Negrita",
+      "extraBold": "Extranegrita",
+      "black": "Ultranegrita",
+      "italic": "{weight} cursiva"
+    },
+    "categories": {
+      "sansSerif": "Sin serifa",
+      "serif": "Con serifa",
+      "display": "Decorativa",
+      "handwriting": "Manuscrita",
+      "monospace": "Monoespaciada",
+      "icons": "Iconos",
+      "other": "Otra"
     }
   },
   "inspector": {
@@ -644,6 +668,7 @@
         "image": "Las imágenes están en la biblioteca de imágenes de este PC, convertidas al tamaño con el que se dibujan, y «Guardar en la placa» instala las que dibuja el dashboard. El dispositivo no escala ni gira, así que ajusta el recuadro del widget al mapa de bits.",
         "frame": "Qué imagen de una hoja de sprites se dibuja. Una hoja son varias imágenes enviadas como una sola, así que cambiar entre ellas no le cuesta nada a la placa y ocupa una de sus 32 entradas en lugar de una por imagen.",
         "frameSource": "Elige la imagen a partir de la telemetría en lugar de fijarla: el valor se redondea a un número entero y se limita a los fotogramas que tiene la hoja, así que 0 es el primero y todo lo que pase del último se queda en el último. Así se dibuja una marcha, una bandera o un conjunto de luces con un solo widget en lugar de con una pila de ellos.",
+        "loop": "Muestra los fotogramas de la hoja uno tras otro, cada uno durante el tiempo de «Duración de fotograma»; así la imagen se mueve sin telemetría. Desactivado, el widget muestra un solo fotograma. Cada cambio de fotograma vuelve a dibujar toda la imagen en la placa, así que elige una pequeña.",
         "recolor": "Tiñe el mapa de bits hacia este color, que es como un solo icono blanco sirve para todos los estados. Una imagen alpha8 es el color en lugar de teñirse con él: solo lleva cobertura y se dibuja en blanco hasta que esto indique otra cosa.",
         "strength": "Hasta dónde llega el tinte, desde sin cambios en 0 hasta el color del tinte por completo en 255. Una imagen alpha8 lo ignora: en ella el color es la imagen, no un tinte encima."
       },
@@ -689,6 +714,7 @@
         "loopWhile": "Mantiene esta página en el ciclo solo mientras se cumpla una de sus reglas, así que una página con datos que el juego no envía sale del ciclo. Otra página debe quedar en el ciclo sin esta opción.",
         "trigger": "Lo que hace aparecer esta página automáticamente, por encima del ciclo. Sin disparador, solo se llega a la página tocando el slot.",
         "duration": "Cuánto tiempo se queda visible la página. Un disparador de cambio de valor la necesita; con reglas, cero muestra la página solo mientras se cumple una regla.",
+        "durationFrom": "Desde cuándo cuenta la duración: mientras se cumple una regla y después durante la duración (rule_end), o durante la duración desde el momento en que una regla empieza a cumplirse (rule_start). Con rule_start la página se retira al acabar el tiempo aunque la regla siga cumpliéndose, y vuelve solo cuando las reglas dejan de cumplirse y se cumplen de nuevo. Necesita una duración mayor que 0.",
         "homeAfter": "Cuánto tiempo sin toques ni botones que actúen sobre este slot antes de que vuelva a su primera página del ciclo. Con 0 no vuelve nunca.",
         "dismiss": "Cuánto tiempo se mantiene oculta esta página cuando un botón la descarta: hasta que su disparador se vuelve a activar (next_event), durante un tiempo fijo (timed) o hasta que vuelve a empezar la sesión (session).",
         "changeStep": "Qué cuenta como cambio: el valor vigilado tiene que pasar a otro paso de este tamaño, así que 1 vigila grados enteros de una temperatura que llega en décimas. 0 cuenta cada cambio."
@@ -794,7 +820,12 @@
       "insertTheNameIcon": "Insertar el icono {name}",
       "searchAllIcons": "Buscar en todos los iconos",
       "nothingMatches": "Ningún icono coincide con «{query}».",
-      "firstShownOfTotal": "Se muestran los primeros {shown} de {total}: escribe más para acotar la búsqueda."
+      "firstShownOfTotal": "Se muestran los primeros {shown} de {total}: escribe más para acotar la búsqueda.",
+      "groupCar": "Auto",
+      "groupTiming": "Tiempos",
+      "groupWeather": "Clima",
+      "groupAlerts": "Alertas",
+      "groupMarks": "Símbolos"
     },
     "slotPagesEditor": {
       "pages": "Páginas",
@@ -803,6 +834,7 @@
       "loopWhile": "Solo mientras se cumpla una regla",
       "trigger": "Disparador",
       "duration": "Duración",
+      "durationFrom": "Contado desde",
       "threshold": "Umbral",
       "closeThisSlot": "Cerrar este slot",
       "editPagesOnTheCanvas": "Editar las páginas en el lienzo",
@@ -831,7 +863,13 @@
       "nothingFound": "No se encontró nada. Prueba otra palabra.",
       "values": "Valores de telemetría",
       "choose": "Elige un valor",
-      "noValue": "Sin valor"
+      "noValue": "Sin valor",
+      "group": "Grupo de campos",
+      "allGroups": "Todos",
+      "game": "Juego",
+      "anyGame": "Cualquier juego",
+      "gameCount": "Juegos: {count}",
+      "binding": "Vínculo"
     },
     "widgetInspector": {
       "selectAnExistingWidgetOn": "Selecciona un widget existente en la pantalla.",
@@ -914,7 +952,8 @@
       "lampNumber": "Luz {number}",
       "lampNumberLightsAtThis": "La luz {number} se enciende en esta fracción del rango",
       "lampNumberColour": "Color de la luz {number}",
-      "removeLampNumber": "Quitar la luz {number}"
+      "removeLampNumber": "Quitar la luz {number}",
+      "fromValue": "Desde"
     },
     "ringEditor": {
       "centreAngle": "Ángulo central",
@@ -966,7 +1005,10 @@
       "bottom": "Abajo",
       "inset": "Reducción",
       "axis": "Eje",
-      "borderRadius": "{border} {radius}"
+      "borderRadius": "{border} {radius}",
+      "filled": "Con relleno",
+      "noFill": "Sin relleno",
+      "widthPxBorder": "Borde de {width} px"
     },
     "widgetEditors": {
       "bitmap": "Mapa de bits",
@@ -979,7 +1021,7 @@
       "alignment": "Alineación",
       "fallback": "Reserva",
       "fallbackColour": "Color de reserva",
-      "imageHasASingleFrame": "«{image}» tiene un solo fotograma, así que el dispositivo rechazará que se le indique un fotograma o un origen de fotograma.",
+      "imageHasASingleFrame": "«{image}» tiene un solo fotograma y no necesita ajustes de fotogramas: bórralos.",
       "thisShapeHoldsNoWidgets": "Esta forma no contiene widgets. Arrastra widgets sobre ella para convertirla en un contenedor; una forma vacía con una acción es una zona táctil invisible.",
       "holdsHeldWidgetSPlaced": "Widgets dentro: {held}. Se colocan en relación con este recuadro.",
       "lengthSources": "Orígenes: {length}",
@@ -988,7 +1030,14 @@
       "addImagesFirst": "Añade imágenes en la página «Imágenes» para elegir una aquí.",
       "imageIsNowhere": "«{image}» no está ni en este PC ni en la placa, así que la placa rechazará este dashboard. Añádela en la página «Imágenes».",
       "imageNotOnBoardYet": "«{image}» todavía no está en la placa. «Guardar en la placa» la instala.",
-      "imageOnlyOnBoard": "Solo la placa tiene «{image}». Este PC no tiene ninguna copia, así que un archivo de dashboard compartido no la incluirá."
+      "imageOnlyOnBoard": "Solo la placa tiene «{image}». Este PC no tiene ninguna copia, así que un archivo de dashboard compartido no la incluirá.",
+      "countFrames": {
+        "$plural": {
+          "one": "{count} fotograma",
+          "many": "{count} fotogramas",
+          "other": "{count} fotogramas"
+        }
+      }
     },
     "trackMapEditor": {
       "track": "Circuito",
@@ -1148,6 +1197,7 @@
         "panel": "En qué píxeles del panel pinta esta capa. Haz clic en uno para desactivarlo o activarlo, o arrastra sobre varios; «Todo» e «Invertir» actúan sobre toda la cuadrícula a la vez. El valor predeterminado es «todos los píxeles», que no ocupa nada en el documento. La capa trabaja sobre el recuadro más pequeño que contiene lo que elegiste, así que el texto y los dibujos se siguen centrando en esa forma y no en el panel.",
         "sprite": "Qué dibujo del dispositivo muestra esta capa. Los dibujos se crean en la pestaña «Dibujos», y un perfil trae los suyos (las banderas llevan consigo sus dibujos); una capa cuyo dibujo no está en el panel es un error de composición, no un panel en blanco.",
         "loop": "Recorre los fotogramas del dibujo con el reloj propio de esta capa, uno por cada intervalo de «Duración de fotograma»; así los dibujos se mueven sin que los controle la telemetría. Si se deja desactivado, la capa mantiene fijo el fotograma indicado abajo.",
+        "blend": "Funde cada fotograma con el siguiente durante la «Duración de fotograma»; así un dibujo que avanza una luz por fotograma se desliza en vez de saltar. Desactívalo para animaciones fotograma a fotograma que deban cambiar de golpe.",
         "gate": "Cuándo pinta esta capa. always pinta en cada fotograma; conditions pinta mientras se cumple una regla sobre su propio valor vigilado; telemetry idle pinta solo tras dos segundos de silencio, que es lo que necesitan tanto una animación de reposo como un aviso de conexión perdida.",
         "hold": "Mantiene la capa pintando durante este tiempo después de que su condición de activación deje de cumplirse, para que un evento momentáneo, como el control de tracción, siga produciendo un destello visible.",
         "background": "Rellena las luces de esta capa antes de que dibuje y las mantiene rellenas mientras parpadea, para que nunca se vean a través de ella las capas de debajo. El negro las oculta; otro color pasa a ser el fondo sobre el que dibuja la capa. Si está desactivado, se ven las capas de debajo allí donde esta capa no dibuja nada: entre parpadeos, entre los puntos de una animación, en los pasos aún no encendidos.",
@@ -1164,10 +1214,10 @@
     },
     "effectEditor": {
       "paints": "Pinta",
-      "from": "Desde",
       "colour": "Color",
       "picture": "Dibujo",
       "playFrames": "Reproducir fotogramas",
+      "blendFrames": "Fundir fotogramas",
       "frameHolds": "Duración de fotograma",
       "frame": "Fotograma",
       "framesFollowTheRange": "Fotogramas según el rango",
@@ -1279,14 +1329,18 @@
       "matrix": "Matriz",
       "addNoun": "Añadir {noun}",
       "boardPublishesNoFreePins": "La placa {board} aún no ofrece pines libres para LED, así que el firmware rechazaría cualquier dispositivo en ella.",
-      "nothingIsWiredYetAdd": "Todavía no hay nada conectado. Añade una {noun} para indicar su pin y lo que muestra.",
       "matrices": "Matrices",
       "strips": "Tiras",
-      "eachNounOwnsOneData": "Cada {noun} ocupa un pin de datos y un canal de transmisión; una placa controla un dispositivo por cada pin de LED que ofrece.",
       "noMatrices": "No hay matrices",
       "noStrips": "No hay tiras",
       "pinNumber": "pin {pin}",
-      "removeDeviceNumber": "Quitar el dispositivo {number}"
+      "removeDeviceNumber": "Quitar el dispositivo {number}",
+      "addStrip": "Añadir tira",
+      "addMatrix": "Añadir matriz",
+      "eachStripOwnsOneData": "Cada tira ocupa un pin de datos y un canal de transmisión; una placa controla un dispositivo por cada pin de LED que ofrece.",
+      "eachMatrixOwnsOneData": "Cada matriz ocupa un pin de datos y un canal de transmisión; una placa controla un dispositivo por cada pin de LED que ofrece.",
+      "nothingIsWiredYetAddStrip": "Todavía no hay nada conectado. Añade una tira para indicar su pin y lo que muestra.",
+      "nothingIsWiredYetAddMatrix": "Todavía no hay nada conectado. Añade una matriz para indicar su pin y lo que muestra."
     },
     "noConfiguration": {
       "peripheralsLiveInTheSame": "Los periféricos están en el mismo borrador que usa el dashboard, así que no hace falta tener una placa conectada.",
@@ -1563,6 +1617,12 @@
       "warning": "Hasta {amps} A en blanco total y con este brillo. El USB da unos {usb} A.",
       "ownSupply": "Con una fuente de alimentación propia, ajusta su límite.",
       "limitTo": "Limitar a {current_limit_ma} mA"
+    },
+    "direction": {
+      "alongTheRun": "hacia delante",
+      "backwards": "hacia atrás",
+      "outFromTheMiddle": "del centro hacia fuera",
+      "inFromTheEnds": "de los extremos hacia dentro"
     }
   },
   "documents": {
@@ -1644,7 +1704,8 @@
       "selectAPngJpegOr": "Selecciona una imagen PNG, JPEG o BMP.",
       "theConnectedFirmwareDoesNot": "El firmware del dispositivo conectado no admite el envío de imágenes.",
       "imageStorageIsUnavailableOn": "El almacenamiento de imágenes no está disponible en este dispositivo.",
-      "restartTheDeviceBeforeUploading": "Reinicia el dispositivo antes de enviar otro paquete de imágenes."
+      "restartTheDeviceBeforeUploading": "Reinicia el dispositivo antes de enviar otro paquete de imágenes.",
+      "selectPicture": "Seleccionar imagen"
     },
     "imagePackage": {
       "nameHasNoImageFile": "«{name}» no tiene archivo de imagen.",
@@ -1774,15 +1835,15 @@
     "traceNumber": "Curva {number}",
     "deviceNumber": "Dispositivo {number}",
     "layerNumber": "Capa {number}",
-    "sharedLayerNumber": "Capa compartida {number}"
+    "sharedLayerNumber": "Capa compartida {number}",
+    "unknownError": "Error desconocido."
   },
   "firmware": {
     "firmwarePage": {
       "keepTheBoardsFirmware": "Mantén actualizado el firmware de la placa.",
       "connectABoardToSee": "Conecta una placa para ver su firmware.",
       "restartBoard": "Reiniciar placa",
-      "percent": " · {percent}%",
-      "image": "Imagen"
+      "percent": " · {percent}%"
     },
     "firmwareStatus": {
       "boardRuns": "{board} ejecuta",
@@ -1819,6 +1880,15 @@
       "check": "Preguntar en la placa",
       "confirm": "¿Cambiar de panel LCD y reiniciar la placa?",
       "switched": "La placa se reinició con el nuevo ajuste del panel."
+    },
+    "displayRotation": {
+      "title": "Orientación del panel LCD",
+      "description": "Gira el panel LCD 180° cuando la placa está montada boca abajo. Tras un cambio, la placa se reinicia.",
+      "needsFirmware": "Actualiza el firmware para girar el panel LCD.",
+      "upright": "Normal",
+      "turned": "Girado 180°",
+      "confirm": "¿Girar el panel LCD y reiniciar la placa?",
+      "switched": "La placa se reinició con la nueva orientación del panel LCD."
     },
     "boardUpdate": {
       "readingTheBoard": "Leyendo lo que contiene la placa…",
@@ -1895,7 +1965,8 @@
       "cancelledErased": "Instalación cancelada después de borrar la placa. Instala de nuevo para recuperar Pitrig.",
       "installed": "Pitrig {version} está instalado.",
       "installedCopy": "Pitrig {version} está instalado. La configuración anterior está en «Configuraciones» como «{backup}».",
-      "notAnswering": "Pitrig {version} está instalado, pero la placa aún no ha respondido. Conéctala cuando haya arrancado."
+      "notAnswering": "Pitrig {version} está instalado, pero la placa aún no ha respondido. Conéctala cuando haya arrancado.",
+      "chipNotSupportedYet": "Esta placa tiene un chip ESP32-P4 v{revision}. Pitrig todavía no funciona en este chip. No se cambió nada en la placa."
     },
     "firmwareUpdateService": {
       "readingName": "Leyendo {name}",
@@ -1986,7 +2057,8 @@
         "changed": "Cambiado",
         "fixed": "Corregido",
         "removed": "Eliminado"
-      }
+      },
+      "customBuild": "Esta placa usa una compilación especial que habla por su puerto de servicio. Una versión publicada cortaría esa conexión, así que no se ofrece."
     },
     "simhub": {
       "noSimHubFound": "No se encontró SimHub en este PC.",
@@ -1997,6 +2069,57 @@
       "closeToReplace": "SimHub está en ejecución. ¿Cerrarlo ahora para poder reemplazar el plugin de Pitrig? SimHub se vuelve a iniciar después.",
       "pluginInstalled": "El plugin de Pitrig en SimHub está actualizado.",
       "noBundledPlugin": "Esta compilación del configurador no incluye ningún plugin de SimHub."
+    },
+    "all": {
+      "title": "Actualizar todo",
+      "intro": "Primero se actualiza Pitrig, luego el plugin de SimHub y luego la placa. Pitrig, SimHub y la placa se reinician.",
+      "start": "Empezar",
+      "tryAgain": "Reintentar",
+      "gameRuns": "Hay un juego en marcha. Ciérralo primero: SimHub y la placa se reinician.",
+      "unsaved": "Tu borrador es distinto de la placa. La actualización conserva el borrador y los ajustes de la placa. Para llevar el borrador a la placa, cancela y guárdalo primero.",
+      "restarting": "Pitrig se reinicia y continúa aquí.",
+      "appNotInstalled": "Pitrig no instaló su actualización.",
+      "downloadByHand": "Ya está Pitrig {version}. Descárgalo, instálalo a mano y reintenta.",
+      "notOffered": "Esta compilación no recibe actualizaciones.",
+      "choosePort": "¿En qué puerto está la placa? No se abre ningún puerto hasta que elijas.",
+      "anotherPort": "Esa placa está lista. ¿Actualizar otra?",
+      "usePort": "Usar este puerto",
+      "skipBoard": "Omitir",
+      "boardSkipped": "Omitida.",
+      "notPitrig": "{port} no respondió como placa Pitrig. No se escribió ningún firmware en él. Elige otro puerto.",
+      "confirmBoard": "{board} en {port}: ¿actualizar el firmware {running} a {released}?",
+      "updateThisBoard": "Actualizar esta placa",
+      "otherPort": "Elegir otro puerto",
+      "portKind": {
+        "pitrig": "Placa Pitrig",
+        "bridge": "Adaptador USB: una placa u otro dispositivo",
+        "usb_jtag": "Puerto de servicio Espressif: una placa u otro ESP32",
+        "other": "No reconocido: otro dispositivo USB"
+      },
+      "noBoard": "No hay ninguna placa conectada.",
+      "newerSettings": "{board} tiene ajustes de un Pitrig más nuevo.",
+      "customBuild": "{board} usa una compilación especial. Una actualización cortaría su conexión, así que se omitió.",
+      "cannotUpdateItself": "{board} no puede actualizarse sola. Usa «Instalar Pitrig» en la página de firmware.",
+      "settingsUnread": "{board} no puede leer sus ajustes guardados. Cierra esta ventana, conecta la placa y guarda los ajustes en ella.",
+      "boardRuns": "{board} usa el firmware {version}.",
+      "boardNotUpdated": "{board} no se actualizó.",
+      "step": {
+        "app": "Pitrig",
+        "plugin": "Plugin de SimHub",
+        "board": "Placa"
+      },
+      "pluginSilent": "SimHub está abierto, pero su plugin no responde y Pitrig no puede ver si hay un juego en marcha. Cierra SimHub y reintenta.",
+      "downloadStalled": "La descarga se detuvo. Revisa la conexión y reintenta."
+    },
+    "button": {
+      "count": {
+        "$plural": {
+          "one": "Actualizaciones ({count})",
+          "many": "Actualizaciones ({count})",
+          "other": "Actualizaciones ({count})"
+        }
+      },
+      "label": "Actualizaciones"
     }
   },
   "protocol": {
@@ -2044,21 +2167,7 @@
       "simhubHostHint": "Una dirección de loopback mantiene todo en este PC. Cualquier otra dirección conecta con un plugin a través de la red local solo para la vista previa: solo un plugin de este PC puede ceder una placa.",
       "apply": "Aplicar",
       "applying": "Aplicando…",
-      "asking": "Solicitando",
-      "sending": "Enviando",
-      "measured": "Medido",
-      "addedLatency": "Añadido por el puente",
-      "drainLatency": "Hasta la placa",
-      "lines": "Líneas",
-      "fields": "Campos",
-      "bytes": "Bytes",
-      "packets": "Paquetes",
-      "lostPackets": "Paquetes perdidos",
-      "dropped": "Descartados",
-      "droppedValue": "{bytes} · errores de escritura: {errors}",
-      "noSamples": "Aún no se ha medido nada.",
-      "quantiles": "p50 {p50} · p95 {p95} · p99 {p99} · máx. {max} ms",
-      "perSecond": "{value}/s"
+      "reset": "Restablecer"
     },
     "bridgeService": {
       "theLinkClosed": "La conexión de telemetría se cerró.",
@@ -2088,7 +2197,9 @@
       "whateverThisBoardWasBuilt": "lo que esta placa esté preparada para usar.",
       "iKnowWhatTheseDo": "Sé lo que hacen: déjame cambiarlos",
       "notPermanentBefore": "Nada de esto es permanente: ",
-      "notPermanentAfter": " en la parte superior de la ventana prueba una a una las velocidades a las que responde una placa Pitrig, y una placa con la que no hay ninguna comunicación aún se puede flashear por USB."
+      "notPermanentAfter": " en la parte superior de la ventana prueba una a una las velocidades a las que responde una placa Pitrig, y una placa con la que no hay ninguna comunicación aún se puede flashear por USB.",
+      "boardDefault": "Predeterminado de la placa",
+      "nativeUsbCdc": "USB nativo (CDC)"
     }
   },
   "templates": {
@@ -2138,13 +2249,19 @@
       "pickTheDashboardToTake": "Elige el dashboard del que quieres tomar una pantalla.",
       "addsLength": "añade {length}",
       "lengthWidgets": "Widgets: {length}",
-      "thisDashboardAlreadyHoldsMaximum": "Este dashboard ya tiene {mAXIMUM_SCREENS} pantallas, que es el máximo de una placa."
+      "thisDashboardAlreadyHoldsMaximum": "Este dashboard ya tiene {mAXIMUM_SCREENS} pantallas, que es el máximo de una placa.",
+      "onlyCountMoreScreensFit": {
+        "$plural": {
+          "one": "Solo cabe {count} pantalla más; eso añadiría {adding}.",
+          "many": "Solo caben {count} pantallas más; eso añadiría {adding}.",
+          "other": "Solo caben {count} pantallas más; eso añadiría {adding}."
+        }
+      }
     },
     "saveToTemplates": {
       "keepThisDashboardOrThe": "Guardar este dashboard, o el widget seleccionado, en la biblioteca de plantillas",
       "descriptionOptional": "Descripción (opcional)",
       "aNameNeedsAtLeast": "Un nombre necesita al menos una letra o un dígito.",
-      "theWholeDashboardGoesTo": "Todo el dashboard va a la biblioteca de dashboards: {draft}.",
       "rPMGauge": "Indicador de RPM",
       "raceLayout": "Diseño de carrera",
       "greenBelow6000RedAbove": "Verde por debajo de 6000, rojo por encima",
@@ -2152,7 +2269,14 @@
       "replaceTheSavedKindId": "¿Reemplazar el {kind} guardado «{id}»?",
       "theTemplateWasNotSaved": "No se guardó la plantilla.",
       "theSelectedWidgetGoesTo": "El widget seleccionado va a la biblioteca de widgets, con un tamaño de {width} × {height}.",
-      "theSelectedWidgetAndEverything": "El widget seleccionado y todo lo que contiene van a la biblioteca de widgets, con un tamaño de {width} × {height}."
+      "theSelectedWidgetAndEverything": "El widget seleccionado y todo lo que contiene van a la biblioteca de widgets, con un tamaño de {width} × {height}.",
+      "theWholeDashboardWithScreens": {
+        "$plural": {
+          "one": "Todo el dashboard va a la biblioteca de dashboards: su única pantalla y todo lo que contiene.",
+          "many": "Todo el dashboard va a la biblioteca de dashboards: sus {count} pantallas y todo lo que contienen.",
+          "other": "Todo el dashboard va a la biblioteca de dashboards: sus {count} pantallas y todo lo que contienen."
+        }
+      }
     },
     "templatesPage": {
       "readingTheLibrary": "Leyendo la biblioteca…",
@@ -2327,7 +2451,11 @@
       "resetTheSavedConfigurationTo": "¿Restablecer la configuración guardada a la configuración de fábrica propia de la placa?",
       "factoryConfigurationSavedRestartThe": "Se borró la configuración guardada. Reinicia la placa para ejecutar la de fábrica.",
       "restartTheConnectedPitrigBoard": "¿Reiniciar ahora la placa Pitrig conectada?",
-      "convertTheDraftFromFrom": "¿Convertir el borrador de {from} a {to}? {outcome}"
+      "convertTheDraftFromFrom": "¿Convertir el borrador de {from} a {to}? {outcome}",
+      "fileNameSaved": "Se guardó {fileName}.",
+      "configurationSaved": "Configuración guardada.",
+      "boardIsRestarting": "La placa se está reiniciando.",
+      "aBoardWithNoDisplay": "una placa sin pantalla"
     },
     "boardLabels": {
       "thisBoardHasNoDisplay": "Esta placa no tiene pantalla, así que el dashboard se descarta y solo se conservan sus periféricos.",
@@ -2393,7 +2521,9 @@
       "clearedEntry": "{output} (antes {from})",
       "widgetLabel": "«{name}» en la pantalla {number}",
       "unnamedWidget": "widget",
-      "unnamedImage": "imagen"
+      "unnamedImage": "imagen",
+      "keysCleared": "Esta placa no tiene estos botones propios, así que se quitaron de los controles: {list}.",
+      "outputNumber": "salida {number}"
     }
   },
   "configs": {
@@ -2609,7 +2739,8 @@
       "theDashboardAlreadyHoldsAs": "El dashboard ya tiene tantos widgets de tipo «{label}» como caben en la placa.",
       "labelHintDragABox": "{label} — {hint}. Arrastra un recuadro en la pantalla o haz clic para colocar uno.",
       "doubleClickKeepsIt": "El doble clic mantiene la herramienta activa hasta Esc.",
-      "keptOn": "{label}, se mantiene activa"
+      "keptOn": "{label}, se mantiene activa",
+      "image": "Imagen"
     },
     "menuEntries": {
       "copy": "Copiar",
@@ -2661,6 +2792,13 @@
       "regroupedOut": "«{widget}» salió de «{group}»",
       "undo": "Deshacer",
       "unlock": "Desbloquear {widget}"
+    },
+    "canvasGeometry": {
+      "arrowNext": "→ sig.",
+      "arrowPrevious": "→ ant."
+    },
+    "sampleValues": {
+      "sample": "Ejemplo"
     }
   },
   "shortcuts": {
@@ -2856,6 +2994,7 @@
       "sourceOfLabelUsesTheLap2": "El origen {number} de {label} usa el cronómetro de vuelta con «{binding}»; el cronómetro sustituye a «{lapTimer}».",
       "whereDismissesForATime": "{where} necesita dismiss_ms con un descarte temporizado, y ningún dismiss_ms en otro caso.",
       "whereCountsANegativeStep": "{where} fija un paso de cambio menor que 0.",
+      "whereCountsFromARuleStart": "{where} cuenta su duración desde el inicio de una regla, lo que necesita un disparador de comparación y una duración mayor que 0.",
       "whereStepsWithoutAChange": "{where} fija un paso de cambio, pero solo lo lee una página que aparece con un cambio."
     },
     "widgetValues": {
@@ -2892,7 +3031,8 @@
       "theConfigurationCouldNotBe": "No se pudo leer la configuración{detail}.",
       "configurationMustBeAJson": "La configuración debe ser un objeto JSON.",
       "configurationMustTargetASupported": "La configuración debe ser para una placa compatible.",
-      "theValueAtPathIs": "El valor de «{path}» es {value}; la placa acepta de −{maximum} a {maximum}."
+      "theValueAtPathIs": "El valor de «{path}» es {value}; la placa acepta de −{maximum} a {maximum}.",
+      "documentExceedsDeviceLimit": "La configuración «{document}» supera el límite de {limit} bytes del dispositivo."
     },
     "controls": {
       "thePcButtons": "Los botones del PC",
@@ -2909,7 +3049,8 @@
       "theSwitchTurnsSlotSlot": "El selector controla el slot «{slot}», que el dashboard no tiene.",
       "theHomeScreenScreenIs": "La pantalla de inicio «{screen}» no está en el dashboard.",
       "ownerWaitsForSilence": "{owner} espera a que se detenga la telemetría, así que no lleva ningún valor de telemetría ni ninguna comparación.",
-      "theHomeScreenLeavesTheLoop": "La pantalla de inicio «{screen}» está fuera del orden de deslizamiento. La pantalla de inicio tiene que quedarse en él."
+      "theHomeScreenLeavesTheLoop": "La pantalla de inicio «{screen}» está fuera del orden de deslizamiento. La pantalla de inicio tiene que quedarse en él.",
+      "boardKeyMissing": "Esta placa no tiene un botón {key} propio. Quítalo en la página «Controles»."
     },
     "draftRules": {
       "labelLeavesNoRoomFor": "{label} mide {width} px de ancho, pero el ancho de línea, el borde, el margen interior y el radio de esquina necesitan {used}, así que al trazado le quedan menos de los {minimum} que necesita.",
@@ -3077,6 +3218,7 @@
       "buttonsFull": "Todos los botones están en uso: {count}. Quita uno primero.",
       "actionsFull": "Un dashboard admite como máximo {count} acciones. Quita una primero.",
       "holdOnly": "Solo mientras se mantiene",
+      "holdOnlyOutOfLoop": "Esta página está fuera del ciclo, así que un botón solo la muestra mientras se mantiene.",
       "options": "Opciones: {action}"
     },
     "miniScreen": {
@@ -3088,6 +3230,13 @@
       "controlsAndEvents": "También puedes asignar PitrigPlugin.Button1 a Button16 en SimHub, en «Controls and events». La acción se sigue eligiendo en esta página.",
       "noAction": "sin acción",
       "noButtons": "Aún no hay botones."
+    },
+    "boardKeys": {
+      "key": "Botón {number}",
+      "onBoard": "Botón {number} de la placa",
+      "pressOrChoose": "Pulsa un botón de tu volante o elige uno de la placa…",
+      "choose": "Elige un botón de la placa…",
+      "oldFirmware": "El firmware de esta placa aún no lee sus propios botones. Para usarlos, actualiza su firmware en la página «Firmware»."
     }
   },
   "telemetry": {
@@ -3122,6 +3271,7 @@
       "title": "Contacto",
       "description": "Una pregunta, una placa que no arranca o una idea llegan directamente al desarrollador. Si tienes un problema, pega en tu mensaje los detalles para el soporte.",
       "form": "Formulario de contacto",
+      "discord": "Discord",
       "copyEmail": "Copiar correo",
       "copied": "Copiado"
     }
@@ -3224,7 +3374,16 @@
       "firmwareOldHint": "Actualiza la placa en el configurador.",
       "portUsed": "El puerto {port} lo usa otro programa. Reintentando cada 5 s.",
       "portUsedHint": "El configurador no puede llegar al plugin hasta que el puerto esté libre.",
-      "changePort": "Cambiar puerto"
+      "changePort": "Cambiar puerto",
+      "updates": "ACTUALIZACIONES",
+      "restartSimHub": "El plugin nuevo {version} ya está, pero SimHub sigue usando el anterior.",
+      "restartSimHubHint": "Reinicia SimHub para cargarlo.",
+      "newRelease": "Ya está Pitrig {version}.",
+      "newReleaseHint": "Actualiza el configurador, este plugin y la placa.",
+      "settingsOld": "La placa no puede leer sus ajustes guardados y muestra su panel integrado.",
+      "settingsOldHint": "Los guardó otra versión de Pitrig. Abre el configurador para recuperarlos.",
+      "updateEverything": "Actualizar todo",
+      "afterTheGame": "Actualiza después del juego: SimHub y la placa se reinician."
     },
     "shifts": {
       "noGame": "Sin juego",
@@ -3280,12 +3439,15 @@
       "restore": "Restaurar {value}",
       "lovely": "Datos del Lovely Plugin",
       "lovelyHint": "Vuelta estimada y delta, presión y temperatura de neumáticos, y combustible.",
-      "lovelyUse": "Usar",
+      "lovelyPrimary": "Fuente principal",
+      "lovelyPrimaryPitrig": "Pitrig",
+      "lovelyPrimaryLovely": "Lovely Plugin",
       "lovelyDisabled": "Desactivado en SimHub en Add/remove features. Estos valores vienen de SimHub.",
-      "lovelyOff": "No se usa. Estos valores vienen de SimHub.",
-      "lovelyIdle": "Listo. Estos valores vendrán de Lovely al conducir.",
+      "lovelyIdlePitrig": "Listo. Al conducir, primero Pitrig; lo que falte viene de Lovely.",
+      "lovelyIdleLovely": "Listo. Al conducir, primero Lovely; lo que falte viene de Pitrig.",
       "lovelyEmpty": "Lovely no envía nada ahora. Estos valores vienen de SimHub.",
-      "lovelyWorking": "Funciona. Lo que Lovely no envía viene de SimHub.",
+      "lovelyWorkingPitrig": "Funciona. Primero Pitrig; lo que falte viene de Lovely.",
+      "lovelyWorkingLovely": "Funciona. Primero Lovely; lo que falte viene de Pitrig.",
       "limits": "De {minimum} a {maximum}"
     },
     "about": {
@@ -3293,7 +3455,7 @@
       "version": "Versión {version}",
       "intro": "Pitrig encuentra sus placas por sí solo y envía a cada una la telemetría que usa su dashboard. Mientras el configurador está conectado a una placa, es él quien la reenvía.",
       "updates": "ACTUALIZACIONES",
-      "updatesText": "Las actualizaciones llegan con el configurador de Pitrig: busca una versión nueva y reemplaza este plugin en SimHub.",
+      "updatesText": "Las actualizaciones llegan con el configurador de Pitrig. El plugin muestra la versión nueva en la pestaña de estado y su botón inicia toda la actualización.",
       "links": "ENLACES",
       "website": "Sitio web",
       "guides": "Guías",
@@ -3302,6 +3464,7 @@
       "contact": "CONTACTO",
       "contactText": "Una pregunta, una placa que no arranca o una idea llegan directamente al desarrollador.",
       "contactForm": "Formulario de contacto",
+      "discord": "Discord",
       "statistics": "ESTADÍSTICAS",
       "statisticsText": "Pitrig envía estadísticas de uso anónimas: un número de instalación aleatorio, si Pitrig ya se había usado antes en este PC, las versiones del plugin y de SimHub, el modelo de placa y el juego en ejecución. Ni nombres ni archivos. El interruptor está en la página «Info» del configurador de Pitrig.",
       "license": "LICENCIA",
@@ -3425,7 +3588,8 @@
       "savingPercent": "Guardando… {percent} %",
       "savedLabel": "Guardado ✓",
       "notSavedLabel": "No guardado",
-      "cancelled": "Guardado cancelado"
+      "cancelled": "Guardado cancelado",
+      "boardDisconnected": "La placa se desconectó. Conéctala y vuelve a guardar."
     },
     "saveError": {
       "busy": "La placa está ocupada.",
@@ -3455,7 +3619,8 @@
     },
     "unreadable": {
       "title": "No se pudo leer el borrador guardado",
-      "detail": "Se apartó como draft-recovery.unreadable.json."
+      "detail": "Se apartó como draft-recovery.unreadable.json.",
+      "notSetAside": "El borrador guardado no se pudo leer ni apartar. Sigue en {path} hasta que el próximo cambio lo reemplace."
     },
     "keepFailed": {
       "title": "No se pudo conservar el borrador",

@@ -29,6 +29,10 @@ struct Area {
 
 [[nodiscard]] std::uint64_t effect_period_us(const configuration::LedEffect& effect);
 
+[[nodiscard]] led::Color wheel(float turn);
+
+void prepare_wheel();
+
 using Parts = std::span<const configuration::LedPart>;
 
 class Surface final {

@@ -20,7 +20,7 @@ import {
   carriedWidget,
   parseDeviceConfigurationValue,
   widgetCarrier
-} from '../device/configuration-json'
+} from '../device/protocol/configuration-json'
 import { templatePartsOf } from '../../shared/template-parts'
 import { t } from '@shared/ui-text'
 import { parseTemplateDocument, parseWidgetTemplateDocument } from './template-documents'

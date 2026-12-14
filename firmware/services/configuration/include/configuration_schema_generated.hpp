@@ -128,7 +128,7 @@ inline constexpr std::array<std::string_view, 6> kLedColorRuleKeys{{
     "hold_ms",
 }};
 
-inline constexpr std::array<std::string_view, 30> kLedEffectKeys{{
+inline constexpr std::array<std::string_view, 31> kLedEffectKeys{{
     "type",
     "id",
     "parts",
@@ -157,6 +157,7 @@ inline constexpr std::array<std::string_view, 30> kLedEffectKeys{{
     "sprite_frame",
     "sprite_scaled",
     "sprite_loop",
+    "sprite_blend",
     "text",
     "font",
 }};
@@ -484,7 +485,7 @@ inline constexpr std::array<std::string_view, 25> kGraphWidgetConfigurationKeys{
     "traces",
 }};
 
-inline constexpr std::array<std::string_view, 21> kImageWidgetConfigurationKeys{{
+inline constexpr std::array<std::string_view, 23> kImageWidgetConfigurationKeys{{
     "type",
     "id",
     "placement",
@@ -504,6 +505,8 @@ inline constexpr std::array<std::string_view, 21> kImageWidgetConfigurationKeys{
     "image",
     "sprite_frame",
     "sprite_frame_source",
+    "sprite_loop",
+    "speed_ms",
     "recolor",
     "recolor_opa",
 }};
@@ -630,12 +633,13 @@ inline constexpr std::array<std::string_view, 19> kShapeWidgetConfigurationKeys{
     "widgets",
 }};
 
-inline constexpr std::array<std::string_view, 10> kSlotPageConfigurationKeys{{
+inline constexpr std::array<std::string_view, 11> kSlotPageConfigurationKeys{{
     "in_loop",
     "loop_while",
     "trigger",
     "source",
     "duration_ms",
+    "duration_from",
     "change_step",
     "dismiss",
     "dismiss_ms",
@@ -751,6 +755,16 @@ inline constexpr std::array<std::string_view, 8> kDashboardConfigurationKeys{{
     "fields",
     "labels",
     "units",
+}};
+
+inline constexpr std::array<std::string_view, 2> kInputButtonKeys{{
+    "name",
+    "sources",
+}};
+
+inline constexpr std::array<std::string_view, 2> kInputsConfigurationKeys{{
+    "buttons",
+    "switch",
 }};
 
 inline constexpr std::array<std::string_view, 7> kApplicationConfigurationKeys{{
@@ -996,6 +1010,9 @@ inline constexpr std::array<std::string_view, 2> kProtocolDocumentKeys{{
 [[nodiscard]] inline std::string_view range_error(const ImageWidgetConfiguration& config) {
   if (config.sprite_frame > kMaximumSpriteFrames) {
     return "sprite_frame";
+  }
+  if (config.speed_ms < 16 || config.speed_ms > 60000) {
+    return "speed_ms";
   }
   return {};
 }

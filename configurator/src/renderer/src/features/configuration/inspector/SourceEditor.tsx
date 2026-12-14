@@ -8,7 +8,7 @@ import { t } from '@shared/ui-text'
 import { PropertyRow } from './PropertyRow'
 import { IconTextInput } from './IconPicker'
 import { NumberInput, SelectField } from './fields'
-import { TelemetryBindingField } from './TelemetryBindingField'
+import { TelemetryBindingField } from './telemetry-picker/TelemetryBindingField'
 
 export function SourceEditor({ source, index, removable, onChange, onRemove }: {
   source: TextSourceConfiguration
@@ -44,10 +44,19 @@ export function SourceEditor({ source, index, removable, onChange, onRemove }: {
           clearTransformType(next.transform)
           pruneTransform(next)
         }
-        if (next.transform?.unit && binding?.unit !== selected?.unit) delete next.transform.unit
+        const unitChanged = binding?.unit !== selected?.unit
+        const previous = selectedUnit(unitChanged ? presets : unitPresetsFor(selected), next.transform)
+        if (next.transform && unitChanged) {
+          delete next.transform.unit
+          delete next.transform.scale
+          delete next.transform.offset
+        }
         const preferred = defaultUnit(selected)
-        if (preferred && (binding?.unit !== selected?.unit || binding?.category !== selected?.category)) {
-          applyUnit(next, preferred, selectedUnit(unitPresetsFor(selected), next.transform))
+        if (preferred && (unitChanged || binding?.category !== selected?.category)) {
+          applyUnit(next, preferred, previous)
+        } else if (unitChanged && next.transform?.suffix && next.transform.suffix === previous?.suffix) {
+          delete next.transform.suffix
+          pruneTransform(next)
         }
       })} />
       <SelectField label={t('inspector.conditionsEditor.modifier')} hint={t('inspector.hints.data.modifier')} value={source.modifiers?.some(({ type }) => type === 'lap_timer') ? 'lap_timer' : 'none'} options={['none', 'lap_timer']} modified={source.modifiers !== undefined} onReset={() => onChange((next) => { delete next.modifiers })} onChange={(value) => onChange((next) => {

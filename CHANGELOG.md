@@ -21,12 +21,22 @@ board** does that for you, and nothing is erased. A partition table change needs
 a cable flash and erases the configuration, fonts and images. The first line of
 a release says when either applies.
 
-## 0.6.0 — 2026-12-03 — firmware 0.6.0
+## 0.6.0 — 2026-12-14 — firmware 0.6.0
 
-The configuration schema rises to 29, and the partition table is the same: after the board update, **Update board** saves the configuration again and nothing is erased. Dashboards with shared layers or a table need the new firmware, and so do dashboards that use the new fields, the `unavailable` rule, a sign-free number, the new clock parts or lap format, a screen out of the swipe order, a rule on silent telemetry, a change step, a following map, a colour with alpha or a slot page kept in the cycle by a rule. The flags and the standings now travel as one number and eight packed rows, so a board and the SimHub plugin must both come from this release: an older board with this plugin shows no flags or standings, and an older plugin leaves them empty on a new board. Telemetry fields are renamed and tidied up: files, templates and dashboards convert themselves when they open, and a board's saved dashboard converts when this configurator connects, with the old copy kept in Configs. Restart SimHub after the update: an older plugin leaves the new and changed fields empty and shows SimHub's °F and gallons as °C and litres. Temperatures reach the board in °C and fuel in litres: choose "as in SimHub" for a number that should follow SimHub's °F or gallons.
+The configuration schema rises to 29, and the partition table is the same: after the board update, **Update board** saves the configuration again and nothing is erased. Dashboards with shared layers or a table need the new firmware, and so do dashboards that use the new fields, the `unavailable` rule, a sign-free number, the new clock parts or lap format, a screen out of the swipe order, a rule on silent telemetry, a change step, a following map, a colour with alpha or a slot page kept in the cycle by a rule. The flags and the standings now travel as one number and eight packed rows, so a board and the SimHub plugin must both come from this release: an older board with this plugin shows no flags or standings, and an older plugin leaves them empty on a new board. Telemetry fields are renamed and tidied up: files, templates and dashboards convert themselves when they open, and a board's saved dashboard converts when this configurator connects, with the old copy kept in Configs. Restart SimHub after the update: an older plugin leaves the new and changed fields empty and shows SimHub's °F and gallons as °C and litres. Temperatures reach the board in °C and fuel in litres: choose "as in SimHub" for a number that should follow SimHub's °F or gallons. Dashboards with an image that plays its frames or a pop-up that stays a set time, an LED layer with frame fading turned off, a turned display and the T-Display-S3's own buttons need the new firmware too, and after a rollback to older firmware the display is upright; an older configurator cannot open a dashboard with such an image, pop-up or LED layer. The configurator stops a save to a board on 0.5.1 or older: update the board first.
 
 **Added**
 
+- **Configurator.** New templates: Race and Rally for 7-inch boards, Rally and Endurance/Race (one for both) for 4-inch boards.
+- **Display boards, Configurator.** An image with several frames can play them by itself, each for a set time.
+- **SimHub plugin, Configurator.** The plugin shows a new Pitrig release, and its Update everything button updates the configurator, the plugin and the boards; it asks for the board's port and confirms before writing.
+- **SimHub plugin.** Le Mans Ultimate sends wheel lock and spin, sector yellow flags, the wipers, the weather and whether a lap counts.
+- **SimHub plugin.** The Status page says when SimHub still runs the old plugin and when a board cannot read its saved settings.
+- **Display boards, Configurator.** A pop-up page can stay a set time from when its rule starts and then step aside, even while the rule still holds.
+- **All boards, Configurator.** A looping LED picture fades from one frame into the next, so the matrix flags move smoothly; a layer can turn this off.
+- **Display boards, Configurator.** The Firmware page can turn the display 180° for a board mounted upside down, at no cost in speed.
+- **Configurator, SimHub plugin.** The Contact section links the Pitrig Discord server.
+- **LilyGO T-Display-S3, Configurator.** The two buttons on the front of the board can change screens and pages and do every other action of the Controls page, without SimHub, and the PC sees them as gamepad buttons.
 - **Configurator.** The Layers panel can list only the slots, with their pages as chips: a page shows on the canvas while you point at its chip, and an unfolded slot lists only the chosen page.
 - **Configurator.** Unsaved work is kept while you edit and comes back after a crash or a restart.
 - **Configurator.** A bar at the bottom of every page says how a save goes and why it failed, with Try again and Cancel.
@@ -67,6 +77,44 @@ The configuration schema rises to 29, and the partition table is the same: after
 
 **Changed**
 
+- **Configurator.** An Updates button in the header lists available updates, in place of the banner that moved the page.
+- **Configurator.** In the layer list, the page buttons of every slot stay in its row and wrap on the right.
+- **All boards, Configurator.** The rainbow on an LED matrix runs diagonally instead of row by row, and every LED rainbow shows each colour and each blend between two colours equally wide instead of pausing on red, green and blue.
+- **Configurator.** The squares of the chequered flag on an LED matrix move evenly.
+- **Configurator.** The Endurance templates keep every card, row and state in its own named group, for easier editing by hand.
+- **Configurator.** A yellow sector in the 7-inch Endurance also shows on its best laps and lap review pages.
+- **Configurator.** A click on the canvas selects the widget you see, not an empty slot or a hidden widget above it.
+- **Configurator.** A widget dragged on the canvas stays in its group while the pointer is inside the group.
+- **Configurator.** Dragging a selected widget on the canvas moves that widget, not the group around it.
+- **Configurator.** Releases no longer carry a macOS build; Pitrig is released for Windows, and macOS can be built from source.
+- **Development.** The configurator remembers the SimHub connection and can reset it.
+- **Development.** The Protocol page shows one telemetry indicator instead of link measurements.
+- **Configurator.** The idle line of the Endurance templates is a row of dashes that moves faster and evenly.
+- **Configurator.** The Endurance wiper icon shows the speed, and the engine icon turns grey with the ignition off.
+- **SimHub plugin.** In Le Mans Ultimate without TeamLINQ, the whole-tyre temperature and its grade follow the mean of the inner layer of the rubber.
+- **SimHub plugin.** With Lovely Plugin installed, the Settings tab picks the first source, Pitrig or TeamLINQ, and the other fills what the first leaves empty; all the fuel figures come from one source, and laps left always from Pitrig.
+- **Configurator.** My class in the Endurance templates no longer shows last lap times and the CLOSING or LOSING note, and its rows stand as in All classes.
+- **Configurator.** The telemetry field list has short names, group and game filters, and the description of the field below it.
+- **Configurator.** Positions, lap numbers and counts in the Endurance, Race and 4-inch templates change at once instead of gliding.
+- **Display boards.** Widgets on a slot page that is not showing no longer take drawing time.
+- **Guition JC1060P470C.** Busy screens, such as the Endurance main screen, draw more frames per second.
+- **Configurator.** In the pit lane only LIMITER OFF blinks in the templates, and the 4-inch Endurance templates show it on a small plate.
+- **Configurator.** Drizzle and heavy rain have clearer weather icons in the templates.
+- **Configurator.** Fuel time in the 7-inch Endurance templates reads hours and minutes from one hour on.
+- **Configurator.** The low-fuel banner of the 4-inch Endurance templates shows for 8 s, then steps aside.
+- **Configurator.** The 4-inch damage page stays 4 s, and fuel from 100 l shows without a decimal.
+- **Configurator.** A flag pop-up in the 7-inch Endurance templates shows above an alert pop-up.
+- **Display boards.** With "As in SimHub" units, numbers show at least two decimals in bar and one in psi and gallons.
+- **Display boards.** A pop-up for a change made while its screen was hidden no longer opens when the screen comes back.
+- **SimHub plugin.** Fuel time is the fuel laps times the last clean lap, else the best lap, and fuel laps and time stay empty below 0.1 l per lap.
+- **SimHub plugin.** Laps left follow the leader in a timed race, read 1 once the leader finishes and 0 once you finish.
+- **SimHub plugin.** Laps left stay empty on the Assetto Corsa grid until the start.
+- **SimHub plugin.** Fuel to finish leaves out the part of the lap already driven and reads 0 once you finish.
+- **SimHub plugin.** A lap limit of 1000 laps or more counts as none, so such a race runs on its clock.
+- **SimHub plugin.** Fuel at finish is the plain forecast at the line, without the margins.
+- **SimHub plugin.** Damage hits and tyre averages start again with each session.
+- **SimHub plugin.** In Le Mans Ultimate the optimal lap adds the best sectors of valid laps.
+- **SimHub plugin.** Hybrid values stay at 0 % instead of disappearing.
 - **Configurator.** One Save to board button, with the other ways to save under More; Cmd/Ctrl+S still saves a file and now says so.
 - **Configurator.** Opening a file, using a template or loading from the board can be undone.
 - **Configurator.** A failed connection says why and what to do next, and a Pitrig USB port is tried first.
@@ -106,6 +154,46 @@ The configuration schema rises to 29, and the partition table is the same: after
 
 **Fixed**
 
+- **Guition JC1060P470C.** The backlight turns off again before the board restarts.
+- **Configurator.** Font weights, icon groups and other texts that stayed English or used a wrong word are translated.
+- **Configurator.** Inspector labels are no longer cut off in Ukrainian, German and Polish.
+- **Configurator.** The canvas zoom, grid and reach boxes show their range instead of silently changing a value.
+- **Configurator.** Save progress shows kilobytes and megabytes instead of bytes.
+- **Configurator.** Coloured borders show their own colour instead of the plain grey one.
+- **Configurator.** A board unplugged during a save gives one notice: connect it and save again.
+- **Configurator.** A broken kept draft that cannot be set aside is no longer reported as set aside.
+- **Configurator.** The first install says that ESP32-P4 v3 chips are not supported yet, instead of a revision error.
+- **Configurator.** Telemetry, button reports and the plugin's status from SimHub are no longer dropped when sent together.
+- **All boards.** Dim LEDs no longer flicker while an LED picture moves, and on a small matrix or strip colours blend without visible steps.
+- **LilyGO T-Display-S3.** Flags and other large changes no longer tear diagonally across the screen.
+- **SimHub plugin.** A penalty shows a type in Le Mans Ultimate, Assetto Corsa and iRacing, an iRacing disqualification counts as one, and a further penalty reopens a closed alert.
+- **SimHub plugin.** With TeamLINQ on, Assetto Corsa Competizione no longer shows valid laps as invalid.
+- **Display boards.** A screen button no longer closes the idle screen: it picks the screen that appears after it.
+- **Display boards.** A board no longer stays on its idle screen after a save.
+- **Display boards.** A dashboard with groups inside groups no longer restarts the board.
+- **Configurator.** Endurance Clean shows incidents, DRS, launch, yellow sectors, flag pop-ups and the weather in their places, not up to 20 px too low.
+- **Configurator.** The grey engine icon of the Endurance templates no longer has a dark box behind it, and I/O tyre colours use 100 °C as the hot end; in Le Mans Ultimate M follows its own number too.
+- **Configurator.** A busy port of another USB device no longer hides that no board was found.
+- **Configurator.** A board with a special build on its service port is no longer offered a release that would cut its connection.
+- **Display boards.** A bar with a see-through colour shows what is behind it instead of remains of an older picture.
+- **SimHub plugin.** Assetto Corsa Competizione shows a race lap as invalid from the moment you leave the track, and the last lap colour and best lap follow it.
+- **Configurator.** Lap, penalty and flag pop-ups in the 7-inch Endurance and Race templates leave after a few seconds instead of hiding the delta while their rule holds.
+- **Display boards.** A board no longer stays on its idle screen when data flows again.
+- **Display boards.** The lap timer stops when the game stops its lap time, for example while paused.
+- **SimHub plugin.** LAST STOP counts only a stop entered from the track, not time in the garage or a move to the pit box through the menu.
+- **SimHub plugin.** The standings keep your row when you are last of 11 or more cars.
+- **SimHub plugin.** Class colours no longer swap at the session start, and a class rival just ahead no longer shows +1L.
+- **SimHub plugin.** In Assetto Corsa Competizione a yellow flag no longer also raises a double yellow.
+- **SimHub plugin.** The sector review no longer flickers as it ends.
+- **Configurator.** With no car ahead, the 7-inch Endurance templates show a dash instead of an old gap.
+- **Configurator.** A new binding starts in the new field's units, and the Units box recognises the templates' psi.
+- **Configurator.** A button only holds a page that is out of its slot's loop, which the board would otherwise skip, and a new button on a row takes the row's kind.
+- **Configurator.** The preview no longer keeps the last live values after SimHub closes.
+- **SimHub plugin.** Laps left no longer flicker during a lap, and fuel to finish no longer jumps at the line.
+- **SimHub plugin.** Checkered flag was shown no longer turns on from a flag before the race starts.
+- **SimHub plugin.** Stint, energy and sector fields no longer stop in an Assetto Corsa race over laps.
+- **SimHub plugin.** In the second lap of a timed race, laps left come from the all-time best, not the slow start lap.
+- **SimHub plugin.** In the first lap of a race the fuel figures stay empty instead of a far too high fuel to finish.
 - **Configurator.** A click on a widget no longer moves it.
 - **Configurator.** A double-click on the canvas opens a container.
 - **Configurator.** A right click on a widget opens its own menu and keeps the selection.
@@ -120,7 +208,6 @@ The configuration schema rises to 29, and the partition table is the same: after
 - **Configurator.** The preview no longer draws what a hidden group or box holds.
 - **SimHub plugin.** A TC, TC cut or ABS level of −1 or below arrives as no value, so the dashboard shows its N/A text.
 - **Development.** Every telemetry field names its wire id and `telemetry/released_wire_ids.json` keeps every id a release sent, so adding a field never renumbers the others.
-
 ## 0.5.1 — 2026-12-01 — firmware 0.5.1
 
 Same schema and partition table: a board update keeps the configuration. A Guition JC1060P470C with the 2026 panel needs firmware 0.5.1, and this configurator to switch a board that already holds a dashboard.

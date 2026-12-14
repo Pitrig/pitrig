@@ -41,10 +41,10 @@ console keep the USB-Serial-JTAG port.
 `CONFIG_PITRIG_USB_SERIAL_JTAG_FALLBACK` (the `sdkconfig.defaults.jtag-fallback`
 fragment) is off in every released image, so a release keeps the rule above.
 With it, the JC1060P470C picks its one port when the link starts: it starts
-native USB CDC, and when a host is on the USB-Serial-JTAG port and none
-enumerates native USB within two seconds, it stops TinyUSB and starts the
-`usb_serial_jtag` transport instead. With no host on the USB-Serial-JTAG port it
-never waits. The two transports share one storage slot, because the P4 has
+native USB CDC and waits up to two seconds for a host there. When none
+enumerates it and a host is on the USB-Serial-JTAG port by then, it stops TinyUSB
+and starts the `usb_serial_jtag` transport instead. The JTAG host is looked for at
+the end of the wait, because after a cold power-on Windows may find it late. The two transports share one storage slot, because the P4 has
 almost no internal RAM to spare, the option moves the ring buffer's ISR
 functions to flash for the same reason, and the choice holds until the next
 restart. On that port ESP logs go quiet at the end of startup, as on a UART
@@ -84,9 +84,8 @@ twice.
 
 - A host sees one Pitrig device on one cable: a COM port for SimHub telemetry
   and a gamepad, at the same time.
-- Nothing feeds the gamepad yet. `usb_gamepad::send()` has no caller — Pitrig
-  has no button or encoder input, only a touch digitizer. Wiring an input source
-  to it is a separate change.
+- A board's own keys feed the gamepad's buttons, key N as button N, while
+  native USB is the board's link (ADR 0038). The axes and the hat stay unused.
 - The boot arena and `Application` no longer carry a second link's buffers.
 - A P4 board can no longer be talked to over its JTAG port while SimHub streams
   on the CDC port. That was the development convenience the second link bought,

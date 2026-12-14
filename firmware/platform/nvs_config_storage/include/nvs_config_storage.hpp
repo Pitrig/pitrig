@@ -14,8 +14,9 @@ class NvsConfigurationStorage final : public IConfigurationStorage {
   bool reset() override;
   StorageRead read_settings(std::span<std::uint8_t> destination, std::size_t& size) override;
   bool write_settings(std::span<const std::uint8_t> data) override;
-  StorageRead read_board(std::span<std::uint8_t> destination, std::size_t& size) override;
-  bool write_board(std::span<const std::uint8_t> data) override;
+  StorageRead read_board(BoardRecord record, std::span<std::uint8_t> destination,
+                         std::size_t& size) override;
+  bool write_board(BoardRecord record, std::span<const std::uint8_t> data) override;
   [[nodiscard]] bool holds_documents() override;
 
  private:

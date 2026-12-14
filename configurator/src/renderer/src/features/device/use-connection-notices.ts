@@ -1,8 +1,9 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 
 import { openFirstInstall } from '@/features/firmware-update/first-install/first-install-store'
 import { clearNotice, showNotice, type Notice } from '@/features/notices/notice-store'
 import { connectChosen } from './connect-choice'
+import { useSaveToBoardStore } from './save/save-to-board-store'
 import { t } from '@shared/ui-text'
 import type { DeviceError, DeviceStatus } from '@shared/device'
 
@@ -44,12 +45,22 @@ export function useConnectionNotices(status: DeviceStatus, error: DeviceError | 
   const code = error?.code
   const message = error?.message ?? ''
   const port = error?.port
+  const saving = useSaveToBoardStore((state) => state.running)
+  const ownedBySave = useRef<string>(undefined)
   useEffect(() => {
     const silent = code === undefined || code === 'cancelled' || code === 'multiple_devices'
     if (status !== 'error' || silent) {
+      ownedBySave.current = undefined
       clearNotice(SOURCE)
       return
     }
+    const shown = `${code}|${message}|${port ?? ''}`
+    if (saving) ownedBySave.current = shown
+    if (ownedBySave.current === shown) {
+      clearNotice(SOURCE)
+      return
+    }
+    ownedBySave.current = undefined
     const [title = message, detail] = describe({ code, message, port })
     const again = {
       label: t('device.connection.notice.tryAgain'),
@@ -67,5 +78,5 @@ export function useConnectionNotices(status: DeviceStatus, error: DeviceError | 
       detail,
       actions: code === 'no_device' ? [again, install] : [again]
     })
-  }, [status, code, message, port])
+  }, [status, code, message, port, saving])
 }

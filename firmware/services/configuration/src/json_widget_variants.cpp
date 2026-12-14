@@ -27,7 +27,9 @@ namespace {
     return false;
   }
   config.sprite_frame_source_present = member(object, "sprite_frame_source") != nullptr;
-  return read_color(object, "recolor", config.recolor, kName, failure) &&
+  return read_boolean(object, "sprite_loop", config.sprite_loop, kName, failure) &&
+         read_integer(object, "speed_ms", config.speed_ms, kName, failure) &&
+         read_color(object, "recolor", config.recolor, kName, failure) &&
          read_integer(object, "recolor_opa", config.recolor_opa, kName, failure);
 }
 
@@ -53,6 +55,8 @@ namespace {
          read_boolean(object, "loop_while", config.loop_while, kName, failure) &&
          read_enum(object, "trigger", config.trigger, slot_trigger_from_name, kName, failure) &&
          read_integer(object, "duration_ms", config.duration_ms, kName, failure) &&
+         read_enum(object, "duration_from", config.duration_from, slot_duration_from_from_name,
+                   kName, failure) &&
          read_float(object, "change_step", config.change_step, kName, failure) &&
          read_enum(object, "dismiss", config.dismiss, slot_dismiss_from_name, kName, failure) &&
          read_integer(object, "dismiss_ms", config.dismiss_ms, kName, failure) &&

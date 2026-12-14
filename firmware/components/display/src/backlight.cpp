@@ -4,6 +4,7 @@
 
 #include "driver/ledc.h"
 #include "esp_log.h"
+#include "esp_system.h"
 
 namespace pitrig::display {
 namespace {
@@ -20,6 +21,8 @@ constexpr std::uint32_t kMaximumPercent = 100;
 [[nodiscard]] std::uint32_t duty_for(const std::uint8_t percent) {
   return kFullDuty * std::min<std::uint32_t>(percent, kMaximumPercent) / kMaximumPercent;
 }
+
+void turn_off_before_restart() { (void)ledc_stop(kMode, kChannel, 0); }
 
 }
 
@@ -47,6 +50,7 @@ bool Backlight::attach(const int pin, const std::uint8_t percent) {
     return false;
   }
   attached_ = true;
+  (void)esp_register_shutdown_handler(turn_off_before_restart);
   return true;
 }
 

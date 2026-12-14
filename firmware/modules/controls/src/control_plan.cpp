@@ -49,10 +49,14 @@ bool controls_used(const configuration::DashboardConfiguration& dashboard) {
          !configuration::text_view(controls.position_switch.slot).empty();
 }
 
-void build_plan(const configuration::DashboardConfiguration& dashboard,
+void build_plan(const configuration::ApplicationConfiguration& configuration,
                 const telemetry::ITelemetryRegistry& registry, Plan& plan) {
+  const configuration::DashboardConfiguration& dashboard = configuration.dashboard;
   const configuration::ControlsConfiguration& controls = dashboard.controls;
   plan = {};
+  for (std::size_t index = 0; index < configuration.inputs.button_count; ++index) {
+    plan.board_keys[index] = configuration.inputs.buttons[index].board_keys;
+  }
   for (std::size_t index = 0; index < controls.binding_count; ++index) {
     const configuration::ControlBinding& source = controls.bindings[index];
     Binding& binding = plan.bindings[plan.binding_count++];
@@ -70,6 +74,7 @@ void build_plan(const configuration::DashboardConfiguration& dashboard,
     const configuration::ControlRule& source = controls.rules[index];
     Rule& rule = plan.rules[plan.rule_count++];
     rule.screen = screen_of(dashboard, configuration::text_view(source.screen));
+    plan.rule_mask |= rule.screen < 32U ? 1U << rule.screen : 0U;
     rule.trigger = source.trigger;
     rule.source = registry.resolve(configuration::value_binding_view(source.source.binding));
     rule.condition_count = source.condition_count;
@@ -80,6 +85,10 @@ void build_plan(const configuration::DashboardConfiguration& dashboard,
   plan.switch_slot = slot_of(dashboard, configuration::text_view(controls.position_switch.slot));
   const std::uint8_t home = screen_of(dashboard, configuration::text_view(controls.home_screen));
   plan.home_screen = home == kNone ? 0 : home;
+  plan.screen_count = static_cast<std::uint8_t>(dashboard.screen_count);
+  for (std::size_t index = 0; index < dashboard.screen_count; ++index) {
+    plan.loop_mask |= dashboard.screens[index].in_loop ? 1U << index : 0U;
+  }
   plan.home_after_ms = controls.home_after_ms;
   plan.session_dismissals = dismisses_for_session(dashboard);
   plan.buttons = registry.resolve(kButtonsField);

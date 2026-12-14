@@ -15,7 +15,7 @@ and no program writes either by hand ([ADR 0044](adr/0044-generated-protocol-tok
 
 ```text
 @PR:INFO
-@PR:OK:INFO:board=t_display_s3,firmware=<version>,schema=24,storage=1,safe_mode=0,boot_failures=0,reset_reason=power_on,last_phase=none,dashboard=valid:3,modules=absent:0,protocol=valid:1
+@PR:OK:INFO:board=t_display_s3,firmware=<version>,schema=24,storage=1,safe_mode=0,boot_failures=0,reset_reason=power_on,last_phase=none,keys=2,dashboard=valid:3,modules=absent:0,protocol=valid:1
 ```
 
 Fields:
@@ -37,6 +37,9 @@ Fields:
 - `last_phase` is how far the **previous** boot got: `none`, `configuration`,
   `link`, `display`, `assets`, `composition` or `complete`. On a board that
   keeps crashing this is the field that says what is crashing it;
+- `keys` is how many keys the board carries itself, `0` on a board with none
+  ([ADR 0038](adr/0038-pc-buttons-drive-the-board.md)); firmware that predates
+  them leaves the field out;
 - one field per configuration document, named after it and spelled
   `<outcome>:<generation>`. The outcome is `absent`, `malformed_record`,
   `unsupported_schema`, `corrupt_payload`, `rejected` or `valid`; the generation
@@ -163,6 +166,8 @@ them is answered `@PR:ERR:unknown_document`.
 | `@PR:REBOOT` | `@PR:OK:REBOOTING` | Restart the device. |
 | `@PR:PANEL` | `@PR:OK:PANEL:<index\|check>` | Read which display panel the board drives, or `check` while its screen asks; after the check's last try, the panel it drives (ADR 0048). |
 | `@PR:PANEL:<index\|check>` | `@PR:OK:PANEL:<index\|check>:reboot_required=1` | Store the panel, or a new screen check, for the next start. |
+| `@PR:ROTATION` | `@PR:OK:ROTATION:<0\|180>` | Read whether the board turns its picture 180° for a board mounted upside down (ADR 0048). |
+| `@PR:ROTATION:<0\|180>` | `@PR:OK:ROTATION:<0\|180>:reboot_required=1` | Store the turn for the next start. |
 
 `reboot_required` on a save is a property of the document, generated from the
 schema rather than decided here: `protocol` answers 1 because the link is
@@ -197,17 +202,18 @@ all: more than one `lap_timer` modifier answers `invalid_widget` with
 `path=font`, each with `screen=-1,widget=-1`. The reason tokens are listed in
 [configuration-schema.md](configuration-schema.md).
 
-Six errors are about the request rather than the document and carry no
+Seven errors are about the request rather than the document and carry no
 location suffix:
 
 | Response | When |
 | --- | --- |
 | `@PR:ERR:unknown_command` | The line starts with `@PR:` but names no command above. A host probes for a capability this way. |
-| `@PR:ERR:unsupported` | `APPLY` on a firmware that has no live-apply handler, or on a board in safe mode, which registers none: it composed nothing to apply to and holds no fonts or images to validate against. Also `DIAG` on a product build, which carries no sampler to answer it with, and `PANEL` on a board whose display has one panel. |
-| `@PR:ERR:busy` | `SET`, `APPLY`, `RESET` or a `PANEL` write arrived before startup finished composing and it did not finish within ten seconds. The link answers well before the dashboard exists, so a write waits for something to write to; reads never do. Also any `@PR:` command that arrives while another is still being handled — one command is in flight at a time, the board stays busy for a few milliseconds after the last byte of a long reply has gone out, and only `REBOOT` is answered rather than refused in that window. A refused command was not taken, so a host sends it again. An asset or firmware `BEGIN`, `INFO` or `CLEAR` in the startup window is answered `busy` under the owning kind's namespace rather than waiting, because startup is still reading the partitions it would erase. |
+| `@PR:ERR:unsupported` | `APPLY` on a firmware that has no live-apply handler, or on a board in safe mode, which registers none: it composed nothing to apply to and holds no fonts or images to validate against. Also `DIAG` on a product build, which carries no sampler to answer it with, `PANEL` on a board whose display has one panel, and `ROTATION` on a board without a display. |
+| `@PR:ERR:busy` | `SET`, `APPLY`, `RESET` or a `PANEL` or `ROTATION` write arrived before startup finished composing and it did not finish within ten seconds. The link answers well before the dashboard exists, so a write waits for something to write to; reads never do. Also any `@PR:` command that arrives while another is still being handled — one command is in flight at a time, the board stays busy for a few milliseconds after the last byte of a long reply has gone out, and only `REBOOT` is answered rather than refused in that window. A refused command was not taken, so a host sends it again. An asset or firmware `BEGIN`, `INFO` or `CLEAR` in the startup window is answered `busy` under the owning kind's namespace rather than waiting, because startup is still reading the partitions it would erase. |
 | `@PR:ERR:unknown_document` | The command named no document, or named one this firmware does not have. |
 | `@PR:ERR:unknown_panel` | `PANEL` named neither `check` nor a panel this board has. |
-| `@PR:ERR:storage` | `SET`, `RESET` or `PANEL` validated but the write to configuration storage failed, or a `PANEL` read found no record it can read. A payload is always parsed and validated first, so `storage` never hides a rejection. |
+| `@PR:ERR:unknown_rotation` | `ROTATION` named neither `0` nor `180`. |
+| `@PR:ERR:storage` | `SET`, `RESET`, `PANEL` or `ROTATION` validated but the write to configuration storage failed, or a `PANEL` read found no record it can read, or a `ROTATION` read one it cannot. A payload is always parsed and validated first, so `storage` never hides a rejection. |
 
 After reset and reboot, each `GET` returns that document's compiled factory
 payload and the board-provided display remains enabled with an empty dashboard.
@@ -230,7 +236,9 @@ Beside the documents the same namespace keeps a two-byte `settings` record — a
 version and the display brightness buttons last set — which no command reads or
 writes, and which `RESET` erases with the rest. A four-byte board record in its
 own namespace, `pitrig_board`, holds the display panel that `PANEL` reads and
-writes; `RESET` keeps it (ADR 0048).
+writes, and a two-byte `rotation` record beside it — a version and the quarter
+turns, 0 or 2 — holds the turn `ROTATION` reads and writes; `RESET` keeps both
+(ADR 0048).
 
 Records of any earlier schema are unsupported and are not migrated. That
 document falls back to its compiled factory payload while the other two load

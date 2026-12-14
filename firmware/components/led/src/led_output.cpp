@@ -13,6 +13,7 @@ constexpr std::uint32_t kMicroampsPerChannel = 20'000 / 255;
 
 constexpr std::uint32_t kFullLevel = 255U << 8;
 constexpr std::uint8_t kResidualCentre = 128;
+constexpr std::uint16_t kDitherFloor = 8U << 8;
 
 [[nodiscard]] std::array<std::uint16_t, 256> build_gamma() {
   std::array<std::uint16_t, 256> table{};
@@ -40,6 +41,18 @@ const std::array<std::uint16_t, 256>& gamma_table() {
 
 [[nodiscard]] std::uint8_t rounded(const std::uint16_t level) {
   return static_cast<std::uint8_t>((static_cast<std::uint32_t>(level) + kResidualCentre) >> 8);
+}
+
+[[nodiscard]] bool dithers(const Dither dither, const std::uint16_t level,
+                           const std::uint16_t brightest) {
+  switch (dither) {
+    case Dither::bright_channels:
+      return level >= kDitherFloor;
+    case Dither::bright_lamps:
+      return brightest >= kDitherFloor;
+    default:
+      return false;
+  }
 }
 
 [[nodiscard]] std::uint8_t white_of(const std::uint8_t red, const std::uint8_t green,
@@ -174,12 +187,16 @@ bool Output::flush(const Trim& trim) {
   const std::size_t stride = driver::bytes_per_lamp(chip_);
   for (std::size_t lamp = 0; lamp < lamps_; ++lamp) {
     const std::size_t source = lamp * kWorkingChannels;
+    const std::uint16_t red_level = level_of(working_[source], brightness, trim.gamma);
+    const std::uint16_t green_level = level_of(working_[source + 1], brightness, trim.gamma);
+    const std::uint16_t blue_level = level_of(working_[source + 2], brightness, trim.gamma);
+    const std::uint16_t brightest = std::max({red_level, green_level, blue_level});
     const std::uint8_t red =
-        quantize(source, level_of(working_[source], brightness, trim.gamma), trim.dither);
+        quantize(source, red_level, dithers(trim.dither, red_level, brightest));
     const std::uint8_t green =
-        quantize(source + 1, level_of(working_[source + 1], brightness, trim.gamma), trim.dither);
+        quantize(source + 1, green_level, dithers(trim.dither, green_level, brightest));
     const std::uint8_t blue =
-        quantize(source + 2, level_of(working_[source + 2], brightness, trim.gamma), trim.dither);
+        quantize(source + 2, blue_level, dithers(trim.dither, blue_level, brightest));
     const std::size_t target = lamp * stride;
     wire_[target] = green;
     wire_[target + 1] = red;

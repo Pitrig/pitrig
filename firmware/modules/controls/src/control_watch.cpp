@@ -4,6 +4,7 @@
 #include "control_state.hpp"
 #include "controls.hpp"
 #include "logger.hpp"
+#include "screen_loop.hpp"
 #include "value_conditions.hpp"
 
 namespace pitrig::controls {
@@ -51,22 +52,65 @@ void Controls::follow_rules(const std::uint64_t now_us) {
       }
     }
   }
+  if (wanted == kNone) {
+    leave_rule_screen();
+    return;
+  }
   if (wanted == state_->rule_screen) {
+    state_->rule_seen = state_->rule_seen || active_screen() == wanted;
     return;
   }
-  if (wanted != kNone) {
-    if (state_->rule_screen == kNone) {
-      state_->rule_return = active_screen();
-    }
-    state_->rule_screen = wanted;
-    show_screen(wanted);
+  const std::uint8_t active = active_screen();
+  const bool stays = active != wanted || configuration::screen_in_loop(plan_->loop_mask, wanted);
+  std::uint8_t back = state_->rule_return;
+  if (active != state_->rule_screen && stays) {
+    back = active;
+  } else if (back == kNone) {
+    back = plan_->home_screen;
+  }
+  if (!post({.kind = CommandKind::show_screen, .screen = wanted, .by_rule = true})) {
     return;
   }
-  if (active_screen() == state_->rule_screen) {
-    show_screen(state_->rule_return);
+  state_->rule_return = back;
+  state_->rule_screen = wanted;
+  state_->rule_seen = active == wanted;
+  state_->rule_request = wanted;
+}
+
+void Controls::leave_rule_screen() {
+  if (state_->rule_screen == kNone) {
+    rescue_rule_screen();
+    return;
+  }
+  const std::uint8_t active = active_screen();
+  const bool due = state_->rule_request == state_->rule_screen &&
+                   (active == state_->rule_screen || !state_->rule_seen);
+  if (!due) {
+    state_->rule_request = kNone;
+  } else if (show_screen(state_->rule_return)) {
+    state_->net_screen = state_->rule_screen;
   }
   state_->rule_screen = kNone;
-  state_->rule_return = kNone;
+  if (state_->rule_request == kNone) {
+    state_->rule_return = kNone;
+  }
+}
+
+void Controls::rescue_rule_screen() {
+  const std::uint8_t active = active_screen();
+  if (active != state_->net_screen) {
+    state_->net_screen = kNone;
+  }
+  const bool rule_only = configuration::screen_in_loop(plan_->rule_mask, active) &&
+                         !configuration::screen_in_loop(plan_->loop_mask, active);
+  if (!rule_only || state_->net_screen != kNone || dashboard_ == nullptr ||
+      !dashboard_->shown_by_rule() || state_->hold_screen != kNone || state_->held != 0) {
+    return;
+  }
+  if (show_screen(state_->rule_return == kNone ? plan_->home_screen : state_->rule_return)) {
+    state_->net_screen = active;
+    state_->rule_return = kNone;
+  }
 }
 
 void Controls::return_home(const std::uint64_t now_us) {

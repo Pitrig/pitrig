@@ -3,6 +3,7 @@ import {
   MAXIMUM_VALUE_MODIFIERS,
   MAXIMUM_WIDGET_CONDITIONS,
   SLOT_DISMISS_VALUES,
+  SLOT_DURATION_FROM_VALUES,
   type SlotPageConfiguration,
   type SlotWidgetConfiguration,
   type ValueSourceConfiguration,
@@ -143,6 +144,11 @@ function findSlotPageError(
   const step = page.change_step ?? 0
   if (!Number.isFinite(step) || step < 0) {
     return t('validation.widgetRules.whereCountsANegativeStep', { where })
+  }
+  const fromError = badEnum(page.duration_from, SLOT_DURATION_FROM_VALUES, where, 'duration_from')
+  if (fromError) return fromError
+  if (page.duration_from === 'rule_start' && (trigger !== 'conditions' || duration === 0)) {
+    return t('validation.widgetRules.whereCountsFromARuleStart', { where })
   }
   if (page.loop_while === true && (trigger !== 'none' || page.in_loop === false)) {
     return t('validation.widgetRules.whereLoopsWhileOutOfLoop', { where })

@@ -41,6 +41,16 @@ templates and released configurators would reject.
   answers `unsupported`. A record this firmware cannot read is left alone and
   the board drives the oldest panel.
   The configurator offers the choice to a board that answers.
+- The same namespace holds `rotation`, which turns the whole picture 180° for a
+  board mounted upside down: a version and the quarter turns, 0 or 2. Startup
+  reads it as the display comes up and passes it to the display and touch
+  drivers. A panel turns the picture itself where it can — the JD9165's scan
+  direction on the JC1060P470C, the ST7701's on the 4848S040 — and the
+  T-Display S3 turns it in the copy it already makes to rotate its frame; touch
+  is mirrored on both axes. `@PR:ROTATION` reads `0` or `180` and
+  `@PR:ROTATION:<0|180>` stores it for the next start; a board without a display
+  answers `unsupported`. With no record, or one this firmware cannot read, the
+  picture is upright. The configurator offers the choice on its Firmware page.
 
 ## Consequences
 
@@ -55,6 +65,10 @@ templates and released configurators would reject.
   stripes back.
 - Startup keeps its phases: the check begins after composition, and its
   restarts are software resets, which `boot_guard` does not count as failures.
+- Turning the picture costs no frame time: the JC1060P470C rendered at 59.0
+  fps upright and turned, and the T-Display S3 at 60.0 fps with the whole
+  screen changing every frame, with the same render and flush times. Older
+  firmware ignores the `rotation` key, so a board rolled back to it is upright.
 - Confirming needs touch that reports panel coordinates. Touch that answers
   but lands elsewhere leaves each power-on running the check to its end on the
   newest panel, about five minutes, until the configurator sets the panel.

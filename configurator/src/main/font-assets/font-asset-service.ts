@@ -107,7 +107,7 @@ export class FontAssetService extends AssetServiceBase {
       })
       return success(undefined)
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'Unknown font asset error.'
+      const message = error instanceof Error ? error.message : t('common.unknownError')
       if (operation.signal.aborted) {
         report({ stage: 'cancelled', completed: 0, total: 0, message: t('fonts.fontAssetService.fontUploadCancelled') })
         return failure('cancelled', t('fonts.fontAssetService.fontUploadWasCancelled'))

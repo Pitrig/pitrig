@@ -1,4 +1,4 @@
-import { MINIMUM_SIZE_PX } from '../preview/snap-resize'
+import { MINIMUM_SIZE_PX } from '../preview/gestures/snap-resize'
 import { BOARD_PROFILES, type DeviceConfiguration } from '@shared/device'
 import { clamp, clampToDisplay } from './placement'
 import { ancestorsOf, findWidget, mutateSelectedWidget } from './document'

@@ -14,7 +14,7 @@ import {
   type PluginBoard,
   type PluginStatus
 } from '@shared/telemetry-bridge'
-import { samePort, type PortClaims, type PortHandback } from '../device/port-leases'
+import { samePort, type PortClaims, type PortHandback } from '../device/serial/port-leases'
 
 const ACQUIRE_TIMEOUT_MS = 3_000
 const RELEASE_REPEAT_MS = 3_000

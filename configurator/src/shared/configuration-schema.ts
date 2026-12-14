@@ -69,6 +69,7 @@ export const MAXIMUM_LED_COLOR_RULES = 4
 export const LED_TEXT_CAPACITY = 32
 export const MAXIMUM_INPUT_BUTTONS = 16
 export const MAXIMUM_INPUT_SOURCES = 4
+export const MAXIMUM_BOARD_KEYS = 32
 export const MAXIMUM_SWITCH_POSITIONS = 12
 export const INPUT_NAME_CAPACITY = 24
 export const INPUT_SOURCE_CAPACITY = 96
@@ -175,6 +176,9 @@ export const CONTROL_ACTION_VALUES: readonly ControlAction[] = ['next_screen', '
 export type SlotDismiss = 'next_event' | 'timed' | 'session'
 export const SLOT_DISMISS_VALUES: readonly SlotDismiss[] = ['next_event', 'timed', 'session']
 
+export type SlotDurationFrom = 'rule_end' | 'rule_start'
+export const SLOT_DURATION_FROM_VALUES: readonly SlotDurationFrom[] = ['rule_end', 'rule_start']
+
 export type ControlTrigger = 'conditions' | 'telemetry_idle'
 export const CONTROL_TRIGGER_VALUES: readonly ControlTrigger[] = ['conditions', 'telemetry_idle']
 
@@ -200,7 +204,7 @@ export const FIELD_RANGES: Record<string, readonly FieldRange[]> = {
   arc: [{ key: 'border.width_px', minimum: 0, maximum: 240 }, { key: 'border.radius_px', minimum: 0, maximum: 480 }, { key: 'title.gap_padding_px', minimum: 0, maximum: 240 }, { key: 'center_angle_deg', minimum: 0, maximum: 359 }, { key: 'sector_deg', minimum: 1, maximum: 360 }, { key: 'thickness_px', minimum: 1, maximum: 65535 }, { key: 'radius_px', minimum: 1, maximum: 2048, zeroMeansOff: true }, { key: 'x_offset_px', minimum: -2048, maximum: 2048 }, { key: 'y_offset_px', minimum: -2048, maximum: 2048 }],
   indicator: [{ key: 'border.width_px', minimum: 0, maximum: 240 }, { key: 'border.radius_px', minimum: 0, maximum: 480 }, { key: 'title.gap_padding_px', minimum: 0, maximum: 240 }, { key: 'center_angle_deg', minimum: 0, maximum: 359 }, { key: 'sector_deg', minimum: 1, maximum: 360 }, { key: 'thickness_px', minimum: 1, maximum: 65535 }, { key: 'radius_px', minimum: 1, maximum: 2048, zeroMeansOff: true }, { key: 'x_offset_px', minimum: -2048, maximum: 2048 }, { key: 'y_offset_px', minimum: -2048, maximum: 2048 }, { key: 'blink_ms', minimum: 100, maximum: 5000, zeroMeansOff: true }],
   graph: [{ key: 'border.width_px', minimum: 0, maximum: 240 }, { key: 'border.radius_px', minimum: 0, maximum: 480 }, { key: 'title.gap_padding_px', minimum: 0, maximum: 240 }, { key: 'point_count', minimum: 2, maximum: 128 }, { key: 'sample_interval_ms', minimum: 1, maximum: 65535 }, { key: 'line_width_px', minimum: 1, maximum: 65535 }],
-  image: [{ key: 'border.width_px', minimum: 0, maximum: 240 }, { key: 'border.radius_px', minimum: 0, maximum: 480 }, { key: 'title.gap_padding_px', minimum: 0, maximum: 240 }, { key: 'sprite_frame', minimum: 0, maximum: 64 }],
+  image: [{ key: 'border.width_px', minimum: 0, maximum: 240 }, { key: 'border.radius_px', minimum: 0, maximum: 480 }, { key: 'title.gap_padding_px', minimum: 0, maximum: 240 }, { key: 'sprite_frame', minimum: 0, maximum: 64 }, { key: 'speed_ms', minimum: 16, maximum: 60000 }],
   table: [{ key: 'border.width_px', minimum: 0, maximum: 240 }, { key: 'border.radius_px', minimum: 0, maximum: 480 }, { key: 'title.gap_padding_px', minimum: 0, maximum: 240 }, { key: 'row_height_px', minimum: 4, maximum: 400 }, { key: 'row_gap_px', minimum: 0, maximum: 200 }, { key: 'player_cell', minimum: 0, maximum: 16 }, { key: 'class_cell', minimum: 0, maximum: 16 }],
   track_map: [{ key: 'border.width_px', minimum: 0, maximum: 240 }, { key: 'border.radius_px', minimum: 0, maximum: 480 }, { key: 'title.gap_padding_px', minimum: 0, maximum: 240 }, { key: 'line_width_px', minimum: 1, maximum: 16 }, { key: 'car_size_px', minimum: 2, maximum: 32 }, { key: 'player_size_px', minimum: 2, maximum: 48 }, { key: 'rotation_deg', minimum: 0, maximum: 359 }, { key: 'refresh_ms', minimum: 20, maximum: 1000 }, { key: 'follow_zoom_percent', minimum: 100, maximum: 600 }, { key: 'zoom_out_percent', minimum: 0, maximum: 90 }],
   shape: [{ key: 'border.width_px', minimum: 0, maximum: 240 }, { key: 'border.radius_px', minimum: 0, maximum: 480 }, { key: 'title.gap_padding_px', minimum: 0, maximum: 240 }],
@@ -329,6 +333,7 @@ export interface LedEffect {
   sprite_frame?: number
   sprite_scaled?: boolean
   sprite_loop?: boolean
+  sprite_blend?: boolean
   text?: string
   font?: LedFont
 }
@@ -641,6 +646,8 @@ export interface ImageWidgetConfiguration {
   image?: string
   sprite_frame?: number
   sprite_frame_source?: ValueSourceConfiguration
+  sprite_loop?: boolean
+  speed_ms?: number
   recolor?: RgbColor
   recolor_opa?: number
 }
@@ -773,6 +780,7 @@ export interface SlotPageConfiguration {
   trigger?: SlotTrigger
   source?: ValueSourceConfiguration
   duration_ms?: number
+  duration_from?: SlotDurationFrom
   change_step?: number
   dismiss?: SlotDismiss
   dismiss_ms?: number
@@ -972,7 +980,7 @@ export const SCHEMA_OBJECT_KEYS: Record<string, readonly string[]> = {
   LedSpriteConfiguration: ['id', 'width', 'height', 'frame_count', 'palette', 'pixels'],
   LedPart: ['from', 'count', 'reversed'],
   LedColorRule: ['op', 'value', 'color', 'background_color', 'blink_ms', 'hold_ms'],
-  LedEffect: ['type', 'id', 'parts', 'layout', 'panel_mask', 'source', 'minimum', 'maximum', 'gate', 'condition_source', 'conditions', 'hysteresis', 'hold_ms', 'blink_ms', 'mirrored', 'inverted', 'color', 'background_color', 'color_rules', 'stops', 'steps', 'animation', 'speed_ms', 'span', 'sprite', 'sprite_frame', 'sprite_scaled', 'sprite_loop', 'text', 'font'],
+  LedEffect: ['type', 'id', 'parts', 'layout', 'panel_mask', 'source', 'minimum', 'maximum', 'gate', 'condition_source', 'conditions', 'hysteresis', 'hold_ms', 'blink_ms', 'mirrored', 'inverted', 'color', 'background_color', 'color_rules', 'stops', 'steps', 'animation', 'speed_ms', 'span', 'sprite', 'sprite_frame', 'sprite_scaled', 'sprite_loop', 'sprite_blend', 'text', 'font'],
   LedSegmentConfiguration: ['count', 'direction'],
   HardwareDeviceConfiguration: ['type', 'id', 'pin', 'chip', 'brightness', 'gamma', 'current_limit_ma', 'count', 'segments', 'width', 'height', 'order', 'origin', 'rotation_deg', 'effects', 'sprites'],
   UartTelemetryConfiguration: ['port', 'tx_pin', 'rx_pin', 'baud_rate', 'silence_esp_logs'],
@@ -1000,13 +1008,13 @@ export const SCHEMA_OBJECT_KEYS: Record<string, readonly string[]> = {
   IndicatorWidgetConfiguration: ['type', 'id', 'placement', 'z_index', 'padding', 'border', 'title', 'background_color', 'background_grad_color', 'background_grad_dir', 'background_inset_px', 'fill_corners', 'action', 'condition_source', 'color_ramp', 'conditions', 'source', 'minimum', 'maximum', 'shape', 'orientation', 'center_angle_deg', 'sector_deg', 'thickness_px', 'radius_px', 'x_offset_px', 'y_offset_px', 'centering', 'segment_gap_px', 'segment_radius_px', 'inverted', 'off_color', 'blink_threshold', 'blink_ms', 'segments'],
   GraphTraceConfiguration: ['source', 'minimum', 'maximum', 'line_color'],
   GraphWidgetConfiguration: ['type', 'id', 'placement', 'z_index', 'padding', 'border', 'title', 'background_color', 'background_grad_color', 'background_grad_dir', 'background_inset_px', 'fill_corners', 'action', 'condition_source', 'color_ramp', 'conditions', 'source', 'minimum', 'maximum', 'point_count', 'sample_interval_ms', 'line_color', 'line_width_px', 'sweep', 'traces'],
-  ImageWidgetConfiguration: ['type', 'id', 'placement', 'z_index', 'padding', 'border', 'title', 'background_color', 'background_grad_color', 'background_grad_dir', 'background_inset_px', 'fill_corners', 'action', 'condition_source', 'color_ramp', 'conditions', 'image', 'sprite_frame', 'sprite_frame_source', 'recolor', 'recolor_opa'],
+  ImageWidgetConfiguration: ['type', 'id', 'placement', 'z_index', 'padding', 'border', 'title', 'background_color', 'background_grad_color', 'background_grad_dir', 'background_inset_px', 'fill_corners', 'action', 'condition_source', 'color_ramp', 'conditions', 'image', 'sprite_frame', 'sprite_frame_source', 'sprite_loop', 'speed_ms', 'recolor', 'recolor_opa'],
   TableRowSource: ['binding'],
   TableColumn: ['cell', 'x_px', 'width_px', 'alignment', 'font', 'color', 'class_fill', 'state_cell', 'state_0_color', 'state_1_color', 'state_2_color'],
   TableWidgetConfiguration: ['type', 'id', 'placement', 'z_index', 'padding', 'border', 'title', 'background_color', 'background_grad_color', 'background_grad_dir', 'background_inset_px', 'fill_corners', 'action', 'condition_source', 'color_ramp', 'conditions', 'rows', 'columns', 'row_height_px', 'row_gap_px', 'row_color', 'player_cell', 'player_row_color', 'player_text_color', 'class_cell', 'class_1_color', 'class_2_color', 'class_3_color', 'class_4_color'],
   TrackMapWidgetConfiguration: ['type', 'id', 'placement', 'z_index', 'padding', 'border', 'title', 'background_color', 'background_grad_color', 'background_grad_dir', 'background_inset_px', 'fill_corners', 'action', 'condition_source', 'color_ramp', 'conditions', 'line_color', 'line_width_px', 'sector_mark_color', 'pit_lane_color', 'finish_line_color', 'car_color', 'car_size_px', 'player_color', 'player_size_px', 'player_border_color', 'ahead_color', 'behind_color', 'lapping_color', 'lapped_color', 'pit_car_color', 'class_1_color', 'class_2_color', 'class_3_color', 'class_4_color', 'fit_rotation', 'rotation_deg', 'refresh_ms', 'view', 'follow_zoom_percent', 'source', 'zoom_out_from', 'zoom_out_to', 'zoom_out_percent', 'position_color', 'player_position_color', 'position_font'],
   ShapeWidgetConfiguration: ['type', 'id', 'placement', 'z_index', 'padding', 'border', 'title', 'background_color', 'background_grad_color', 'background_grad_dir', 'background_inset_px', 'fill_corners', 'action', 'condition_source', 'color_ramp', 'conditions', 'kind', 'clip_children', 'widgets'],
-  SlotPageConfiguration: ['in_loop', 'loop_while', 'trigger', 'source', 'duration_ms', 'change_step', 'dismiss', 'dismiss_ms', 'conditions', 'widgets'],
+  SlotPageConfiguration: ['in_loop', 'loop_while', 'trigger', 'source', 'duration_ms', 'duration_from', 'change_step', 'dismiss', 'dismiss_ms', 'conditions', 'widgets'],
   SlotWidgetConfiguration: ['type', 'id', 'placement', 'z_index', 'padding', 'border', 'title', 'background_color', 'background_grad_color', 'background_grad_dir', 'background_inset_px', 'fill_corners', 'action', 'condition_source', 'color_ramp', 'conditions', 'clip_children', 'home_after_ms', 'pages'],
   ScreenConfiguration: ['id', 'background_color', 'in_loop', 'widgets'],
   LayerScreen: ['screen', 'x', 'y'],

@@ -1,4 +1,4 @@
-import { crc32 } from '../device/asset-crc'
+import { crc32 } from '../device/uploads/asset-crc'
 import { BOARD_ID_VALUES } from '../../shared/configuration-schema'
 import type { PitrigBoardId } from '../../shared/device'
 import {

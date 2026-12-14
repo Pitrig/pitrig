@@ -1,7 +1,7 @@
 import { type ValueSourceConfiguration, type WidgetConfiguration, type WidgetPlacement } from '@shared/configuration-schema'
 import { TELEMETRY_CATALOG } from '@shared/telemetry-catalog'
 import { NEW_WIDGET_SIZE, type WidgetSelection, mutateSelectedWidget } from '../dashboard-editor'
-import { TelemetryBindingField } from './TelemetryBindingField'
+import { TelemetryBindingField } from './telemetry-picker/TelemetryBindingField'
 import { authored } from './authored'
 import { Advanced, Group } from './Group'
 import { t } from '@shared/ui-text'

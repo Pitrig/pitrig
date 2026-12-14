@@ -222,7 +222,8 @@ because without one it has nothing to draw.
 
 The canvas draws live telemetry whenever the [SimHub plugin](simhub-plugin.md)
 answers the bridge the Protocol page shows, with the widget's `unavailable_text`
-for a value the stream does not carry, and sample values when it is not (a
+for a value the stream does not carry, and sample values when it is not or has
+sent nothing for the board's two-second idle time (a
 switch in the canvas status bar turns them into each source's zero placeholder).
 While the
 configurator holds a board the bridge forwards the plugin's stream to it
@@ -233,11 +234,23 @@ admits one link ([ADR 0034](adr/0034-configurator-telemetry-bridge.md),
 draw the sample values. Nothing
 about this touches the document.
 
-A click picks the outermost container a widget is in; double-click opens a
-container, `Cmd`/`Ctrl`-click reaches the deepest widget, and `Escape` steps
-back out. Dropping a widget puts it in the innermost container that holds its
-whole box and the pointer, and on the screen when none does; holding
-`Cmd`/`Ctrl` keeps the current parent, and a multi-widget drag never reparents.
+A click selects the outermost container of the widget under the pointer. A widget
+its rule hides and an empty slot page are selected only where nothing drawn lies
+under the pointer. Double-click opens a container, `Cmd`/`Ctrl`-click selects the
+deepest widget, and `Escape` steps back out. A drag that starts on a selected widget
+moves that widget, also when a click there would select a container around it.
+
+Where a dragged widget lands:
+
+- It stays in its container while the pointer or the widget's middle is inside,
+  unless the drag enters a container nested in it.
+- Outside, the innermost container that holds its whole box and the pointer takes
+  it. With none, it goes to the screen once it no longer touches its own container.
+- A container that already lay over it when the drag began does not take it, except
+  one of its outer containers or, for a widget on the screen, a shape outside slots.
+- A container its rule hides takes nothing unless it is open or selected.
+- `Cmd`/`Ctrl` keeps the container, and a drag of several widgets never changes it.
+
 A new widget lands in the container being worked in, and `Duplicate` and paste
 step the copy 8 pixels from the previous one. Dragging a screen tab reorders the
 screens — the order the device swipes through, so it is a document edit — and a
@@ -279,9 +292,10 @@ deselect on Layers.
 
 The **Controls** workspace works like a game's controls screen: the actions of
 the open dashboard on the left, the button that does each on the right. **Assign**
-on an action takes the next input SimHub reports, **Assign the main actions one
-by one** walks through the basic ones, and a button that does something
-already asks before it is replaced. The page asks the plugin for every input
+on an action takes the next input SimHub reports, or one of the board's own
+buttons, which it offers as Button 1 and Button 2 on a T-Display-S3 and which
+need no SimHub (there it ignores the board's own gamepad as SimHub reports it); **Assign the main actions one by one** walks through the basic
+ones, and a button that does something already asks before it is replaced. The page asks the plugin for every input
 change while it is open and lights each action and input as it is held; on a
 board with a display a small screen shows where the action acts. An action is
 logical button N of [ADR 0038](adr/0038-pc-buttons-drive-the-board.md): the

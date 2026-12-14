@@ -26,7 +26,7 @@ import { CONTROL, NumberField, NumberInput, SelectInput } from './fields'
 import { Group } from './Group'
 import { GROUP_ICONS } from './icons'
 import { PropertyRow } from './PropertyRow'
-import { TelemetryBindingField } from './TelemetryBindingField'
+import { TelemetryBindingField } from './telemetry-picker/TelemetryBindingField'
 import { AddButton, RemoveButton } from './widget-editors'
 
 const SECOND_MS = 1000

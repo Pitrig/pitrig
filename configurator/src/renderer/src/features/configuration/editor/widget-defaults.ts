@@ -11,6 +11,7 @@ import { DEFAULT_TEXT_BINDING } from '@shared/validate/values'
 
 export const DEFAULT_WIDGET_FONT_SIZE_PX = 24
 export const DEFAULT_CAPTION_FONT_SIZE_PX = 16
+export const DEFAULT_IMAGE_FRAME_MS = 100
 
 function commonest<T>(values: readonly T[]): T | undefined {
   const tally = new Map<T, number>()

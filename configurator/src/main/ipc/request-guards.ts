@@ -42,6 +42,7 @@ import {
 } from '@shared/templates'
 import { PITRIG_BOARD_IDS, type PitrigBoardId } from '@shared/device'
 import type { DeviceDisplayPanelRequest } from '@shared/display-panel'
+import { isDisplayRotation, type DeviceDisplayRotationRequest } from '@shared/display-rotation'
 import { t } from '@shared/ui-text'
 
 const MAXIMUM_WIRING_TEXT = 16_384
@@ -139,6 +140,11 @@ export function isDisplayPanelRequest(value: unknown): value is DeviceDisplayPan
   if (!value || typeof value !== 'object') return false
   const panel = (value as Partial<DeviceDisplayPanelRequest>).panel
   return panel === 'check' || (Number.isInteger(panel) && (panel as number) >= 0 && (panel as number) <= 9)
+}
+
+export function isDisplayRotationRequest(value: unknown): value is DeviceDisplayRotationRequest {
+  if (!value || typeof value !== 'object') return false
+  return isDisplayRotation((value as Partial<DeviceDisplayRotationRequest>).rotation)
 }
 
 export function invalidConfigurationRequest(): DeviceResult<never> {

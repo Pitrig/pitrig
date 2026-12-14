@@ -1,5 +1,5 @@
 import { childArraysOf, isContainer } from '@shared/configuration-access'
-import { useDraftProblem } from '@/features/device/draft-problem'
+import { useDraftProblem } from '@/features/device/draft/draft-problem'
 import { completePlacement, type WidgetSelection } from '../dashboard-editor'
 import {
   actionLabel,
@@ -9,7 +9,7 @@ import {
 } from './canvas-geometry'
 import type { fitWidgetToDisplay } from '../editor/insert-template'
 import { flattenScreen } from './preview-layers'
-import { WidgetLayers } from './WidgetLayers'
+import { WidgetLayers } from './widgets/WidgetLayers'
 
 export function ContainerHints({
   layers,

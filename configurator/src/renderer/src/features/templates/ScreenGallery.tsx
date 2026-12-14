@@ -6,7 +6,7 @@ import type { DeviceConfiguration } from '@shared/device'
 
 import { flattenScreen } from '@/features/configuration/preview/preview-layers'
 import { SCREEN_BACKGROUND } from '@/features/configuration/preview/preview-theme'
-import { WidgetLayers } from '@/features/configuration/preview/WidgetLayers'
+import { WidgetLayers } from '@/features/configuration/preview/widgets/WidgetLayers'
 import { screenWithLayers } from '@/features/configuration/preview/shared-layer-preview'
 import { t } from '@shared/ui-text'
 

@@ -48,6 +48,10 @@ bool Validator::slot_page(const SlotPageConfiguration& config) {
       (config.change_step != 0.0F && config.trigger != SlotTrigger::value_changed)) {
     return reject(failure_, ValidationError::invalid_slot_page, "change_step");
   }
+  if (config.duration_from == SlotDurationFrom::rule_start &&
+      (config.trigger != SlotTrigger::conditions || config.duration_ms == 0)) {
+    return reject(failure_, ValidationError::invalid_slot_page, "duration_from");
+  }
   const bool bound = fields_.resolve(value_binding_view(config.source.binding)).valid();
   switch (config.trigger) {
     case SlotTrigger::none:

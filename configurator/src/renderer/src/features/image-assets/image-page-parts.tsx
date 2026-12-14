@@ -1,5 +1,5 @@
 import { imageAssetBytes } from '@shared/image-assets'
-import { kilobytes } from '@/features/font-library/font-library-store'
+import { kilobytes } from '@shared/byte-size'
 import type { ImageEntry } from './image-assets-store'
 import { t } from '@shared/ui-text'
 

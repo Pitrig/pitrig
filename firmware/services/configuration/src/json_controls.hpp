@@ -9,4 +9,6 @@ namespace pitrig::configuration::json {
 [[nodiscard]] bool parse_controls(const cJSON* object, ControlsConfiguration& controls,
                                   ValidationFailure& failure);
 
+void read_inputs(const cJSON* object, InputsConfiguration& inputs);
+
 }

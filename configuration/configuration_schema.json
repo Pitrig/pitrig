@@ -279,11 +279,15 @@
     },
     "kMaximumInputButtons": {
       "value": 16,
-      "doc": "Logical buttons PC inputs can drive. They reach the board as the bits of input.buttons, so this is also how many of that field's bits mean anything."
+      "doc": "Logical buttons PC inputs and board keys can drive. PC inputs reach the board as the bits of input.buttons, so this is also how many of that field's bits mean anything."
     },
     "kMaximumInputSources": {
       "value": 4,
-      "doc": "PC inputs one logical button answers to, so a wheel button and a keyboard key can press the same one."
+      "doc": "Inputs one logical button answers to, PC inputs and board keys together, so a wheel button and a key on the board can press the same one."
+    },
+    "kMaximumBoardKeys": {
+      "value": 32,
+      "doc": "Keys a board may carry itself, such as the two beside the T-Display-S3's USB connector. Key N is also button N of the board's USB gamepad, whose 32 buttons set this bound."
     },
     "kMaximumSwitchPositions": {
       "value": 12,
@@ -518,6 +522,11 @@
       "default": "next_event",
       "doc": "How long a raised page stays away once a button dismisses it. next_event brings it back the next time its trigger fires anew: a value that changes again, or a comparison that stops holding and then holds again. timed keeps it away for dismiss_ms whatever happens. session keeps it away until the board restarts or the game starts a new session."
     },
+    "SlotDurationFrom": {
+      "json_values": ["rule_end", "rule_start"],
+      "default": "rule_end",
+      "doc": "Where duration_ms of a conditions page starts to count. rule_end keeps the page up while a rule holds and for duration_ms after it stops. rule_start keeps it up for duration_ms from the moment a rule starts to hold, takes it down then even if the rule still holds, and raises it again only after the rules stop holding and then hold again, which is what a popup over a lap or a penalty wants."
+    },
     "ControlTrigger": {
       "json_values": ["conditions", "telemetry_idle"],
       "default": "conditions",
@@ -623,6 +632,7 @@
         { "name": "sprite_frame", "kind": "uint8", "default": 0, "maximum": "kMaximumLedSpriteFrames", "doc": "Frame to draw when no source is bound and the sprite is not looping, rejected when it names a frame the sprite does not hold. With a source, the frame is that value rounded and clamped to the frames the sprite holds." },
         { "name": "sprite_scaled", "kind": "bool", "default": false, "doc": "Maps a bound source through minimum and maximum onto the picture's frames, the first frame at the minimum and the last at the maximum, so a picture drawn as a sequence can follow revs. Off, the value is the frame number itself." },
         { "name": "sprite_loop", "kind": "bool", "default": false, "doc": "Plays the sprite's frames on the layer's own timebase, one every speed_ms, which is how a picture moves without telemetry to drive it. Ignored when a source is bound, because the value is then what picks the frame." },
+        { "name": "sprite_blend", "kind": "bool", "default": true, "doc": "Fades each frame of a looping sprite into the next across its speed_ms, redrawn with every LED frame, so a picture that moves a lamp a frame glides instead of stepping. Off, the frames cut, which is what hand-drawn frame-by-frame art wants. A pixel clear in either frame does not fade: it changes half way. Read only while sprite_loop plays the frames." },
         { "name": "text", "kind": "text", "capacity": "kLedTextCapacity", "default": "", "doc": "Static text a text effect draws. With a source bound this becomes the prefix and the source supplies the rest, which is the same shape a transform's affixes have." },
         { "name": "font", "kind": "enum", "enum": "LedFont" }
       ]
@@ -984,9 +994,11 @@
       "fields": [
         { "name": "frame", "kind": "struct", "struct": "WidgetFrame", "flatten": true },
         { "name": "image", "kind": "text", "capacity": "kImageIdCapacity", "default": "", "doc": "Identifier of an uploaded image. A missing one is a composition error, never a silent fallback — the same rule a font family follows." },
-        { "name": "sprite_frame", "kind": "uint8", "default": 0, "maximum": "kMaximumSpriteFrames", "doc": "Which frame of a sprite sheet to draw. A plain image holds the one frame, so this stays 0; a frame past what the sheet holds is a composition error, the same as naming an image that is not installed. Ignored when sprite_frame_source is given." },
+        { "name": "sprite_frame", "kind": "uint8", "default": 0, "maximum": "kMaximumSpriteFrames", "doc": "Which frame of a sprite sheet to draw. A plain image holds the one frame, so this stays 0; a frame past what the sheet holds is a composition error, the same as naming an image that is not installed. Ignored when sprite_frame_source is given or while sprite_loop plays the sheet." },
         { "name": "sprite_frame_source", "kind": "struct", "struct": "ValueSourceConfiguration", "doc": "Telemetry that chooses the frame instead. The value is rounded to the nearest whole number and clamped to the frames the sheet holds, so a source that leaves the range picks the first or the last rather than drawing nothing. Rejected on an image whose asset has a single frame, so a binding never sits unread." },
         { "name": "sprite_frame_source_present", "kind": "bool", "default": false, "serialized": false },
+        { "name": "sprite_loop", "kind": "bool", "default": false, "doc": "Plays the frames of a sprite sheet in turn on the widget's own clock, one every speed_ms, which is how a picture moves without telemetry to drive it. Ignored on an image with a single frame, and when sprite_frame_source is given, because the value then picks the frame." },
+        { "name": "speed_ms", "kind": "uint16", "default": 100, "minimum": 16, "maximum": 60000, "doc": "How long each frame of a playing sprite sheet stays on the screen." },
         { "name": "recolor", "kind": "optional_color", "default": "kTransparentColor", "doc": "Tints the image towards this colour. Omitted draws it as uploaded — except for an alpha8 image, which carries no colour of its own and is painted white until this says otherwise." },
         { "name": "recolor_opa", "kind": "uint8", "default": 255, "doc": "How strongly the recolour applies, 0 to 255. Does not apply to an alpha8 image: there the colour is the image's own, not a tint over one, so it is drawn at full strength whatever this says." }
       ]
@@ -1116,7 +1128,8 @@
         { "name": "loop_while", "kind": "bool", "default": false, "doc": "Keeps this loop page in the sequence a tap cycles only while one of its conditions over source holds, so a page for data the game does not send drops out of the cycle and the slot moves on when it is showing. Needs in_loop, no trigger, a source and at least one condition; another loop page without it must remain." },
         { "name": "trigger", "kind": "enum", "enum": "SlotTrigger" },
         { "name": "source", "kind": "struct", "struct": "ValueSourceConfiguration", "doc": "Telemetry this page watches. Required by both triggers and by loop_while, and rejected without one, so a binding never sits unread." },
-        { "name": "duration_ms", "kind": "uint16", "default": 0, "maximum": "kMaximumHoldMs", "doc": "How long the page stays up after its event fires, after which the slot returns to whichever loop page was last selected. Required by value_changed, which would otherwise show a single frame; with conditions, 0 keeps the page up only while a rule holds. Bounded like a styling hold." },
+        { "name": "duration_ms", "kind": "uint16", "default": 0, "maximum": "kMaximumHoldMs", "doc": "How long the page stays up after its event fires, after which the slot returns to whichever loop page was last selected. Required by value_changed, which would otherwise show a single frame; with conditions, 0 keeps the page up only while a rule holds, and duration_from says where the time counts from. Bounded like a styling hold." },
+        { "name": "duration_from", "kind": "enum", "enum": "SlotDurationFrom", "doc": "Where duration_ms counts from on a conditions page. rule_start needs the conditions trigger and duration_ms above 0, and is rejected otherwise." },
         { "name": "change_step", "kind": "float", "default": 0, "doc": "What value_changed counts as a change: the watched value divided by this and rounded has to move, so 1 watches whole degrees of a temperature that arrives in tenths. 0 counts every change. Never negative, and carried only by value_changed." },
         { "name": "dismiss", "kind": "enum", "enum": "SlotDismiss", "doc": "What a dismiss_page button does to this page while it is raised: how long it then stays away. Only a page with a trigger is ever raised, so on any other page this is never read." },
         { "name": "dismiss_ms", "kind": "uint32", "default": 0, "maximum": "kMaximumDismissMs", "doc": "How long a timed dismissal keeps the page away. Required by timed and rejected by the other dismissals." },
@@ -1258,7 +1271,7 @@
     },
 
     "ControlsConfiguration": {
-      "doc": "What the logical buttons do on this dashboard, the rules that switch screens on game events, and where it goes after a while without presses. Which PC input is which logical button belongs to the modules document's inputs, so changing the dashboard keeps that wiring and a template can bring its own actions.",
+      "doc": "What the logical buttons do on this dashboard, the rules that switch screens on game events, and where it goes after a while without presses. Which PC input or board key is which logical button belongs to the modules document's inputs, so changing the dashboard keeps that wiring and a template can bring its own actions.",
       "fields": [
         { "name": "binding_count", "kind": "uint8", "default": 0, "serialized": false },
         { "name": "bindings", "kind": "array", "struct": "ControlBinding", "capacity": "kMaximumControlBindings", "count_field": "binding_count" },
@@ -1321,7 +1334,7 @@
       "fields": [
         { "name": "transition", "kind": "enum", "enum": "ScreenTransition", "doc": "How every move between screens is drawn, whether a swipe or a tap asked for it. Dashboard-wide because an animation draws the screen being left as well as the one arriving, so a per-screen answer would only hold in one direction." },
         { "name": "smoothing", "kind": "enum", "enum": "ValueSmoothing", "doc": "How a mapped value moves between telemetry packets. Dashboard-wide because it is a property of the feed rather than of a widget: every gauge on the same field shares one follower, and the policy is what the driver judges by eye." },
-        { "name": "controls", "kind": "struct", "struct": "ControlsConfiguration", "doc": "What PC buttons do on this dashboard. Absent means they do nothing here." },
+        { "name": "controls", "kind": "struct", "struct": "ControlsConfiguration", "doc": "What the logical buttons do on this dashboard. Absent means they do nothing here." },
         { "name": "screen_count", "kind": "uint8", "default": 0, "serialized": false },
         { "name": "screens", "kind": "array", "struct": "ScreenConfiguration", "capacity": "kMaximumScreens", "count_field": "screen_count" },
         { "name": "shared_layer_count", "kind": "uint8", "default": 0, "serialized": false },
@@ -1357,19 +1370,19 @@
 
     "InputSource": {
       "host_only": true,
-      "doc": "One PC input, named as SimHub's Controls and events list shows it.",
+      "doc": "One input: a PC input, named as SimHub's Controls and events list shows it, or board:key<N> for key N on the board itself, counted from 1 as the board numbers its keys.",
       "fields": [
         { "name": "id", "kind": "text", "capacity": "kInputSourceCapacity", "default": "" }
       ]
     },
 
     "InputButton": {
-      "host_only": true,
-      "doc": "One logical button: what it is called and the PC inputs that press it. Its number is its place in the list, counted from 1.",
+      "doc": "One logical button: what it is called and the inputs that press it. Its number is its place in the list, counted from 1.",
       "fields": [
-        { "name": "name", "kind": "text", "capacity": "kInputNameCapacity", "default": "" },
-        { "name": "source_count", "kind": "uint8", "default": 0, "serialized": false },
-        { "name": "sources", "kind": "array", "struct": "InputSource", "capacity": "kMaximumInputSources", "count_field": "source_count" }
+        { "name": "name", "kind": "text", "capacity": "kInputNameCapacity", "default": "", "host_only": true },
+        { "name": "source_count", "kind": "uint8", "default": 0, "serialized": false, "host_only": true },
+        { "name": "sources", "kind": "array", "struct": "InputSource", "capacity": "kMaximumInputSources", "count_field": "source_count" },
+        { "name": "board_keys", "kind": "uint32", "default": 0, "serialized": false, "doc": "The board keys among the sources, bit N-1 for key N. A key the board does not have does nothing." }
       ]
     },
 
@@ -1383,8 +1396,7 @@
     },
 
     "InputsConfiguration": {
-      "host_only": true,
-      "doc": "Which PC inputs press the logical buttons and set the switch. Read by the configurator and by the SimHub plugin, which turns the inputs into the input.buttons and input.switch fields; the board keeps the section in its document and never reads it.",
+      "doc": "Which inputs press the logical buttons, and which PC inputs set the switch. The configurator and the SimHub plugin read the PC inputs, which the plugin turns into the input.buttons and input.switch fields; the board reads only the board:key<N> sources and keeps the rest in its document unread.",
       "fields": [
         { "name": "button_count", "kind": "uint8", "default": 0, "serialized": false },
         { "name": "buttons", "kind": "array", "struct": "InputButton", "capacity": "kMaximumInputButtons", "count_field": "button_count" },

@@ -141,14 +141,14 @@
     },
     "assetUpload": {
       "preparingLabelStorage": "{label} 저장소 준비 중",
-      "uploadedReceivedOfBytelengthBytes": "{byteLength}바이트 중 {received}바이트 업로드됨",
       "validatingAndCommittingTheLabel": "{label} 패키지 검증 및 확정 중",
       "theDeviceReturnedAnInvalid": "장치가 잘못된 {label} 업로드 확인 응답을 반환했습니다.",
       "theDeviceDidNotAnswer": "장치가 {responsePrefix}에 응답하지 않았습니다.",
       "theSerialPortClosedDuring": "업로드 중에 시리얼 포트가 닫혔습니다.",
       "theUploadWasCancelled": "업로드가 취소되었습니다.",
       "theDeviceReturnedAMalformed": "장치가 반환한 {label} 확인 응답의 형식이 잘못되었습니다.",
-      "theDeviceReturnedAnInvalid2": "장치가 잘못된 {label} 확인 응답을 반환했습니다."
+      "theDeviceReturnedAnInvalid2": "장치가 잘못된 {label} 확인 응답을 반환했습니다.",
+      "uploadedReceivedOfTotal": "{total} 중 {received} 업로드됨"
     },
     "deviceConnection": {
       "aDeviceIsAlreadyConnected": "장치가 이미 연결되어 있습니다.",
@@ -462,7 +462,9 @@
       "theFaceCouldNotBe": "글꼴 파일을 제거할 수 없습니다.",
       "theBoardCouldNotBe": "보드에 연결할 수 없습니다.",
       "nameRemovedFromTheLibrary": "라이브러리에서 {name} 글꼴을 제거했습니다.",
-      "boardFontPackageErasedRestart": "보드의 글꼴 패키지를 지웠습니다. 보드를 다시 시작한 뒤 저장하면 다시 설치됩니다."
+      "boardFontPackageErasedRestart": "보드의 글꼴 패키지를 지웠습니다. 보드를 다시 시작한 뒤 저장하면 다시 설치됩니다.",
+      "inUse": "사용 중",
+      "imported": "가져옴"
     },
     "unresolvedFontsDialog": {
       "fontsThisDashboardNeeds": "이 대시보드에 필요한 글꼴",
@@ -524,11 +526,33 @@
       "notAnObject": "객체가 아님",
       "notAFontLibrary": "글꼴 라이브러리가 아님",
       "thatFileIsTooSmall": "글꼴 파일로 보기에는 너무 작은 파일입니다.",
-      "thatFaceIsLargerThan": "이 글꼴 파일은 3 MiB 글꼴 파티션 전체보다 큽니다."
+      "thatFaceIsLargerThan": "이 글꼴 파일은 3 MiB 글꼴 파티션 전체보다 큽니다.",
+      "thatFileIsNotA": "이 파일은 TTF 또는 OTF 글꼴 파일이 아닙니다."
     },
     "footprint": "패밀리 {families}/{maximum}개 · {kilobytes}/3 MiB",
     "dialog": {
       "filter": "OpenType 글꼴"
+    },
+    "weights": {
+      "thin": "Thin",
+      "extraLight": "ExtraLight",
+      "light": "Light",
+      "regular": "Regular",
+      "medium": "Medium",
+      "semiBold": "SemiBold",
+      "bold": "Bold",
+      "extraBold": "ExtraBold",
+      "black": "Black",
+      "italic": "{weight} Italic"
+    },
+    "categories": {
+      "sansSerif": "산세리프",
+      "serif": "세리프",
+      "display": "디스플레이",
+      "handwriting": "손글씨",
+      "monospace": "고정폭",
+      "icons": "아이콘",
+      "other": "기타"
     }
   },
   "inspector": {
@@ -630,6 +654,7 @@
         "image": "이미지는 그려질 크기로 변환되어 이 PC의 이미지 라이브러리에 보관되며, 보드에 저장하면 대시보드가 그리는 이미지가 설치됩니다. 장치는 크기를 바꾸거나 회전하지 않으므로 위젯 박스를 비트맵 크기에 맞추십시오.",
         "frame": "스프라이트 시트에서 어느 이미지를 그릴지 정합니다. 시트는 여러 이미지를 하나로 묶어 업로드한 것이므로, 보드에서 이미지를 바꿔도 부담이 없으며 보드의 항목 32개 중 이미지마다 하나씩이 아니라 하나만 씁니다.",
         "frameSource": "대신 텔레메트리 값으로 이미지를 고릅니다. 값은 정수로 반올림되고 시트의 프레임 범위 안으로 제한되므로, 0은 첫 프레임이고 마지막을 넘는 값은 마지막 프레임에 머뭅니다. 이렇게 하면 기어, 깃발, 램프 세트를 여러 위젯을 겹쳐 쌓지 않고 위젯 하나로 그릴 수 있습니다.",
+        "loop": "시트의 프레임을 “프레임 유지”에 설정한 시간만큼 하나씩 차례로 표시하므로 텔레메트리 없이 이미지가 움직입니다. 끄면 위젯은 한 프레임만 표시합니다. 프레임이 바뀔 때마다 보드가 이미지 전체를 다시 그리므로 작은 이미지를 사용하십시오.",
         "recolor": "비트맵을 이 색상 쪽으로 물들입니다. 이렇게 하면 흰색 아이콘 하나로 모든 상태를 나타낼 수 있습니다. alpha8 이미지는 이 색상으로 물드는 것이 아니라 이 색상 자체가 됩니다. 투명도 정보만 담고 있어서 여기서 색상을 정하기 전까지는 흰색으로 그려집니다.",
         "strength": "물들이는 정도입니다. 0이면 원래 그대로이고 255이면 완전히 입힌 색상이 됩니다. alpha8 이미지는 이 값을 무시합니다 — 이 경우 색상이 곧 이미지이며, 이미지 위에 덧입힌 색이 아닙니다."
       },
@@ -675,6 +700,7 @@
         "loopWhile": "규칙 중 하나가 맞을 때만 이 페이지를 순환에 둡니다. 게임이 보내지 않는 데이터의 페이지는 순환에서 빠집니다. 다른 페이지 하나는 이 옵션 없이 순환에 남아야 합니다.",
         "trigger": "순환과 상관없이 이 페이지를 직접 띄우는 트리거입니다. 트리거가 없으면 슬롯을 탭해야만 이 페이지로 갈 수 있습니다.",
         "duration": "페이지가 떠 있는 시간입니다. 값 변경 트리거에는 반드시 필요하며, 규칙을 쓸 때 0이면 규칙이 성립하는 동안에만 페이지를 보여 줍니다.",
+        "durationFrom": "지속 시간을 언제부터 세는지 정합니다: 규칙이 성립하는 동안과 그 뒤 지속 시간만큼(rule_end), 또는 규칙이 성립하기 시작한 순간부터 지속 시간만큼(rule_start). rule_start는 시간이 다 되면 규칙이 아직 성립해도 페이지를 내리고, 규칙이 성립하지 않다가 다시 성립할 때만 다시 보여 줍니다. 0보다 큰 지속 시간이 필요합니다.",
         "homeAfter": "이 슬롯에 탭이나 버튼 조작이 없을 때 순환의 첫 페이지로 돌아가기까지의 시간입니다. 0이면 돌아가지 않습니다.",
         "dismiss": "버튼으로 닫은 뒤 이 페이지가 다시 나타나지 않는 기간입니다: 트리거가 새로 발생할 때까지(next_event), 정한 시간 동안(timed), 또는 세션이 다시 시작될 때까지(session).",
         "changeStep": "무엇을 변화로 볼지 정합니다. 감시하는 값이 이 크기의 다른 단계로 넘어가야 하므로, 1이면 0.1도 단위로 들어오는 온도를 1도 단위로 감시합니다. 0이면 모든 변화를 셉니다."
@@ -780,7 +806,12 @@
       "insertTheNameIcon": "{name} 아이콘 삽입",
       "searchAllIcons": "모든 아이콘 검색",
       "nothingMatches": "“{query}”에 맞는 아이콘이 없습니다.",
-      "firstShownOfTotal": "{total}개 중 처음 {shown}개 — 더 입력하면 범위가 좁혀집니다."
+      "firstShownOfTotal": "{total}개 중 처음 {shown}개 — 더 입력하면 범위가 좁혀집니다.",
+      "groupCar": "차량",
+      "groupTiming": "타이밍",
+      "groupWeather": "날씨",
+      "groupAlerts": "경고",
+      "groupMarks": "기호"
     },
     "slotPagesEditor": {
       "pages": "페이지",
@@ -789,6 +820,7 @@
       "loopWhile": "규칙이 맞을 때만",
       "trigger": "트리거",
       "duration": "지속 시간",
+      "durationFrom": "시간 기준",
       "threshold": "임계값",
       "closeThisSlot": "이 슬롯 닫기",
       "editPagesOnTheCanvas": "캔버스에서 페이지 편집",
@@ -817,7 +849,13 @@
       "nothingFound": "결과가 없습니다. 다른 단어를 입력해 보세요.",
       "values": "텔레메트리 값",
       "choose": "값 선택",
-      "noValue": "값 없음"
+      "noValue": "값 없음",
+      "group": "필드 그룹",
+      "allGroups": "전체",
+      "game": "게임",
+      "anyGame": "모든 게임",
+      "gameCount": "게임: {count}",
+      "binding": "바인딩"
     },
     "widgetInspector": {
       "selectAnExistingWidgetOn": "디스플레이에서 기존 위젯을 선택하십시오.",
@@ -900,7 +938,8 @@
       "lampNumber": "램프 {number}",
       "lampNumberLightsAtThis": "램프 {number}: 범위의 이 비율에서 켜짐",
       "lampNumberColour": "램프 {number} 색상",
-      "removeLampNumber": "램프 {number} 제거"
+      "removeLampNumber": "램프 {number} 제거",
+      "fromValue": "이상"
     },
     "ringEditor": {
       "centreAngle": "중심 각도",
@@ -952,7 +991,10 @@
       "bottom": "아래쪽",
       "inset": "인셋",
       "axis": "축",
-      "borderRadius": "{border} {radius}"
+      "borderRadius": "{border} {radius}",
+      "filled": "채우기 있음",
+      "noFill": "채우기 없음",
+      "widthPxBorder": "테두리 {width} px"
     },
     "widgetEditors": {
       "bitmap": "비트맵",
@@ -965,7 +1007,7 @@
       "alignment": "정렬",
       "fallback": "대체 텍스트",
       "fallbackColour": "대체 색상",
-      "imageHasASingleFrame": "“{image}” 이미지는 프레임이 하나뿐이므로, 장치가 이 이미지의 프레임이나 프레임 소스 설정을 거부합니다.",
+      "imageHasASingleFrame": "“{image}” 이미지는 프레임이 하나뿐이므로 프레임 설정이 필요 없습니다. 설정을 지우십시오.",
       "thisShapeHoldsNoWidgets": "이 도형에는 위젯이 없습니다. 위젯을 이 도형 위로 끌어다 놓으면 컨테이너가 됩니다. 동작이 있는 빈 도형은 보이지 않는 탭 영역입니다.",
       "holdsHeldWidgetSPlaced": "위젯 {held}개가 있으며, 이 박스를 기준으로 배치됩니다.",
       "lengthSources": "소스 {length}개",
@@ -974,7 +1016,12 @@
       "addImagesFirst": "여기서 고르려면 먼저 “이미지” 페이지에서 이미지를 추가하십시오.",
       "imageIsNowhere": "“{image}” 이미지가 이 PC에도 보드에도 없으므로 보드가 이 대시보드를 거부합니다. “이미지” 페이지에서 추가하십시오.",
       "imageNotOnBoardYet": "“{image}” 이미지가 아직 보드에 없습니다. 보드에 저장하면 설치됩니다.",
-      "imageOnlyOnBoard": "“{image}” 이미지는 보드에만 있습니다. 이 PC에 사본이 없으므로 공유하는 대시보드 파일에는 이 이미지가 포함되지 않습니다."
+      "imageOnlyOnBoard": "“{image}” 이미지는 보드에만 있습니다. 이 PC에 사본이 없으므로 공유하는 대시보드 파일에는 이 이미지가 포함되지 않습니다.",
+      "countFrames": {
+        "$plural": {
+          "other": "{count}프레임"
+        }
+      }
     },
     "trackMapEditor": {
       "track": "트랙",
@@ -1130,6 +1177,7 @@
         "panel": "이 레이어가 칠할 패널 픽셀입니다. 픽셀을 클릭해 끄거나 켜고, 여러 픽셀은 드래그해서 바꿉니다. “전체”와 “반전”은 격자 전체를 한 번에 바꿉니다. 기본값은 모든 픽셀이며, 이때는 문서 크기가 늘지 않습니다. 레이어는 고른 픽셀을 모두 감싸는 가장 작은 사각형 안에서 동작하므로, 텍스트와 그림은 패널이 아니라 그 모양의 가운데에 놓입니다.",
         "sprite": "이 레이어가 그릴 장치의 그림입니다. 그림은 “그림” 탭에서 그립니다. 프로필은 자체 그림을 가져오며, 예를 들어 깃발에는 깃발 그림이 함께 들어 있습니다. 패널에 없는 그림을 쓰는 레이어는 빈 패널로 표시되지 않고 합성 오류가 됩니다.",
         "loop": "이 레이어 자체의 시계에 따라 “프레임 유지” 간격마다 그림의 프레임을 하나씩 넘깁니다. 텔레메트리 없이 그림을 움직이는 방법입니다. 끄면 레이어는 아래에서 지정한 프레임 하나를 계속 표시합니다.",
+        "blend": "“프레임 유지” 간격 동안 각 프레임을 다음 프레임으로 서서히 바꿉니다. 그래서 프레임마다 램프 하나씩 움직이는 그림이 튀지 않고 부드럽게 움직입니다. 프레임이 뚜렷하게 바뀌어야 하는 프레임 단위 그림에는 끄세요.",
         "gate": "이 레이어가 언제 칠할지 정합니다. “always”는 모든 프레임에서 칠합니다. “conditions”는 레이어 자체의 감시 값에 대한 규칙이 성립하는 동안 칠합니다. “telemetry idle”은 텔레메트리가 2초 동안 들어오지 않은 뒤에만 칠하며, 대기 애니메이션과 연결 끊김 경고에 알맞습니다.",
         "hold": "활성 조건이 성립하지 않게 된 뒤에도 이 시간 동안 레이어가 계속 칠합니다. 그래서 트랙션 컨트롤 개입처럼 잠깐 일어나는 이벤트도 눈에 보이게 깜박입니다.",
         "background": "그리기 전에 이 레이어의 램프를 채우고, 깜박이는 동안에도 계속 채워 두어 아래 레이어가 비쳐 보이지 않게 합니다. 검은색은 아래 레이어를 가리고, 다른 색상은 레이어가 그 위에 그리는 바탕이 됩니다. 끄면 이 레이어가 아무것도 그리지 않는 곳에서 아래 레이어가 보입니다. 깜박임 사이, 애니메이션의 점과 점 사이, 아직 켜지지 않은 단계가 그런 곳입니다.",
@@ -1146,10 +1194,10 @@
     },
     "effectEditor": {
       "paints": "그리는 내용",
-      "from": "시작 비율",
       "colour": "색상",
       "picture": "그림",
       "playFrames": "프레임 재생",
+      "blendFrames": "프레임 부드럽게 전환",
       "frameHolds": "프레임 유지",
       "frame": "프레임",
       "framesFollowTheRange": "범위에 따라 프레임 선택",
@@ -1261,14 +1309,18 @@
       "matrix": "매트릭스",
       "addNoun": "{noun} 추가",
       "boardPublishesNoFreePins": "{board}은(는) 아직 LED용 빈 핀을 제공하지 않으므로, 이 보드의 장치는 펌웨어가 거부합니다.",
-      "nothingIsWiredYetAdd": "아직 연결된 장치가 없습니다. {noun}을(를) 추가해 핀과 표시 내용을 지정하십시오.",
       "matrices": "매트릭스",
       "strips": "스트립",
-      "eachNounOwnsOneData": "{noun}마다 데이터 핀 하나와 전송 채널 하나를 씁니다. 보드는 제공하는 LED 핀마다 장치를 하나씩 구동합니다.",
       "noMatrices": "매트릭스 없음",
       "noStrips": "스트립 없음",
       "pinNumber": "핀 {pin}",
-      "removeDeviceNumber": "장치 {number} 제거"
+      "removeDeviceNumber": "장치 {number} 제거",
+      "addStrip": "스트립 추가",
+      "addMatrix": "매트릭스 추가",
+      "eachStripOwnsOneData": "스트립마다 데이터 핀 하나와 전송 채널 하나를 쓰며, 보드는 제공하는 LED 핀마다 장치를 하나씩 구동합니다.",
+      "eachMatrixOwnsOneData": "매트릭스마다 데이터 핀 하나와 전송 채널 하나를 쓰며, 보드는 제공하는 LED 핀마다 장치를 하나씩 구동합니다.",
+      "nothingIsWiredYetAddStrip": "아직 연결된 장치가 없습니다. 스트립을 추가해 핀과 표시 내용을 지정하십시오.",
+      "nothingIsWiredYetAddMatrix": "아직 연결된 장치가 없습니다. 매트릭스를 추가해 핀과 표시 내용을 지정하십시오."
     },
     "noConfiguration": {
       "peripheralsLiveInTheSame": "주변 장치는 대시보드와 같은 작업본에 들어 있으므로, 보드를 연결할 필요가 없습니다.",
@@ -1545,6 +1597,12 @@
       "warning": "최대 밝기의 흰색과 이 밝기에서 최대 {amps} A입니다. USB는 약 {usb} A를 공급합니다.",
       "ownSupply": "자체 전원 공급 장치를 쓰면 그 한계를 설정하세요.",
       "limitTo": "{current_limit_ma} mA로 제한"
+    },
+    "direction": {
+      "alongTheRun": "정방향",
+      "backwards": "역방향",
+      "outFromTheMiddle": "가운데에서 양 끝으로",
+      "inFromTheEnds": "양 끝에서 가운데로"
     }
   },
   "documents": {
@@ -1626,7 +1684,8 @@
       "selectAPngJpegOr": "PNG, JPEG 또는 BMP 이미지를 선택하십시오.",
       "theConnectedFirmwareDoesNot": "연결된 장치의 펌웨어는 이미지 업로드를 지원하지 않습니다.",
       "imageStorageIsUnavailableOn": "이 장치에서는 이미지 저장소를 사용할 수 없습니다.",
-      "restartTheDeviceBeforeUploading": "다른 이미지 패키지를 업로드하기 전에 장치를 다시 시작하십시오."
+      "restartTheDeviceBeforeUploading": "다른 이미지 패키지를 업로드하기 전에 장치를 다시 시작하십시오.",
+      "selectPicture": "이미지 선택"
     },
     "imagePackage": {
       "nameHasNoImageFile": "“{name}”에 이미지 파일이 없습니다.",
@@ -1750,15 +1809,15 @@
     "traceNumber": "트레이스 {number}",
     "deviceNumber": "장치 {number}",
     "layerNumber": "레이어 {number}",
-    "sharedLayerNumber": "공유 레이어 {number}"
+    "sharedLayerNumber": "공유 레이어 {number}",
+    "unknownError": "알 수 없는 오류입니다."
   },
   "firmware": {
     "firmwarePage": {
       "keepTheBoardsFirmware": "보드 펌웨어를 최신 상태로 유지합니다.",
       "connectABoardToSee": "펌웨어를 보려면 보드를 연결하십시오.",
       "restartBoard": "보드 재시작",
-      "percent": " · {percent}%",
-      "image": "이미지"
+      "percent": " · {percent}%"
     },
     "firmwareStatus": {
       "boardRuns": "{board}에서 실행 중",
@@ -1795,6 +1854,15 @@
       "check": "보드에서 확인",
       "confirm": "디스플레이 패널을 바꾸고 보드를 다시 시작하시겠습니까?",
       "switched": "새 패널 설정으로 보드를 다시 시작했습니다."
+    },
+    "displayRotation": {
+      "title": "디스플레이 방향",
+      "description": "보드를 거꾸로 장착한 경우 디스플레이를 180° 회전하십시오. 변경하면 보드가 다시 시작됩니다.",
+      "needsFirmware": "디스플레이를 회전하려면 펌웨어를 업데이트하십시오.",
+      "upright": "기본",
+      "turned": "180° 회전",
+      "confirm": "디스플레이를 회전하고 보드를 다시 시작하시겠습니까?",
+      "switched": "새 디스플레이 방향으로 보드를 다시 시작했습니다."
     },
     "boardUpdate": {
       "readingTheBoard": "보드에 있는 내용 읽는 중…",
@@ -1871,7 +1939,8 @@
       "cancelledErased": "보드를 지운 후 설치가 취소되었습니다. Pitrig를 되돌리려면 다시 설치하십시오.",
       "installed": "Pitrig {version}이(가) 설치되었습니다.",
       "installedCopy": "Pitrig {version}이(가) 설치되었습니다. 이전 구성은 “구성”에 “{backup}”(으)로 있습니다.",
-      "notAnswering": "Pitrig {version}이(가) 설치되었지만 보드가 아직 응답하지 않습니다. 보드가 시작되면 연결하십시오."
+      "notAnswering": "Pitrig {version}이(가) 설치되었지만 보드가 아직 응답하지 않습니다. 보드가 시작되면 연결하십시오.",
+      "chipNotSupportedYet": "이 보드에는 ESP32-P4 v{revision} 칩이 있습니다. Pitrig는 아직 이 칩에서 실행되지 않습니다. 보드에서 아무것도 변경하지 않았습니다."
     },
     "firmwareUpdateService": {
       "readingName": "{name} 읽는 중",
@@ -1962,7 +2031,8 @@
         "changed": "변경됨",
         "fixed": "수정됨",
         "removed": "제거됨"
-      }
+      },
+      "customBuild": "이 보드는 서비스 포트로 통신하는 특수 빌드입니다. 릴리스를 설치하면 연결이 끊기므로 제공하지 않습니다."
     },
     "simhub": {
       "noSimHubFound": "이 PC에서 SimHub를 찾을 수 없습니다.",
@@ -1973,6 +2043,55 @@
       "closeToReplace": "SimHub가 실행 중입니다. Pitrig 플러그인을 교체할 수 있도록 지금 종료하시겠습니까? 교체 후 SimHub가 다시 시작됩니다.",
       "pluginInstalled": "SimHub의 Pitrig 플러그인이 최신 상태입니다.",
       "noBundledPlugin": "이 Configurator 빌드에는 SimHub 플러그인이 들어 있지 않습니다."
+    },
+    "all": {
+      "title": "모두 업데이트",
+      "intro": "먼저 Pitrig, 다음으로 SimHub의 플러그인, 마지막으로 보드를 업데이트합니다. Pitrig, SimHub, 보드가 다시 시작됩니다.",
+      "start": "시작",
+      "tryAgain": "다시 시도",
+      "gameRuns": "게임이 실행 중입니다. 먼저 게임을 닫으세요. SimHub와 보드가 다시 시작됩니다.",
+      "unsaved": "초안이 보드와 다릅니다. 업데이트는 초안과 보드의 설정을 모두 유지합니다. 초안을 보드에 넣으려면 취소하고 먼저 저장하세요.",
+      "restarting": "Pitrig가 다시 시작되어 여기서 계속합니다.",
+      "appNotInstalled": "Pitrig가 업데이트를 설치하지 못했습니다.",
+      "downloadByHand": "Pitrig {version}이(가) 나왔습니다. 직접 내려받아 설치한 뒤 다시 시도하세요.",
+      "notOffered": "이 빌드는 업데이트를 받지 않습니다.",
+      "choosePort": "보드가 어느 포트에 있습니까? 선택하기 전에는 어떤 포트도 열지 않습니다.",
+      "anotherPort": "이 보드는 완료되었습니다. 다른 보드도 업데이트하시겠습니까?",
+      "usePort": "이 포트 사용",
+      "skipBoard": "건너뛰기",
+      "boardSkipped": "건너뛰었습니다.",
+      "notPitrig": "{port}이(가) Pitrig 보드로 응답하지 않았습니다. 펌웨어를 기록하지 않았습니다. 다른 포트를 선택하세요.",
+      "confirmBoard": "{port}의 {board}: 펌웨어 {running}을(를) {released}(으)로 업데이트하시겠습니까?",
+      "updateThisBoard": "이 보드 업데이트",
+      "otherPort": "다른 포트 선택",
+      "portKind": {
+        "pitrig": "Pitrig 보드",
+        "bridge": "USB 어댑터: 보드 또는 다른 장치",
+        "usb_jtag": "Espressif 서비스 포트: 보드 또는 다른 ESP32",
+        "other": "인식되지 않음: 다른 USB 장치"
+      },
+      "noBoard": "연결된 보드가 없습니다.",
+      "newerSettings": "{board}에 더 새로운 Pitrig의 설정이 있습니다.",
+      "customBuild": "{board}은(는) 특수 빌드입니다. 업데이트하면 연결이 끊기므로 건너뛰었습니다.",
+      "cannotUpdateItself": "{board}은(는) 스스로 업데이트할 수 없습니다. 펌웨어 페이지의 Pitrig 설치를 사용하세요.",
+      "settingsUnread": "{board}이(가) 저장된 설정을 읽을 수 없습니다. 이 창을 닫고 보드를 연결한 뒤 설정을 보드에 저장하세요.",
+      "boardRuns": "{board}의 펌웨어는 {version}입니다.",
+      "boardNotUpdated": "{board}을(를) 업데이트하지 못했습니다.",
+      "step": {
+        "app": "Pitrig",
+        "plugin": "SimHub 플러그인",
+        "board": "보드"
+      },
+      "pluginSilent": "SimHub가 실행 중이지만 플러그인이 응답하지 않아 게임 실행 여부를 알 수 없습니다. SimHub를 닫고 다시 시도하세요.",
+      "downloadStalled": "다운로드가 멈췄습니다. 연결을 확인하고 다시 시도하세요."
+    },
+    "button": {
+      "count": {
+        "$plural": {
+          "other": "업데이트 ({count})"
+        }
+      },
+      "label": "업데이트"
     }
   },
   "protocol": {
@@ -2020,21 +2139,7 @@
       "simhubHostHint": "루프백 주소를 쓰면 모든 것이 이 PC 안에서 처리됩니다. 다른 주소는 로컬 네트워크로 플러그인에 연결하지만 미리 보기에만 쓰입니다. 보드를 넘겨주는 것은 이 PC에 있는 플러그인뿐입니다.",
       "apply": "적용",
       "applying": "적용 중…",
-      "asking": "요청 주소",
-      "sending": "보내는 주소",
-      "measured": "측정값",
-      "addedLatency": "브리지 추가 지연",
-      "drainLatency": "보드 도달까지",
-      "lines": "줄",
-      "fields": "필드",
-      "bytes": "바이트",
-      "packets": "패킷",
-      "lostPackets": "손실 패킷",
-      "dropped": "버려짐",
-      "droppedValue": "{bytes} · 쓰기 오류 {errors}건",
-      "noSamples": "아직 측정값이 없습니다.",
-      "quantiles": "p50 {p50} · p95 {p95} · p99 {p99} · 최대 {max} ms",
-      "perSecond": "{value}/s"
+      "reset": "초기화"
     },
     "bridgeService": {
       "theLinkClosed": "텔레메트리 연결이 닫혔습니다.",
@@ -2064,7 +2169,9 @@
       "whateverThisBoardWasBuilt": "이 보드를 빌드할 때 정한 연결.",
       "iKnowWhatTheseDo": "이 설정의 역할을 알고 있습니다 — 변경하겠습니다",
       "notPermanentBefore": "여기서 바꾼 것은 영구적이지 않습니다. 창 위쪽의 ",
-      "notPermanentAfter": " 항목은 Pitrig 보드가 응답하는 속도를 차례로 시도하며, 전혀 연결할 수 없는 보드도 USB로 플래시할 수 있습니다."
+      "notPermanentAfter": " 항목은 Pitrig 보드가 응답하는 속도를 차례로 시도하며, 전혀 연결할 수 없는 보드도 USB로 플래시할 수 있습니다.",
+      "boardDefault": "보드 기본값",
+      "nativeUsbCdc": "칩 자체 USB (CDC)"
     }
   },
   "templates": {
@@ -2114,13 +2221,17 @@
       "pickTheDashboardToTake": "화면을 가져올 대시보드를 선택하십시오.",
       "addsLength": "{length}개 추가",
       "lengthWidgets": "위젯 {length}개",
-      "thisDashboardAlreadyHoldsMaximum": "이 대시보드에는 이미 화면이 {mAXIMUM_SCREENS}개 있습니다. 보드에 넣을 수 있는 최대 개수입니다."
+      "thisDashboardAlreadyHoldsMaximum": "이 대시보드에는 이미 화면이 {mAXIMUM_SCREENS}개 있습니다. 보드에 넣을 수 있는 최대 개수입니다.",
+      "onlyCountMoreScreensFit": {
+        "$plural": {
+          "other": "화면은 {count}개만 더 넣을 수 있는데, 추가하려는 화면은 {adding}개입니다."
+        }
+      }
     },
     "saveToTemplates": {
       "keepThisDashboardOrThe": "이 대시보드 또는 선택한 위젯을 템플릿 라이브러리에 보관",
       "descriptionOptional": "설명(선택 사항)",
       "aNameNeedsAtLeast": "이름에는 글자나 숫자가 하나 이상 있어야 합니다.",
-      "theWholeDashboardGoesTo": "대시보드 전체가 대시보드 라이브러리에 들어갑니다 — {draft}.",
       "rPMGauge": "RPM 게이지",
       "raceLayout": "레이스 레이아웃",
       "greenBelow6000RedAbove": "6000 미만은 초록, 이상은 빨강",
@@ -2128,7 +2239,12 @@
       "replaceTheSavedKindId": "저장된 {kind} “{id}” 항목을 바꾸시겠습니까?",
       "theTemplateWasNotSaved": "템플릿이 저장되지 않았습니다.",
       "theSelectedWidgetGoesTo": "선택한 위젯이 {width} × {height} 크기로 위젯 라이브러리에 들어갑니다.",
-      "theSelectedWidgetAndEverything": "선택한 위젯과 그 안의 모든 것이 {width} × {height} 크기로 위젯 라이브러리에 들어갑니다."
+      "theSelectedWidgetAndEverything": "선택한 위젯과 그 안의 모든 것이 {width} × {height} 크기로 위젯 라이브러리에 들어갑니다.",
+      "theWholeDashboardWithScreens": {
+        "$plural": {
+          "other": "대시보드 전체(화면 {count}개와 그 위의 모든 것)가 대시보드 라이브러리에 들어갑니다."
+        }
+      }
     },
     "templatesPage": {
       "readingTheLibrary": "라이브러리 읽는 중…",
@@ -2301,7 +2417,11 @@
       "resetTheSavedConfigurationTo": "저장된 구성을 보드에 내장된 공장 기본 구성으로 초기화하시겠습니까?",
       "factoryConfigurationSavedRestartThe": "저장된 구성을 지웠습니다. 공장 기본 구성을 실행하려면 보드를 다시 시작하십시오.",
       "restartTheConnectedPitrigBoard": "연결된 Pitrig 보드를 지금 다시 시작하시겠습니까?",
-      "convertTheDraftFromFrom": "작업본을 {from}에서 {to}용으로 변환하시겠습니까? {outcome}"
+      "convertTheDraftFromFrom": "작업본을 {from}에서 {to}용으로 변환하시겠습니까? {outcome}",
+      "fileNameSaved": "{fileName}을(를) 저장했습니다.",
+      "configurationSaved": "구성을 저장했습니다.",
+      "boardIsRestarting": "보드를 다시 시작하는 중입니다.",
+      "aBoardWithNoDisplay": "디스플레이 없는 보드"
     },
     "boardLabels": {
       "thisBoardHasNoDisplay": "이 보드에는 디스플레이가 없어 대시보드는 남겨 두고 주변 장치만 옮겨집니다.",
@@ -2355,7 +2475,9 @@
       "clearedEntry": "{output}(이전: {from})",
       "widgetLabel": "화면 {number}의 “{name}”",
       "unnamedWidget": "위젯",
-      "unnamedImage": "이미지"
+      "unnamedImage": "이미지",
+      "keysCleared": "이 보드에는 다음 자체 버튼이 없어 컨트롤에서 제거했습니다: {list}.",
+      "outputNumber": "출력 {number}"
     }
   },
   "configs": {
@@ -2565,7 +2687,8 @@
       "theDashboardAlreadyHoldsAs": "대시보드에 이미 보드가 담을 수 있는 최대 개수의 {label} 위젯이 있습니다.",
       "labelHintDragABox": "{label} — {hint}. 디스플레이에서 박스를 드래그하거나 클릭해 배치하십시오.",
       "doubleClickKeepsIt": "더블 클릭하면 Esc를 누를 때까지 도구가 유지됩니다.",
-      "keptOn": "{label}, 유지됨"
+      "keptOn": "{label}, 유지됨",
+      "image": "이미지"
     },
     "menuEntries": {
       "copy": "복사",
@@ -2617,6 +2740,13 @@
       "regroupedOut": "“{widget}”이(가) “{group}”에서 나왔습니다",
       "undo": "실행 취소",
       "unlock": "{widget} 잠금 해제"
+    },
+    "canvasGeometry": {
+      "arrowNext": "→ 다음",
+      "arrowPrevious": "→ 이전"
+    },
+    "sampleValues": {
+      "sample": "샘플"
     }
   },
   "shortcuts": {
@@ -2812,6 +2942,7 @@
       "sourceOfLabelUsesTheLap2": "{label}의 소스 {number}이(가) “{binding}”에 랩 타이머를 사용합니다. 랩 타이머는 “{lapTimer}” 대신 쓰는 것입니다.",
       "whereDismissesForATime": "{where}은(는) 정해진 시간 동안 닫아 두는 경우에는 dismiss_ms가 필요하고, 그 밖의 경우에는 dismiss_ms가 없어야 합니다.",
       "whereCountsANegativeStep": "{where}의 변화 단위가 0보다 작습니다.",
+      "whereCountsFromARuleStart": "{where}은(는) 규칙이 시작될 때부터 지속 시간을 세므로 비교 트리거와 0보다 큰 지속 시간이 필요합니다.",
       "whereStepsWithoutAChange": "{where}에 변화 단위가 있지만, 값이 바뀔 때 나타나는 페이지만 이 값을 읽습니다."
     },
     "widgetValues": {
@@ -2848,7 +2979,8 @@
       "theConfigurationCouldNotBe": "구성을 읽을 수 없습니다{detail}.",
       "configurationMustBeAJson": "구성은 JSON 객체여야 합니다.",
       "configurationMustTargetASupported": "구성은 지원되는 보드를 대상으로 해야 합니다.",
-      "theValueAtPathIs": "“{path}” 값이 {value}이지만, 보드가 받아들이는 범위는 −{maximum}~{maximum}입니다."
+      "theValueAtPathIs": "“{path}” 값이 {value}이지만, 보드가 받아들이는 범위는 −{maximum}~{maximum}입니다.",
+      "documentExceedsDeviceLimit": "{document} 구성이 장치 한도인 {limit}바이트를 초과합니다."
     },
     "controls": {
       "thePcButtons": "PC 버튼",
@@ -2865,7 +2997,8 @@
       "theSwitchTurnsSlotSlot": "스위치로 페이지를 넘기는 슬롯 “{slot}”이(가) 대시보드에 없습니다.",
       "theHomeScreenScreenIs": "홈 화면 “{screen}”이(가) 대시보드에 없습니다.",
       "ownerWaitsForSilence": "{owner}은(는) 텔레메트리가 끊기기를 기다리므로 텔레메트리 값과 비교 조건을 받지 않습니다.",
-      "theHomeScreenLeavesTheLoop": "홈 화면 “{screen}”이(가) 스와이프 순서에서 빠져 있습니다. 홈 화면은 순서에 남아 있어야 합니다."
+      "theHomeScreenLeavesTheLoop": "홈 화면 “{screen}”이(가) 스와이프 순서에서 빠져 있습니다. 홈 화면은 순서에 남아 있어야 합니다.",
+      "boardKeyMissing": "이 보드에는 자체 버튼 {key}이(가) 없습니다. “컨트롤” 페이지에서 제거하십시오."
     },
     "draftRules": {
       "labelLeavesNoRoomFor": "{label}의 너비는 {width}픽셀이지만 선 두께, 테두리, 패딩, 모서리 반경에 {used}픽셀이 필요하므로, 플롯에 필요한 최소 {minimum}픽셀이 남지 않습니다.",
@@ -3031,6 +3164,7 @@
       "buttonsFull": "버튼 {count}개를 모두 사용 중입니다. 먼저 하나를 제거하십시오.",
       "actionsFull": "대시보드에는 동작을 최대 {count}개까지 둘 수 있습니다. 먼저 하나를 제거하십시오.",
       "holdOnly": "누르는 동안만",
+      "holdOnlyOutOfLoop": "이 페이지는 순환에서 빠져 있으므로 버튼을 누르는 동안만 보입니다.",
       "options": "옵션: {action}"
     },
     "miniScreen": {
@@ -3042,6 +3176,13 @@
       "controlsAndEvents": "SimHub의 “Controls and events”에서 PitrigPlugin.Button1~Button16 항목을 매핑할 수도 있습니다. 동작은 계속 이 페이지에서 선택합니다.",
       "noAction": "동작 없음",
       "noButtons": "아직 버튼이 없습니다."
+    },
+    "boardKeys": {
+      "key": "버튼 {number}",
+      "onBoard": "보드의 버튼 {number}",
+      "pressOrChoose": "휠의 버튼을 누르거나 보드의 버튼을 선택하십시오…",
+      "choose": "보드의 버튼을 선택하십시오…",
+      "oldFirmware": "이 보드의 펌웨어는 아직 보드 자체 버튼을 읽지 않습니다. 버튼을 사용하려면 “펌웨어” 페이지에서 펌웨어를 업데이트하십시오."
     }
   },
   "telemetry": {
@@ -3076,6 +3217,7 @@
       "title": "문의",
       "description": "질문이나 아이디어, 시작되지 않는 보드에 대한 내용은 개발자에게 바로 전달됩니다. 문제가 있으면 “지원용 세부 정보”를 메시지에 붙여 넣으십시오.",
       "form": "문의 양식",
+      "discord": "Discord",
       "copyEmail": "이메일 복사",
       "copied": "복사됨"
     }
@@ -3178,7 +3320,16 @@
       "firmwareOldHint": "구성 도구에서 보드를 업데이트하세요.",
       "portUsed": "포트 {port}을(를) 다른 프로그램이 사용 중입니다. 5초마다 다시 시도합니다.",
       "portUsedHint": "포트가 비워질 때까지 구성 도구가 플러그인에 연결할 수 없습니다.",
-      "changePort": "포트 변경"
+      "changePort": "포트 변경",
+      "updates": "업데이트",
+      "restartSimHub": "새 플러그인 {version}이(가) 설치되었지만 SimHub는 아직 이전 플러그인을 사용합니다.",
+      "restartSimHubHint": "SimHub를 다시 시작하면 불러옵니다.",
+      "newRelease": "Pitrig {version}이(가) 나왔습니다.",
+      "newReleaseHint": "Configurator, 이 플러그인, 보드를 업데이트합니다.",
+      "settingsOld": "보드가 저장된 설정을 읽을 수 없어 기본 대시보드를 표시합니다.",
+      "settingsOldHint": "다른 Pitrig 버전에서 저장한 설정입니다. Configurator를 열어 되돌리세요.",
+      "updateEverything": "모두 업데이트",
+      "afterTheGame": "게임이 끝난 뒤 업데이트하세요. SimHub와 보드가 다시 시작됩니다."
     },
     "shifts": {
       "noGame": "게임 없음",
@@ -3234,12 +3385,15 @@
       "restore": "{value} 복원",
       "lovely": "Lovely Plugin 데이터",
       "lovelyHint": "예상 랩과 델타, 타이어 압력과 온도, 연료.",
-      "lovelyUse": "사용",
+      "lovelyPrimary": "기본 소스",
+      "lovelyPrimaryPitrig": "Pitrig",
+      "lovelyPrimaryLovely": "Lovely Plugin",
       "lovelyDisabled": "SimHub의 Add/remove features에서 꺼져 있습니다. 이 값은 SimHub에서 가져옵니다.",
-      "lovelyOff": "사용하지 않습니다. 이 값은 SimHub에서 가져옵니다.",
-      "lovelyIdle": "준비되었습니다. 주행 중에는 이 값을 Lovely에서 가져옵니다.",
+      "lovelyIdlePitrig": "준비되었습니다. 주행 중에는 Pitrig 값을 먼저 쓰고, 없는 값은 Lovely에서 가져옵니다.",
+      "lovelyIdleLovely": "준비되었습니다. 주행 중에는 Lovely 값을 먼저 쓰고, 없는 값은 Pitrig에서 가져옵니다.",
       "lovelyEmpty": "Lovely가 지금 아무것도 보내지 않습니다. 이 값은 SimHub에서 가져옵니다.",
-      "lovelyWorking": "작동 중입니다. Lovely가 보내지 않는 값은 SimHub에서 가져옵니다.",
+      "lovelyWorkingPitrig": "작동 중입니다. Pitrig 값을 먼저 쓰고, 없는 값은 Lovely에서 가져옵니다.",
+      "lovelyWorkingLovely": "작동 중입니다. Lovely 값을 먼저 쓰고, 없는 값은 Pitrig에서 가져옵니다.",
       "limits": "{minimum}에서 {maximum}까지"
     },
     "about": {
@@ -3247,7 +3401,7 @@
       "version": "버전 {version}",
       "intro": "Pitrig는 보드를 스스로 찾아 각 보드의 대시보드가 사용하는 텔레메트리를 보냅니다. Configurator가 보드에 연결되어 있는 동안에는 Configurator가 텔레메트리를 전달합니다.",
       "updates": "업데이트",
-      "updatesText": "업데이트는 Pitrig Configurator와 함께 제공됩니다. Configurator가 새 버전을 확인하고 SimHub의 이 플러그인을 교체합니다.",
+      "updatesText": "업데이트는 Pitrig Configurator와 함께 제공됩니다. 플러그인이 상태 탭에 새 버전을 보여 주고, 버튼으로 전체 업데이트를 시작합니다.",
       "links": "링크",
       "website": "웹사이트",
       "guides": "가이드",
@@ -3256,6 +3410,7 @@
       "contact": "문의",
       "contactText": "질문, 시작되지 않는 보드, 아이디어는 개발자에게 바로 전달됩니다.",
       "contactForm": "문의 양식",
+      "discord": "Discord",
       "statistics": "통계",
       "statisticsText": "Pitrig는 익명 사용 통계를 보냅니다: 무작위 설치 번호, 이 컴퓨터에서 Pitrig를 사용한 적이 있는지, 플러그인과 SimHub 버전, 보드 모델, 실행 중인 게임. 이름이나 파일은 보내지 않습니다. 스위치는 Pitrig Configurator의 “정보” 페이지에 있습니다.",
       "license": "라이선스",
@@ -3379,7 +3534,8 @@
       "savingPercent": "저장 중… {percent} %",
       "savedLabel": "저장됨 ✓",
       "notSavedLabel": "저장 안 됨",
-      "cancelled": "저장을 취소했습니다"
+      "cancelled": "저장을 취소했습니다",
+      "boardDisconnected": "보드 연결이 끊겼습니다. 보드를 연결한 뒤 다시 저장하십시오."
     },
     "saveError": {
       "busy": "보드가 사용 중입니다.",
@@ -3409,7 +3565,8 @@
     },
     "unreadable": {
       "title": "저장된 작업본을 읽을 수 없습니다",
-      "detail": "draft-recovery.unreadable.json으로 따로 보관했습니다."
+      "detail": "draft-recovery.unreadable.json으로 따로 보관했습니다.",
+      "notSetAside": "보관된 작업본을 읽지도, 따로 보관하지도 못했습니다. 다음 변경 내용으로 대체될 때까지 {path}에 그대로 있습니다."
     },
     "keepFailed": {
       "title": "작업본을 보관하지 못했습니다",

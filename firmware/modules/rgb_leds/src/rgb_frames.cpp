@@ -1,5 +1,6 @@
 #include "rgb_frames.hpp"
 
+#include <algorithm>
 #include <array>
 #include <span>
 
@@ -44,6 +45,11 @@ void order_by_activation(const std::span<std::uint8_t> order, const EffectState*
   }
 }
 
+[[nodiscard]] bool sweeps_diagonally(const configuration::LedEffect& effect) {
+  return effect.type == configuration::LedEffectType::animation &&
+         effect.animation == configuration::LedAnimationKind::rainbow;
+}
+
 void paint_lamps(led::Output& output, const led::Matrix& matrix, const EffectBinding& binding,
                  const configuration::LedEffect& effect, const LayerColors& colors,
                  const std::optional<double> value, const std::uint64_t elapsed_us) {
@@ -66,33 +72,67 @@ void paint_lamps(led::Output& output, const led::Matrix& matrix, const EffectBin
   }
 }
 
+[[nodiscard]] led::Dither dither_of(const bool moving, const bool refreshed) {
+  if (!moving) {
+    return led::Dither::none;
+  }
+  return refreshed ? led::Dither::bright_lamps : led::Dither::bright_channels;
+}
+
+void pace(TickType_t& wake, const std::uint32_t period_ms) {
+  if (xTaskDelayUntil(&wake, pdMS_TO_TICKS(period_ms)) == pdFALSE) {
+    vTaskDelay(1);
+    wake = xTaskGetTickCount();
+  }
+}
+
 }
 
 void RgbLeds::task_entry(void* const context) { static_cast<RgbLeds*>(context)->run(); }
 
 void RgbLeds::run() {
+  prepare_wheel();
   (void)esp_task_wdt_add(nullptr);
-  const TickType_t period = pdMS_TO_TICKS(kFramePeriodMs);
   TickType_t wake = xTaskGetTickCount();
   while (running_.load()) {
     render(static_cast<std::uint64_t>(esp_timer_get_time()));
-    (void)esp_task_wdt_reset();
-    if (xTaskDelayUntil(&wake, period) == pdFALSE) {
-      vTaskDelay(1);
-      wake = xTaskGetTickCount();
+    const std::uint32_t passes = any_refreshing() ? kRefreshesPerFrame : 1;
+    for (std::uint32_t pass = 1; pass < passes; ++pass) {
+      (void)esp_task_wdt_reset();
+      if (xTaskDelayUntil(&wake, pdMS_TO_TICKS(kFramePeriodMs / passes)) == pdTRUE &&
+          running_.load()) {
+        refresh();
+      }
     }
+    (void)esp_task_wdt_reset();
+    pace(wake, kFramePeriodMs / passes);
   }
+  settle_transmissions();
   (void)esp_task_wdt_delete(nullptr);
   finished_.store(true);
   vTaskDelete(nullptr);
 }
 
 void RgbLeds::render(const std::uint64_t now_us) {
+  settle_transmissions();
   for (std::size_t index = 0; index < output_count_; ++index) {
     if (paint_output(index, now_us)) {
       in_flight_[index] = true;
     }
   }
+}
+
+void RgbLeds::refresh() {
+  for (std::size_t index = 0; index < output_count_; ++index) {
+    if (!refreshing_[index] ||
+        (in_flight_[index] && !outputs_[index].finish(led::kTransmitTimeoutMs))) {
+      continue;
+    }
+    in_flight_[index] = outputs_[index].flush(trims_[index]);
+  }
+}
+
+void RgbLeds::settle_transmissions() {
   for (std::size_t index = 0; index < output_count_; ++index) {
     if (in_flight_[index]) {
       in_flight_[index] = !outputs_[index].finish(led::kTransmitTimeoutMs);
@@ -100,7 +140,13 @@ void RgbLeds::render(const std::uint64_t now_us) {
   }
 }
 
+bool RgbLeds::any_refreshing() const {
+  return std::any_of(refreshing_.begin(), refreshing_.begin() + output_count_,
+                     [](const bool refreshing) { return refreshing; });
+}
+
 bool RgbLeds::paint_output(const std::size_t output, const std::uint64_t now_us) {
+  refreshing_[output] = false;
   if (in_flight_[output]) {
     return false;
   }
@@ -149,9 +195,11 @@ bool RgbLeds::paint_output(const std::size_t output, const std::uint64_t now_us)
     }
     const std::uint64_t elapsed_us = now_us - state.started_us;
     if (device.type == configuration::HardwareDeviceType::rgb_matrix &&
-        configuration::led_effect_draws_pixels(effect.type)) {
+        (configuration::led_effect_draws_pixels(effect.type) || sweeps_diagonally(effect))) {
       const Panel panel = panel_of(outputs_[output], geometry_[output], binding.area);
-      if (effect.type == configuration::LedEffectType::sprite) {
+      if (sweeps_diagonally(effect)) {
+        paint_rainbow(panel, effect, elapsed_us);
+      } else if (effect.type == configuration::LedEffectType::sprite) {
         paint_sprite(panel, binding.sprite, effect, value, colors.tint, elapsed_us);
       } else {
         std::array<char, configuration::kLedTextCapacity + 24> scratch{};
@@ -169,14 +217,20 @@ bool RgbLeds::paint_output(const std::size_t output, const std::uint64_t now_us)
     return false;
   }
   flushed_brightness_[output] = brightness;
-  if (!outputs_[output].flush({.brightness = brightness,
-                               .gamma = device.gamma,
-                               .current_limit_ma = device.current_limit_ma,
-                               .dither = quiet_frames_[output] < kDitherTailFrames})) {
+  const bool moving = quiet_frames_[output] < kDitherTailFrames;
+  const bool refreshed =
+      outputs_[output].dma() && outputs_[output].wire_size() <= kRefreshedWireBytes;
+  const led::Trim trim{.brightness = brightness,
+                       .gamma = device.gamma,
+                       .current_limit_ma = device.current_limit_ma,
+                       .dither = dither_of(moving, refreshed)};
+  if (!outputs_[output].flush(trim)) {
     return false;
   }
   outputs_[output].settle();
   ++quiet_frames_[output];
+  trims_[output] = trim;
+  refreshing_[output] = moving && refreshed;
   return true;
 }
 

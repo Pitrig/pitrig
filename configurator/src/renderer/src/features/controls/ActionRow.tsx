@@ -10,8 +10,9 @@ import { controlsOf } from '@/features/configuration/dashboard-editor'
 import { HELD_BY, isHeldAction, keyOf, keyOfBinding } from './action-targets'
 import type { ActionRow as Row } from './action-rows'
 import { buttonAt, chipsOf, shortLabel, type Chip } from './assign-model'
-import { arm, cancel, giveFree, useAssignStore } from './assign-store'
+import { arm, cancel, chooseBoardKey, giveFree, useAssignStore } from './assign-store'
 import { detach, setRowOption } from './assignments'
+import { boardKeysOf } from './board-keys'
 import { ClashQuestion } from './ClashQuestion'
 import { Lamp } from './input-parts'
 import { buttonLit, inputLit, useInputTester } from './input-tester'
@@ -19,18 +20,23 @@ import { buttonLit, inputLit, useInputTester } from './input-tester'
 function Toggle({
   label,
   checked,
+  locked = false,
+  hint,
   onChange
 }: {
   label: string
   checked: boolean
+  locked?: boolean
+  hint?: string
   onChange: (checked: boolean) => void
 }): React.JSX.Element {
   return (
-    <label className="flex items-center gap-1 text-muted-foreground">
+    <label className="flex items-center gap-1 text-muted-foreground" title={hint}>
       <input
         type="checkbox"
         className="size-3.5"
         checked={checked}
+        disabled={locked}
         onChange={(event) => onChange(event.target.checked)}
       />
       {label}
@@ -97,13 +103,22 @@ function Options({ row }: { row: Row }): React.JSX.Element | null {
         />
       ) : null}
       {HELD_BY[row.action] ? (
-        <Toggle
-          label={t('controls.assign.holdOnly')}
-          checked={first.action !== undefined && isHeldAction(first.action)}
-          onChange={(held) => setRowOption(row.key, { held })}
-        />
+        <HoldToggle row={row} held={first.action !== undefined && isHeldAction(first.action)} />
       ) : null}
     </div>
+  )
+}
+
+function HoldToggle({ row, held }: { row: Row; held: boolean }): React.JSX.Element {
+  const locked = row.heldOnly === true && held
+  return (
+    <Toggle
+      label={t('controls.assign.holdOnly')}
+      checked={held}
+      locked={locked}
+      {...(row.heldOnly ? { hint: t('controls.assign.holdOnlyOutOfLoop') } : {})}
+      onChange={(next) => setRowOption(row.key, { held: next })}
+    />
   )
 }
 
@@ -128,7 +143,15 @@ export function ActionRow({
   const [options, setOptions] = useState(false)
   const chips = chipsOf(draft, row.key)
   const lit = chips.some((chip) => buttonLit(tester, chip.button - 1, buttonAt(draft, chip.button)))
-  const waiting = !listening ? t('controls.buttonList.startSimhubToAssign') : undefined
+  const keys = boardKeysOf(draft)
+  const ready = listening || keys.length > 0
+  const waiting = !ready ? t('controls.buttonList.startSimhubToAssign') : undefined
+  const prompt =
+    keys.length === 0
+      ? t('controls.assign.pressOnWheel')
+      : listening
+        ? t('controls.boardKeys.pressOrChoose')
+        : t('controls.boardKeys.choose')
   return (
     <div
       className={cn('space-y-1 rounded-md px-2 py-1.5', lit ? 'bg-emerald-400/5' : undefined)}
@@ -153,13 +176,26 @@ export function ActionRow({
             />
           ))}
           {armed ? (
-            <button
-              type="button"
-              className="h-6 animate-pulse rounded-md border border-sky-400 bg-sky-400/10 px-2 text-[11px] text-sky-300"
-              onClick={cancel}
-            >
-              {t('controls.assign.pressOnWheel')}
-            </button>
+            <>
+              <button
+                type="button"
+                className="h-6 animate-pulse rounded-md border border-sky-400 bg-sky-400/10 px-2 text-[11px] text-sky-300"
+                onClick={cancel}
+              >
+                {prompt}
+              </button>
+              {keys.map((key) => (
+                <button
+                  key={key}
+                  type="button"
+                  title={t('controls.boardKeys.onBoard', { number: key })}
+                  className="h-6 rounded-md border border-sky-400/60 px-2 text-[11px] text-sky-300 hover:bg-sky-400/10"
+                  onClick={() => chooseBoardKey(row, key)}
+                >
+                  {t('controls.boardKeys.key', { number: key })}
+                </button>
+              ))}
+            </>
           ) : row.broken ? null : free !== undefined ? (
             <button
               type="button"
@@ -171,7 +207,7 @@ export function ActionRow({
           ) : chips.length === 0 ? (
             <button
               type="button"
-              disabled={!listening}
+              disabled={!ready}
               title={waiting}
               className="h-6 rounded-md border px-2 text-[11px] text-muted-foreground hover:bg-white/5 hover:text-foreground disabled:opacity-40"
               onClick={() => arm(row)}
@@ -181,7 +217,7 @@ export function ActionRow({
           ) : (
             <button
               type="button"
-              disabled={!listening}
+              disabled={!ready}
               title={waiting ?? t('controls.assign.addAnother', { action: row.title })}
               aria-label={t('controls.assign.addAnother', { action: row.title })}
               className="h-6 rounded-md border px-2 text-[11px] text-muted-foreground hover:bg-white/5 hover:text-foreground disabled:opacity-40"

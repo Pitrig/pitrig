@@ -73,7 +73,7 @@ the Info page says so in those four languages.
 
 **The SimHub plugin reads the same catalog.** Keys under `simhub.` are its text:
 the generator leaves them out of the configurator's tables and writes them to
-`simhub/plugin/Pitrig.SimHub/UiStrings.g.cs` as members of `UiText`. They cannot
+`simhub/plugin/Pitrig.SimHub/Generated/UiStrings.g.cs` as members of `UiText`. They cannot
 be plural messages, because .NET Framework has no CLDR plural rules. The plugin
 takes the language the configurator saved in `%APPDATA%\Pitrig\language.json`,
 else the Windows display language, once per SimHub run; its name and
@@ -85,7 +85,10 @@ the same tokens the user reads and edits in the JSON editor and in
 `docs/configuration-schema.md`, and translating them would desynchronise the UI
 from the document. Strings that are identity as well as display — an icon's
 `name`, an LED effect's `id` — stay out until they are split into an id and a
-label, because localising them breaks lookup and corrupts saved documents.
+label, because localising them breaks lookup and corrupts saved documents. The
+telemetry catalog's field titles, descriptions and categories stay English in
+every locale: they are written once in `telemetry/telemetry_catalog.json`, so
+adding a field needs no translation.
 
 ## Consequences
 

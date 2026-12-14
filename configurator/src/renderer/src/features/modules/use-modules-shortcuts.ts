@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 
 import { useDeviceStore } from '@/features/device/device-store'
 import { isTextEntry } from '@/features/configuration/editor/keyboard'
-import { duplicateEffects, removeEffects } from './layer-commands'
+import { duplicateEffects, removeEffects } from './layers/layer-commands'
 import { useModulesStore } from './modules-store'
 
 export interface ShortcutScope {

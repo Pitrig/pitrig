@@ -8,7 +8,7 @@ import { subscribeToBench } from './debug/bench/bench-store'
 import { useSerialTraffic } from './debug/use-serial-traffic'
 import { SubTabs, type SubTab } from '@/app/workspace/SubTabs'
 import { DeviceConnection } from '@/features/device/DeviceConnection'
-import { SafeModeBanner } from '@/features/device/SafeModeBanner'
+import { SafeModeBanner } from '@/features/device/banners/SafeModeBanner'
 import { useAppInfo } from '@/features/device/app-info'
 import { FirmwarePage } from '@/features/firmware-update/FirmwarePage'
 

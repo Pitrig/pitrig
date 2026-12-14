@@ -2,7 +2,7 @@ import { documentsDiffering } from '@shared/configuration-documents'
 import { t } from '@shared/ui-text'
 import { saveConfigurationFile } from '@/features/configuration/configuration-actions'
 import { useDeviceStore } from '@/features/device/device-store'
-import { saveDraftToBoard } from '@/features/device/save-to-board-store'
+import { saveDraftToBoard } from '@/features/device/save/save-to-board-store'
 import { showNotice } from './notice-store'
 
 const SOURCE = 'file-save'

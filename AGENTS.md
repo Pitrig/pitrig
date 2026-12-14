@@ -95,7 +95,7 @@ Modules should be initialized from configuration.
 ## Compatibility
 
 Releases meet in the field: a board is updated after its configurator, the
-macOS configurator does not update itself, SimHub keeps the old plugin until it
+macOS configurator is no longer released and stays old, SimHub keeps the old plugin until it
 restarts, and a board can roll back to the image in its other slot.
 
 So a change to the configuration schema, the telemetry catalog, or what the

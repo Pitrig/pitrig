@@ -4,6 +4,7 @@ import { clamp } from '../editor/placement'
 import type { ScaleSubject } from '../editor/geometry-commands'
 import type { CanvasTool } from '../editor/store'
 import type { WidgetSelection } from '../dashboard-editor'
+import { t } from '@shared/ui-text'
 
 export interface PreviewLayer {
   configuration: WidgetConfiguration
@@ -60,7 +61,7 @@ export function visibleSlotPage(
 export function actionLabel(action: WidgetAction | undefined): string {
   if (!action || action.type === 'none') return ''
   if (action.type === 'goto_screen') return `→ ${action.screen ?? ''}`
-  return action.type === 'next_screen' ? '→ next' : '→ prev'
+  return action.type === 'next_screen' ? t('canvas.canvasGeometry.arrowNext') : t('canvas.canvasGeometry.arrowPrevious')
 }
 
 
@@ -117,6 +118,16 @@ export function marqueeBounds(marquee: Marquee): Placement {
   }
 }
 
+export function covers(outer: Placement | undefined, inner: Placement): boolean {
+  return (
+    outer !== undefined &&
+    inner.x >= outer.x &&
+    inner.y >= outer.y &&
+    inner.x + inner.width <= outer.x + outer.width &&
+    inner.y + inner.height <= outer.y + outer.height
+  )
+}
+
 export function containerAt(
   layers: readonly PreviewLayer[],
   placements: ReadonlyMap<string, Placement>,
@@ -130,16 +141,7 @@ export function containerAt(
     const id = layer.configuration.id
     if (!id || excluded.has(id) || locked[id] || hidden[id]) continue
     if (layer.configuration.type !== 'shape' && layer.configuration.type !== 'slot') continue
-    const container = placements.get(id)
-    if (!container) continue
-    if (
-      box.x >= container.x &&
-      box.y >= container.y &&
-      box.x + box.width <= container.x + container.width &&
-      box.y + box.height <= container.y + container.height
-    ) {
-      found = id
-    }
+    if (covers(placements.get(id), box)) found = id
   }
   return found
 }

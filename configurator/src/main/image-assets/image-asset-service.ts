@@ -33,7 +33,7 @@ const THUMBNAIL_EDGE_PX = 192
 const kImages: AssetKind = {
   sessionKey: 'imageAssets',
   dialogTitle: t('images.imageAssetService.selectImageSource'),
-  dialogButton: t('firmware.firmwareUpdateService.selectImage'),
+  dialogButton: t('images.imageAssetService.selectPicture'),
   filters: [{ name: t('images.dialog.filter'), extensions: ['png', 'jpg', 'jpeg', 'bmp'] }],
   extensions: ['.png', '.jpg', '.jpeg', '.bmp'],
   wrongExtension: t('images.imageAssetService.selectAPngJpegOr'),
@@ -189,7 +189,7 @@ export class ImageAssetService extends AssetServiceBase {
     } catch (error) {
       const cancelled = operation.signal.aborted
       const message =
-        error instanceof Error ? error.message : 'The image upload failed for an unknown reason.'
+        error instanceof Error ? error.message : t('common.unknownError')
       report({ stage: cancelled ? 'cancelled' : 'error', completed: 0, total: 0, message })
       return failure(cancelled ? 'cancelled' : 'device_error', message)
     } finally {

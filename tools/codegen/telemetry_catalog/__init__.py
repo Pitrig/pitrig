@@ -14,5 +14,5 @@ OUTPUTS = {
     ROOT / "configurator/src/shared/telemetry-catalog.ts": "typescript",
     ROOT / "configurator/src/shared/simhub-data.ts": "simhub_typescript",
     ROOT / "docs/telemetry-catalog.md": "markdown",
-    ROOT / "simhub/plugin/Pitrig.SimHub/TelemetryCatalog.g.cs": "csharp",
+    ROOT / "simhub/plugin/Pitrig.SimHub/Generated/TelemetryCatalog.g.cs": "csharp",
 }

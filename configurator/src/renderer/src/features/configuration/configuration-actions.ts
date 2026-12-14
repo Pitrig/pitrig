@@ -5,7 +5,7 @@ import { bridgeErrorMessage, operationErrorMessage } from '@/features/device/bri
 import { useDashboardEditorStore } from '@/features/configuration/dashboard-editor'
 import { dashboardForSave } from '@/features/configuration/editor/template-settings-focus'
 import { formatConfiguration, useDeviceStore } from '@/features/device/device-store'
-import { hasUnsavedWork } from '@/features/device/unsaved-work'
+import { hasUnsavedWork } from '@/features/device/draft/unsaved-work'
 import { validateConfigurationDocument } from '@shared/configuration-validate'
 import { newerDocumentsReason } from '@shared/newer-documents'
 import {
@@ -17,6 +17,7 @@ import {
   type PitrigBoardId
 } from '@shared/device'
 import type { DeviceDisplayPanel } from '@shared/display-panel'
+import type { DisplayRotation } from '@shared/display-rotation'
 import {
   transferConfiguration,
   type LayoutFit,
@@ -77,7 +78,7 @@ export async function saveConfigurationFile(): Promise<ActionFeedback | undefine
     if (!result.ok) return { kind: 'error', message: result.error.message }
     if (!result.value.saved) return undefined
     useDeviceStore.getState().markDraftWritten(draft, result.value.fileName)
-    return { kind: 'success', message: `${result.value.fileName ?? 'Configuration'} saved.` }
+    return { kind: 'success', message: result.value.fileName ? t('dashboard.configurationActions.fileNameSaved', { fileName: result.value.fileName }) : t('dashboard.configurationActions.configurationSaved') }
   } catch (error) {
     return { kind: 'error', message: bridgeErrorMessage(error) }
   }
@@ -151,7 +152,7 @@ const NO_DISPLAY = { width: 0, height: 0 }
 
 function sizeLabel(size: { width: number; height: number }): string {
   return size.width === 0 || size.height === 0
-    ? 'a board with no display'
+    ? t('dashboard.configurationActions.aBoardWithNoDisplay')
     : `${size.width} × ${size.height}`
 }
 
@@ -184,9 +185,16 @@ export async function setDisplayPanel(panel: DeviceDisplayPanel): Promise<Action
   )
 }
 
+export async function setDisplayRotation(rotation: DisplayRotation): Promise<ActionFeedback | undefined> {
+  if (!(await confirmAction(t('firmware.displayRotation.confirm')))) return undefined
+  return run('display rotation', () => window.pitrig.setDisplayRotation({ rotation }), () =>
+    t('firmware.displayRotation.switched')
+  )
+}
+
 export async function restartBoard(): Promise<ActionFeedback | undefined> {
   if (!(await confirmAction(t('dashboard.configurationActions.restartTheConnectedPitrigBoard')))) return undefined
-  return run('reboot', () => window.pitrig.rebootDevice(), () => 'Board is restarting.')
+  return run('reboot', () => window.pitrig.rebootDevice(), () => t('dashboard.configurationActions.boardIsRestarting'))
 }
 
 async function run<T>(

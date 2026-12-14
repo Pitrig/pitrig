@@ -3,7 +3,7 @@ import { useTemplateSettingsStore } from '@/features/configuration/editor/templa
 import { useEditorPanelStore } from '@/features/configuration/editor/panel-store'
 import { usePreviewAssetStore } from '@/features/configuration/preview/preview-assets'
 import { useDeviceStore } from '@/features/device/device-store'
-import { hasUnsavedWorkOutsideDashboard } from '@/features/device/unsaved-work'
+import { hasUnsavedWorkOutsideDashboard } from '@/features/device/draft/unsaved-work'
 import { useImageLibraryStore } from '@/features/image-assets/image-library-store'
 import { adoptDashboard } from '@/features/templates/adopt-dashboard'
 import type { DashboardOpenReport, OpenedDashboard } from '@shared/dashboard-files'

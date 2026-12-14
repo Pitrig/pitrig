@@ -3,7 +3,7 @@ import { PITRIG_BOARD_IDS, type PitrigBoardId } from '../../shared/device'
 import {
   parseDeviceConfigurationValue,
   parseWidgetFragment
-} from '../device/configuration-json'
+} from '../device/protocol/configuration-json'
 import {
   MAXIMUM_TEMPLATE_DESCRIPTION,
   MAXIMUM_TEMPLATE_NAME,

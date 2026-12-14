@@ -91,12 +91,17 @@ mapping's `unit_property` names the property that carries that unit, and the plu
 into the catalog unit through the `local_units` table, sending an unknown unit empty. SimHub's
 rounding sets the step: 0.01 bar is about 0.15 psi, so SimHub set to psi gives the finest pressure.
 
-With **Lovely Plugin data** on, a field whose mapping lists `teamlinq` sources
-reads them first and falls back to its own source when they hold nothing, zero included ([ADR 0052](adr/0052-teamlinq-field-source.md)).
+While SimHub has loaded the Lovely Plugin, its TeamLINQ values and Pitrig's own are two sources, and the
+**Primary source** setting picks which one a field reads first; the other fills in only where the first holds
+nothing, zero included for TeamLINQ ([ADR 0052](adr/0052-teamlinq-field-source.md)). The fuel figures follow
+the source of the fuel per lap, and the lap estimate, the delta and its status the source of the estimate.
+The laps left are always Pitrig's own, as the fuel figures count the same laps.
 The lap estimate and delta, with the delta's status, the fuel left in laps and time and the tyre
 temperature grades are computed from the same values. SimHub's session estimate counts only once
 the session has a best lap.
-The Settings tab says where these values come from now; while SimHub has not loaded the Lovely Plugin it offers the download instead of the switch.
+The Settings tab says which source comes first; while SimHub has not loaded the Lovely Plugin it offers the download instead of the choice.
+
+While a penalty is active, a new one drops `session.penalty.active` for 500 ms, so a page closed by a button opens again.
 
 Damage, weather, the track's grip, electronics, energy and penalties come from
 each game's own data where SimHub's generic data has nothing
@@ -109,17 +114,17 @@ SimHub's reader structures and want a live session to confirm. AC EVO reads each
 tread left to right, so a left wheel's inner edge is its right one and a right
 wheel's its left one.
 
-A field with no single property is computed in `Computed.cs` and the classes
-beside it, named by the mapping's `computed` key: the gaps come from
+A field with no single property is computed in `Telemetry/Computed.cs` and the
+classes in the folders beside it, named by the mapping's `computed` key: the gaps come from
 SimHub's leaderboard, and so do the class position, the class position of the
 player's row, and the places gained, that row's starting position less its
 current one. Outside a race the gaps are best-lap differences, because SimHub's
 race gaps mean nothing in practice. The standings fields read the same
 leaderboard, overall and within the player's class: the leader, the car one place
 ahead (empty when that is the leader) and the one behind, each with its position,
-surname in capitals, car and class, a class ranked by its fastest best lap, and
+surname in capitals, car and class, a class ranked by its fastest best lap once every class has one, before that by its leading car's place, and
 the gap to the leader in seconds or whole laps. The optimal lap sums the
-session's best sectors, and LMU's laps on virtual energy divide what is left by
+session's best sectors, in LMU without TeamLINQ the best of each from valid laps, and LMU's laps on virtual energy divide what is left by
 the mean use of the last three laps clear of the pits.
 
 The track map's outline is SimHub's own record of the track: one recorded on
@@ -132,26 +137,32 @@ come from SimHub's leaderboard, lapped and lapping only in a race
 ([ADR 0043](adr/0043-track-map.md)). A track SimHub has no record of — every AC
 EVO track — shows the cars on a ring.
 
-The position comes from SimHub's leaderboard, the fuel time is SimHub's
-`Fuel_RemainingTime`, and the laps left in a race over laps SimHub's
-`RemainingLaps` (iRacing's own count there). The distance remaining is the track
-length times the part of the lap still ahead, on a rally stage the distance to the finish. A lap is invalid by ACC's and F1's
-own flags, in iRacing from any moment off the track outside a race until the lap
+The position comes from SimHub's leaderboard. The distance remaining is the track
+length times the part of the lap still ahead, on a rally stage the distance to the finish. A lap is invalid by F1's own flag,
+in ACC by its own flag or by the player's car in ACC's broadcast data, which alone marks a lap in
+a race, in iRacing from any moment off the track outside a race until the lap
 count changes, and elsewhere only when SimHub's flag says so; with no flag it is
-unknown. A finished lap is invalid when any moment of it was, judged before the
-line, because ACC restarts the lap timer and clears its flag a few frames before
-it counts the lap. A session runs on time by iRacing's own flag, elsewhere when time is left
-and there is no lap limit. The estimated lap time is the tracker's session-best
+unknown. A lap stays invalid from the moment it is marked, and a finished lap is invalid when
+any moment of it was, judged before the line, because ACC restarts the lap timer and clears its
+flag a few frames before it counts the lap. A mark still set as a lap begins counts for that lap
+in ACC, in LMU and from TeamLINQ only if it is still set five seconds in. A session runs on time by iRacing's own flag, elsewhere when time is left
+and there is no lap limit, and stays so once its clock has run out; a limit of 1000 laps or more
+counts as none. The chequered flag counts when it turns on, in a race only after the first
+completed lap, and stays shown until the session changes. The player has finished on the last lap
+of a race over laps, at a line crossed after the flag, or at a line where the flag turns on within
+half a second, unless another car leads, has not finished and crosses the line in that half second,
+which makes the flag its finish; in a timed session only at a line crossed after the clock ran out.
+Without a flag the player is not taken as finished, and the laps left stay at 1. The estimated lap time is the tracker's session-best
 estimate and the live delta that estimate less the personal best, both empty
 without them; their colour grades a time to the millisecond against the personal
 best and the fastest lap of the player's class, and the last lap's colour reads
 invalid when that lap was. The sector times show this lap's finished sectors, the
 running sector live and the sectors still to come from the last lap, and hold the
-finished lap for five seconds after the line, graded the same way against the
+finished lap for six seconds after the line, graded the same way against the
 session's best splits, with LMU's sectors from its own scoring. A lap timer that
 starts above zero holds a time from before the lap, as ACC's does between the
 green flag and the line at a rolling start: the running sector shows it as the
-game sends it, and the laps remaining count the lap as not begun until it restarts. The last lap's delta to
+game sends it, and the laps left measure that lap by the place on it. The last lap's delta to
 the personal best is, on a lap that set it, its gain over the previous best. The plugin works
 out the fuel to finish, the fuel to add with the fuel margin on top and at most
 what the tank still takes, and the pit call: the fuel left at the line, less the
@@ -166,24 +177,47 @@ a damage unit, per zone and for the whole bodywork, which ACC's fifth zone sums;
 the factor is a community figure still to be checked against the pit menu. The hit
 counter grows whenever the zones, SimHub's damage maximum or iRacing's repair time
 rise by half a unit or more, counts rises less than a second apart as one hit, and
-never goes back, so only its changes mean anything.
+starts again at 0 each session, so only its changes mean anything.
 Brake pad and disc life are ACC's and AC EVO's thickness against new parts, 29 mm
 and 32 mm, so 0 % is worn through; neither game reports a worn limit, AC EVO
 reports metres, and both read 0 until the car is live.
 The plugin's tyre,
 pressure and brake averages take a sample every three seconds outside the pits,
-keep as many as the chosen laps hold at the best lap over three seconds, and last
-until SimHub restarts; LMU's tyre temperature blends the carcass and inner layers.
+keep as many as the chosen laps hold at the best lap over three seconds, and start
+again each session; without TeamLINQ, LMU's whole-tyre temperature is the inner layer's mean.
 The working tyre temperature is the middle of the tread, else that tyre temperature,
 which in ACC is the core: ACC reports no inner, middle or outer temperature and no
 tyre wear. Tyre pressure, tyre wear, brake temperature and the fuel level and
 percentage read as missing while the game reports 0, which it does at a session
 start.
-The laps left in a timed session run on the best lap, else the last lap clear of
-the pit lane, else the all-time best. The fuel figures cover those laps less the
-part of the current lap already driven, and only the rest of that lap once the
-time has run out. The Settings tab's fuel margin and averages start
-from the defaults the mapping's `parameters` name.
+The laps left count the lap in progress: in a race over laps the lap limit less the laps done,
+iRacing's own count there. In a timed race, once another car has led for a second and has done two
+laps, its finish is its laps at its last line plus the laps its best lap needs for the time then
+left — the faster of SimHub's best lap and its own lap timed between two of its lines — and the
+player's finish is the next line after it, by the whole laps between the two cars taken at each of
+the player's lines. Otherwise the laps come from the time left and the best lap, else the last
+clean lap — clear of the pit lane, valid and timed from its start — else the all-time best, with
+one lap more in a race unless the player leads, as the leader can cross the line up to a lap after
+the clock. In a race's first two laps the all-time best comes first, as the start makes the first
+lap slow. The laps left are 1 once the leader has crossed the line after the clock or the flag
+shows, and 0 once the player has finished; a session with neither a time nor a lap limit has none,
+and so does a timed race before its start while the lap timer already runs, as in ACC's wait in the
+pits, and always in Assetto Corsa, whose clock then still holds the wait before the race. Before
+the start the car's place counts back from the start line. The fuel figures cover the reserve laps
+and the distance to the player's finish — the laps left less the part of the current lap driven, by
+the lap timer once it runs from the line, else by the place on the lap — and are 0 once the player
+has finished, when the pit call is also off; an iRacing race over laps takes iRacing's count as it
+is. That distance and the leader's place hold a jump of more than a quarter lap for one second of
+game time, so the place, the timer and the count moving a few frames apart at the line do not move
+them. When the time left rises more than 5 s beyond the game time, or falls more than 5 s faster
+than real time, as in a replay seek, the leader tracking starts afresh, and a clock that has run
+out takes the moment it ran out from the time left. Fuel laps are the fuel over the fuel per lap,
+whichever source gives it, and fuel time those laps times the last clean lap, else the session's
+best lap; both are empty while the fuel per lap is under 0.1 l (0.03 US gal), and SimHub's own
+`Fuel_RemainingLaps` and `Fuel_RemainingTime` show only while no source has a fuel per lap. In a
+race the fuel figures stay empty until the player's first lap is done, as the fuel per lap from
+SimHub and from TeamLINQ alike is far off right after the start. The Settings tab's fuel margin and
+averages start from the defaults the mapping's `parameters` name.
 
 ## Buttons
 
@@ -193,10 +227,10 @@ The plugin adds `Button1` to `Button16` and `SwitchPosition1` to
 document's `inputs` names the inputs behind each logical button and switch
 position ([ADR 0038](adr/0038-pc-buttons-drive-the-board.md)); the plugin keeps
 it, and the actions of `dashboard.controls`, from the last read of each board.
-Each board hears only the inputs its own wiring names; a board with no wiring
-hears every board's. A bit of `input.buttons` is set, for that board, while a
-named input or an action is held, and a
-press shorter than 60 ms still lasts 60 ms on the board. SimHub fires an action
+Each board hears only the inputs its own wiring names; a board with no wiring,
+not even a key of its own (`board:…`), hears every board's. A bit of
+`input.buttons` is set, for that board, while a named input or an action is
+held, and a press shorter than 60 ms still lasts 60 ms on the board. SimHub fires an action
 from an event or its web API without a release, so an action counts as held
 only while some input is down, and as a tap otherwise. `input.switch` keeps the
 last position pressed. A dashboard with `controls` is sent both, and
