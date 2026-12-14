@@ -44,15 +44,23 @@ banner.
   `simhub/plugin/Pitrig.SimHub/Generated/TelemetryCatalog.g.cs`. Regenerate all consumers
   together. Every field names its wire id (a wheel family names one per wheel in
   `wire_ids`); `telemetry/released_wire_ids.json` lists every id a release has
-  sent, and the run fails when one of them is missing or names another field, so
-  a new field takes an id that is in neither. `telemetry/telemetry_catalog_v1.json`
-  and `simhub_generic_mappings_v1.json` are the released catalog, frozen: the
-  plugin serves a board on an earlier schema from them, an entry each marked
-  `FieldBoards.V1`, `V2` or `Both`, and a field that kept its wire id under
-  another name names its old one with `released_as`. `label_sets` and
+  sent and, for the ids boards on field tables receive, the form they got: type,
+  unit, text (`format`, or a derived field's rule over its source's wire id) and
+  a coded field's word for each code. The run fails when a released id names
+  another field or changes form, so a new field takes an id that is in neither
+  and a changed one a new name (ADR 0051); a code may be added, and
+  `tools/release.py prepare` records it with a release's new ids.
+  `telemetry/telemetry_catalog_v1.json` and `simhub_generic_mappings_v1.json` are
+  the released catalog, frozen: the plugin serves a board on an earlier schema
+  from them, an entry each marked `FieldBoards.V1`, `V2` or `Both`.
+  `telemetry/frozen_v1.json` holds their digests and the last release whose
+  boards use them, and every id released up to that release must be in them. A
+  field that kept its wire id under another name names its old one with
+  `released_as`. `label_sets` and
   `quantities` are the words of coded fields and the unit conversions the
   configurator writes into a document. The mappings' `profile.link` block is the wire contract shared by
-  the plugin and the configurator, and a field the plugin works out names its C#
+  the plugin and the configurator, its `field_tables_schema` one of the schemas
+  `configuration/released_schemas.json` lists as released, and a field the plugin works out names its C#
   computation with `computed`; mappings hold no formulas. A mapping's `games`
   lists which tracked games send the field and gives a game its raw
   `GameRawData` source, which the plugin reads for the current game (ADR 0039);

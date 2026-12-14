@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from . import SCHEMA_SOURCE
+from . import RELEASED_SCHEMAS_SOURCE
 from .constants import (
     CANONICAL_NAME_CAPACITY,
     CATEGORY_LABELS,
@@ -160,9 +160,12 @@ def validate_link(link: dict[str, Any], frozen: bool) -> None:
         fail("telemetry link keyframe interval must be between 100 and 10000 ms")
     if frozen:
         return
-    schema = json.loads(SCHEMA_SOURCE.read_text(encoding="utf-8"))["schema_version"]
-    if not 1 <= link["field_tables_schema"] <= schema:
-        fail("telemetry link field_tables_schema must name a released configuration schema")
+    released = json.loads(RELEASED_SCHEMAS_SOURCE.read_text(encoding="utf-8"))
+    if str(link["field_tables_schema"]) not in released:
+        fail(
+            "telemetry link field_tables_schema must name a configuration schema a release has "
+            f"shipped, as {RELEASED_SCHEMAS_SOURCE.name} lists them"
+        )
 
 
 def validate_field(field: dict[str, str]) -> None:
