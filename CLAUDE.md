@@ -52,8 +52,9 @@ python3 tools/check_debug_isolation.py --check
 python3 tools/check_pinned_dependencies.py
 ```
 
-Generators run from the repository root; the six names are in `.claude/rules/codegen.md`. The
-configurator has no test runner, and no test suites are added (AGENTS.md).
+Generators run from the repository root; the six names are in `.claude/rules/codegen.md`. Tests
+are few and guard only what must survive a release; AGENTS.md "Testing" says when one may be added
+and with which tools. They run locally and in the release workflow, not on every push.
 
 ## Configuration is three documents
 

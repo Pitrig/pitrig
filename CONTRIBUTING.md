@@ -21,7 +21,8 @@ The working agreement for style and structure is [AGENTS.md](AGENTS.md). The sho
 - Roughly 300 lines a file. When a change pushes a file past that, split it along a natural seam as
   part of the same change.
 - Never hand-edit a generated file. Five generators own their outputs; run them instead.
-- No automated test files. Changes are validated through firmware builds, the static checks below
+- Tests only where the Testing rule in AGENTS.md allows them: few, fast, and guarding what must
+  survive a release. Everything else is validated through firmware builds, the static checks below
   and hardware verification.
 - C++20, `.clang-format` Google style, 100 columns, two-space indent, LF, final newline.
 

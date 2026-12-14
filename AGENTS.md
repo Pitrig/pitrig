@@ -244,10 +244,27 @@ Explain important design decisions in the final response.
 
 ## Testing
 
-Do not add automated test files or test suites to this repository.
+Tests are few and fast. Add a test only when all three hold:
 
-Validate changes through firmware builds, static checks and manual or hardware
-verification as appropriate.
+- it guards what must survive a release: a configuration, file or template the
+  previous release saved, or what the configurator, the plugin and a board send
+  each other (the mixes under Compatibility);
+- no static check and no generator `--check` can see the failure;
+- it runs in seconds on a developer's computer and on Linux, without a board, a
+  game or SimHub.
+
+A bug fixed in that area adds its case to an existing test, not a new test. A
+test takes its data from the previous release's git tag where it can, not from
+stored copies.
+
+Tests use only tools the project already has: `node:test` and `node:assert`,
+with the configurator's TypeScript loaded through its Vite; the Python standard
+library; the host C++ compiler and CMake for firmware code. No test framework,
+mock library, snapshot or coverage target is added.
+
+Tests run locally with the other checks and once more in the release workflow,
+not on every push. Validate everything else through firmware builds, static
+checks and manual or hardware verification as appropriate.
 
 ---
 
