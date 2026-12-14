@@ -18,7 +18,7 @@ namespace Pitrig.SimHub
         Released
     }
 
-    internal sealed class BoardSession : ILineSink
+    internal sealed partial class BoardSession : ILineSink
     {
         private const int PollMs = 5;
         private const int IdleMs = 250;
@@ -266,37 +266,6 @@ namespace Pitrig.SimHub
         {
             var until = clock.ElapsedMilliseconds + milliseconds;
             while (!stopping && clock.ElapsedMilliseconds < until) wake.WaitOne(PollMs);
-        }
-
-        private List<string> ReadLines()
-        {
-            lines.Clear();
-            int count;
-            while ((count = serial.Read(input)) > 0) assembler.Feed(input, count, lines);
-            return lines;
-        }
-
-        private void Send(string text)
-        {
-            Append(text);
-            Flush();
-        }
-
-        private void Append(string text)
-        {
-            var count = Encoding.ASCII.GetByteCount(text);
-            if (length + count > output.Length) Flush();
-            length += Encoding.ASCII.GetBytes(text, 0, text.Length, output, length);
-        }
-
-        private void Flush()
-        {
-            if (length == 0) return;
-            var started = clock.Elapsed.TotalMilliseconds;
-            serial.Write(output, length);
-            PluginTrace.Write(PortName, length, clock.Elapsed.TotalMilliseconds - started);
-            Interlocked.Add(ref bytesSent, length);
-            length = 0;
         }
 
         private void SetState(BoardState next)

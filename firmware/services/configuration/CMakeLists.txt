@@ -23,6 +23,7 @@ idf_component_register(
        "src/validation/value_rules.cpp"
        "src/validation/widget_validator.cpp"
        "src/validation/widget_validator_types.cpp"
+       "src/configuration_records.cpp"
        "src/configuration_service.cpp"
        "src/display_panel.cpp"
        "src/display_rotation.cpp"
