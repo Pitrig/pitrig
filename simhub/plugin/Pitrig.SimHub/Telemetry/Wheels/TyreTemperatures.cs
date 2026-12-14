@@ -6,11 +6,17 @@ namespace Pitrig.SimHub
     internal static class TyreTemperatures
     {
         private const string Lmu = "LMU";
+        private const string Ac = "AssettoCorsa";
+        private const string AcEvo = "AssettoCorsaEVO";
         private const string LmuWheel = "DataCorePlugin.GameRawData.CurrentPlayerTelemetry.mWheels0";
         private const string LmuLayer = ".mTireInnerLayerTemperature";
+        private const string LmuSurface = ".mTemperature";
+        private const string AcTread = "DataCorePlugin.GameRawData.Physics.TyreTemp";
+        private const string EvoTyre = "DataCorePlugin.GameRawData.Graphics.tyre_";
         private const double KelvinOffset = 273.15;
 
         private static readonly string[] SharedTemperatures = { "Tyres.TempFL", "Tyres.TempFR", "Tyres.TempRL", "Tyres.TempRR" };
+        private static readonly string[] EvoCorners = { "lf", "rf", "lr", "rr" };
 
         private static readonly Dictionary<FieldComputation, int> Wheels = new Dictionary<FieldComputation, int>
         {
@@ -28,14 +34,24 @@ namespace Pitrig.SimHub
             { FieldComputation.TyreTemperatureWorkingRearRight, 3 }
         };
 
+        private static readonly Dictionary<FieldComputation, int> SurfaceWheels = new Dictionary<FieldComputation, int>
+        {
+            { FieldComputation.TyreTemperatureSurfaceFrontLeft, 0 },
+            { FieldComputation.TyreTemperatureSurfaceFrontRight, 1 },
+            { FieldComputation.TyreTemperatureSurfaceRearLeft, 2 },
+            { FieldComputation.TyreTemperatureSurfaceRearRight, 3 }
+        };
+
         public static bool Covers(FieldComputation computation)
         {
-            return Wheels.ContainsKey(computation) || WorkingWheels.ContainsKey(computation);
+            return Wheels.ContainsKey(computation) || WorkingWheels.ContainsKey(computation) ||
+                SurfaceWheels.ContainsKey(computation);
         }
 
         public static double? Live(TelemetryState state, FieldComputation computation)
         {
             if (state.Status == null) return null;
+            if (SurfaceWheels.TryGetValue(computation, out var surface)) return Surface(state, surface);
             return WorkingWheels.TryGetValue(computation, out var wheel)
                 ? Working(state, wheel)
                 : Reading(state, Wheels[computation]);
@@ -58,15 +74,46 @@ namespace Pitrig.SimHub
         public static double? Reading(TelemetryState state, int wheel)
         {
             if (state.GameName != Lmu) return Generic(state.Status, wheel);
-            var left = Layer(state, wheel, "01");
-            var centre = Layer(state, wheel, "02");
-            var right = Layer(state, wheel, "03");
+            return Mean(state, wheel, LmuLayer);
+        }
+
+        private static double? Surface(TelemetryState state, int wheel)
+        {
+            switch (state.GameName)
+            {
+                case Lmu:
+                    return Mean(state, wheel, LmuSurface);
+                case Ac:
+                    var index = "0" + (wheel + 1);
+                    return Tread(state, AcTread + "I" + index, AcTread + "M" + index, AcTread + "O" + index);
+                case AcEvo:
+                    var tyre = EvoTyre + EvoCorners[wheel] + ".tyre_temperature_";
+                    return Tread(state, tyre + "left", tyre + "center", tyre + "right");
+                default:
+                    return null;
+            }
+        }
+
+        private static double? Tread(TelemetryState state, string left, string centre, string right)
+        {
+            var celsius = Average(Raw(state, left), Raw(state, centre), Raw(state, right));
+            return celsius > 0 ? Local(celsius.Value + KelvinOffset, state.Status) : celsius;
+        }
+
+        private static double? Mean(TelemetryState state, int wheel, string member)
+        {
+            return Average(Layer(state, wheel, member, "01"), Layer(state, wheel, member, "02"),
+                Layer(state, wheel, member, "03"));
+        }
+
+        private static double? Average(double? left, double? centre, double? right)
+        {
             return left > 0 && centre > 0 && right > 0 ? (left + centre + right) / 3 : 0;
         }
 
-        private static double? Layer(TelemetryState state, int wheel, string point)
+        private static double? Layer(TelemetryState state, int wheel, string member, string point)
         {
-            var kelvin = Raw(state, LmuWheel + (wheel + 1) + LmuLayer + point);
+            var kelvin = Raw(state, LmuWheel + (wheel + 1) + member + point);
             return kelvin > 0 ? Local(kelvin.Value, state.Status) : (double?)null;
         }
 

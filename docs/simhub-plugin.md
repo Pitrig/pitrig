@@ -185,6 +185,8 @@ The plugin's tyre,
 pressure and brake averages take a sample every three seconds outside the pits,
 keep as many as the chosen laps hold at the best lap over three seconds, and start
 again each session; without TeamLINQ, LMU's whole-tyre temperature is the inner layer's mean.
+The surface temperature is the mean of the tread's three surface readings in LMU, AC and AC EVO;
+ACC reports none, and iRacing's three are carcass readings taken in the pits.
 The working tyre temperature is the middle of the tread, else that tyre temperature,
 which in ACC is the core: ACC reports no inner, middle or outer temperature and no
 tyre wear. Tyre pressure, tyre wear, brake temperature and the fuel level and

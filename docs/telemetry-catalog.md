@@ -2,7 +2,7 @@
 
 This file is generated from `telemetry/telemetry_catalog.json`. It documents the bounded, protocol-neutral fields accepted by Pitrig. It does not define SimHub property formulas or game-specific source mappings.
 
-Catalog version: 1. Fields: 330. Static limit: 350.
+Catalog version: 1. Fields: 334. Static limit: 350.
 
 Games lists which of the games the SimHub plugin reads per game send a field; `any` is every game SimHub reports it for.
 
@@ -416,6 +416,10 @@ Games lists which of the games the SimHub plugin reads per game send a field; `a
 | `tyre.front_right.temperature_outer` | `43` | `float32` | `celsius` | `slow` | `optional` | any | Outer tyre temperature at the front-right wheel. |
 | `tyre.rear_left.temperature_outer` | `44` | `float32` | `celsius` | `slow` | `optional` | any | Outer tyre temperature at the rear-left wheel. |
 | `tyre.rear_right.temperature_outer` | `45` | `float32` | `celsius` | `slow` | `optional` | any | Outer tyre temperature at the rear-right wheel. |
+| `tyre.front_left.temperature_surface` | `Ja` | `float32` | `celsius` | `slow` | `game_specific` | AC, AC EVO, LMU | Mean surface temperature across the tread of the front-left tyre. |
+| `tyre.front_right.temperature_surface` | `Jb` | `float32` | `celsius` | `slow` | `game_specific` | AC, AC EVO, LMU | Mean surface temperature across the tread of the front-right tyre. |
+| `tyre.rear_left.temperature_surface` | `Jc` | `float32` | `celsius` | `slow` | `game_specific` | AC, AC EVO, LMU | Mean surface temperature across the tread of the rear-left tyre. |
+| `tyre.rear_right.temperature_surface` | `Jd` | `float32` | `celsius` | `slow` | `game_specific` | AC, AC EVO, LMU | Mean surface temperature across the tread of the rear-right tyre. |
 | `tyre.front_left.carcass_temperature` | `46` | `float32` | `celsius` | `slow` | `game_specific` | ACC, AC | Tyre carcass temperature at the front-left wheel. |
 | `tyre.front_right.carcass_temperature` | `47` | `float32` | `celsius` | `slow` | `game_specific` | ACC, AC | Tyre carcass temperature at the front-right wheel. |
 | `tyre.rear_left.carcass_temperature` | `48` | `float32` | `celsius` | `slow` | `game_specific` | ACC, AC | Tyre carcass temperature at the rear-left wheel. |
