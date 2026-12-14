@@ -23,11 +23,12 @@ a release says when either applies.
 
 ## Unreleased
 
-Boards need no update. The new tyre surface temperature needs this SimHub plugin, an older one leaves it empty, and configurator 0.6.0 does not open a dashboard that shows it or save to a board that holds one.
+Boards need no update. The new tyre surface temperature needs this SimHub plugin, an older one leaves it empty, and configurator 0.6.0 does not open a dashboard that shows it or save to a board that holds one. The tyre carcass temperature in Le Mans Ultimate needs this plugin too, an older one leaves it empty.
 
 **Added**
 
 - **SimHub plugin.** New field: the tyre surface temperature, the mean across the tread, in Le Mans Ultimate, Assetto Corsa and AC EVO.
+- **SimHub plugin.** The tyre carcass temperature now works in Le Mans Ultimate.
 
 **Changed**
 

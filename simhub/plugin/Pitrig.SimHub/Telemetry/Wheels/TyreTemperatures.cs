@@ -6,11 +6,14 @@ namespace Pitrig.SimHub
     internal static class TyreTemperatures
     {
         private const string Lmu = "LMU";
+        private const string Acc = "AssettoCorsaCompetizione";
         private const string Ac = "AssettoCorsa";
         private const string AcEvo = "AssettoCorsaEVO";
         private const string LmuWheel = "DataCorePlugin.GameRawData.CurrentPlayerTelemetry.mWheels0";
         private const string LmuLayer = ".mTireInnerLayerTemperature";
         private const string LmuSurface = ".mTemperature";
+        private const string LmuCarcass = ".mTireCarcassTemperature";
+        private const string AcCore = "DataCorePlugin.GameRawData.Physics.TyreCoreTemperature0";
         private const string AcTread = "DataCorePlugin.GameRawData.Physics.TyreTemp";
         private const string EvoTyre = "DataCorePlugin.GameRawData.Graphics.tyre_";
         private const double KelvinOffset = 273.15;
@@ -42,16 +45,25 @@ namespace Pitrig.SimHub
             { FieldComputation.TyreTemperatureSurfaceRearRight, 3 }
         };
 
+        private static readonly Dictionary<FieldComputation, int> CarcassWheels = new Dictionary<FieldComputation, int>
+        {
+            { FieldComputation.TyreCarcassTemperatureFrontLeft, 0 },
+            { FieldComputation.TyreCarcassTemperatureFrontRight, 1 },
+            { FieldComputation.TyreCarcassTemperatureRearLeft, 2 },
+            { FieldComputation.TyreCarcassTemperatureRearRight, 3 }
+        };
+
         public static bool Covers(FieldComputation computation)
         {
             return Wheels.ContainsKey(computation) || WorkingWheels.ContainsKey(computation) ||
-                SurfaceWheels.ContainsKey(computation);
+                SurfaceWheels.ContainsKey(computation) || CarcassWheels.ContainsKey(computation);
         }
 
         public static double? Live(TelemetryState state, FieldComputation computation)
         {
             if (state.Status == null) return null;
             if (SurfaceWheels.TryGetValue(computation, out var surface)) return Surface(state, surface);
+            if (CarcassWheels.TryGetValue(computation, out var carcass)) return Carcass(state, carcass);
             return WorkingWheels.TryGetValue(computation, out var wheel)
                 ? Working(state, wheel)
                 : Reading(state, Wheels[computation]);
@@ -89,6 +101,21 @@ namespace Pitrig.SimHub
                 case AcEvo:
                     var tyre = EvoTyre + EvoCorners[wheel] + ".tyre_temperature_";
                     return Tread(state, tyre + "left", tyre + "center", tyre + "right");
+                default:
+                    return null;
+            }
+        }
+
+        private static double? Carcass(TelemetryState state, int wheel)
+        {
+            switch (state.GameName)
+            {
+                case Lmu:
+                    var kelvin = Raw(state, LmuWheel + (wheel + 1) + LmuCarcass);
+                    return kelvin > 0 ? kelvin - KelvinOffset : null;
+                case Acc:
+                case Ac:
+                    return Raw(state, AcCore + (wheel + 1));
                 default:
                     return null;
             }

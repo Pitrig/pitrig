@@ -420,10 +420,10 @@ Games lists which of the games the SimHub plugin reads per game send a field; `a
 | `tyre.front_right.temperature_surface` | `Jb` | `float32` | `celsius` | `slow` | `game_specific` | AC, AC EVO, LMU | Mean surface temperature across the tread of the front-right tyre. |
 | `tyre.rear_left.temperature_surface` | `Jc` | `float32` | `celsius` | `slow` | `game_specific` | AC, AC EVO, LMU | Mean surface temperature across the tread of the rear-left tyre. |
 | `tyre.rear_right.temperature_surface` | `Jd` | `float32` | `celsius` | `slow` | `game_specific` | AC, AC EVO, LMU | Mean surface temperature across the tread of the rear-right tyre. |
-| `tyre.front_left.carcass_temperature` | `46` | `float32` | `celsius` | `slow` | `game_specific` | ACC, AC | Tyre carcass temperature at the front-left wheel. |
-| `tyre.front_right.carcass_temperature` | `47` | `float32` | `celsius` | `slow` | `game_specific` | ACC, AC | Tyre carcass temperature at the front-right wheel. |
-| `tyre.rear_left.carcass_temperature` | `48` | `float32` | `celsius` | `slow` | `game_specific` | ACC, AC | Tyre carcass temperature at the rear-left wheel. |
-| `tyre.rear_right.carcass_temperature` | `49` | `float32` | `celsius` | `slow` | `game_specific` | ACC, AC | Tyre carcass temperature at the rear-right wheel. |
+| `tyre.front_left.carcass_temperature` | `46` | `float32` | `celsius` | `slow` | `game_specific` | ACC, AC, LMU | Tyre carcass temperature at the front-left wheel. |
+| `tyre.front_right.carcass_temperature` | `47` | `float32` | `celsius` | `slow` | `game_specific` | ACC, AC, LMU | Tyre carcass temperature at the front-right wheel. |
+| `tyre.rear_left.carcass_temperature` | `48` | `float32` | `celsius` | `slow` | `game_specific` | ACC, AC, LMU | Tyre carcass temperature at the rear-left wheel. |
+| `tyre.rear_right.carcass_temperature` | `49` | `float32` | `celsius` | `slow` | `game_specific` | ACC, AC, LMU | Tyre carcass temperature at the rear-right wheel. |
 | `tyre.front_left.wear` | `4e` | `float32` | `percent` | `slow` | `optional` | any | Tyre wear at the front-left wheel, empty while the game reports none. |
 | `tyre.front_right.wear` | `4f` | `float32` | `percent` | `slow` | `optional` | any | Tyre wear at the front-right wheel, empty while the game reports none. |
 | `tyre.rear_left.wear` | `4g` | `float32` | `percent` | `slow` | `optional` | any | Tyre wear at the rear-left wheel, empty while the game reports none. |
