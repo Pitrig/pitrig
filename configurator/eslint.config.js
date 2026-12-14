@@ -25,14 +25,13 @@ const noDebugImports = {
 const noSerialImports = {
   group: [
     'serialport',
+    '**/device/serial/*',
+    '!**/device/serial/port-leases',
+    '**/first-install/rom/*',
     '**/device/uploads/asset-upload',
     '**/device/device-connection',
-    '**/device/serial/line-exchange',
     '**/device/link-owner',
-    '**/device/protocol/pitrig-protocol',
-    '**/device/serial/port-opening',
-    '**/device/serial/serial-port-lifecycle',
-    '**/device/serial/serial-request'
+    '**/device/protocol/pitrig-protocol'
   ],
   message:
     'Only src/main/device writes to the serial port, through its LinkOwner, so a board action cannot slip between the steps of another. Call DeviceService instead (ADR 0046).'
