@@ -18,9 +18,10 @@ measurement history of a single decision stays in its ADR (0026, 0027, 0032).
   rate (`fast` 60 Hz, `normal` 10, `slow` and `changes` 1).
 - Some templates named below have left
   `configurator/src/main/templates/bundled/`. Take them from commit `2ca80d1`,
-  the last one that holds them. `ddu-1024` is its 1024 x 600 template with the
-  screens `main`, `times` and `fuel`. The `round-dial-480` figures below measure
-  the design of that commit too; the template has been redrawn since.
+  which holds every one of them. `ddu-1024` is its 1024 x 600 template with the
+  screens `main`, `times` and `fuel`. The `round-dial-480` and `lilygo-lap`
+  figures below measure the designs of that commit too; both templates have been
+  redrawn since.
   `race-ddu` was removed on 2026-11-20; its rows stay as a record only.
 - Each document is applied with `@PR:APPLY`, 3 s are discarded, and 6 s of
   `@PR:DIAG` replies, four a second, are averaged. The battery runs twice, in
