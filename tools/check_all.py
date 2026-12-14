@@ -1,0 +1,147 @@
+#!/usr/bin/env python3
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+CONFIGURATOR = ROOT / "configurator"
+CONTRACT_PATHS = ROOT / "tools" / "contract_paths.json"
+REPORT_LINES = 30
+LISTED_FILES = 8
+CHANGE_SUBJECT = re.compile(r"^(feat|fix)(\([^)]*\))?!?:")
+RELEASE_HEADING = re.compile(r"^## (\S+) — \S+ — firmware \S+$", re.MULTILINE)
+
+
+def python_step(name: str, *arguments: str) -> tuple[str, list[str], Path]:
+    return name, [sys.executable, *arguments], ROOT
+
+
+def steps(release: bool) -> list[tuple[str, list[str], Path]]:
+    found = [
+        python_step("dependencies pinned", "tools/check_pinned_dependencies.py"),
+        python_step("code rules", "tools/check_code_rules.py"),
+        python_step("generated contracts", "-m", "tools.codegen", "--check"),
+        python_step("debug hooks", "tools/check_debug_isolation.py", "--check"),
+    ]
+    if release:
+        found.append(python_step("release prepared", "tools/release.py", "check"))
+    return found + [
+        ("configurator typecheck", ["pnpm", "run", "-s", "typecheck"], CONFIGURATOR),
+        ("configurator lint", ["pnpm", "run", "-s", "lint"], CONFIGURATOR),
+    ]
+
+
+def run(name: str, command: list[str], cwd: Path) -> bool:
+    if cwd == CONFIGURATOR and not (CONFIGURATOR / "node_modules").is_dir():
+        print(f"FAIL {name}: run pnpm install in configurator first")
+        return False
+    started = time.monotonic()
+    try:
+        result = subprocess.run(command, cwd=cwd, capture_output=True, text=True)
+    except FileNotFoundError:
+        print(f"FAIL {name}: {command[0]} is not installed")
+        return False
+    seconds = time.monotonic() - started
+    if result.returncode == 0:
+        print(f"ok   {name} ({seconds:.1f} s)")
+        return True
+    print(f"FAIL {name} ({seconds:.1f} s)")
+    output = (result.stdout + result.stderr).rstrip().splitlines()
+    print("\n".join(f"     {line}" for line in output[-REPORT_LINES:]))
+    return False
+
+
+def git(*arguments: str) -> str | None:
+    result = subprocess.run(["git", *arguments], cwd=ROOT, capture_output=True, text=True)
+    return result.stdout if result.returncode == 0 else None
+
+
+def listed(items: list[str]) -> str:
+    shown = ", ".join(items[:LISTED_FILES])
+    return shown if len(items) <= LISTED_FILES else f"{shown} and {len(items) - LISTED_FILES} more"
+
+
+def contract_parts() -> dict[str, list[str]]:
+    return json.loads(CONTRACT_PATHS.read_text(encoding="utf-8"))
+
+
+def contract_paths_current() -> bool:
+    present = (git("ls-files", "--cached", "--others", "--exclude-standard") or "").splitlines()
+    gone = [
+        prefix
+        for prefixes in contract_parts().values()
+        for prefix in prefixes
+        if not any(path.startswith(prefix) for path in present)
+    ]
+    if gone:
+        print(f"FAIL contract paths: {CONTRACT_PATHS.name} names what is no longer here: {', '.join(gone)}")
+        return False
+    print("ok   contract paths")
+    return True
+
+
+def contract_note(tag: str) -> str | None:
+    changed = set((git("diff", "--name-only", "--no-renames", tag) or "").splitlines())
+    changed |= set((git("ls-files", "--others", "--exclude-standard") or "").splitlines())
+    parts: dict[str, list[str]] = {}
+    for part, prefixes in contract_parts().items():
+        files = sorted(path for path in changed if path.startswith(tuple(prefixes)))
+        if files:
+            parts[part] = files
+    if not parts:
+        return None
+    files = sorted({path for files in parts.values() for path in files})
+    return (
+        f"the contract changed since {tag} in the {', '.join(parts)} ({listed(files)}); before "
+        "the release, check the Compatibility mixes in AGENTS.md that involve them"
+    )
+
+
+def changelog_note(tag: str) -> str | None:
+    log = git("log", "--format=%x00%h %s", "--name-only", f"{tag}..HEAD") or ""
+    missing = []
+    for entry in log.split("\0")[1:]:
+        subject, *files = entry.strip().splitlines()
+        if CHANGE_SUBJECT.match(subject.partition(" ")[2]) and "CHANGELOG.md" not in files:
+            missing.append(subject)
+    if not missing:
+        return None
+    return f"feat and fix commits since {tag} without a CHANGELOG.md line: {listed(missing)}"
+
+
+def last_release_tag() -> str | None:
+    for heading in RELEASE_HEADING.finditer((ROOT / "CHANGELOG.md").read_text(encoding="utf-8")):
+        tag = f"v{heading.group(1)}"
+        if git("rev-parse", "--quiet", "--verify", f"refs/tags/{tag}"):
+            return tag
+    return None
+
+
+def notes() -> list[str]:
+    tag = last_release_tag()
+    if tag is None:
+        return ["the last release's tag is not in this checkout, so nothing was compared with it"]
+    return [note for note in (contract_note(tag), changelog_note(tag)) if note]
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--release", action="store_true")
+    arguments = parser.parse_args()
+    passed = [run(*step) for step in steps(arguments.release)] + [contract_paths_current()]
+    annotation = "::warning::" if os.environ.get("GITHUB_ACTIONS") == "true" else "note: "
+    for note in notes():
+        print(f"{annotation}{note}")
+    if not all(passed):
+        raise SystemExit(1)
+
+
+if __name__ == "__main__":
+    main()

@@ -2,12 +2,13 @@
 
 Changes to Pitrig, newest first.
 
-Each entry is one short line: what changes for the user, without the details.
-It opens with a bold label: `Configurator`, `SimHub plugin`, `Development`,
-`All boards`, `Display boards`, or a board's name, several joined by commas. A
-released heading names its firmware, as in `## 0.3.1 — 2026-11-02 — firmware 0.3.1`.
-The configurator shows a board the entries for it, and its build fails on an
-entry without a known label.
+Each entry is one short line: what changes for the user, without the details,
+under **Added**, **Changed**, **Fixed** or **Removed**. It opens with a bold
+label: `Configurator`, `SimHub plugin`, `Development`, `All boards`,
+`Display boards`, or a board's name, several joined by commas. A released
+heading names its firmware, as in `## 0.3.1 — 2026-11-02 — firmware 0.3.1`. The
+configurator shows a board the entries for it, and its build fails on an entry
+without a known label.
 
 | Number | Source | Governs |
 | --- | --- | --- |
@@ -31,10 +32,13 @@ Boards need no update. The new tyre surface temperature needs this SimHub plugin
 - **SimHub plugin.** The tyre carcass temperature now works in Le Mans Ultimate.
 - **Development.** `tools/release.py` prepares a release, and CI refuses one whose versions, changelog heading or telemetry records are incomplete.
 - **Development.** The telemetry catalog fails when a released field changes its type, unit, text or the word of a code.
+- **Development.** `python3 tools/check_all.py` runs every check of a release and names the contract files and the feat or fix commits without a changelog line since the last release.
+- **Development.** A comment or a file over 300 lines in the firmware, configurator, plugin or tools code now fails the checks.
 
 **Changed**
 
 - **Configurator.** A 0.5.1 dashboard not yet opened in 0.6.0 keeps the old tyre surface temperature as the new field.
+- **Development.** CI runs on named Ubuntu and Windows images and an exact Python.
 
 **Fixed**
 

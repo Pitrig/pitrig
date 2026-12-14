@@ -17,6 +17,7 @@ env:
   NODE_VERSION: '24.22.3'
   PNPM_VERSION: '11.20.0'
   DOTNET_VERSION: '8.0.428'
+  PYTHON_VERSION: '3.15.2'
   SIMHUB_VERSION: '9.13.2'
   SIMHUB_SHA256: '9eeba279cc48bde4aea87671f04b0cecfb2e8c05a7d8b6f5484d229c0ad39589'
   PITRIG_OFFICIAL_BUILD: ${{ github.repository == 'Pitrig/pitrig' && github.ref == 'refs/heads/release' && '1' || '0' }}
@@ -24,18 +25,19 @@ env:
 jobs:
   checks:
     name: Checks
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+          fetch-depth: 0
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
 
       - name: Dependencies pinned
         run: python3 tools/check_pinned_dependencies.py
-
-      - name: Release prepared
-        if: github.ref == 'refs/heads/release'
-        run: python3 tools/release.py check
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
@@ -43,29 +45,17 @@ jobs:
 
       - run: npm install --global pnpm@${{ env.PNPM_VERSION }}
 
-      - name: Generated contracts are current
-        run: |
-          python3 -m tools.codegen.configuration_schema --check
-          python3 -m tools.codegen.telemetry_catalog --check
-          python3 -m tools.codegen.font_catalog --check
-          python3 -m tools.codegen.led_font --check
-          python3 -m tools.codegen.ui_strings --check
-          python3 -m tools.codegen.control_protocol --check
-
-      - name: Debug hooks unchanged
-        run: python3 tools/check_debug_isolation.py --check
-
-      - name: Configurator typecheck and lint
+      - name: Configurator dependencies
         working-directory: configurator
-        run: |
-          pnpm install --frozen-lockfile
-          pnpm run typecheck
-          pnpm run lint
+        run: pnpm install --frozen-lockfile
+
+      - name: All checks
+        run: python3 tools/check_all.py ${{ github.ref == 'refs/heads/release' && '--release' || '' }}
 
   simhub-plugin:
     name: SimHub plugin
     needs: checks
-    runs-on: windows-latest
+    runs-on: windows-2025
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -103,7 +93,7 @@ jobs:
       - name: Build
         shell: pwsh
         run: |
-          $version = node -p "require('./configurator/package.json').version"
+          $version = (Get-Content configurator/package.json -Raw | ConvertFrom-Json).version
           $output = Join-Path $env:RUNNER_TEMP 'simhub-plugin'
           dotnet build simhub/plugin/Pitrig.SimHub/Pitrig.SimHub.csproj -c Release "-p:SimHubPath=C:\simhub" "-p:Version=$version" -o $output
           New-Item -ItemType Directory -Force simhub-plugin | Out-Null
@@ -126,7 +116,7 @@ jobs:
   configurator:
     name: Configurator (Windows)
     needs: [checks, simhub-plugin]
-    runs-on: windows-latest
+    runs-on: windows-2025
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -187,7 +177,7 @@ jobs:
   firmware:
     name: Firmware (${{ matrix.board }})
     needs: checks
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     container: espressif/idf:v6.0.2@sha256:0d8c9773d48a327233f9c1d7c654ff0bcf133ae24503ea2e97a57cfe02b8cb67
     strategy:
       fail-fast: false
@@ -267,13 +257,17 @@ jobs:
     name: Draft release
     needs: [configurator, firmware]
     if: github.ref == 'refs/heads/release'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
@@ -296,7 +290,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          version=$(node -p "require('./configurator/package.json').version")
+          version=$(python3 -c 'import json; print(json.load(open("configurator/package.json"))["version"])')
           firmware=$(cat firmware/version.txt)
           tag="v$version"
           python3 tools/release_notes.py release \

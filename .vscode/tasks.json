@@ -321,13 +321,13 @@
       }
     },
     {
-      "label": "Pitrig: Check Generated Contracts",
-      "detail": "Every generator plus the debug-isolation guard, in --check mode",
+      "label": "Pitrig: Check All",
+      "detail": "Every check tools/check_all.py runs, the same the release run does",
       "type": "shell",
       "command": "/bin/zsh",
       "args": [
         "-lc",
-        "python3 -m tools.codegen.configuration_schema --check && python3 -m tools.codegen.telemetry_catalog --check && python3 -m tools.codegen.font_catalog --check && python3 -m tools.codegen.led_font --check && python3 -m tools.codegen.ui_strings --check && python3 tools/check_debug_isolation.py --check"
+        "python3 tools/check_all.py"
       ],
       "options": {
         "cwd": "${workspaceFolder}"
@@ -347,7 +347,7 @@
       "command": "/bin/zsh",
       "args": [
         "-lc",
-        "python3 -m tools.codegen.configuration_schema && python3 -m tools.codegen.telemetry_catalog && python3 -m tools.codegen.font_catalog && python3 -m tools.codegen.led_font && python3 -m tools.codegen.ui_strings && python3 tools/check_debug_isolation.py"
+        "python3 -m tools.codegen && python3 tools/check_debug_isolation.py"
       ],
       "options": {
         "cwd": "${workspaceFolder}"

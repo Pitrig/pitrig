@@ -18,9 +18,9 @@ The working agreement for style and structure is [AGENTS.md](AGENTS.md). The sho
 
 - Source files carry **no comments**. Name things so the code reads without them; if a line still
   needs explaining, change its shape or add a line to the right document under `docs/`.
-- Roughly 300 lines a file. When a change pushes a file past that, split it along a natural seam as
+- At most 300 lines a file. When a change pushes a file past that, split it along a natural seam as
   part of the same change.
-- Never hand-edit a generated file. Five generators own their outputs; run them instead.
+- Never hand-edit a generated file; `python3 -m tools.codegen` writes them all.
 - Tests only where the Testing rule in AGENTS.md allows them: few, fast, and guarding what must
   survive a release. Everything else is validated through firmware builds, the static checks below
   and hardware verification.
@@ -28,31 +28,28 @@ The working agreement for style and structure is [AGENTS.md](AGENTS.md). The sho
 
 ## Checking your work
 
-Generated contracts and debug isolation, from the repository root:
+Every check the release run makes, from the repository root, once `pnpm install` has run in
+`configurator/`:
 
 ```bash
-python3 -m tools.codegen.configuration_schema --check
-python3 -m tools.codegen.telemetry_catalog --check
-python3 -m tools.codegen.font_catalog --check
-python3 -m tools.codegen.led_font --check
-python3 -m tools.codegen.ui_strings --check
-python3 tools/check_debug_isolation.py --check
+python3 tools/check_all.py
 ```
 
-Drop `--check` to regenerate after you change a generator's source. The configurator:
-
-```bash
-cd configurator && pnpm install && pnpm run typecheck && pnpm run lint
-```
+It checks the pinned dependencies, the two code rules above, every generated file, the debug hooks
+and the configurator's types and lint. It also names what changed since the last release in what the
+configurator, the plugin and the boards send each other, so you know which mixes of the
+Compatibility rule in AGENTS.md to try. After you change a generator's source,
+`python3 -m tools.codegen` regenerates its outputs.
 
 Firmware, for every board your change can reach — the commands for all four are in
-[CLAUDE.md](CLAUDE.md):
+[.claude/rules/build-and-ci.md](.claude/rules/build-and-ci.md):
 
 ```bash
 source tools/idf-env.sh firmware/build-t-display
 cd firmware && idf.py -B build-t-display -DIDF_TARGET=esp32s3 \
   -DSDKCONFIG=sdkconfig.generated.t-display \
   -DSDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.t-display-s3" build
+cd .. && python3 tools/check_memory_budget.py firmware/build-t-display
 ```
 
 Say in the pull request which boards you built and what you verified on real hardware. A change that
@@ -82,10 +79,11 @@ The Pitrig name and logo are not covered by any of this: see [TRADEMARK.md](TRAD
 ## Sending the change
 
 Keep commits focused and avoid unrelated refactoring. Describe what the change does and why, name
-the boards you tested, and mention any ADR you added or updated. Anything a user would notice gets
-one short line at the top of [CHANGELOG.md](CHANGELOG.md), under an `Unreleased` heading you add if
-the entry above is already dated: what changes for the user, no details, opening with one of the
-bold labels the changelog's introduction lists. Say so explicitly if the change raises the
+the boards you tested, and mention any ADR you added or updated. Anything a user or a contributor
+would notice gets one short line at the top of [CHANGELOG.md](CHANGELOG.md), under an `Unreleased`
+heading you add if the entry above is already dated, in its **Added**, **Changed**, **Fixed** or
+**Removed** group: what changes for the user, no details, opening with one of the bold labels the
+changelog's introduction lists. Say so explicitly if the change raises the
 configuration schema version or moves the partition table, because both cost the boards already in
 use. Questions before that:
 [contact.pitrig@gmail.com](mailto:contact.pitrig@gmail.com).

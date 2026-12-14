@@ -46,13 +46,13 @@ Before touching configuration code on either side, read
 ## Checks
 
 ```bash
-cd configurator && pnpm run typecheck && pnpm run lint
-python3 -m tools.codegen.<generator> --check
-python3 tools/check_debug_isolation.py --check
-python3 tools/check_pinned_dependencies.py
+python3 tools/check_all.py
 ```
 
-Generators run from the repository root; the six names are in `.claude/rules/codegen.md`. Tests
+It runs from the repository root what the release run checks: pinned dependencies, the code rules,
+every generator with `--check`, the debug hooks, the configurator's typecheck and lint; `--release`
+adds `tools/release.py check`. It also notes contract files changed since the last release and `feat`
+or `fix` commits with no changelog line. `python3 -m tools.codegen` regenerates every output. Tests
 are few and guard only what must survive a release; AGENTS.md "Testing" says when one may be added
 and with which tools. They run locally and in the release workflow, not on every push.
 

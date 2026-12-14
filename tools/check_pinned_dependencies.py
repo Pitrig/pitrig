@@ -1,10 +1,4 @@
 #!/usr/bin/env python3
-"""Fail when something the build fetches is not pinned to one exact version.
-
-Packages, pnpm overrides, firmware components, GitHub Actions, container images
-and tool versions are each written as one exact version, so nothing new arrives
-without a reviewed change (ADR 0042).
-"""
 
 import json
 import re
@@ -164,6 +158,8 @@ def check_workflow(path: Path, errors: list[str]) -> tuple[int, int]:
             image = value.removeprefix("docker://")
             if not (value.startswith("./") or ACTION.match(value) or IMAGE.match(image)):
                 errors.append(f"{where}: {value} is not pinned to a full commit SHA")
+        elif key == "runs-on" and value.endswith("-latest"):
+            errors.append(f"{where}: runs-on {value} moves to a new runner image; name its version")
         elif key in ("container", "image") and value:
             actions += 1
             if not IMAGE.match(value):

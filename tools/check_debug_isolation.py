@@ -1,11 +1,4 @@
 #!/usr/bin/env python3
-"""Guard the boundary between the product firmware and its debug build.
-
-Every debug implementation lives under firmware/debug/, which a production build
-registers as empty components. What stays in production code is a small set of
-one-line hooks behind PITRIG_DEBUG. This records how many hooks each production
-file carries, so a new one cannot appear unnoticed.
-"""
 
 import argparse
 import json

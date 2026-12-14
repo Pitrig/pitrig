@@ -1,10 +1,4 @@
 #!/usr/bin/env python3
-"""Fail when a firmware image takes more static memory than its board allows.
-
-The ceilings in memory_budget.json are what each board is known to run with:
-internal RAM above them has stopped a display from starting (ADR 0026), so a
-build that crosses one stops here rather than on the board.
-"""
 
 import argparse
 import json
