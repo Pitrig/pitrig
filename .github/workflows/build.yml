@@ -20,6 +20,10 @@ env:
   PYTHON_VERSION: '3.15.2'
   SIMHUB_VERSION: '9.13.2'
   SIMHUB_SHA256: '9eeba279cc48bde4aea87671f04b0cecfb2e8c05a7d8b6f5484d229c0ad39589'
+  CJSON_COMPONENT: '1.7.19~2'
+  CJSON_COMMIT: 'b2890c8d76bbb64e710585ebc0a917196b9c67e7'
+  CJSON_C_SHA256: '607e756460fa0de37d20a7a9181f2de29c97bfb7ce5a0e6c2f548243836cd852'
+  CJSON_H_SHA256: '25b0145150d500498e4d209cec69c18c42cf818bffcc54690be3b895a2a16dee'
   PITRIG_OFFICIAL_BUILD: ${{ github.repository == 'Pitrig/pitrig' && github.ref == 'refs/heads/release' && '1' || '0' }}
 
 jobs:
@@ -48,6 +52,16 @@ jobs:
       - name: Configurator dependencies
         working-directory: configurator
         run: pnpm install --frozen-lockfile
+
+      - name: cJSON for the board reader test
+        run: |
+          mkdir -p "$RUNNER_TEMP/cjson"
+          for file in cJSON.c cJSON.h; do
+            curl -sSfL -o "$RUNNER_TEMP/cjson/$file" "https://raw.githubusercontent.com/DaveGamble/cJSON/$CJSON_COMMIT/$file"
+          done
+          echo "$CJSON_C_SHA256  $RUNNER_TEMP/cjson/cJSON.c" | sha256sum --check --strict -
+          echo "$CJSON_H_SHA256  $RUNNER_TEMP/cjson/cJSON.h" | sha256sum --check --strict -
+          echo "PITRIG_CJSON=$RUNNER_TEMP/cjson" >> "$GITHUB_ENV"
 
       - name: All checks
         run: python3 tools/check_all.py ${{ github.ref == 'refs/heads/release' && '--release' || '' }}

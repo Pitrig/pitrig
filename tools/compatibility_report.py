@@ -171,8 +171,9 @@ def schema_changes(old: dict, new: dict) -> list[str]:
     if found:
         found.insert(
             0,
-            f"schema_version is still {now} but the schema changed: the configurator saves to a board on "
-            "the previous release without a warning, so raise it unless that firmware takes the changes below",
+            f"schema_version is still {now} but the schema changed: a board on the previous firmware is asked "
+            "before a save and refuses what it cannot read, and a breaking change to a public property raises it "
+            "(docs/device-configuration.md)",
         )
     return found
 

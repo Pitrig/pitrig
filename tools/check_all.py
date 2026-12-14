@@ -7,11 +7,12 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
-from compatibility_report import report
-from previous_release import ROOT, previous_release_tag
+from compatibility_report import SCHEMA, released, report
+from previous_release import ROOT, previous_release_tag, release_tags
 
 CONFIGURATOR = ROOT / "configurator"
 CONTRACT_PATHS = ROOT / "tools" / "contract_paths.json"
@@ -128,21 +129,52 @@ def compatibility_note(tag: str) -> str | None:
     )
 
 
+def schema_of(tag: str) -> int | None:
+    text = released(tag, SCHEMA)
+    return json.loads(text).get("schema_version") if text else None
+
+
+def same_schema_note(tag: str) -> str | None:
+    schema = schema_of(tag)
+    older = []
+    for candidate in list(release_tags())[1:]:
+        if schema is None or schema_of(candidate) != schema:
+            break
+        older.append(candidate)
+    if not older:
+        return None
+    return (
+        f"{listed(older)} also stored schema {schema}, which a board updated from them still holds, and the board "
+        f"tests compare with {tag} only: run PITRIG_PREVIOUS_RELEASE=<tag> pnpm test in configurator for each"
+    )
+
+
 def notes() -> list[str]:
     tag = previous_release_tag()
     if tag is None:
         return ["the last release's tag is not in this checkout, so nothing was compared with it"]
-    found = (contract_note(tag), compatibility_note(tag), changelog_note(tag))
+    contract = contract_note(tag)
+    found = (contract, contract and same_schema_note(tag), compatibility_note(tag), changelog_note(tag))
     return [note for note in found if note]
+
+
+def found_by_tests(path: Path) -> list[str]:
+    if not path.exists():
+        return []
+    return list(dict.fromkeys(line for line in path.read_text(encoding="utf-8").splitlines() if line))
 
 
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--release", action="store_true")
     arguments = parser.parse_args()
-    passed = [run(*step) for step in steps(arguments.release)] + [contract_paths_current()]
+    with tempfile.TemporaryDirectory() as folder:
+        test_notes = Path(folder) / "notes.txt"
+        os.environ["PITRIG_TEST_NOTES"] = str(test_notes)
+        passed = [run(*step) for step in steps(arguments.release)] + [contract_paths_current()]
+        found = notes() + found_by_tests(test_notes)
     annotation = "::warning::" if os.environ.get("GITHUB_ACTIONS") == "true" else "note: "
-    for note in notes():
+    for note in found:
         print(f"{annotation}{note}")
     if not all(passed):
         raise SystemExit(1)

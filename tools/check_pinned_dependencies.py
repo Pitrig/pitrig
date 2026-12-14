@@ -15,6 +15,7 @@ TOOL_EXACT = re.compile(r"^\d+(?:\.\d+){2,3}$")
 EXCEPTION = re.compile(r"^@?[^@\s]+@\d+\.\d+\.\d+(?:\s*\|\|\s*\d+\.\d+\.\d+)*$")
 ACTION = re.compile(r"^[\w.-]+/[\w./-]+@[0-9a-f]{40}$")
 IMAGE = re.compile(r"^[^\s@]+@sha256:[0-9a-f]{64}$")
+COMMIT = re.compile(r"^[0-9a-f]{40}$")
 ENV_REFERENCE = re.compile(r"^\$\{\{\s*env\.\w+\s*\}\}$")
 GLOBAL_INSTALL = re.compile(r"npm (?:install|i) (?:--global|-g) ((?:\$\{\{[^}]*\}\}|[^\s$])+)")
 
@@ -168,6 +169,10 @@ def check_workflow(path: Path, errors: list[str]) -> tuple[int, int]:
             tools += 1
             if not TOOL_EXACT.match(value):
                 errors.append(f"{where}: {key} is {value}, not one exact version")
+        elif re.fullmatch(r"[A-Z0-9_]+_COMMIT", key):
+            tools += 1
+            if not COMMIT.match(value):
+                errors.append(f"{where}: {key} is {value}, not a full commit SHA")
         elif key in WORKFLOW_VERSION_KEYS:
             if not (TOOL_EXACT.match(value) or ENV_REFERENCE.match(value)):
                 errors.append(f"{where}: {key} is {value}, not one exact version")

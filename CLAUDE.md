@@ -56,7 +56,8 @@ changed, what `tools/compatibility_report.py` finds changed in the schema, the c
 protocol, and `feat` or `fix` commits with no changelog line. `python3 -m tools.codegen` regenerates
 every output. Tests are few and guard only what must survive a release; AGENTS.md "Testing" says
 when one may be added and with which tools. They run locally and in the release workflow, not on
-every push.
+every push; `firmware/tests/` builds the firmware's configuration code for the computer, for the
+tests in `configurator/tests/`.
 
 ## Configuration is three documents
 

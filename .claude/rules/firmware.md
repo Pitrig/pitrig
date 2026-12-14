@@ -58,6 +58,19 @@ ESP-IDF's default search path. Public headers live in `include/`, sources in
 component only for a new hardware capability, a driver only for new hardware;
 the core should rarely change.
 
+`tests/configuration_reader` is no component: a CMake project that builds
+`services/configuration` for the computer the tests run on, this release's and
+the last one's (`configurator/tests/board-reader.test.js`), with `host/`
+standing in for `esp_heap_caps.h`, the one ESP-IDF header that service reads,
+and `sdkconfig.h` written from `sdkconfig.defaults` alone, without a board's
+fragment. A reader change that reaches another ESP-IDF header, or a component
+outside `services/` and `utils/`, extends it there. The tests build the last
+release with the reader its tag carries and hand it what this release writes, so
+`FIRMWARE` and `CJSON` stay its CMake inputs, a `board` line takes a new field
+only at its end, the `document` line stays as it is, and the answer stays
+`schema` and the number, then one line per document: `ok`, `unsupported_schema`
+or the error.
+
 ## Touching startup
 
 The phases are `boot_guard::Phase`: `none → configuration → link → display →

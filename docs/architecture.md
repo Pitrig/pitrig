@@ -79,6 +79,7 @@ firmware/
 ├── platform/      Platform-specific support
 ├── utils/         Generic utilities
 ├── main/          ESP-IDF application entry point
+├── tests/         The configuration code built for the computer, for the tests
 ├── cmake/         Build helpers that apply the pinned vendor patches
 └── patches/       Version-pinned patches to managed components
 ```

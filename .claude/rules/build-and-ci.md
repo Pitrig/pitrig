@@ -40,20 +40,41 @@ report form together, and records what the release sends (CONTRIBUTING.md, Relea
 `check_debug_isolation.py --check` records the `#if PITRIG_DEBUG` hooks production firmware carries
 and fails when the set changes; run it without `--check` to accept a deliberate change (ADR 0028).
 `check_pinned_dependencies.py` fails on a dependency, action, image or tool version not pinned to
-one exact version, on a `-latest` runner, on a lock file component no `idf_component.yml` pins, and
-on a pnpm workspace without the seven-day and trust rules (ADR 0042). `check_code_rules.py` fails on
-a comment or a file over 300 lines in any tracked or new C, C++, C#, TypeScript, JavaScript, Python,
-shell, CMake, CSS or HTML file; it knows a generator output by its banner and vendored code by an
-SPDX or copyright comment in its first five lines. `tools/check_all.py` runs every check above with
-the generators and the configurator's typecheck, lint and tests, fails when
-`tools/contract_paths.json` names a path that is gone, and notes, since the newest release whose tag
-is in the checkout (`tools/previous_release.py`), the contract files changed, what
-`tools/compatibility_report.py` finds changed in the schema, the catalog and the protocol, and the
-`feat` or `fix` commits without a changelog line. The tests in `configurator/tests/` load that
-release's `src/main` and `src/shared` from its tag beside the current code: its templates and the
-files it saves from them must open here unchanged, its telemetry fields must stay, converted or
-retired, and while a save to its boards is allowed it must open what this release writes, or call it
-newer only for a telemetry field it does not know.
+one exact version, on a `-latest` runner or a workflow `_COMMIT` that is no full SHA, on a lock file
+component no `idf_component.yml` pins, and on a pnpm workspace without the seven-day and trust rules
+(ADR 0042). `check_code_rules.py` fails on a comment or a file over 300 lines in any tracked or new
+C, C++, C#, TypeScript, JavaScript, Python, shell, CMake, CSS or HTML file; it knows a generator
+output by its banner and vendored code by an SPDX or copyright comment in its first five lines.
+`tools/check_all.py` runs every check above with the generators and the configurator's typecheck,
+lint and tests, fails when `tools/contract_paths.json` names a path that is gone, and notes, since
+the newest release whose tag is in the checkout (`tools/previous_release.py`), the contract files
+changed, what `tools/compatibility_report.py` finds changed in the schema, the catalog and the
+protocol, and the `feat` or `fix` commits without a changelog line. The tests in
+`configurator/tests/` load that release's `src/main` and `src/shared` from its tag beside the
+current code, or those of a tag from v0.6.0 on that `PITRIG_PREVIOUS_RELEASE` names: its templates
+and the files it saves from them must open here unchanged, its telemetry fields must stay, converted
+or retired, and while a save to its boards is allowed it must open what this release saves or call
+it newer. They also build `services/configuration` of both releases for the computer, each with the
+`firmware/tests/configuration_reader` its tree carries (this one for a release without it), and give
+it the bytes a save sends (`applyBoardTransportDefaults`, then `prepareDeviceConfigurationJson`)
+from both releases' templates, in a save's order, on the board facts of each release's
+`BOARD_PROFILES`, the configurator's copy, leaving out a board either release lacks. This firmware
+must take all of this release's, and all the last release stored, in start order, unless it no
+longer reads that record schema, when Update board saves them again; this configurator must read
+back what the last one stored, with the values the last one reads, and save it again as Update board
+does. The last firmware may refuse what this release saves, since the configurator asks it first,
+and the last configurator may call it newer: the test then passes and writes a note to the file
+`PITRIG_TEST_NOTES` names, which `check_all.py` prints for the first line of the release's
+`CHANGELOG.md` entry; any other error fails. The reader checks that a document is taken, not what
+the board shows, and starts a board from an empty configuration, not its factory documents;
+`stored-conversion.ts` reads a record without `fromBoardDocument` and saves it without the transport
+defaults, so the Update board test only comes close to it; and as only the last release is compared,
+`check_all.py` names, when the contract changed, older releases that stored the same schema, to run
+again with `PITRIG_PREVIOUS_RELEASE`. A suite skipped locally is a note too. That part needs CMake,
+a C and a C++ compiler and the firmware's cJSON, which the checks job fetches at `CJSON_COMMIT` and
+checks against `CJSON_C_SHA256` and `CJSON_H_SHA256`; the test checks its cJSON against the same
+digests and the firmware's `espressif/cjson` against `CJSON_COMPONENT`, so a new cJSON moves all
+four.
 
 Fragments appended to `SDKCONFIG_DEFAULTS` select what a build trades; the figures are in
 [docs/runtime-performance.md](../../docs/runtime-performance.md), ADR 0027 and ADR 0032:

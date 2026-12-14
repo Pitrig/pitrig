@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
-import { createHash } from 'node:crypto'
 import { after, before, describe, test } from 'node:test'
+import { changes } from './configuration-changes.js'
+import { note, summary } from './notes.js'
 import {
   configuratorCode,
   currentFiles,
@@ -8,67 +9,18 @@ import {
   releasedConfigurator,
   releasedFiles
 } from './previous-release.js'
+import { BUNDLED, TEMPLATE_READING, opened, openedContent } from './template-files.js'
 
-const BUNDLED = 'src/main/templates/bundled'
 const OPENING = [
-  'parseDeviceConfigurationValue',
+  ...TEMPLATE_READING,
   'parseDeviceConfigurationJson',
   'NewerConfigurationError',
-  'decodeDashboardFile',
   'encodeDashboardFile',
-  'templateOf',
-  'templatePartsOf',
-  'parseTemplateDocument',
   'CONFIGURATION_SCHEMA_VERSION',
-  'TELEMETRY_CATALOG',
-  'findUnknownProperty'
+  'TELEMETRY_CATALOG'
 ]
 const CONVERTING = ['convertTelemetryNames', 'convertedFieldName', 'boardSchemaReason']
-const ROOT_STRUCT = 'ApplicationConfiguration'
 const tag = previousReleaseTag()
-
-function keysOf(items) {
-  const ids = items.map((item) => item?.id)
-  const named = ids.every((id) => typeof id === 'string') && new Set(ids).size === ids.length
-  return named ? ids.map((id) => `#${id}`) : items.map((_, index) => index)
-}
-
-function leaves(value, path = '', found = new Map()) {
-  if (ArrayBuffer.isView(value)) return found.set(path, createHash('sha256').update(value).digest('hex'))
-  if (value === null || typeof value !== 'object') return found.set(path, value)
-  const keys = Array.isArray(value) ? keysOf(value) : Object.keys(value)
-  if (Array.isArray(value) && typeof keys[0] === 'string') found.set(`${path}#order`, keys)
-  Object.values(value).forEach((inner, index) => leaves(inner, path ? `${path}.${keys[index]}` : `${keys[index]}`, found))
-  return found
-}
-
-function sameOrder(before, after) {
-  const kept = (ids, others) => ids.filter((id) => others.includes(id)).join('\n')
-  return Array.isArray(after) && kept(before, after) === kept(after, before)
-}
-
-function changes(before, after) {
-  const now = leaves(after)
-  return [...leaves(before)]
-    .filter(([path, value]) => (Array.isArray(value) ? !sameOrder(value, now.get(path)) : now.get(path) !== value))
-    .map(([path, value]) => `${path}: ${JSON.stringify(value)} became ${JSON.stringify(now.get(path))}`)
-}
-
-function openedContent(code, content) {
-  return {
-    ...content,
-    template: code.templateOf(content),
-    parts: code.templatePartsOf(content.settings),
-    configuration: code.parseDeviceConfigurationValue(content.configuration, 'stored')
-  }
-}
-
-async function opened(code, file) {
-  if (file.name.endsWith('.pitrigdash')) return openedContent(code, await code.decodeDashboardFile(file.bytes))
-  const template = code.parseTemplateDocument(JSON.parse(file.bytes.toString('utf8')))
-  const { name, description, configuration } = template
-  return { name, ...(description ? { description } : {}), configuration, images: [], fonts: [] }
-}
 
 describe(`compatibility with ${tag ?? 'the previous release'}`, { skip: !tag && !process.env.CI && 'no tag' }, () => {
   let released
@@ -129,10 +81,10 @@ describe(`compatibility with ${tag ?? 'the previous release'}`, { skip: !tag && 
     assert.deepEqual(lost, [], 'gone from the catalog with no conversion, so a dashboard bound to them fails to open')
   })
 
-  test('it takes what this release writes, or a save to its boards is refused', async (context) => {
+  test('it opens what this release saves or calls it newer, unless a save to its boards is refused', async (context) => {
     const refused = now.boardSchemaReason(then.CONFIGURATION_SCHEMA_VERSION)
     if (refused) return context.skip(refused)
-    assert.ok(then.findUnknownProperty({ '': 0 }, ROOT_STRUCT, ''), `${tag} has no ${ROOT_STRUCT}`)
+    const newer = []
     for (const file of currentFiles(BUNDLED)) {
       const written = await opened(now, file)
       const text = `${JSON.stringify(written.configuration, null, 2)}\n`
@@ -145,12 +97,17 @@ describe(`compatibility with ${tag ?? 'the previous release'}`, { skip: !tag && 
         try {
           await open()
         } catch (error) {
-          const unknown = then.findUnknownProperty(JSON.parse(text), ROOT_STRUCT, '')
-          const newer = error instanceof then.NewerConfigurationError || error?.code === 'newer_file'
-          if (!newer || unknown) assert.fail(`${tag} cannot open ${file.name} as ${form}: ${unknown ?? error.message}`)
+          const called = error instanceof then.NewerConfigurationError || error?.code === 'newer_file'
+          if (!called) assert.fail(`${tag} cannot open ${file.name} as ${form}: ${error.message}`)
+          newer.push(`${file.name} as ${form}`)
           context.diagnostic(`${tag} opens ${file.name} as ${form} made by a newer Pitrig: ${error.message}`)
         }
       }
     }
+    if (newer.length === 0) return
+    note(
+      context,
+      `${tag} configurator calls files this one saves newer (${newer.length}: ${summary(newer)}); say so in the first line of CHANGELOG.md`
+    )
   })
 })

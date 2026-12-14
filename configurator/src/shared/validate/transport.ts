@@ -8,8 +8,8 @@ import { t } from '../ui-text'
 const MINIMUM_BAUD_RATE = 9_600
 const MAXIMUM_BAUD_RATE = 2_000_000
 const UART_PORT_COUNT = 3
-const UART_TX_PIN = 43
-const UART_RX_PIN = 44
+export const UART_TX_PIN = 43
+export const UART_RX_PIN = 44
 
 type Transport = NonNullable<ApplicationConfiguration['telemetry_transport']>
 
