@@ -7,12 +7,6 @@ export const TRACK_MAP_CAR_BINDINGS = [
 ] as const
 export const TRACK_MAP_ORDER_BINDING = 'track.map.cars_by_position'
 
-export const TRACK_MAP_BINDINGS: readonly string[] = [
-  TRACK_MAP_OUTLINE_BINDING,
-  ...TRACK_MAP_CAR_BINDINGS,
-  TRACK_MAP_ORDER_BINDING
-]
-
 export const LAP_UNITS = 4096
 export const GRID_SIZE = 4096
 

@@ -35,6 +35,10 @@ export const TELEMETRY_LABEL_SETS: Readonly<Record<string, Readonly<Record<strin
 
 export const TELEMETRY_QUANTITIES: Readonly<Record<string, TelemetryQuantity>> = {"speed":{"unit":"kilometer_per_hour","field":"units.speed","choices":[{"scale":1,"offset":0},{"scale":0.621371,"offset":0},{"scale":0.539957,"offset":0}]},"pressure":{"unit":"kilopascal","field":"units.pressure","choices":[{"scale":1,"offset":0},{"scale":0.01,"offset":0},{"scale":0.145038,"offset":0}]},"temperature":{"unit":"celsius","field":"units.temperature","choices":[{"scale":1,"offset":0},{"scale":1.8,"offset":32},{"scale":1,"offset":273.15}]},"volume":{"unit":"liter","field":"units.volume","choices":[{"scale":1,"offset":0},{"scale":0.264172,"offset":0}]}}
 
+export type ImpliedFeature = 'lap_timer' | 'controls' | 'track_map'
+
+export const IMPLIED_FIELDS: Readonly<Record<ImpliedFeature, readonly string[]>> = {"lap_timer":["session.lap.current_time"],"controls":["session.time_elapsed","input.buttons","input.switch"],"track_map":["track.map.outline","track.map.cars_1","track.map.cars_2","track.map.cars_3","track.map.cars_4","track.map.cars_by_position"]}
+
 export const TELEMETRY_CATALOG = [
   {"name":"vehicle.speed","wireId":"S","type":"float32","unit":"kilometer_per_hour","category":"speed_control","categoryLabel":"Speed and controls","rate":"fast","availability":"common","title":"Speed","description":"Vehicle speed in km/h."},
   {"name":"vehicle.throttle","wireId":"00","type":"float32","unit":"percent","category":"speed_control","categoryLabel":"Speed and controls","rate":"fast","availability":"common","title":"Throttle","description":"Throttle pedal position."},

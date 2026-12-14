@@ -65,6 +65,7 @@
  "plugin": [
   "simhub/plugin/Pitrig.SimHub/Boards/",
   "simhub/plugin/Pitrig.SimHub/Configurator/",
+  "simhub/plugin/Pitrig.SimHub/Generated/ConfigurationContract.g.cs",
   "simhub/plugin/Pitrig.SimHub/Generated/ControlProtocol.g.cs",
   "simhub/plugin/Pitrig.SimHub/Generated/TelemetryCatalog.g.cs",
   "simhub/plugin/Pitrig.SimHub/Streaming/",

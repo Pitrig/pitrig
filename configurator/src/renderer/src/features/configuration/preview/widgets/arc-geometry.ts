@@ -1,3 +1,4 @@
+import { WIDGET_DEFAULTS } from '@shared/configuration-schema'
 import type { RingCentering } from '@shared/configuration-schema'
 
 export interface Ring {
@@ -27,10 +28,10 @@ export function ringGeometry(
 ): Ring {
   const authored = configuration.radius_px ?? 0
   const radius = authored !== 0 ? Math.max(0, authored) : fittedRingRadius(plot, thickness)
-  const sector = Math.min(configuration.sector_deg ?? 270, 360)
+  const sector = Math.min(configuration.sector_deg ?? WIDGET_DEFAULTS.arc.sector_deg, 360)
   const offset =
     configuration.centering === 'figure'
-      ? figureOffset(sectorStart(configuration.center_angle_deg ?? 270, sector), sector, radius, thickness)
+      ? figureOffset(sectorStart(configuration.center_angle_deg ?? WIDGET_DEFAULTS.arc.center_angle_deg, sector), sector, radius, thickness)
       : { x: 0, y: 0 }
   return {
     radius,

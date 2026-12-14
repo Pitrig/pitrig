@@ -26,6 +26,10 @@ def generate_simhub_typescript(
         "maximumPayload": profile["link"]["maximum_payload"],
         "keyframeIntervalMs": profile["link"]["keyframe_interval_ms"],
         "fieldTablesSchema": profile["link"]["field_tables_schema"],
+        "headerBytes": profile["link"]["header_bytes"],
+        "sequenceOffset": profile["link"]["sequence_offset"],
+        "requestIntervalMs": profile["link"]["request_interval_ms"],
+        "silenceMs": profile["link"]["silence_ms"],
     }
     properties = [
         (field["name"], primary_property(mappings[field["name"]])) for field in fields

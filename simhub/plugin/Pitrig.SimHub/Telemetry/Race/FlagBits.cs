@@ -4,9 +4,9 @@ namespace Pitrig.SimHub
 {
     internal static class FlagBits
     {
-        private const string Iracing = "IRacing";
-        private const string Acc = "AssettoCorsaCompetizione";
-        private const string Lmu = "LMU";
+        private const string Iracing = TelemetryCatalog.GameIracing;
+        private const string Acc = TelemetryCatalog.GameAcc;
+        private const string Lmu = TelemetryCatalog.GameLmu;
         private const string LmuSectorFlag = "DataCorePlugin.GameRawData.Data.mSectorFlag0";
         private const int LmuSectorYellow = 1;
         private const string NewData = "DataCorePlugin.GameData.NewData.";

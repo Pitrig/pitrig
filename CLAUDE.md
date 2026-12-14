@@ -50,14 +50,15 @@ python3 tools/check_all.py
 ```
 
 It runs from the repository root what the release run checks: pinned dependencies, the code rules,
-every generator with `--check`, the debug hooks, the configurator's typecheck, lint and tests;
-`--release` adds `tools/release.py check`. It also notes, since the last release, the contract files
-changed, what `tools/compatibility_report.py` finds changed in the schema, the catalog and the
-protocol, and `feat` or `fix` commits with no changelog line. `python3 -m tools.codegen` regenerates
-every output. Tests are few and guard only what must survive a release; AGENTS.md "Testing" says
-when one may be added and with which tools. They run locally and in the release workflow, not on
-every push; `firmware/tests/` builds the firmware's configuration code for the computer, for the
-tests in `configurator/tests/`.
+every generator with `--check`, the debug hooks, the hand copies of the board list, board facts and
+asset format versions, the configurator's typecheck, lint and tests; `--release` adds
+`tools/release.py check`. It also notes, since the last release, the contract files changed, what
+`tools/compatibility_report.py` finds changed in the schema, the catalog and the protocol, and
+`feat` or `fix` commits with no changelog line. `python3 -m tools.codegen` regenerates every output.
+Tests are few and guard only what must survive a release; AGENTS.md "Testing" says when one may be
+added and with which tools. They run locally and in the release workflow, not on every push;
+`firmware/tests/` builds the firmware's configuration code for the computer, for the tests in
+`configurator/tests/`.
 
 ## Configuration is three documents
 

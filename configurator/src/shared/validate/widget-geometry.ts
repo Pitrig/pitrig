@@ -1,5 +1,5 @@
 import { isNeedleArc } from '../configuration-access'
-import { type WidgetConfiguration } from '../configuration-schema'
+import { type WidgetConfiguration, WIDGET_DEFAULTS } from '../configuration-schema'
 import { t } from '../ui-text'
 
 export function findWidgetGeometryError(
@@ -39,7 +39,7 @@ export function findWidgetGeometryError(
   const ringed = widget.type === 'arc'
     || (widget.type === 'indicator' && (widget.shape ?? 'strip') === 'arc')
   if (ringed) {
-    const thickness = widget.thickness_px ?? 8
+    const thickness = widget.thickness_px ?? WIDGET_DEFAULTS.arc.thickness_px
     const radius = widget.radius_px ?? 0
     const needle = isNeedleArc(widget)
     if (radius === 0 && 2 * thickness > Math.min(width, height)) {

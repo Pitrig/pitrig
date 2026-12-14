@@ -4,8 +4,8 @@ namespace Pitrig.SimHub
 {
     internal sealed class RaceTarget
     {
-        private const string Iracing = "IRacing";
-        private const string AssettoCorsa = "AssettoCorsa";
+        private const string Iracing = TelemetryCatalog.GameIracing;
+        private const string AssettoCorsa = TelemetryCatalog.GameAc;
         private const string IracingLapsRemaining = "DataCorePlugin.GameRawData.Telemetry.SessionLapsRemain";
         private const double IracingUnlimitedLaps = 32767;
         private const double TimerAtZero = 0.05;

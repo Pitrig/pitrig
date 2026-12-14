@@ -160,6 +160,10 @@ def validate_link(link: dict[str, Any], frozen: bool) -> None:
         fail("telemetry link keyframe interval must be between 100 and 10000 ms")
     if frozen:
         return
+    if link["sequence_offset"] != len(link["magic"]) + 1 or link["header_bytes"] != link["sequence_offset"] + 4:
+        fail("telemetry link header is the magic, the version byte and a four-byte sequence")
+    if not 100 <= link["request_interval_ms"] <= link["silence_ms"] // 2:
+        fail("telemetry link silence must last at least two request intervals")
     released = json.loads(RELEASED_SCHEMAS_SOURCE.read_text(encoding="utf-8"))
     if str(link["field_tables_schema"]) not in released:
         fail(

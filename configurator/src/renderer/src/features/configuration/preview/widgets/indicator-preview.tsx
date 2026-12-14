@@ -1,6 +1,6 @@
 import { cssColor } from '@shared/color-alpha'
 import { useId } from 'react'
-import { type IndicatorWidgetConfiguration } from '@shared/configuration-schema'
+import { type IndicatorWidgetConfiguration, WIDGET_DEFAULTS } from '@shared/configuration-schema'
 import { deviceFloat } from '@shared/contract-number'
 import { rangeFraction } from '@shared/telemetry-value'
 import { completePlacement } from '../../dashboard-editor'
@@ -24,7 +24,7 @@ export function IndicatorPreview({
   const segments = configuration.segments ?? []
   if (!placement || segments.length === 0) return null
   const strip = contentArea(placement, configuration.border?.width_px ?? 0, configuration.padding)
-  const gap = configuration.segment_gap_px ?? 4
+  const gap = configuration.segment_gap_px ?? WIDGET_DEFAULTS.indicator.segment_gap_px
   const off = normalizeColor(configuration.off_color)
   const unlitPainted = off !== undefined && off !== 'transparent'
   const value = values.numberFor(configuration.source)
@@ -32,7 +32,7 @@ export function IndicatorPreview({
   const inverted = configuration.inverted ?? false
   const blinkMs = configuration.blink_ms ?? 0
   const blinking =
-    value !== undefined && blinkMs > 0 && fraction >= deviceFloat(configuration.blink_threshold ?? 2)
+    value !== undefined && blinkMs > 0 && fraction >= deviceFloat(configuration.blink_threshold ?? WIDGET_DEFAULTS.indicator.blink_threshold)
   const blinkVisible = !blinking || Math.floor(values.elapsedMs() / blinkMs) % 2 === 0
   const slotOf = (index: number): number => (inverted ? segments.length - 1 - index : index)
   const lampColor = (index: number): string | undefined => {
@@ -45,12 +45,12 @@ export function IndicatorPreview({
   }
 
   if ((configuration.shape ?? 'strip') === 'arc') {
-    const thickness = configuration.thickness_px ?? 8
+    const thickness = configuration.thickness_px ?? WIDGET_DEFAULTS.indicator.thickness_px
     const { radius, centerX, centerY } = ringGeometry(strip, thickness, configuration)
     const slices = arcSlices(
       segments.length,
-      configuration.center_angle_deg ?? 270,
-      Math.min(configuration.sector_deg ?? 270, 360),
+      configuration.center_angle_deg ?? WIDGET_DEFAULTS.indicator.center_angle_deg,
+      Math.min(configuration.sector_deg ?? WIDGET_DEFAULTS.indicator.sector_deg, 360),
       gap,
       radius
     )

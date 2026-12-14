@@ -31,6 +31,7 @@ def steps(release: bool) -> list[tuple[str, list[str], Path]]:
         python_step("code rules", "tools/check_code_rules.py"),
         python_step("generated contracts", "-m", "tools.codegen", "--check"),
         python_step("debug hooks", "tools/check_debug_isolation.py", "--check"),
+        python_step("copies agree", "tools/check_copies.py"),
     ]
     if release:
         found.append(python_step("release prepared", "tools/release.py", "check"))

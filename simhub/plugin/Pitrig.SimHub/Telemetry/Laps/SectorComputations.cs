@@ -6,7 +6,7 @@ namespace Pitrig.SimHub
 {
     internal static class SectorComputations
     {
-        internal const string Lmu = "LMU";
+        internal const string Lmu = TelemetryCatalog.GameLmu;
         private const string Scoring = "DataCorePlugin.GameRawData.PlayerNativeScoring.";
         private const double FinishedLapHoldMs = 6000;
         private const int LastSector = 3;

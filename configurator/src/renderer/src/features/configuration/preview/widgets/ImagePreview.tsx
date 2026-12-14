@@ -1,6 +1,6 @@
 import { cssColor } from '@shared/color-alpha'
 import { useContext, useId } from 'react'
-import { type ImageWidgetConfiguration } from '@shared/configuration-schema'
+import { type ImageWidgetConfiguration, WIDGET_DEFAULTS } from '@shared/configuration-schema'
 import { DEFAULT_IMAGE_FRAME_MS, completePlacement } from '../../dashboard-editor'
 import { PreviewImageOverrides, usePreviewAssetStore } from '../preview-assets'
 import { markupId } from '../canvas-geometry'
@@ -75,7 +75,7 @@ export function ImagePreview({
   const frame = playing ? played : chosen
   const strip = { height: bitmap.height * frames, offset: -frame * bitmap.height }
   const recolored = tint !== undefined && tint !== 'transparent'
-  const recolorOpacity = (configuration.recolor_opa ?? 255) / 255
+  const recolorOpacity = (configuration.recolor_opa ?? WIDGET_DEFAULTS.image.recolor_opa) / 255
   const alphaOnly = bitmap.format === 'alpha8'
   const frameClipId = markupId(`${recolorId}-frame`)
   return (

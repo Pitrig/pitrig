@@ -5,11 +5,8 @@ import type {
   WidgetConfiguration
 } from './configuration-schema'
 import { allWidgetsOf, arrayOf, isTextWidget, pagesOf } from './configuration-access'
-import { TRACK_MAP_BINDINGS } from './track-map-codec'
-
-const DEFAULT_TEXT_BINDING = 'vehicle.speed'
-const LAP_TIMER_INPUT = 'session.lap.current_time'
-const CONTROL_INPUTS = ['input.buttons', 'input.switch', 'session.time_elapsed']
+import { IMPLIED_FIELDS } from './telemetry-catalog'
+import { DEFAULT_TEXT_BINDING } from './validate/values'
 
 export function telemetryBindings(
   configuration: ApplicationConfiguration | undefined
@@ -18,7 +15,7 @@ export function telemetryBindings(
   const record = (source: ValueSourceConfiguration | undefined): void => {
     if (!source) return
     if (source.binding) bindings.add(source.binding)
-    if (arrayOf(source.modifiers).length > 0) bindings.add(LAP_TIMER_INPUT)
+    if (arrayOf(source.modifiers).length > 0) IMPLIED_FIELDS.lap_timer.forEach((name) => bindings.add(name))
     const unit = 'transform' in source ? (source as TextSourceConfiguration).transform?.unit : undefined
     if (unit) bindings.add(unit)
   }
@@ -28,7 +25,7 @@ export function telemetryBindings(
       bindings.add(DEFAULT_TEXT_BINDING)
     }
     if (widget.type === 'track_map') {
-      for (const name of TRACK_MAP_BINDINGS) bindings.add(name)
+      for (const name of IMPLIED_FIELDS.track_map) bindings.add(name)
     }
   }
   for (const device of arrayOf(configuration?.hardware)) {
@@ -39,7 +36,7 @@ export function telemetryBindings(
   }
   const controls = configuration?.dashboard?.controls
   if (controls) {
-    for (const name of CONTROL_INPUTS) bindings.add(name)
+    for (const name of IMPLIED_FIELDS.controls) bindings.add(name)
     for (const rule of arrayOf(controls.rules)) record(rule?.source)
   }
   return [...bindings]

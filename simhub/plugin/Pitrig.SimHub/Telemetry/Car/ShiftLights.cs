@@ -10,7 +10,7 @@ namespace Pitrig.SimHub
         private const double GenericShare = 0.97;
         private const double RpmPerRadianPerSecond = 60 / (2 * Math.PI);
         private const double Full = 100;
-        private const string IRacing = "IRacing";
+        private const string IRacing = TelemetryCatalog.GameIracing;
         private const string RaceRoom = "RRRE";
         private const string FormulaOne = "F1";
         private const string IRacingGearLadder = "DataCorePlugin.GameRawData.Telemetry.PlayerCarSL";

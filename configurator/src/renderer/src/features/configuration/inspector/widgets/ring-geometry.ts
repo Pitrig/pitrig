@@ -1,3 +1,4 @@
+import { WIDGET_DEFAULTS } from '@shared/configuration-schema'
 import type {
   ArcWidgetConfiguration,
   IndicatorWidgetConfiguration
@@ -23,6 +24,6 @@ export function fittedRadius(widget: RingWidget, thickness: number): number {
 
 export function ringSummary(widget: RingWidget): string {
   const radius = widget.radius_px ?? 0
-  const angles = `${widget.center_angle_deg ?? 270}° ± ${(widget.sector_deg ?? 270) / 2}°`
+  const angles = `${widget.center_angle_deg ?? WIDGET_DEFAULTS.arc.center_angle_deg}° ± ${(widget.sector_deg ?? WIDGET_DEFAULTS.arc.sector_deg) / 2}°`
   return radius === 0 ? angles : `${angles} · ${isNeedleArc(widget) ? 'L' : 'r'}${radius}`
 }

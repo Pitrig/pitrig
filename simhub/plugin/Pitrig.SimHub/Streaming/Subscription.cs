@@ -8,17 +8,8 @@ namespace Pitrig.SimHub
     internal static class Subscription
     {
         private const string DefaultTextBinding = "vehicle.speed";
-        private const string LapTimerInput = "session.lap.current_time";
         private const string Modifiers = "\"modifiers\"";
         private const string Controls = "\"controls\"";
-
-        private static readonly string[] ControlInputs = { "input.buttons", "input.switch", "session.time_elapsed" };
-
-        private static readonly string[] TrackMapInputs =
-        {
-            "track.map.outline", "track.map.cars_1", "track.map.cars_2", "track.map.cars_3", "track.map.cars_4",
-            "track.map.cars_by_position"
-        };
 
         private static readonly Regex Binding =
             new Regex("\"binding\"\\s*:\\s*\"([^\"\\\\]+)\"", RegexOptions.CultureInvariant);
@@ -48,9 +39,9 @@ namespace Pitrig.SimHub
             foreach (var document in documents)
             {
                 foreach (Match match in Binding.Matches(document)) names.Add(match.Groups[1].Value);
-                if (document.IndexOf(Modifiers, StringComparison.Ordinal) >= 0) names.Add(LapTimerInput);
-                if (document.IndexOf(Controls, StringComparison.Ordinal) >= 0) names.AddRange(ControlInputs);
-                if (TrackMap.IsMatch(document)) names.AddRange(TrackMapInputs);
+                if (document.IndexOf(Modifiers, StringComparison.Ordinal) >= 0) names.AddRange(TelemetryCatalog.ImpliedLapTimer);
+                if (document.IndexOf(Controls, StringComparison.Ordinal) >= 0) names.AddRange(TelemetryCatalog.ImpliedControls);
+                if (TrackMap.IsMatch(document)) names.AddRange(TelemetryCatalog.ImpliedTrackMap);
             }
             return CatalogIndex.OfNames(names);
         }

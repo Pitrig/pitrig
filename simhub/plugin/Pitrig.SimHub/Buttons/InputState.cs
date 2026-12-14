@@ -8,8 +8,8 @@ namespace Pitrig.SimHub
 {
     internal sealed class InputState
     {
-        public const int ButtonCount = 16;
-        public const int PositionCount = 12;
+        public const int ButtonCount = ConfigurationContract.MaximumInputButtons;
+        public const int PositionCount = ConfigurationContract.MaximumSwitchPositions;
         public const string ButtonAction = "Button";
         public const string PositionAction = "SwitchPosition";
 

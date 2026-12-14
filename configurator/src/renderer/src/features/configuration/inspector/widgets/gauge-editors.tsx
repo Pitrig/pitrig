@@ -1,6 +1,6 @@
 import { Trash2 } from 'lucide-react'
 import { ConditionsEditor } from '../ConditionsEditor'
-import { ARC_MARK_VALUES, type ArcWidgetConfiguration, BAR_ORIENTATION_VALUES, type BarWidgetConfiguration, type GraphTraceConfiguration, type GraphWidgetConfiguration, MAXIMUM_GRAPH_SOURCES, type RgbColor } from '@shared/configuration-schema'
+import { ARC_MARK_VALUES, type ArcWidgetConfiguration, BAR_ORIENTATION_VALUES, type BarWidgetConfiguration, type GraphTraceConfiguration, type GraphWidgetConfiguration, MAXIMUM_GRAPH_SOURCES, type RgbColor, WIDGET_DEFAULTS } from '@shared/configuration-schema'
 import { fieldBounds } from '@shared/validate/ranges'
 import { NEW_GRAPH_BINDING, type WidgetSelection, mutateSelectedWidget } from '../../dashboard-editor'
 import { authored } from '../authored'
@@ -89,8 +89,8 @@ function GraphTraceEditor({ trace, index, onChange, onRemove }: {
 
 export function GraphEditor({ selection, widget }: { selection: WidgetSelection; widget: GraphWidgetConfiguration }): React.JSX.Element {
   const update = (mutation: (next: GraphWidgetConfiguration) => void): void => mutateSelectedWidget(selection, (next) => mutation(next as GraphWidgetConfiguration))
-  const points = widget.point_count ?? 64
-  const interval = widget.sample_interval_ms ?? 100
+  const points = widget.point_count ?? WIDGET_DEFAULTS.graph.point_count
+  const interval = widget.sample_interval_ms ?? WIDGET_DEFAULTS.graph.sample_interval_ms
   const traces = widget.traces ?? []
   return (
     <>
@@ -135,7 +135,7 @@ export function GraphEditor({ selection, widget }: { selection: WidgetSelection;
           </div>
           <div className="grid grid-cols-2 gap-1 pt-0.5 text-[10px] text-muted-foreground"><span>{t('inspector.gaugeEditors.points')}</span><span>{t('inspector.gaugeEditors.intervalMs')}</span></div>
         </PropertyRow>
-        <NumberField label={t('inspector.gaugeEditors.lineWidth')} hint={t('inspector.hints.graph.width')} suffix="px" value={widget.line_width_px ?? 2} {...fieldBounds('graph', 'line_width_px')} modified={authored(widget.line_width_px, 2)} onReset={() => update((next) => { delete next.line_width_px })} onChange={(value) => update((next) => { next.line_width_px = value })} />
+        <NumberField label={t('inspector.gaugeEditors.lineWidth')} hint={t('inspector.hints.graph.width')} suffix="px" value={widget.line_width_px ?? WIDGET_DEFAULTS.graph.line_width_px} {...fieldBounds('graph', 'line_width_px')} modified={authored(widget.line_width_px, 2)} onReset={() => update((next) => { delete next.line_width_px })} onChange={(value) => update((next) => { next.line_width_px = value })} />
         <CheckboxField label={t('inspector.gaugeEditors.sweep')} hint={t('inspector.hints.graph.sweep')} checked={widget.sweep ?? false} modified={authored(widget.sweep, false)} onReset={() => update((next) => { delete next.sweep })} onChange={(checked) => update((next) => { if (checked) next.sweep = true; else delete next.sweep })} />
       </Group>
       <TitleEditor widget={widget} update={update} />

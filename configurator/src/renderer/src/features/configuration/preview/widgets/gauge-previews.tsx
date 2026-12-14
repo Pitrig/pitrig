@@ -1,6 +1,6 @@
 import { cssColor } from '@shared/color-alpha'
 import { useId } from 'react'
-import { type ArcWidgetConfiguration, type BarWidgetConfiguration, type GraphWidgetConfiguration, type RgbColor } from '@shared/configuration-schema'
+import { type ArcWidgetConfiguration, type BarWidgetConfiguration, type GraphWidgetConfiguration, type RgbColor, WIDGET_DEFAULTS } from '@shared/configuration-schema'
 import { rangeFraction } from '@shared/telemetry-value'
 import { completePlacement } from '../../dashboard-editor'
 import { arcPath, needlePoints, ringGeometry, sectorStart } from './arc-geometry'
@@ -89,9 +89,9 @@ export function ArcPreview({
   const clipId = markupId(useId())
   const placement = completePlacement(configuration.placement)
   if (!placement) return null
-  const thickness = configuration.thickness_px ?? 8
-  const sector = Math.min(configuration.sector_deg ?? 270, 360)
-  const start = sectorStart(configuration.center_angle_deg ?? 270, sector)
+  const thickness = configuration.thickness_px ?? WIDGET_DEFAULTS.arc.thickness_px
+  const sector = Math.min(configuration.sector_deg ?? WIDGET_DEFAULTS.arc.sector_deg, 360)
+  const start = sectorStart(configuration.center_angle_deg ?? WIDGET_DEFAULTS.arc.center_angle_deg, sector)
   const plot = contentArea(placement, configuration.border?.width_px ?? 0, configuration.padding)
   const { radius, centerX, centerY } = ringGeometry(plot, thickness, configuration)
   const track = normalizeColor(configuration.track_color)
@@ -157,7 +157,7 @@ export function GraphPreview({
 }): React.JSX.Element | null {
   const placement = completePlacement(configuration.placement)
   if (!placement) return null
-  const width = configuration.line_width_px ?? 2
+  const width = configuration.line_width_px ?? WIDGET_DEFAULTS.graph.line_width_px
   const border = configuration.border?.width_px ?? 0
   const reserve = graphPlotReserve(configuration)
   const content = contentArea(placement, border, configuration.padding)

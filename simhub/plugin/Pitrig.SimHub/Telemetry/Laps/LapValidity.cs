@@ -5,9 +5,9 @@ namespace Pitrig.SimHub
     internal sealed class LapValidity
     {
         private const string SharedInvalid = "Session.LapInvalidated";
-        private const string Iracing = "IRacing";
-        private const string Acc = "AssettoCorsaCompetizione";
-        private const string Lmu = "LMU";
+        private const string Iracing = TelemetryCatalog.GameIracing;
+        private const string Acc = TelemetryCatalog.GameAcc;
+        private const string Lmu = TelemetryCatalog.GameLmu;
         private const string F1Prefix = "F1";
         private const string IracingRace = "Race";
         private const int IracingOffTrack = 0;

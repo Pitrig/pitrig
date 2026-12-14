@@ -5,12 +5,12 @@ namespace Pitrig.SimHub
 {
     internal static class TyreStates
     {
-        private const string Acc = "AssettoCorsaCompetizione";
-        private const string Ac = "AssettoCorsa";
+        private const string Acc = TelemetryCatalog.GameAcc;
+        private const string Ac = TelemetryCatalog.GameAc;
         private const string AccCompound = "DataCorePlugin.GameRawData.Graphics.tyreCompound";
         private const string AccTyreSet = "DataCorePlugin.GameRawData.Graphics.currentTyreSet";
         private const string SlipRatio = "DataCorePlugin.GameRawData.Physics.SlipRatio0";
-        private const string Lmu = "LMU";
+        private const string Lmu = TelemetryCatalog.GameLmu;
         private const string LmuWheel = "DataCorePlugin.GameRawData.CurrentPlayerTelemetry.mWheels0";
         private const string LmuPatchSpeed = ".mLongitudinalPatchVel";
         private const string LmuGroundSpeed = ".mLongitudinalGroundVel";

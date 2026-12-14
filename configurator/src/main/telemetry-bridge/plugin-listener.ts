@@ -5,6 +5,7 @@ import { performance } from 'node:perf_hooks'
 import {
   LINK_ANY_ADDRESS,
   LINK_HEADER_BYTES,
+  LINK_SEQUENCE_OFFSET,
   LINK_LOOPBACK_ADDRESS,
   LINK_MAGIC,
   LINK_MAXIMUM_PAYLOAD,
@@ -91,7 +92,7 @@ export async function openPluginListener(request: PluginListenerRequest): Promis
       inputListener?.(parsePluginInput(payload.toString('utf8')))
       return
     }
-    const sequence = datagram.readUInt32LE(3)
+    const sequence = datagram.readUInt32LE(LINK_SEQUENCE_OFFSET)
     const idle = at - previousAt >= SOURCE_IDLE_MS
     previousAt = at
     const gap = expected === undefined || idle ? 0 : distance(sequence - expected)

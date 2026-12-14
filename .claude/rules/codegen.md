@@ -25,14 +25,21 @@ banner.
   `firmware/services/configuration_contract/include/application_configuration_generated.hpp`,
   `firmware/services/configuration/include/configuration_schema_generated.hpp`,
   `configurator/src/shared/configuration-schema.ts`,
-  `docs/configuration-schema.md`. The schema's `documents` block must partition
-  every serialized root section; the generator emits the enum, the key
-  allow-lists, the bounds and the restart flags for both sides. The firmware's
-  readers in `firmware/services/configuration/src/json_*.cpp` are written by
-  hand, so a new field also needs its read there: without it the key is
-  accepted and the value silently stays at its default.
-  A struct marked `host_only` (the modules document's `inputs`) stays out of
-  the firmware contract: firmware accepts its key and never parses it.
+  `docs/configuration-schema.md` and the SimHub plugin's
+  `Generated/ConfigurationContract.g.cs` (its limits and each document's payload
+  bound). The schema's `documents` block must partition every serialized root
+  section; the generator emits the enum, the key allow-lists, the bounds and the
+  restart flags for both sides. The configurator's `FIELD_RANGES` hold every
+  bounded struct and every integer field, at least its storage range;
+  `WIDGET_DEFAULTS` the scalar defaults of each widget; `PIXEL_FIELDS` the
+  fields a layout transfer scales, marked `pixel` (`x`, `y` or `length`) and
+  `pixel_at_least_one` in the schema. The `TimeFormat` enumeration follows the
+  order of `transformers::time_transform::Format`, which the firmware casts to.
+  The firmware's readers in `firmware/services/configuration/src/json_*.cpp` are
+  written by hand, so a new field also needs its read there: without it the key
+  is accepted and the value silently stays at its default. A struct marked
+  `host_only` (the modules document's `inputs`) stays out of the firmware
+  contract: firmware accepts its key and never parses it.
   `tools/codegen/configuration_schema/markdown.py` hardcodes the links to
   `device-configuration.md` and `control-protocol.md`.
 - `telemetry_catalog` — `telemetry/telemetry_catalog.json` and
@@ -41,36 +48,43 @@ banner.
   (the ten fields the firmware reads itself; it knows no other name, ADR 0051),
   `configurator/src/shared/telemetry-catalog.ts`,
   `configurator/src/shared/simhub-data.ts`, `docs/telemetry-catalog.md`,
-  `simhub/plugin/Pitrig.SimHub/Generated/TelemetryCatalog.g.cs`. Regenerate all consumers
-  together. Every field names its wire id (a wheel family names one per wheel in
-  `wire_ids`); `telemetry/released_wire_ids.json` lists every id a release has
-  sent and, for the ids boards on field tables receive, the form they got: type,
-  unit, text (`format`, or a derived field's rule over its source's wire id) and
-  a coded field's word for each code. The run fails when a released id names
-  another field or changes form, so a new field takes an id that is in neither
-  and a changed one a new name (ADR 0051); a code may be added, and
-  `tools/release.py prepare` records it with a release's new ids.
-  `telemetry/telemetry_catalog_v1.json` and `simhub_generic_mappings_v1.json` are
-  the released catalog, frozen: the plugin serves a board on an earlier schema
-  from them, an entry each marked `FieldBoards.V1`, `V2` or `Both`.
+  `simhub/plugin/Pitrig.SimHub/Generated/TelemetryCatalog.g.cs`. Regenerate all
+  consumers together. Every field names its wire id (a wheel family names one
+  per wheel in `wire_ids`); `telemetry/released_wire_ids.json` lists every id a
+  release has sent and, for the ids boards on field tables receive, the form
+  they got: type, unit, text (`format`, or a derived field's rule over its
+  source's wire id) and a coded field's word for each code. The run fails when a
+  released id names another field or changes form, so a new field takes an id
+  that is in neither and a changed one a new name (ADR 0051); a code may be
+  added, and `tools/release.py prepare` records it with a release's new ids.
+  `telemetry/telemetry_catalog_v1.json` and `simhub_generic_mappings_v1.json`
+  are the released catalog, frozen: the plugin serves a board on an earlier
+  schema from them, an entry each marked `FieldBoards.V1`, `V2` or `Both`.
   `telemetry/frozen_v1.json` holds their digests and the last release whose
   boards use them, and every id released up to that release must be in them. A
   field that kept its wire id under another name names its old one with
-  `released_as`. `label_sets` and
-  `quantities` are the words of coded fields and the unit conversions the
-  configurator writes into a document. The mappings' `profile.link` block is the wire contract shared by
-  the plugin and the configurator, its `field_tables_schema` one of the schemas
-  `configuration/released_schemas.json` lists as released, and a field the plugin works out names its C#
-  computation with `computed`; mappings hold no formulas. A mapping's `games`
-  lists which tracked games send the field and gives a game its raw
-  `GameRawData` source, which the plugin reads for the current game (ADR 0039);
-  `"any": true` beside a generic property keeps every game and lets the other
-  entries give single games their own source.
-  A `format` may be a list of steps, each with `below` or `up_to` a magnitude,
-  so a value keeps fewer decimals as it grows.
-  A mapping's `teamlinq` lists the `LovelyPlugin.TeamLINQ.*` properties of the TeamLINQ source,
-  read first when it is the primary source and otherwise only where Pitrig has no value (ADR 0052);
-  `{code}` in a wheel family is `wheel_codes` (FL, FR, RL, RR).
+  `released_as`. `label_sets` and `quantities` are the words of coded fields and
+  the unit conversions the configurator writes into a document. The mappings'
+  `profile.link` block is the wire contract shared by the plugin and the
+  configurator, its `field_tables_schema` one of the schemas
+  `configuration/released_schemas.json` lists as released, and a field the
+  plugin works out names its C# computation with `computed`; mappings hold no
+  formulas. The link also gives the plugin the header length, the sequence's
+  offset, the request interval and the silence; the plugin's `TelemetryCatalog`
+  carries them, the `games` codes as `Game*` and each parameter's default and
+  bounds. A mapping's `games` lists which tracked games send the field and gives
+  a game its raw `GameRawData` source, which the plugin reads for the current
+  game (ADR 0039); `"any": true` beside a generic property keeps every game and
+  lets the other entries give single games their own source. A `format` may be a
+  list of steps, each with `below` or `up_to` a magnitude, so a value keeps
+  fewer decimals as it grows. A mapping's `teamlinq` lists the
+  `LovelyPlugin.TeamLINQ.*` properties of the TeamLINQ source, read first when
+  it is the primary source and otherwise only where Pitrig has no value (ADR
+  0052); `{code}` in a wheel family is `wheel_codes` (FL, FR, RL, RR). A system
+  field a feature needs without a binding names it with `implied_by`
+  (`lap_timer`, `controls`, `track_map`): the configurator's field table and
+  live interest and the plugin's subscription for boards on names take their
+  lists from it, the plugin's by released name.
 - `led_font` — `fonts/led_bitmap_font.json` (four faces as rows of `#` and
   space) → `firmware/components/led/include/led_font_generated.hpp` and
   `configurator/src/shared/led-font.ts`; both sides need the same glyphs.

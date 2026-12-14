@@ -35,11 +35,13 @@ Boards need no update. The new tyre surface temperature needs this SimHub plugin
 - **Development.** `python3 tools/check_all.py` runs every check of a release and names the contract files and the feat or fix commits without a changelog line since the last release.
 - **Development.** A comment or a file over 300 lines in the firmware, configurator, plugin or tools code now fails the checks.
 - **Development.** The checks open the last release's templates, and the files it saves from them, in the new configurator, check that the last release opens what the new one writes or calls it newer, and list what changed in the schema, the telemetry catalog and the protocol.
+- **Development.** The checks fail when a hand copy of the board list, a board's facts, an asset limit or format version or the time formats differ between the firmware, the configurator and the build files.
 - **Development.** The checks build the board's configuration code of this release and the last one for the computer, check what each takes of what both configurators save, and check that a board updated from the last release loads what it stored or Update board saves it again.
 
 **Changed**
 
 - **Configurator.** A 0.5.1 dashboard not yet opened in 0.6.0 keeps the old tyre surface temperature as the new field.
+- **Configurator.** Every whole-number setting is checked against the range the board stores, so a value the board would refuse is caught before saving.
 - **Development.** CI runs on named Ubuntu and Windows images and an exact Python.
 
 **Fixed**

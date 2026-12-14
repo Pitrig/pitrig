@@ -109,25 +109,24 @@ name marks a document as written by a newer Pitrig.
 
 ## Live telemetry
 
-`main/telemetry-bridge/` puts the configurator in the middle of the link
-(ADR 0034): the SimHub plugin's stream, forwarded to the board **before**
-anything is parsed, and decoded in passing. `plugin-listener.ts` binds the UDP
-port — `127.0.0.1` while the SimHub host resolves inside `127.*` and `0.0.0.0`
+`main/telemetry-bridge/` puts the configurator in the middle of the link (ADR
+0034): the SimHub plugin's stream, forwarded to the board **before** anything is
+parsed, and decoded in passing. `plugin-listener.ts` binds the UDP port —
+`127.0.0.1` while the SimHub host resolves inside `127.*` and `0.0.0.0`
 otherwise, the panel offering no network option to ask with — and validates the
 seven-byte header, dropping reordered datagrams by the sequence and resyncing on
-a restarted sender; a datagram carries whole lines, so
-what it hands on can be written to the board as it stands. The relay yields
-while `LinkOwner` gives the link to a turn and drops what arrives meanwhile, and
-the plugin's once-a-second repeat is what repairs the gap; it drops the plugin's
-datagrams too while the Modules simulator drives the board through
-`telemetry-bridge:simulate` (`features/modules/preview/board-simulation.ts`). `telemetry-tap.ts`
-decodes into three fixed arrays indexed by catalog slot and keeps the **source
-string** for every field, not only the text ones, so the preview shows what the
-board shows. The magic, the version, the
-ports and the payload bound come from the generated `SIMHUB_LINK`, so the plugin
-in `simhub/plugin/` and this side cannot disagree about those; the header
-length, the sequence's offset inside it and the subscribe interval are written
-out on both sides and stay in step by hand.
+a restarted sender; a datagram carries whole lines, so what it hands on can be
+written to the board as it stands. The relay yields while `LinkOwner` gives the
+link to a turn and drops what arrives meanwhile, and the plugin's once-a-second
+repeat is what repairs the gap; it drops the plugin's datagrams too while the
+Modules simulator drives the board through `telemetry-bridge:simulate`
+(`features/modules/preview/board-simulation.ts`). `telemetry-tap.ts` decodes
+into three fixed arrays indexed by catalog slot and keeps the **source string**
+for every field, not only the text ones, so the preview shows what the board
+shows. The magic, the version, the ports, the payload bound, the header length,
+the sequence's offset inside it, the request interval and the silence that ends
+a link come from the generated `SIMHUB_LINK`, so the plugin in `simhub/plugin/`
+and this side cannot disagree about those.
 
 Every build carries the bridge (ADR 0035): `registerTelemetryBridge` starts it
 with the application, dialing the plugin on loopback, and the product entry

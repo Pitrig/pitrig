@@ -5,7 +5,7 @@ namespace Pitrig.SimHub
 {
     internal sealed class EnergyTracker
     {
-        private const string Lmu = "LMU";
+        private const string Lmu = TelemetryCatalog.GameLmu;
         private const string VirtualEnergy = "DataCorePlugin.GameRawData.PlayerNativeTelemetry.mVirtualEnergy";
         private const int Window = 3;
         private const double Percent = 100;

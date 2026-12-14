@@ -45,16 +45,22 @@ component no `idf_component.yml` pins, and on a pnpm workspace without the seven
 (ADR 0042). `check_code_rules.py` fails on a comment or a file over 300 lines in any tracked or new
 C, C++, C#, TypeScript, JavaScript, Python, shell, CMake, CSS or HTML file; it knows a generator
 output by its banner and vendored code by an SPDX or copyright comment in its first five lines.
-`tools/check_all.py` runs every check above with the generators and the configurator's typecheck,
-lint and tests, fails when `tools/contract_paths.json` names a path that is gone, and notes, since
-the newest release whose tag is in the checkout (`tools/previous_release.py`), the contract files
-changed, what `tools/compatibility_report.py` finds changed in the schema, the catalog and the
-protocol, and the `feat` or `fix` commits without a changelog line. The tests in
-`configurator/tests/` load that release's `src/main` and `src/shared` from its tag beside the
-current code, or those of a tag from v0.6.0 on that `PITRIG_PREVIOUS_RELEASE` names: its templates
-and the files it saves from them must open here unchanged, its telemetry fields must stay, converted
-or retired, and while a save to its boards is allowed it must open what this release saves or call
-it newer. They also build `services/configuration` of both releases for the computer, each with the
+`check_copies.py` fails when a hand copy of the board list (the schema's `BoardId`, the CI matrix,
+Kconfig and the board's sdkconfig fragment, `memory_budget.json`, the VS Code tasks,
+`release_notes.py`, the changelog scopes, `first-install.ts`, `DISPLAY_BOARDS`), a board's facts in
+`BOARD_PROFILES` and `transport.ts` against `board_registry.cpp` and its drivers, an asset limit or
+format version, a number transform limit, or the order of the firmware's time formats against the
+schema's `TimeFormat` differs, or when it cannot read one. `tools/check_all.py` runs every check
+above with the generators and the configurator's typecheck, lint and tests, fails when
+`tools/contract_paths.json` names a path that is gone, and notes, since the newest release whose tag
+is in the checkout (`tools/previous_release.py`), the contract files changed, what
+`tools/compatibility_report.py` finds changed in the schema, the catalog and the protocol, and the
+`feat` or `fix` commits without a changelog line. The tests in `configurator/tests/` load that
+release's `src/main` and `src/shared` from its tag beside the current code, or those of a tag from
+v0.6.0 on that `PITRIG_PREVIOUS_RELEASE` names: its templates and the files it saves from them must
+open here unchanged, its telemetry fields must stay, converted or retired, and while a save to its
+boards is allowed it must open what this release saves or call it newer. They also build
+`services/configuration` of both releases for the computer, each with the
 `firmware/tests/configuration_reader` its tree carries (this one for a release without it), and give
 it the bytes a save sends (`applyBoardTransportDefaults`, then `prepareDeviceConfigurationJson`)
 from both releases' templates, in a save's order, on the board facts of each release's

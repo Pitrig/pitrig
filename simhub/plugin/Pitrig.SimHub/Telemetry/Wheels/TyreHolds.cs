@@ -5,7 +5,7 @@ namespace Pitrig.SimHub
 {
     internal static class TyreHolds
     {
-        private const string Acc = "AssettoCorsaCompetizione";
+        private const string Acc = TelemetryCatalog.GameAcc;
         private const string TeamLinqHeld = "Held.Tyres";
         private const string TeamLinqCompound = "Tyres.Compound";
         private const int HeldState = 3;

@@ -269,6 +269,20 @@ enum class ValueTransformType : std::uint8_t {
   number,
 };
 
+enum class TimeFormat : std::uint8_t {
+  duration_ms,
+  signed_duration_ms,
+  clock_ms,
+  compact_duration_ms,
+  compact_clock_ms,
+  signed_digits_ms,
+  split_ms,
+  hours_minutes_ms,
+  minutes_ms,
+  seconds_ms,
+  lap_ms,
+};
+
 enum class GradientDirection : std::uint8_t {
   horizontal,
   vertical,
@@ -1478,6 +1492,36 @@ inline constexpr std::array<std::string_view, 3> kValueTransformTypeNames{{
   for (std::size_t index = 0; index < kValueTransformTypeNames.size(); ++index) {
     if (kValueTransformTypeNames[index] == name) {
       value = static_cast<ValueTransformType>(index);
+      return true;
+    }
+  }
+  return false;
+}
+
+inline constexpr std::array<std::string_view, 11> kTimeFormatNames{{
+    "duration_ms",
+    "signed_duration_ms",
+    "clock_ms",
+    "compact_duration_ms",
+    "compact_clock_ms",
+    "signed_digits_ms",
+    "split_ms",
+    "hours_minutes_ms",
+    "minutes_ms",
+    "seconds_ms",
+    "lap_ms",
+}};
+
+[[nodiscard]] inline std::string_view time_format_name(const TimeFormat value) {
+  const auto index = static_cast<std::size_t>(value);
+  return index < kTimeFormatNames.size() ? kTimeFormatNames[index] : std::string_view{};
+}
+
+[[nodiscard]] inline bool time_format_from_name(const std::string_view name,
+                                                  TimeFormat& value) {
+  for (std::size_t index = 0; index < kTimeFormatNames.size(); ++index) {
+    if (kTimeFormatNames[index] == name) {
+      value = static_cast<TimeFormat>(index);
       return true;
     }
   }

@@ -8,7 +8,7 @@ export const IMAGE_PACKAGE_DATA_OFFSET = 4096
 export const IMAGE_PACKAGE_ALIGNMENT = 64
 export const MAXIMUM_IMAGE_DIMENSION = 2048
 export const IMAGE_ID_PATTERN = /^[a-z0-9_-]{1,31}$/
-export const MAXIMUM_SPRITE_FRAMES = 64
+export { MAXIMUM_SPRITE_FRAMES } from './configuration-schema'
 export const IMAGE_PACKAGE_FORMAT_VERSION = 2
 export const MINIMUM_IMAGE_PACKAGE_FORMAT_VERSION = 1
 

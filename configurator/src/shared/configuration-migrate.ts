@@ -1,5 +1,6 @@
 import { createWidgetId } from './configuration-access'
 import { convertTelemetryNames, type TelemetryConversionReport } from './telemetry-conversion'
+import { DEFAULT_TEXT_BINDING } from './validate/values'
 
 const LEGACY_SLOT_KEYS = [
   'slot',
@@ -16,7 +17,6 @@ const LEGACY_LED_FONTS: Record<string, string> = {
 }
 
 const LAP_DELTA_BINDING = 'session.lap.delta_best'
-const DEFAULT_TEXT_BINDING = 'vehicle.speed'
 
 const DEFAULT_FASTER_COLOR = '#00C853'
 const DEFAULT_SLOWER_COLOR = '#D50000'

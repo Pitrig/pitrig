@@ -107,7 +107,7 @@ namespace Pitrig.SimHub
         private static double Capacity(TelemetryState state)
         {
             StatusDataBase status = state.Status;
-            return state.GameName == "IRacing" ? status.CarSettings_MaxFUEL : status.MaxFuel;
+            return state.GameName == TelemetryCatalog.GameIracing ? status.CarSettings_MaxFUEL : status.MaxFuel;
         }
     }
 }

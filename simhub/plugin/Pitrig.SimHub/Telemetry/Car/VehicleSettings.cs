@@ -6,8 +6,8 @@ namespace Pitrig.SimHub
 {
     internal static class VehicleSettings
     {
-        private const string Iracing = "IRacing";
-        private const string Ac = "AssettoCorsa";
+        private const string Iracing = TelemetryCatalog.GameIracing;
+        private const string Ac = TelemetryCatalog.GameAc;
         private const string Ams2 = "Automobilista2";
         private const string F1Prefix = "F120";
         private const string IracingBrakeBias = "DataCorePlugin.GameRawData.Telemetry.dcBrakeBias";
@@ -24,7 +24,7 @@ namespace Pitrig.SimHub
         private const string AcDrsAvailable = "DataCorePlugin.GameRawData.Physics.DrsAvailable";
         private const string AcDrsEnabled = "DataCorePlugin.GameRawData.Physics.DrsEnabled";
         private const string AcHasDrs = "DataCorePlugin.GameRawData.StaticInfo.HasDRS";
-        private const string AccGame = "AssettoCorsaCompetizione";
+        private const string AccGame = TelemetryCatalog.GameAcc;
         private const string AccFlashingLights = "FlashingLights";
         private const string SharedDrs = "DRS.Status";
         private const string SharedEngineMap = "Vehicle.EngineMap";

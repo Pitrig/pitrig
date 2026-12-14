@@ -11,4 +11,5 @@ OUTPUTS = {
     / "firmware/services/configuration/include/configuration_schema_generated.hpp": "cpp_parser",
     ROOT / "configurator/src/shared/configuration-schema.ts": "typescript",
     ROOT / "docs/configuration-schema.md": "markdown",
+    ROOT / "simhub/plugin/Pitrig.SimHub/Generated/ConfigurationContract.g.cs": "csharp",
 }

@@ -415,6 +415,24 @@ namespace Pitrig.SimHub
 
         public const int LinkFieldTablesSchema = 29;
 
+        public const int LinkHeaderBytes = 7;
+
+        public const int LinkSequenceOffset = 3;
+
+        public const int LinkRequestIntervalMs = 1000;
+
+        public const int LinkSilenceMs = 3000;
+
+        public const string GameAcc = "AssettoCorsaCompetizione";
+
+        public const string GameAc = "AssettoCorsa";
+
+        public const string GameAcevo = "AssettoCorsaEVO";
+
+        public const string GameIracing = "IRacing";
+
+        public const string GameLmu = "LMU";
+
         public const int FastHertz = 60;
 
         public const int NormalHertz = 20;
@@ -423,25 +441,75 @@ namespace Pitrig.SimHub
 
         public const double ParameterFuelMargin = 0.0;
 
+        public const double ParameterFuelMarginMinimum = -10.0;
+
+        public const double ParameterFuelMarginMaximum = 10.0;
+
         public const double ParameterFuelMarginLaps = 0.0;
+
+        public const double ParameterFuelMarginLapsMinimum = 0.0;
+
+        public const double ParameterFuelMarginLapsMaximum = 5.0;
 
         public const double ParameterAverageLaps = 2.0;
 
+        public const double ParameterAverageLapsMinimum = 1.0;
+
+        public const double ParameterAverageLapsMaximum = 10.0;
+
         public const double ParameterDryTyreFrom = 70.0;
+
+        public const double ParameterDryTyreFromMinimum = 0.0;
+
+        public const double ParameterDryTyreFromMaximum = 150.0;
 
         public const double ParameterDryTyreTo = 100.0;
 
+        public const double ParameterDryTyreToMinimum = 0.0;
+
+        public const double ParameterDryTyreToMaximum = 150.0;
+
         public const double ParameterWetTyreFrom = 40.0;
+
+        public const double ParameterWetTyreFromMinimum = 0.0;
+
+        public const double ParameterWetTyreFromMaximum = 150.0;
 
         public const double ParameterWetTyreTo = 70.0;
 
+        public const double ParameterWetTyreToMinimum = 0.0;
+
+        public const double ParameterWetTyreToMaximum = 150.0;
+
         public const double ParameterFrontBrakeFrom = 300.0;
+
+        public const double ParameterFrontBrakeFromMinimum = 0.0;
+
+        public const double ParameterFrontBrakeFromMaximum = 1200.0;
 
         public const double ParameterFrontBrakeTo = 600.0;
 
+        public const double ParameterFrontBrakeToMinimum = 0.0;
+
+        public const double ParameterFrontBrakeToMaximum = 1200.0;
+
         public const double ParameterRearBrakeFrom = 300.0;
 
+        public const double ParameterRearBrakeFromMinimum = 0.0;
+
+        public const double ParameterRearBrakeFromMaximum = 1200.0;
+
         public const double ParameterRearBrakeTo = 600.0;
+
+        public const double ParameterRearBrakeToMinimum = 0.0;
+
+        public const double ParameterRearBrakeToMaximum = 1200.0;
+
+        public static readonly string[] ImpliedLapTimer = { "session.lap.current_time" };
+
+        public static readonly string[] ImpliedControls = { "session.time_elapsed", "input.buttons", "input.switch" };
+
+        public static readonly string[] ImpliedTrackMap = { "track.map.outline", "track.map.cars_1", "track.map.cars_2", "track.map.cars_3", "track.map.cars_4", "track.map.cars_by_position" };
 
         public static readonly System.Collections.Generic.Dictionary<string, double> KilopascalUnits =
             new System.Collections.Generic.Dictionary<string, double> { { "Psi", 6.894757293168 }, { "Bar", 100.0 }, { "Kpa", 1.0 } };

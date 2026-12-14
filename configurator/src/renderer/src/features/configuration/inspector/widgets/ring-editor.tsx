@@ -1,4 +1,4 @@
-import { RING_CENTERING_VALUES } from '@shared/configuration-schema'
+import { RING_CENTERING_VALUES, WIDGET_DEFAULTS } from '@shared/configuration-schema'
 import { fieldBounds } from '@shared/validate/ranges'
 import { isNeedleArc } from '@shared/configuration-access'
 import { fittedRadius, type RingWidget } from './ring-geometry'
@@ -7,7 +7,7 @@ import { t } from '@shared/ui-text'
 import { NumberField, SelectField, SliderField } from '../fields'
 
 export function RingFields({ widget, owner, update }: { widget: RingWidget; owner: 'arc' | 'indicator'; update: (mutation: (next: RingWidget) => void) => void }): React.JSX.Element {
-  const thickness = widget.thickness_px ?? 8
+  const thickness = widget.thickness_px ?? WIDGET_DEFAULTS[owner].thickness_px
   const radius = widget.radius_px ?? 0
   const fitted = Math.round(fittedRadius(widget, thickness))
   const angleBounds = fieldBounds(owner, 'center_angle_deg')
@@ -24,8 +24,8 @@ export function RingFields({ widget, owner, update }: { widget: RingWidget; owne
   const radiusHint = needle ? t('inspector.hints.ring.length') : t('inspector.hints.ring.radius')
   return (
     <>
-      <SliderField label={t('inspector.ringEditor.centreAngle')} hint={t('inspector.hints.ring.centreAngle')} suffix="degrees" value={widget.center_angle_deg ?? 270} min={angleBounds.min ?? 0} max={angleBounds.max ?? 359} modified={authored(widget.center_angle_deg, 270)} onReset={() => update((next) => { delete next.center_angle_deg })} onChange={(value) => update((next) => { next.center_angle_deg = value })} />
-      <SliderField label={t('inspector.ringEditor.sector')} hint={t('inspector.hints.ring.sector')} suffix="degrees" value={widget.sector_deg ?? 270} min={sectorBounds.min ?? 1} max={sectorBounds.max ?? 360} modified={authored(widget.sector_deg, 270)} onReset={() => update((next) => { delete next.sector_deg })} onChange={(value) => update((next) => { next.sector_deg = value })} />
+      <SliderField label={t('inspector.ringEditor.centreAngle')} hint={t('inspector.hints.ring.centreAngle')} suffix="degrees" value={widget.center_angle_deg ?? WIDGET_DEFAULTS[owner].center_angle_deg} min={angleBounds.min ?? 0} max={angleBounds.max ?? 359} modified={authored(widget.center_angle_deg, 270)} onReset={() => update((next) => { delete next.center_angle_deg })} onChange={(value) => update((next) => { next.center_angle_deg = value })} />
+      <SliderField label={t('inspector.ringEditor.sector')} hint={t('inspector.hints.ring.sector')} suffix="degrees" value={widget.sector_deg ?? WIDGET_DEFAULTS[owner].sector_deg} min={sectorBounds.min ?? 1} max={sectorBounds.max ?? 360} modified={authored(widget.sector_deg, 270)} onReset={() => update((next) => { delete next.sector_deg })} onChange={(value) => update((next) => { next.sector_deg = value })} />
       <SliderField label={t('inspector.ringEditor.thickness')} hint={t('inspector.hints.ring.thickness')} suffix="px" value={thickness} min={1} max={thicknessBounds.max ?? 2048} softMax={64} modified={authored(widget.thickness_px, 8)} onReset={() => update((next) => { delete next.thickness_px })} onChange={(value) => update((next) => { next.thickness_px = value })} />
       <NumberField
         label={needle ? t('inspector.ringEditor.length') : t('inspector.indicatorEditor.radius')}

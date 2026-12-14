@@ -5,10 +5,10 @@ namespace Pitrig.SimHub
 {
     internal static class TyreTemperatures
     {
-        private const string Lmu = "LMU";
-        private const string Acc = "AssettoCorsaCompetizione";
-        private const string Ac = "AssettoCorsa";
-        private const string AcEvo = "AssettoCorsaEVO";
+        private const string Lmu = TelemetryCatalog.GameLmu;
+        private const string Acc = TelemetryCatalog.GameAcc;
+        private const string Ac = TelemetryCatalog.GameAc;
+        private const string AcEvo = TelemetryCatalog.GameAcevo;
         private const string LmuWheel = "DataCorePlugin.GameRawData.CurrentPlayerTelemetry.mWheels0";
         private const string LmuLayer = ".mTireInnerLayerTemperature";
         private const string LmuSurface = ".mTemperature";
