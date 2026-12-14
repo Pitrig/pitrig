@@ -10,13 +10,14 @@ import sys
 import time
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
+from compatibility_report import report
+from previous_release import ROOT, previous_release_tag
+
 CONFIGURATOR = ROOT / "configurator"
 CONTRACT_PATHS = ROOT / "tools" / "contract_paths.json"
 REPORT_LINES = 30
 LISTED_FILES = 8
 CHANGE_SUBJECT = re.compile(r"^(feat|fix)(\([^)]*\))?!?:")
-RELEASE_HEADING = re.compile(r"^## (\S+) — \S+ — firmware \S+$", re.MULTILINE)
 
 
 def python_step(name: str, *arguments: str) -> tuple[str, list[str], Path]:
@@ -35,6 +36,7 @@ def steps(release: bool) -> list[tuple[str, list[str], Path]]:
     return found + [
         ("configurator typecheck", ["pnpm", "run", "-s", "typecheck"], CONFIGURATOR),
         ("configurator lint", ["pnpm", "run", "-s", "lint"], CONFIGURATOR),
+        ("configurator tests", ["pnpm", "run", "-s", "test"], CONFIGURATOR),
     ]
 
 
@@ -63,8 +65,8 @@ def git(*arguments: str) -> str | None:
     return result.stdout if result.returncode == 0 else None
 
 
-def listed(items: list[str]) -> str:
-    shown = ", ".join(items[:LISTED_FILES])
+def listed(items: list[str], separator: str = ", ") -> str:
+    shown = separator.join(items[:LISTED_FILES])
     return shown if len(items) <= LISTED_FILES else f"{shown} and {len(items) - LISTED_FILES} more"
 
 
@@ -116,19 +118,22 @@ def changelog_note(tag: str) -> str | None:
     return f"feat and fix commits since {tag} without a CHANGELOG.md line: {listed(missing)}"
 
 
-def last_release_tag() -> str | None:
-    for heading in RELEASE_HEADING.finditer((ROOT / "CHANGELOG.md").read_text(encoding="utf-8")):
-        tag = f"v{heading.group(1)}"
-        if git("rev-parse", "--quiet", "--verify", f"refs/tags/{tag}"):
-            return tag
-    return None
+def compatibility_note(tag: str) -> str | None:
+    found = report(tag)
+    if not found:
+        return None
+    return (
+        f"the schema, the catalog or the protocol changed since {tag} ({listed(found, '; ')}); "
+        "python3 tools/compatibility_report.py lists every change"
+    )
 
 
 def notes() -> list[str]:
-    tag = last_release_tag()
+    tag = previous_release_tag()
     if tag is None:
         return ["the last release's tag is not in this checkout, so nothing was compared with it"]
-    return [note for note in (contract_note(tag), changelog_note(tag)) if note]
+    found = (contract_note(tag), compatibility_note(tag), changelog_note(tag))
+    return [note for note in found if note]
 
 
 def main() -> None:

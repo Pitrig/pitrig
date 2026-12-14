@@ -1,0 +1,97 @@
+import { execFileSync, spawnSync } from 'node:child_process'
+import { mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join, sep } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { runnerImport } from 'vite'
+
+const CONFIGURATOR = dirname(dirname(fileURLToPath(import.meta.url)))
+const REPOSITORY = dirname(CONFIGURATOR)
+const OUTPUT_LIMIT = 256 * 1024 * 1024
+const TEMPLATE_FILE = /\.(json|pitrigdash)$/
+const RELEASE_HEADING = /^## (\S+) — \S+ — firmware \S+$/gm
+const EXPORTED = /^export (?:declare )?(?:async )?(?:abstract )?(?:function\s*\*?|const|class|let|enum) ?(\w+)/gm
+const ENTRY = 'virtual:previous-release-code'
+
+function git(...arguments_) {
+  return execFileSync('git', arguments_, { cwd: REPOSITORY, maxBuffer: OUTPUT_LIMIT })
+}
+
+export function previousReleaseTag() {
+  const changelog = readFileSync(join(REPOSITORY, 'CHANGELOG.md'), 'utf8')
+  for (const [, version] of changelog.matchAll(RELEASE_HEADING)) {
+    const verified = spawnSync('git', ['rev-parse', '--quiet', '--verify', `refs/tags/v${version}`], {
+      cwd: REPOSITORY
+    })
+    if (verified.status === 0) return `v${version}`
+  }
+  return undefined
+}
+
+export function releasedFiles(tag, folder) {
+  const prefix = `configurator/${folder}/`
+  return git('ls-tree', '-r', '--name-only', tag, prefix)
+    .toString('utf8')
+    .split('\n')
+    .filter((path) => TEMPLATE_FILE.test(path))
+    .map((path) => ({ name: path.slice(prefix.length), bytes: git('show', `${tag}:${path}`) }))
+}
+
+export function currentFiles(folder) {
+  const directory = join(CONFIGURATOR, folder)
+  return readdirSync(directory, { recursive: true })
+    .filter((name) => TEMPLATE_FILE.test(name))
+    .map((name) => ({ name, bytes: readFileSync(join(directory, name)) }))
+}
+
+export function releasedConfigurator(tag) {
+  const root = mkdtempSync(join(tmpdir(), 'pitrig-release-'))
+  const remove = () => rmSync(root, { recursive: true, force: true })
+  try {
+    const archive = git('archive', tag, 'configurator/src/main', 'configurator/src/shared')
+    execFileSync('tar', ['-x', '-f', '-', '-C', root], { input: archive })
+    symlinkSync(join(CONFIGURATOR, 'node_modules'), join(root, 'configurator', 'node_modules'), 'junction')
+  } catch (error) {
+    remove()
+    throw error
+  }
+  return { base: join(root, 'configurator'), remove }
+}
+
+function exporters(base) {
+  const found = new Map()
+  for (const part of ['main', 'shared']) {
+    const folder = join(base, 'src', part)
+    for (const name of readdirSync(folder, { recursive: true }).filter((file) => /\.tsx?$/.test(file))) {
+      const path = join(folder, name)
+      for (const [, symbol] of readFileSync(path, 'utf8').matchAll(EXPORTED)) {
+        found.set(symbol, [...(found.get(symbol) ?? []), path])
+      }
+    }
+  }
+  return found
+}
+
+export async function configuratorCode(symbols, base = CONFIGURATOR) {
+  const owners = exporters(base)
+  const entry = symbols
+    .map((symbol) => {
+      const files = owners.get(symbol) ?? []
+      if (files.length !== 1) throw new Error(`${files.length} files in ${base} export ${symbol}`)
+      return `export { ${symbol} } from ${JSON.stringify(files[0].split(sep).join('/'))}`
+    })
+    .join('\n')
+  const plugin = {
+    name: 'previous-release-code',
+    resolveId: (id) => (id === ENTRY ? `\0${ENTRY}` : undefined),
+    load: (id) => (id === `\0${ENTRY}` ? entry : undefined)
+  }
+  const options = {
+    root: base,
+    configFile: false,
+    logLevel: 'error',
+    plugins: [plugin],
+    resolve: { alias: { '@shared': join(base, 'src/shared') } }
+  }
+  return (await runnerImport(ENTRY, options)).module
+}

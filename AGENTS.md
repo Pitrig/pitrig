@@ -110,7 +110,9 @@ previous release before it is committed, in each mix:
 
 `tools/contract_paths.json` lists the paths that hold this contract: add new
 contract code to it. `python3 tools/check_all.py` names the ones changed since
-the last release.
+the last release and what changed in the schema, the telemetry catalog and the
+protocol, and its tests open that release's templates, and the files it saves
+from them, in the new configurator.
 
 If a mix loses or changes a configuration, shows a wrong value, keeps a board
 from starting, or fails without telling the user what to do, stop and report it

@@ -45,9 +45,15 @@ on a pnpm workspace without the seven-day and trust rules (ADR 0042). `check_cod
 a comment or a file over 300 lines in any tracked or new C, C++, C#, TypeScript, JavaScript, Python,
 shell, CMake, CSS or HTML file; it knows a generator output by its banner and vendored code by an
 SPDX or copyright comment in its first five lines. `tools/check_all.py` runs every check above with
-the generators and the configurator's typecheck and lint, fails when `tools/contract_paths.json`
-names a path that is gone, and notes the contract files and the `feat` or `fix` commits without a
-changelog line since the newest release whose tag is in the checkout.
+the generators and the configurator's typecheck, lint and tests, fails when
+`tools/contract_paths.json` names a path that is gone, and notes, since the newest release whose tag
+is in the checkout (`tools/previous_release.py`), the contract files changed, what
+`tools/compatibility_report.py` finds changed in the schema, the catalog and the protocol, and the
+`feat` or `fix` commits without a changelog line. The tests in `configurator/tests/` load that
+release's `src/main` and `src/shared` from its tag beside the current code: its templates and the
+files it saves from them must open here unchanged, its telemetry fields must stay, converted or
+retired, and while a save to its boards is allowed it must open what this release writes, or call it
+newer only for a telemetry field it does not know.
 
 Fragments appended to `SDKCONFIG_DEFAULTS` select what a build trades; the figures are in
 [docs/runtime-performance.md](../../docs/runtime-performance.md), ADR 0027 and ADR 0032:

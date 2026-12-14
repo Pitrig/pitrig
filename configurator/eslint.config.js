@@ -170,7 +170,8 @@ export default tseslint.config(
       'src/shared/**/*.ts',
       'src/debug/main/**/*.ts',
       'src/debug/preload/**/*.ts',
-      'src/debug/shared/**/*.ts'
+      'src/debug/shared/**/*.ts',
+      'tests/**/*.js'
     ],
     languageOptions: {
       globals: globals.node

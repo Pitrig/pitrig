@@ -20,6 +20,7 @@
     "package:debug": "pnpm run build:debug && electron-builder --config electron-builder.debug.yml",
     "typecheck": "tsc -p tsconfig.node.json --noEmit && tsc -p tsconfig.web.json --noEmit && tsc -p tsconfig.debug.json --noEmit",
     "lint": "eslint .",
+    "test": "node --test \"tests/*.test.js\"",
     "postinstall": "install-electron"
   },
   "dependencies": {

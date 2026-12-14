@@ -36,10 +36,13 @@ python3 tools/check_all.py
 ```
 
 It checks the pinned dependencies, the two code rules above, every generated file, the debug hooks
-and the configurator's types and lint. It also names what changed since the last release in what the
-configurator, the plugin and the boards send each other, so you know which mixes of the
-Compatibility rule in AGENTS.md to try. After you change a generator's source,
-`python3 -m tools.codegen` regenerates its outputs.
+and the configurator's types and lint, and runs the tests: the last release's templates, and the
+files it saves from them, must open in this configurator unchanged, and that release must open what
+this one writes, or call it newer only for a telemetry field it does not know. It also names what
+changed since the last release in what the configurator, the plugin and the boards send each other,
+and in the schema, the telemetry catalog and the protocol (`python3 tools/compatibility_report.py`
+lists every change), so you know which mixes of the Compatibility rule in AGENTS.md to try. After
+you change a generator's source, `python3 -m tools.codegen` regenerates its outputs.
 
 Firmware, for every board your change can reach — the commands for all four are in
 [.claude/rules/build-and-ci.md](.claude/rules/build-and-ci.md):

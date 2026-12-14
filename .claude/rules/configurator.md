@@ -49,6 +49,8 @@ dependency runs **one way**: `src/debug/**` may import anything; `src/main`,
 `src/preload`, `src/renderer` and `src/shared` may not import `src/debug`, which
 an ESLint `no-restricted-imports` rule enforces (ADR 0028). `pnpm run typecheck`
 covers three projects: node, the product renderer and the debug renderer.
+`pnpm test` runs `tests/`, which loads the previous release's `src/main` and
+`src/shared` from its git tag beside this code (AGENTS.md, Testing).
 
 Both applications are branded from `src/main/branding.ts`: the icon
 `resources/icon.png`, rendered from `assets/branding/` at the repository root,

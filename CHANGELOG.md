@@ -34,6 +34,7 @@ Boards need no update. The new tyre surface temperature needs this SimHub plugin
 - **Development.** The telemetry catalog fails when a released field changes its type, unit, text or the word of a code.
 - **Development.** `python3 tools/check_all.py` runs every check of a release and names the contract files and the feat or fix commits without a changelog line since the last release.
 - **Development.** A comment or a file over 300 lines in the firmware, configurator, plugin or tools code now fails the checks.
+- **Development.** The checks open the last release's templates, and the files it saves from them, in the new configurator, check that the last release opens what the new one writes, and list what changed in the schema, the telemetry catalog and the protocol.
 
 **Changed**
 
