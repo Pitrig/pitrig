@@ -34,6 +34,10 @@ Boards need no update. The new tyre surface temperature needs this SimHub plugin
 
 - **Configurator.** A 0.5.1 dashboard not yet opened in 0.6.0 keeps the old tyre surface temperature as the new field.
 
+**Fixed**
+
+- **Development.** A SimHub plugin built from the sources reports the release's version, not 0.1.1.
+
 ## 0.6.0 — 2026-12-14 — firmware 0.6.0
 
 The configuration schema rises to 29, and the partition table is the same: after the board update, **Update board** saves the configuration again and nothing is erased. Dashboards with shared layers or a table need the new firmware, and so do dashboards that use the new fields, the `unavailable` rule, a sign-free number, the new clock parts or lap format, a screen out of the swipe order, a rule on silent telemetry, a change step, a following map, a colour with alpha or a slot page kept in the cycle by a rule. The flags and the standings now travel as one number and eight packed rows, so a board and the SimHub plugin must both come from this release: an older board with this plugin shows no flags or standings, and an older plugin leaves them empty on a new board. Telemetry fields are renamed and tidied up: files, templates and dashboards convert themselves when they open, and a board's saved dashboard converts when this configurator connects, with the old copy kept in Configs. Restart SimHub after the update: an older plugin leaves the new and changed fields empty and shows SimHub's °F and gallons as °C and litres. Temperatures reach the board in °C and fuel in litres: choose "as in SimHub" for a number that should follow SimHub's °F or gallons. Dashboards with an image that plays its frames or a pop-up that stays a set time, an LED layer with frame fading turned off, a turned display and the T-Display-S3's own buttons need the new firmware too, and after a rollback to older firmware the display is upright; an older configurator cannot open a dashboard with such an image, pop-up or LED layer. The configurator stops a save to a board on 0.5.1 or older: update the board first.
