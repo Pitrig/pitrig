@@ -2486,6 +2486,7 @@ export const KO_UI_STRINGS: Readonly<Record<string, string>> = {
   'validation.schemaKeys.hereIsBytesBytesThe': '“{here}”은(는) {bytes}바이트이지만, 장치는 최대 {capacity}까지 저장합니다.',
   'validation.schemaKeys.hereMustBeAnObject': '“{here}”은(는) 객체여야 합니다.',
   'validation.schemaKeys.hereTypeMustBeOne': '“{here}.type”은 {join} 중 하나여야 합니다.',
+  'validation.schemaKeys.labelSetsKeyToValueNotText': '{label}에서 “{key}” 값이 {value}이지만, 장치는 여기에 텍스트만 받습니다.',
   'validation.schemaKeys.pathMustBeAnArray': '“{path}”은(는) 위젯 배열이어야 합니다.',
   'validation.schemaKeys.unknownPropertyHereIsNot': '알 수 없는 속성 “{here}”은(는) 구성 스키마에 없습니다.',
   'validation.sharedLayers.duplicateId': '두 공유 레이어의 이름이 {id}(으)로 같습니다.',
@@ -2588,5 +2589,6 @@ export const KO_UI_STRINGS: Readonly<Record<string, string>> = {
   'validation.widgetValues.theWindowOfTraceNumber': '트레이스 {number}의 값 범위',
   'validation.widgetValues.whatOfLabelHasNo': '{label}의 {what}에 텔레메트리 필드가 없습니다.',
   'validation.widgetValues.whatOfLabelReadsName': '{label}의 {what}이(가) 읽는 “{name}”은(는) 텔레메트리 필드가 아닙니다.',
+  'validation.widgetValues.whatOfLabelReadsNameNotText': '{label}의 {what}이(가) 읽는 “{name}”은(는) 텍스트 필드가 아닙니다. 표의 행은 텍스트 필드 하나를 읽습니다.',
   'validation.widgetValues.whatOfLabelRunsMinimum': '{label}의 {what}이(가) {minimum}~{maximum}입니다. 장치에는 최솟값보다 큰 최댓값이 필요합니다.',
 }

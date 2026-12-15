@@ -2891,7 +2891,8 @@
       "pathMustBeAnArray": "„{path}“ muss ein Array von Widgets sein.",
       "hereMustBeAnObject": "„{here}“ muss ein Objekt sein.",
       "hereTypeMustBeOne": "„{here}.type“ muss einer dieser Werte sein: {join}.",
-      "hereIsBytesBytesThe": "„{here}“ ist {bytes} Byte groß; das Gerät speichert höchstens {capacity}."
+      "hereIsBytesBytesThe": "„{here}“ ist {bytes} Byte groß; das Gerät speichert höchstens {capacity}.",
+      "labelSetsKeyToValueNotText": "{label} setzt „{key}“ auf {value}; das Gerät nimmt hier nur Text an."
     },
     "structure": {
       "dashboardScreensMustBeAn": "„dashboard.screens“ muss ein Array von Bildschirmen sein.",
@@ -2999,7 +3000,8 @@
       "labelHasSegmentNumberOutside": "Bei {label} liegt Segment {number} außerhalb von 0 bis 1; ein Schwellenwert ist ein Anteil des Bereichs, kein Rohwert.",
       "labelSetsPathToValue": "{label} setzt „{path}“ auf {value}; eine Farbe hat die Form „#RRGGBB“.",
       "theFollowSpeed": "Die Folgegeschwindigkeit",
-      "labelZoomsOutBackwards": "{label} zoomt heraus, aber seine volle Geschwindigkeit liegt nicht über der Startgeschwindigkeit."
+      "labelZoomsOutBackwards": "{label} zoomt heraus, aber seine volle Geschwindigkeit liegt nicht über der Startgeschwindigkeit.",
+      "whatOfLabelReadsNameNotText": "{what} von {label} liest „{name}“, aber das ist kein Textfeld; eine Tabellenzeile liest ein gepacktes Textfeld."
     },
     "configuration": {
       "theConfigurationCouldNotBe": "Die Konfiguration konnte nicht gelesen werden{detail}.",

@@ -2540,6 +2540,7 @@ export const ES_UI_STRINGS: Readonly<Record<string, string>> = {
   'validation.schemaKeys.hereIsBytesBytesThe': '«{here}» ocupa {bytes} bytes; el dispositivo guarda como máximo {capacity}.',
   'validation.schemaKeys.hereMustBeAnObject': '«{here}» debe ser un objeto.',
   'validation.schemaKeys.hereTypeMustBeOne': '«{here}.type» debe ser uno de estos: {join}.',
+  'validation.schemaKeys.labelSetsKeyToValueNotText': '{label} asigna {value} a «{key}»; el dispositivo solo acepta texto ahí.',
   'validation.schemaKeys.pathMustBeAnArray': '«{path}» debe ser una lista de widgets.',
   'validation.schemaKeys.unknownPropertyHereIsNot': 'La propiedad desconocida «{here}» no forma parte del esquema de configuración.',
   'validation.sharedLayers.duplicateId': 'Dos capas compartidas tienen el mismo nombre {id}.',
@@ -2642,5 +2643,6 @@ export const ES_UI_STRINGS: Readonly<Record<string, string>> = {
   'validation.widgetValues.theWindowOfTraceNumber': 'La ventana de la curva {number}',
   'validation.widgetValues.whatOfLabelHasNo': '{what} de {label} no tiene campo de telemetría.',
   'validation.widgetValues.whatOfLabelReadsName': '{what} de {label} lee «{name}», que no es un campo de telemetría.',
+  'validation.widgetValues.whatOfLabelReadsNameNotText': '{what} de {label} lee «{name}», que no es un campo de texto; una fila de tabla lee un campo de texto empaquetado.',
   'validation.widgetValues.whatOfLabelRunsMinimum': '{what} de {label} va de {minimum} a {maximum}; el dispositivo necesita un máximo mayor que el mínimo.',
 }

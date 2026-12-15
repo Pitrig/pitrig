@@ -3,8 +3,10 @@ from __future__ import annotations
 import json
 from typing import Any, Iterator
 
-from .model import bound, json_key, range_roots, serialized_fields, struct_order
+from .model import bound, json_key, range_roots, screaming, serialized_fields, struct_order
 from .scalars import SCALAR_RANGES
+
+INTEGER_KINDS = ("int", "int16", "int32", "uint8", "uint16", "uint32")
 
 
 def leaves(
@@ -129,9 +131,85 @@ def generate_pixel_fields(document: dict[str, Any]) -> list[str]:
     return lines
 
 
+def limit_value(document: dict[str, Any], raw: Any) -> int:
+    if isinstance(raw, str):
+        limit = document["limits"][raw]
+        return limit.get("host_value", limit["value"])
+    return int(raw)
+
+
+def shape_parts(document: dict[str, Any], field: dict[str, Any]) -> list[str] | None:
+    kind = field["kind"]
+    if kind == "bool":
+        return ["kind: 'boolean'"]
+    if kind in INTEGER_KINDS:
+        low, high = SCALAR_RANGES.get(kind, SCALAR_RANGES["int32"])
+        minimum = bound(field, "minimum", document)
+        maximum = bound(field, "maximum", document)
+        parts = [
+            "kind: 'integer'",
+            f"minimum: {minimum[1] if minimum else low}",
+            f"maximum: {maximum[1] if maximum else high}",
+        ]
+        return parts + (["zeroMeansOff: true"] if field.get("zero_means_off") else [])
+    if kind == "float":
+        return ["kind: 'real'"]
+    if kind == "text":
+        return ["kind: 'text'", f"capacity: {limit_value(document, field['capacity'])}"]
+    if kind == "enum":
+        return ["kind: 'choice'", f"values: {screaming(field['enum'])}_VALUES"]
+    if kind == "array":
+        return ["kind: 'list'", f"capacity: {limit_value(document, field['capacity'])}"]
+    if kind == "struct" or (kind == "external" and not field.get("inline")):
+        return ["kind: 'object'"]
+    return None
+
+
+def shaped_fields(
+    document: dict[str, Any], struct_name: str, host_only: bool = False
+) -> Iterator[tuple[str, str]]:
+    body = document["structs"][struct_name]
+    host_only = host_only or bool(body.get("host_only"))
+    for field in serialized_fields(body):
+        if field.get("flatten"):
+            yield from shaped_fields(document, field["struct"], host_only)
+            continue
+        parts = shape_parts(document, field)
+        if parts is None:
+            continue
+        if host_only or field.get("host_only"):
+            parts.append("hostOnly: true")
+        yield json_key(field), "{ " + ", ".join(parts) + " }"
+
+
+def generate_field_shapes(document: dict[str, Any]) -> list[str]:
+    lines = [
+        "export interface FieldShape {",
+        "  readonly kind: 'boolean' | 'integer' | 'real' | 'text' | 'choice' | 'object' | 'list'",
+        "  readonly minimum?: number",
+        "  readonly maximum?: number",
+        "  readonly zeroMeansOff?: boolean",
+        "  readonly capacity?: number",
+        "  readonly values?: readonly string[]",
+        "  readonly hostOnly?: boolean",
+        "}",
+        "",
+        "export const SCHEMA_FIELDS: Record<string, Readonly<Record<string, FieldShape>>> = {",
+    ]
+    for name, body in document["structs"].items():
+        if body.get("serialized") is False:
+            continue
+        rendered = [f"{key}: {shape}" for key, shape in shaped_fields(document, name)]
+        if rendered:
+            lines.append(f"  {name}: {{ {', '.join(rendered)} }},")
+    lines.extend(["}", ""])
+    return lines
+
+
 def generate_typescript_fields(document: dict[str, Any]) -> list[str]:
     return (
         generate_field_ranges(document)
         + generate_widget_defaults(document)
         + generate_pixel_fields(document)
+        + generate_field_shapes(document)
     )

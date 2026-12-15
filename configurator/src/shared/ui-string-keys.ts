@@ -2486,6 +2486,7 @@ export type UiStringKey =
   | 'validation.schemaKeys.hereIsBytesBytesThe'
   | 'validation.schemaKeys.hereMustBeAnObject'
   | 'validation.schemaKeys.hereTypeMustBeOne'
+  | 'validation.schemaKeys.labelSetsKeyToValueNotText'
   | 'validation.schemaKeys.pathMustBeAnArray'
   | 'validation.schemaKeys.unknownPropertyHereIsNot'
   | 'validation.sharedLayers.duplicateId'
@@ -2588,6 +2589,7 @@ export type UiStringKey =
   | 'validation.widgetValues.theWindowOfTraceNumber'
   | 'validation.widgetValues.whatOfLabelHasNo'
   | 'validation.widgetValues.whatOfLabelReadsName'
+  | 'validation.widgetValues.whatOfLabelReadsNameNotText'
   | 'validation.widgetValues.whatOfLabelRunsMinimum'
 
 export interface UiStringParameters {
@@ -3254,6 +3256,7 @@ export interface UiStringParameters {
   'validation.schemaKeys.hereIsBytesBytesThe': { bytes: string | number, capacity: string | number, here: string | number }
   'validation.schemaKeys.hereMustBeAnObject': { here: string | number }
   'validation.schemaKeys.hereTypeMustBeOne': { here: string | number, join: string | number }
+  'validation.schemaKeys.labelSetsKeyToValueNotText': { key: string | number, label: string | number, value: string | number }
   'validation.schemaKeys.pathMustBeAnArray': { path: string | number }
   'validation.schemaKeys.unknownPropertyHereIsNot': { here: string | number }
   'validation.sharedLayers.duplicateId': { id: string | number }
@@ -3341,5 +3344,6 @@ export interface UiStringParameters {
   'validation.widgetValues.theWindowOfTraceNumber': { number: string | number }
   'validation.widgetValues.whatOfLabelHasNo': { label: string | number, what: string | number }
   'validation.widgetValues.whatOfLabelReadsName': { label: string | number, name: string | number, what: string | number }
+  'validation.widgetValues.whatOfLabelReadsNameNotText': { label: string | number, name: string | number, what: string | number }
   'validation.widgetValues.whatOfLabelRunsMinimum': { label: string | number, maximum: string | number, minimum: string | number, what: string | number }
 }

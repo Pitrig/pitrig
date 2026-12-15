@@ -2865,7 +2865,8 @@
       "pathMustBeAnArray": "“{path}”은(는) 위젯 배열이어야 합니다.",
       "hereMustBeAnObject": "“{here}”은(는) 객체여야 합니다.",
       "hereTypeMustBeOne": "“{here}.type”은 {join} 중 하나여야 합니다.",
-      "hereIsBytesBytesThe": "“{here}”은(는) {bytes}바이트이지만, 장치는 최대 {capacity}까지 저장합니다."
+      "hereIsBytesBytesThe": "“{here}”은(는) {bytes}바이트이지만, 장치는 최대 {capacity}까지 저장합니다.",
+      "labelSetsKeyToValueNotText": "{label}에서 “{key}” 값이 {value}이지만, 장치는 여기에 텍스트만 받습니다."
     },
     "structure": {
       "dashboardScreensMustBeAn": "“dashboard.screens”는 화면 배열이어야 합니다.",
@@ -2973,7 +2974,8 @@
       "labelHasSegmentNumberOutside": "{label}의 세그먼트 {number}이(가) 0~1 범위를 벗어났습니다. 임계값은 원래 값이 아니라 범위에 대한 비율입니다.",
       "labelSetsPathToValue": "{label}에서 “{path}” 값이 {value}이지만, 색상은 “#RRGGBB” 형식입니다.",
       "theFollowSpeed": "따라가기 속도",
-      "labelZoomsOutBackwards": "{label}은(는) 축소하지만 최대 속도가 시작 속도보다 크지 않습니다."
+      "labelZoomsOutBackwards": "{label}은(는) 축소하지만 최대 속도가 시작 속도보다 크지 않습니다.",
+      "whatOfLabelReadsNameNotText": "{label}의 {what}이(가) 읽는 “{name}”은(는) 텍스트 필드가 아닙니다. 표의 행은 텍스트 필드 하나를 읽습니다."
     },
     "configuration": {
       "theConfigurationCouldNotBe": "구성을 읽을 수 없습니다{detail}.",

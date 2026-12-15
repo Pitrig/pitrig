@@ -2513,6 +2513,7 @@ export const DE_UI_STRINGS: Readonly<Record<string, string>> = {
   'validation.schemaKeys.hereIsBytesBytesThe': '„{here}“ ist {bytes} Byte groß; das Gerät speichert höchstens {capacity}.',
   'validation.schemaKeys.hereMustBeAnObject': '„{here}“ muss ein Objekt sein.',
   'validation.schemaKeys.hereTypeMustBeOne': '„{here}.type“ muss einer dieser Werte sein: {join}.',
+  'validation.schemaKeys.labelSetsKeyToValueNotText': '{label} setzt „{key}“ auf {value}; das Gerät nimmt hier nur Text an.',
   'validation.schemaKeys.pathMustBeAnArray': '„{path}“ muss ein Array von Widgets sein.',
   'validation.schemaKeys.unknownPropertyHereIsNot': 'Die unbekannte Eigenschaft „{here}“ gehört nicht zum Konfigurationsschema.',
   'validation.sharedLayers.duplicateId': 'Zwei gemeinsame Ebenen haben denselben Namen {id}.',
@@ -2615,5 +2616,6 @@ export const DE_UI_STRINGS: Readonly<Record<string, string>> = {
   'validation.widgetValues.theWindowOfTraceNumber': 'Der Wertebereich der Kurve {number}',
   'validation.widgetValues.whatOfLabelHasNo': '{what} von {label} hat kein Telemetriefeld.',
   'validation.widgetValues.whatOfLabelReadsName': '{what} von {label} liest „{name}“, aber das ist kein Telemetriefeld.',
+  'validation.widgetValues.whatOfLabelReadsNameNotText': '{what} von {label} liest „{name}“, aber das ist kein Textfeld; eine Tabellenzeile liest ein gepacktes Textfeld.',
   'validation.widgetValues.whatOfLabelRunsMinimum': '{what} von {label} reicht von {minimum} bis {maximum}; das Gerät braucht ein Maximum über dem Minimum.',
 }

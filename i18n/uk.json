@@ -2943,7 +2943,8 @@
       "pathMustBeAnArray": "Значення «{path}» має бути масивом віджетів.",
       "hereMustBeAnObject": "Значення «{here}» має бути об’єктом.",
       "hereTypeMustBeOne": "Значення «{here}.type» має бути одним із: {join}.",
-      "hereIsBytesBytesThe": "Розмір «{here}» у байтах — {bytes}, а пристрій зберігає щонайбільше {capacity}."
+      "hereIsBytesBytesThe": "Розмір «{here}» у байтах — {bytes}, а пристрій зберігає щонайбільше {capacity}.",
+      "labelSetsKeyToValueNotText": "{label} задає для «{key}» значення {value}; пристрій приймає тут лише текст."
     },
     "structure": {
       "dashboardScreensMustBeAn": "Значення «dashboard.screens» має бути масивом екранів.",
@@ -3051,7 +3052,8 @@
       "labelHasSegmentNumberOutside": "{label}: сегмент {number} поза межами від 0 до 1; поріг — це частка діапазону, а не сире значення.",
       "labelSetsPathToValue": "{label} задає для «{path}» значення {value}; колір записують як «#RRGGBB».",
       "theFollowSpeed": "Швидкість для карти за машиною",
-      "labelZoomsOutBackwards": "{label} віддаляється, але повна швидкість не більша за початкову."
+      "labelZoomsOutBackwards": "{label} віддаляється, але повна швидкість не більша за початкову.",
+      "whatOfLabelReadsNameNotText": "{what} ({label}) читає «{name}», а це не текстове поле; рядок таблиці читає одне пакетне текстове поле."
     },
     "configuration": {
       "theConfigurationCouldNotBe": "Не вдалося прочитати конфігурацію{detail}.",

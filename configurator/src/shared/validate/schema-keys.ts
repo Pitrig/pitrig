@@ -1,5 +1,6 @@
 import {
   SCHEMA_CHILD_TYPES,
+  SCHEMA_FIELDS,
   SCHEMA_OBJECT_KEYS,
   SCHEMA_VARIANT_ARRAYS,
   SCHEMA_WIDGET_STRUCTS,
@@ -28,7 +29,7 @@ export function findUnknownProperty(
       if (unknownNames === 'accept') continue
       return t('validation.schemaKeys.unknownPropertyHereIsNot', { here: here })
     }
-    const capacity = TEXT_CAPACITIES[`${structName}.${key}`]
+    const capacity = SCHEMA_FIELDS[structName]?.[key]?.hostOnly ? undefined : TEXT_CAPACITIES[`${structName}.${key}`]
     if (capacity !== undefined && typeof child === 'string') {
       const bytes = new TextEncoder().encode(child).byteLength
       if (bytes >= capacity) {

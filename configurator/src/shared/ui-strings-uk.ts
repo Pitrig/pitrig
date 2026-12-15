@@ -2567,6 +2567,7 @@ export const UK_UI_STRINGS: Readonly<Record<string, string>> = {
   'validation.schemaKeys.hereIsBytesBytesThe': 'Розмір «{here}» у байтах — {bytes}, а пристрій зберігає щонайбільше {capacity}.',
   'validation.schemaKeys.hereMustBeAnObject': 'Значення «{here}» має бути об’єктом.',
   'validation.schemaKeys.hereTypeMustBeOne': 'Значення «{here}.type» має бути одним із: {join}.',
+  'validation.schemaKeys.labelSetsKeyToValueNotText': '{label} задає для «{key}» значення {value}; пристрій приймає тут лише текст.',
   'validation.schemaKeys.pathMustBeAnArray': 'Значення «{path}» має бути масивом віджетів.',
   'validation.schemaKeys.unknownPropertyHereIsNot': 'Невідома властивість «{here}» не належить до схеми конфігурації.',
   'validation.sharedLayers.duplicateId': 'Два спільні шари мають однакову назву {id}.',
@@ -2669,5 +2670,6 @@ export const UK_UI_STRINGS: Readonly<Record<string, string>> = {
   'validation.widgetValues.theWindowOfTraceNumber': 'Діапазон кривої {number}',
   'validation.widgetValues.whatOfLabelHasNo': '{what} ({label}) не має поля телеметрії.',
   'validation.widgetValues.whatOfLabelReadsName': '{what} ({label}) читає «{name}», а це не поле телеметрії.',
+  'validation.widgetValues.whatOfLabelReadsNameNotText': '{what} ({label}) читає «{name}», а це не текстове поле; рядок таблиці читає одне пакетне текстове поле.',
   'validation.widgetValues.whatOfLabelRunsMinimum': '{what} ({label}) має межі від {minimum} до {maximum}; пристрою потрібен максимум, більший за мінімум.',
 }

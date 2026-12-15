@@ -12,8 +12,8 @@ export function boardKeyOf(id: string | undefined): number | undefined {
   return match ? Number(match[1]) : undefined
 }
 
-export function isBoardInput(id: string | undefined): boolean {
-  return id?.startsWith(BOARD_INPUT_PREFIX) ?? false
+export function isBoardInput(id: unknown): boolean {
+  return typeof id === 'string' && id.startsWith(BOARD_INPUT_PREFIX)
 }
 
 export function boardKeyCount(board: string | undefined): number {

@@ -2567,6 +2567,7 @@ export const PL_UI_STRINGS: Readonly<Record<string, string>> = {
   'validation.schemaKeys.hereIsBytesBytesThe': 'Rozmiar „{here}” w bajtach: {bytes}; urządzenie przechowuje najwyżej {capacity}.',
   'validation.schemaKeys.hereMustBeAnObject': '„{here}” musi być obiektem.',
   'validation.schemaKeys.hereTypeMustBeOne': '„{here}.type” musi mieć jedną z wartości: {join}.',
+  'validation.schemaKeys.labelSetsKeyToValueNotText': '{label} ustawia „{key}” na {value}; urządzenie przyjmuje tu tylko tekst.',
   'validation.schemaKeys.pathMustBeAnArray': '„{path}” musi być tablicą widżetów.',
   'validation.schemaKeys.unknownPropertyHereIsNot': 'Nieznana właściwość „{here}” nie należy do schematu konfiguracji.',
   'validation.sharedLayers.duplicateId': 'Dwie warstwy wspólne mają tę samą nazwę {id}.',
@@ -2669,5 +2670,6 @@ export const PL_UI_STRINGS: Readonly<Record<string, string>> = {
   'validation.widgetValues.theWindowOfTraceNumber': 'Przedział przebiegu {number}',
   'validation.widgetValues.whatOfLabelHasNo': '{what} ({label}) nie ma pola telemetrii.',
   'validation.widgetValues.whatOfLabelReadsName': '{what} ({label}) odczytuje „{name}”, a to nie jest pole telemetrii.',
+  'validation.widgetValues.whatOfLabelReadsNameNotText': '{what} ({label}) odczytuje „{name}”, a to nie jest pole tekstowe; wiersz tabeli odczytuje jedno spakowane pole tekstowe.',
   'validation.widgetValues.whatOfLabelRunsMinimum': '{what} ({label}) ma zakres od {minimum} do {maximum}; urządzenie wymaga maksimum większego od minimum.',
 }

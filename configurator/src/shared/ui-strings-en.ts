@@ -2513,6 +2513,7 @@ export const EN_UI_STRINGS: Readonly<Record<string, string>> = {
   'validation.schemaKeys.hereIsBytesBytesThe': '"{here}" is {bytes} bytes; the device stores at most {capacity}.',
   'validation.schemaKeys.hereMustBeAnObject': '"{here}" must be an object.',
   'validation.schemaKeys.hereTypeMustBeOne': '"{here}.type" must be one of {join}.',
+  'validation.schemaKeys.labelSetsKeyToValueNotText': '{label} sets "{key}" to {value}; the device takes only text there.',
   'validation.schemaKeys.pathMustBeAnArray': '"{path}" must be an array of widgets.',
   'validation.schemaKeys.unknownPropertyHereIsNot': 'Unknown property "{here}" is not part of the configuration schema.',
   'validation.sharedLayers.duplicateId': 'Two shared layers share the name {id}.',
@@ -2615,5 +2616,6 @@ export const EN_UI_STRINGS: Readonly<Record<string, string>> = {
   'validation.widgetValues.theWindowOfTraceNumber': 'The window of trace {number}',
   'validation.widgetValues.whatOfLabelHasNo': '{what} of {label} has no telemetry field.',
   'validation.widgetValues.whatOfLabelReadsName': '{what} of {label} reads "{name}", which is not a telemetry field.',
+  'validation.widgetValues.whatOfLabelReadsNameNotText': '{what} of {label} reads "{name}", which is not a text field; a table row reads one packed text field.',
   'validation.widgetValues.whatOfLabelRunsMinimum': '{what} of {label} runs {minimum} to {maximum}; the device needs a maximum above the minimum.',
 }

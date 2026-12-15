@@ -2901,7 +2901,8 @@
       "pathMustBeAnArray": "\"{path}\" must be an array of widgets.",
       "hereMustBeAnObject": "\"{here}\" must be an object.",
       "hereTypeMustBeOne": "\"{here}.type\" must be one of {join}.",
-      "hereIsBytesBytesThe": "\"{here}\" is {bytes} bytes; the device stores at most {capacity}."
+      "hereIsBytesBytesThe": "\"{here}\" is {bytes} bytes; the device stores at most {capacity}.",
+      "labelSetsKeyToValueNotText": "{label} sets \"{key}\" to {value}; the device takes only text there."
     },
     "structure": {
       "dashboardScreensMustBeAn": "\"dashboard.screens\" must be an array of screens.",
@@ -3009,7 +3010,8 @@
       "labelHasSegmentNumberOutside": "{label} has segment {number} outside 0 to 1; a threshold is a fraction of the range, not a raw value.",
       "labelSetsPathToValue": "{label} sets \"{path}\" to {value}; a colour is \"#RRGGBB\".",
       "theFollowSpeed": "The follow speed",
-      "labelZoomsOutBackwards": "{label} zooms out but its full speed is not above its start speed."
+      "labelZoomsOutBackwards": "{label} zooms out but its full speed is not above its start speed.",
+      "whatOfLabelReadsNameNotText": "{what} of {label} reads \"{name}\", which is not a text field; a table row reads one packed text field."
     },
     "configuration": {
       "theConfigurationCouldNotBe": "The configuration could not be read{detail}.",

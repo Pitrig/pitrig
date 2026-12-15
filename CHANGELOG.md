@@ -46,6 +46,8 @@ Boards need no update. The new tyre surface temperature needs this SimHub plugin
 
 **Fixed**
 
+- **Configurator.** A setting of the wrong kind, a list longer than the board holds and a table row on a field that is not text are caught before saving, instead of the board refusing the document.
+- **Configurator.** A configuration whose PC buttons pass their limits opens, and Save to board names the limit.
 - **Development.** A SimHub plugin built from the sources reports the release's version, not 0.1.1.
 
 ## 0.6.0 — 2026-12-14 — firmware 0.6.0

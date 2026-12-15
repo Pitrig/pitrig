@@ -1,6 +1,7 @@
 import { performance } from 'node:perf_hooks'
 
 import {
+  INPUT_SOURCE_CAPACITY,
   MAXIMUM_INPUT_BUTTONS,
   MAXIMUM_INPUT_SOURCES,
   MAXIMUM_SWITCH_POSITIONS,
@@ -192,4 +193,5 @@ function sourceIds(sources: InputSource[] | undefined, limit: number): string[] 
   return sources
     .slice(0, limit)
     .map((source) => (typeof source?.id === 'string' ? source.id.replace(/[\r\n]/g, '') : ''))
+    .map((id) => (Buffer.byteLength(id) < INPUT_SOURCE_CAPACITY ? id : ''))
 }

@@ -2943,7 +2943,8 @@
       "pathMustBeAnArray": "„{path}” musi być tablicą widżetów.",
       "hereMustBeAnObject": "„{here}” musi być obiektem.",
       "hereTypeMustBeOne": "„{here}.type” musi mieć jedną z wartości: {join}.",
-      "hereIsBytesBytesThe": "Rozmiar „{here}” w bajtach: {bytes}; urządzenie przechowuje najwyżej {capacity}."
+      "hereIsBytesBytesThe": "Rozmiar „{here}” w bajtach: {bytes}; urządzenie przechowuje najwyżej {capacity}.",
+      "labelSetsKeyToValueNotText": "{label} ustawia „{key}” na {value}; urządzenie przyjmuje tu tylko tekst."
     },
     "structure": {
       "dashboardScreensMustBeAn": "„dashboard.screens” musi być tablicą ekranów.",
@@ -3051,7 +3052,8 @@
       "labelHasSegmentNumberOutside": "{label} ma segment {number} poza przedziałem od 0 do 1; próg to ułamek zakresu, a nie surowa wartość.",
       "labelSetsPathToValue": "{label} ustawia „{path}” na {value}; kolor ma postać „#RRGGBB”.",
       "theFollowSpeed": "Prędkość widoku za samochodem",
-      "labelZoomsOutBackwards": "{label} oddala widok, ale jego pełna prędkość nie jest większa od początkowej."
+      "labelZoomsOutBackwards": "{label} oddala widok, ale jego pełna prędkość nie jest większa od początkowej.",
+      "whatOfLabelReadsNameNotText": "{what} ({label}) odczytuje „{name}”, a to nie jest pole tekstowe; wiersz tabeli odczytuje jedno spakowane pole tekstowe."
     },
     "configuration": {
       "theConfigurationCouldNotBe": "Nie udało się odczytać konfiguracji{detail}.",
