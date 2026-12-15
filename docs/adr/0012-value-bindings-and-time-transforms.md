@@ -20,7 +20,8 @@ reused outside the dashboard.
 A text widget has a bounded ordered list of `sources`, each with one bounded
 string `binding` to a canonical telemetry field, its own modifiers, and its own
 transform. The widget renders every source in order and concatenates the result
-into one string. Bindings are resolved and type-checked once during startup.
+into one string. Bindings are resolved and type-checked when the dashboard is
+composed or rebuilt (ADR 0016), never in the update path.
 
 Composition needs no template language and no format-string parsing, because the
 transform affixes already supply the literal text: `P 3/24` is a position source

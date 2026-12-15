@@ -56,7 +56,8 @@ with a flat step every 25th sample.
 - A followed widget redraws every frame while its value moves, so smoothing
   spends the frame budget of `runtime-performance.md` on the followed widgets
   whether the feed is 20 Hz or 60.
-- The 251 followers cost about 15 KB, placed in external RAM by the core the
+- The followers, one for each field the telemetry registry can hold
+  (`telemetry::kMaximumFields`), are placed in external RAM by the core the
   way font faces and images are, because on the ESP32-P4 that much internal RAM
   is the difference between the LVGL render strips fitting and the display not
   coming up. While the option is off only the fields graphs have plotted since

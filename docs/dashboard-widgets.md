@@ -18,8 +18,8 @@ carries a stable `id`. A screen's `id` is what a `goto_screen` action names, so
 it is worth setting to something the dashboard means rather than leaving as the
 generated default. A screen with `in_loop: false` stays out of the order swipes
 and next or previous screen move through: a swipe on it does nothing, and only a
-screen rule, a `goto_screen` tap or the return home shows it, which keeps an idle
-screen out of reach mid-race. While a screen rule shows it, screen buttons choose the
+screen rule, a `goto_screen` tap, a show or hold screen button or the return home shows it,
+which keeps an idle screen out of reach mid-race. While a screen rule shows it, screen buttons choose the
 screen underneath, which appears when the rule ends. The first screen and the home screen stay in.
 
 `dashboard.shared_layers` holds up to four widget trees that several screens

@@ -18,16 +18,17 @@ without coupling shared infrastructure to LVGL or a particular dashboard.
 
 ## Decision
 
-Collect and aggregate runtime metrics in `services/performance`. The display
-component forwards generic frame, render, and flush lifecycle events to the
-service. The service does not depend on LVGL, the dashboard, modules, widgets,
-or hardware drivers.
+Collect and aggregate runtime metrics in the `firmware/debug/performance`
+component. The `firmware/debug/instrumentation` component turns the display's
+LVGL frame, render, and flush events into generic service calls. The service
+does not depend on LVGL, the dashboard, modules, widgets, or hardware drivers.
 
-Render the latest immutable statistics snapshot in a platform dashboard widget
-under `platform/dashboard/widgets/performance_overlay`. The performance service,
-display instrumentation, and overlay are enabled together only when the
-compile-time `CONFIG_PITRIG_DEBUG` Kconfig option is enabled. Production and
-debug IDE tasks select this option through checked-in defaults profiles.
+Render the latest immutable statistics snapshot in an overlay widget of the
+`firmware/debug/overlays` component. The performance service, display
+instrumentation, and overlays are built together only when the compile-time
+`CONFIG_PITRIG_DEBUG` Kconfig option is enabled; otherwise each component
+registers with empty `SRCS` and `INCLUDE_DIRS`. Production and debug IDE tasks
+select this option through checked-in defaults profiles.
 
 The dashboard composition owns the overlay view instance, including its LVGL
 label, timer, transport observer, and rate-counter state. The overlay does not
@@ -41,10 +42,10 @@ configuration, transport, and presentation state remain instance-owned.
 
 ## Consequences
 
-- Production builds compile the diagnostic objects but do not reference or link
-  them into the firmware image.
+- Production builds do not compile the diagnostic objects.
 - UI changes cannot alter how metrics are measured.
-- The display component contains only the LVGL-to-service event adaptation.
+- The display component holds only a one-line hook into the debug
+  instrumentation, which owns the LVGL-to-service event adaptation.
 - Debug-only integration points are removed by the preprocessor. Feature
   selection remains centralized in checked-in Kconfig defaults and does not
   require editing source headers or passing ad-hoc CMake definitions.

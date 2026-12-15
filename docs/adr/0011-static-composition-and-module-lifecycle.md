@@ -1,5 +1,8 @@
 # ADR 0011: Static Composition and Module Lifecycle
 
+Status: Accepted. The startup order is
+[ADR 0025](0025-startup-order-and-safe-mode.md).
+
 ## Context
 
 The architecture named a Service Registry, Module Lifecycle, and Scheduler as

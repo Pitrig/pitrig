@@ -94,11 +94,10 @@ board or controller.
   the board registry.
 - The current configurator cannot disable, replace, or edit a board-provided
   display driver.
-- A board with no display can be described, but what a dashboard document means
-  on one is not decided here: such a board still validates and stores a
-  configuration, and `APPLY` refuses a document naming a font or image, because
-  nothing loaded them. Authoring for a display-less board needs its own
-  decision alongside the peripheral contract.
+- A board with no display can be described. It carries no dashboard: a
+  `dashboard` document naming a screen or a shared layer is rejected
+  ([ADR 0030](0030-addressable-led-peripherals.md)), and `APPLY` refuses a
+  document naming a font or image, because nothing loaded them.
 - Modules use the display component and do not depend on the selected driver.
 - Supporting another board requires a firmware driver/board mapping and a
   matching configurator board profile.

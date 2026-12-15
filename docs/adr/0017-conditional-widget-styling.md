@@ -51,7 +51,7 @@ No match is the authored style, and so is an unavailable or unparseable
 condition value. A widget therefore cannot latch a colour that the telemetry has
 left behind — pulling the cable returns the dashboard to how it was authored.
 
-Evaluation lives in `platform/dashboard/conditions`, which depends on the
+Evaluation lives in `services/value_conditions`, which depends on the
 configuration contract and telemetry types but not on LVGL: it maps a telemetry
 read to an optional number and resolves rules against a fallback style. The
 widget owns everything LVGL, applying only the properties that differ from what
@@ -150,8 +150,8 @@ as one.
 - A held rule outlives the telemetry that raised it, so the dashboard can show
   an event that lasted a few milliseconds. It also means a widget can be showing
   a state the car is no longer in, bounded by the hold.
-- Gradients, rotation, opacity as a property, and animation curves remain out of
-  scope. Adding an effect means another cached property and another comparison
-  on every render.
+- Rotation, opacity as a property, and animation curves remain out of scope.
+  Adding an effect means another cached property and another comparison on
+  every render.
 - A second widget type that wants rules reuses the resolver; only the LVGL
   application is widget-specific.

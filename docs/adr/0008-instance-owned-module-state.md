@@ -1,5 +1,7 @@
 # ADR 0008: Instance-Owned Module State
 
+Status: Accepted.
+
 ## Context
 
 Modules need mutable runtime state and Event Bus subscriptions. Namespace-global

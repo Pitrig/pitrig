@@ -20,8 +20,9 @@ name-based lookup.
 ## Decision
 
 Describe each widget type with a compile-time `WidgetDescriptor`: its
-`WidgetType`, an enabled flag, create and destroy function pointers, an accessor
-for the root LVGL object of one instance, and an explicit context pointer. A
+`WidgetType`, an enabled flag, an explicit context pointer, and the function
+pointers `create`, `destroy`, `root_object`, `caption_object`,
+`update_instance`, `rebind`, `sync_count`, `wake`, `catch_up` and `follow`. A
 bounded `WidgetManager` owns their lifecycle, creating enabled types and
 destroying created ones in reverse registration order. It allocates nothing,
 uses no RTTI, and performs no name-based lookup.
@@ -50,15 +51,21 @@ it draws that no existing type can.
 
 ## Filling the descriptors
 
-A descriptor's five entry points are the same five calls for every type: bind
-this type's sources, hand its collection the result, hand back a root object,
-rebuild one instance, wake the timers. Only two things vary — whether a type
-draws a bound value or only restyles on one, and, for images, that it also draws
-from the image registry. So the entry points are written once for every drawn
-type, as `ValueWidgetOps` over the type's storage struct, which picks the
-image and container variants from the storage's members; slots have their own
-`SlotWidgetOps`, and both share `WidgetOpsCommon`. The value-or-restyle split
-stays a layer below, in `ValueBinder` / `ConditionBinder`.
+A descriptor's entry points are the same calls for every type that fills them:
+`create` binds this type's sources and hands its collection the result,
+`destroy` releases it, `root_object` and `caption_object` hand back one
+instance's objects, `update_instance` rebuilds one instance, `sync_count` grows
+or shrinks the pool, `rebind` binds the sources again, `wake` readies the
+timers, `catch_up` renders at once, and `follow` moves the widgets' state to a
+relocated configuration. Slots bind nothing and leave the last four empty. What
+varies is whether a type draws a bound value or only restyles on one, and what a
+few types reach beyond their own storage: images the image registry, the track
+map, the table and containers their own state. So the entry points are written
+once for every drawn type, as `ValueWidgetOps` over the type's storage struct,
+which picks the image, track map, table and container variants from the storage;
+slots have their own `SlotWidgetOps`, and both share `WidgetOpsCommon`. The
+value-or-restyle split stays a layer below, in `ValueBinder` /
+`ConditionBinder`.
 
 What those templates cannot deduce — how many instances of a type a document
 holds, where its pool is, which property names it — comes from a
@@ -81,6 +88,7 @@ would be a silent wrong answer, not a build error.
   already-created types are destroyed in reverse order.
 - The ordering rule from ADR 0007 is preserved and now stated in data rather
   than in a branch.
-- The manager cannot express per-instance lifecycle, only per-type. A widget
-  type that needs to create and destroy individual instances at runtime will
-  need an extension recorded by another decision.
+- Per-instance lifecycle goes through the same descriptor: `update_instance`
+  rebuilds one instance and `sync_count` extends or shrinks a type's pool, which
+  is how a configuration replacement rebuilds only what changed
+  ([ADR 0016](0016-runtime-configuration-ownership.md)).

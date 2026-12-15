@@ -1180,7 +1180,7 @@
       "fields": [
         { "name": "id", "kind": "text", "capacity": "kWidgetIdCapacity", "default": "" },
         { "name": "background_color", "kind": "color", "default": "0x000000" },
-        { "name": "in_loop", "kind": "bool", "default": true, "doc": "Includes this screen in the order swipes and next or previous screen move through. A screen left out is reached only by a screen rule, a goto_screen tap or the return home, and a swipe on it does nothing, which is what an idle screen wants. The first screen, where the board starts, and the home screen stay in the loop." },
+        { "name": "in_loop", "kind": "bool", "default": true, "doc": "Includes this screen in the order swipes and next or previous screen move through. A screen left out is reached only by a screen rule, a goto_screen tap, a show or hold screen button or the return home, and a swipe on it does nothing, which is what an idle screen wants. The first screen, where the board starts, and the home screen stay in the loop." },
         { "name": "widget_count", "kind": "uint8", "default": 0, "serialized": false },
         {
           "name": "widgets",

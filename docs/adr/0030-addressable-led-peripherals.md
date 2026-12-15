@@ -5,8 +5,8 @@ Status: Accepted. Fills the `hardware` section
 question [ADR 0002](0002-display-driver-boundary.md) left open about authoring
 for a display-less board, and relocates the resolver
 [ADR 0017](0017-conditional-widget-styling.md) said a second consumer would
-reuse. The Decision below states the current rules; the amendments record how
-the schema moved from 21 to 24 to reach them.
+reuse. The Decision below states the current rules; the amendments record, one
+schema at a time, how they were reached.
 
 ## Context
 
@@ -162,13 +162,14 @@ already past, so a task starved for a tenth of a second clocked out six chains
 back to back and lamps lit at random; the loop re-seeds its cadence when it
 finds itself late, and the RMT channel takes a raised interrupt priority.
 
-**A `modules` apply restarts the LED outputs only.** Applying that document no
+**A `modules` apply leaves the dashboard alone.** Applying that document no
 longer falls through to the full recompose, which destroys and rebuilds the
 dashboard; live apply fires on a 250 ms debounce while a slider is dragged, so
-the screen would have strobed. It restarts `rgb_leds` and nothing else, which is
-sound because `modules` owns only `hardware`. A `dashboard` apply restarts the
-lap timer on the same principle, and only when the document starts or stops
-using it.
+the screen would have strobed. It restarts `rgb_leds`, and the controls only
+when their bindings changed, which is sound because `modules` owns only
+`hardware`, `inputs` and the `fields` and `labels` it reads. A `dashboard` apply
+restarts the lap timer on the same principle, and only when the document starts
+or stops using it.
 
 ## Consequences
 

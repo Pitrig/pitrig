@@ -261,8 +261,9 @@ version of this ADR excluded, is now in.
   shape with children and no slot is a container that moves as one in the editor.
 - `value_changed` compares exactly, so it is meant for booleans and discrete
   levels. A float that drifts would fire on every reading.
-- Both steps took a schema version bump, so a document authored against an
-  earlier one is refused rather than migrated: the two slot models do not
-  correspond, and the clip changes what an existing document draws. A board has
-  to be updated before the configurator will talk to it, which is the honest
-  outcome — the alternative is a canvas that clips and a board that does not.
+- Both steps took a schema version bump, because the two slot models do not
+  correspond and the clip changes what an existing document draws. Firmware
+  refuses a record of an earlier schema. The configurator migrates an older
+  document when it opens it, dropping the old slot properties, and writes to a
+  board only once its firmware reads this schema — the alternative is a canvas
+  that clips and a board that does not.

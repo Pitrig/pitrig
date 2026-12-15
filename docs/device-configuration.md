@@ -476,7 +476,7 @@ other:
 | Document | Top-level properties | Maximum payload |
 | --- | --- | --- |
 | `dashboard` | `board`, `dashboard.transition`, `dashboard.smoothing`, `dashboard.controls`, `dashboard.screens` | 196608 bytes |
-| `modules` | `board`, `hardware`, `inputs` | 32768 bytes |
+| `modules` | `board`, `hardware`, `inputs`, `fields`, `labels` | 32768 bytes |
 | `protocol` | `board`, `telemetry_transport` | 1024 bytes |
 
 The shape of every root property is in the generated

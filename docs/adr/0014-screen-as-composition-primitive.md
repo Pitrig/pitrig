@@ -45,9 +45,10 @@ neither know nor ask which screen they are on. The boot splash and the
 diagnostics view take a screen from their caller instead of deriving one.
 
 Resolve a configured screen to an LVGL screen in exactly one function in the
-dashboard composition. Until navigation exists it returns the display's active
-screen for index zero. Creating additional LVGL screens and swapping them is a
-change to that function, not to widgets, layout, or the contract.
+dashboard composition. It returns the display's active screen for index zero
+and, since ADR 0020, a new screen the composition owns for any other index.
+Adding those screens was a change to that function, not to widgets, layout, or
+the contract.
 
 Screen navigation, gestures, and transition animations are deliberately out of
 scope here and require their own decision.

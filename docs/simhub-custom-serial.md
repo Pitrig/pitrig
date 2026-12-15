@@ -7,8 +7,9 @@ on it keeps the plugin out.
 
 A board's UART runs at 921600 baud unless its `telemetry_transport.uart.baud_rate`
 says otherwise; a Guition ESP32-4848S040 carries `460800`, because its bridge does
-not hold `921600`. The plugin sends each field at its catalog rate: `fast` at
-60 Hz, `normal` at 20 Hz, `slow` at 5 Hz, and `changes` when the value changes.
+not hold `921600`. The plugin reads each field at its catalog rate (`fast` at
+60 Hz, `normal` at 20 Hz, `slow` at 5 Hz, `changes` every 100 ms), sends a value
+only when it changed, and repeats every value once a second.
 The SimHub property or plugin computation behind each field is in
 `telemetry/simhub_generic_mappings.json`; an unsupported property sends an
 empty value, which marks only that field unavailable.

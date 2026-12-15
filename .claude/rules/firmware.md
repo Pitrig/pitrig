@@ -100,8 +100,9 @@ assets → composition → complete`, and the order is the decision (ADR 0025;
   ends, or a fault just after composition would reset it every time and never
   reach the threshold. `SET`, `RESET` and a committed firmware image clear it
   too.
-- Applying `modules` restarts `rgb_leds` alone, and applying `dashboard`
-  restarts the lap timer only when the document starts or stops using it.
+- Applying `modules` restarts `rgb_leds`, and the controls when their plan
+  changed; applying `dashboard` restarts the lap timer only when the document
+  starts or stops using it.
 
 ## Boards
 

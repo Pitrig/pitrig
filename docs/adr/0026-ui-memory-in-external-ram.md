@@ -4,16 +4,17 @@ Status: Accepted. Changes what bounds the caps of
 [ADR 0013](0013-generated-configuration-contract.md), removes the internal-RAM
 ceiling the font registry of [ADR 0010](0010-uploaded-font-assets.md) ran into,
 and adds a debug-only reply to the control protocol of
-[ADR 0006](0006-simhub-custom-serial-line-protocol.md). The memory findings
-stand; the frame-time figures below are superseded — they were measured under
-the direct-mode buffering
-[ADR 0027](0027-partial-render-buffers-and-unsynchronized-scan-out.md)
-replaced, and with the full debug overlay drawn over the widgets under test,
-which ADR 0027 found inflating every small-display figure. They were also taken
-with the LVGL task sleeping 8 ms rather than the product's 16, a divergence
-[ADR 0028](0028-debug-build-and-debug-application-boundary.md) removed, so they
-must be re-measured before being compared with anything. Current frame costs
-are in [runtime-performance.md](../runtime-performance.md).
+[ADR 0006](0006-simhub-custom-serial-line-protocol.md). The memory findings stand.
+The frame-time figures taken when this ADR was written — the render time per
+changing widget and the rejected alternatives' microsecond readings — are
+superseded: they were measured under the direct-mode buffering
+[ADR 0027](0027-partial-render-buffers-and-unsynchronized-scan-out.md) replaced, with
+the full debug overlay drawn over the widgets under test, and with the LVGL task
+sleeping 8 ms rather than the product's 16, a divergence
+[ADR 0028](0028-debug-build-and-debug-application-boundary.md) removed. The
+round-shape patch, `-O2` and later figures were taken after both. Current
+figures are in [performance-baselines.md](../performance-baselines.md), and the
+cost model in [runtime-performance.md](../runtime-performance.md).
 
 ## Context
 
@@ -199,10 +200,11 @@ still meets the frame long before it meets a cap. The pools decide what an
 author may build; the frame decides what renders at 60 fps, and the two are
 deliberately not the same number.
 
-**`LV_OBJ_STYLE_CACHE` is on for the ESP32-P4 only.** It was rejected on an
-ESP32-S3 reading — 1,854 → 2,016 µs, worse — and that still holds for the S3
-boards, which do not set it. `sdkconfig.defaults.esp32p4` enables it; the ADR
-records the current setting rather than the older blanket rejection.
+**`LV_OBJ_STYLE_CACHE` is on for the ESP32-P4 and the Guition ESP32-4848S040.**
+`sdkconfig.defaults.esp32p4` and `sdkconfig.defaults.guition-esp32-4848s040`
+set it. It stays off for the T-Display-S3, after an ESP32-S3 reading of
+1,854 → 2,016 µs, worse, and for the DevKitC-1, which has no display: the base
+`sdkconfig.defaults` turns it off because LVGL 9.6 turns it on by default.
 
 ## Alternatives measured and rejected
 
