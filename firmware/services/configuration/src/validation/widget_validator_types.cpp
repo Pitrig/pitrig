@@ -96,6 +96,9 @@ bool Validator::slot_page(const SlotPageConfiguration& config) {
 }
 
 bool Validator::slot_widget(const SlotWidgetConfiguration& config) {
+  if (const std::string_view out_of_range = schema::range_error(config); !out_of_range.empty()) {
+    return reject(failure_, ValidationError::invalid_slot, out_of_range);
+  }
   const WidgetFrame& box = config.frame;
   if (box.background_color != kTransparentColor || box.background_grad_color != kTransparentColor) {
     return reject(failure_, ValidationError::invalid_slot, "background_color");
