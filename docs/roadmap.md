@@ -74,7 +74,7 @@ Editor gaps against SimHub are in
   frames
 - [ ] Containers clipped to an ellipse or a mask — for round displays (GC9A01) and
   shaped panels; the container form of image masks
-- [ ] Table widget
+- [*] Table widget ([ADR 0050](adr/0050-table-widget.md))
 - [*] Track map widget ([ADR 0043](adr/0043-track-map.md))
 
 # Phase 5 — Interaction

@@ -91,4 +91,7 @@ would be a silent wrong answer, not a build error.
 - Per-instance lifecycle goes through the same descriptor: `update_instance`
   rebuilds one instance and `sync_count` extends or shrinks a type's pool, which
   is how a configuration replacement rebuilds only what changed
-  ([ADR 0016](0016-runtime-configuration-ownership.md)).
+  ([ADR 0016](0016-runtime-configuration-ownership.md)). Instances still follow
+  the document: both run only when one is applied, so a type that would create
+  or remove instances from telemetry while the board runs needs another
+  decision.

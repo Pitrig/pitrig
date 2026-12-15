@@ -11,20 +11,22 @@ repeated here.
 
 ### 1. Widget types
 
-Missing: tables. The track map needed no new kind of payload: the plugin
-repeats the outline as pieces of one text field and packs every car's place on
-the lap into four ([ADR 0043](adr/0043-track-map.md)).
+Tables have the `table` widget ([ADR 0050](adr/0050-table-widget.md)), and the
+track map needed no new kind of payload: the plugin repeats the outline as
+pieces of one text field and packs every car's place on the lap into four
+([ADR 0043](adr/0043-track-map.md)).
 
 Every type needs an LVGL implementation, a compile-time descriptor per
 [ADR 0015](adr/0015-widget-descriptors.md) and an entry in the schema. That is
 firmware work; the configurator follows the generated contract.
 
-A table does not wait on a widget, though: `<id>;<value>` addresses one scalar,
-so there is nothing for it to iterate. A runtime
-repeater is refused — it costs the per-instance lifecycle ADR 0015 deliberately
-does not have. What replaces it is a bounded relative: N cars ahead and N behind
-plus the leader, as flat fields the plugin sorts, leaving protocol, pools and
-read path untouched. A twenty-car tower is the price. Roadmap Phase 7.
+Neither the table nor the track map needed a list on the link: `<id>;<value>`
+addresses one scalar, so a table's rows are up to twelve packed text fields the
+plugin sorts and fills. A runtime repeater, one row copied for every car in the
+session, stays refused: widget instances follow the dashboard document and
+change only when one is applied (ADR 0015), and a repeater would create and
+remove them from telemetry during a race, for content read on a straight. A
+twenty-car tower is the price.
 
 ### 2. Formulas and expressions over telemetry
 
@@ -208,12 +210,12 @@ and reading `render_us` back over `@PR:DIAG`.
 
 The remaining items are tracked in [roadmap.md](roadmap.md). The order worth
 doing them in: the bounded value nodes first, which more remaining items wait on
-than any other; then transparency and repeated structures; then images that survive a move
-together with reflow in the transfer; and last the table, which needs firmware
-work and the plugin frame of Phase 7.
+than any other; then transparency and repeated structures; and last images that
+survive a move together with reflow in the transfer.
 
 This document covers the editor. The wider comparison — what SimHub is besides
 Dash Studio, and what it feeds a dashboard with — is not a parity list, because
 the answer is not to copy it: the source becomes a first-party plugin, opponents
-arrive as a bounded relative rather than a table, and haptics, motion and
-ShakeIt stay on the PC. Those are roadmap Phase 7 and Phase 8.
+arrive as bounded rows the plugin sorts rather than a list of every car, and
+haptics, motion and ShakeIt stay on the PC. Those are roadmap Phase 7 and
+Phase 8.
