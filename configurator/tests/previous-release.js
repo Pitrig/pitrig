@@ -50,6 +50,7 @@ export function currentFiles(folder) {
   const directory = join(CONFIGURATOR, folder)
   return readdirSync(directory, { recursive: true })
     .filter((name) => TEMPLATE_FILE.test(name))
+    .sort()
     .map((name) => ({ name, bytes: readFileSync(join(directory, name)) }))
 }
 

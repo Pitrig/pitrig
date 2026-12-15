@@ -38,6 +38,7 @@ Boards need no update. The new tyre surface temperature needs this SimHub plugin
 - **Development.** The checks fail when a hand copy of the board list, a board's facts, an asset limit or format version or the time formats differ between the firmware, the configurator and the build files.
 - **Development.** The checks build the board's configuration code of this release and the last one for the computer, check what each takes of what both configurators save, and check that a board updated from the last release loads what it stored or Update board saves it again.
 - **Development.** The checks also compare LED, button and link settings between this release and the last one.
+- **Development.** The checks change the templates one value at a time and fail when the configurator saves what the board refuses, cannot open what the board takes, or reads back something other than what it saved.
 
 **Changed**
 

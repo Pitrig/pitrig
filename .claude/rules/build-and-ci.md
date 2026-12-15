@@ -86,7 +86,16 @@ again with `PITRIG_PREVIOUS_RELEASE`. A suite skipped locally is a note too. Tha
 a C and a C++ compiler and the firmware's cJSON, which the checks job fetches at `CJSON_COMMIT` and
 checks against `CJSON_C_SHA256` and `CJSON_H_SHA256`; the test checks its cJSON against the same
 digests and the firmware's `espressif/cjson` against `CJSON_COMPONENT`, so a new cJSON moves all
-four.
+four. `validation-parity.test.js` gives the same reader of this release thousands of changes to a
+template, a test configuration, or one widget of either alone on its screen or shared layer without
+the controls (kept only when both sides take it). `parity-mutations.js` makes them from the schema,
+one value each: numbers at and past their bounds, texts at and past their capacity, every enum
+value, colour forms, arrays empty, full and one past, ids duplicated, keys removed. It reaches only
+the fields some file holds, and a note names the schema fields none holds. `parity-cases.js` adds
+changes of more than one value by hand: padding with no interior, groups in groups, UART pins, an id
+renamed under its reference, one id in two widget lists. The board must take what this configurator
+saves, this configurator must open what the board takes, and what it saves must come back
+unchanged. A configurator that refuses what the board takes is only a diagnostic (ADR 0013).
 
 Fragments appended to `SDKCONFIG_DEFAULTS` select what a build trades; the figures are in
 [docs/runtime-performance.md](../../docs/runtime-performance.md), ADR 0027 and ADR 0032:
