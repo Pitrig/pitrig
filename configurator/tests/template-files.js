@@ -1,4 +1,7 @@
+import { currentFiles, firstCommitAdding, releasedFiles } from './previous-release.js'
+
 export const BUNDLED = 'src/main/templates/bundled'
+export const TEST_CONFIGURATIONS = 'tests/configurations'
 export const TEMPLATE_READING = [
   'parseDeviceConfigurationValue',
   'decodeDashboardFile',
@@ -6,6 +9,22 @@ export const TEMPLATE_READING = [
   'templatePartsOf',
   'parseTemplateDocument'
 ]
+
+export function releasedConfigurations(tag) {
+  const own = releasedFiles(tag, TEST_CONFIGURATIONS)
+  if (own.length > 0) return own
+  const first = firstCommitAdding(TEST_CONFIGURATIONS)
+  const borrowed = first ? releasedFiles(first, TEST_CONFIGURATIONS) : currentFiles(TEST_CONFIGURATIONS)
+  return borrowed.map((file) => ({ ...file, borrowed: true }))
+}
+
+export function releasedTemplates(tag) {
+  return [...releasedFiles(tag, BUNDLED), ...releasedConfigurations(tag)]
+}
+
+export function currentTemplates() {
+  return [BUNDLED, TEST_CONFIGURATIONS].flatMap((folder) => currentFiles(folder))
+}
 
 export function openedContent(code, content) {
   return {

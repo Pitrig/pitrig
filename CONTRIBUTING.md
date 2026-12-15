@@ -22,8 +22,9 @@ The working agreement for style and structure is [AGENTS.md](AGENTS.md). The sho
   part of the same change.
 - Never hand-edit a generated file; `python3 -m tools.codegen` writes them all.
 - Tests only where the Testing rule in AGENTS.md allows them: few, fast, and guarding what must
-  survive a release. Everything else is validated through firmware builds, the static checks below
-  and hardware verification.
+  survive a release, that the configurator and a board agree on what is valid, or a plugin
+  calculation a release had to fix. Everything else is validated through firmware builds, the
+  static checks below and hardware verification.
 - C++20, `.clang-format` Google style, 100 columns, two-space indent, LF, final newline.
 
 ## Checking your work
@@ -36,11 +37,15 @@ python3 tools/check_all.py
 ```
 
 It checks the pinned dependencies, the two code rules above, every generated file, the debug hooks
-and the configurator's types and lint, and runs the tests: the last release's templates, and the
-files it saves from them, must open in this configurator unchanged, and that release must open what
-this one saves or call it newer. The board's configuration code of this release, built for your
-computer, must take what this configurator saves from its templates and what the last release stored
-on a board, or what Update board reads back from it and saves again. Where the last release calls
+and the configurator's types and lint, and runs the tests: the last release's templates and the
+configurations in `configurator/tests/configurations/` (LEDs, PC buttons, the link and rare widget
+fields, which no template sets), and the files it saves from them, must open in this configurator
+unchanged, and that release must open what this one saves or call it newer. A release without that
+folder reads it as first committed and leaves out a file it cannot open. A new `modules` or
+`protocol` property gets a value other than its default in a new file there. The board's
+configuration code of this release, built for your computer, must take what this configurator saves
+from its templates and what the last release stored on a board, or what Update board reads back from
+it and saves again. Where the last release calls
 what this one saves newer, or its board code refuses it, the user is told to update, so the check
 prints a note instead of failing: say so in the first line of the release's `CHANGELOG.md` entry.
 The board part needs CMake, a C and a C++ compiler and the cJSON any firmware build fetches, and is

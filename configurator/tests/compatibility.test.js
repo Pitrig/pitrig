@@ -2,14 +2,16 @@ import assert from 'node:assert/strict'
 import { after, before, describe, test } from 'node:test'
 import { changes } from './configuration-changes.js'
 import { note, summary } from './notes.js'
+import { configuratorCode, previousReleaseTag, releasedConfigurator, releasedFiles } from './previous-release.js'
 import {
-  configuratorCode,
-  currentFiles,
-  previousReleaseTag,
-  releasedConfigurator,
-  releasedFiles
-} from './previous-release.js'
-import { BUNDLED, TEMPLATE_READING, opened, openedContent } from './template-files.js'
+  BUNDLED,
+  TEMPLATE_READING,
+  TEST_CONFIGURATIONS,
+  currentTemplates,
+  opened,
+  openedContent,
+  releasedConfigurations
+} from './template-files.js'
 
 const OPENING = [
   ...TEMPLATE_READING,
@@ -46,22 +48,39 @@ describe(`compatibility with ${tag ?? 'the previous release'}`, { skip: !tag && 
     return now.convertTelemetryNames(probe).removed.includes(name)
   }
 
-  function templates() {
-    const files = releasedFiles(tag, BUNDLED)
-    assert.notEqual(files.length, 0, `${tag} holds no templates in ${BUNDLED}`)
-    return files
+  function templates(context) {
+    const bundled = releasedFiles(tag, BUNDLED)
+    assert.notEqual(bundled.length, 0, `${tag} holds no templates in ${BUNDLED}`)
+    const configurations = releasedConfigurations(tag)
+    if (configurations.some(({ borrowed }) => borrowed)) {
+      context.diagnostic(`${tag} holds no ${TEST_CONFIGURATIONS}, so its code opens them as first committed`)
+    }
+    return [...bundled, ...configurations]
   }
 
-  test('its templates open here as they opened in it', async () => {
-    for (const file of templates()) {
-      const expected = converted(await opened(then, file))
+  async function openedThen(file, context) {
+    try {
+      return await opened(then, file)
+    } catch (error) {
+      if (!file.borrowed) throw error
+      context.diagnostic(`${tag} cannot open ${file.name} of this release: ${error.message}`)
+      return undefined
+    }
+  }
+
+  test('its templates open here as they opened in it', async (context) => {
+    for (const file of templates(context)) {
+      const read = await openedThen(file, context)
+      if (!read) continue
+      const expected = converted(read)
       assert.deepEqual(changes(expected, await opened(now, file)), [], `${file.name} lost or changed settings`)
     }
   })
 
-  test('the files it saves from them open here unchanged', async () => {
-    for (const file of templates()) {
-      const saved = await opened(then, file)
+  test('the files it saves from them open here unchanged', async (context) => {
+    for (const file of templates(context)) {
+      const saved = await openedThen(file, context)
+      if (!saved) continue
       const text = `${JSON.stringify(saved.configuration, null, 2)}\n`
       const shared = await now.decodeDashboardFile(await then.encodeDashboardFile(saved))
       const expected = converted(structuredClone(saved))
@@ -85,7 +104,7 @@ describe(`compatibility with ${tag ?? 'the previous release'}`, { skip: !tag && 
     const refused = now.boardSchemaReason(then.CONFIGURATION_SCHEMA_VERSION)
     if (refused) return context.skip(refused)
     const newer = []
-    for (const file of currentFiles(BUNDLED)) {
+    for (const file of currentTemplates()) {
       const written = await opened(now, file)
       const text = `${JSON.stringify(written.configuration, null, 2)}\n`
       const bytes = await now.encodeDashboardFile(written)

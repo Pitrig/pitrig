@@ -41,6 +41,11 @@ export function releasedFiles(tag, folder) {
     .map((path) => ({ name: path.slice(prefix.length), bytes: git('show', `${tag}:${path}`) }))
 }
 
+export function firstCommitAdding(folder) {
+  const commits = git('log', '--diff-filter=A', '--format=%H', '--', `configurator/${folder}`).toString('utf8')
+  return commits.trim().split('\n').filter(Boolean).at(-1)
+}
+
 export function currentFiles(folder) {
   const directory = join(CONFIGURATOR, folder)
   return readdirSync(directory, { recursive: true })

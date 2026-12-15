@@ -1,0 +1,101 @@
+{
+  "format": "pitrig-dashboard-template",
+  "format_version": 1,
+  "name": "Test: widgets no template carries",
+  "description": "Test data for configurator/tests: a table, tap actions, a caption and a track map read from telemetry, a lap timer on a bar.",
+  "configuration": {
+    "board": "guition_jc1060p470c",
+    "dashboard": {
+      "screens": [
+        {
+          "id": "race",
+          "background_color": "#000000",
+          "widgets": [
+            {
+              "type": "table",
+              "id": "standings",
+              "placement": { "x": 16, "y": 16, "width": 600, "height": 300 },
+              "rows": [
+                { "binding": "session.standings.table_1" },
+                { "binding": "session.standings.table_2" },
+                { "binding": "session.standings.table_3" }
+              ],
+              "columns": [
+                {
+                  "cell": 1,
+                  "x_px": 0,
+                  "width_px": 60,
+                  "alignment": "center",
+                  "font": { "family": "roboto_bold", "size_px": 24 },
+                  "color": "#FFFFFF",
+                  "class_fill": true
+                },
+                {
+                  "cell": 2,
+                  "x_px": 70,
+                  "width_px": 300,
+                  "alignment": "left",
+                  "font": { "family": "roboto_bold", "size_px": 24 },
+                  "color": "#E0E0E0",
+                  "state_cell": 9,
+                  "state_0_color": "#FFFFFF",
+                  "state_1_color": "#00C853",
+                  "state_2_color": "#AA00FF"
+                }
+              ],
+              "row_height_px": 32,
+              "row_gap_px": 4,
+              "row_color": "#202020",
+              "player_cell": 3,
+              "player_row_color": "#303060",
+              "player_text_color": "#FFFF00",
+              "class_cell": 4,
+              "class_1_color": "#D50000",
+              "class_2_color": "#2962FF",
+              "class_3_color": "#00C853",
+              "class_4_color": "#FFAB00",
+              "action": { "type": "goto_screen", "screen": "map" }
+            },
+            {
+              "type": "bar",
+              "id": "lap_progress",
+              "placement": { "x": 16, "y": 340, "width": 600, "height": 40 },
+              "source": { "binding": "session.lap.current_time", "modifiers": [{ "type": "lap_timer" }] },
+              "minimum": 0,
+              "maximum": 120000
+            },
+            {
+              "type": "text",
+              "id": "speed",
+              "placement": { "x": 660, "y": 60, "width": 320, "height": 120 },
+              "sources": [{ "binding": "vehicle.speed" }],
+              "value": { "font": { "family": "roboto_bold", "size_px": 64 }, "color": "#FFFFFF", "alignment": "center" },
+              "title": {
+                "text": "SPEED",
+                "source": { "binding": "session.standings.player.car" },
+                "font": { "family": "roboto_bold", "size_px": 16 }
+              }
+            }
+          ]
+        },
+        {
+          "id": "map",
+          "background_color": "#000000",
+          "widgets": [
+            {
+              "type": "track_map",
+              "id": "track",
+              "placement": { "x": 212, "y": 50, "width": 600, "height": 500 },
+              "view": "follow",
+              "source": { "binding": "vehicle.speed" },
+              "zoom_out_percent": 40,
+              "position_color": "#FFFFFF",
+              "position_font": { "family": "roboto_bold", "size_px": 12 },
+              "action": { "type": "next_screen" }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

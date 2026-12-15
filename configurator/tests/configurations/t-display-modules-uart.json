@@ -1,0 +1,203 @@
+{
+  "format": "pitrig-dashboard-template",
+  "format_version": 1,
+  "name": "Test: T-Display-S3 with LEDs, buttons and UART",
+  "description": "Test data for configurator/tests: all three documents, with values other than the defaults.",
+  "configuration": {
+    "board": "t_display_s3",
+    "hardware": [
+      {
+        "type": "rgb_strip",
+        "id": "rev",
+        "pin": 10,
+        "chip": "sk6812_rgbw",
+        "count": 12,
+        "brightness": 90,
+        "gamma": false,
+        "current_limit_ma": 1200,
+        "segments": [
+          { "count": 6, "direction": "right" },
+          { "count": 6, "direction": "left" }
+        ],
+        "effects": [
+          {
+            "type": "steps",
+            "id": "shift",
+            "parts": [
+              { "from": 0, "count": 6 },
+              { "from": 6, "count": 6, "reversed": true }
+            ],
+            "layout": "each",
+            "source": { "binding": "engine.rpm_percent" },
+            "minimum": 10,
+            "maximum": 100,
+            "steps": [
+              { "threshold": 0, "color": "#00C853" },
+              { "threshold": 0.9, "color": "#D50000" }
+            ]
+          },
+          {
+            "type": "solid",
+            "id": "yellow",
+            "color": "#FFBF00",
+            "gate": "conditions",
+            "condition_source": { "binding": "session.flag.yellow" },
+            "conditions": [{ "op": "at_or_above", "value": 1 }],
+            "hysteresis": 2.5,
+            "hold_ms": 1500,
+            "blink_ms": 250
+          },
+          {
+            "type": "animation",
+            "id": "idle",
+            "gate": "telemetry_idle",
+            "animation": "comet",
+            "speed_ms": 1500,
+            "span": 4,
+            "color": "#2962FF"
+          }
+        ]
+      },
+      {
+        "type": "rgb_matrix",
+        "id": "panel",
+        "pin": 11,
+        "width": 8,
+        "height": 8,
+        "order": "progressive",
+        "origin": "bottom_right",
+        "rotation_deg": 90,
+        "sprites": [
+          {
+            "id": "dot",
+            "width": 2,
+            "height": 2,
+            "frame_count": 2,
+            "palette": [{ "color": "#000000" }, { "color": "#FF0000" }],
+            "pixels": "01101001"
+          }
+        ],
+        "effects": [
+          {
+            "type": "text",
+            "id": "gear",
+            "font": "bold_6x8",
+            "color": "#FFFFFF",
+            "source": { "binding": "transmission.gear_number" },
+            "condition_source": { "binding": "engine.rpm_percent" },
+            "color_rules": [{ "op": "at_or_above", "value": 97, "color": "#D50000", "blink_ms": 150 }]
+          },
+          {
+            "type": "sprite",
+            "id": "blue_flag",
+            "panel_mask": "F0F0F0F0F0F0F0F0",
+            "sprite": "dot",
+            "sprite_scaled": true,
+            "sprite_loop": true,
+            "sprite_blend": false,
+            "speed_ms": 400,
+            "gate": "conditions",
+            "condition_source": { "binding": "session.flag.blue" },
+            "conditions": [{ "op": "at_or_above", "value": 1 }]
+          },
+          {
+            "type": "sprite",
+            "id": "pit",
+            "sprite": "dot",
+            "sprite_frame": 1
+          }
+        ]
+      }
+    ],
+    "inputs": {
+      "buttons": [
+        { "name": "Next", "sources": [{ "id": "board:key1" }, { "id": "JoystickPlugin.Wheel_B03" }] },
+        { "name": "Info", "sources": [{ "id": "board:key2" }] }
+      ],
+      "switch": {
+        "positions": [{ "id": "JoystickPlugin.Wheel_B10" }, { "id": "JoystickPlugin.Wheel_B11" }]
+      }
+    },
+    "labels": [
+      {
+        "field": "transmission.gear_number",
+        "labels": [
+          { "code": -1, "text": "R" },
+          { "code": 0, "text": "N" }
+        ]
+      }
+    ],
+    "telemetry_transport": {
+      "id": "uart",
+      "uart": { "baud_rate": 230400, "silence_esp_logs": false }
+    },
+    "dashboard": {
+      "screens": [
+        {
+          "id": "main",
+          "background_color": "#000000",
+          "widgets": [
+            {
+              "type": "text",
+              "id": "gear_big",
+              "placement": { "x": 0, "y": 0, "width": 120, "height": 170 },
+              "sources": [{ "binding": "transmission.gear_number" }],
+              "value": { "font": { "family": "roboto_bold", "size_px": 96 }, "color": "#FFFFFF", "alignment": "center" }
+            },
+            {
+              "type": "slot",
+              "id": "info",
+              "placement": { "x": 120, "y": 0, "width": 200, "height": 170 },
+              "pages": [
+                {
+                  "widgets": [
+                    {
+                      "type": "text",
+                      "id": "speed",
+                      "placement": { "x": 130, "y": 50, "width": 180, "height": 70 },
+                      "sources": [{ "binding": "vehicle.speed" }],
+                      "value": { "font": { "family": "roboto_bold", "size_px": 48 }, "color": "#FFFFFF" }
+                    }
+                  ]
+                },
+                {
+                  "widgets": [
+                    {
+                      "type": "text",
+                      "id": "rpm",
+                      "placement": { "x": 130, "y": 50, "width": 180, "height": 70 },
+                      "sources": [{ "binding": "engine.rpm" }],
+                      "value": { "font": { "family": "roboto_bold", "size_px": 48 }, "color": "#FFBF00" }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "flag",
+          "background_color": "#FFBF00",
+          "widgets": []
+        }
+      ],
+      "controls": {
+        "bindings": [
+          { "button": 1, "action": "next_screen", "wrap": false },
+          { "button": 2, "action": "show_page", "slot": "info", "page": 2 }
+        ],
+        "switch": { "slot": "info" },
+        "rules": [
+          {
+            "screen": "flag",
+            "trigger": "conditions",
+            "source": { "binding": "session.flag.yellow" },
+            "conditions": [{ "op": "at_or_above", "value": 1 }]
+          }
+        ],
+        "home_screen": "main",
+        "home_after_ms": 30000
+      }
+    }
+  }
+}

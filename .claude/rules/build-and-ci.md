@@ -59,7 +59,13 @@ is in the checkout (`tools/previous_release.py`), the contract files changed, wh
 release's `src/main` and `src/shared` from its tag beside the current code, or those of a tag from
 v0.6.0 on that `PITRIG_PREVIOUS_RELEASE` names: its templates and the files it saves from them must
 open here unchanged, its telemetry fields must stay, converted or retired, and while a save to its
-boards is allowed it must open what this release saves or call it newer. They also build
+boards is allowed it must open what this release saves or call it newer. Beside the templates they
+take `configurator/tests/configurations/`: template documents for four boards with LED outputs, PC
+buttons, the link and rare widget fields set in ways no template carries. A release whose tag
+lacks that folder opens it as the commit that first added it holds it (this release's copy before
+that commit), and leaves out with a diagnostic a file it cannot open or save. A new `modules` or
+`protocol` property gets a value other than its default in a new file there, so the last release
+still reads the others whole and every mix reads it. They also build
 `services/configuration` of both releases for the computer, each with the
 `firmware/tests/configuration_reader` its tree carries (this one for a release without it), and give
 it the bytes a save sends (`applyBoardTransportDefaults`, then `prepareDeviceConfigurationJson`)

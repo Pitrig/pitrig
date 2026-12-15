@@ -255,12 +255,17 @@ Explain important design decisions in the final response.
 
 Tests are few and fast. Add a test only when all three hold:
 
-- it guards what must survive a release: a configuration, file or template the
-  previous release saved, or what the configurator, the plugin and a board send
-  each other (the mixes under Compatibility);
+- it guards one of three things: what must survive a release (a configuration,
+  file or template the previous release saved, or what the configurator, the
+  plugin and a board send each other: the mixes under Compatibility); that a
+  board accepts and composes every document the configurator lets through for
+  it, and the configurator opens every document a board accepts; or a SimHub
+  plugin calculation a release had to fix, replayed from the game states that
+  broke it;
 - no static check and no generator `--check` can see the failure;
 - it runs in seconds on a developer's computer and on Linux, without a board, a
-  game or SimHub.
+  game or SimHub; a library it builds, such as LVGL, may take longer the first
+  time when the build is kept for the next run.
 
 A bug fixed in that area adds its case to an existing test, not a new test. A
 test takes its data from the previous release's git tag where it can, not from
@@ -268,8 +273,11 @@ stored copies.
 
 Tests use only tools the project already has: `node:test` and `node:assert`,
 with the configurator's TypeScript loaded through its Vite; the Python standard
-library; the host C++ compiler and CMake for firmware code. No test framework,
-mock library, snapshot or coverage target is added.
+library; the host C++ compiler and CMake for firmware code; for plugin code,
+the .NET SDK the plugin builds with, running a console program on the SDK's own
+runtime that compiles plugin source files against hand-written stand-ins for
+the SimHub types they use, so it needs neither SimHub nor .NET Framework. No
+test framework, mock library, snapshot or coverage target is added.
 
 Tests run locally with the other checks and once more in the release workflow,
 not on every push. Validate everything else through firmware builds, static

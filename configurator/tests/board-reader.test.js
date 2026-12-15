@@ -6,15 +6,8 @@ import { after, before, describe, test } from 'node:test'
 import { FIRMWARE, boardLine, buildReader, cjsonComponent, readDocuments, readerSetup } from './board-reader.js'
 import { changes } from './configuration-changes.js'
 import { note, record, summary } from './notes.js'
-import {
-  configuratorCode,
-  currentFiles,
-  extractRelease,
-  previousReleaseTag,
-  releasedConfigurator,
-  releasedFiles
-} from './previous-release.js'
-import { BUNDLED, TEMPLATE_READING, opened } from './template-files.js'
+import { configuratorCode, extractRelease, previousReleaseTag, releasedConfigurator } from './previous-release.js'
+import { BUNDLED, TEMPLATE_READING, currentTemplates, opened, releasedTemplates } from './template-files.js'
 
 const WRITING = [
   ...TEMPLATE_READING,
@@ -42,15 +35,19 @@ function savedBytes(code, configuration) {
 async function writtenBy(code, files) {
   const sets = []
   const refused = []
+  const skipped = []
   for (const file of files) {
-    const { configuration } = await opened(code, file)
+    let configuration
     try {
+      configuration = (await opened(code, file)).configuration
       sets.push({ name: file.name, board: configuration.board, payloads: savedBytes(code, configuration) })
     } catch (error) {
-      refused.push(`${file.name}: ${error.message}`)
+      if (!configuration && !file.borrowed) throw error
+      const list = file.borrowed ? skipped : refused
+      list.push(`${file.name}: ${error.message}`)
     }
   }
-  return { sets, refused }
+  return { sets, refused, skipped }
 }
 
 function readFromBoard(code, payloads) {
@@ -91,8 +88,8 @@ describe(`board firmware compatibility with ${tag ?? 'the previous release'}`, {
     ])
     readers = { then: readerThen, now: readerNow }
     written = {
-      then: await writtenBy(then, releasedFiles(tag, BUNDLED)),
-      now: await writtenBy(now, currentFiles(BUNDLED))
+      then: await writtenBy(then, releasedTemplates(tag)),
+      now: await writtenBy(now, currentTemplates())
     }
   })
 
@@ -139,6 +136,7 @@ describe(`board firmware compatibility with ${tag ?? 'the previous release'}`, {
 
   test('a board updated to this firmware reads what the previous release stored on it', (context) => {
     noteCjson(context)
+    written.then.skipped.forEach((skipped) => context.diagnostic(`${tag} cannot save ${skipped}`))
     assert.deepEqual(written.then.refused, [], `templates ${tag} cannot save to their board`)
     const own = 'although its configurator saved them, so this test gives it a wrong board profile'
     assert.deepEqual(failures(read('then', written.then.sets, 'then-then')), [], `documents ${tag} firmware rejects ${own}`)
