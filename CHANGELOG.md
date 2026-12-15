@@ -39,6 +39,7 @@ Boards need no update. The new tyre surface temperature needs this SimHub plugin
 - **Development.** The checks build the board's configuration code of this release and the last one for the computer, check what each takes of what both configurators save, and check that a board updated from the last release loads what it stored or Update board saves it again.
 - **Development.** The checks also compare LED, button and link settings between this release and the last one.
 - **Development.** The checks change the templates one value at a time and fail when the configurator saves what the board refuses, cannot open what the board takes, or reads back something other than what it saved.
+- **Development.** The checks drive the SimHub plugin's lap, fuel and standings calculations through simulated races and fail when a plugin fix from 0.3.0 to 0.6.0 stops working.
 
 **Changed**
 

@@ -5,6 +5,7 @@ import argparse
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -15,6 +16,7 @@ from compatibility_report import SCHEMA, released, report
 from previous_release import ROOT, previous_release_tag, release_tags
 
 CONFIGURATOR = ROOT / "configurator"
+PLUGIN_TESTS = ROOT / "simhub" / "tests"
 CONTRACT_PATHS = ROOT / "tools" / "contract_paths.json"
 REPORT_LINES = 30
 LISTED_FILES = 8
@@ -39,13 +41,30 @@ def steps(release: bool) -> list[tuple[str, list[str], Path]]:
         ("configurator typecheck", ["pnpm", "run", "-s", "typecheck"], CONFIGURATOR),
         ("configurator lint", ["pnpm", "run", "-s", "lint"], CONFIGURATOR),
         ("configurator tests", ["pnpm", "run", "-s", "test"], CONFIGURATOR),
+        ("plugin scenarios", ["dotnet", "run", "--project", str(PLUGIN_TESTS)], ROOT),
     ]
+
+
+def record(note: str) -> None:
+    with open(os.environ["PITRIG_TEST_NOTES"], "a", encoding="utf-8") as notes_file:
+        notes_file.write(note + "\n")
+
+
+def dotnet_sdk_missing() -> bool:
+    if shutil.which("dotnet") is None:
+        return True
+    listed = subprocess.run(["dotnet", "--list-sdks"], capture_output=True, text=True)
+    return listed.returncode != 0 or not listed.stdout.strip()
 
 
 def run(name: str, command: list[str], cwd: Path) -> bool:
     if cwd == CONFIGURATOR and not (CONFIGURATOR / "node_modules").is_dir():
         print(f"FAIL {name}: run pnpm install in configurator first")
         return False
+    if command[0] == "dotnet" and not os.environ.get("CI") and dotnet_sdk_missing():
+        print(f"skip {name}: the .NET SDK is not installed")
+        record(f"the {name} did not run: the .NET SDK is not installed")
+        return True
     started = time.monotonic()
     try:
         result = subprocess.run(command, cwd=cwd, capture_output=True, text=True)
@@ -172,6 +191,8 @@ def main() -> None:
     with tempfile.TemporaryDirectory() as folder:
         test_notes = Path(folder) / "notes.txt"
         os.environ["PITRIG_TEST_NOTES"] = str(test_notes)
+        os.environ.setdefault("DOTNET_CLI_TELEMETRY_OPTOUT", "1")
+        os.environ.setdefault("DOTNET_NOLOGO", "1")
         passed = [run(*step) for step in steps(arguments.release)] + [contract_paths_current()]
         found = notes() + found_by_tests(test_notes)
     annotation = "::warning::" if os.environ.get("GITHUB_ACTIONS") == "true" else "note: "

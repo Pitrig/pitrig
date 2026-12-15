@@ -25,8 +25,8 @@ configurator/dist-debug/
 configurator/simhub-plugin/
 
 # .NET generated files
-simhub/plugin/**/bin/
-simhub/plugin/**/obj/
+simhub/**/bin/
+simhub/**/obj/
 
 # Local editor settings
 .vscode/*

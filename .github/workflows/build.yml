@@ -63,6 +63,12 @@ jobs:
           echo "$CJSON_H_SHA256  $RUNNER_TEMP/cjson/cJSON.h" | sha256sum --check --strict -
           echo "PITRIG_CJSON=$RUNNER_TEMP/cjson" >> "$GITHUB_ENV"
 
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
       - name: All checks
         run: python3 tools/check_all.py ${{ github.ref == 'refs/heads/release' && '--release' || '' }}
 

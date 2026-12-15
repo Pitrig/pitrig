@@ -49,7 +49,8 @@ it and saves again. Where the last release calls
 what this one saves newer, or its board code refuses it, the user is told to update, so the check
 prints a note instead of failing: say so in the first line of the release's `CHANGELOG.md` entry.
 The board part needs CMake, a C and a C++ compiler and the cJSON any firmware build fetches, and is
-skipped without them and on Windows. It also names what changed since the last release in what the
+skipped without them and on Windows. The SimHub plugin's race scenarios need the .NET SDK and are
+skipped without it. It also names what changed since the last release in what the
 configurator, the plugin and the boards send each other, and in the schema, the telemetry catalog
 and the protocol (`python3 tools/compatibility_report.py` lists every change), so you know which
 mixes of the Compatibility rule in AGENTS.md to try. After you change a generator's source,

@@ -96,6 +96,13 @@ changes of more than one value by hand: padding with no interior, groups in grou
 renamed under its reference, one id in two widget lists. The board must take what this configurator
 saves, this configurator must open what the board takes, and what it saves must come back
 unchanged. A configurator that refuses what the board takes is only a diagnostic (ADR 0013).
+`simhub/tests/` replays plugin calculations a release had to fix: `dotnet run --project
+simhub/tests` compiles the plugin's `Telemetry` and `Generated` code, with the few files they need,
+against hand-written stand-ins for the SimHub types in `Stubs/` (not checked against SimHub's own),
+and drives it frame by frame through `Simulation/Race.cs`, cars at fixed lap times. A scenario names
+the release of its fix and must fail on the plugin code before that fix. `check_all.py` runs it and
+notes it as skipped without the .NET SDK; the `checks` job installs the SDK at `DOTNET_VERSION` alone
+in a directory of its own, since `dotnet` runs the newest SDK beside it.
 
 Fragments appended to `SDKCONFIG_DEFAULTS` select what a build trades; the figures are in
 [docs/runtime-performance.md](../../docs/runtime-performance.md), ADR 0027 and ADR 0032:
