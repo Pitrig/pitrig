@@ -103,6 +103,24 @@ and drives it frame by frame through `Simulation/Race.cs`, cars at fixed lap tim
 the release of its fix and must fail on the plugin code before that fix. `check_all.py` runs it and
 notes it as skipped without the .NET SDK; the `checks` job installs the SDK at `DOTNET_VERSION` alone
 in a directory of its own, since `dotnet` runs the newest SDK beside it.
+`dashboard-composition.test.js` builds `firmware/tests/dashboard_composition` for each display board
+of the `firmware` job's matrix, kept in `configurator/node_modules/.cache/pitrig-composition`. Every
+template and test configuration is saved to its board as a save sends it, with the font and image
+packages the configurator builds, started, fed every bound field unavailable, zero, a usual and a
+large value, shown on every screen, then given live the dashboard of each other file for that board
+whose faces and images it already holds. A file with two screens or more then takes its own
+dashboard set to slide and without its controls, and, in a screen change away from the first screen
+and in one back to it, each while the change waits for its animation (the composer holds LVGL's
+animation timer back) and 150 ms into it, the same with `smoothing` changed: the board must build
+its screens again, not update them, and leave no screen change pointing at a released screen. An
+answer other than `ok`, an LVGL assert or a crash fails it. LVGL's clock moves 5 ms a frame, so the
+outcome does not depend on the computer's speed; memory is not limited, the LEDs are not driven and
+the startup screen leaves without its two-second minimum. The last release's templates, as its
+configurator saves them, must start too, on this release's board facts. A face a
+template downloads from Google Fonts is composed with `roboto_bold`'s, with a note. It needs Git
+and LVGL in `firmware/managed_components/lvgl__lvgl`: the checks job fetches the commit
+`LVGL_COMMIT`, which the registry's `lvgl/lvgl` at `LVGL_COMPONENT` was built from, and the test
+checks both against the firmware's.
 
 Fragments appended to `SDKCONFIG_DEFAULTS` select what a build trades; the figures are in
 [docs/runtime-performance.md](../../docs/runtime-performance.md), ADR 0027 and ADR 0032:

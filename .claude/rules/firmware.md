@@ -71,6 +71,18 @@ only at its end, the `document` line stays as it is, and the answer stays
 `schema` and the number, then one line per document: `ok`, `unsupported_schema`
 or the error.
 
+`tests/dashboard_composition` is no component either: a CMake project that
+builds the components the dashboard needs, and LVGL, for the computer, once per
+display board of the CI matrix (`configurator/tests/dashboard-composition.test.js`).
+A stand-in `idf_component_register` reads each component's own `CMakeLists.txt`,
+`lv_conf.h` and `sdkconfig.h` are written from the board's `defaults`, the
+boards' LVGL patch is applied with `apply_patch_stack.cmake`, and `host/` stands
+in for FreeRTOS, on threads, and the ESP-IDF headers the dashboard reads.
+`compose_dashboard` saves documents, starts as `pitrig.cpp` does and applies a
+`dashboard` as `apply_configuration.cpp` does, so a change to either is copied
+into `src/board.cpp`; a dashboard change that reaches another ESP-IDF header extends
+`host/`.
+
 ## Touching startup
 
 The phases are `boot_guard::Phase`: `none → configuration → link → display →

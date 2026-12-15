@@ -8,12 +8,12 @@ import { REPOSITORY } from './previous-release.js'
 export const FIRMWARE = join(REPOSITORY, 'firmware')
 const HARNESS = join(FIRMWARE, 'tests', 'configuration_reader')
 const MANAGED_CJSON = join(FIRMWARE, 'managed_components', 'espressif__cjson', 'cJSON')
-const WORKFLOW = join(REPOSITORY, '.github', 'workflows', 'build.yml')
+export const WORKFLOW = join(REPOSITORY, '.github', 'workflows', 'build.yml')
 const CJSON_DIGESTS = { 'cJSON.c': 'CJSON_C_SHA256', 'cJSON.h': 'CJSON_H_SHA256' }
 const CJSON_MANIFEST = join('services', 'configuration', 'idf_component.yml')
 const OUTPUT_TAIL = 4000
 
-function workflowValue(key) {
+export function workflowValue(key) {
   return readFileSync(WORKFLOW, 'utf8').match(new RegExp(`^\\s+${key}: '([^']+)'$`, 'm'))?.[1]
 }
 
@@ -39,7 +39,7 @@ function cjsonProblem(directory) {
   return undefined
 }
 
-function runs(command) {
+export function runs(command) {
   return spawnSync(command, ['--version']).status === 0
 }
 
@@ -54,7 +54,7 @@ export function readerSetup() {
   return { cjson, problem: cjsonProblem(cjson) }
 }
 
-function run(command, arguments_) {
+export function run(command, arguments_) {
   return new Promise((resolve, reject) => {
     const child = spawn(command, arguments_, { stdio: ['ignore', 'pipe', 'pipe'] })
     let output = ''

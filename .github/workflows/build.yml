@@ -24,6 +24,8 @@ env:
   CJSON_COMMIT: 'b2890c8d76bbb64e710585ebc0a917196b9c67e7'
   CJSON_C_SHA256: '607e756460fa0de37d20a7a9181f2de29c97bfb7ce5a0e6c2f548243836cd852'
   CJSON_H_SHA256: '25b0145150d500498e4d209cec69c18c42cf818bffcc54690be3b895a2a16dee'
+  LVGL_COMPONENT: '9.6.0~1'
+  LVGL_COMMIT: '60b614c23c816ca5edc5f2840c9945eff7da0ad4'
   PITRIG_OFFICIAL_BUILD: ${{ github.repository == 'Pitrig/pitrig' && github.ref == 'refs/heads/release' && '1' || '0' }}
 
 jobs:
@@ -62,6 +64,13 @@ jobs:
           echo "$CJSON_C_SHA256  $RUNNER_TEMP/cjson/cJSON.c" | sha256sum --check --strict -
           echo "$CJSON_H_SHA256  $RUNNER_TEMP/cjson/cJSON.h" | sha256sum --check --strict -
           echo "PITRIG_CJSON=$RUNNER_TEMP/cjson" >> "$GITHUB_ENV"
+
+      - name: LVGL for the composition test
+        run: |
+          mkdir -p firmware/managed_components/lvgl__lvgl
+          git init --quiet "$RUNNER_TEMP/lvgl"
+          git -C "$RUNNER_TEMP/lvgl" fetch --quiet --depth 1 https://github.com/lvgl/lvgl.git "$LVGL_COMMIT"
+          git -C "$RUNNER_TEMP/lvgl" --work-tree="$GITHUB_WORKSPACE/firmware/managed_components/lvgl__lvgl" checkout --quiet FETCH_HEAD -- .
 
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
         env:

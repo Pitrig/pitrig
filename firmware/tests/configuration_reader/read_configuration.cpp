@@ -9,6 +9,7 @@
 #include <utility>
 #include <vector>
 
+#include "board_line.hpp"
 #include "configuration_json.hpp"
 
 namespace {
@@ -18,44 +19,6 @@ namespace configuration = pitrig::configuration;
 std::vector<std::uint8_t> file_bytes(const std::string& path) {
   std::ifstream file(path, std::ios::binary);
   return {std::istreambuf_iterator<char>(file), std::istreambuf_iterator<char>()};
-}
-
-bool read_pins(const std::string& list, configuration::LedValidationProfile& led) {
-  if (list == "-") {
-    return true;
-  }
-  std::istringstream pins(list);
-  std::string pin;
-  while (std::getline(pins, pin, ',')) {
-    if (led.pin_count >= led.pins.size()) {
-      return false;
-    }
-    led.pins[led.pin_count++] = static_cast<std::int8_t>(std::stoi(pin));
-  }
-  return true;
-}
-
-bool read_board(std::istringstream& line, configuration::ValidationContext& profile) {
-  std::string board;
-  std::string pins;
-  std::string transport;
-  int width{};
-  int height{};
-  int panels{};
-  int uart{};
-  int usb{};
-  int keys{};
-  line >> board >> width >> height >> panels >> pins >> profile.uart_tx_pin >>
-      profile.uart_rx_pin >> uart >> usb >> transport >> keys;
-  profile.display.width = width;
-  profile.display.height = height;
-  profile.display.panel_count = static_cast<std::uint8_t>(panels);
-  profile.uart_supported = uart != 0;
-  profile.native_usb_cdc_supported = usb != 0;
-  profile.key_count = static_cast<std::uint8_t>(keys);
-  return !line.fail() && configuration::board_id_from_name(board, profile.board) &&
-         read_pins(pins, profile.led) &&
-         configuration::telemetry_transport_id_from_name(transport, profile.default_transport);
 }
 
 std::string outcome(const configuration::ValidationFailure& failure) {
@@ -92,7 +55,7 @@ int main(int argc, char** argv) {
     if (kind == "board") {
       profile = {};
       active = std::make_unique<configuration::ApplicationConfiguration>();
-      if (!read_board(line, profile)) {
+      if (!pitrig::host::read_board(line, profile)) {
         std::cerr << "unreadable board: " << text << '\n';
         return 2;
       }

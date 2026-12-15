@@ -58,8 +58,8 @@ asset format versions, the configurator's typecheck, lint and tests; `--release`
 Tests are few: they guard what must survive a release, that the configurator and a board agree on
 what is valid, and plugin calculations a release had to fix; AGENTS.md "Testing" says when one may
 be added and with which tools. They run locally and in the release workflow, not on every push;
-`firmware/tests/` builds the firmware's configuration code for the computer, for the tests in
-`configurator/tests/`.
+`firmware/tests/` builds the firmware's configuration code, and its dashboard with LVGL, for the
+computer, for the tests in `configurator/tests/`.
 
 ## Configuration is three documents
 

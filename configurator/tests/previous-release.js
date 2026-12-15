@@ -12,6 +12,7 @@ const TEMPLATE_FILE = /\.(json|pitrigdash)$/
 const RELEASE_HEADING = /^## (\S+) — \S+ — firmware \S+$/gm
 const EXPORTED = /^export (?:declare )?(?:async )?(?:abstract )?(?:function\s*\*?|const|class|let|enum) ?(\w+)/gm
 const ENTRY = 'virtual:previous-release-code'
+const ELECTRON = 'virtual:electron-in-node'
 
 function git(...arguments_) {
   return execFileSync('git', arguments_, { cwd: REPOSITORY, maxBuffer: OUTPUT_LIMIT })
@@ -96,17 +97,18 @@ export async function configuratorCode(symbols, base = CONFIGURATOR) {
       return [`export { ${symbol} } from ${JSON.stringify(files[0].split(sep).join('/'))}`]
     })
     .join('\n')
+  const modules = { [`\0${ENTRY}`]: entry, [`\0${ELECTRON}`]: 'export const nativeImage = undefined' }
   const plugin = {
     name: 'previous-release-code',
-    resolveId: (id) => (id === ENTRY ? `\0${ENTRY}` : undefined),
-    load: (id) => (id === `\0${ENTRY}` ? entry : undefined)
+    resolveId: (id) => (`\0${id}` in modules ? `\0${id}` : undefined),
+    load: (id) => modules[id]
   }
   const options = {
     root: base,
     configFile: false,
     logLevel: 'error',
     plugins: [plugin],
-    resolve: { alias: { '@shared': join(base, 'src/shared') } }
+    resolve: { alias: { '@shared': join(base, 'src/shared'), electron: ELECTRON } }
   }
   return (await runnerImport(ENTRY, options)).module
 }
