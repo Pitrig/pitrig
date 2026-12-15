@@ -22,6 +22,7 @@ import {
   withFrame,
   withPixel
 } from '@shared/led-sprite'
+import { trimToBytes } from '@shared/value-format'
 import { useDeviceStore } from '@/features/device/device-store'
 import { growDevice, mutateDevice } from '../modules-document'
 
@@ -39,12 +40,6 @@ const SPRITE_SUFFIX_BYTES = 3
 
 function fits(id: string): boolean {
   return new TextEncoder().encode(id).byteLength <= SPRITE_ID_BYTES
-}
-
-export function trimToBytes(value: string, bytes: number): string {
-  let trimmed = value
-  while (new TextEncoder().encode(trimmed).byteLength > bytes) trimmed = trimmed.slice(0, -1)
-  return trimmed
 }
 
 export function spritesOf(

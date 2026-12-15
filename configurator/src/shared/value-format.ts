@@ -173,6 +173,17 @@ export function textBytes(text: string): number {
   return encoder.encode(text).byteLength
 }
 
+export function trimToBytes(text: string, bytes: number): string {
+  let used = 0
+  let end = 0
+  for (const character of text) {
+    used += textBytes(character)
+    if (used > bytes) break
+    end += character.length
+  }
+  return text.slice(0, end)
+}
+
 export function withAffixes(transform: ValueTransform | undefined, body: string): string {
   const decorated = `${transform?.prefix ?? ''}${body}${transform?.suffix ?? ''}`
   return textBytes(decorated) < TEXT_CAPACITY ? decorated : body

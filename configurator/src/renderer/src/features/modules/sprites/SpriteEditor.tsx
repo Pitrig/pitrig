@@ -20,6 +20,7 @@ import { Group } from '@/features/configuration/inspector/Group'
 import { IdField, NumberInput } from '@/features/configuration/inspector/fields'
 import { PropertyRow } from '@/features/configuration/inspector/PropertyRow'
 import { t } from '@shared/ui-text'
+import { trimToBytes } from '@shared/value-format'
 import { drawnOf, mutateEffects } from '../modules-document'
 import { playingSprite, useModulesStore } from '../modules-store'
 import { SpriteCanvas } from './SpriteCanvas'
@@ -30,8 +31,7 @@ import {
   fillFrame,
   renameSprite,
   resizeSprite,
-  spritesOf,
-  trimToBytes
+  spritesOf
 } from './sprite-document'
 import { Select } from '@/components/ui/select'
 

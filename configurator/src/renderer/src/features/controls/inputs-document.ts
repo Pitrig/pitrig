@@ -10,6 +10,7 @@ import {
 import { arrayOf } from '@shared/configuration-access'
 import { BOARD_PROFILES, type DeviceConfiguration, type PitrigBoardId } from '@shared/device'
 import { t } from '@shared/ui-text'
+import { trimToBytes } from '@shared/value-format'
 import { controlsOf, mutateDraftConfiguration } from '@/features/configuration/dashboard-editor'
 import { boardKeyOf } from '@shared/board-keys'
 
@@ -126,7 +127,7 @@ export function renameButton(index: number, name: string): void {
     const buttons = inputs.buttons ?? []
     while (buttons.length <= index) buttons.push({})
     const button = buttons[index] ?? {}
-    const trimmed = name.slice(0, INPUT_NAME_CAPACITY - 1)
+    const trimmed = trimToBytes(name, INPUT_NAME_CAPACITY - 1)
     if (trimmed) button.name = trimmed
     else delete button.name
     buttons[index] = button
