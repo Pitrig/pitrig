@@ -36,6 +36,9 @@ class ConfigurationControl {
   void mark_composed();
   [[nodiscard]] bool wrote_within(std::uint32_t ms) const;
 
+  void request_brightness(std::uint8_t percent);
+  [[nodiscard]] std::uint8_t display_brightness() const;
+
   void consume(std::span<const std::uint8_t> line, transport::ITransport& reply);
 
   [[nodiscard]] std::span<std::uint8_t> reserve_line();
@@ -53,10 +56,12 @@ class ConfigurationControl {
   static constexpr UBaseType_t kTaskPriority = 4;
   static constexpr EventBits_t kComposedBit = 1U << 0U;
   static constexpr std::uint32_t kCompositionWaitMs = 10'000;
+  static constexpr std::uint16_t kNoBrightness = 0x100;
 
   static void task_entry(void* context);
   static bool write_text(transport::ITransport& link, const char* text);
   void process();
+  void store_brightness();
   void handle(std::span<const std::uint8_t> line);
   void answer_while_busy(std::span<const std::uint8_t> line, transport::ITransport& reply);
   void send_info();
@@ -100,6 +105,7 @@ class ConfigurationControl {
   std::atomic<RequestState> request_state_{RequestState::idle};
   std::atomic<TickType_t> last_write_{};
   std::atomic<bool> written_{};
+  std::atomic<std::uint16_t> requested_brightness_{kNoBrightness};
 };
 
 }

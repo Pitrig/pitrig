@@ -8,7 +8,7 @@ idf_component_register(
          "src/configuration_control_rotation.cpp"
     INCLUDE_DIRS "include"
     REQUIRES configuration freertos transport
-    PRIV_REQUIRES boot_guard control_protocol diagnostics_command esp_app_format
+    PRIV_REQUIRES boot_guard control_protocol diagnostics_command esp_app_format logger
                   performance pitrig_config)
 
 target_compile_options(${COMPONENT_LIB} PRIVATE -std=c++20)

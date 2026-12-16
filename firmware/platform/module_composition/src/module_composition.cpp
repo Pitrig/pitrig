@@ -63,12 +63,11 @@ bool start_controls(void* const context) {
   Modules& modules = modules_of(context);
   const Services& services = modules.services;
   if (services.event_bus == nullptr || services.registry == nullptr ||
-      services.reader == nullptr || services.settings == nullptr ||
-      modules.configuration == nullptr) {
+      services.reader == nullptr || modules.configuration == nullptr) {
     return false;
   }
   modules.controls_started = modules.controls.start(
-      *services.event_bus, *services.registry, *services.reader, *services.settings,
+      *services.event_bus, *services.registry, *services.reader, services.settings,
       services.dashboard, services.keys, *modules.configuration);
   if (!modules.controls_started) {
     log::error(kTag, "Button controls did not start");

@@ -10,7 +10,6 @@
 
 namespace pitrig::configuration {
 struct ApplicationConfiguration;
-class ConfigurationService;
 }
 namespace pitrig::events {
 class EventBus;
@@ -27,7 +26,7 @@ struct Services {
   const telemetry::ITelemetryRegistry* registry{};
   const telemetry::ITelemetryReader* reader{};
   const led::driver::Driver* led_driver{};
-  configuration::ConfigurationService* settings{};
+  controls::SettingsPort settings{};
   controls::DashboardTarget* dashboard{};
   const keys::Keys* keys{};
 };

@@ -63,6 +63,9 @@ class Composition final {
   void mark_composed();
   [[nodiscard]] bool host_busy() const;
 
+  void request_brightness(std::uint8_t percent);
+  [[nodiscard]] std::uint8_t display_brightness() const;
+
  private:
   struct Link {
     explicit Link(const telemetry::ITelemetryRegistry& registry) : protocol(registry) {}

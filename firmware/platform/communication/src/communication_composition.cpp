@@ -125,6 +125,14 @@ void Composition::receive_transport_data(const std::span<const std::uint8_t> dat
   static_cast<Link*>(context)->router.consume(data);
 }
 
+void Composition::request_brightness(const std::uint8_t percent) {
+  configuration_control_.request_brightness(percent);
+}
+
+std::uint8_t Composition::display_brightness() const {
+  return configuration_control_.display_brightness();
+}
+
 bool Composition::host_busy() const {
   constexpr std::uint32_t kHostQuietMs = 15'000;
   return binary_claim_.claimed() || configuration_control_.wrote_within(kHostQuietMs);

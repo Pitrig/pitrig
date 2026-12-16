@@ -27,6 +27,15 @@ void submit(const telemetry::TelemetryUpdate& update, void* const context) {
   static_cast<telemetry::TelemetryProvider*>(context)->submit(update);
 }
 
+std::uint8_t display_percent(void* const context) {
+  return static_cast<ConfigurationService*>(context)->settings().display_brightness;
+}
+
+void store_display_percent(const std::uint8_t percent, void* const context) {
+  (void)static_cast<ConfigurationService*>(context)->save_settings(
+      {.display_brightness = percent});
+}
+
 }
 
 std::uint32_t lvgl_milliseconds() { return lvgl_clock.load(); }
@@ -136,7 +145,9 @@ std::string Board::compose() {
       .event_bus = &event_bus_,
       .registry = &telemetry_registry_,
       .reader = &telemetry_state_,
-      .settings = &*configuration_,
+      .settings = {.display_percent = &display_percent,
+                   .store_display_percent = &store_display_percent,
+                   .context = &*configuration_},
       .dashboard = target,
       .keys = &keys_,
   };

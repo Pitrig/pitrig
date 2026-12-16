@@ -104,6 +104,7 @@ void ConfigurationControl::handle_reset(const std::span<const std::uint8_t> argu
 }
 
 void ConfigurationControl::handle_reboot() {
+  store_brightness();
   (void)send_text(PITRIG_CONTROL_PREFIX "OK:REBOOTING\n");
   if (reboot_handler_ != nullptr) {
     reboot_handler_(reboot_context_);

@@ -44,6 +44,14 @@ bool display_turned(Application& application) {
              configuration::DisplayRotation::upright) == configuration::DisplayRotation::turned;
 }
 
+std::uint8_t display_percent(void* const context) {
+  return static_cast<Application*>(context)->communication.display_brightness();
+}
+
+void store_display_percent(const std::uint8_t percent, void* const context) {
+  static_cast<Application*>(context)->communication.request_brightness(percent);
+}
+
 bool send_key_buttons(const std::uint32_t held, void* const context) {
   return static_cast<Application*>(context)->platform.telemetry_transport.send_gamepad_buttons(
       held);
@@ -134,7 +142,9 @@ bool compose(Application& application, const board_registry::BoardDefinition& bo
       .registry = &application.services.telemetry_registry,
       .reader = &application.services.telemetry_state,
       .led_driver = board.led,
-      .settings = &application.services.configuration,
+      .settings = {.display_percent = &display_percent,
+                   .store_display_percent = &store_display_percent,
+                   .context = &application},
       .dashboard =
           application.display != nullptr ? dashboard_composition::control_target() : nullptr,
       .keys = &application.keys,

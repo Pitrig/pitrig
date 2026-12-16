@@ -58,11 +58,13 @@ bool Controls::plan_matches(const telemetry::ITelemetryRegistry& registry,
 
 bool Controls::start(events::EventBus& event_bus, const telemetry::ITelemetryRegistry& registry,
                      const telemetry::ITelemetryReader& reader,
-                     configuration::ConfigurationService& settings,
-                     DashboardTarget* const dashboard, const keys::Keys* const keys,
+                     const SettingsPort& settings, DashboardTarget* const dashboard, const keys::Keys* const keys,
                      const configuration::ApplicationConfiguration& configuration) {
   if (running_.load()) {
     return true;
+  }
+  if (settings.display_percent == nullptr || settings.store_display_percent == nullptr) {
+    return false;
   }
   if (task_ != nullptr) {
     if (!finished_.load()) {
@@ -83,10 +85,10 @@ bool Controls::start(events::EventBus& event_bus, const telemetry::ITelemetryReg
   event_bus_ = &event_bus;
   keys_ = keys;
   reader_ = &reader;
-  settings_ = &settings;
+  settings_ = settings;
   dashboard_ = dashboard;
   state_->activity_us = now();
-  state_->display_percent = settings.settings().display_brightness;
+  state_->display_percent = settings.display_percent(settings.context);
 
   running_.store(true);
   finished_.store(false);

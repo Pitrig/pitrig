@@ -45,7 +45,7 @@ add_library(host_display INTERFACE)
 target_include_directories(host_display INTERFACE "${FIRMWARE}/components/display/include")
 target_link_libraries(host_display INTERFACE host_platform host_lvgl component_interfaces)
 
-pitrig_components(dashboard_composition simhub)
+pitrig_components(dashboard_composition simhub configuration)
 pitrig_forced_symbols(component_dashboard)
 
 if(NOT APPLE)

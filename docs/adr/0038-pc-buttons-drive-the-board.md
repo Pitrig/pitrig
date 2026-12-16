@@ -89,6 +89,10 @@ queue an LVGL timer drains, and LED commands are a `LedControl` event the
 pin each display driver names; its level is a two-byte settings record beside
 the documents, written two seconds after the last step and read before the
 display comes up, so a dimmed board never flashes at full brightness on boot.
+The module does not write it: it hands the level to a `controls::SettingsPort`,
+and the configuration control task stores it between two commands, and before
+it answers `REBOOT`, so the module needs no configuration service and a save
+never runs beside `RESET`.
 LED brightness and the all-off switch last until the next restart.
 
 ## Consequences

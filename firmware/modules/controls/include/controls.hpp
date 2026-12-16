@@ -4,7 +4,6 @@
 #include <cstdint>
 
 #include "application_configuration.hpp"
-#include "configuration_service.hpp"
 #include "dashboard_target.hpp"
 #include "event_bus.hpp"
 #include "telemetry_registry.hpp"
@@ -20,6 +19,12 @@ struct Binding;
 struct Plan;
 struct State;
 
+struct SettingsPort {
+  std::uint8_t (*display_percent)(void* context){};
+  void (*store_display_percent)(std::uint8_t percent, void* context){};
+  void* context{};
+};
+
 [[nodiscard]] bool used(const configuration::ApplicationConfiguration& configuration);
 
 class Controls final {
@@ -32,8 +37,7 @@ class Controls final {
   [[nodiscard]] bool start(events::EventBus& event_bus,
                            const telemetry::ITelemetryRegistry& registry,
                            const telemetry::ITelemetryReader& reader,
-                           configuration::ConfigurationService& settings,
-                           DashboardTarget* dashboard, const keys::Keys* keys,
+                           const SettingsPort& settings, DashboardTarget* dashboard, const keys::Keys* keys,
                            const configuration::ApplicationConfiguration& configuration);
   void stop();
 
@@ -72,7 +76,7 @@ class Controls final {
 
   events::EventBus* event_bus_{};
   const telemetry::ITelemetryReader* reader_{};
-  configuration::ConfigurationService* settings_{};
+  SettingsPort settings_{};
   DashboardTarget* dashboard_{};
   const keys::Keys* keys_{};
   Plan* plan_{};
