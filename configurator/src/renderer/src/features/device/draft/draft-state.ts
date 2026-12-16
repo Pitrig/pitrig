@@ -6,7 +6,8 @@ import { boardName } from '@shared/board-names'
 import { boardSchemaReason, newerDocumentsReason } from '@shared/newer-documents'
 import { useImageLibraryStore } from '@/features/image-assets/image-library-store'
 import { useBoardActivityReason } from '../board-activity'
-import { useDeviceStore } from '../device-store'
+import { useConnectionStore } from '../connection-store'
+import { useDraftStore } from './draft-store'
 import { compare, inspect, planImages } from './draft-inspection'
 import { t } from '@shared/ui-text'
 
@@ -30,13 +31,13 @@ interface DraftState {
 }
 
 export function useDraftState(): DraftState {
-  const session = useDeviceStore((state) => state.session)
-  const status = useDeviceStore((state) => state.status)
-  const draft = useDeviceStore((state) => state.draft)
-  const hasLocalDraft = useDeviceStore((state) => state.hasLocalDraft)
-  const activeConfiguration = useDeviceStore((state) => state.activeConfiguration)
-  const runningConfiguration = useDeviceStore((state) => state.runningConfiguration)
-  const editing = useDeviceStore((state) => state.editDepth > 0 && state.editRecorded)
+  const session = useConnectionStore((state) => state.session)
+  const status = useConnectionStore((state) => state.status)
+  const draft = useDraftStore((state) => state.draft)
+  const hasLocalDraft = useDraftStore((state) => state.hasLocalDraft)
+  const activeConfiguration = useDraftStore((state) => state.activeConfiguration)
+  const runningConfiguration = useDraftStore((state) => state.runningConfiguration)
+  const editing = useDraftStore((state) => state.editDepth > 0 && state.editRecorded)
   const imageLibrary = useImageLibraryStore((state) => state.snapshot)
   const busyReason = useBoardActivityReason()
 

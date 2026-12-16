@@ -1,7 +1,7 @@
 import { BOARD_PROFILES } from '@shared/device'
 import { t } from '@shared/ui-text'
 import { cn } from '@/lib/utils'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useConnectionStore } from '@/features/device/connection-store'
 import { useDraftState } from '@/features/device/draft/draft-state'
 import { useBridgeStore } from '@/features/telemetry/bridge-store'
 import { shortLabel } from './assign-model'
@@ -46,7 +46,7 @@ export function LinkStrip(): React.JSX.Element {
   const last = useInputTester((state) => state.lastInput)
   const answering = useBridgeStore((state) => state.status.plugin !== undefined)
   const { connected, dirty } = useDraftState()
-  const info = useDeviceStore((state) => state.session?.info)
+  const info = useConnectionStore((state) => state.session?.info)
   const keysUnread =
     info !== undefined && (BOARD_PROFILES[info.boardId]?.keys ?? 0) > 0 && info.keyCount === undefined
   return (

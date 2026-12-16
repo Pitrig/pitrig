@@ -6,11 +6,11 @@ import { LanguageSection } from '@/features/updates/LanguageSection'
 import { UpdatesSection } from '@/features/updates/UpdatesSection'
 import { UsageSection } from '@/features/updates/UsageSection'
 import { BoardHealthLine } from './BoardHealthLine'
-import { useDeviceStore } from './device-store'
+import { useConnectionStore } from './connection-store'
 import { SupportDetails } from './SupportDetails'
 
 export function InfoPage(): React.JSX.Element {
-  const health = useDeviceStore((state) => state.session?.info.health)
+  const health = useConnectionStore((state) => state.session?.info.health)
 
   return (
     <PageShell title={t('device.infoPage.info')} description={t('device.infoPage.versionsUpdatesAndWhat')}>

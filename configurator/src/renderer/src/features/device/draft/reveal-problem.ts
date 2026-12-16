@@ -2,10 +2,10 @@ import { screensOf } from '@shared/configuration-access'
 import { useWorkspaceStore } from '@/app/workspace/workspace-store'
 import { ancestorsOf, findWidget } from '@/features/configuration/editor/document'
 import { useDashboardEditorStore } from '@/features/configuration/editor/store'
-import { useDeviceStore } from '../device-store'
+import { useDraftStore } from './draft-store'
 
 export function revealWidget(id: string): boolean {
-  const configuration = useDeviceStore.getState().draft
+  const configuration = useDraftStore.getState().draft
   const location = findWidget(configuration, id)
   if (!location) return false
   const workspace = useWorkspaceStore.getState()

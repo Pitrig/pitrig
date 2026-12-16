@@ -6,7 +6,7 @@ import { SubTabs } from '@/app/workspace/SubTabs'
 import { useWorkspaceStore, type ModulesView } from '@/app/workspace/workspace-store'
 import { ModulesStatusChip } from './preview/preview-status'
 import { SaveToBoardButton } from '@/features/device/save/save-to-board-ui'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 import { BoardPicker } from '@/features/configuration/preview/BoardPicker'
 import { boardName } from '@/features/configuration/board-labels'
 import type {
@@ -75,7 +75,7 @@ function addBlocked(
 }
 
 export function ModulesPage(): React.JSX.Element {
-  const draft = useDeviceStore((state) => state.draft)
+  const draft = useDraftStore((state) => state.draft)
   const selected = useModulesStore((state) => state.output)
   const select = useModulesStore((state) => state.select)
   const view = useWorkspaceStore((state) => state.modulesView)

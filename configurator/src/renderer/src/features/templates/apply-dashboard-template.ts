@@ -3,7 +3,6 @@ import { useDashboardEditorStore } from '@/features/configuration/dashboard-edit
 import { transferReportLines } from '@/features/configuration/transfer-report'
 import { describeAssets } from '@/features/dashboard-files/open-dashboard'
 import { useOpenReportStore } from '@/features/dashboard-files/open-report-store'
-import { useDeviceStore } from '@/features/device/device-store'
 import { hasUnsavedWork } from '@/features/device/draft/unsaved-work'
 import {
   collectFontRequirements,
@@ -18,6 +17,8 @@ import type { DashboardTemplateSummary } from '@shared/templates'
 import { t } from '@shared/ui-text'
 import { adoptDashboard } from './adopt-dashboard'
 import { isEmptyDashboard } from './empty-dashboard'
+import { useConnectionStore } from '@/features/device/connection-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 
 const SOURCE = 'templates.use'
 const FONTS = `${SOURCE}.fonts`
@@ -31,7 +32,8 @@ export async function applyDashboardTemplate(
   summary: DashboardTemplateSummary,
   choice?: PartChoice
 ): Promise<boolean> {
-  const { draft, session, offlineBoard, replaceLocalDraft } = useDeviceStore.getState()
+  const { draft, replaceLocalDraft } = useDraftStore.getState()
+  const { session, offlineBoard } = useConnectionStore.getState()
   if (
     hasUnsavedWork() &&
     !isEmptyDashboard(draft) &&

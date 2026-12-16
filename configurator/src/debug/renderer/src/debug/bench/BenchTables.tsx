@@ -1,4 +1,4 @@
-import { useDeviceStore } from '@/features/device/device-store'
+import { useConnectionStore } from '@/features/device/connection-store'
 import { baudUtilization, type BenchSample, type BenchStatus } from '@debug-shared/bench'
 import { BENCH_SIGNALS } from '@debug-shared/bench-signals'
 import { useBenchStore } from './bench-store'
@@ -10,8 +10,8 @@ interface BenchTablesProps {
 }
 
 export function BenchTables({ status, latest }: BenchTablesProps): React.JSX.Element {
-  const connection = useDeviceStore((state) => state.connection)
-  const session = useDeviceStore((state) => state.session)
+  const connection = useConnectionStore((state) => state.connection)
+  const session = useConnectionStore((state) => state.session)
   const enabled = useBenchStore((state) => state.enabled)
   const toggleSignal = useBenchStore((state) => state.toggleSignal)
   const running = status.feed.running

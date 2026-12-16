@@ -1,35 +1,15 @@
 import { create } from 'zustand'
 
-import { configurationsEqual, withWidgetIds } from '@shared/configuration-access'
-import { CONFIGURATION_DOCUMENT_IDS } from '@shared/configuration-schema'
+import { withWidgetIds } from '@shared/configuration-access'
 import type { ConfigurationDocumentId } from '@shared/configuration-schema'
 import { documentOf, documentsDiffering, mergeDocument } from '@shared/configuration-documents'
+import type { DeviceConfiguration, DeviceSession } from '@shared/device'
 import { useTemplateSettingsStore } from '@/features/configuration/editor/template-settings'
-import { adoptedDraft, isUnsaved, replaceDraft, stepHistory, withoutDraft } from './draft/draft-history'
-import type {
-  DeviceActivity,
-  DeviceConfiguration,
-  DeviceConnection,
-  DeviceError,
-  DeviceInfo,
-  DeviceScanProgress,
-  DeviceSession,
-  DeviceState,
-  DeviceStatus,
-  PitrigBoardId
-} from '@shared/device'
+import { isUnsaved, replaceDraft, stepHistory, withoutDraft } from './draft-history'
 
 const MAXIMUM_HISTORY_ENTRIES = 100
 
-interface DeviceStore {
-  status: DeviceStatus
-  session?: DeviceSession
-  heldSession?: DeviceSession
-  connection?: DeviceConnection
-  scan?: DeviceScanProgress
-  error?: DeviceError
-  activity?: DeviceActivity
-  connectionRevision: number
+export interface DraftStoreState {
   activeConfiguration?: DeviceConfiguration
   runningConfiguration?: DeviceConfiguration
   draft?: DeviceConfiguration
@@ -38,14 +18,14 @@ interface DeviceStore {
   replacement?: { draft?: DeviceConfiguration }
   hasLocalDraft: boolean
   draftFileName?: string
-  offlineBoard?: PitrigBoardId
-  setOfflineBoard: (board?: PitrigBoardId) => void
   rebootRequired: boolean
   past: DeviceConfiguration[]
   future: DeviceConfiguration[]
   editDepth: number
   editRecorded: boolean
-  applyDeviceState: (state: DeviceState) => void
+}
+
+interface DraftStore extends DraftStoreState {
   setDraft: (configuration: DeviceConfiguration) => void
   replaceLocalDraft: (
     configuration: DeviceConfiguration,
@@ -53,7 +33,7 @@ interface DeviceStore {
     options?: { unsaved?: boolean }
   ) => void
   reloadDraft: (session: DeviceSession) => void
-  discardDraft: () => void
+  discardDraft: (session: DeviceSession | undefined) => void
   markConfigurationSaved: (
     configuration: DeviceConfiguration,
     applied: boolean,
@@ -80,81 +60,17 @@ interface RestoredHistory {
   local?: boolean
 }
 
-function sameGenerations(left: DeviceInfo, right: DeviceInfo): boolean {
-  return CONFIGURATION_DOCUMENT_IDS.every(
-    (id) => left.documents[id].generation === right.documents[id].generation
-  )
-}
-
-export function boardReturns(activity: DeviceActivity | undefined): boolean {
-  return activity === 'save' || activity === 'restart' || activity === 'update'
-}
-
-function adopt(configuration: DeviceConfiguration): DeviceConfiguration {
+export function adopt(configuration: DeviceConfiguration): DeviceConfiguration {
   return withWidgetIds(configuration)
 }
 
-export const useDeviceStore = create<DeviceStore>((set, get) => ({
-  status: 'disconnected',
-  connectionRevision: 0,
+export const useDraftStore = create<DraftStore>((set, get) => ({
   hasLocalDraft: false,
   rebootRequired: false,
   past: [],
   future: [],
   editDepth: 0,
   editRecorded: false,
-  applyDeviceState: (state) =>
-    set((current) => {
-      const link = {
-        connection: state.connection,
-        scan: state.scan,
-        error: state.error,
-        activity: state.activity
-      }
-      if (state.status !== 'connected' || !state.session) {
-        return {
-          ...link,
-          status: state.status,
-          session: undefined,
-          heldSession: boardReturns(state.activity)
-            ? (current.session ?? current.heldSession)
-            : undefined,
-          activeConfiguration: undefined,
-          runningConfiguration: undefined,
-          rebootRequired: false
-        }
-      }
-
-      const activeConfiguration = state.session.configuration
-      const sameActiveConfiguration =
-        current.status === 'connected' &&
-        current.session?.info.boardId === state.session.info.boardId &&
-        sameGenerations(current.session.info, state.session.info) &&
-        configurationsEqual(current.activeConfiguration, activeConfiguration)
-
-      if (sameActiveConfiguration) {
-        return {
-          ...link,
-          status: state.status,
-          session: state.session,
-          rebootRequired:
-            current.rebootRequired || (state.session.fontAssets?.rebootRequired ?? false)
-        }
-      }
-      const freshConnection = current.status !== 'connected'
-      return {
-        ...link,
-        status: state.status,
-        session: state.session,
-        connectionRevision: current.connectionRevision + (freshConnection ? 1 : 0),
-        activeConfiguration,
-        ...(freshConnection ? { runningConfiguration: activeConfiguration } : {}),
-        ...(current.hasLocalDraft || state.session.newerDocuments.length > 0
-          ? {}
-          : adoptedDraft(current, adopt(activeConfiguration), activeConfiguration)),
-        rebootRequired: state.session.fontAssets?.rebootRequired ?? false
-      }
-    }),
   setDraft: (draft) =>
     set((current) => ({
       draft,
@@ -181,15 +97,13 @@ export const useDeviceStore = create<DeviceStore>((set, get) => ({
     set({
       ...replaced.change,
       ...(replaced.lostWork ? { replacement: { draft } } : {}),
-      session,
       activeConfiguration: session.configuration,
       rebootRequired: current.rebootRequired || (session.fontAssets?.rebootRequired ?? false)
     })
   },
-  discardDraft: () => {
-    const { session, reloadDraft } = get()
+  discardDraft: (session) => {
     if (session && session.newerDocuments.length === 0) {
-      reloadDraft(session)
+      get().reloadDraft(session)
       return
     }
     const lostWork = isUnsaved(get())
@@ -197,7 +111,6 @@ export const useDeviceStore = create<DeviceStore>((set, get) => ({
     if (!change) return
     set({ ...change, ...(lostWork ? { replacement: {} } : {}) })
   },
-  setOfflineBoard: (offlineBoard) => set({ offlineBoard }),
   markConfigurationSaved: (configuration, applied, documents) =>
     set((current) => {
       const held = (base: DeviceConfiguration | undefined): DeviceConfiguration =>
@@ -261,11 +174,11 @@ export const useDeviceStore = create<DeviceStore>((set, get) => ({
 }))
 
 function takeStep({ change, settings }: NonNullable<ReturnType<typeof stepHistory>>): void {
-  useDeviceStore.setState({ ...change, editRecorded: false })
+  useDraftStore.setState({ ...change, editRecorded: false })
   if (settings) useTemplateSettingsStore.getState().restore(settings)
 }
 
-function recordHistory(current: DeviceStore): Partial<DeviceStore> {
+function recordHistory(current: DraftStoreState): Partial<DraftStoreState> {
   const grouped = current.editDepth > 0 && current.editRecorded
   if (current.draft === undefined || grouped) return {}
   return {
@@ -274,5 +187,3 @@ function recordHistory(current: DeviceStore): Partial<DeviceStore> {
     editRecorded: true
   }
 }
-
-export { formatConfiguration } from './draft/draft-text'

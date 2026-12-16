@@ -3,7 +3,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { MAXIMUM_LED_PARTS, type HardwareDeviceConfiguration } from '@shared/configuration-schema'
 import { coversWhole, partsFromLamps } from '@shared/led-parts'
 import { lampsOf } from '@shared/led-render'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 import { applyParts } from '../effects/lamp-parts'
 import { announceLamps } from './lamp-notice'
 import { updateEffects } from '../layers/layer-commands'
@@ -134,7 +134,7 @@ export function useLampPicking({
   const endStroke = useCallback((adding: boolean): void => {
     const lamps = [...painted.current].sort((first, second) => first - second)
     painted.current = new Set()
-    useDeviceStore.getState().endEdit()
+    useDraftStore.getState().endEdit()
     announceLamps(latest.current.device, useModulesStore.getState().picked, lamps, adding)
   }, [])
 
@@ -166,7 +166,7 @@ export function useLampPicking({
       if (state.kind === 'zone') assignZone(run, state.adding)
       else if (state.kind === 'strip') assignLayers(run, state.adding)
       else if (state.kind === 'pixel') {
-        useDeviceStore.getState().beginEdit()
+        useDraftStore.getState().beginEdit()
         paintPixel(lamp, state.adding)
         endStroke(state.adding)
       } else pickTop(lamp)
@@ -189,7 +189,7 @@ export function useLampPicking({
       event.preventDefault()
       if (state.kind === 'pixel') {
         if (painting.current !== null) return
-        useDeviceStore.getState().beginEdit()
+        useDraftStore.getState().beginEdit()
         painting.current = state.adding
         setStroke(state.adding)
         paintPixel(lamp, state.adding)
@@ -215,7 +215,7 @@ export function useLampPicking({
     () => () => {
       if (painting.current === null) return
       painting.current = null
-      useDeviceStore.getState().endEdit()
+      useDraftStore.getState().endEdit()
     },
     []
   )

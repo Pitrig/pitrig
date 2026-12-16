@@ -6,7 +6,7 @@ import type { WidgetConfiguration } from '@shared/configuration-schema'
 import { useDashboardEditorStore } from '../dashboard-editor'
 import type { CanvasTool } from '../editor/store'
 import { WIDGET_ICONS } from '../inspector/icons'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 import { t } from '@shared/ui-text'
 
 const TOOLS: { tool: CanvasTool; label: string; icon: LucideIcon; hint: string }[] = [
@@ -27,7 +27,7 @@ export function ToolPalette({ enabled }: { enabled: boolean }): React.JSX.Elemen
   const activeTool = useDashboardEditorStore((state) => state.activeTool)
   const setActiveTool = useDashboardEditorStore((state) => state.setActiveTool)
   const toolSticky = useDashboardEditorStore((state) => state.toolSticky)
-  const configuration = useDeviceStore((state) => state.draft)
+  const configuration = useDraftStore((state) => state.draft)
   const pooled = useMemo(() => {
     const counts = new Map<WidgetConfiguration['type'], number>()
     for (const widget of allWidgetsOf(configuration)) {

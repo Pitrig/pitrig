@@ -3,7 +3,7 @@ import type { LayerDrive } from '@shared/led-compose'
 import { LED_EFFECT_READS_VALUE } from '@shared/led-render'
 import { TELEMETRY_CATALOG } from '@shared/telemetry-catalog'
 import { labelText } from '@shared/value-labels'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 import { layerName } from '../layers/layer-name'
 
 const GEARS: readonly string[] = ['R', 'N', '1', '2', '3', '4', '5', '6', '7', '8', '9']
@@ -157,7 +157,7 @@ export function simulatedDrives(
     if (control?.kind === 'gear' && value !== undefined) {
       const code = gearIndex(value) - 1
       const shown = { available: true, type: 'int32' as const, number: code }
-      const valueText = labelText(useDeviceStore.getState().draft?.labels, binding, shown) ?? String(code)
+      const valueText = labelText(useDraftStore.getState().draft?.labels, binding, shown) ?? String(code)
       return { watched, value: code, valueText }
     }
     return { watched, value }

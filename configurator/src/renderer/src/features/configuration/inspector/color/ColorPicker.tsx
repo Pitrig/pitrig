@@ -7,7 +7,7 @@ import { colorAlpha } from '@shared/color-alpha'
 import type { RgbColor } from '@shared/configuration-schema'
 import { dashboardPalette } from '../../dashboard-editor'
 import { usePopoverAnchor } from '@/components/ui/popover-anchor'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 import { t } from '@shared/ui-text'
 
 interface EyeDropperResult {
@@ -164,7 +164,7 @@ function DashboardPalette({
   current: string
   onPick: (color: RgbColor) => void
 }): React.JSX.Element | null {
-  const palette = dashboardPalette(useDeviceStore((state) => state.draft))
+  const palette = dashboardPalette(useDraftStore((state) => state.draft))
   if (palette.length === 0) return null
   return (
     <div className="space-y-1 border-t pt-2">

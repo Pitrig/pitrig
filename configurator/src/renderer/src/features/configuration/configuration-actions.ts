@@ -4,7 +4,10 @@ import { confirmAction } from '@/components/ui/confirm-store'
 import { bridgeErrorMessage, operationErrorMessage } from '@/features/device/bridge-errors'
 import { useDashboardEditorStore } from '@/features/configuration/dashboard-editor'
 import { dashboardForSave } from '@/features/configuration/editor/template-settings-focus'
-import { formatConfiguration, useDeviceStore } from '@/features/device/device-store'
+import { reloadDraftFromBoard } from '@/features/device/apply-device-state'
+import { useConnectionStore } from '@/features/device/connection-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
+import { formatConfiguration } from '@/features/device/draft/draft-text'
 import { hasUnsavedWork } from '@/features/device/draft/unsaved-work'
 import { validateConfigurationDocument } from '@shared/configuration-validate'
 import { newerDocumentsReason } from '@shared/newer-documents'
@@ -31,7 +34,7 @@ import { useStartStore } from './preview/start-store'
 export type ActionFeedback = { kind: 'success' | 'error'; message: string }
 
 function adoptNewDocument(configuration: DeviceConfiguration, fileName?: string): void {
-  useDeviceStore.getState().replaceLocalDraft(applyBoardTransportDefaults(configuration), fileName)
+  useDraftStore.getState().replaceLocalDraft(applyBoardTransportDefaults(configuration), fileName)
   useDashboardEditorStore.getState().resetEditorState()
   useOpenReportStore.getState().dismiss()
   useStartStore.getState().reset()
@@ -77,7 +80,7 @@ export async function saveConfigurationFile(): Promise<ActionFeedback | undefine
     writeEventLog('Configuration file save completed', result)
     if (!result.ok) return { kind: 'error', message: result.error.message }
     if (!result.value.saved) return undefined
-    useDeviceStore.getState().markDraftWritten(draft, result.value.fileName)
+    useDraftStore.getState().markDraftWritten(draft, result.value.fileName)
     return { kind: 'success', message: result.value.fileName ? t('dashboard.configurationActions.fileNameSaved', { fileName: result.value.fileName }) : t('dashboard.configurationActions.configurationSaved') }
   } catch (error) {
     return { kind: 'error', message: bridgeErrorMessage(error) }
@@ -109,7 +112,7 @@ export async function convertDraftToBoard(
   fit: LayoutFit,
   display?: { width: number; height: number }
 ): Promise<{ feedback?: ActionFeedback; report?: LayoutTransferResult }> {
-  const { draft, setDraft } = useDeviceStore.getState()
+  const { draft, setDraft } = useDraftStore.getState()
   if (!draft) return { feedback: { kind: 'error', message: t('dashboard.configurationActions.thereIsNoDraftTo') } }
   const profile = BOARD_PROFILES[draft.board]
   if (!profile) {
@@ -157,11 +160,11 @@ function sizeLabel(size: { width: number; height: number }): string {
 }
 
 export async function readConfigurationFromBoard(): Promise<ActionFeedback> {
-  const newer = newerDocumentsReason(useDeviceStore.getState().session)
+  const newer = newerDocumentsReason(useConnectionStore.getState().session)
   if (newer) return { kind: 'error', message: newer }
   return run('read', () => window.pitrig.readDeviceConfiguration(), (state) => {
     if (state.session) {
-      useDeviceStore.getState().reloadDraft(state.session)
+      reloadDraftFromBoard(state.session)
       useDashboardEditorStore.getState().resetEditorState()
     }
     return t('dashboard.configurationActions.activeConfigurationReadFromThe')
@@ -173,7 +176,7 @@ export async function resetBoardConfiguration(): Promise<ActionFeedback | undefi
     return undefined
   }
   return run('reset', () => window.pitrig.resetDeviceConfiguration(), (result) => {
-    useDeviceStore.getState().markConfigurationReset(result.configuration)
+    useDraftStore.getState().markConfigurationReset(result.configuration)
     return t('dashboard.configurationActions.factoryConfigurationSavedRestartThe')
   })
 }

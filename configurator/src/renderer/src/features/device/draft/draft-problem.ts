@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 
-import { useDeviceStore } from '../device-store'
+import { useDraftStore } from './draft-store'
 import { useDraftState } from './draft-state'
 
 interface DraftProblem {
@@ -9,7 +9,7 @@ interface DraftProblem {
 }
 
 export function useDraftProblem(): DraftProblem | undefined {
-  const hasLocalDraft = useDeviceStore((state) => state.hasLocalDraft)
+  const hasLocalDraft = useDraftStore((state) => state.hasLocalDraft)
   const { parsed } = useDraftState()
   return useMemo(() => {
     if (!hasLocalDraft || parsed.ok) return undefined

@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react'
 import type { HardwareDeviceConfiguration, LedEffect } from '@shared/configuration-schema'
 import { drawnSize, readMask, shapeOf, writeMask } from '@shared/led-render'
 import { PropertyRow } from '@/components/form/PropertyRow'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 import { t } from '@shared/ui-text'
 import { withPanelPixel } from './panel-pixels'
 
@@ -13,7 +13,7 @@ const GAP = 2
 function endPaint(painting: React.RefObject<boolean | null>): void {
   if (painting.current === null) return
   painting.current = null
-  useDeviceStore.getState().endEdit()
+  useDraftStore.getState().endEdit()
 }
 
 export function PanelAreaField({
@@ -60,7 +60,7 @@ export function PanelAreaField({
 
   const startPaint = (to: boolean): void => {
     endPaint(painting)
-    useDeviceStore.getState().beginEdit()
+    useDraftStore.getState().beginEdit()
     painting.current = to
   }
 

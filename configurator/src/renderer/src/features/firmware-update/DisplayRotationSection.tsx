@@ -1,11 +1,11 @@
-import { useDeviceStore } from '@/features/device/device-store'
+import { useConnectionStore } from '@/features/device/connection-store'
 import { setDisplayRotation } from '@/features/configuration/configuration-actions'
 import { DISPLAY_ROTATIONS, isDisplayRotation } from '@shared/display-rotation'
 import { t } from '@shared/ui-text'
 import { BoardChoiceSection } from './BoardChoiceSection'
 
 export function DisplayRotationSection({ blocked }: { blocked: boolean }): React.JSX.Element | null {
-  const current = useDeviceStore((state) => state.session?.displayRotation)
+  const current = useConnectionStore((state) => state.session?.displayRotation)
   if (current === undefined) return null
   const options = DISPLAY_ROTATIONS.map((rotation) => ({
     value: String(rotation),

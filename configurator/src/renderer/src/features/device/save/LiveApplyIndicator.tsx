@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button'
 import { useBoardSyncStore } from './board-sync-store'
-import { useDeviceStore } from '../device-store'
+import { useConnectionStore } from '../connection-store'
 import { useDraftProblem } from '../draft/draft-problem'
 import { useDraftState } from '../draft/draft-state'
 import { useLiveApplyStore } from './live-apply-store'
@@ -18,7 +18,7 @@ export function LiveApplyIndicator(): React.JSX.Element {
 }
 
 function SlotContent(): React.JSX.Element | null {
-  const connected = useDeviceStore((state) => state.status === 'connected')
+  const connected = useConnectionStore((state) => state.status === 'connected')
   const saving = useSaveToBoardStore((state) => state.running)
   const pending = useLiveApplyStore((state) => state.pending)
   const error = useLiveApplyStore((state) => state.error)

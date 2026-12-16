@@ -5,13 +5,13 @@ import type { SlotWidgetConfiguration } from '@shared/configuration-schema'
 import { addSlotPage, ancestorsOf, findWidget, useDashboardEditorStore } from '../../dashboard-editor'
 import { openedChain } from '../opened-chain'
 import { slotsOf, useActiveSurface } from '../../layers/slots-of-surface'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 import { SlotChips } from './SlotChips'
 import { TOOLBAR_GHOST } from './toolbar-parts'
 import { t } from '@shared/ui-text'
 
 export function CurrentSlot(): React.JSX.Element | null {
-  const configuration = useDeviceStore((state) => state.draft)
+  const configuration = useDraftStore((state) => state.draft)
   const surface = useActiveSurface(configuration)
   const drillIn = useDashboardEditorStore((state) => state.drillIn)
   const selection = useDashboardEditorStore((state) => state.selection)

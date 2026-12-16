@@ -27,7 +27,7 @@ import { simulatedDrives, simulatorControls } from './simulator-controls'
 import { followsSimHub, useSimulatorStore, type TelemetryState } from './simulator-store'
 import { useLampPicking } from './use-lamp-picking'
 import { useBoardSimulation } from './board-simulation'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useConnectionStore } from '@/features/device/connection-store'
 
 const PREVIEW_SLOT =
   'sticky top-0 z-10 max-h-[40vh] overflow-auto bg-background @[760px]:static @[760px]:max-h-none @[760px]:overflow-visible'
@@ -155,7 +155,7 @@ function LivePreview({
   const picked = useModulesStore((state) => state.picked)
   const following = followsSimHub(source, telemetry)
   const onBoard = useSimulatorStore((state) => state.onBoard)
-  const connected = useDeviceStore((state) => state.status === 'connected' && state.session !== undefined)
+  const connected = useConnectionStore((state) => state.status === 'connected' && state.session !== undefined)
   const controls = useMemo(() => simulatorControls(device), [device])
   useBoardSimulation(controls, onBoard && connected && !following && played.length === 0)
   const coverage = useMemo(() => coverageOf(device), [device])

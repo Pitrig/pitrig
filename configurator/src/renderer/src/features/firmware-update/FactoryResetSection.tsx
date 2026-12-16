@@ -2,7 +2,8 @@ import { useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { useBoardActivityReason } from '@/features/device/board-activity'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useConnectionStore } from '@/features/device/connection-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 import { useSaveToBoardStore } from '@/features/device/save/save-to-board-store'
 import {
   resetBoardConfiguration,
@@ -12,8 +13,8 @@ import {
 import { t } from '@shared/ui-text'
 
 export function FactoryResetSection({ blocked }: { blocked: boolean }): React.JSX.Element | null {
-  const session = useDeviceStore((state) => state.session)
-  const rebootRequired = useDeviceStore((state) => state.rebootRequired)
+  const session = useConnectionStore((state) => state.session)
+  const rebootRequired = useDraftStore((state) => state.rebootRequired)
   const saving = useSaveToBoardStore((state) => state.running)
   const busyReason = useBoardActivityReason()
   const [busy, setBusy] = useState(false)

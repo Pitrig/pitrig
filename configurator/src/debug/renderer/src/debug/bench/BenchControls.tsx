@@ -3,7 +3,7 @@ import { useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { Select } from '@/components/ui/select'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useConnectionStore } from '@/features/device/connection-store'
 import {
   BENCH_PATTERN_IDS,
   BENCH_PATTERN_LABELS,
@@ -17,7 +17,7 @@ import {
 import { useBenchStore } from './bench-store'
 
 export function BenchControls(): React.JSX.Element {
-  const connected = useDeviceStore((state) => state.status === 'connected')
+  const connected = useConnectionStore((state) => state.status === 'connected')
   const status = useBenchStore((state) => state.status)
   const rateHz = useBenchStore((state) => state.rateHz)
   const pollIntervalMs = useBenchStore((state) => state.pollIntervalMs)

@@ -3,7 +3,7 @@ import { create } from 'zustand'
 
 import type { InputButton, InputSource } from '@shared/configuration-schema'
 import type { PluginInput } from '@shared/telemetry-bridge'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 import { telemetryBridge } from '@/features/telemetry/bridge-store'
 import { isOwnKeyPress } from './board-keys'
 
@@ -61,7 +61,7 @@ function receive(input: PluginInput, onPress: (input: string) => void): void {
     next.actionHits = { ...state.actionHits, [input.action]: now }
   }
   const pressed =
-    input.input !== undefined && input.down && !isOwnKeyPress(useDeviceStore.getState().draft, input.input)
+    input.input !== undefined && input.down && !isOwnKeyPress(useDraftStore.getState().draft, input.input)
       ? input.input
       : undefined
   const capture = pressed !== undefined ? state.capture : undefined

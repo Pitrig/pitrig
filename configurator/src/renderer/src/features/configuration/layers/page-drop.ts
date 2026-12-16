@@ -1,4 +1,4 @@
-import { useDeviceStore } from '@/features/device/device-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 import { withEditGroup } from '@/features/device/edit-group'
 import { canMoveWidgetInto, moveWidgetInto, useDashboardEditorStore } from '../dashboard-editor'
 import { dropOrder, type RowState } from './layer-row-state'
@@ -33,7 +33,7 @@ export function pageDrop(
       event.stopPropagation()
       if (dragged && droppable()) {
         withEditGroup(() => {
-          for (const entry of dropOrder(useDeviceStore.getState().draft, dragged, 'inside')) {
+          for (const entry of dropOrder(useDraftStore.getState().draft, dragged, 'inside')) {
             moveWidgetInto(entry, slotId, page)
           }
         })

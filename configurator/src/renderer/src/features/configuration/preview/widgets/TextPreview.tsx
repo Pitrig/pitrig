@@ -3,7 +3,7 @@ import { type TextWidgetConfiguration } from '@shared/configuration-schema'
 import { composeWidgetText, placeholderBody, transformedBody, withAffixes } from '@shared/value-format'
 import { labelText, unitTransform } from '@shared/value-labels'
 import type { FieldLabelSet } from '@shared/configuration-schema'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 import { useFontFaceStore } from '@/features/font-library/font-face-store'
 import { completePlacement } from '../../dashboard-editor'
 import { DEFAULT_TEXT_COLOR } from '../preview-theme'
@@ -21,7 +21,7 @@ export function TextWidgetPreview({
   style: PreviewStyle
 }): React.JSX.Element | null {
   const loadedFamilies = useFontFaceStore((state) => state.loaded)
-  const labels = useDeviceStore((state) => state.draft?.dashboard?.labels)
+  const labels = useDraftStore((state) => state.draft?.dashboard?.labels)
   const placement = completePlacement(configuration.placement)
   if (!placement) return null
 

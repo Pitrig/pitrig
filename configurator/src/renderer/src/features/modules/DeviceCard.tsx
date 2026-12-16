@@ -1,7 +1,7 @@
 import { useRef, type ReactNode } from 'react'
 
 import { PageSection } from '@/app/workspace/PageShell'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 import { isMatrix, lampsOf } from '@shared/led-render'
 import type { HardwareDeviceConfiguration } from '@shared/configuration-schema'
 import { t } from '@shared/ui-text'
@@ -24,7 +24,7 @@ function BrightnessSlider({
   const finish = (): void => {
     if (!grouped.current) return
     grouped.current = false
-    useDeviceStore.getState().endEdit()
+    useDraftStore.getState().endEdit()
   }
   return (
     <div className="flex min-w-0 items-center gap-2">
@@ -41,7 +41,7 @@ function BrightnessSlider({
         onChange={(event) => {
           if (!grouped.current) {
             grouped.current = true
-            useDeviceStore.getState().beginEdit()
+            useDraftStore.getState().beginEdit()
           }
           const next = fromPercent(OWNER, 'brightness', Number(event.target.value))
           mutateDevice(index, (entry) => {
@@ -68,7 +68,7 @@ export function DeviceCard({
 }): React.JSX.Element {
   const setDeviceView = useModulesStore((state) => state.setDeviceView)
   const matrix = isMatrix(device)
-  const draft = useDeviceStore((state) => state.draft)
+  const draft = useDraftStore((state) => state.draft)
   const name = deviceName(devicesOf(draft), index)
   const size = matrix
     ? t('modules.deviceCard.size', { width: device.width ?? 8, height: device.height ?? 8 })

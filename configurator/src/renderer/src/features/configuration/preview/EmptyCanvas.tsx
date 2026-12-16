@@ -4,7 +4,7 @@ import type { PitrigBoardId } from '@shared/device'
 import { useWorkspaceStore } from '@/app/workspace/workspace-store'
 import { Button } from '@/components/ui/button'
 import { connectAutomatically } from '@/features/device/connect-choice'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useConnectionStore } from '@/features/device/connection-store'
 import { openFirstInstall } from '@/features/firmware-update/first-install/first-install-store'
 import { createConfiguration, openConfigurationFile } from '@/features/configuration/configuration-actions'
 import { BoardChoice } from './BoardPicker'
@@ -31,9 +31,9 @@ function Choice({
 }
 
 export function EmptyCanvas(): React.JSX.Element {
-  const session = useDeviceStore((state) => state.session)
-  const offlineBoard = useDeviceStore((state) => state.offlineBoard)
-  const setOfflineBoard = useDeviceStore((state) => state.setOfflineBoard)
+  const session = useConnectionStore((state) => state.session)
+  const offlineBoard = useConnectionStore((state) => state.offlineBoard)
+  const setOfflineBoard = useConnectionStore((state) => state.setOfflineBoard)
   const setDashboardView = useWorkspaceStore((state) => state.setDashboardView)
   const [message, setMessage] = useState<string>()
   const [connecting, setConnecting] = useState(false)

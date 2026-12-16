@@ -1,8 +1,8 @@
 import { ancestorsOf, findWidget } from '../dashboard-editor'
-import type { useDeviceStore } from '@/features/device/device-store'
+import type { useDraftStore } from '@/features/device/draft/draft-store'
 
 export function openedChain(
-  configuration: ReturnType<typeof useDeviceStore.getState>['draft'],
+  configuration: ReturnType<typeof useDraftStore.getState>['draft'],
   containerId: string
 ): string[] {
   const location = findWidget(configuration, containerId)

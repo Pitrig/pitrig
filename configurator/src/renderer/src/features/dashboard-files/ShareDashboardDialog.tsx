@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { ModalDialog } from '@/components/ui/modal-dialog'
-import { formatConfiguration, useDeviceStore } from '@/features/device/device-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
+import { formatConfiguration } from '@/features/device/draft/draft-text'
 import { kilobytes } from '@shared/byte-size'
 import { DEFAULT_CONFIGURATION_FILE_NAME } from '@shared/configuration-files'
 import type { DashboardShareSummary } from '@shared/dashboard-files'
@@ -11,8 +12,8 @@ import { t } from '@shared/ui-text'
 import { sharedFileNotice } from './share-notice'
 
 export function ShareDashboardDialog({ onClose }: { onClose: () => void }): React.JSX.Element {
-  const draft = useDeviceStore((state) => state.draft)
-  const draftFileName = useDeviceStore((state) => state.draftFileName)
+  const draft = useDraftStore((state) => state.draft)
+  const draftFileName = useDraftStore((state) => state.draftFileName)
   const [name, setName] = useState(() => defaultName(draftFileName))
   const [description, setDescription] = useState('')
   const [summary, setSummary] = useState<DashboardShareSummary>()

@@ -2,7 +2,7 @@ import type { LedColorRule, LedEffect, ValueTransform } from '@shared/configurat
 import { conditionValue, type TelemetryValue } from '@shared/telemetry-value'
 import { transformedBody } from '@shared/value-format'
 import { labelText } from '@shared/value-labels'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 import { readLiveValue, telemetryIsLive } from '@/features/telemetry/live-telemetry'
 import { t } from '@shared/ui-text'
 
@@ -21,7 +21,7 @@ interface PreviewDrive {
 }
 
 function shownLabel(binding: string | undefined, value: TelemetryValue): string | undefined {
-  return labelText(useDeviceStore.getState().draft?.labels, binding, value)
+  return labelText(useDraftStore.getState().draft?.labels, binding, value)
 }
 
 function gearText(effect: LedEffect, elapsedMs: number): string | undefined {

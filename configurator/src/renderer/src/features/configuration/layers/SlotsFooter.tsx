@@ -1,5 +1,5 @@
 import { layersOf, screensOf, surfacesOf } from '@shared/configuration-access'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 import { useDashboardEditorStore } from '../dashboard-editor'
 import { visibleSlotPage } from '../preview/canvas-geometry'
 import { screenName } from '../preview/screen-name'
@@ -7,7 +7,7 @@ import { slotsOf, useActiveSurface } from './slots-of-surface'
 import { t } from '@shared/ui-text'
 
 export function SlotsFooter(): React.JSX.Element {
-  const draft = useDeviceStore((state) => state.draft)
+  const draft = useDraftStore((state) => state.draft)
   const slotPage = useDashboardEditorStore((state) => state.slotPage)
   const resetSlotPages = useDashboardEditorStore((state) => state.resetSlotPages)
   const setActiveScreen = useDashboardEditorStore((state) => state.setActiveScreen)

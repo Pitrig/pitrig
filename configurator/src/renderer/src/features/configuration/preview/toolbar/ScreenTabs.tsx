@@ -9,14 +9,14 @@ import {
   renameScreen,
   useDashboardEditorStore
 } from '../../dashboard-editor'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 import { withEditGroup } from '@/features/device/edit-group'
 import { screenName } from '../screen-name'
 import { TOOLBAR_GHOST, TOOLBAR_ITEM, TOOLBAR_ITEM_ACTIVE, ToolbarDivider, ToolbarGroup } from './toolbar-parts'
 import { t } from '@shared/ui-text'
 
 export function ScreenTabs(): React.JSX.Element {
-  const configuration = useDeviceStore((state) => state.draft)
+  const configuration = useDraftStore((state) => state.draft)
   const activeScreenIndex = useDashboardEditorStore((state) => state.activeScreenIndex)
   const editingLayer = useDashboardEditorStore((state) => state.activeLayerIndex !== undefined)
   const setActiveScreen = useDashboardEditorStore((state) => state.setActiveScreen)

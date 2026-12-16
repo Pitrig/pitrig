@@ -3,7 +3,8 @@ import { t } from '@shared/ui-text'
 
 import { Button } from '@/components/ui/button'
 import { PageShell } from '@/app/workspace/PageShell'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useConnectionStore } from '@/features/device/connection-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 import { writeEventLog } from '@/lib/event-log'
 import { useDebugConfigsStore } from './debug-configs-store'
 import { documentJson } from '@shared/configuration-documents'
@@ -15,8 +16,8 @@ import {
 type Action = 'read' | 'apply' | 'save' | 'reset'
 
 export function DebugConfigsPage(): React.JSX.Element {
-  const connected = useDeviceStore((state) => state.status === 'connected')
-  const active = useDeviceStore((state) => state.activeConfiguration)
+  const connected = useConnectionStore((state) => state.status === 'connected')
+  const active = useDraftStore((state) => state.activeConfiguration)
   const document = useDebugConfigsStore((state) => state.document)
   const edited = useDebugConfigsStore((state) => state.edited)
   const selectDocument = useDebugConfigsStore((state) => state.selectDocument)

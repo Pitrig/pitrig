@@ -7,7 +7,7 @@ import { mutateDraftConfiguration } from '@/features/device/draft/mutate-draft'
 import { absolutePlacement } from './document-geometry'
 import { useDashboardEditorStore, type WidgetSelection } from './store'
 import { insertWidget, offsetWidget } from './widgets'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 
 let internalClipboard: WidgetConfiguration[] | undefined
 let writtenText: string | undefined
@@ -90,7 +90,7 @@ function isPasteable(widgets: readonly unknown[]): boolean {
   ) {
     return false
   }
-  const draft = useDeviceStore.getState().draft
+  const draft = useDraftStore.getState().draft
   if (!draft) return false
   const named = screensOf(draft).map((screen, index) => screen.id ?? `screen${index + 1}`)
   const ids = named.length > 0 ? named : ['screen1']

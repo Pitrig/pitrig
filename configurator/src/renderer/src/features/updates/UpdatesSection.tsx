@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { useWorkspaceStore } from '@/app/workspace/workspace-store'
 import { useAppInfo } from '@/features/device/app-info'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useConnectionStore } from '@/features/device/connection-store'
 import { boardName } from '@/features/configuration/board-labels'
 import {
   SIMHUB_MINIMUM_VERSION,
@@ -102,8 +102,8 @@ function firmwareBehind(
 }
 
 function FirmwareRow({ released }: { released?: string }): React.JSX.Element {
-  const session = useDeviceStore((state) => state.session)
-  const connection = useDeviceStore((state) => state.connection)
+  const session = useConnectionStore((state) => state.session)
+  const connection = useConnectionStore((state) => state.connection)
   if (!session) {
     return (
       <Row name={t('updates.section.boardFirmware')}>

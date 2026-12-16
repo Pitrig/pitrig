@@ -2,15 +2,17 @@ import type { WidgetPlacement } from '@shared/configuration-schema'
 
 import { NEW_WIDGET_SIZE, addTapZone, addWidget, draftValueFont, useDashboardEditorStore, type WidgetSelection } from '../dashboard-editor'
 import type { CanvasTool } from '../editor/store'
-import { useDeviceStore } from '@/features/device/device-store'
 import { useImageLibraryStore } from '@/features/image-assets/image-library-store'
+import { useConnectionStore } from '@/features/device/connection-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 
 export function createWidget(
   tool: Exclude<CanvasTool, 'select'>,
   display: { width: number; height: number },
   options: { placement?: Required<WidgetPlacement>; into?: string | 'screen' } = {}
 ): WidgetSelection | undefined {
-  const { draft, session } = useDeviceStore.getState()
+  const { draft } = useDraftStore.getState()
+  const { session } = useConnectionStore.getState()
   if (tool === 'tap_zone') {
     const id = addTapZone(display, options)
     return id ? { type: 'widget', id } : undefined

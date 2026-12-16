@@ -1,14 +1,16 @@
 import { documentsDiffering } from '@shared/configuration-documents'
 import { t } from '@shared/ui-text'
 import { saveConfigurationFile } from '@/features/configuration/configuration-actions'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 import { saveDraftToBoard } from '@/features/device/save/save-to-board-store'
 import { showNotice } from './notice-store'
+import { useConnectionStore } from '@/features/device/connection-store'
 
 const SOURCE = 'file-save'
 
 function boardHoldsOldVersion(): boolean {
-  const { draft, session, activeConfiguration } = useDeviceStore.getState()
+  const { draft, activeConfiguration } = useDraftStore.getState()
+  const { session } = useConnectionStore.getState()
   const board = activeConfiguration ?? session?.configuration
   return Boolean(draft && session && board && documentsDiffering(draft, board).length > 0)
 }
@@ -25,7 +27,7 @@ export async function saveFileWithNotice(): Promise<void> {
     })
     return
   }
-  const fileName = useDeviceStore.getState().draftFileName ?? t('notices.file.aFile')
+  const fileName = useDraftStore.getState().draftFileName ?? t('notices.file.aFile')
   const old = boardHoldsOldVersion()
   showNotice({
     source: SOURCE,

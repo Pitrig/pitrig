@@ -1,5 +1,5 @@
 import type { DeviceConfiguration } from '@shared/device'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 
 export interface DocumentMark {
   draft: DeviceConfiguration | undefined
@@ -8,13 +8,13 @@ export interface DocumentMark {
 }
 
 export function markDocument(): DocumentMark {
-  const { draft, past, future } = useDeviceStore.getState()
+  const { draft, past, future } = useDraftStore.getState()
   return { draft, past, future }
 }
 
 export function restoreDocument(mark: DocumentMark | undefined): void {
   if (!mark) return
-  const current = useDeviceStore.getState()
+  const current = useDraftStore.getState()
   if (current.draft === mark.draft && current.past === mark.past) return
   current.restoreHistory(mark)
 }

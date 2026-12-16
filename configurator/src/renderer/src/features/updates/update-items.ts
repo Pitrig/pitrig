@@ -1,7 +1,7 @@
 import { SIMHUB_MINIMUM_VERSION, boardBehind, releaseDropsLink, type UpdateStatus } from '@shared/app-updates'
 import { CONFIGURATION_SCHEMA_VERSION } from '@shared/configuration-schema'
 import type { DeviceSession } from '@shared/device'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useConnectionStore } from '@/features/device/connection-store'
 import { useWorkspaceStore } from '@/app/workspace/workspace-store'
 import { installAppUpdate, installSimHubPlugin } from './update-store'
 import { t } from '@shared/ui-text'
@@ -42,7 +42,7 @@ function appItem({ app }: UpdateStatus): UpdateItem | undefined {
 function firmwareItem(status: UpdateStatus, session: DeviceSession | undefined): UpdateItem | undefined {
   if (session?.info.schemaVersion !== CONFIGURATION_SCHEMA_VERSION) return undefined
   if (!boardBehind(session, status.releasedFirmware)) return undefined
-  if (releaseDropsLink(session, useDeviceStore.getState().connection)) return undefined
+  if (releaseDropsLink(session, useConnectionStore.getState().connection)) return undefined
   return {
     key: `firmware-${status.releasedFirmware}`,
     message: t('updates.banner.firmwareAvailable', {

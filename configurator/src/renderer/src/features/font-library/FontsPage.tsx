@@ -9,7 +9,8 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { EmptyState, PageSection, PageShell } from '@/app/workspace/PageShell'
 import { useBoardActivityReason } from '@/features/device/board-activity'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useConnectionStore } from '@/features/device/connection-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 import { newerDocumentsReason } from '@shared/newer-documents'
 import { FaceSpecimen } from './FaceSpecimen'
 import { isIconFace } from './icon-face'
@@ -25,8 +26,8 @@ import { t } from '@shared/ui-text'
 import { confirmAction } from '@/components/ui/confirm-store'
 
 export function FontsPage(): React.JSX.Element {
-  const session = useDeviceStore((state) => state.session)
-  const draft = useDeviceStore((state) => state.draft)
+  const session = useConnectionStore((state) => state.session)
+  const draft = useDraftStore((state) => state.draft)
   const entries = useFontLibraryStore((state) => state.entries)
   const unreadable = useFontLibraryStore((state) => state.unreadable)
   const libraryFailed = useFontLibraryStore((state) => state.failed)

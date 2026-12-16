@@ -5,7 +5,7 @@ import { validateConfigurationDocument } from '@shared/configuration-validate'
 import { PITRIG_BOARD_IDS, type DeviceConfiguration } from '@shared/device'
 import { transferConfiguration, type LayoutFit } from '@shared/layout-transfer'
 import { freeScreenId } from '@/features/configuration/dashboard-editor'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 import { t } from '@shared/ui-text'
 import { importedLayers } from './insert-layers'
 
@@ -14,7 +14,7 @@ export function insertScreensFromDocument(
   screenIndices: readonly number[],
   target: { board: DeviceConfiguration['board']; fit: LayoutFit }
 ): { ok: true; index: number } | { ok: false; error: string } {
-  const draft = useDeviceStore.getState().draft
+  const draft = useDraftStore.getState().draft
   if (!draft) return { ok: false, error: t('templates.insertScreen.thereIsNoDashboardTo') }
 
   const existing = screensOf(draft)
@@ -84,6 +84,6 @@ export function insertScreensFromDocument(
       error: t('templates.insertScreen.thatScreenWouldNotBe', { error: validated.error })
     }
   }
-  useDeviceStore.getState().setDraft(validated.configuration)
+  useDraftStore.getState().setDraft(validated.configuration)
   return { ok: true, index: screens.length }
 }

@@ -18,10 +18,10 @@ import { ImageEditor, ShapeEditor, SlotEditor, TextEditor } from './widget-edito
 import { TableEditor } from './widgets/table-editor'
 import { TrackMapEditor } from './widgets/track-map-editor'
 import { Card } from '@/components/ui/card'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 
 export function WidgetInspector(): React.JSX.Element {
-  const configuration = useDeviceStore((state) => state.draft)
+  const configuration = useDraftStore((state) => state.draft)
   const selection = useDashboardEditorStore((state) => state.selection)
   const activeScreenIndex = useDashboardEditorStore((state) => state.activeScreenIndex)
   const editingLayer = useDashboardEditorStore((state) => state.activeLayerIndex !== undefined)

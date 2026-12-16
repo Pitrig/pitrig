@@ -3,7 +3,7 @@ import { restartBoard } from '@/features/configuration/configuration-actions'
 import { MoreMenu, type MoreEntry } from '@/features/configuration/MoreMenu'
 import { ShareDashboardDialog } from '@/features/dashboard-files/ShareDashboardDialog'
 import { useBoardActivityReason } from '@/features/device/board-activity'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 import { useDraftState } from '@/features/device/draft/draft-state'
 import { LiveApplyIndicator } from '@/features/device/save/LiveApplyIndicator'
 import { SaveToBoardButton } from '@/features/device/save/save-to-board-ui'
@@ -17,7 +17,7 @@ const SHORTCUT = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘S' : 'Ctrl+S'
 
 export function DashboardActions({ canvas }: { canvas: boolean }): React.JSX.Element {
   const [dialog, setDialog] = useState<'template' | 'share'>()
-  const hasLocalDraft = useDeviceStore((state) => state.hasLocalDraft)
+  const hasLocalDraft = useDraftStore((state) => state.hasLocalDraft)
   const { stored } = useDraftState()
   const restart = useRestartEntry()
 
@@ -58,7 +58,7 @@ export function DashboardActions({ canvas }: { canvas: boolean }): React.JSX.Ele
 }
 
 function StateBadge(): React.JSX.Element {
-  const rebootRequired = useDeviceStore((state) => state.rebootRequired)
+  const rebootRequired = useDraftStore((state) => state.rebootRequired)
   const { dirtyDocuments } = useDraftState()
   const dirty = dirtyDocuments.includes('dashboard')
   return (

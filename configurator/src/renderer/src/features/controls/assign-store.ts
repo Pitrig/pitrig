@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 
-import { useDeviceStore } from '@/features/device/device-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 import { guideTargetsOf, rowTitles } from './action-rows'
 import { keyOf, type ActionTarget } from './action-targets'
 import { hasInput, keysOfInput, positionOfInput } from './assign-model'
@@ -32,8 +32,8 @@ const IGNORED_INPUT = /^(keyboard|mouse)/i
 
 export const useAssignStore = create<AssignState>(() => ({ revealed: [] }))
 
-function draftNow(): ReturnType<typeof useDeviceStore.getState>['draft'] {
-  return useDeviceStore.getState().draft
+function draftNow(): ReturnType<typeof useDraftStore.getState>['draft'] {
+  return useDraftStore.getState().draft
 }
 
 export function cancel(): void {

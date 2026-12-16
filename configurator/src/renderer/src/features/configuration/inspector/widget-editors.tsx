@@ -24,7 +24,7 @@ import { CheckboxField, ColorField, Hint, NumberField, OptionalColorField, Selec
 import { FontEditor } from './font-fields'
 import { ContainerEditor } from './section-editors'
 import { BoxEditor, TitleEditor } from './styling-editors'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useConnectionStore } from '@/features/device/connection-store'
 import { useImageLibraryStore } from '@/features/image-assets/image-library-store'
 
 function FramePlayback({
@@ -86,7 +86,7 @@ function FramePlayback({
 
 export function ImageEditor({ selection, widget }: { selection: WidgetSelection; widget: ImageWidgetConfiguration }): React.JSX.Element {
   const update = (mutation: (next: ImageWidgetConfiguration) => void): void => mutateSelectedWidget(selection, (next) => mutation(next as ImageWidgetConfiguration))
-  const session = useDeviceStore((state) => state.session)
+  const session = useConnectionStore((state) => state.session)
   const library = useImageLibraryStore((state) => state.snapshot.entries)
   const installed = session?.imageAssets?.images ?? []
   const inLibrary = library.find(({ id }) => id === widget.image)

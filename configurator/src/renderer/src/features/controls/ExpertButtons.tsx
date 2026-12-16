@@ -2,7 +2,7 @@ import { MAXIMUM_INPUT_BUTTONS, MAXIMUM_INPUT_SOURCES } from '@shared/configurat
 import { arrayOf } from '@shared/configuration-access'
 import { t } from '@shared/ui-text'
 import { cn } from '@/lib/utils'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 import { withEditGroup } from '@/features/device/edit-group'
 import { TextInput } from '@/features/configuration/inspector/fields'
 import { AddButton, RemoveButton } from '@/components/form/edit-buttons'
@@ -33,7 +33,7 @@ function removeRow(index: number): void {
 }
 
 export function ExpertButtons({ listening }: { listening: boolean }): React.JSX.Element {
-  const draft = useDeviceStore((state) => state.draft)
+  const draft = useDraftStore((state) => state.draft)
   const tester = useInputTester()
   const buttons = inputButtonsOf(draft)
   const indices = buttonIndicesOf(draft)

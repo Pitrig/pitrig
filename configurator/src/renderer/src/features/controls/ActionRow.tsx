@@ -5,7 +5,7 @@ import { arrayOf } from '@shared/configuration-access'
 import { REPEAT_ACTIONS, WRAP_ACTIONS } from '@shared/control-actions'
 import { t } from '@shared/ui-text'
 import { cn } from '@/lib/utils'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 import { controlsOf } from '@/features/configuration/dashboard-editor'
 import { HELD_BY, isHeldAction, keyOf, keyOfBinding } from './action-targets'
 import type { ActionRow as Row } from './action-rows'
@@ -83,7 +83,7 @@ function hasOptions(action: Row['action']): boolean {
 }
 
 function Options({ row }: { row: Row }): React.JSX.Element | null {
-  const draft = useDeviceStore((state) => state.draft)
+  const draft = useDraftStore((state) => state.draft)
   const first = arrayOf(controlsOf(draft).bindings).find((binding) => keyOfBinding(binding) === row.key)
   if (!first) return null
   return (
@@ -131,7 +131,7 @@ export function ActionRow({
   listening: boolean
   onFocus: (row: Row | undefined) => void
 }): React.JSX.Element {
-  const draft = useDeviceStore((state) => state.draft)
+  const draft = useDraftStore((state) => state.draft)
   const tester = useInputTester()
   const armed = tester.capture?.key === row.key
   const clash = useAssignStore((state) =>

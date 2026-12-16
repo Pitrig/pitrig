@@ -1,6 +1,6 @@
 import { Eye, EyeOff, Lock, LockOpen, Ungroup } from 'lucide-react'
 
-import { useDeviceStore } from '@/features/device/device-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 import { useDraftProblem } from '@/features/device/draft/draft-problem'
 import { withEditGroup } from '@/features/device/edit-group'
 import { isContainer, pagesOf, stackOrder } from '@shared/configuration-access'
@@ -30,7 +30,7 @@ export function LayerList({
 }: { widgets: WidgetConfiguration[]; flat?: boolean } & RowState): React.JSX.Element {
   const { dragged, setDragged, renaming, setRenaming, dropTarget, setDropTarget, openMenu } =
     rowState
-  const draft = useDeviceStore((state) => state.draft)
+  const draft = useDraftStore((state) => state.draft)
   const selectedIds = useDashboardEditorStore((state) => state.selectedIds)
   const select = useDashboardEditorStore((state) => state.select)
   const extendSelection = useDashboardEditorStore((state) => state.extendSelection)

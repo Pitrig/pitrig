@@ -15,7 +15,7 @@ import { PropertyRow } from '@/components/form/PropertyRow'
 import { CheckboxField, ColorField, NumberField, NumberInput, SelectField } from './fields'
 import { FontEditor } from './font-fields'
 import { alignmentAnchor } from '../preview/values/preview-values'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 
 export function TitleEditor({ widget, update }: {
   widget: FramedWidgetConfiguration
@@ -60,7 +60,7 @@ export function TitleEditor({ widget, update }: {
           ? next.title.font
           : {
               family: draftFontFamily(
-                useDeviceStore.getState().draft,
+                useDraftStore.getState().draft,
                 useDashboardEditorStore.getState().defaultFontFamily
               ),
               size_px: DEFAULT_CAPTION_FONT_SIZE_PX

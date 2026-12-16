@@ -1,4 +1,4 @@
-import { useDeviceStore } from '@/features/device/device-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 import { findWidget, stackRankOf, type DropRelation } from '../dashboard-editor'
 
 export type Dragged = string[]
@@ -20,7 +20,7 @@ export interface RowState {
 }
 
 export function areSiblings(
-  draft: ReturnType<typeof useDeviceStore.getState>['draft'],
+  draft: ReturnType<typeof useDraftStore.getState>['draft'],
   first: string,
   second: string
 ): boolean {
@@ -31,7 +31,7 @@ export function areSiblings(
 }
 
 export function dropOrder(
-  draft: ReturnType<typeof useDeviceStore.getState>['draft'],
+  draft: ReturnType<typeof useDraftStore.getState>['draft'],
   ids: readonly string[],
   band: DropRelation
 ): string[] {

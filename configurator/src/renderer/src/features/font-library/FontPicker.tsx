@@ -6,7 +6,7 @@ import { fontFamilyId, type FontLibraryEntry } from '@shared/font-library'
 
 import { Button } from '@/components/ui/button'
 import { ModalDialog } from '@/components/ui/modal-dialog'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 import { catalogPreviewFamily, useFontCatalogStore } from './font-catalog-store'
 import { FontCatalogRow } from './FontCatalogRow'
 import { useFontFaceStore } from './font-face-store'
@@ -40,7 +40,7 @@ export function FontPicker({
   const entries = useFontLibraryStore((state) => state.entries)
   const loaded = useFontFaceStore((state) => state.loaded)
   const ensureFaces = useFontFaceStore((state) => state.ensureFaces)
-  const draft = useDeviceStore((state) => state.draft)
+  const draft = useDraftStore((state) => state.draft)
 
   const families = useMemo(
     () =>

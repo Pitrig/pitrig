@@ -1,6 +1,6 @@
 import { PageShell } from '@/app/workspace/PageShell'
 import { Button } from '@/components/ui/button'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useConnectionStore } from '@/features/device/connection-store'
 import { DisplayPanelSection } from './DisplayPanelSection'
 import { DisplayRotationSection } from './DisplayRotationSection'
 import { FactoryResetSection } from './FactoryResetSection'
@@ -12,7 +12,7 @@ import { openFirstInstall } from './first-install/first-install-store'
 import { t } from '@shared/ui-text'
 
 export function FirmwarePage(): React.JSX.Element {
-  const session = useDeviceStore((state) => state.session)
+  const session = useConnectionStore((state) => state.session)
   const running = useBoardUpdateStore((state) => state.running)
 
   return (

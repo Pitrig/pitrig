@@ -6,7 +6,9 @@ import type { DeviceConfiguration } from '@shared/device'
 import { writeEventLog } from '@/lib/event-log'
 import { showNotice, clearNotice } from '@/features/notices/notice-store'
 import { operationErrorMessage } from '../bridge-errors'
-import { formatConfiguration, useDeviceStore } from '../device-store'
+import { useConnectionStore } from '../connection-store'
+import { useDraftStore } from '../draft/draft-store'
+import { formatConfiguration } from '../draft/draft-text'
 import { saveErrorText } from './save-error-text'
 import { t } from '@shared/ui-text'
 
@@ -79,7 +81,7 @@ function showFailure(message: string, documents?: ConfigurationDocumentId[]): vo
 }
 
 function showSaveFailure(message: string, documents?: ConfigurationDocumentId[]): void {
-  if (useDeviceStore.getState().status === 'connected') {
+  if (useConnectionStore.getState().status === 'connected') {
     showFailure(message, documents)
     return
   }
@@ -96,8 +98,7 @@ export async function saveDraftToBoard(
   documents?: ConfigurationDocumentId[]
 ): Promise<void> {
   if (useSaveToBoardStore.getState().running) return
-  const device = useDeviceStore.getState()
-  const draft = device.draft
+  const draft = useDraftStore.getState().draft
   if (!draft) {
     showFailure(t('dashboard.configurationActions.thereIsNoConfigurationTo'), documents)
     return
@@ -137,7 +138,7 @@ export async function saveDraftToBoard(
       }
       return
     }
-    useDeviceStore
+    useDraftStore
       .getState()
       .markConfigurationSaved(
         result.value.configuration as DeviceConfiguration,

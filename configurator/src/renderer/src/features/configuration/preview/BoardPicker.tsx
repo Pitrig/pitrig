@@ -2,7 +2,8 @@ import { useState } from 'react'
 
 import { Badge } from '@/components/ui/badge'
 import { Select, type SelectOption } from '@/components/ui/select'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useConnectionStore } from '@/features/device/connection-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 import { useHeldSession } from '@/features/device/use-held-session'
 import { useEditorPanelStore } from '@/features/configuration/editor/panel-store'
 import { boardLabel, boardName, displaySize } from '@/features/configuration/board-labels'
@@ -21,9 +22,9 @@ function boardOptions(): SelectOption<PitrigBoardId | ''>[] {
 
 export function BoardPicker(): React.JSX.Element {
   const session = useHeldSession()
-  const draft = useDeviceStore((state) => state.draft)
-  const offlineBoard = useDeviceStore((state) => state.offlineBoard)
-  const setOfflineBoard = useDeviceStore((state) => state.setOfflineBoard)
+  const draft = useDraftStore((state) => state.draft)
+  const offlineBoard = useConnectionStore((state) => state.offlineBoard)
+  const setOfflineBoard = useConnectionStore((state) => state.setOfflineBoard)
   const fit = useEditorPanelStore((state) => state.transferFit)
   const setFit = useEditorPanelStore((state) => state.setTransferFit)
   const [report, setReport] = useState<LayoutTransferResult>()

@@ -7,7 +7,7 @@ import { mutateDraftConfiguration } from '@/features/device/draft/mutate-draft'
 import { absolutePlacement, parentOffset, writePlacement } from './document-geometry'
 import { visibleSlotPage } from '../preview/canvas-geometry'
 import { useDashboardEditorStore } from './store'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 
 export type DropRelation = 'above' | 'below' | 'inside'
 
@@ -138,14 +138,14 @@ function applyMove(plan: MovePlan): void {
 
 export function canMoveWidgetInto(id: string, containerId: string, page?: number): boolean {
   return (
-    planMove(useDeviceStore.getState().draft, id, { kind: 'inside', containerId, page }) !==
+    planMove(useDraftStore.getState().draft, id, { kind: 'inside', containerId, page }) !==
     undefined
   )
 }
 
 export function canMoveWidget(id: string, relation: DropRelation, targetId: string): boolean {
   return (
-    planMove(useDeviceStore.getState().draft, id, destinationOf(relation, targetId)) !==
+    planMove(useDraftStore.getState().draft, id, destinationOf(relation, targetId)) !==
     undefined
   )
 }
@@ -160,12 +160,12 @@ export function moveWidgetInto(
   page?: number
 ): boolean {
   if (containerId !== undefined) return runMove(id, { kind: 'inside', containerId, page })
-  const screen = findWidget(useDeviceStore.getState().draft, id)?.screenIndex
+  const screen = findWidget(useDraftStore.getState().draft, id)?.screenIndex
   return screen === undefined ? false : runMove(id, { kind: 'screen', index: screen })
 }
 
 function runMove(id: string, destination: MoveDestination): boolean {
-  if (!planMove(useDeviceStore.getState().draft, id, destination)?.changed) return false
+  if (!planMove(useDraftStore.getState().draft, id, destination)?.changed) return false
   const reveal: { slot: string; page: number }[] = []
   mutateDraftConfiguration((configuration) => {
     const plan = planMove(configuration, id, destination)

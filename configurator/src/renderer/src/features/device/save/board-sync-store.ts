@@ -5,7 +5,8 @@ import { documentsDiffering } from '@shared/configuration-documents'
 import { CONFIGURATION_DOCUMENT_IDS } from '@shared/configuration-schema'
 import type { ConfigurationDocumentId } from '@shared/configuration-schema'
 import type { DeviceInfo } from '@shared/device'
-import { useDeviceStore } from '../device-store'
+import { useConnectionStore } from '../connection-store'
+import { useDraftStore } from '../draft/draft-store'
 
 type SyncReason = 'connected' | 'board_changed'
 
@@ -47,9 +48,9 @@ export const useBoardSyncStore = create<BoardSyncStore>((set) => ({
 }))
 
 export function useBoardSync(dirtyDocuments: ConfigurationDocumentId[], paused: boolean, held = false): void {
-  const connected = useDeviceStore((state) => state.status === 'connected')
-  const revision = useDeviceStore((state) => state.connectionRevision)
-  const info = useDeviceStore((state) => state.session?.info)
+  const connected = useConnectionStore((state) => state.status === 'connected')
+  const revision = useConnectionStore((state) => state.connectionRevision)
+  const info = useConnectionStore((state) => state.session?.info)
   const seenRevision = useRef<number | undefined>(undefined)
   const key = `${revision}:${storedKey(info)}`
 
@@ -71,7 +72,7 @@ export function useBoardSync(dirtyDocuments: ConfigurationDocumentId[], paused: 
     }
     const reason: SyncReason = seenRevision.current === revision ? 'board_changed' : 'connected'
     seenRevision.current = revision
-    const device = useDeviceStore.getState()
+    const device = useDraftStore.getState()
     const documents = device.hasLocalDraft
       ? documentsDiffering(device.draft, device.activeConfiguration)
       : []

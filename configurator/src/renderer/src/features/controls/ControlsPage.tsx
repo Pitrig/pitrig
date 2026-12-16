@@ -4,7 +4,7 @@ import { Gamepad2 } from 'lucide-react'
 import { t } from '@shared/ui-text'
 import { cn } from '@/lib/utils'
 import { EmptyState, PageSection, PageShell } from '@/app/workspace/PageShell'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 import { SaveToBoardButton } from '@/features/device/save/save-to-board-ui'
 import { BoardPicker } from '@/features/configuration/preview/BoardPicker'
 import { useBridgeStore } from '@/features/telemetry/bridge-store'
@@ -21,7 +21,7 @@ import { SwitchSection } from './SwitchSection'
 
 export function ControlsPage(): React.JSX.Element {
   useInputTesterFeed(notePress)
-  const draft = useDeviceStore((state) => state.draft)
+  const draft = useDraftStore((state) => state.draft)
   const listening = useBridgeStore((state) => state.status.plugin !== undefined)
   const [hoveredKey, setHoveredKey] = useState<string | undefined>(undefined)
   const groups = useMemo(() => groupsOf(draft), [draft])

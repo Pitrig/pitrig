@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { ArrowDown, ArrowDownToLine, ArrowUp, ArrowUpToLine, type LucideIcon } from 'lucide-react'
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 import { withEditGroup } from '@/features/device/edit-group'
 import { widgetsOf } from '@shared/configuration-access'
 import { BOARD_PROFILES } from '@shared/device'
@@ -29,7 +29,7 @@ import type { Dragged, DropTarget } from './layers/layer-row-state'
 import { t } from '@shared/ui-text'
 
 export function LayersPanel(): React.JSX.Element {
-  const draft = useDeviceStore((state) => state.draft)
+  const draft = useDraftStore((state) => state.draft)
   const selectedIds = useDashboardEditorStore((state) => state.selectedIds)
   const selection = useDashboardEditorStore((state) => state.selection)
   const [dragged, setDragged] = useState<Dragged>()
@@ -51,7 +51,7 @@ export function LayersPanel(): React.JSX.Element {
   const primary = selection?.type === 'widget' ? selection.id : undefined
   useEffect(() => {
     if (!primary) return
-    const configuration = useDeviceStore.getState().draft
+    const configuration = useDraftStore.getState().draft
     const location = findWidget(configuration, primary)
     if (location) {
       useLayerOpenStore.getState().open(
@@ -174,7 +174,7 @@ export function LayersPanel(): React.JSX.Element {
 function revealSlotPages(shown: { slot: string; page: number }[]): void {
   for (const { slot, page } of shown) {
     const { slotPage, setSlotPage } = useDashboardEditorStore.getState()
-    const widget = findWidget(useDeviceStore.getState().draft, slot)?.widget
+    const widget = findWidget(useDraftStore.getState().draft, slot)?.widget
     if (widget?.type === 'slot' && visibleSlotPage(widget, slotPage) !== page) setSlotPage(slot, page)
   }
 }

@@ -4,7 +4,7 @@ import { t } from '@shared/ui-text'
 
 import { Button } from '@/components/ui/button'
 import { useBoardActivityReason } from '@/features/device/board-activity'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useConnectionStore } from '@/features/device/connection-store'
 import { useDraftState } from '@/features/device/draft/draft-state'
 import { readConfigurationFromBoard, type ActionFeedback } from '../configuration-actions'
 import { FeedbackNote } from './FeedbackNote'
@@ -18,7 +18,7 @@ export function BoardSection({
 }): React.JSX.Element | null {
   const { connected, dirty, boardMismatch } = useDraftState()
   const busyReason = useBoardActivityReason()
-  const newer = newerDocumentsReason(useDeviceStore((state) => state.session))
+  const newer = newerDocumentsReason(useConnectionStore((state) => state.session))
   const [feedback, setFeedback] = useState<ActionFeedback>()
 
   if (!connected) return null

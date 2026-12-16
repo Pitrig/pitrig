@@ -16,15 +16,16 @@ import { CanvasStatusBar } from './CanvasStatusBar'
 import { ToolPalette } from './ToolPalette'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useConnectionStore } from '@/features/device/connection-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 import { withEditGroup } from '@/features/device/edit-group'
 import { t } from '@shared/ui-text'
 
 export function DisplayPreview(): React.JSX.Element {
-  const session = useDeviceStore((state) => state.session)
-  const draft = useDeviceStore((state) => state.draft)
-  const activeConfiguration = useDeviceStore((state) => state.activeConfiguration)
-  const offlineBoard = useDeviceStore((state) => state.offlineBoard)
+  const session = useConnectionStore((state) => state.session)
+  const draft = useDraftStore((state) => state.draft)
+  const activeConfiguration = useDraftStore((state) => state.activeConfiguration)
+  const offlineBoard = useConnectionStore((state) => state.offlineBoard)
   const configuration = draft ?? activeConfiguration ?? session?.configuration
   const display = configuration
     ? BOARD_PROFILES[configuration.board]?.display
@@ -54,10 +55,10 @@ export function DisplayPreview(): React.JSX.Element {
   useEffect(() => {
     void ensureFaces(documentFamilies ? documentFamilies.split(' ') : [])
   }, [ensureFaces, documentFamilies])
-  const canUndo = useDeviceStore((state) => state.past.length > 0)
-  const canRedo = useDeviceStore((state) => state.future.length > 0)
-  const undo = useDeviceStore((state) => state.undo)
-  const redo = useDeviceStore((state) => state.redo)
+  const canUndo = useDraftStore((state) => state.past.length > 0)
+  const canRedo = useDraftStore((state) => state.future.length > 0)
+  const undo = useDraftStore((state) => state.undo)
+  const redo = useDraftStore((state) => state.redo)
   const liveSelection = selectedIds.filter((id) => findWidget(configuration, id))
   const selectedExists =
     liveSelection.length > 0 ||

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 
 const SETTLE_MS = 200
 
@@ -27,7 +27,7 @@ export function useLiveCommit<T>(value: T, commit: (value: T) => void): [T, (nex
   const endGroup = (): void => {
     if (!grouped.current) return
     grouped.current = false
-    useDeviceStore.getState().endEdit()
+    useDraftStore.getState().endEdit()
   }
   const endEditing = (): void => {
     editing.current = false
@@ -61,7 +61,7 @@ export function useLiveCommit<T>(value: T, commit: (value: T) => void): [T, (nex
   const change = (next: T): void => {
     if (!grouped.current) {
       grouped.current = true
-      useDeviceStore.getState().beginEdit()
+      useDraftStore.getState().beginEdit()
     }
     editing.current = true
     setLocal(next)

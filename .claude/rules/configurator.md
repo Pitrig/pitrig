@@ -72,12 +72,12 @@ documents at the edges: `shared/configuration-documents.ts` holds `documentOf` /
 `mergeDocument` / `documentsDiffering`, and more than the protocol, the save
 orchestrator, live apply and the Configs page see three —
 `features/device/draft/draft-state.ts`, `save/board-sync-store.ts`,
-`device-store.ts`, `features/modules/preview/use-board-preview.ts`,
+`draft/draft-store.ts`, `features/modules/preview/use-board-preview.ts`,
 `features/templates/DashboardSection.tsx` and `shared/configuration-validate.ts`
 each work a document at a time, and `app/workspace/WorkspaceRail.tsx` marks the
 rail from the same answer. The draft owns its board identity and works fully
 disconnected; "Load from board" replaces it, undoably, and which board
-is authored while nothing is plugged in is `offlineBoard` in the device store.
+is authored while nothing is plugged in is `offlineBoard` in the connection store.
 Modules is authored the same way — the same `createConfiguration` /
 `openConfigurationFile`, the same `BoardPicker` — and on a board that publishes
 no free LED pins the Add button is disabled with the reason beside it.
@@ -89,7 +89,7 @@ the draft parses, which documents differ from what the board **stores** and
 during a drag), `save/save-to-board-store.ts` (a save that outlives the button
 and the remount a restart causes), `save/live-apply-store.ts`,
 `save/board-sync-store.ts` (the divergence question that gates live apply) and
-`document-status.tsx` (the chip the Protocol page and the Modules preview draw). The store keeps
+`document-status.tsx` (the chip the Protocol page and the Modules preview draw). The draft store keeps
 `activeConfiguration` (stored) apart from
 `runningConfiguration` (shown); a live `@PR:APPLY` moves the second and a save
 moves both. The main process polls `@PR:INFO` every five seconds while the link

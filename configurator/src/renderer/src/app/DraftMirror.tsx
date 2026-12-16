@@ -3,7 +3,7 @@ import { useDraftState } from '@/features/device/draft/draft-state'
 import { reportLiveApply } from '@/features/device/save/live-apply-store'
 import { useSaveToBoardStore } from '@/features/device/save/save-to-board-store'
 import { useLiveApply } from '@/features/device/save/use-live-apply'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useConnectionStore } from '@/features/device/connection-store'
 import { useBoardUpdateStore } from '@/features/firmware-update/board-update-store'
 import { useBoardPreview } from '@/features/modules/preview/use-board-preview'
 import { useModulesStore } from '@/features/modules/modules-store'
@@ -15,10 +15,10 @@ export function DraftMirror(): null {
   const updating = useBoardUpdateStore((state) => state.running)
   const updatingAll = useUpdateAllStore((state) => state.running)
   const syncQuestion = useBoardSyncStore((state) => state.question)
-  const writingBoard = useDeviceStore(
+  const writingBoard = useConnectionStore(
     (state) => state.activity === 'save' || state.activity === 'update'
   )
-  const newerBoard = useDeviceStore((state) => (state.session?.newerDocuments.length ?? 0) > 0)
+  const newerBoard = useConnectionStore((state) => (state.session?.newerDocuments.length ?? 0) > 0)
   const { liveApplyAllowed, dirtyDocuments } = useDraftState()
   const layerPreview = useModulesStore((state) => state.preview)
 

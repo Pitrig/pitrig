@@ -12,7 +12,8 @@ import { t } from '@shared/ui-text'
 import { useDashboardEditorStore } from '@/features/configuration/dashboard-editor'
 import { useTemplateSettingsStore } from '@/features/configuration/editor/template-settings'
 import { clearNotice, showNotice } from '@/features/notices/notice-store'
-import { useDeviceStore } from '../device-store'
+import { useConnectionStore } from '../connection-store'
+import { useDraftStore } from './draft-store'
 import { DRAFT_RESTORED_SOURCE, showNoticeWhileDraftStays } from './draft-replaced'
 
 const UNREADABLE_SOURCE = 'draft-unreadable'
@@ -55,17 +56,17 @@ function readable(kept: KeptDraft): DeviceConfiguration | undefined {
 }
 
 function discard(restored: DeviceConfiguration | undefined): void {
-  if (useDeviceStore.getState().draft !== restored) return
-  useDeviceStore.getState().discardDraft()
+  if (useDraftStore.getState().draft !== restored) return
+  useDraftStore.getState().discardDraft(useConnectionStore.getState().session)
   useDashboardEditorStore.getState().resetEditorState()
   clearNotice(DRAFT_RESTORED_SOURCE)
 }
 
 function adopt(configuration: DeviceConfiguration, kept: KeptDraft): void {
-  useDeviceStore.getState().replaceLocalDraft(configuration, kept.fileName, { unsaved: true })
+  useDraftStore.getState().replaceLocalDraft(configuration, kept.fileName, { unsaved: true })
   useDashboardEditorStore.getState().resetEditorState()
   useTemplateSettingsStore.getState().load(templatePartsOf(kept.settings), { unsaved: true })
-  const restored = useDeviceStore.getState().draft
+  const restored = useDraftStore.getState().draft
   showNoticeWhileDraftStays(
     {
       source: DRAFT_RESTORED_SOURCE,

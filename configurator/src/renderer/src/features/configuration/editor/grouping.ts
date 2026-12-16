@@ -4,11 +4,11 @@ import type { WidgetPlacement } from '@shared/configuration-schema'
 import { type WidgetLocation, ancestorsOf, findWidget, widgetArrayOf } from './document'
 import { mutateDraftConfiguration } from '@/features/device/draft/mutate-draft'
 import { completePlacement } from './document-geometry'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 
 export function wrapInShape(ids: readonly string[]): string | undefined {
   if (ids.length === 0 || ids.length > MAXIMUM_WIDGETS_PER_CONTAINER) return undefined
-  const configuration = useDeviceStore.getState().draft
+  const configuration = useDraftStore.getState().draft
   if (!configuration) return undefined
   const locations = ids
     .map((id) => findWidget(configuration, id))

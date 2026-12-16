@@ -22,7 +22,7 @@ import {
   readMask,
   writeMask
 } from '@shared/led-render'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 import { mutateDraftConfiguration } from '@/features/device/draft/mutate-draft'
 
 const MODULES_PAYLOAD_LIMIT = CONFIGURATION_DOCUMENTS.modules.maxPayload
@@ -177,7 +177,7 @@ export function growDevice(
   mutation: (device: HardwareDeviceConfiguration) => void,
   shown: readonly string[] = []
 ): boolean {
-  const store = useDeviceStore.getState()
+  const store = useDraftStore.getState()
   if (!store.draft) return false
   const next = structuredClone(store.draft)
   const device = (next.hardware ?? [])[index]

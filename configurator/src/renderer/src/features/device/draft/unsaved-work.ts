@@ -1,13 +1,13 @@
 import { documentsDiffering } from '@shared/configuration-documents'
 import { isUnsaved } from './draft-history'
-import { useDeviceStore } from '../device-store'
+import { useDraftStore } from './draft-store'
 
 export function hasUnsavedWork(): boolean {
-  return isUnsaved(useDeviceStore.getState())
+  return isUnsaved(useDraftStore.getState())
 }
 
 export function hasUnsavedWorkOutsideDashboard(): boolean {
-  const { draft, savedDraft } = useDeviceStore.getState()
+  const { draft, savedDraft } = useDraftStore.getState()
   if (!hasUnsavedWork()) return false
   if (!savedDraft || draft === savedDraft) return true
   return documentsDiffering(draft, savedDraft).some((id) => id !== 'dashboard')

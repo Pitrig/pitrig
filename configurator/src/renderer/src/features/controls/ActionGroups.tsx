@@ -1,7 +1,7 @@
 import { t } from '@shared/ui-text'
 import { Button } from '@/components/ui/button'
 import { Select, type SelectOption } from '@/components/ui/select'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 import { CONTROL } from '@/features/configuration/inspector/fields'
 import { cn } from '@/lib/utils'
 import { guideTargetsOf, type ActionGroup, type ActionRow as Row } from './action-rows'
@@ -24,7 +24,7 @@ export function ActionGroups({
   listening: boolean
   onFocus: (row: Row | undefined) => void
 }): React.JSX.Element {
-  const draft = useDeviceStore((state) => state.draft)
+  const draft = useDraftStore((state) => state.draft)
   const revealed = useAssignStore((state) => state.revealed)
   const guiding = useAssignStore((state) => state.guide !== undefined)
   const visible = (row: Row): boolean => row.shown || revealed.includes(row.key)

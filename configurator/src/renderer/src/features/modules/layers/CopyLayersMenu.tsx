@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { CopyPlus } from 'lucide-react'
 
-import { useDeviceStore } from '@/features/device/device-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 import { clearNotice, showNotice } from '@/features/notices/notice-store'
 import { usePopoverAnchor } from '@/components/ui/popover-anchor'
 import type { HardwareDeviceConfiguration } from '@shared/configuration-schema'
@@ -24,7 +24,7 @@ function report(count: number, name: string, cut: boolean, lamps: number): void 
       {
         label: t('modules.lamps.undo'),
         run: () => {
-          useDeviceStore.getState().undo()
+          useDraftStore.getState().undo()
           clearNotice(LAMP_NOTICE)
         }
       }
@@ -41,7 +41,7 @@ export function CopyLayersMenu({
   device: HardwareDeviceConfiguration
   indices: readonly number[]
 }): React.JSX.Element {
-  const draft = useDeviceStore((state) => state.draft)
+  const draft = useDraftStore((state) => state.draft)
   const [open, setOpen] = useState(false)
   const dismiss = useCallback(() => setOpen(false), [])
   const { trigger, popover, anchor } = usePopoverAnchor(open, WIDTH, dismiss)

@@ -6,7 +6,7 @@ import { t } from '@shared/ui-text'
 import { InfoHint } from '@/components/form/InfoHint'
 import { PropertyRow } from '@/components/form/PropertyRow'
 import { draftFontFamily, useDashboardEditorStore } from '../dashboard-editor'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 import { FontPicker } from '@/features/font-library/FontPicker'
 import { previewFontFamily, useFontFaceStore } from '@/features/font-library/font-face-store'
 import { isIconFace } from '@/features/font-library/icon-face'
@@ -94,7 +94,7 @@ export function FontEditor({
   hint?: string
 }): React.JSX.Element {
   const family = draftFontFamily(
-    useDeviceStore((state) => state.draft),
+    useDraftStore((state) => state.draft),
     useDashboardEditorStore((state) => state.defaultFontFamily)
   )
   return (

@@ -23,7 +23,7 @@ import {
   withPixel
 } from '@shared/led-sprite'
 import { trimToBytes } from '@shared/value-format'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 import { growDevice, mutateDevice } from '../modules-document'
 
 export const NEW_SPRITE_PALETTE: readonly RgbColor[] = [
@@ -264,9 +264,9 @@ export function removeInk(output: number, at: number, ink: number): void {
 }
 
 export function beginStroke(): void {
-  useDeviceStore.getState().beginEdit()
+  useDraftStore.getState().beginEdit()
 }
 
 export function endStroke(): void {
-  useDeviceStore.getState().endEdit()
+  useDraftStore.getState().endEdit()
 }

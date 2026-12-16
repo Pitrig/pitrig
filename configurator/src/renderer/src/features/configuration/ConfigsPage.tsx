@@ -5,7 +5,8 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Select } from '@/components/ui/select'
 import { PageSection, PageShell } from '@/app/workspace/PageShell'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useConnectionStore } from '@/features/device/connection-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 import { useDraftState } from '@/features/device/draft/draft-state'
 import { SaveToBoardButton } from '@/features/device/save/save-to-board-ui'
 import { useSaveToBoardStore } from '@/features/device/save/save-to-board-store'
@@ -30,12 +31,12 @@ import { BOARD_PROFILES, type PitrigBoardId } from '@shared/device'
 import type { LayoutFit, LayoutTransferResult } from '@shared/layout-transfer'
 
 export function ConfigsPage(): React.JSX.Element {
-  const session = useDeviceStore((state) => state.session)
-  const draft = useDeviceStore((state) => state.draft)
-  const draftFileName = useDeviceStore((state) => state.draftFileName)
-  const hasLocalDraft = useDeviceStore((state) => state.hasLocalDraft)
-  const rebootRequired = useDeviceStore((state) => state.rebootRequired)
-  const offlineBoard = useDeviceStore((state) => state.offlineBoard)
+  const session = useConnectionStore((state) => state.session)
+  const draft = useDraftStore((state) => state.draft)
+  const draftFileName = useDraftStore((state) => state.draftFileName)
+  const hasLocalDraft = useDraftStore((state) => state.hasLocalDraft)
+  const rebootRequired = useDraftStore((state) => state.rebootRequired)
+  const offlineBoard = useConnectionStore((state) => state.offlineBoard)
   const saving = useSaveToBoardStore((state) => state.running)
   const { parsed, stored, dirty, boardMismatch } = useDraftState()
   const { library, error, loading, refresh } = useConfigurationLibrary()

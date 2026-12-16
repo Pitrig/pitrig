@@ -13,7 +13,8 @@ import {
 import { useEffect } from 'react'
 
 import { cn } from '@/lib/utils'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useConnectionStore } from '@/features/device/connection-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 import { canonicalJson } from '@shared/configuration-access'
 import type { DeviceConfiguration } from '@shared/device'
 import type { ConfigurationDocumentId } from '@shared/configuration-schema'
@@ -59,9 +60,9 @@ export function WorkspaceRail(): React.JSX.Element {
   const setTab = useWorkspaceStore((state) => state.setTab)
   const expanded = useWorkspaceStore((state) => state.railExpanded)
   const toggleRail = useWorkspaceStore((state) => state.toggleRail)
-  const session = useDeviceStore((state) => state.session)
-  const draft = useDeviceStore((state) => state.draft)
-  const board = useDeviceStore((state) => state.activeConfiguration)
+  const session = useConnectionStore((state) => state.session)
+  const draft = useDraftStore((state) => state.draft)
+  const board = useDraftStore((state) => state.activeConfiguration)
   const { dirty, dirtyDocuments } = useDraftState()
   const controlsDiffer = controlsOf(draft) !== controlsOf(session ? board : undefined)
 

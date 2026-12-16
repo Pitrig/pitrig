@@ -2,13 +2,14 @@ import { useDashboardEditorStore } from '@/features/configuration/dashboard-edit
 import { useTemplateSettingsStore } from '@/features/configuration/editor/template-settings'
 import { useEditorPanelStore } from '@/features/configuration/editor/panel-store'
 import { usePreviewAssetStore } from '@/features/configuration/preview/preview-assets'
-import { useDeviceStore } from '@/features/device/device-store'
 import { hasUnsavedWorkOutsideDashboard } from '@/features/device/draft/unsaved-work'
 import { useImageLibraryStore } from '@/features/image-assets/image-library-store'
 import { adoptDashboard } from '@/features/templates/adopt-dashboard'
 import type { DashboardOpenReport, OpenedDashboard } from '@shared/dashboard-files'
 import { t } from '@shared/ui-text'
 import { useOpenReportStore } from './open-report-store'
+import { useConnectionStore } from '@/features/device/connection-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 
 interface OpenFeedback {
   kind: 'success' | 'error'
@@ -16,11 +17,12 @@ interface OpenFeedback {
 }
 
 export function adoptOpenedDashboard(opened: OpenedDashboard, fileName: string): OpenFeedback {
-  const device = useDeviceStore.getState()
+  const { draft, replaceLocalDraft } = useDraftStore.getState()
+  const { session } = useConnectionStore.getState()
   const adopted = adoptDashboard(opened.configuration, {
-    draft: device.draft,
-    board: device.session?.info.boardId,
-    display: device.session?.info.display,
+    draft,
+    board: session?.info.boardId,
+    display: session?.info.display,
     fit: useEditorPanelStore.getState().transferFit
   })
   if (!adopted.ok) {
@@ -32,7 +34,7 @@ export function adoptOpenedDashboard(opened: OpenedDashboard, fileName: string):
       })
     }
   }
-  device.replaceLocalDraft(adopted.configuration, fileName, {
+  replaceLocalDraft(adopted.configuration, fileName, {
     unsaved: hasUnsavedWorkOutsideDashboard()
   })
   useDashboardEditorStore.getState().resetEditorState()

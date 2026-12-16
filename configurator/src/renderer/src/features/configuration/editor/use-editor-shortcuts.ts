@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 
-import { useDeviceStore } from '@/features/device/device-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 import { arrowStep, displayOf, movableSelection, nudge, resize } from './keyboard-geometry'
 import { withEditGroup } from '@/features/device/edit-group'
 import { deleteWidget, parentContainerId, useDashboardEditorStore } from '../dashboard-editor'
@@ -16,13 +16,13 @@ export function useEditorShortcuts(enabled: boolean): void {
     const endNudge = (): void => {
       if (!nudging) return
       nudging = false
-      useDeviceStore.getState().endEdit()
+      useDraftStore.getState().endEdit()
     }
 
     const onKeyDown = (event: KeyboardEvent): void => {
       if (isTextEntry(event.target) || event.defaultPrevented) return
       if (document.querySelector('[aria-modal="true"]')) return
-      const store = useDeviceStore.getState()
+      const store = useDraftStore.getState()
       const editor = useDashboardEditorStore.getState()
       const configuration = store.draft
       const selection = editor.selection
