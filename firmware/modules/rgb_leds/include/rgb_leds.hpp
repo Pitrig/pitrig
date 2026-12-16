@@ -53,6 +53,8 @@ class RgbLeds final {
   void settle_transmissions();
   [[nodiscard]] bool any_refreshing() const;
   [[nodiscard]] bool paint_output(std::size_t output, std::uint64_t now_us);
+  void paint_effect(std::size_t output, std::uint8_t index, std::uint64_t now_us);
+  [[nodiscard]] bool flush_output(std::size_t output);
   [[nodiscard]] conditions::Watched watched_value(const EffectBinding& binding) const;
   [[nodiscard]] bool gate_holds(std::size_t output, std::size_t effect,
                                 const conditions::Watched& watched, std::uint64_t now_us);
