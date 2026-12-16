@@ -141,6 +141,8 @@ export function parseDeviceInfo(line: string): DeviceInfo {
   const keyCount = Number(fields.get('keys'))
   const psramFree = byteCount(fields, 'psram_free')
   const psramLargest = byteCount(fields, 'psram_largest')
+  const fontMemory = byteCount(fields, 'font_memory')
+  const imageMemory = byteCount(fields, 'image_memory')
   const bootId = fields.get('boot')
   return {
     boardId: board,
@@ -153,6 +155,8 @@ export function parseDeviceInfo(line: string): DeviceInfo {
     ...(fields.has('keys') && Number.isInteger(keyCount) && keyCount >= 0 ? { keyCount } : {}),
     ...(psramFree !== undefined ? { psramFree } : {}),
     ...(psramLargest !== undefined ? { psramLargest } : {}),
+    ...(fontMemory !== undefined ? { fontMemory } : {}),
+    ...(imageMemory !== undefined ? { imageMemory } : {}),
     ...(bootId !== undefined && BOOT_ID.test(bootId) ? { bootId } : {})
   }
 }

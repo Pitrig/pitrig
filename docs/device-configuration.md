@@ -453,9 +453,10 @@ or when installing would remove a picture only the board holds. The board copies
 every face of its package and decodes every image the dashboard draws into
 external RAM at startup, so a save also stops when the fonts and images the
 board would hold pass what it can hold and more than it holds now. What it can
-hold is the `psram_free` of `@PR:INFO`, plus the fonts and images it holds, less
-512 KB; a board that sends no `psram_free`, or owes a restart, uses the
-`assetMemoryBytes` measured for its board instead. The DevKitC-1 has no figure.
+hold is the `psram_free` of `@PR:INFO`, plus the `font_memory` and
+`image_memory` it holds, less 512 KB; a board that sends no `psram_free`, or
+owes a restart, uses the `assetMemoryBytes` measured for its board instead.
+The DevKitC-1 has no figure.
 Firmware checks fonts and images alike before it lets a configuration replace
 the running dashboard.
 

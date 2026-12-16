@@ -208,6 +208,8 @@ export interface DeviceInfo {
   keyCount?: number
   psramFree?: number
   psramLargest?: number
+  fontMemory?: number
+  imageMemory?: number
   bootId?: string
 }
 

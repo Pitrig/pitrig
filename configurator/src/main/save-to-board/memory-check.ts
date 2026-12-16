@@ -19,7 +19,10 @@ import { t } from '@shared/ui-text'
 
 type DecodedImage = Pick<ImageLibraryEntry, 'width' | 'height' | 'format' | 'frameCount'>
 
-export type BoardMemory = Pick<DeviceInfo, 'psramFree' | 'psramLargest'>
+export type BoardMemory = Pick<
+  DeviceInfo,
+  'psramFree' | 'psramLargest' | 'fontMemory' | 'imageMemory'
+>
 
 const INFO_PREFIX = `${CONTROL_PREFIX}OK:INFO:`
 const RUNTIME_MEMORY_MARGIN = 512 * 1024
@@ -29,8 +32,8 @@ export async function boardMemory(deviceService: DeviceService): Promise<BoardMe
   const line = reply?.ok ? reply.value.find((candidate) => candidate.startsWith(INFO_PREFIX)) : undefined
   if (line === undefined) return undefined
   try {
-    const { psramFree, psramLargest } = parseDeviceInfo(line)
-    return { psramFree, psramLargest }
+    const { psramFree, psramLargest, fontMemory, imageMemory } = parseDeviceInfo(line)
+    return { psramFree, psramLargest, fontMemory, imageMemory }
   } catch {
     return undefined
   }
@@ -45,7 +48,10 @@ export async function fitsBoardMemory(input: {
   library: ImageLibraryService
 }): Promise<SaveStep<void>> {
   const memory = awaitsRestart(input.session) ? undefined : input.memory
-  const held = heldNow(input.session)
+  const held =
+    memory?.fontMemory !== undefined && memory.imageMemory !== undefined
+      ? memory.fontMemory + memory.imageMemory
+      : heldNow(input.session)
   const free = memory?.psramFree
   const available =
     free === undefined
@@ -94,7 +100,7 @@ export async function imageBufferNeedsRestart(
   const largest = memory?.psramLargest
   if (largest === undefined) return false
   const images = await plannedImageBytes(board.session, plan, input.library)
-  const buffer = heldImages(board.session)
+  const buffer = memory?.imageMemory ?? heldImages(board.session)
   return images > buffer && images > largest
 }
 

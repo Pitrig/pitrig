@@ -195,6 +195,9 @@ keeps a margin of about 200 KB.
 
 Firmware after 0.6.0 reports, once composed, `psram_free` in `@PR:INFO`, and the check
 takes that, plus what the board holds, less 512 KB, before the profile's figure.
+What it holds is the `font_memory` and `image_memory` the same firmware sends,
+the buffers it really allocated, so an asset that failed to allocate at startup
+counts nothing.
 The margin covers the largest gap measured on 2026-12-16: on the JC1060P470C
 the startup peak is 323 KB below `psram_free` and the largest free block 433 KB
 below it after every field is fed; on the T-Display-S3 a heavier dashboard
