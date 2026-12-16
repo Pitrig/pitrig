@@ -59,9 +59,13 @@ called later would leave them frozen and lie about it. Instead
 `main/ui-language/startup-language.ts`, imported by the product's main entry
 right after `main/bootstrap.ts` names the application, takes the choice saved in `language.json` in userData, else the first
 supported language of `app.getPreferredSystemLanguages()`, else English. It
-publishes the result as the `pitrigUiLanguage` global that `ui-text.ts` reads
-once, and the window receives the same value as an `additionalArguments` entry
-the preload exposes under that name. Changing the language on the Info page
+reads that language's catalog and publishes both as the `pitrigUiText` global
+that `ui-text.ts` reads once; the preload takes the same value with one
+synchronous `ui-language:catalog` call and exposes it under that name. Only `en`
+is bundled, as the fallback for a missing key, a missing or unreadable catalog
+and the tests; the other locales are generated as
+`main/ui-language/catalogs/ui-strings-<locale>.json`, shipped beside the main
+bundle as assets and read only for the language in use. Changing the language on the Info page
 saves the choice and relaunches the application; the debug application sets
 nothing and stays English.
 
@@ -96,7 +100,7 @@ adding a field needs no translation.
 ## Consequences
 
 A phrase now has one home, and a locale is one JSON file, its plural categories,
-its entry in the catalog map and its name in `ui-language.ts`. The generator's `--check` runs in CI, so a
+its entry in `main/ui-language/ui-catalog-files.ts` and its name in `ui-language.ts`. The generator's `--check` runs in CI, so a
 catalog edited without regenerating fails the build, and so does an English key
 the other locales lack: every change to `i18n/en.json` carries its text in
 every other locale in the same change. A reworded English message is not detected in

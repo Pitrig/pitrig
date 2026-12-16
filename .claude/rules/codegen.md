@@ -7,7 +7,8 @@ paths:
   - "i18n/**"
   - "simhub/**"
   - "**/*_generated.*"
-  - "configurator/src/shared/{configuration-schema,telemetry-catalog,simhub-data,led-font,ui-string-keys,ui-strings-en,ui-strings-uk,ui-strings-ko,ui-strings-pl,ui-strings-de,ui-strings-es,control-protocol}.ts"
+  - "configurator/src/shared/{configuration-schema,telemetry-catalog,simhub-data,led-font,ui-string-keys,ui-strings-en,control-protocol}.ts"
+  - "configurator/src/main/ui-language/catalogs/**"
   - "configurator/src/main/font-library/google-fonts-catalog.json"
   - "docs/{configuration-schema,telemetry-catalog}.md"
 ---
@@ -98,9 +99,12 @@ banner.
   and unique.
 - `ui_strings` — `i18n/en.json` and its translations `uk.json`, `ko.json`,
   `pl.json`, `de.json`, `es.json` → `configurator/src/shared/ui-string-keys.ts` (the `UiStringKey`
-  union and the parameter types) and one `ui-strings-<locale>.ts` table per
-  locale (an explicit `Readonly<Record<string, string>>` so no project builds a
-  literal type over the catalog). Code reads them through `t()` in
+  union and the parameter types), the English table `ui-strings-en.ts` (an
+  explicit `Readonly<Record<string, string>>` so no project builds a literal
+  type over the catalog) and, for every other locale,
+  `configurator/src/main/ui-language/catalogs/ui-strings-<locale>.json`, which
+  the main process reads for the language in use and hands the renderer, so the
+  bundles carry English only. Code reads them through `t()` in
   `configurator/src/shared/ui-text.ts`. A plural message carries a `$plural`
   object of CLDR categories selected by `Intl.PluralRules`, exactly the ones
   `PLURAL_CATEGORIES` in `catalog.py` lists for its locale; placeholders are

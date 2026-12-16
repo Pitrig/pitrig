@@ -3,9 +3,9 @@ from __future__ import annotations
 import argparse
 
 from ..common import write_or_check
-from . import BASE_LOCALE, LABEL, PLUGIN_PREFIX, PLUGIN_TARGET, TARGET
+from . import BASE_LOCALE, CATALOG_TARGET, LABEL, PLUGIN_PREFIX, PLUGIN_TARGET, TARGET
 from .catalog import Message, load_catalog
-from .emit import catalog_ts, keys
+from .emit import catalog_json, catalog_ts, keys
 from .emit_cs import plugin_cs
 from .errors import fail
 
@@ -23,8 +23,14 @@ def main() -> None:
     base = catalog[BASE_LOCALE]
 
     outputs = {TARGET / "ui-string-keys.ts": keys(configurator_messages(base))}
+    outputs[TARGET / f"ui-strings-{BASE_LOCALE}.ts"] = catalog_ts(
+        BASE_LOCALE, configurator_messages(base)
+    )
     for locale, messages in catalog.items():
-        outputs[TARGET / f"ui-strings-{locale}.ts"] = catalog_ts(locale, configurator_messages(messages))
+        if locale != BASE_LOCALE:
+            outputs[CATALOG_TARGET / f"ui-strings-{locale}.json"] = catalog_json(
+                locale, configurator_messages(messages)
+            )
     outputs[PLUGIN_TARGET] = plugin_cs(catalog)
     write_or_check(outputs, args.check, LABEL, fail)
 

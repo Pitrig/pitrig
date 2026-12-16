@@ -1,5 +1,5 @@
 import './bootstrap'
-import { STARTUP_UI_LANGUAGE } from './ui-language/startup-language'
+import './ui-language/startup-language'
 
 import { app, BrowserWindow } from 'electron'
 import { join } from 'node:path'
@@ -53,8 +53,7 @@ let quitAfterDeviceCleanup = false
 function createWindow(): void {
   createAppWindow({
     preload: join(__dirname, '../preload/index.cjs'),
-    renderer: '../renderer/index.html',
-    uiLanguage: STARTUP_UI_LANGUAGE
+    renderer: '../renderer/index.html'
   })
 }
 

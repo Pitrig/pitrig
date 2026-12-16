@@ -18,12 +18,17 @@ export const MACHINE_TRANSLATED_LANGUAGES: ReadonlySet<UiLanguage> = new Set<UiL
   'es'
 ])
 
-export const UI_LANGUAGE_GLOBAL = 'pitrigUiLanguage'
-export const UI_LANGUAGE_ARGUMENT = '--pitrig-ui-language='
+export const UI_TEXT_GLOBAL = 'pitrigUiText'
 
 export const UI_LANGUAGE_GET_CHANNEL = 'ui-language:get' as const
 export const UI_LANGUAGE_SET_CHANNEL = 'ui-language:set' as const
 export const UI_LANGUAGE_RESTART_CHANNEL = 'ui-language:restart' as const
+export const UI_LANGUAGE_CATALOG_CHANNEL = 'ui-language:catalog' as const
+
+export interface UiText {
+  language: UiLanguage
+  strings: Readonly<Record<string, string>>
+}
 
 export interface UiLanguageSettings {
   active: UiLanguage
@@ -48,9 +53,11 @@ export function matchUiLanguage(preferred: readonly string[]): UiLanguage {
   return 'en'
 }
 
-export function uiLanguageFromArguments(argv: readonly string[]): UiLanguage {
-  const value = argv
-    .find((entry) => entry.startsWith(UI_LANGUAGE_ARGUMENT))
-    ?.slice(UI_LANGUAGE_ARGUMENT.length)
-  return isUiLanguage(value) ? value : 'en'
+export function uiTextOf(value: unknown): UiText | undefined {
+  const candidate = value as Partial<UiText> | null
+  const language: unknown = candidate?.language
+  const strings: unknown = candidate?.strings
+  if (!isUiLanguage(language) || typeof strings !== 'object' || strings === null) return undefined
+  if (!Object.values(strings).every((text) => typeof text === 'string')) return undefined
+  return { language, strings: strings as Readonly<Record<string, string>> }
 }

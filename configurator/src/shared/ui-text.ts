@@ -1,11 +1,6 @@
-import { isUiLanguage, UI_LANGUAGE_GLOBAL, type UiLanguage } from './ui-language'
+import { UI_TEXT_GLOBAL, uiTextOf, type UiLanguage } from './ui-language'
 import type { UiStringKey, UiStringParameters } from './ui-string-keys'
-import { DE_UI_STRINGS } from './ui-strings-de'
 import { EN_UI_STRINGS } from './ui-strings-en'
-import { ES_UI_STRINGS } from './ui-strings-es'
-import { KO_UI_STRINGS } from './ui-strings-ko'
-import { PL_UI_STRINGS } from './ui-strings-pl'
-import { UK_UI_STRINGS } from './ui-strings-uk'
 
 type UiStringValues<K extends UiStringKey> = K extends keyof UiStringParameters
   ? [UiStringParameters[K]]
@@ -13,30 +8,34 @@ type UiStringValues<K extends UiStringKey> = K extends keyof UiStringParameters
 
 type UiStringArguments = Readonly<Record<string, string | number>>
 
-const CATALOGS: Readonly<Record<UiLanguage, Readonly<Record<string, string>>>> = {
-  en: EN_UI_STRINGS,
-  uk: UK_UI_STRINGS,
-  ko: KO_UI_STRINGS,
-  pl: PL_UI_STRINGS,
-  de: DE_UI_STRINGS,
-  es: ES_UI_STRINGS
-}
+type UiStringTable = Readonly<Record<string, string>>
 
-const injected: unknown = Reflect.get(globalThis, UI_LANGUAGE_GLOBAL)
+const injected = uiTextOf(Reflect.get(globalThis, UI_TEXT_GLOBAL))
 
-export const UI_LANGUAGE: UiLanguage = isUiLanguage(injected) ? injected : 'en'
+export const UI_LANGUAGE: UiLanguage = injected?.language ?? 'en'
 
-const CATALOG = CATALOGS[UI_LANGUAGE]
+const CATALOG: UiStringTable = injected?.strings ?? EN_UI_STRINGS
 const PLURALS = new Intl.PluralRules(UI_LANGUAGE)
+const ENGLISH_PLURALS = new Intl.PluralRules('en')
 const PLACEHOLDER = /\{(\w+)\}/g
+
+function lookup(
+  table: UiStringTable,
+  plurals: Intl.PluralRules,
+  key: string,
+  count: unknown
+): string | undefined {
+  if (typeof count === 'number') {
+    const form = table[`${key}#${plurals.select(count)}`] ?? table[`${key}#other`]
+    if (form !== undefined) return form
+  }
+  return table[key]
+}
 
 function templateOf(key: string, values: UiStringArguments | undefined): string {
   const count = values?.count
-  if (typeof count === 'number') {
-    const form = CATALOG[`${key}#${PLURALS.select(count)}`] ?? CATALOG[`${key}#other`]
-    if (form !== undefined) return form
-  }
-  return CATALOG[key] ?? EN_UI_STRINGS[key] ?? key
+  const translated = lookup(CATALOG, PLURALS, key, count)
+  return translated ?? lookup(EN_UI_STRINGS, ENGLISH_PLURALS, key, count) ?? key
 }
 
 export function joinList(entries: readonly string[], type: Intl.ListFormatType = 'conjunction'): string {
