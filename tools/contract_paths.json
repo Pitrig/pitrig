@@ -1,5 +1,6 @@
 {
  "configurator": [
+  "configurator/src/debug/shared/control-command.ts",
   "configurator/src/main/configs/",
   "configurator/src/main/configuration-files/",
   "configurator/src/main/dashboard-files/",
@@ -20,7 +21,6 @@
   "configurator/src/shared/board-form.ts",
   "configurator/src/shared/configuration-",
   "configurator/src/shared/contract-number.ts",
-  "configurator/src/shared/control-command.ts",
   "configurator/src/shared/control-protocol.ts",
   "configurator/src/shared/dashboard-files.ts",
   "configurator/src/shared/firmware-update.ts",

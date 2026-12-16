@@ -4,7 +4,7 @@ import { memo, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { Button } from '@/components/ui/button'
 import { PageShell } from '@/app/workspace/PageShell'
 import { useConnectionStore } from '@/features/device/connection-store'
-import { controlCommandRefusal } from '@shared/control-command'
+import { controlCommandRefusal } from '@debug-shared/control-command'
 import {
   clearEventLog,
   getEventLogSnapshot,

@@ -4,7 +4,6 @@ import { registerAssetHandlers } from './register-asset-handlers'
 import { registerLibraryHandlers } from './register-library-handlers'
 import {
   invalidConfigurationRequest,
-  isConfigurationResetRequest,
   isConnectRequest,
   isDisplayPanelRequest,
   isDisplayRotationRequest,
@@ -16,7 +15,6 @@ import {
   DEVICE_CONFIGURATION_APPLY_CHANNEL,
   DEVICE_CONFIGURATION_READ_CHANNEL,
   DEVICE_CONFIGURATION_RESET_CHANNEL,
-  DEVICE_CONFIGURATION_SAVE_CHANNEL,
   DEVICE_CONNECT_CHANNEL,
   DEVICE_DISCONNECT_CHANNEL,
   DEVICE_GET_STATE_CHANNEL,
@@ -76,23 +74,12 @@ export function registerIpcHandlers({
   ipcMain.handle(DEVICE_CANCEL_AUTO_CONNECT_CHANNEL, () => deviceService.cancelAutoConnect())
   ipcMain.handle(DEVICE_DISCONNECT_CHANNEL, () => deviceService.disconnect())
   ipcMain.handle(DEVICE_CONFIGURATION_READ_CHANNEL, () => deviceService.readConfiguration())
-  ipcMain.handle(DEVICE_CONFIGURATION_RESET_CHANNEL, (_event, request: unknown) => {
-    if (!isConfigurationResetRequest(request)) {
-      return invalidConfigurationRequest()
-    }
-    return deviceService.resetConfiguration(request?.document)
-  })
+  ipcMain.handle(DEVICE_CONFIGURATION_RESET_CHANNEL, () => deviceService.resetConfiguration())
   ipcMain.handle(DEVICE_CONFIGURATION_APPLY_CHANNEL, async (_event, request: unknown) => {
     if (!isJsonDocumentRequest(request)) {
       return invalidConfigurationRequest()
     }
     return deviceService.applyConfiguration(request.json, request.documents)
-  })
-  ipcMain.handle(DEVICE_CONFIGURATION_SAVE_CHANNEL, (_event, request: unknown) => {
-    if (!isJsonDocumentRequest(request)) {
-      return invalidConfigurationRequest()
-    }
-    return deviceService.saveConfiguration(request.json, request.documents)
   })
   ipcMain.handle(DEVICE_REBOOT_CHANNEL, () => deviceService.rebootAndReconnect())
   ipcMain.handle(DEVICE_DISPLAY_PANEL_SET_CHANNEL, (_event, request: unknown) => {

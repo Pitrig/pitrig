@@ -20,9 +20,7 @@ import type {
   ConnectDeviceRequest,
   DeviceConfigurationApplyResult,
   DeviceConfigurationRequest,
-  DeviceConfigurationResetRequest,
   DeviceConfigurationResetResult,
-  DeviceConfigurationSaveResult,
   DeviceResult,
   DeviceState,
   SerialPortSummary
@@ -151,13 +149,8 @@ export interface PitrigApi {
   applyDeviceConfiguration: (
     request: DeviceConfigurationRequest
   ) => Promise<DeviceResult<DeviceConfigurationApplyResult>>
-  saveDeviceConfiguration: (
-    request: DeviceConfigurationRequest
-  ) => Promise<DeviceResult<DeviceConfigurationSaveResult>>
   saveToBoard: (request: SaveToBoardRequest) => Promise<SaveToBoardResult>
-  resetDeviceConfiguration: (
-    request?: DeviceConfigurationResetRequest
-  ) => Promise<DeviceResult<DeviceConfigurationResetResult>>
+  resetDeviceConfiguration: () => Promise<DeviceResult<DeviceConfigurationResetResult>>
   rebootDevice: () => Promise<DeviceResult<DeviceState>>
   setDisplayPanel: (request: DeviceDisplayPanelRequest) => Promise<DeviceResult<DeviceState>>
   setDisplayRotation: (request: DeviceDisplayRotationRequest) => Promise<DeviceResult<DeviceState>>

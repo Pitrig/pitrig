@@ -78,13 +78,13 @@ export class BenchPoller {
 
   private async readDiagnostics(): Promise<BenchSample['diagnostics']> {
     if (this.support === 'unsupported') return undefined
-    const result = await this.host.deviceService.sendControlCommand(DIAGNOSTICS_COMMAND, {
+    const result = await this.host.deviceService.sendCommandLine(DIAGNOSTICS_COMMAND, {
       poll: true
     })
-    if (!result.ok) return undefined
-    const reply = result.value.lines.find(isDiagnosticsReply)
+    if (result === undefined || !result.ok) return undefined
+    const reply = result.value.find(isDiagnosticsReply)
     if (reply === undefined) {
-      if (result.value.lines.some((line) => line.trim() === PRODUCT_BUILD_REPLY)) {
+      if (result.value.some((line) => line.trim() === PRODUCT_BUILD_REPLY)) {
         this.support = 'unsupported'
         this.host.onNotice(PRODUCT_BUILD)
       }

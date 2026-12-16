@@ -6,11 +6,28 @@ import type {
   BenchStatus,
   BenchUpdateRequest
 } from './bench'
-import type { ControlCommandRequest, ControlCommandResult } from '@shared/control-command'
+import type { ControlCommandRequest, ControlCommandResult } from '@debug-shared/control-command'
+import type { ConfigurationDocumentId } from '@shared/configuration-schema'
+import type {
+  DeviceConfigurationRequest,
+  DeviceConfigurationResetResult,
+  DeviceConfigurationSaveResult,
+  DeviceResult
+} from '@shared/device'
 import type { PitrigApi } from '@shared/ipc'
 import type { SerialTrafficLog } from '@shared/serial-traffic'
 
+export interface DocumentResetRequest {
+  document: ConfigurationDocumentId
+}
+
 export interface PitrigDebugApi extends PitrigApi {
+  saveDeviceDocuments: (
+    request: DeviceConfigurationRequest
+  ) => Promise<DeviceResult<DeviceConfigurationSaveResult>>
+  resetDeviceDocument: (
+    request: DocumentResetRequest
+  ) => Promise<DeviceResult<DeviceConfigurationResetResult>>
   sendControlCommand: (request: ControlCommandRequest) => Promise<ControlCommandResult>
   getBenchStatus: () => Promise<BenchStatus>
   startBench: (request: BenchStartRequest) => Promise<BenchResult<BenchStatus>>

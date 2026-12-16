@@ -1,5 +1,5 @@
-import type { DeviceResult } from './device'
-import { CONTROL_PREFIX } from './control-protocol'
+import type { DeviceResult } from '@shared/device'
+import { CONTROL_PREFIX } from '@shared/control-protocol'
 
 export interface ControlCommandRequest {
   command: string
