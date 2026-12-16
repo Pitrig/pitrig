@@ -101,7 +101,7 @@ namespace Pitrig.SimHub
 
         private static double? LapSeconds(TelemetryState state)
         {
-            return state.CleanLapSeconds ?? Computed.Seconds(state.Status.BestLapTime);
+            return state.Laps.CleanLapSeconds ?? Computed.Seconds(state.Status.BestLapTime);
         }
 
         private static double Capacity(TelemetryState state)

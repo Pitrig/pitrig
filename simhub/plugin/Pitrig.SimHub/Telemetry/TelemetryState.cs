@@ -1,4 +1,3 @@
-using System;
 using System.Linq;
 using GameReaderCommon;
 using SimHub.Plugins;
@@ -7,26 +6,12 @@ namespace Pitrig.SimHub
 {
     internal sealed class TelemetryState
     {
-        private const double LapTimerJumpMs = 1000;
-
         private string session;
         private int completedLaps;
-        private TimeSpan lastLap;
-        private TimeSpan bestLap;
-        private TimeSpan lapTimer;
-        private double lapTimerAt;
-        private bool lapTouchedPit;
-        private bool lapTimerWasStale;
 
         public PluginManager Manager { get; private set; }
 
         public double Now { get; private set; }
-
-        public double? LapCompletedAt { get; private set; }
-
-        public bool LapTimerStale { get; private set; }
-
-        public double? PreviousBestSeconds { get; private set; }
 
         public string GameName { get; private set; }
 
@@ -45,7 +30,7 @@ namespace Pitrig.SimHub
 
         public bool HybridSeen { get; private set; }
 
-        public double? CleanLapSeconds { get; private set; }
+        public LapTimes Laps { get; } = new LapTimes();
 
         public SectorTracker Sectors { get; } = new SectorTracker();
 
@@ -93,7 +78,7 @@ namespace Pitrig.SimHub
             completedLaps = 0;
             TimedSessionSeen = false;
             Finish.Reset();
-            CleanLapSeconds = null;
+            Laps.ForgetCleanLap();
             Sectors.Reset();
         }
 
@@ -126,16 +111,7 @@ namespace Pitrig.SimHub
             {
                 TimedSessionSeen = false;
                 HybridSeen = false;
-                CleanLapSeconds = null;
-                LapCompletedAt = null;
-                LapTimerStale = false;
-                PreviousBestSeconds = null;
-                bestLap = Status.BestLapTime;
-                lapTimer = Status.CurrentLapTime;
-                lapTimerAt = now;
-                lastLap = Status.LastLapTime;
-                lapTouchedPit = true;
-                lapTimerWasStale = false;
+                Laps.Reset(Status, now);
                 Sectors.Reset();
                 SectorBests.Reset();
                 Validity.Reset();
@@ -151,10 +127,9 @@ namespace Pitrig.SimHub
             }
             else if (lapCompleted)
             {
-                LapCompletedAt = now;
+                Laps.Complete(now);
             }
-            TrackLapTimer(now);
-            TrackBestLap();
+            Laps.Update(Status, now);
             if (SessionComputations.TimedSession(this) == true) TimedSessionSeen = true;
             if (!HybridSeen) HybridSeen = VehicleSettings.BatteryPercent(this) > 0;
             Validity.Update(this);
@@ -163,33 +138,12 @@ namespace Pitrig.SimHub
             Hits.Update(this);
             Penalties.Update(this);
             var inPit = Status.IsInPitLane > 0 || Status.IsInPit > 0;
-            TrackCleanLap(inPit);
+            Laps.TrackCleanLap(Status, inPit, Validity.LastLapInvalid);
             PitStops.Update(Status.IsInPitLane > 0, paused, now);
             Stint.Update(inPit, paused, Status.CompletedLaps, Status.SessionTimeLeft, now);
             Energy.Update(this, lapCompleted, inPit);
             Sectors.Update(Status.CurrentSectorIndex, TimingComputations.LiveDeltaSeconds(this),
                 Computed.Seconds(Status.BestLapTime));
-        }
-
-        private void TrackLapTimer(double now)
-        {
-            var timer = Status.CurrentLapTime;
-            var startedAhead = lapTimer <= TimeSpan.Zero && timer.TotalMilliseconds > now - lapTimerAt + LapTimerJumpMs;
-            if (timer <= TimeSpan.Zero || timer < lapTimer) LapTimerStale = false;
-            else if (startedAhead) LapTimerStale = true;
-            lapTimer = timer;
-            lapTimerAt = now;
-        }
-
-        private void TrackBestLap()
-        {
-            var best = Status.BestLapTime;
-            if (best == bestLap) return;
-            if (bestLap > TimeSpan.Zero && best > TimeSpan.Zero && best < bestLap)
-            {
-                PreviousBestSeconds = Computed.Seconds(bestLap);
-            }
-            bestLap = best;
         }
 
         private void TrackRace(bool newSession)
@@ -201,20 +155,6 @@ namespace Pitrig.SimHub
             Leader.Update(this, race, timed);
             Finish.Update(this, race, timed);
             Target.Update(this, race, timed);
-        }
-
-        private void TrackCleanLap(bool inPit)
-        {
-            if (inPit) lapTouchedPit = true;
-            if (LapTimerStale) lapTimerWasStale = true;
-            if (Status.LastLapTime == lastLap) return;
-            if (!lapTouchedPit && !lapTimerWasStale && Validity.LastLapInvalid != true)
-            {
-                CleanLapSeconds = Computed.Seconds(Status.LastLapTime) ?? CleanLapSeconds;
-            }
-            lastLap = Status.LastLapTime;
-            lapTouchedPit = inPit;
-            lapTimerWasStale = LapTimerStale;
         }
 
         private bool NewSession()

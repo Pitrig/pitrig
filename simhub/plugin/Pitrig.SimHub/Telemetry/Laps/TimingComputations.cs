@@ -54,7 +54,7 @@ namespace Pitrig.SimHub
             var best = BestSeconds(status);
             if (last == null || best == null) return null;
             if (Thousandths(last) != Thousandths(best)) return (last - best) * 1000;
-            return (last - state.PreviousBestSeconds) * 1000;
+            return (last - state.Laps.PreviousBestSeconds) * 1000;
         }
 
         public static int? DeltaStatus(TelemetryState state)
@@ -107,7 +107,7 @@ namespace Pitrig.SimHub
 
         public static double? LapSeconds(TelemetryState state)
         {
-            return BestSeconds(state.Status) ?? state.CleanLapSeconds ?? Computed.Seconds(state.Status?.AllTimeBest);
+            return BestSeconds(state.Status) ?? state.Laps.CleanLapSeconds ?? Computed.Seconds(state.Status?.AllTimeBest);
         }
 
         private static double? BestSeconds(StatusDataBase status)
