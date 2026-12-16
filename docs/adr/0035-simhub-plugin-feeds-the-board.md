@@ -62,7 +62,8 @@ manifest names the SimHub property or the plugin computation behind each field.
 
 **It ships with the configurator.** CI builds the DLL against a pinned SimHub,
 and the Windows installer copies it next to `SimHubWPF.exe`, closing and
-restarting SimHub when it holds an older copy.
+restarting SimHub when it holds another version, an older configurator's own
+older plugin included.
 
 ## Consequences
 

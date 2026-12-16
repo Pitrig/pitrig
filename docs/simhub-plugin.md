@@ -14,7 +14,8 @@ whichever opens it first keeps it.
 The configurator's Windows installer copies `Pitrig.SimHub.dll` next to
 `SimHubWPF.exe`. It finds SimHub in `C:\Program Files (x86)\SimHub` or through its
 uninstall entry, asks for administrator rights once when that folder needs them,
-and closes and restarts SimHub when it holds an older copy. On its next start
+and closes and restarts SimHub when it holds another version, so an older
+configurator puts back its own older plugin. On its next start
 SimHub asks to enable **Pitrig telemetry**; the plugin then appears in the left
 menu as **Pitrig**. Uninstalling the configurator leaves the plugin in SimHub.
 Its pages speak the language chosen on the configurator's Info page, else the
@@ -132,7 +133,8 @@ this PC (`PluginsData\<game>\MapRecords`), else one SimHub downloaded
 (`MapRecordsCloud`), looked for again every 20 s while there is neither. The
 plugin records no outline itself. It learns the pit lane, which SimHub does not
 record, from the cars that drive it and keeps it in `%APPDATA%\Pitrig\pit-lanes`;
-the finish line and the sectors come from the record. A car's role and class
+the finish line comes from the record, and so do the sectors when it has them,
+else the plugin learns them from the cars' sector changes. A car's role and class
 come from SimHub's leaderboard, lapped and lapping only in a race
 ([ADR 0043](adr/0043-track-map.md)). A track SimHub has no record of — every AC
 EVO track — shows the cars on a ring.
