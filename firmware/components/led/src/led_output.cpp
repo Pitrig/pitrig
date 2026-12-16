@@ -2,7 +2,6 @@
 
 #include <algorithm>
 #include <array>
-#include <cmath>
 #include <cstring>
 
 namespace pitrig::led {
@@ -15,22 +14,33 @@ constexpr std::uint32_t kFullLevel = 255U << 8;
 constexpr std::uint8_t kResidualCentre = 128;
 constexpr std::uint16_t kDitherFloor = 8U << 8;
 
-[[nodiscard]] std::array<std::uint16_t, 256> build_gamma() {
+[[nodiscard]] constexpr double fifth_root(const double value) {
+  double root = 1.0;
+  for (int step = 0; step < 100; ++step) {
+    const double squared = root * root;
+    const double next = root - (squared * squared * root - value) / (5.0 * squared * squared);
+    if (next >= root) {
+      break;
+    }
+    root = next;
+  }
+  return root;
+}
+
+[[nodiscard]] constexpr std::array<std::uint16_t, 256> build_gamma() {
   std::array<std::uint16_t, 256> table{};
-  for (std::size_t index = 0; index < table.size(); ++index) {
+  for (std::size_t index = 1; index < table.size(); ++index) {
     const double normalized = static_cast<double>(index) / 255.0;
-    table[index] = static_cast<std::uint16_t>(std::lround(std::pow(normalized, 2.2) * kFullLevel));
+    const double corrected = normalized * normalized * fifth_root(normalized);
+    table[index] = static_cast<std::uint16_t>(corrected * kFullLevel + 0.5);
   }
   return table;
 }
 
-const std::array<std::uint16_t, 256>& gamma_table() {
-  static const std::array<std::uint16_t, 256> table = build_gamma();
-  return table;
-}
+constexpr std::array<std::uint16_t, 256> kGammaTable = build_gamma();
 
 [[nodiscard]] std::uint16_t corrected_of(const std::uint8_t channel, const bool gamma) {
-  return gamma ? gamma_table()[channel] : static_cast<std::uint16_t>(channel << 8);
+  return gamma ? kGammaTable[channel] : static_cast<std::uint16_t>(channel << 8);
 }
 
 [[nodiscard]] std::uint16_t level_of(const std::uint8_t channel, const std::uint8_t brightness,
@@ -132,14 +142,6 @@ void Output::set(const std::size_t lamp, const Color color) {
   working_[offset] = color.red;
   working_[offset + 1] = color.green;
   working_[offset + 2] = color.blue;
-}
-
-Color Output::get(const std::size_t lamp) const {
-  if (lamp >= lamps_) {
-    return {};
-  }
-  const std::size_t offset = lamp * kWorkingChannels;
-  return {working_[offset], working_[offset + 1], working_[offset + 2]};
 }
 
 bool Output::changed() const {

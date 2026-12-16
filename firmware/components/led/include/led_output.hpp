@@ -75,7 +75,6 @@ class Output final {
 
   void clear();
   void set(std::size_t lamp, Color color);
-  [[nodiscard]] Color get(std::size_t lamp) const;
 
   [[nodiscard]] bool changed() const;
   void settle();
