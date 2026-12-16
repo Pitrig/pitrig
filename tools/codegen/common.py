@@ -16,6 +16,13 @@ def fail_with(label: str) -> Callable[[str], NoReturn]:
     return fail
 
 
+def csharp_literal(text: str | None) -> str:
+    if text is None:
+        return "null"
+    body = text.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n").replace("\r", "\\r")
+    return f'"{body}"'
+
+
 def write_or_check(
     outputs: dict[Path, str],
     check: bool,
@@ -25,10 +32,10 @@ def write_or_check(
     stale = []
     for path, content in outputs.items():
         if check:
-            if not path.exists() or path.read_text(encoding="utf-8") != content:
+            if not path.exists() or path.read_bytes() != content.encode("utf-8"):
                 stale.append(path.relative_to(ROOT))
             continue
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(content, encoding="utf-8")
+        path.write_bytes(content.encode("utf-8"))
     if stale:
         fail(f"generated {label} files are stale: " + ", ".join(map(str, stale)))

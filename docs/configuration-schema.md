@@ -56,7 +56,7 @@ The configuration is transferred and stored as three independent documents. Each
 | `kWidgetTitleCapacity` | 16 | Widget title text storage including the terminator (15 usable bytes). |
 | `kUnavailableTextCapacity` | 16 | Placeholder text storage including the terminator (15 usable bytes). |
 | `kValidationPathCapacity` | 48 | Storage for the dotted property path reported with a rejection, including the terminator. |
-| `kValueBindingCapacity` | 4 | A binding as the board stores it: the field's wire id, one or two characters, with the terminator. Files and the configurator hold the canonical name there instead, up to host_value including the terminator, which must match CANONICAL_NAME_CAPACITY in tools/codegen/telemetry_catalog (ADR 0051). |
+| `kValueBindingCapacity` | 4 | A binding as the board stores it: the field's wire id, one or two characters, with the terminator. Files and the configurator hold the canonical name there instead, up to host_value including the terminator, the limit the telemetry catalog generator checks names against (ADR 0051). |
 | `kMaximumDashboardFields` | 255 | Entries of the dashboard's field table: every field its widgets, rules and controls read, and the source of each derived one (ADR 0051). |
 | `kMaximumModuleFields` | 64 | Entries of the modules document's field table, for the LED effects' sources and conditions (ADR 0051). |
 | `kMaximumBoundFields` | 320 | Fields one board keeps a state slot for: the union of both documents' tables and the fields the firmware reads itself (ADR 0051). |

@@ -2,9 +2,10 @@ from __future__ import annotations
 
 from typing import Any
 
+from ..common import csharp_literal
 from .constants import UNAVAILABLE_OPERATORS
 from .csharp_types import csharp_types
-from .csharp_values import csharp_value, flag_codes, flag_words, has_offsets, literal, pascal, unit_table
+from .csharp_values import csharp_value, flag_codes, flag_words, has_offsets, pascal, unit_table
 from .formats import csharp_steps, default_format
 from .implied import implied_fields
 
@@ -44,12 +45,12 @@ def game_source(game: str, source: dict[str, Any]) -> str:
         "null"
         if values is None
         else "new object[] { "
-        + ", ".join(f"{literal(key)}, {csharp_value(value)}" for key, value in values.items())
+        + ", ".join(f"{csharp_literal(key)}, {csharp_value(value)}" for key, value in values.items())
         + " }"
     )
     parts = [
-        literal(game),
-        literal(source["property"]),
+        csharp_literal(game),
+        csharp_literal(source["property"]),
         repr(float(source.get("scale", 1))),
         pairs,
         csharp_value(source["default"]) if "default" in source else "null",
@@ -79,25 +80,25 @@ def entry(
     computed = mapping.get("computed")
     rule = mapping.get("unavailable_when")
     parts = [
-        literal(field["wire_id"]),
-        literal(field["name"]),
-        literal(name),
-        literal(None if name is None else property_fallback(name)),
+        csharp_literal(field["wire_id"]),
+        csharp_literal(field["name"]),
+        csharp_literal(name),
+        csharp_literal(None if name is None else property_fallback(name)),
         f"FieldComputation.{computed or 'None'}",
         f"FieldConversion.{CONVERSIONS[mapping.get('conversion', 'number')]}",
-        literal(default_format(mapping["format"]) if "format" in mapping else None),
+        csharp_literal(default_format(mapping["format"]) if "format" in mapping else None),
         repr(float(mapping.get("scale", 1))),
-        literal(mapping.get("fallback")),
+        csharp_literal(mapping.get("fallback")),
         f"FieldComparison.{pascal(rule['op']) if rule else 'None'}",
         repr(float(rule["value"] if rule else 0)),
         f"FieldRate.{field['rate'].capitalize()}",
         game_sources(mapping, games),
-        literal(mapping.get("unit_property")),
+        csharp_literal(mapping.get("unit_property")),
         f"{pascal(field['unit'])}Units" if "unit_factors" in mapping else "null",
         f"{pascal(field['unit'])}Offsets" if has_offsets(mapping.get("unit_factors")) else "null",
         csharp_steps(mapping.get("format", "")),
         f"FieldBoards.{boards}",
-        literal(v1_name),
+        csharp_literal(v1_name),
         provider_sources(mapping.get("teamlinq"), games),
     ]
     return f"            new TelemetryField({', '.join(parts)}),"
@@ -108,15 +109,15 @@ def comparable(mapping: dict[str, Any]) -> str:
 
 
 def provider_source(source: dict[str, Any], games: dict[str, Any]) -> str:
-    names = ", ".join(literal(games[game_id]["simhub"]) for game_id in source.get("only", []))
+    names = ", ".join(csharp_literal(games[game_id]["simhub"]) for game_id in source.get("only", []))
     pairs = ", ".join(
         f"{float(key)!r}, {float(value)!r}" for key, value in source.get("values", {}).items()
     )
     parts = [
-        literal(source["property"]),
+        csharp_literal(source["property"]),
         repr(float(source.get("scale", 1))),
         "true" if source.get("signed") else "false",
-        literal(source.get("speed_unit")),
+        csharp_literal(source.get("speed_unit")),
         f"new[] {{ {names} }}" if names else "null",
         f"new object[] {{ {pairs} }}" if pairs else "null",
     ]
@@ -172,7 +173,7 @@ def released_implied(fields: list[dict[str, str]], v1_fields: list[dict[str, str
     released = {field["wire_id"]: field["name"] for field in v1_fields}
     text = ""
     for feature, members in implied_fields(fields).items():
-        names = ", ".join(literal(released[field["wire_id"]]) for field in members if field["wire_id"] in released)
+        names = ", ".join(csharp_literal(released[field["wire_id"]]) for field in members if field["wire_id"] in released)
         text += f"        public static readonly string[] Implied{pascal(feature)} = {{ {names} }};\n\n"
     return text
 
@@ -201,7 +202,7 @@ def generate_csharp(
         for suffix, key in (("", "default"), ("Minimum", "minimum"), ("Maximum", "maximum"))
     )
     games = "".join(
-        f"\n        public const string Game{pascal(game_id)} = {literal(game['simhub'])};\n"
+        f"\n        public const string Game{pascal(game_id)} = {csharp_literal(game['simhub'])};\n"
         for game_id, game in profile["games"].items()
     )
     units = "".join(unit_table(unit, factors) for unit, factors in profile["local_units"].items())
@@ -214,7 +215,7 @@ namespace Pitrig.SimHub
 {{
 {types}    internal static class TelemetryCatalog
     {{
-        public const string LinkMagic = {literal(link["magic"])};
+        public const string LinkMagic = {csharp_literal(link["magic"])};
 
         public const byte LinkVersion = {link["version"]};
 

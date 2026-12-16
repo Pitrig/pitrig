@@ -179,7 +179,7 @@
     "kValueBindingCapacity": {
       "value": 4,
       "host_value": 40,
-      "doc": "A binding as the board stores it: the field's wire id, one or two characters, with the terminator. Files and the configurator hold the canonical name there instead, up to host_value including the terminator, which must match CANONICAL_NAME_CAPACITY in tools/codegen/telemetry_catalog (ADR 0051)."
+      "doc": "A binding as the board stores it: the field's wire id, one or two characters, with the terminator. Files and the configurator hold the canonical name there instead, up to host_value including the terminator, the limit the telemetry catalog generator checks names against (ADR 0051)."
     },
     "kMaximumDashboardFields": {
       "value": 255,

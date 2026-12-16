@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from ..common import csharp_literal
 from . import BANNER, BASE_LOCALE, PLUGIN_PREFIX
 from .catalog import Message
 from .errors import fail
@@ -22,11 +23,6 @@ def member_name(key: str) -> str:
 
 def table_name(locale: str) -> str:
     return locale[:1].upper() + locale[1:].replace("-", "")
-
-
-def literal(text: str) -> str:
-    body = text.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n").replace("\r", "\\r")
-    return f'"{body}"'
 
 
 def plugin_keys(base: dict[str, Message]) -> list[str]:
@@ -98,7 +94,7 @@ def table(locale: str, keys: list[str], messages: dict[str, Message]) -> list[st
     lines = ["", f"        private static readonly string[] {table_name(locale)} =", "        {"]
     for index, key in enumerate(keys):
         comma = "," if index < len(keys) - 1 else ""
-        lines.append(f"            {literal(messages[key].forms[None])}{comma}")
+        lines.append(f"            {csharp_literal(messages[key].forms[None])}{comma}")
     lines.append("        };")
     return lines
 

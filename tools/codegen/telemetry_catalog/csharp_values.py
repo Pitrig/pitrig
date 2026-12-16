@@ -2,16 +2,10 @@ from __future__ import annotations
 
 from typing import Any
 
+from ..common import csharp_literal
 from .errors import fail
 
 FLAG_COMPUTATION = "FlagPrimary"
-
-
-def literal(value: str | None) -> str:
-    if value is None:
-        return "null"
-    escaped = value.replace("\\", "\\\\").replace('"', '\\"')
-    return f'"{escaped}"'
 
 
 def pascal(name: str) -> str:
@@ -22,7 +16,7 @@ def csharp_value(value: Any) -> str:
     if isinstance(value, bool):
         return "true" if value else "false"
     if isinstance(value, str):
-        return literal(value)
+        return csharp_literal(value)
     return f"{float(value)!r}"
 
 
@@ -41,11 +35,11 @@ def unit_table(unit: str, factors: dict[str, Any]) -> str:
     def part(value: Any, index: int) -> float:
         return float(value[index]) if isinstance(value, list) else float(value if index == 0 else 0)
 
-    scales = ", ".join(f"{{ {literal(name)}, {part(value, 0)!r} }}" for name, value in factors.items())
+    scales = ", ".join(f"{{ {csharp_literal(name)}, {part(value, 0)!r} }}" for name, value in factors.items())
     table = dictionary(f"{pascal(unit)}Units", scales)
     if not has_offsets(factors):
         return table
-    offsets = ", ".join(f"{{ {literal(name)}, {part(value, 1)!r} }}" for name, value in factors.items())
+    offsets = ", ".join(f"{{ {csharp_literal(name)}, {part(value, 1)!r} }}" for name, value in factors.items())
     return table + dictionary(f"{pascal(unit)}Offsets", offsets)
 
 
@@ -66,7 +60,7 @@ def flag_words(
 
 
 def flag_codes(words: dict[str, str]) -> str:
-    pairs = ", ".join(f"{{ {literal(text)}, {code} }}" for code, text in words.items())
+    pairs = ", ".join(f"{{ {csharp_literal(text)}, {code} }}" for code, text in words.items())
     return (
         "        public static readonly System.Collections.Generic.Dictionary<string, int> FlagCodes =\n"
         "            new System.Collections.Generic.Dictionary<string, int>(System.StringComparer.OrdinalIgnoreCase)\n"

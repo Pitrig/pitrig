@@ -9,9 +9,9 @@ from .errors import fail
 CODED_TYPES = ("int32", "uint32", "boolean")
 
 
-def schema_limit(name: str) -> int:
+def schema_limit(name: str, key: str = "value") -> int:
     limits = json.loads(SCHEMA_SOURCE.read_text(encoding="utf-8"))["limits"]
-    return int(limits[name]["value"])
+    return int(limits[name][key])
 
 
 def validate_label_set(set_id: str, labels: Any, capacity: int, text_capacity: int) -> None:
