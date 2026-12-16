@@ -1,5 +1,5 @@
 import { ConditionsEditor } from '../ConditionsEditor'
-import { BAR_ORIENTATION_VALUES, INDICATOR_SHAPE_VALUES, type IndicatorWidgetConfiguration, MAXIMUM_INDICATOR_SEGMENTS } from '@shared/configuration-schema'
+import { BAR_ORIENTATION_VALUES, INDICATOR_SHAPE_VALUES, type IndicatorWidgetConfiguration, MAXIMUM_INDICATOR_SEGMENTS, WIDGET_DEFAULTS } from '@shared/configuration-schema'
 import { fieldBounds } from '@shared/validate/ranges'
 import { type WidgetSelection, mutateSelectedWidget } from '../../dashboard-editor'
 import { authored } from '@/components/form/authored'
@@ -61,7 +61,7 @@ export function IndicatorEditor({ selection, widget }: { selection: WidgetSelect
           <div className="grid grid-cols-2 gap-1">
             <NumberInput
               title={t('inspector.indicatorEditor.gapBetweenLampsInPixels')}
-              value={widget.segment_gap_px ?? 4}
+              value={widget.segment_gap_px ?? WIDGET_DEFAULTS.indicator.segment_gap_px}
               min={0}
               onChange={(value) => update((next) => { next.segment_gap_px = value })}
             />
@@ -101,7 +101,7 @@ export function IndicatorEditor({ selection, widget }: { selection: WidgetSelect
             <div className="grid grid-cols-2 gap-1">
               <NumberInput
                 title={t('inspector.indicatorEditor.blinkFromThisFractionOf')}
-                value={widget.blink_threshold ?? 2}
+                value={widget.blink_threshold ?? WIDGET_DEFAULTS.indicator.blink_threshold}
                 step="any"
                 onChange={(value) => update((next) => { next.blink_threshold = value })}
               />
