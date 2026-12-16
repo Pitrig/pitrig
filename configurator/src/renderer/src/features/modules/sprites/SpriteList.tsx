@@ -8,7 +8,7 @@ import {
 import { paletteOf, spriteDigits, spriteGeometry } from '@shared/led-sprite'
 import { Group } from '@/components/form/Group'
 import { Hint } from '@/components/form/fields'
-import { RemoveButton } from '../RemoveButton'
+import { RemoveButton } from '@/components/form/edit-buttons'
 import { t } from '@shared/ui-text'
 import { chequerSprite, diagonalSprite, discSprite } from './matrix-art'
 import { drawnOf } from '../modules-document'

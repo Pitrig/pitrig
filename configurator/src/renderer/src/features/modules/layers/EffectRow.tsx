@@ -1,7 +1,7 @@
 import { ArrowDown, ArrowUp, Copy, GripVertical, Pause, Play, TriangleAlert } from 'lucide-react'
 
 import type { HardwareDeviceConfiguration, LedEffect } from '@shared/configuration-schema'
-import { RemoveButton } from '../RemoveButton'
+import { RemoveButton } from '@/components/form/edit-buttons'
 import { t } from '@shared/ui-text'
 import { layerName } from './layer-name'
 import { runLabel } from './layer-lamps'

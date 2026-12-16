@@ -16,8 +16,7 @@ import {
   SelectField,
   SelectInput
 } from '@/components/form/fields'
-import { AddButton } from '@/components/form/edit-buttons'
-import { RemoveButton } from '../RemoveButton'
+import { AddButton, RemoveButton } from '@/components/form/edit-buttons'
 import { t } from '@shared/ui-text'
 import { Subsection } from '../Subsection'
 import { wholeValue } from '../field-values'

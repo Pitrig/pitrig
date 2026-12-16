@@ -17,7 +17,7 @@ import { deviceName } from './device-name'
 import { DevicePages } from './DevicePages'
 import { LedPreview } from './preview/LedPreview'
 import { NoConfiguration } from './NoConfiguration'
-import { RemoveButton } from './RemoveButton'
+import { RemoveButton } from '@/components/form/edit-buttons'
 import { UndoButtons } from './UndoButtons'
 import {
   addDevice,
