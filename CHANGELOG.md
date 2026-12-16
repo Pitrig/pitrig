@@ -69,6 +69,7 @@ Boards need no update. The new tyre surface temperature needs this SimHub plugin
 - **Development.** The debugger's bench shows the telemetry ticks it skips while another request holds the link.
 - **Development.** A SimHub plugin built from the sources reports the release's version, not 0.1.1.
 - **SimHub plugin.** A telemetry field the plugin does not know is named once in the SimHub log instead of being dropped silently.
+- **SimHub plugin.** A document read the board refuses now stops at once; only a busy answer is asked again.
 
 ## 0.6.0 — 2026-12-14 — firmware 0.6.0
 

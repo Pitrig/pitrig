@@ -23,6 +23,7 @@ namespace Pitrig.SimHub
         private readonly FieldBoards catalog;
         private readonly double startedAt;
         private int current;
+        private bool refused;
         private double sentAt = double.NaN;
         private double sendAt;
 
@@ -58,7 +59,7 @@ namespace Pitrig.SimHub
 
         public bool Failed(double now)
         {
-            return !Done && now - startedAt > DeadlineMs;
+            return !Done && (refused || now - startedAt > DeadlineMs);
         }
 
         public string Due(double now)
@@ -81,11 +82,15 @@ namespace Pitrig.SimHub
             {
                 Next(string.Empty, now);
             }
-            else if (line.StartsWith(ErrorReply, StringComparison.Ordinal))
+            else if (string.Equals(line, BusyReply, StringComparison.Ordinal))
             {
-                if (string.Equals(line, BusyReply, StringComparison.Ordinal)) BusyRetries += 1;
+                BusyRetries += 1;
                 sentAt = double.NaN;
                 sendAt = now + RetryMs;
+            }
+            else if (line.StartsWith(ErrorReply, StringComparison.Ordinal))
+            {
+                refused = true;
             }
         }
 
