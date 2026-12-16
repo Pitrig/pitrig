@@ -5,6 +5,7 @@
 #include <cmath>
 #include <cstddef>
 #include <memory>
+#include <mutex>
 
 #include "esp_timer.h"
 #include "outline_decoder.hpp"

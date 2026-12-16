@@ -196,6 +196,12 @@ SemaphoreHandle_t xSemaphoreCreateBinaryStatic(StaticSemaphore_t* const semaphor
   return semaphore;
 }
 
+SemaphoreHandle_t xSemaphoreCreateMutexStatic(StaticSemaphore_t* const semaphore) {
+  (void)xSemaphoreCreateBinaryStatic(semaphore);
+  semaphore->count = 1;
+  return semaphore;
+}
+
 BaseType_t xSemaphoreTake(const SemaphoreHandle_t semaphore, const TickType_t ticks_to_wait) {
   auto& host = *static_cast<HostQueue*>(semaphore->host);
   std::unique_lock<std::mutex> lock(host.mutex);

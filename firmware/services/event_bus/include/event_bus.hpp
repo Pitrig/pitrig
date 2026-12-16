@@ -1,9 +1,11 @@
 #pragma once
 
 #include <array>
+#include <atomic>
 #include <cstddef>
 #include <cstdint>
-#include <mutex>
+
+#include "static_mutex.hpp"
 
 namespace pitrig::events {
 
@@ -37,11 +39,14 @@ class EventBus {
     Handler handler{};
     void* context{};
     std::uint32_t generation{};
+    std::atomic<std::uint32_t> running{0};
     bool active{};
   };
 
+  void wait_until_idle(const Slot& slot) const;
+
   std::array<Slot, kMaximumSubscriptions> slots_{};
-  std::mutex mutex_;
+  sync::StaticMutex mutex_;
 };
 
 }

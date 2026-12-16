@@ -29,7 +29,7 @@ idf_component_register(
        "src/display_rotation.cpp"
   INCLUDE_DIRS "include"
   PRIV_INCLUDE_DIRS "src"
-  REQUIRES configuration_contract font_contract image_contract
+  REQUIRES configuration_contract font_contract image_contract static_mutex
   PRIV_REQUIRES binary cjson heap telemetry)
 
 target_compile_options(${COMPONENT_LIB} PRIVATE -std=c++20)

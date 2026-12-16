@@ -63,6 +63,7 @@ Boards need no update, but the configurator changes that say "with this firmware
 - **All boards.** When the buttons cannot start after a configuration change, the board reports it and keeps the previous configuration running, instead of answering that it applied it.
 - **Display boards.** A slot that returns to its first page after more than ten minutes is refused, as the configurator already did.
 - **Display boards.** A save sent right after start-up no longer waits for the start-up logo's two seconds.
+- **Display boards.** A dashboard change that starts or stops the lap timer while telemetry arrives can no longer crash the board.
 - **Configurator.** A setting of the wrong kind, a list longer than the board holds and a table row on a field that is not text are caught before saving, instead of the board refusing the document.
 - **Configurator.** A configuration whose PC buttons pass their limits opens, and Save to board names the limit.
 - **Configurator.** A long PC button name typed with accented or non-Latin letters is cut to fit instead of stopping Save to board.

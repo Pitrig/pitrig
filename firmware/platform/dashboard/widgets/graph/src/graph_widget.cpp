@@ -24,6 +24,27 @@ void apply_line_color(void* const context, const std::uint32_t rgb) {
 
 void release_history(lv_event_t* const event) { lv_free(lv_event_get_user_data(event)); }
 
+class DisplayLock final {
+ public:
+  DisplayLock() : locked_(frame::lock_lvgl()) {}
+  ~DisplayLock() {
+    if (locked_) {
+      frame::unlock_lvgl();
+    }
+  }
+
+  DisplayLock(const DisplayLock&) = delete;
+  DisplayLock& operator=(const DisplayLock&) = delete;
+
+ private:
+  bool locked_;
+};
+
+struct DisplayThenSamplerLock final {
+  DisplayLock display;
+  SamplerLock sampler;
+};
+
 [[nodiscard]] lv_obj_t* create_plot(State& state, lv_obj_t* const parent) {
   auto* const history = static_cast<History*>(lv_malloc(sizeof(History)));
   if (history == nullptr) {
@@ -57,17 +78,17 @@ Collection::~Collection() { destroy(); }
 
 void Collection::destroy() {
   stop_sampling();
-  const SamplerLock lock;
+  const DisplayThenSamplerLock lock;
   Base::destroy();
 }
 
 bool Collection::extend_to(const std::size_t count) {
-  const SamplerLock lock;
+  const DisplayThenSamplerLock lock;
   return Base::extend_to(count);
 }
 
 bool Collection::shrink_to(const std::size_t count) {
-  const SamplerLock lock;
+  const DisplayThenSamplerLock lock;
   return Base::shrink_to(count);
 }
 
@@ -149,7 +170,7 @@ bool Collection::create(const Layout& layout, const std::span<const Config> conf
   if (layout.display == nullptr || configurations.size() != bindings.size()) {
     return false;
   }
-  const SamplerLock lock;
+  const DisplayThenSamplerLock lock;
   const bool created = build_all(bindings.size(), [&](State& state, const std::size_t index) {
     return bindings[index].count > 0 &&
            build(state, layout, configurations[index], bindings[index], fonts);
@@ -207,7 +228,7 @@ bool Collection::recreate(const std::size_t index, const Layout& layout,
   if (binding.count == 0) {
     return false;
   }
-  const SamplerLock lock;
+  const DisplayThenSamplerLock lock;
   const bool rebuilt = rebuild_one(
       index, [&](State& state) { return build(state, layout, configuration, binding, fonts); });
   start_sampling();

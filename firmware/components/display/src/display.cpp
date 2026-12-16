@@ -37,6 +37,7 @@ struct DisplayState {
 };
 
 DisplayState state;
+std::atomic<DisplayState*> active_state{nullptr};
 
 [[nodiscard]] DisplayState* state_of(lv_display_t* const display) {
   return display == nullptr ? nullptr
@@ -123,7 +124,7 @@ Composition composition(lv_display_t* const display) {
 }
 
 bool rendering_in_progress() {
-  const DisplayState* const display_state = state_of(lv_display_get_default());
+  const DisplayState* const display_state = active_state.load(std::memory_order_acquire);
   return display_state != nullptr && display_state->rendering.load(std::memory_order_acquire);
 }
 
@@ -237,6 +238,7 @@ Handle initialize(const driver::Driver& selected_driver, const std::uint8_t pane
       !state.backlight.attach(selected_driver.backlight_pin, backlight_percent)) {
     ESP_LOGW(kTag, "Backlight stays at full brightness");
   }
+  active_state.store(&state, std::memory_order_release);
   return Handle{display};
 }
 

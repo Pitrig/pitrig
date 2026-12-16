@@ -1,6 +1,7 @@
 #include "configuration_service.hpp"
 
 #include <algorithm>
+#include <mutex>
 #include <new>
 #include <utility>
 
@@ -165,7 +166,7 @@ bool ConfigurationService::erase(const ConfigurationDocument document) {
 }
 
 bool ConfigurationService::reset() {
-  const std::lock_guard<std::mutex> guard(settings_lock_);
+  const std::lock_guard guard(settings_lock_);
   if (storage_ == nullptr || !status_.storage_available || !storage_->reset()) {
     return false;
   }
@@ -179,12 +180,12 @@ bool ConfigurationService::reset() {
 }
 
 DeviceSettings ConfigurationService::settings() const {
-  const std::lock_guard<std::mutex> guard(settings_lock_);
+  const std::lock_guard guard(settings_lock_);
   return settings_;
 }
 
 bool ConfigurationService::save_settings(const DeviceSettings& settings) {
-  const std::lock_guard<std::mutex> guard(settings_lock_);
+  const std::lock_guard guard(settings_lock_);
   if (settings_reset_ || storage_ == nullptr || !status_.storage_available) {
     return false;
   }

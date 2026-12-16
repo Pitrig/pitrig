@@ -3,7 +3,6 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
-#include <mutex>
 #include <optional>
 #include <span>
 #include <string_view>
@@ -14,6 +13,7 @@
 #include "device_settings.hpp"
 #include "display_panel.hpp"
 #include "display_rotation.hpp"
+#include "static_mutex.hpp"
 
 namespace pitrig::configuration {
 
@@ -161,8 +161,8 @@ class ConfigurationService {
   void load_settings();
 
   IConfigurationStorage* storage_{};
-  mutable std::mutex board_record_lock_;
-  mutable std::mutex settings_lock_;
+  mutable sync::StaticMutex board_record_lock_;
+  mutable sync::StaticMutex settings_lock_;
   bool settings_reset_{};
   FactoryPayloads factory_payloads_{};
   ValidationContext validation_profile_{};
