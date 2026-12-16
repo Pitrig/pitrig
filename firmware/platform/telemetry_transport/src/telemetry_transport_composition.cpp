@@ -2,60 +2,57 @@
 
 #include "application_configuration.hpp"
 #include "board_registry.hpp"
-#include "sdkconfig.h"
 #if !CONFIG_PITRIG_FACTORY_BOARD_GUITION_JC1060P470C
 #include "driver/uart.h"
-#include "uart_transport.hpp"
 #endif
-#if CONFIG_PITRIG_USB_SERIAL_JTAG_FALLBACK
-#include "usb_fallback_transport.hpp"
-#elif !CONFIG_PITRIG_FACTORY_BOARD_GUITION_ESP32_4848S040
-#include "usb_cdc_transport.hpp"
+#if !CONFIG_PITRIG_USB_SERIAL_JTAG_FALLBACK && !CONFIG_PITRIG_FACTORY_BOARD_GUITION_ESP32_4848S040
 #include "usb_gamepad.hpp"
 #endif
 
 namespace pitrig::transport {
-namespace {
-
-#if !CONFIG_PITRIG_FACTORY_BOARD_GUITION_JC1060P470C
-UartTransport g_uart;
-#endif
-#if CONFIG_PITRIG_USB_SERIAL_JTAG_FALLBACK
-UsbFallbackTransport g_usb;
-#elif !CONFIG_PITRIG_FACTORY_BOARD_GUITION_ESP32_4848S040
-UsbCdcTransport g_usb;
-#endif
-
-}
 
 ITransport* TelemetryComposition::select(
     const board_registry::BoardDefinition& board,
     const configuration::ApplicationConfiguration& configuration) {
-  usb_selected_ = false;
+  slot_.emplace<std::monostate>();
   switch (board_registry::telemetry_transport_id(board, configuration)) {
     case configuration::TelemetryTransportId::native_usb_cdc:
-#if !CONFIG_PITRIG_FACTORY_BOARD_GUITION_ESP32_4848S040
-      usb_selected_ = true;
-      return &g_usb;
-#else
-      break;
-#endif
+      return board.validation.native_usb_cdc_supported ? select_native_usb() : nullptr;
     case configuration::TelemetryTransportId::uart:
-#if !CONFIG_PITRIG_FACTORY_BOARD_GUITION_JC1060P470C
-      if (g_uart.configure({
-              .port = static_cast<uart_port_t>(configuration.telemetry_transport.uart.port),
-              .tx_pin = configuration.telemetry_transport.uart.tx_pin,
-              .rx_pin = configuration.telemetry_transport.uart.rx_pin,
-              .baud_rate = configuration.telemetry_transport.uart.baud_rate,
-              .silence_esp_logs = configuration.telemetry_transport.uart.silence_esp_logs,
-          })) {
-        return &g_uart;
-      }
-#endif
-      break;
+      return board.validation.uart_supported
+                 ? select_uart(configuration.telemetry_transport.uart)
+                 : nullptr;
     case configuration::TelemetryTransportId::board_default:
       break;
   }
+  return nullptr;
+}
+
+ITransport* TelemetryComposition::select_native_usb() {
+#if CONFIG_PITRIG_USB_SERIAL_JTAG_FALLBACK || !CONFIG_PITRIG_FACTORY_BOARD_GUITION_ESP32_4848S040
+  return &slot_.emplace<NativeUsbTransport>();
+#else
+  return nullptr;
+#endif
+}
+
+ITransport* TelemetryComposition::select_uart(
+    const configuration::UartTelemetryConfiguration& uart) {
+#if !CONFIG_PITRIG_FACTORY_BOARD_GUITION_JC1060P470C
+  UartTransport& transport = slot_.emplace<UartTransport>();
+  if (transport.configure({
+          .port = static_cast<uart_port_t>(uart.port),
+          .tx_pin = uart.tx_pin,
+          .rx_pin = uart.rx_pin,
+          .baud_rate = uart.baud_rate,
+          .silence_esp_logs = uart.silence_esp_logs,
+      })) {
+    return &transport;
+  }
+  slot_.emplace<std::monostate>();
+#else
+  (void)uart;
+#endif
   return nullptr;
 }
 
@@ -64,15 +61,7 @@ bool TelemetryComposition::send_gamepad_buttons(const std::uint32_t buttons) {
   (void)buttons;
   return false;
 #else
-  return usb_selected_ && usb_gamepad::send({.buttons = buttons});
-#endif
-}
-
-void TelemetryComposition::silence_logs() {
-#if CONFIG_PITRIG_USB_SERIAL_JTAG_FALLBACK
-  g_usb.silence_logs();
-#elif !CONFIG_PITRIG_FACTORY_BOARD_GUITION_JC1060P470C
-  g_uart.silence_logs();
+  return std::holds_alternative<UsbCdcTransport>(slot_) && usb_gamepad::send({.buttons = buttons});
 #endif
 }
 

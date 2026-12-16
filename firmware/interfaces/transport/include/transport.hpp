@@ -28,6 +28,7 @@ class ITransport {
   virtual bool start(DataHandler handler, void* context) = 0;
   virtual void stop() = 0;
   [[nodiscard]] virtual bool write(std::span<const std::uint8_t> data) = 0;
+  virtual void silence_logs() {}
 #if PITRIG_DEBUG
   [[nodiscard]] virtual Diagnostics diagnostics() const { return {}; }
 #endif

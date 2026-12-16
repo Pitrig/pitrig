@@ -279,7 +279,7 @@ void run() {
   }
   boot::start_panel_check(application, board, panel, touch);
   application.communication.mark_composed();
-  application.platform.telemetry_transport.silence_logs();
+  application.telemetry_transport->silence_logs();
   boot_guard::arm_stability_window();
 }
 

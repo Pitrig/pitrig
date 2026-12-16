@@ -31,7 +31,7 @@ class UsbSerialJtagTransport final : public ITransport {
   [[nodiscard]] Diagnostics diagnostics() const override;
 #endif
 
-  void silence_logs();
+  void silence_logs() override;
 
  private:
   static constexpr std::size_t kChunkSize = 512;

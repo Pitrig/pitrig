@@ -18,7 +18,7 @@ class UsbFallbackTransport final : public ITransport {
   [[nodiscard]] Diagnostics diagnostics() const override;
 #endif
 
-  void silence_logs();
+  void silence_logs() override;
 
  private:
   [[nodiscard]] ITransport* active();

@@ -505,7 +505,11 @@ platform composition owns and configures the concrete transport adapters
 supported by the selected board. The core receives only `ITransport` and uses
 no UART, USB CDC, ESP-IDF UART type, SimHub identifier, or protocol class; it
 owns the transport composition by value, so its translation units compile
-against those adapters' headers without naming anything in them.
+against those adapters' headers without naming anything in them. The
+composition holds one slot for the transports the build compiles and fills it
+at startup from the board's `uart_supported` and `native_usb_cdc_supported` and
+the configured link; what the core asks of the link later, such as silencing
+logs at the end of startup, goes through `ITransport`.
 
 Possible transports include:
 
@@ -675,6 +679,7 @@ The following rules should always be respected.
   graph sampler's one task and mutex, the guard that installs LVGL's glyph
   allocator once, TinyUSB's `active_transport` (its callbacks carry no context),
   the ws2812 RMT channel table, and `boot_guard`'s RTC record, which has to
-  outlive the reset it counts.
+  outlive the reset it counts. The link transports are not among them: the
+  core's transport composition holds the one the board selected.
 - Keep components small and focused.
 - Avoid introducing new abstractions unless they solve a demonstrated problem.
