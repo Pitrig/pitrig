@@ -1,6 +1,7 @@
 idf_component_register(
     SRCS "src/configuration_control.cpp"
          "src/configuration_control_commands.cpp"
+         "src/configuration_control_documents.cpp"
          "src/configuration_control_diagnostics.cpp"
          "src/configuration_control_info.cpp"
          "src/configuration_control_panel.cpp"

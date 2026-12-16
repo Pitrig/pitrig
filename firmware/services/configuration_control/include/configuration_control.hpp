@@ -61,6 +61,14 @@ class ConfigurationControl {
   void answer_while_busy(std::span<const std::uint8_t> line, transport::ITransport& reply);
   void send_info();
   void send_diagnostics();
+  void handle_get(std::span<const std::uint8_t> argument);
+  void handle_stored(std::span<const std::uint8_t> argument);
+  void handle_apply(std::span<const std::uint8_t> argument);
+  void handle_validate(std::span<const std::uint8_t> argument);
+  void handle_set(std::span<const std::uint8_t> argument);
+  void handle_reset_all();
+  void handle_reset(std::span<const std::uint8_t> argument);
+  void handle_reboot();
   void handle_panel(std::span<const std::uint8_t> argument);
   void handle_rotation(std::span<const std::uint8_t> argument);
   [[nodiscard]] bool await_composition();

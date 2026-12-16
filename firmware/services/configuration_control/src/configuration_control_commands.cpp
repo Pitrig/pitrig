@@ -4,7 +4,6 @@
 #include <cstring>
 #include <string_view>
 
-#include "boot_guard.hpp"
 #include "configuration_control.hpp"
 #include "control_protocol_generated.hpp"
 #include "transport.hpp"
@@ -12,19 +11,24 @@
 namespace pitrig::configuration {
 namespace {
 
+[[nodiscard]] bool starts_with(const std::span<const std::uint8_t> command,
+                               const std::string_view word) {
+  return command.size() >= word.size() && std::equal(word.begin(), word.end(), command.begin());
+}
+
+[[nodiscard]] bool is(const std::span<const std::uint8_t> command, const std::string_view word) {
+  return command.size() == word.size() && starts_with(command, word);
+}
+
 [[nodiscard]] bool changes_the_device(const std::span<const std::uint8_t> command) {
   constexpr std::array<std::string_view, 5> kWriting{"APPLY:", "SET:", "RESET", "PANEL:",
                                                      "ROTATION:"};
-  for (const std::string_view word : kWriting) {
-    if (command.size() >= word.size() && std::equal(word.begin(), word.end(), command.begin())) {
-      return true;
-    }
-  }
-  return false;
+  return std::any_of(kWriting.begin(), kWriting.end(),
+                     [command](const std::string_view word) { return starts_with(command, word); });
 }
 
 [[nodiscard]] bool names(const std::span<const std::uint8_t> command, const std::string_view word) {
-  return command.size() >= word.size() && std::equal(word.begin(), word.end(), command.begin()) &&
+  return starts_with(command, word) &&
          (command.size() == word.size() || command[word.size()] == ':');
 }
 
@@ -33,12 +37,11 @@ namespace {
 void ConfigurationControl::handle(const std::span<const std::uint8_t> line) {
   const std::span<const std::uint8_t> command = line.subspan(protocol::kControlPrefix.size());
 
-  if (command.size() == 4 && std::equal(command.begin(), command.end(), "INFO")) {
+  if (is(command, "INFO")) {
     send_info();
     return;
   }
-
-  if (command.size() == 4 && std::equal(command.begin(), command.end(), "DIAG")) {
+  if (is(command, "DIAG")) {
     send_diagnostics();
     return;
   }
@@ -53,133 +56,38 @@ void ConfigurationControl::handle(const std::span<const std::uint8_t> line) {
     written_.store(true, std::memory_order_release);
   }
 
-  ConfigurationDocument document{};
-  std::span<const std::uint8_t> payload{};
-
   constexpr std::string_view kGet = "GET:";
-  if (command.size() >= kGet.size() && std::equal(kGet.begin(), kGet.end(), command.begin())) {
-    if (take_document(command.subspan(kGet.size()), false, document, payload)) {
-      (void)send_payload(document, service_->current_payload(document));
-    }
-    return;
-  }
-
   constexpr std::string_view kStored = "STORED:";
-  if (command.size() >= kStored.size() &&
-      std::equal(kStored.begin(), kStored.end(), command.begin())) {
-    if (take_document(command.subspan(kStored.size()), false, document, payload)) {
-      const ConfigurationService::StoredPayload stored = service_->stored_payload(document);
-      if (!stored.readable) {
-        (void)send_text(PITRIG_CONTROL_PREFIX "ERR:storage\n");
-      } else {
-        (void)send_stored(document, stored);
-      }
-    }
-    return;
-  }
-
   constexpr std::string_view kApply = "APPLY:";
-  if (command.size() >= kApply.size() &&
-      std::equal(kApply.begin(), kApply.end(), command.begin())) {
-    if (!take_document(command.subspan(kApply.size()), true, document, payload)) {
-      return;
-    }
-    if (apply_handler_ == nullptr) {
-      (void)send_text(PITRIG_CONTROL_PREFIX "ERR:unsupported\n");
-      return;
-    }
-    const ValidationFailure failure = apply_handler_(document, payload, apply_context_);
-    if (!failure.ok()) {
-      (void)send_error(failure);
-      return;
-    }
-    (void)send_document_reply(PITRIG_CONTROL_PREFIX "OK:APPLIED", document, nullptr);
-    return;
-  }
-
   constexpr std::string_view kValidate = "VALIDATE:";
-  if (command.size() >= kValidate.size() &&
-      std::equal(kValidate.begin(), kValidate.end(), command.begin())) {
-    if (!take_document(command.subspan(kValidate.size()), true, document, payload)) {
-      return;
-    }
-    const ValidationFailure failure = service_->validate_payload(document, payload);
-    if (!failure.ok()) {
-      (void)send_error(failure);
-      return;
-    }
-    (void)send_document_reply(PITRIG_CONTROL_PREFIX "OK:VALID", document, nullptr);
-    return;
-  }
-
   constexpr std::string_view kSet = "SET:";
-  if (command.size() >= kSet.size() && std::equal(kSet.begin(), kSet.end(), command.begin())) {
-    if (!take_document(command.subspan(kSet.size()), true, document, payload)) {
-      return;
-    }
-    const ConfigurationService::SaveOutcome outcome = service_->save(document, payload);
-    if (outcome.storage_failed) {
-      (void)send_text(PITRIG_CONTROL_PREFIX "ERR:storage\n");
-      return;
-    }
-    if (!outcome.failure.ok()) {
-      (void)send_error(outcome.failure);
-      return;
-    }
-    boot_guard::clear_failures();
-    (void)send_document_reply(PITRIG_CONTROL_PREFIX "OK:SAVED", document,
-                              configuration_document_reboot_required(document)
-                                  ? "reboot_required=1"
-                                  : "reboot_required=0");
-    return;
-  }
-
-  if (command.size() == 5 && std::equal(command.begin(), command.end(), "RESET")) {
-    if (service_->reset()) {
-      boot_guard::clear_failures();
-      (void)send_text(PITRIG_CONTROL_PREFIX "OK:RESET:reboot_required=1\n");
-    } else {
-      (void)send_text(PITRIG_CONTROL_PREFIX "ERR:storage\n");
-    }
-    return;
-  }
-
   constexpr std::string_view kResetOne = "RESET:";
-  if (command.size() >= kResetOne.size() &&
-      std::equal(kResetOne.begin(), kResetOne.end(), command.begin())) {
-    if (!take_document(command.subspan(kResetOne.size()), false, document, payload)) {
-      return;
-    }
-    if (!service_->erase(document)) {
-      (void)send_text(PITRIG_CONTROL_PREFIX "ERR:storage\n");
-      return;
-    }
-    boot_guard::clear_failures();
-    (void)send_document_reply(PITRIG_CONTROL_PREFIX "OK:RESET", document, "reboot_required=1");
-    return;
-  }
-
-  if (command.size() == 6 && std::equal(command.begin(), command.end(), "REBOOT")) {
-    (void)send_text(PITRIG_CONTROL_PREFIX "OK:REBOOTING\n");
-    if (reboot_handler_ != nullptr) {
-      reboot_handler_(reboot_context_);
-    }
-    return;
-  }
-
   constexpr std::string_view kPanel = "PANEL";
-  if (names(command, kPanel)) {
-    handle_panel(command.subspan(kPanel.size()));
-    return;
-  }
-
   constexpr std::string_view kRotation = "ROTATION";
-  if (names(command, kRotation)) {
-    handle_rotation(command.subspan(kRotation.size()));
-    return;
-  }
 
-  (void)send_text(PITRIG_CONTROL_PREFIX "ERR:unknown_command\n");
+  if (starts_with(command, kGet)) {
+    handle_get(command.subspan(kGet.size()));
+  } else if (starts_with(command, kStored)) {
+    handle_stored(command.subspan(kStored.size()));
+  } else if (starts_with(command, kApply)) {
+    handle_apply(command.subspan(kApply.size()));
+  } else if (starts_with(command, kValidate)) {
+    handle_validate(command.subspan(kValidate.size()));
+  } else if (starts_with(command, kSet)) {
+    handle_set(command.subspan(kSet.size()));
+  } else if (is(command, "RESET")) {
+    handle_reset_all();
+  } else if (starts_with(command, kResetOne)) {
+    handle_reset(command.subspan(kResetOne.size()));
+  } else if (is(command, "REBOOT")) {
+    handle_reboot();
+  } else if (names(command, kPanel)) {
+    handle_panel(command.subspan(kPanel.size()));
+  } else if (names(command, kRotation)) {
+    handle_rotation(command.subspan(kRotation.size()));
+  } else {
+    (void)send_text(PITRIG_CONTROL_PREFIX "ERR:unknown_command\n");
+  }
 }
 
 bool ConfigurationControl::take_document(const std::span<const std::uint8_t> argument,
