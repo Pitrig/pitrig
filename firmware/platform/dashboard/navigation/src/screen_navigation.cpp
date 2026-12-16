@@ -106,11 +106,11 @@ void Controller::show_layers(const std::size_t index) const {
     const LayerView& view = layers_[layer];
     const bool shown = index < view.x.size() && ((view.screens >> index) & 1U) != 0;
     if (!shown) {
-      lv_obj_add_flag(view.root, LV_OBJ_FLAG_HIDDEN);
+      lv_obj_set_hidden(view.root, true);
       continue;
     }
     lv_obj_set_pos(view.root, view.x[index], view.y[index]);
-    lv_obj_remove_flag(view.root, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_set_hidden(view.root, false);
   }
 }
 
