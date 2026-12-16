@@ -279,7 +279,9 @@ Three exist:
 - Touch Input
 - LED
 
-Buttons and encoders are still owed. The LED component owns the lamp buffer, the
+Buttons and encoders are still owed. The LED driver owns the bytes it sends, one
+buffer per open output that it sizes and places for its channel. The LED component
+owns the lamp buffer, the
 colour order each chip family reads, the gamma table, the brightness scaling and
 the current clamp, the mapping from a matrix cell to its place in the chain, and
 the four compiled bitmap faces a matrix draws text with. Gamma and brightness are

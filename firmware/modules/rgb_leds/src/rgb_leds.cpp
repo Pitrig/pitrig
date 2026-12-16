@@ -74,15 +74,10 @@ bool RgbLeds::reserve_stores() {
 
 bool RgbLeds::reserve_frames(const configuration::ApplicationConfiguration& configuration) {
   working_bytes_ = 0;
-  wire_bytes_ = 0;
   for (std::size_t index = 0; index < configuration.device_count; ++index) {
-    const configuration::HardwareDeviceConfiguration& device = configuration.hardware[index];
-
-    const std::size_t lamps = lamps_of(device);
-    working_bytes_ += led::working_bytes(lamps);
-    wire_bytes_ += led::wire_bytes(lamps, chip_of(device.chip));
+    working_bytes_ += led::working_bytes(lamps_of(configuration.hardware[index]));
   }
-  if (working_bytes_ == 0 || wire_bytes_ == 0) {
+  if (working_bytes_ == 0) {
     return false;
   }
   if (working_bytes_ > working_capacity_) {
@@ -92,21 +87,14 @@ bool RgbLeds::reserve_frames(const configuration::ApplicationConfiguration& conf
     residual_ = static_cast<std::uint8_t*>(allocate(working_bytes_));
     working_capacity_ = working_bytes_;
   }
-  if (wire_bytes_ > wire_capacity_) {
-    heap_caps_free(wire_);
-    wire_ = static_cast<std::uint8_t*>(
-        heap_caps_calloc(wire_bytes_, 1, MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA));
-    wire_capacity_ = wire_bytes_;
-  }
-  if (working_ == nullptr || shadow_ == nullptr || residual_ == nullptr || wire_ == nullptr) {
-    log::error(kLedTag, "No memory for %u lamp frames", static_cast<unsigned>(wire_bytes_));
+  if (working_ == nullptr || shadow_ == nullptr || residual_ == nullptr) {
+    log::error(kLedTag, "No memory for %u lamp frames", static_cast<unsigned>(working_bytes_));
     release_frames();
     return false;
   }
   std::fill_n(working_, working_bytes_, 0);
   std::fill_n(shadow_, working_bytes_, 0);
   std::fill_n(residual_, working_bytes_, 0);
-  std::fill_n(wire_, wire_bytes_, 0);
   return true;
 }
 
@@ -114,13 +102,10 @@ void RgbLeds::release_frames() {
   heap_caps_free(working_);
   heap_caps_free(shadow_);
   heap_caps_free(residual_);
-  heap_caps_free(wire_);
   working_ = nullptr;
   shadow_ = nullptr;
   residual_ = nullptr;
-  wire_ = nullptr;
   working_capacity_ = 0;
-  wire_capacity_ = 0;
 }
 
 void RgbLeds::on_led_control(const events::Event& event, void* const context) {
@@ -144,7 +129,6 @@ bool RgbLeds::start(events::EventBus& event_bus, const telemetry::ITelemetryRegi
   }
   teardown();
   std::size_t working_used = 0;
-  std::size_t wire_used = 0;
   if (!reserve_stores() || !reserve_frames(configuration) || !reserve_task()) {
     return false;
   }
@@ -163,20 +147,17 @@ bool RgbLeds::start(events::EventBus& event_bus, const telemetry::ITelemetryRegi
     const std::size_t lamps = lamps_of(device);
     const led::driver::Chip chip = chip_of(device.chip);
     const std::size_t working_size = led::working_bytes(lamps);
-    const std::size_t wire_size = led::wire_bytes(lamps, chip);
     const led::driver::Configuration config{.pin = device.pin, .chip = chip, .lamps = lamps};
     const std::size_t slot = output_count_;
     if (lamps == 0 || working_used + working_size > working_bytes_ ||
-        wire_used + wire_size > wire_bytes_ ||
         !outputs_[slot].open(driver, config, {working_ + working_used, working_size},
-                             {wire_ + wire_used, wire_size}, {shadow_ + working_used, working_size},
+                             {shadow_ + working_used, working_size},
                              {residual_ + working_used, working_size})) {
       log::error(kLedTag, "Output on pin %d did not come up", device.pin);
       teardown();
       return false;
     }
     working_used += working_size;
-    wire_used += wire_size;
     devices_[slot] = &device;
     geometry_[slot] = geometry;
     quiet_frames_[slot] = 0;

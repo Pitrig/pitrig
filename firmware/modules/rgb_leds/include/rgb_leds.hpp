@@ -83,11 +83,8 @@ class RgbLeds final {
   std::uint8_t* working_{};
   std::uint8_t* shadow_{};
   std::uint8_t* residual_{};
-  std::uint8_t* wire_{};
   std::size_t working_bytes_{};
-  std::size_t wire_bytes_{};
   std::size_t working_capacity_{};
-  std::size_t wire_capacity_{};
 
   events::EventBus* event_bus_{};
   events::Subscription control_subscription_{};

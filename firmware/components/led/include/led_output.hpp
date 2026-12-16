@@ -63,8 +63,7 @@ class Output final {
   Output& operator=(const Output&) = delete;
 
   [[nodiscard]] bool open(const driver::Driver& driver, const driver::Configuration& configuration,
-                          std::span<std::uint8_t> working, std::span<std::uint8_t> wire,
-                          std::span<std::uint8_t> shadow = {},
+                          std::span<std::uint8_t> working, std::span<std::uint8_t> shadow = {},
                           std::span<std::uint8_t> residual = {});
   void close();
 

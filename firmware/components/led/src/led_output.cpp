@@ -81,18 +81,21 @@ std::size_t wire_bytes(const std::size_t lamps, const driver::Chip chip) {
 Output::~Output() { close(); }
 
 bool Output::open(const driver::Driver& driver, const driver::Configuration& configuration,
-                  const std::span<std::uint8_t> working, const std::span<std::uint8_t> wire,
-                  const std::span<std::uint8_t> shadow, const std::span<std::uint8_t> residual) {
+                  const std::span<std::uint8_t> working, const std::span<std::uint8_t> shadow,
+                  const std::span<std::uint8_t> residual) {
   close();
   const std::size_t working_size = working_bytes(configuration.lamps);
   if (configuration.lamps == 0 || working.size() < working_size ||
-      wire.size() < wire_bytes(configuration.lamps, configuration.chip) ||
       (!shadow.empty() && shadow.size() < working_size) ||
       (!residual.empty() && residual.size() < working_size)) {
     return false;
   }
   const driver::Handle handle = driver.open(configuration);
   if (!handle.valid()) {
+    return false;
+  }
+  if (handle.wire.size() < wire_bytes(configuration.lamps, configuration.chip)) {
+    driver.close(handle);
     return false;
   }
   driver_ = &driver;
@@ -103,7 +106,7 @@ bool Output::open(const driver::Driver& driver, const driver::Configuration& con
   shadow_ = shadow.empty() ? std::span<std::uint8_t>{} : shadow.first(working_bytes(lamps_));
   residual_ = residual.empty() ? std::span<std::uint8_t>{} : residual.first(working_bytes(lamps_));
   std::fill(residual_.begin(), residual_.end(), kResidualCentre);
-  wire_ = wire.first(wire_bytes(lamps_, chip_));
+  wire_ = handle.wire.first(wire_bytes(lamps_, chip_));
   clear();
   return true;
 }
