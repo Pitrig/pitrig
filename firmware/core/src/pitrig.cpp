@@ -129,13 +129,17 @@ bool compose(Application& application, const board_registry::BoardDefinition& bo
       !application.services.track_map.start()) {
     log::error(kTag, "Track map storage is unavailable");
   }
-  controls::DashboardTarget* const dashboard =
-      application.display != nullptr ? dashboard_composition::control_target() : nullptr;
-  if (!module_composition::start(application.modules, application.services.event_bus,
-                                 application.services.telemetry_registry,
-                                 application.services.telemetry_state, board.led,
-                                 application.services.configuration, dashboard,
-                                 &application.keys, configuration)) {
+  const module_composition::Services services{
+      .event_bus = &application.services.event_bus,
+      .registry = &application.services.telemetry_registry,
+      .reader = &application.services.telemetry_state,
+      .led_driver = board.led,
+      .settings = &application.services.configuration,
+      .dashboard =
+          application.display != nullptr ? dashboard_composition::control_target() : nullptr,
+      .keys = &application.keys,
+  };
+  if (!module_composition::start(application.modules, services, configuration)) {
     log::error(kTag, "One or more configured modules failed to start");
   }
   if (application.display == nullptr) {

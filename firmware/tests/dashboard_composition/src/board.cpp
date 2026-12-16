@@ -27,31 +27,6 @@ void submit(const telemetry::TelemetryUpdate& update, void* const context) {
   static_cast<telemetry::TelemetryProvider*>(context)->submit(update);
 }
 
-[[nodiscard]] bool shared_fields_unchanged(const configuration::DashboardConfiguration& previous,
-                                           const configuration::DashboardConfiguration& candidate) {
-  for (std::size_t index = 0; index < candidate.field_count; ++index) {
-    const configuration::TelemetryFieldEntry& field = candidate.fields[index];
-    for (std::size_t earlier = 0; earlier < previous.field_count; ++earlier) {
-      const configuration::TelemetryFieldEntry& known = previous.fields[earlier];
-      if (configuration::text_view(known.wire) == configuration::text_view(field.wire) &&
-          !configuration::same_telemetry_field(known, field)) {
-        return false;
-      }
-    }
-  }
-  return true;
-}
-
-[[nodiscard]] bool rebinds_all(const configuration::ApplicationConfiguration& previous,
-                               const configuration::ApplicationConfiguration& candidate) {
-  return module_composition::lap_timer_used(previous) !=
-             module_composition::lap_timer_used(candidate) ||
-         previous.dashboard.smoothing != candidate.dashboard.smoothing ||
-         !shared_fields_unchanged(previous.dashboard, candidate.dashboard) ||
-         !configuration::same_label_sets(previous.dashboard, candidate.dashboard) ||
-         !configuration::same_unit_sets(previous.dashboard, candidate.dashboard);
-}
-
 }
 
 std::uint32_t lvgl_milliseconds() { return lvgl_clock.load(); }
@@ -157,9 +132,15 @@ std::string Board::compose() {
   if (target == nullptr) {
     return "the controls target did not start";
   }
-  if (!module_composition::start(modules_, event_bus_, telemetry_registry_, telemetry_state_,
-                                 nullptr, *configuration_, target, &keys_,
-                                 configuration_->current())) {
+  const module_composition::Services services{
+      .event_bus = &event_bus_,
+      .registry = &telemetry_registry_,
+      .reader = &telemetry_state_,
+      .settings = &*configuration_,
+      .dashboard = target,
+      .keys = &keys_,
+  };
+  if (!module_composition::start(modules_, services, configuration_->current())) {
     return "one or more configured modules failed to start";
   }
   if (!composition::create(display_, configuration_->current(), modules_, composition::instance(),
@@ -203,13 +184,11 @@ std::string Board::apply(const configuration::ConfigurationDocument document,
 std::string Board::recompose(const configuration::ApplicationConfiguration& previous,
                              const configuration::ApplicationConfiguration& candidate) {
   rebuilt_ = false;
-  if (!rebinds_all(previous, candidate) &&
+  if (!composition::rebinds_all(previous, candidate) &&
       composition::images_loaded(candidate, composition::instance()) &&
       composition::apply_incremental(previous, candidate, composition::instance())) {
     composition::dismiss_startup_screen(candidate, false);
-    if (!module_composition::controls_current(modules_, candidate)) {
-      (void)module_composition::restart(modules_, module_composition::Module::controls, candidate);
-    }
+    (void)module_composition::after_dashboard(modules_, candidate, false);
     return {};
   }
   composition::destroy(composition::instance());
@@ -217,9 +196,7 @@ std::string Board::recompose(const configuration::ApplicationConfiguration& prev
   if (screen_change() != ScreenChange::none) {
     return "a screen change still points at the released screens";
   }
-  if (module_composition::lap_timer_used(previous) !=
-          module_composition::lap_timer_used(candidate) &&
-      !module_composition::restart(modules_, module_composition::Module::lap_timer, candidate)) {
+  if (!module_composition::before_dashboard(modules_, previous, candidate)) {
     return "the lap timer did not restart";
   }
   if (image_assets_.package_readable()) {
@@ -236,7 +213,7 @@ std::string Board::recompose(const configuration::ApplicationConfiguration& prev
     return "invalid_dashboard";
   }
   composition::dismiss_startup_screen(candidate, false);
-  (void)module_composition::restart(modules_, module_composition::Module::controls, candidate);
+  (void)module_composition::after_dashboard(modules_, candidate, true);
   return {};
 }
 

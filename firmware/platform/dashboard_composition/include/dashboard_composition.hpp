@@ -95,6 +95,9 @@ using PanelCheckPostpone = bool (*)(void* context);
 [[nodiscard]] bool fonts_available(const configuration::ApplicationConfiguration& configuration,
                                    const Dashboard& dashboard);
 
+[[nodiscard]] bool rebinds_all(const configuration::ApplicationConfiguration& previous,
+                               const configuration::ApplicationConfiguration& candidate);
+
 [[nodiscard]] bool apply_incremental(const configuration::ApplicationConfiguration& previous,
                                      const configuration::ApplicationConfiguration& next,
                                      Dashboard& dashboard);

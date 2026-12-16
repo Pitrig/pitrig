@@ -256,6 +256,11 @@ pointers and explicit contexts; a module composition registers the available
 implementations, configuration selects which are enabled, and a separate
 dashboard composition owns the LVGL views and binds them to module and
 telemetry readers. The manager performs no allocation or name-based lookup.
+The core hands the module composition what the modules use once, as
+`module_composition::Services`, and holds no rule about any one module: an
+apply calls `apply_modules`, or `before_dashboard` and `after_dashboard` around
+the dashboard's rebuild, and those decide what restarts;
+`dashboard_composition::rebinds_all` decides whether the dashboard rebuilds.
 
 ---
 

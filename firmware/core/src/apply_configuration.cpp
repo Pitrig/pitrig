@@ -61,33 +61,6 @@ void revert(Application& application, configuration::ConfigurationService& servi
   follow_swap(application, rejected);
 }
 
-[[nodiscard]] bool shared_fields_unchanged(const configuration::DashboardConfiguration& previous,
-                                           const configuration::DashboardConfiguration& candidate) {
-  for (std::size_t index = 0; index < candidate.field_count; ++index) {
-    const configuration::TelemetryFieldEntry& field = candidate.fields[index];
-    for (std::size_t earlier = 0; earlier < previous.field_count; ++earlier) {
-      const configuration::TelemetryFieldEntry& known = previous.fields[earlier];
-      if (configuration::text_view(known.wire) == configuration::text_view(field.wire) &&
-          !configuration::same_telemetry_field(known, field)) {
-        return false;
-      }
-    }
-  }
-  return true;
-}
-
-bool restart_module(Application& application, const module_composition::Module module) {
-  return module_composition::restart(application.modules, module,
-                                     application.services.configuration.current());
-}
-
-void refresh_controls(Application& application,
-                      const configuration::ApplicationConfiguration& candidate) {
-  if (!module_composition::controls_current(application.modules, candidate)) {
-    (void)restart_module(application, module_composition::Module::controls);
-  }
-}
-
 bool create_dashboard(Application& application) {
   const configuration::ApplicationConfiguration& configuration =
       application.services.configuration.current();
@@ -112,13 +85,12 @@ bool create_dashboard(Application& application) {
 
 configuration::ValidationFailure apply_modules_document(
     Application& application, configuration::ConfigurationService& service) {
-  if (restart_module(application, module_composition::Module::rgb_leds)) {
-    refresh_controls(application, service.current());
+  if (module_composition::apply_modules(application.modules, service.current())) {
     return {};
   }
   log::error(kTag, "Applying peripherals failed; restoring the previous ones");
   revert(application, service);
-  (void)restart_module(application, module_composition::Module::rgb_leds);
+  (void)module_composition::apply_modules(application.modules, service.current());
   return {.error = configuration::ValidationError::invalid_hardware};
 }
 
@@ -126,41 +98,32 @@ configuration::ValidationFailure apply_dashboard_document(
     Application& application, configuration::ConfigurationService& service,
     const configuration::ApplicationConfiguration& previous,
     const configuration::ApplicationConfiguration& candidate) {
+  module_composition::Modules& modules = application.modules;
   if (application.display == nullptr) {
-    refresh_controls(application, candidate);
+    (void)module_composition::after_dashboard(modules, candidate, false);
     return {};
   }
-  const bool modules_change =
-      module_composition::lap_timer_used(previous) != module_composition::lap_timer_used(candidate);
-  const bool rebinds_all =
-      modules_change || previous.dashboard.smoothing != candidate.dashboard.smoothing ||
-      !shared_fields_unchanged(previous.dashboard, candidate.dashboard) ||
-      !configuration::same_label_sets(previous.dashboard, candidate.dashboard) ||
-      !configuration::same_unit_sets(previous.dashboard, candidate.dashboard);
-  if (!rebinds_all &&
+  if (!dashboard_composition::rebinds_all(previous, candidate) &&
       dashboard_composition::images_loaded(candidate, dashboard_composition::instance()) &&
       dashboard_composition::apply_incremental(previous, candidate,
                                                dashboard_composition::instance())) {
     dashboard_composition::dismiss_startup_screen(candidate, false);
-    refresh_controls(application, candidate);
+    (void)module_composition::after_dashboard(modules, candidate, false);
     return {};
   }
   dashboard_composition::destroy(dashboard_composition::instance());
-  const bool modules_started =
-      !modules_change || restart_module(application, module_composition::Module::lap_timer);
+  const bool modules_started = module_composition::before_dashboard(modules, previous, candidate);
   if (create_dashboard(application) && modules_started) {
-    dashboard_composition::dismiss_startup_screen(service.current(), false);
-    (void)restart_module(application, module_composition::Module::controls);
+    dashboard_composition::dismiss_startup_screen(candidate, false);
+    (void)module_composition::after_dashboard(modules, candidate, true);
     return {};
   }
   log::error(kTag, "Applying configuration failed; restoring the previous one");
   revert(application, service);
   dashboard_composition::destroy(dashboard_composition::instance());
-  if (modules_change) {
-    (void)restart_module(application, module_composition::Module::lap_timer);
-  }
+  (void)module_composition::before_dashboard(modules, candidate, previous);
   (void)create_dashboard(application);
-  (void)restart_module(application, module_composition::Module::controls);
+  (void)module_composition::after_dashboard(modules, previous, true);
   return {.error = configuration::ValidationError::invalid_dashboard};
 }
 

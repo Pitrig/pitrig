@@ -3,7 +3,6 @@
 #include "application_configuration.hpp"
 #include "event_bus.hpp"
 #include "logger.hpp"
-#include "pitrig_features.hpp"
 #include "telemetry_registry.hpp"
 
 namespace pitrig::module_composition {
@@ -11,80 +10,76 @@ namespace {
 
 constexpr char kTag[] = "modules";
 
+enum class Module : std::size_t {
+  lap_timer,
+  rgb_leds,
+  controls,
+};
+
+[[nodiscard]] Modules& modules_of(void* const context) { return *static_cast<Modules*>(context); }
+
 bool start_lap_timer(void* const context) {
-  auto& binding = *static_cast<Modules::LapTimerBinding*>(context);
-  if (binding.module == nullptr || binding.event_bus == nullptr || binding.telemetry == nullptr ||
-      binding.started == nullptr) {
-    return false;
-  }
-  *binding.started = binding.module->start(*binding.event_bus, *binding.telemetry, binding.handle);
-  if (!*binding.started) {
+  Modules& modules = modules_of(context);
+  const Services& services = modules.services;
+  modules.lap_timer_started =
+      services.event_bus != nullptr && services.reader != nullptr &&
+      modules.lap_timer.start(*services.event_bus, *services.reader, modules.lap_time);
+  if (!modules.lap_timer_started) {
     log::error(kTag, "Failed to subscribe Lap Timer to telemetry");
   }
-  return *binding.started;
+  return modules.lap_timer_started;
 }
 
 void stop_lap_timer(void* const context) {
-  auto& binding = *static_cast<Modules::LapTimerBinding*>(context);
-  if (binding.module != nullptr) {
-    binding.module->stop();
-  }
-  if (binding.started != nullptr) {
-    *binding.started = false;
-  }
+  Modules& modules = modules_of(context);
+  modules.lap_timer.stop();
+  modules.lap_timer_started = false;
 }
 
 bool start_rgb_leds(void* const context) {
-  auto& binding = *static_cast<Modules::RgbLedsBinding*>(context);
-  if (binding.module == nullptr || binding.event_bus == nullptr || binding.registry == nullptr ||
-      binding.telemetry == nullptr || binding.driver == nullptr ||
-      binding.configuration == nullptr || binding.started == nullptr) {
+  Modules& modules = modules_of(context);
+  const Services& services = modules.services;
+  if (services.event_bus == nullptr || services.registry == nullptr ||
+      services.reader == nullptr || services.led_driver == nullptr ||
+      modules.configuration == nullptr) {
     return false;
   }
-  *binding.started =
-      binding.module->start(*binding.event_bus, *binding.registry, *binding.telemetry,
-                            *binding.driver, *binding.configuration);
-  if (!*binding.started) {
+  modules.rgb_leds_started =
+      modules.rgb_leds.start(*services.event_bus, *services.registry, *services.reader,
+                             *services.led_driver, *modules.configuration);
+  if (!modules.rgb_leds_started) {
     log::error(kTag, "No addressable LED output came up");
   }
-  return *binding.started;
+  return modules.rgb_leds_started;
 }
 
 void stop_rgb_leds(void* const context) {
-  auto& binding = *static_cast<Modules::RgbLedsBinding*>(context);
-  if (binding.module != nullptr) {
-    binding.module->stop();
-  }
-  if (binding.started != nullptr) {
-    *binding.started = false;
-  }
+  Modules& modules = modules_of(context);
+  modules.rgb_leds.stop();
+  modules.rgb_leds_started = false;
 }
 
 bool start_controls(void* const context) {
-  auto& binding = *static_cast<Modules::ControlsBinding*>(context);
-  if (binding.module == nullptr || binding.event_bus == nullptr || binding.registry == nullptr ||
-      binding.telemetry == nullptr || binding.settings == nullptr ||
-      binding.configuration == nullptr || binding.started == nullptr) {
+  Modules& modules = modules_of(context);
+  const Services& services = modules.services;
+  if (services.event_bus == nullptr || services.registry == nullptr ||
+      services.reader == nullptr || services.settings == nullptr ||
+      modules.configuration == nullptr) {
     return false;
   }
-  *binding.started =
-      binding.module->start(*binding.event_bus, *binding.registry, *binding.telemetry,
-                            *binding.settings, binding.dashboard, binding.keys,
-                            *binding.configuration);
-  if (!*binding.started) {
+  modules.controls_started = modules.controls.start(
+      *services.event_bus, *services.registry, *services.reader, *services.settings,
+      services.dashboard, services.keys, *modules.configuration);
+  if (!modules.controls_started) {
     log::error(kTag, "Button controls did not start");
   }
-  return *binding.started;
+  return modules.controls_started;
 }
 
 void stop_controls(void* const context) {
-  auto& binding = *static_cast<Modules::ControlsBinding*>(context);
-  if (binding.module != nullptr) {
-    binding.module->stop();
-  }
-  if (binding.started != nullptr) {
-    *binding.started = false;
-  }
+  Modules& modules = modules_of(context);
+  modules.controls.stop();
+  modules.controls_started = false;
 }
 
 [[nodiscard]] bool has_rgb_output(const configuration::ApplicationConfiguration& configuration) {
@@ -101,6 +96,32 @@ template <typename Source>
   return false;
 }
 
+[[nodiscard]] bool enabled_for(const Modules& modules, const Module module,
+                               const configuration::ApplicationConfiguration& configuration) {
+  switch (module) {
+    case Module::lap_timer:
+      return lap_timer_used(configuration);
+    case Module::rgb_leds:
+      return modules.services.led_driver != nullptr && has_rgb_output(configuration);
+    case Module::controls:
+      return controls::used(configuration);
+  }
+  return false;
+}
+
+[[nodiscard]] bool restart(Modules& modules, const Module module,
+                           const configuration::ApplicationConfiguration& configuration) {
+  modules.configuration = &configuration;
+  return modules.manager.restart_at(static_cast<std::size_t>(module),
+                                    enabled_for(modules, module, configuration));
+}
+
+[[nodiscard]] bool controls_current(const Modules& modules,
+                                    const configuration::ApplicationConfiguration& configuration) {
+  return modules.services.registry != nullptr &&
+         modules.controls.plan_matches(*modules.services.registry, configuration);
+}
+
 }
 
 bool lap_timer_used(const configuration::ApplicationConfiguration& configuration) {
@@ -111,96 +132,67 @@ bool lap_timer_used(const configuration::ApplicationConfiguration& configuration
   return used;
 }
 
-bool start(Modules& modules, events::EventBus& event_bus,
-           const telemetry::ITelemetryRegistry& telemetry_registry,
-           const telemetry::ITelemetryReader& telemetry,
-           const led::driver::Driver* const led_driver,
-           configuration::ConfigurationService& settings,
-           controls::DashboardTarget* const dashboard, const keys::Keys* const keys,
+bool start(Modules& modules, const Services& services,
            const configuration::ApplicationConfiguration& configuration) {
-  static_assert(static_cast<std::size_t>(Module::lap_timer) == 0);
-  static_assert(static_cast<std::size_t>(Module::rgb_leds) == 1);
-  static_assert(static_cast<std::size_t>(Module::controls) == 2);
   modules.manager.clear();
+  modules.services = services;
+  modules.configuration = &configuration;
   modules.lap_timer_started = false;
   modules.rgb_leds_started = false;
   modules.controls_started = false;
-  modules.lap_timer_binding = {
-      .module = &modules.lap_timer,
-      .event_bus = &event_bus,
-      .telemetry = &telemetry,
-      .handle = telemetry_registry.resolve(telemetry::system_fields::kSessionLapCurrentTime.wire),
-      .started = &modules.lap_timer_started,
+  modules.lap_time =
+      services.registry == nullptr
+          ? telemetry::Handle{}
+          : services.registry->resolve(telemetry::system_fields::kSessionLapCurrentTime.wire);
+  static_assert(static_cast<std::size_t>(Module::lap_timer) == 0);
+  static_assert(static_cast<std::size_t>(Module::rgb_leds) == 1);
+  static_assert(static_cast<std::size_t>(Module::controls) == 2);
+  const modules::Descriptor descriptors[] = {
+      {.enabled = enabled_for(modules, Module::lap_timer, configuration),
+       .start = &start_lap_timer,
+       .stop = &stop_lap_timer,
+       .context = &modules},
+      {.enabled = enabled_for(modules, Module::rgb_leds, configuration),
+       .start = &start_rgb_leds,
+       .stop = &stop_rgb_leds,
+       .context = &modules},
+      {.enabled = enabled_for(modules, Module::controls, configuration),
+       .start = &start_controls,
+       .stop = &stop_controls,
+       .context = &modules},
   };
-  const bool registered = modules.manager.add({
-      .enabled = lap_timer_used(configuration),
-      .start = &start_lap_timer,
-      .stop = &stop_lap_timer,
-      .context = &modules.lap_timer_binding,
-  });
-  modules.rgb_leds_binding = {
-      .module = &modules.rgb_leds,
-      .event_bus = &event_bus,
-      .registry = &telemetry_registry,
-      .telemetry = &telemetry,
-      .driver = led_driver,
-      .configuration = &configuration,
-      .started = &modules.rgb_leds_started,
-  };
-  const bool leds_registered = modules.manager.add({
-      .enabled = led_driver != nullptr && has_rgb_output(configuration),
-      .start = &start_rgb_leds,
-      .stop = &stop_rgb_leds,
-      .context = &modules.rgb_leds_binding,
-  });
-  modules.controls_binding = {
-      .module = &modules.controls,
-      .event_bus = &event_bus,
-      .registry = &telemetry_registry,
-      .telemetry = &telemetry,
-      .settings = &settings,
-      .dashboard = dashboard,
-      .keys = keys,
-      .configuration = &configuration,
-      .started = &modules.controls_started,
-  };
-  const bool controls_registered = modules.manager.add({
-      .enabled = controls::used(configuration),
-      .start = &start_controls,
-      .stop = &stop_controls,
-      .context = &modules.controls_binding,
-  });
-  if (!registered || !leds_registered || !controls_registered) {
-    modules.manager.clear();
-    log::error(kTag, "Failed to register configured modules");
-    return false;
+  for (const modules::Descriptor& descriptor : descriptors) {
+    if (!modules.manager.add(descriptor)) {
+      modules.manager.clear();
+      log::error(kTag, "Failed to register configured modules");
+      return false;
+    }
   }
   return modules.manager.start_all();
 }
 
-bool restart(Modules& modules, const Module module,
-             const configuration::ApplicationConfiguration& configuration) {
-  bool enabled = false;
-  switch (module) {
-    case Module::lap_timer:
-      enabled = lap_timer_used(configuration);
-      break;
-    case Module::rgb_leds:
-      modules.rgb_leds_binding.configuration = &configuration;
-      enabled = modules.rgb_leds_binding.driver != nullptr && has_rgb_output(configuration);
-      break;
-    case Module::controls:
-      modules.controls_binding.configuration = &configuration;
-      enabled = controls::used(configuration);
-      break;
+bool apply_modules(Modules& modules, const configuration::ApplicationConfiguration& candidate) {
+  if (!restart(modules, Module::rgb_leds, candidate)) {
+    return false;
   }
-  return modules.manager.restart_at(static_cast<std::size_t>(module), enabled);
+  if (!controls_current(modules, candidate)) {
+    (void)restart(modules, Module::controls, candidate);
+  }
+  return true;
 }
 
-bool controls_current(const Modules& modules,
-                      const configuration::ApplicationConfiguration& configuration) {
-  return modules.controls_binding.registry != nullptr &&
-         modules.controls.plan_matches(*modules.controls_binding.registry, configuration);
+bool before_dashboard(Modules& modules, const configuration::ApplicationConfiguration& previous,
+                      const configuration::ApplicationConfiguration& candidate) {
+  return lap_timer_used(previous) == lap_timer_used(candidate) ||
+         restart(modules, Module::lap_timer, candidate);
+}
+
+bool after_dashboard(Modules& modules, const configuration::ApplicationConfiguration& candidate,
+                     const bool rebuilt) {
+  if (!rebuilt && controls_current(modules, candidate)) {
+    return true;
+  }
+  return restart(modules, Module::controls, candidate);
 }
 
 }
