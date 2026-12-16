@@ -13,6 +13,7 @@ namespace Pitrig.SimHub
 
         private readonly TrackRecorder recorder = new TrackRecorder();
         private TrackIdentity track;
+        private TrackIdentity seen;
         private TrackOutline outline;
         private PitLane pit;
         private string[] pieces = TrackOutlineEncoder.Pieces(null);
@@ -50,9 +51,9 @@ namespace Pitrig.SimHub
 
         public void Update(TelemetryState state)
         {
-            var current = TrackIdentity.Of(state.GameName, state.Status);
-            if (current == null) return;
-            if (track == null || current.Key != track.Key) Switch(current, state.Now);
+            seen = TrackIdentity.Of(state.GameName, state.Status, seen);
+            if (seen == null) return;
+            if (track == null || seen.Key != track.Key) Switch(seen, state.Now);
             Adopt();
             Observe(state.Status);
             if (state.Now - refinedAt < RefineIntervalMs) return;
@@ -105,9 +106,9 @@ namespace Pitrig.SimHub
                 status.IsInPitLane > 0, status.IsInPit > 0, status.CurrentSectorIndex, status.SpeedKmh);
         }
 
-        private double[] Position(double[] world)
+        private static double[] Position(double[] world)
         {
-            return world != null && world.Length >= 3 ? track.MapPoint(world[0], world[2]) : null;
+            return world != null && world.Length >= 3 ? new[] { world[0], world[2] } : null;
         }
 
         private void Refine(TelemetryState state)
