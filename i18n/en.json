@@ -883,7 +883,10 @@
     },
     "fields": {
       "notSet": "Not set",
-      "labelInSuffix": "{label} in {suffix}",
+      "labelInSuffix": {
+        "$text": "{label} in {suffix}",
+        "$note": "Tooltip of a number field. {label} is the field's name and {suffix} its unit, such as \"px\" or \"seconds\"."
+      },
       "labelSet": "{label} set"
     },
     "fontFields": {
@@ -939,7 +942,10 @@
       "segments": "Segments",
       "addLamp": "Add lamp",
       "aStripHoldsAtMost": "A strip holds at most {mAXIMUM_INDICATOR_SEGMENTS} lamps.",
-      "arcWidget": "arc {widget}",
+      "arcWidget": {
+        "$text": "arc {widget}",
+        "$note": "{widget} is the arc's geometry, such as \"90° ± 45° · r120\": centre angle, half the sector, then the radius."
+      },
       "nonZeroRoundsTheLamp": "Non-zero rounds the lamp ends",
       "lampCornerRadiusInPixels": "Lamp corner radius in pixels",
       "lengthLampS": "{length} lamp(s)",
@@ -1229,7 +1235,10 @@
       "playsThisLayerInThe": "Plays this layer in the preview above, beside anything else playing, until it is pressed again",
       "lengthLayerS": "{length} layer(s)",
       "stopPreviewingIndex": "Stop previewing {index}",
-      "previewIndex": "Preview {index}",
+      "previewIndex": {
+        "$text": "Preview {index}",
+        "$note": "Label of the play button of an LED layer. {index} is the layer's name; the button plays that layer in the preview."
+      },
       "moveLayerNumberDownThe": "Move layer {number} down the stack",
       "moveLayerNumberUpThe": "Move layer {number} up the stack",
       "removeLayerNumber": "Remove layer {number}",

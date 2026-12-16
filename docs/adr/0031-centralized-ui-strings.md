@@ -25,7 +25,8 @@ generator matches how this repository already treats data two consumers share â€
 **`i18n/en.json` is the source, and `tools/codegen/ui_strings` generates the
 TypeScript.** Strings are nested by feature and addressed by a dotted key.
 Placeholders are `{name}`. A `$note` field carries what a translator needs to
-know about a placeholder; it is data, not a comment, and never becomes a key.
+know about a placeholder, on a plain message as `{"$text", "$note"}`; it is
+data, not a comment, and never becomes a key.
 
 **Plural messages carry a `$plural` object of CLDR categories** (`one`, `other`,
 and whatever else a locale needs), selected at runtime by `Intl.PluralRules`. No
@@ -65,7 +66,9 @@ saves the choice and relaunches the application; the debug application sets
 nothing and stays English.
 
 **Six locales.** `en` is the source, and `uk`, `ko`, `pl`, `de` and `es` sit
-beside it in `i18n/`. Every locale carries every key, and every plural message carries
+beside it in `i18n/`. `i18n/sources/<locale>.json` keeps a short hash of the
+English text each translated message was made from, and
+`tools/check_translations.py` fails when the English changed since. Every locale carries every key, and every plural message carries
 exactly the CLDR categories `PLURAL_CATEGORIES` lists for its locale, so no form
 is missing at runtime. Terms and style follow `i18n/glossary.md`. The `ko`, `pl`,
 `de` and `es` text is a machine translation no native speaker has checked, and

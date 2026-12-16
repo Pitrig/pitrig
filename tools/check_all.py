@@ -32,6 +32,7 @@ def steps(release: bool) -> list[tuple[str, list[str], Path]]:
         python_step("dependencies pinned", "tools/check_pinned_dependencies.py"),
         python_step("code rules", "tools/check_code_rules.py"),
         python_step("generated contracts", "-m", "tools.codegen", "--check"),
+        python_step("translations current", "tools/check_translations.py"),
         python_step("debug hooks", "tools/check_debug_isolation.py", "--check"),
         python_step("copies agree", "tools/check_copies.py"),
         python_step("doc links resolve", "tools/check_doc_links.py"),

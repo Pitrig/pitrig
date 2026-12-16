@@ -236,8 +236,10 @@ section's Open adds a received one through `templates:import`.
 Text lives in `i18n/en.json` with `uk.json`, `ko.json`, `pl.json`, `de.json` and
 `es.json` beside it (ADR 0031); the keys under `simhub.` are the SimHub plugin's. The generator fails while a locale lacks a key, so a new English
 message carries its five translations in the same change, in the terms and
-style of `i18n/glossary.md`; a reworded one needs them updated by hand, since
-nothing detects it. The language is fixed for a run:
+style of `i18n/glossary.md`. `i18n/sources/<locale>.json` records the English
+text each translation was made from, so `tools/check_translations.py` fails on a
+reworded message until its translations are updated and
+`--accept <locale> --keys <key>...` records the keys translated again. The language is fixed for a run:
 `main/bootstrap.ts` is the first import of both entry points: it names the
 application (which moves `userData`), sets the menu and the crash reporter, and
 takes the product's single-instance lock. `main/ui-language/startup-language.ts`

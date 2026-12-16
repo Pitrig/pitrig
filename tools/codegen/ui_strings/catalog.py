@@ -18,6 +18,7 @@ PLURAL_CATEGORIES = {
 }
 NOTE_KEY = "$note"
 PLURAL_KEY = "$plural"
+TEXT_KEY = "$text"
 SEGMENT = re.compile(r"^[A-Za-z][A-Za-z0-9_]*$")
 PLACEHOLDER = re.compile(r"\{(\w+)\}")
 
@@ -93,6 +94,18 @@ def read_plural(path: str, node: dict[str, Any]) -> Message:
     return Message(forms, parameters)
 
 
+def read_noted(path: str, node: dict[str, Any]) -> str:
+    extra = sorted(set(node) - {TEXT_KEY, NOTE_KEY})
+    if extra:
+        fail(f"'{path}' holds a noted message and cannot also nest " + ", ".join(extra))
+    text = node[TEXT_KEY]
+    if not isinstance(text, str) or not text.strip():
+        fail(f"'{path}.{TEXT_KEY}' must be a non-empty string")
+    if not isinstance(node.get(NOTE_KEY, ""), str):
+        fail(f"'{path}.{NOTE_KEY}' must be a string")
+    return text
+
+
 def walk(node: dict[str, Any], prefix: str, into: dict[str, Message]) -> None:
     for name, value in node.items():
         if name == NOTE_KEY:
@@ -109,6 +122,10 @@ def walk(node: dict[str, Any], prefix: str, into: dict[str, Message]) -> None:
             continue
         if not isinstance(value, dict):
             fail(f"'{path}' must be a string or an object")
+        if TEXT_KEY in value:
+            text = read_noted(path, value)
+            into[path] = Message({None: text}, parameters_of([text]))
+            continue
         if PLURAL_KEY in value:
             into[path] = read_plural(path, value)
             continue
