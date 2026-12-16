@@ -207,6 +207,7 @@ export interface DeviceInfo {
   health?: DeviceHealth
   keyCount?: number
   psramFree?: number
+  psramLargest?: number
   bootId?: string
 }
 

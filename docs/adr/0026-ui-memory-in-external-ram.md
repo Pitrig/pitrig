@@ -199,7 +199,13 @@ The margin covers the largest gap measured on 2026-12-16: on the JC1060P470C
 the startup peak is 323 KB below `psram_free` and the largest free block 433 KB
 below it after every field is fed; on the T-Display-S3 a heavier dashboard
 takes 57 KB and the largest block is 128 KB below. The image buffer must be one
-block, so the margin keeps the larger gap with about 80 KB to spare. The
+block, so the margin keeps the larger gap with about 80 KB to spare. The same
+firmware sends `psram_largest`, and a save that writes the dashboard and would
+end in `@PR:APPLY` restarts the board instead when the images need a larger
+buffer than the board holds and that buffer passes the largest free block:
+`@PR:APPLY` frees the old buffer and needs the new one in one piece, while at
+startup fonts and images are allocated before anything else. A refusal would
+not help, because after a restart the board holds the old buffer again. The
 T-Display-S3's figure, used without `psram_free`, is 5 MB: 5,627 KB lowest
 with the lilygo-lap dashboard, about 290 KB of fonts and images, less the
 margin, rounded down.

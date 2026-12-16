@@ -54,6 +54,12 @@ void ConfigurationControl::mark_composed() {
   }
 }
 
+void ConfigurationControl::hold_asset_memory(const std::size_t font_bytes,
+                                             const std::size_t image_bytes) {
+  font_memory_.store(font_bytes, std::memory_order_relaxed);
+  image_memory_.store(image_bytes, std::memory_order_relaxed);
+}
+
 bool ConfigurationControl::await_composition() {
   if (composed_ == nullptr) {
     return true;

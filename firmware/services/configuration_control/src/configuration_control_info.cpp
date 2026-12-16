@@ -70,10 +70,13 @@ int ConfigurationControl::append_boot_fields(const int written, const bool safe_
       composed_ != nullptr && (xEventGroupGetBits(composed_) & kComposedBit) != 0;
   const bool settled = composed && !safe_mode && heap_caps_get_total_size(MALLOC_CAP_SPIRAM) > 0;
   const int field =
-      settled ? std::snprintf(out, room, ",psram_free=%lu,boot=%08lx",
-                              static_cast<unsigned long>(heap_caps_get_free_size(MALLOC_CAP_SPIRAM)),
-                              static_cast<unsigned long>(boot_identity()))
-              : std::snprintf(out, room, ",boot=%08lx", static_cast<unsigned long>(boot_identity()));
+      settled
+          ? std::snprintf(
+                out, room, ",psram_free=%lu,psram_largest=%lu,boot=%08lx",
+                static_cast<unsigned long>(heap_caps_get_free_size(MALLOC_CAP_SPIRAM)),
+                static_cast<unsigned long>(heap_caps_get_largest_free_block(MALLOC_CAP_SPIRAM)),
+                static_cast<unsigned long>(boot_identity()))
+          : std::snprintf(out, room, ",boot=%08lx", static_cast<unsigned long>(boot_identity()));
   return field > 0 && static_cast<std::size_t>(field) < room ? written + field : 0;
 }
 

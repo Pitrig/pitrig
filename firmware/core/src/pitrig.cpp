@@ -290,6 +290,7 @@ void run() {
     dashboard_composition::dismiss_startup_screen(configuration, true);
   }
   boot::start_panel_check(application, board, panel, touch);
+  hold_asset_memory(application);
   application.communication.mark_composed();
   application.telemetry_transport->silence_logs();
   boot_guard::arm_stability_window();

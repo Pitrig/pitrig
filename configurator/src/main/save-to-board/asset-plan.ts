@@ -7,7 +7,7 @@ import type { BuiltFontPackage } from '../font-assets/font-package'
 import type { ImageLibraryService } from '../image-library/image-library-service'
 import { plannedFamilies, plannedFontPackage, type FontSources } from './font-delivery'
 import { plannedImages } from './image-delivery'
-import { fitsBoardMemory } from './memory-check'
+import { fitsBoardMemory, type BoardMemory } from './memory-check'
 import type { SaveStep } from './save-results'
 
 export interface AssetPlan {
@@ -61,7 +61,7 @@ export async function packageAssets(input: {
   session: DeviceSession
   fontAssets: FontAssetService
   library: ImageLibraryService
-  freeMemory: () => Promise<number | undefined>
+  memory: () => Promise<BoardMemory | undefined>
   report: (message: string) => void
 }): Promise<SaveStep<BuiltFontPackage | undefined>> {
   const fontPackage = await plannedFontPackage({
@@ -73,7 +73,7 @@ export async function packageAssets(input: {
   if (!fontPackage.ok) return fontPackage
   const memory = await fitsBoardMemory({
     session: input.session,
-    freeMemory: await input.freeMemory(),
+    memory: await input.memory(),
     fontPackage: fontPackage.value,
     dashboardFamilies: input.plan.dashboardFamilies,
     images: input.plan.images,

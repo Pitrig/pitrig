@@ -87,6 +87,10 @@ void Composition::mark_composed() {
   binary_claim_.open();
 }
 
+void Composition::hold_asset_memory(const std::size_t font_bytes, const std::size_t image_bytes) {
+  configuration_control_.hold_asset_memory(font_bytes, image_bytes);
+}
+
 void Composition::stop() {
   if (started_ && link_.transport != nullptr) {
     link_.transport->stop();

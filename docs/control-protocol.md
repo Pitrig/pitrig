@@ -15,7 +15,7 @@ and no program writes either by hand ([ADR 0044](adr/0044-generated-protocol-tok
 
 ```text
 @PR:INFO
-@PR:OK:INFO:board=t_display_s3,firmware=<version>,schema=24,storage=1,safe_mode=0,boot_failures=0,reset_reason=power_on,last_phase=none,keys=2,dashboard=valid:3,modules=absent:0,protocol=valid:1,psram_free=5021696,boot=7c1f03a2
+@PR:OK:INFO:board=t_display_s3,firmware=<version>,schema=24,storage=1,safe_mode=0,boot_failures=0,reset_reason=power_on,last_phase=none,keys=2,dashboard=valid:3,modules=absent:0,protocol=valid:1,psram_free=5021696,psram_largest=4849664,boot=7c1f03a2
 ```
 
 Fields:
@@ -48,9 +48,11 @@ Fields:
 - `psram_free` is the free external RAM in bytes, sent only once the dashboard
   is composed, outside safe mode and on a board with external RAM, so it counts
   what the running dashboard, its fonts and its images hold;
+- `psram_largest` is the largest free block of external RAM in bytes, sent with
+  `psram_free`: an image buffer that must grow on `@PR:APPLY` is one allocation;
 - `boot` is eight hex digits drawn at random once per boot, so a host that sees
   it change knows the board restarted behind an open port. Firmware up to and
-  including 0.6.0 sends neither field.
+  including 0.6.0 sends none of the last three fields.
 
 A value outside these sets comes from newer firmware: the configurator reads it
 as `other` and still connects, so firmware only adds values and never changes
@@ -186,7 +188,7 @@ the protocol document is accepted and stages it, but rebuilds nothing — the
 board picks the link up on its next start.
 
 `@PR:INFO` reports `board`, `firmware`, `schema`, `storage`, the four boot-health
-fields above, `keys`, one field per document, then `psram_free` and `boot`. A
+fields above, `keys`, one field per document, then `psram_free`, `psram_largest` and `boot`. A
 document field is spelled `<doc>=<outcome>:<generation>`. The outcome is one of
 `absent`, `malformed_record`, `unsupported_schema`, `corrupt_payload`,
 `rejected` or `valid`; the generation is the stored record's, or `0` when there

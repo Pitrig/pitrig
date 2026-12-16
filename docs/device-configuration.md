@@ -380,9 +380,12 @@ Update board.
 How it ends depends on what it did. A face or an image the board did not have
 becomes usable only after a restart, so installing either ends in `@PR:REBOOT`
 and a reconnect — as does saving onto a board that already owes a restart for a
-font or image package it has accepted, as does writing the protocol document, and as
-does writing anything at all onto a board in safe mode, which is how it leaves
-safe mode.
+font or image package it has accepted, as does writing a dashboard whose images
+need a larger buffer than the board holds and than `psram_largest`, its largest
+free block (a restart allocates that buffer after the fonts and before the
+dashboard, where `@PR:APPLY` would free the old one and look for one block), as
+does writing the protocol document, and as does writing anything at all onto a
+board in safe mode, which is how it leaves safe mode.
 That last one is the whole reason the document is separate: the link is selected
 once at startup, so a transport written without a restart would be a setting
 that is stored and not in force, and the firmware says so by answering

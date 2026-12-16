@@ -51,7 +51,7 @@ Boards need no update, but the configurator changes that say "with this firmware
 - **Configurator.** Dragging widgets on a large dashboard is faster, and problem markers now update when the mouse is released.
 - **Configurator.** Update board takes firmware only from a release that lists its checksum.
 - **Configurator.** Configuration problems, upload and size messages, counts and hints read as whole sentences in every interface language, with ids in the language's quotes and units on numbers.
-- **Configurator, Display boards.** The memory check before Save to board uses the board's real free memory with this firmware, so a dashboard that fits is no longer refused.
+- **Configurator, Display boards.** The memory check before Save to board uses the board's real free memory with this firmware, so a dashboard that fits is no longer refused, and a dashboard whose images need a larger free block than the board has is saved with a restart.
 - **Configurator.** The app loads only the interface language in use, which makes it about 1.4 MB smaller.
 - **Development.** CI runs on named Ubuntu and Windows images and an exact Python.
 

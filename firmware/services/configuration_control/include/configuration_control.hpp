@@ -34,6 +34,7 @@ class ConfigurationControl {
   void stop();
 
   void mark_composed();
+  void hold_asset_memory(std::size_t font_bytes, std::size_t image_bytes);
   [[nodiscard]] bool wrote_within(std::uint32_t ms) const;
 
   void request_brightness(std::uint8_t percent);
@@ -107,6 +108,8 @@ class ConfigurationControl {
   std::atomic<TickType_t> last_write_{};
   std::atomic<bool> written_{};
   std::atomic<std::uint16_t> requested_brightness_{kNoBrightness};
+  std::atomic<std::size_t> font_memory_{};
+  std::atomic<std::size_t> image_memory_{};
 };
 
 }

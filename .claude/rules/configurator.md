@@ -168,7 +168,9 @@ the same function draft-state uses to enable the button and hold live apply
 back. Assets are checked whenever the dashboard is in scope, not only when its
 document changed, so a board that lost a face or an image gets it back. It
 restarts the board only when a package was actually installed, when the board
-already owed a restart, when the `protocol` document was written
+already owed a restart, when the dashboard it writes needs a larger image
+buffer than the board holds and than `psram_largest` (`imageBufferNeedsRestart`
+in `memory-check.ts`), when the `protocol` document was written
 (`reboot_required=1`), or when a write takes the board out of safe mode;
 otherwise it closes with `@PR:APPLY` per written document. That list is stated
 once, in `docs/device-configuration.md` under "Saving to the board" — change it

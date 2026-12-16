@@ -139,7 +139,8 @@ export function parseDeviceInfo(line: string): DeviceInfo {
   }
   const health = parseDeviceHealth(fields)
   const keyCount = Number(fields.get('keys'))
-  const psramFree = Number(fields.get('psram_free'))
+  const psramFree = byteCount(fields, 'psram_free')
+  const psramLargest = byteCount(fields, 'psram_largest')
   const bootId = fields.get('boot')
   return {
     boardId: board,
@@ -150,11 +151,17 @@ export function parseDeviceInfo(line: string): DeviceInfo {
     storageAvailable: fields.get('storage') === '1',
     ...(health ? { health } : {}),
     ...(fields.has('keys') && Number.isInteger(keyCount) && keyCount >= 0 ? { keyCount } : {}),
-    ...(fields.has('psram_free') && Number.isSafeInteger(psramFree) && psramFree >= 0
-      ? { psramFree }
-      : {}),
+    ...(psramFree !== undefined ? { psramFree } : {}),
+    ...(psramLargest !== undefined ? { psramLargest } : {}),
     ...(bootId !== undefined && BOOT_ID.test(bootId) ? { bootId } : {})
   }
+}
+
+function byteCount(fields: ReadonlyMap<string, string>, key: string): number | undefined {
+  const value = fields.get(key)
+  if (value === undefined) return undefined
+  const count = Number(value)
+  return value !== '' && Number.isSafeInteger(count) && count >= 0 ? count : undefined
 }
 
 const RESET_CAUSES: readonly DeviceResetCause[] = [

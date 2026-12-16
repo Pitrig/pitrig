@@ -81,6 +81,8 @@ struct ConfigurationBuffers {
 
 [[nodiscard]] display_color::Correction* color_correction(Application& application);
 
+void hold_asset_memory(Application& application);
+
 configuration::ValidationFailure apply_configuration(configuration::ConfigurationDocument document,
                                                      std::span<const std::uint8_t> payload,
                                                      void* context);

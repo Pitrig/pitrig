@@ -1,5 +1,6 @@
 import { CONTROL_PREFIX } from '../../shared/control-protocol'
-import { BOARD_PROFILES, type DeviceSession } from '../../shared/device'
+import type { ConfigurationDocumentId } from '../../shared/configuration-schema'
+import { BOARD_PROFILES, type DeviceInfo, type DeviceSession } from '../../shared/device'
 import { documentImageIds } from '../../shared/document-assets'
 import { FONT_PACKAGE_DATA_OFFSET } from '../../shared/font-library'
 import {
@@ -18,15 +19,18 @@ import { t } from '@shared/ui-text'
 
 type DecodedImage = Pick<ImageLibraryEntry, 'width' | 'height' | 'format' | 'frameCount'>
 
+export type BoardMemory = Pick<DeviceInfo, 'psramFree' | 'psramLargest'>
+
 const INFO_PREFIX = `${CONTROL_PREFIX}OK:INFO:`
 const RUNTIME_MEMORY_MARGIN = 512 * 1024
 
-export async function boardFreeMemory(deviceService: DeviceService): Promise<number | undefined> {
+export async function boardMemory(deviceService: DeviceService): Promise<BoardMemory | undefined> {
   const reply = await deviceService.sendCommandLine(`${CONTROL_PREFIX}INFO`)
   const line = reply?.ok ? reply.value.find((candidate) => candidate.startsWith(INFO_PREFIX)) : undefined
   if (line === undefined) return undefined
   try {
-    return parseDeviceInfo(line).psramFree
+    const { psramFree, psramLargest } = parseDeviceInfo(line)
+    return { psramFree, psramLargest }
   } catch {
     return undefined
   }
@@ -34,14 +38,15 @@ export async function boardFreeMemory(deviceService: DeviceService): Promise<num
 
 export async function fitsBoardMemory(input: {
   session: DeviceSession
-  freeMemory: number | undefined
+  memory: BoardMemory | undefined
   fontPackage: BuiltFontPackage | undefined
   dashboardFamilies: readonly string[]
   images: ImageDeliveryPlan | undefined
   library: ImageLibraryService
 }): Promise<SaveStep<void>> {
+  const memory = awaitsRestart(input.session) ? undefined : input.memory
   const held = heldNow(input.session)
-  const free = awaitsRestart(input.session) ? undefined : input.freeMemory
+  const free = memory?.psramFree
   const available =
     free === undefined
       ? BOARD_PROFILES[input.session.info.boardId]?.assetMemoryBytes
@@ -71,19 +76,45 @@ function holdsOtherFonts(session: DeviceSession, families: readonly string[]): b
   return installed.families.some((family) => !families.includes(family))
 }
 
-function awaitsRestart(session: DeviceSession): boolean {
+export async function imageBufferNeedsRestart(
+  board: { session: DeviceSession; changed: readonly ConfigurationDocumentId[] },
+  plan: ImageDeliveryPlan | undefined,
+  input: {
+    restarts: boolean
+    library: ImageLibraryService
+    memory: () => Promise<BoardMemory | undefined>
+  }
+): Promise<boolean> {
+  const applies =
+    board.changed.includes('dashboard') &&
+    !board.changed.includes('protocol') &&
+    !input.restarts &&
+    !awaitsRestart(board.session)
+  const memory = applies ? await input.memory() : undefined
+  const largest = memory?.psramLargest
+  if (largest === undefined) return false
+  const images = await plannedImageBytes(board.session, plan, input.library)
+  const buffer = heldImages(board.session)
+  return images > buffer && images > largest
+}
+
+export function awaitsRestart(session: DeviceSession | undefined): boolean {
   return (
-    (session.restartOwed ?? false) ||
-    (session.fontAssets?.rebootRequired ?? false) ||
-    (session.imageAssets?.rebootRequired ?? false)
+    (session?.restartOwed ?? false) ||
+    (session?.fontAssets?.rebootRequired ?? false) ||
+    (session?.imageAssets?.rebootRequired ?? false)
   )
 }
 
 function heldNow(session: DeviceSession): number {
+  return faceBytes(boardPackageSize(session)) + heldImages(session)
+}
+
+function heldImages(session: DeviceSession): number {
   const onBoard = session.imageAssets?.images ?? []
   return documentImageIds(session.configuration).reduce(
     (total, id) => total + decodedBytes(boardImage(onBoard, id)),
-    faceBytes(boardPackageSize(session))
+    0
   )
 }
 

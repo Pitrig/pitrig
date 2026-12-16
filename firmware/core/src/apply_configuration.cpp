@@ -25,6 +25,11 @@ value_smoothing::Service* start_value_smoothing(
   return service.attached() ? &service : nullptr;
 }
 
+void hold_asset_memory(Application& application) {
+  application.communication.hold_asset_memory(application.platform.font_memory.bytes().size(),
+                                              application.platform.image_memory.bytes().size());
+}
+
 track_map::Service* track_map_service(Application& application) {
   track_map::Service& service = application.services.track_map;
   return service.active() ? &service : nullptr;
@@ -63,11 +68,14 @@ bool create_dashboard(Application& application) {
   if (application.services.image_assets.package_readable()) {
     const std::size_t image_bytes = dashboard_composition::image_bytes_required(
         configuration, application.services.image_assets);
-    if (!application.platform.image_memory.ensure(image_bytes) ||
-        !dashboard_composition::load_images(dashboard_composition::instance(), configuration,
-                                            application.services.image_assets,
-                                            application.platform.image_memory.bytes(),
-                                            color_correction(application))) {
+    const bool loaded =
+        application.platform.image_memory.ensure(image_bytes) &&
+        dashboard_composition::load_images(dashboard_composition::instance(), configuration,
+                                           application.services.image_assets,
+                                           application.platform.image_memory.bytes(),
+                                           color_correction(application));
+    hold_asset_memory(application);
+    if (!loaded) {
       log::error(kTag, "Images could not be loaded for the new configuration");
       return false;
     }

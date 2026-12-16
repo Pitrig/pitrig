@@ -61,6 +61,7 @@ class Composition final {
   void stop();
 
   void mark_composed();
+  void hold_asset_memory(std::size_t font_bytes, std::size_t image_bytes);
   [[nodiscard]] bool host_busy() const;
 
   void request_brightness(std::uint8_t percent);
