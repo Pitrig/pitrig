@@ -40,11 +40,42 @@ def production_sources() -> list[Path]:
     return sources
 
 
+DIRECTIVE = re.compile(r"\s*#\s*(\w+)")
+
+
+def directive(line: str) -> str:
+    match = DIRECTIVE.match(line)
+    return match.group(1) if match else ""
+
+
+def guarded_lines(text: str) -> int:
+    count = 0
+    depth = 0
+    for line in text.splitlines():
+        keyword = directive(line)
+        if depth:
+            if keyword.startswith("if"):
+                depth += 1
+            elif keyword == "endif":
+                depth -= 1
+                if depth == 0:
+                    continue
+            if depth == 1 and keyword in {"else", "elif", "elifdef", "elifndef"}:
+                continue
+            if line.strip():
+                count += 1
+        elif keyword.startswith(("if", "elif")) and HOOK.search(line):
+            depth = 1
+        elif HOOK.search(line):
+            count += 1
+    return count
+
+
 def collect() -> dict[str, int]:
     hooks: dict[str, int] = {}
     for path in production_sources():
         text = path.read_text(encoding="utf-8", errors="replace")
-        count = len(HOOK.findall(text))
+        count = guarded_lines(text)
         if count:
             hooks[path.relative_to(ROOT).as_posix()] = count
     return hooks
@@ -67,7 +98,7 @@ def report(current: dict[str, int], recorded: dict[str, int]) -> None:
     for name in removed:
         print(f"  debug hooks gone: {name}")
     for name in changed:
-        print(f"  hook count changed: {name} {recorded[name]} -> {current[name]}")
+        print(f"  guarded lines changed: {name} {recorded[name]} -> {current[name]}")
 
 
 def main() -> None:
@@ -93,7 +124,7 @@ def main() -> None:
 
     files = len(current)
     total = sum(current.values())
-    print(f"debug isolation: {total} hooks across {files} production files")
+    print(f"debug isolation: {total} guarded lines across {files} production files")
 
 
 if __name__ == "__main__":

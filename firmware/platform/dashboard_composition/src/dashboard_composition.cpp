@@ -159,9 +159,7 @@ bool create(lv_display_t* const display,
             const configuration::ApplicationConfiguration& configuration,
             module_composition::Modules& modules, Dashboard& dashboard_state,
             const telemetry::ITelemetryRegistry& telemetry_registry,
-            const telemetry::ITelemetryReader& telemetry,
-            const transport::ITransport& telemetry_transport,
-            value_smoothing::Service* const smoothing,
+            const telemetry::ITelemetryReader& telemetry, value_smoothing::Service* const smoothing,
             const track_map::Service* const track_map) {
   if (display == nullptr) {
     log::error(kTag, "Dashboard display is unavailable");
@@ -219,9 +217,8 @@ bool create(lv_display_t* const display,
   }
   display::restart_frame_mode_choice(display);
 
-  (void)telemetry_transport;
 #if PITRIG_DEBUG
-  dashboard::overlays::create(dashboard_state.overlays, display, telemetry_transport);
+  dashboard::overlays::create(dashboard_state.overlays, display);
 #endif
   return initialized;
 }

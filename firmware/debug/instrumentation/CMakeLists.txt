@@ -8,8 +8,7 @@ endif()
 
 idf_component_register(SRCS ${debug_sources}
                        INCLUDE_DIRS ${debug_includes}
-                       REQUIRES transport
-                       PRIV_REQUIRES esp_timer freertos lvgl__lvgl performance)
+                       PRIV_REQUIRES esp_driver_uart esp_timer freertos lvgl__lvgl performance)
 
 if(debug_sources)
     target_compile_options(${COMPONENT_LIB} PRIVATE -std=c++20)

@@ -41,8 +41,8 @@ components → interfaces ← drivers
   **unconditional**: ESP-IDF resolves requirements in an early pass where
   `CONFIG_*` is not yet known, so the component turns itself off rather than its
   callers. Production code keeps only one-line `#if PITRIG_DEBUG` hooks, and
-  `python3 tools/check_debug_isolation.py --check` fails when their number
-  changes. A debug build is the product plus observation and must never change
+  `python3 tools/check_debug_isolation.py --check` fails when the number of
+  lines they guard changes. A debug build is the product plus observation and must never change
   product behaviour (ADR 0028).
 
 Drivers may depend on drivers where the hardware says so: the Guition board

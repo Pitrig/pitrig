@@ -1,7 +1,6 @@
 #pragma once
 
 #include <array>
-#include <atomic>
 #include <cstddef>
 #include <cstdint>
 
@@ -35,9 +34,6 @@ class UartTransport final : public ITransport {
   bool start(DataHandler handler, void* context) override;
   void stop() override;
   bool write(std::span<const std::uint8_t> data) override;
-#if PITRIG_DEBUG
-  [[nodiscard]] Diagnostics diagnostics() const override;
-#endif
 
   void silence_logs() override;
 
@@ -61,11 +57,6 @@ class UartTransport final : public ITransport {
   StaticTask_t task_state_{};
   std::array<StackType_t, kTaskStackSize / sizeof(StackType_t)> task_stack_{};
   LogSilencer log_silencer_{};
-  ReadInstrumentation instrumentation_{};
-#if PITRIG_DEBUG
-  std::atomic<std::uint32_t> fifo_overflows_{};
-  std::atomic<std::uint32_t> buffer_full_events_{};
-#endif
   bool started_{};
 };
 

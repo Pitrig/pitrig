@@ -10,20 +10,18 @@ constexpr char kTag[] = "overlays";
 
 }
 
-void create(Views& views, lv_display_t* const display, const transport::ITransport& transport) {
+void create(Views& views, lv_display_t* const display) {
 #if PITRIG_DEBUG_OVERLAY_FULL
-  if (!views.performance.create(display, transport)) {
+  if (!views.performance.create(display)) {
     log::warn(kTag, "Failed to create the performance overlay");
   }
 #elif PITRIG_DEBUG_OVERLAY_FPS
-  (void)transport;
   if (!views.fps.create(display)) {
     log::warn(kTag, "Failed to create the FPS overlay");
   }
 #else
   (void)views;
   (void)display;
-  (void)transport;
   (void)kTag;
 #endif
 }

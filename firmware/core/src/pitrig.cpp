@@ -158,8 +158,7 @@ bool compose(Application& application, const board_registry::BoardDefinition& bo
   const bool composed = dashboard_composition::create(
       application.display, configuration, application.modules, dashboard_composition::instance(),
       application.services.telemetry_registry, application.services.telemetry_state,
-      primary_transport(application), start_value_smoothing(application, configuration),
-      track_map_service(application));
+      start_value_smoothing(application, configuration), track_map_service(application));
   if (!composed) {
     log::error(kTag, "Dashboard composition is incomplete");
   }

@@ -16,10 +16,6 @@ constexpr char kTag[] = "pitrig";
 
 }
 
-transport::ITransport& primary_transport(Application& application) {
-  return *application.telemetry_transport;
-}
-
 value_smoothing::Service* start_value_smoothing(
     Application& application, const configuration::ApplicationConfiguration& configuration) {
   value_smoothing::Service& service = application.services.value_smoothing;
@@ -79,8 +75,7 @@ bool create_dashboard(Application& application) {
   return dashboard_composition::create(
       application.display, configuration, application.modules, dashboard_composition::instance(),
       application.services.telemetry_registry, application.services.telemetry_state,
-      primary_transport(application), start_value_smoothing(application, configuration),
-      track_map_service(application));
+      start_value_smoothing(application, configuration), track_map_service(application));
 }
 
 configuration::ValidationFailure apply_modules_document(

@@ -60,16 +60,4 @@ ITransport* UsbFallbackTransport::active() {
   return std::get_if<UsbSerialJtagTransport>(&port_);
 }
 
-#if PITRIG_DEBUG
-Diagnostics UsbFallbackTransport::diagnostics() const {
-  if (const UsbCdcTransport* const native = std::get_if<UsbCdcTransport>(&port_)) {
-    return native->diagnostics();
-  }
-  if (const UsbSerialJtagTransport* const fallback = std::get_if<UsbSerialJtagTransport>(&port_)) {
-    return fallback->diagnostics();
-  }
-  return {};
-}
-#endif
-
 }

@@ -18,6 +18,7 @@ void register_read_task(const TaskHandle_t task) {
 void unregister_read_task() {
 #if PITRIG_DEBUG
   performance::unregister_task(performance::TaskMetric::transport);
+  instrumentation::end();
 #endif
 }
 

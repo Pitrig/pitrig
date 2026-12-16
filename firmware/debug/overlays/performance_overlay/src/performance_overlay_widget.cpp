@@ -3,10 +3,10 @@
 #include <cstdint>
 #include <cstdio>
 
+#include "debug_read_instrumentation.hpp"
 #include "esp_lvgl_port.h"
 #include "lvgl.h"
 #include "performance.hpp"
-#include "transport.hpp"
 
 namespace pitrig::dashboard::performance_overlay_widget {
 namespace {
@@ -21,8 +21,7 @@ View::~View() { destroy(); }
 
 void View::render() {
   const performance::PerformanceStats stats = performance::get_stats();
-  const transport::Diagnostics transport_stats =
-      transport_ != nullptr ? transport_->diagnostics() : transport::Diagnostics{};
+  const transport::instrumentation::Stats transport_stats = transport::instrumentation::stats();
   const std::uint64_t bytes_per_second = transport_stats.received_bytes - previous_received_bytes_;
   const std::uint64_t reads_per_second = transport_stats.read_events - previous_read_events_;
   previous_received_bytes_ = transport_stats.received_bytes;
@@ -78,11 +77,10 @@ void View::update(lv_timer_t* const timer) {
   }
 }
 
-bool View::create(lv_display_t* const display, const transport::ITransport& transport) {
+bool View::create(lv_display_t* const display) {
   if (display == nullptr || label_ != nullptr || !lvgl_port_lock(0)) {
     return false;
   }
-  transport_ = &transport;
   label_ = lv_label_create(lv_display_get_layer_top(display));
   lv_obj_remove_style_all(label_);
   lv_obj_set_style_bg_color(label_, lv_color_hex(kBackgroundColor), LV_PART_MAIN);
@@ -98,7 +96,6 @@ bool View::create(lv_display_t* const display, const transport::ITransport& tran
   if (timer_ == nullptr) {
     lv_obj_delete(label_);
     label_ = nullptr;
-    transport_ = nullptr;
     lvgl_port_unlock();
     return false;
   }
@@ -116,7 +113,6 @@ void View::destroy() {
   }
   lv_obj_delete(label_);
   label_ = nullptr;
-  transport_ = nullptr;
   previous_received_bytes_ = 0;
   previous_read_events_ = 0;
   lvgl_port_unlock();

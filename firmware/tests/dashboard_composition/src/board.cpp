@@ -155,7 +155,7 @@ std::string Board::compose() {
     return "one or more configured modules failed to start";
   }
   if (!composition::create(display_, configuration_->current(), modules_, composition::instance(),
-                           telemetry_registry_, telemetry_state_, transport_, start_smoothing(),
+                           telemetry_registry_, telemetry_state_, start_smoothing(),
                            track_map_.active() ? &track_map_ : nullptr)) {
     return "dashboard composition is incomplete";
   }
@@ -219,7 +219,7 @@ std::string Board::recompose(const configuration::ApplicationConfiguration& prev
     }
   }
   if (!composition::create(display_, candidate, modules_, composition::instance(),
-                           telemetry_registry_, telemetry_state_, transport_, start_smoothing(),
+                           telemetry_registry_, telemetry_state_, start_smoothing(),
                            track_map_.active() ? &track_map_ : nullptr)) {
     return "invalid_dashboard";
   }

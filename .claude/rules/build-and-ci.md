@@ -38,8 +38,8 @@ LED outputs like every other board.
 the OTA status. `tools/release.py prepare X.Y.Z` raises both, the plugin's `<Version>` and the bug
 report form together, and records what the release sends (CONTRIBUTING.md, Releasing).
 
-`check_debug_isolation.py --check` records the `#if PITRIG_DEBUG` hooks production firmware carries
-and fails when the set changes; run it without `--check` to accept a deliberate change (ADR 0028).
+`check_debug_isolation.py --check` records the lines production firmware keeps behind `#if
+PITRIG_DEBUG` hooks and fails when the set changes; run it without `--check` to accept a deliberate change (ADR 0028).
 `check_pinned_dependencies.py` fails on a dependency, action, image or tool version not pinned to
 one exact version, on a `-latest` runner or a workflow `_COMMIT` that is no full SHA, on a lock file
 component no `idf_component.yml` pins, and on a pnpm workspace without the seven-day and trust rules

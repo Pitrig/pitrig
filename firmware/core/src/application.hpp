@@ -76,8 +76,6 @@ struct ConfigurationBuffers {
   std::span<char> upload_reply;
 };
 
-[[nodiscard]] transport::ITransport& primary_transport(Application& application);
-
 [[nodiscard]] value_smoothing::Service* start_value_smoothing(
     Application& application, const configuration::ApplicationConfiguration& configuration);
 

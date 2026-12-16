@@ -27,9 +27,6 @@ class UsbSerialJtagTransport final : public ITransport {
   bool start(DataHandler handler, void* context) override;
   void stop() override;
   bool write(std::span<const std::uint8_t> data) override;
-#if PITRIG_DEBUG
-  [[nodiscard]] Diagnostics diagnostics() const override;
-#endif
 
   void silence_logs() override;
 
@@ -54,7 +51,6 @@ class UsbSerialJtagTransport final : public ITransport {
   std::array<StackType_t, kTaskStackSize / sizeof(StackType_t)> task_stack_{};
   SemaphoreHandle_t write_mutex_{};
   StaticSemaphore_t write_mutex_state_{};
-  ReadInstrumentation instrumentation_{};
   LogSilencer log_silencer_{};
   bool started_{};
 };

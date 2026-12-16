@@ -18,17 +18,9 @@
 #include "telemetry_registry.hpp"
 #include "telemetry_state.hpp"
 #include "track_map.hpp"
-#include "transport.hpp"
 #include "value_smoothing.hpp"
 
 namespace pitrig::host {
-
-class SilentTransport final : public transport::ITransport {
- public:
-  bool start(transport::DataHandler, void*) override { return true; }
-  void stop() override {}
-  bool write(std::span<const std::uint8_t>) override { return true; }
-};
 
 struct AlignedBuffer {
   std::uint8_t* bytes{};
@@ -85,7 +77,6 @@ class Board {
   track_map::Service track_map_{telemetry_registry_, telemetry_state_, event_bus_};
   module_composition::Modules modules_;
   keys::Keys keys_;
-  SilentTransport transport_;
   Bytes telemetry_memory_;
   Bytes registry_memory_;
   Bytes smoothing_memory_;

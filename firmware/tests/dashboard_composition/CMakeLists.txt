@@ -61,6 +61,6 @@ target_include_directories(compose_dashboard PRIVATE "${CMAKE_CURRENT_LIST_DIR}/
 target_link_libraries(compose_dashboard PRIVATE component_dashboard_composition component_simhub
                       component_configuration component_font_assets component_image_assets
                       component_telemetry component_event_bus component_track_map
-                      component_value_smoothing component_module_composition component_transport
+                      component_value_smoothing component_module_composition
                       component_controls component_asset_storage component_keys host_display
                       host_esp_lvgl_port Threads::Threads)

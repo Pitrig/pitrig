@@ -1,5 +1,6 @@
 #include "usb_cdc_transport.hpp"
 
+#include <atomic>
 #include <span>
 
 #include "esp_err.h"
@@ -45,10 +46,8 @@ bool UsbCdcTransport::start(const DataHandler handler, void* const context) {
   usb_descriptors::initialize_serial_number();
 
   handler_.bind(handler, context);
-  instrumentation_.reset();
 #if PITRIG_DEBUG
-  queue_overflows_.store(0, std::memory_order_relaxed);
-  queued_bytes_.store(0, std::memory_order_relaxed);
+  instrumentation::begin();
 #endif
   active_transport.store(this, std::memory_order_release);
 
@@ -219,14 +218,13 @@ void UsbCdcTransport::receive(const TickType_t lock_timeout) {
     chunk.size = received;
     if (xQueueSend(queue_, &chunk, 0) != pdTRUE) {
 #if PITRIG_DEBUG
-      queue_overflows_.fetch_add(1, std::memory_order_relaxed);
+      instrumentation::record_overflow(Overflow::buffer);
 #endif
       break;
     }
 #if PITRIG_DEBUG
-    queued_bytes_.fetch_add(static_cast<std::uint32_t>(received), std::memory_order_relaxed);
+    instrumentation::record_queued(received);
 #endif
-    instrumentation_.record_read(static_cast<std::size_t>(received));
   }
   xSemaphoreGive(receive_mutex_);
 }
@@ -240,24 +238,13 @@ void UsbCdcTransport::process() {
     feed_watchdog();
     if (has_chunk && handler_.bound()) {
 #if PITRIG_DEBUG
-      queued_bytes_.fetch_sub(static_cast<std::uint32_t>(chunk.size), std::memory_order_relaxed);
+      instrumentation::record_dequeued(chunk.size);
 #endif
-      handler_.dispatch(std::span<const std::uint8_t>(chunk.data.data(), chunk.size),
-                        instrumentation_);
+      handler_.dispatch(std::span<const std::uint8_t>(chunk.data.data(), chunk.size));
     }
     receive(kReceiveLockTimeout);
     flood.after(has_chunk && uxQueueMessagesWaiting(queue_) > 0);
   }
 }
-
-#if PITRIG_DEBUG
-Diagnostics UsbCdcTransport::diagnostics() const {
-  Diagnostics diagnostics{};
-  instrumentation_.fill(diagnostics);
-  diagnostics.buffer_full_events = queue_overflows_.load(std::memory_order_relaxed);
-  diagnostics.buffered_bytes = queued_bytes_.load(std::memory_order_relaxed);
-  return diagnostics;
-}
-#endif
 
 }

@@ -23,9 +23,6 @@ namespace pitrig::telemetry {
 class ITelemetryReader;
 class ITelemetryRegistry;
 }
-namespace pitrig::transport {
-class ITransport;
-}
 namespace pitrig::events {
 class EventBus;
 }
@@ -88,9 +85,7 @@ using PanelCheckPostpone = bool (*)(void* context);
                           module_composition::Modules& modules, Dashboard& dashboard,
                           const telemetry::ITelemetryRegistry& telemetry_registry,
                           const telemetry::ITelemetryReader& telemetry,
-                          const transport::ITransport& telemetry_transport,
-                          value_smoothing::Service* smoothing,
-                          const track_map::Service* track_map);
+                          value_smoothing::Service* smoothing, const track_map::Service* track_map);
 
 [[nodiscard]] bool fonts_available(const configuration::ApplicationConfiguration& configuration,
                                    const Dashboard& dashboard);

@@ -83,8 +83,6 @@ struct Tenths {
   return static_cast<std::size_t>(written) < size ? written : 0;
 }
 
-}
-
 int write(char* const out, const std::size_t size) {
   constexpr std::uint32_t kInternal = MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT;
   constexpr std::uint32_t kExternal = MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT;
@@ -209,6 +207,17 @@ int write(char* const out, const std::size_t size) {
   }
 
   return written;
+}
+
+}
+
+std::size_t write_line(const std::span<std::uint8_t> out) {
+  const int written = write(reinterpret_cast<char*>(out.data()), out.size());
+  if (written <= 0 || static_cast<std::size_t>(written) + 1U >= out.size()) {
+    return 0;
+  }
+  out[static_cast<std::size_t>(written)] = '\n';
+  return static_cast<std::size_t>(written) + 1U;
 }
 
 }

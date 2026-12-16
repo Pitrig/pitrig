@@ -44,7 +44,9 @@ bool UsbSerialJtagTransport::start(const DataHandler handler, void* const contex
   }
   ignore_host_reset();
 
-  instrumentation_.reset();
+#if PITRIG_DEBUG
+  instrumentation::begin();
+#endif
   handler_.bind(handler, context);
   started_ = true;
   task_ = xTaskCreateStaticPinnedToCore(&UsbSerialJtagTransport::task_entry, "usb_jtag_rx",
@@ -125,20 +127,13 @@ void UsbSerialJtagTransport::process() {
       continue;
     }
 
-    instrumentation_.record_read(static_cast<std::size_t>(received));
+#if PITRIG_DEBUG
+    instrumentation::record_read(static_cast<std::size_t>(received));
+#endif
     handler_.dispatch(
-        std::span<const std::uint8_t>(data.data(), static_cast<std::size_t>(received)),
-        instrumentation_);
+        std::span<const std::uint8_t>(data.data(), static_cast<std::size_t>(received)));
     flood.after(static_cast<std::size_t>(received) == data.size());
   }
 }
-
-#if PITRIG_DEBUG
-Diagnostics UsbSerialJtagTransport::diagnostics() const {
-  Diagnostics diagnostics{};
-  instrumentation_.fill(diagnostics);
-  return diagnostics;
-}
-#endif
 
 }

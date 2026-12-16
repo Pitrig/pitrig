@@ -47,11 +47,12 @@ cannot compile an unguarded `#include "performance.hpp"`, so the leak that
 started this cannot come back silently.
 
 Production code keeps only one-line hooks behind `PITRIG_DEBUG`.
-`tools/check_debug_isolation.py` records how many each production file carries
-and fails when the set changes, so a new hook is visible in review.
+`tools/check_debug_isolation.py` records how many lines each production file
+keeps behind them and fails when the set changes, so a new hook is visible in
+review.
 
 `@PR:DIAG` is a hook rather than a debug-owned method: `configuration_control`
-calls `debug::diagnostics::write()` into its own buffer, so production knows
+calls `debug::diagnostics::write_line()` into its own buffer, so production knows
 nothing of `performance` or `heap_caps`, and the debug component knows nothing
 of `ConfigurationControl`.
 
