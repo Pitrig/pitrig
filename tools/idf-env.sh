@@ -2,12 +2,14 @@ _pitrig_idf_wanted=v6.0.2
 if [ -z "${IDF_PATH:-}" ] && [ -f "$HOME/.espressif/$_pitrig_idf_wanted/esp-idf/export.sh" ]; then
   IDF_PATH="$HOME/.espressif/$_pitrig_idf_wanted/esp-idf"
 fi
+if [ -z "${IDF_PATH:-}" ] && [ -f "$HOME/esp/esp-idf/export.sh" ]; then
+  IDF_PATH="$HOME/esp/esp-idf"
+fi
 if [ -z "${IDF_PATH:-}" ]; then
-  for _pitrig_idf in "$HOME"/.espressif/v*/esp-idf "$HOME"/esp/esp-idf; do
-    if [ -f "$_pitrig_idf/export.sh" ]; then
-      IDF_PATH="$_pitrig_idf"
-    fi
-  done
+  _pitrig_idf=$(find -L "$HOME/.espressif" -mindepth 3 -maxdepth 3 -path "*/.espressif/v*/esp-idf/export.sh" -type f 2>/dev/null | LC_ALL=C sort | tail -n 1)
+  if [ -n "$_pitrig_idf" ]; then
+    IDF_PATH="${_pitrig_idf%/export.sh}"
+  fi
   unset _pitrig_idf
 fi
 
