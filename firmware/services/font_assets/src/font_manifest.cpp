@@ -63,8 +63,8 @@ bool Service::validate_package(const std::span<const std::uint8_t> storage_bytes
     const std::uint32_t offset = binary::read_u32_le(entry, kEntryDataOffset);
     const std::uint32_t length = binary::read_u32_le(entry, kEntryLengthOffset);
     if (!valid_family_id(asset.family) || binary::read_u32_le(entry, kEntryReservedOffset) != 0 ||
-        offset < kAssetDataOffset || offset > payload_size ||
-        (offset & (kFaceAlignment - 1)) != 0 || length == 0 || length > payload_size - offset) {
+        !asset_package::entry_in_payload(offset, length, payload_size, kAssetDataOffset,
+                                         kFaceAlignment)) {
       return false;
     }
     asset.bytes = storage_bytes.subspan(offset, length);
@@ -72,11 +72,9 @@ bool Service::validate_package(const std::span<const std::uint8_t> storage_bytes
         binary::read_u32_le(entry, kEntryCrcOffset) != binary::crc32(asset.bytes)) {
       return false;
     }
-    for (std::size_t previous = 0; previous < index; ++previous) {
-      if (asset.family == parsed.families[previous].family ||
-          asset_package::entries_overlap(asset, parsed.families[previous])) {
-        return false;
-      }
+    if (!asset_package::distinct_entry(std::span<const FamilyAsset>(parsed.families.data(), index),
+                                       asset, &FamilyAsset::family)) {
+      return false;
     }
   }
   return true;
