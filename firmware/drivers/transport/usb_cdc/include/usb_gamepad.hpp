@@ -19,10 +19,6 @@ struct Report {
   std::uint32_t buttons{};
 };
 
-[[nodiscard]] bool available();
-
-[[nodiscard]] bool ready();
-
 bool send(const Report& report);
 
 }

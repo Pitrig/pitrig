@@ -16,10 +16,6 @@ constexpr std::uint8_t kReportId = 0;
 
 }
 
-bool available() { return true; }
-
-bool ready() { return tud_hid_n_ready(kInstance); }
-
 bool send(const Report& report) {
   if (!tud_hid_n_ready(kInstance)) {
     return false;
@@ -29,10 +25,6 @@ bool send(const Report& report) {
 }
 
 #else
-
-bool available() { return false; }
-
-bool ready() { return false; }
 
 bool send(const Report&) { return false; }
 
