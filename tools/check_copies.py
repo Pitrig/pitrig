@@ -42,6 +42,16 @@ CONSTANTS = [
 ]
 TIME_FORMATS = "firmware/utils/transformers/time_transform/include/time_transform.hpp"
 LINKS = {"uart": "uart", "native_usb": "native_usb_cdc"}
+INDICATOR_EDITOR = "configurator/src/renderer/src/features/configuration/inspector/widgets/indicator-editor.tsx"
+PREVIEW_THEME = "configurator/src/renderer/src/features/configuration/preview/preview-theme.ts"
+COLOURS = [
+    (PREVIEW_THEME, r"DEFAULT_TEXT_COLOR = '#(\w{6})'", "WidgetValueStyle", "color"),
+    (PREVIEW_THEME, r"DEFAULT_TEXT_COLOR = '#(\w{6})'", "WidgetTitleStyle", "color"),
+    (PREVIEW_THEME, r"DEFAULT_BORDER_COLOR = '#(\w{6})'", "WidgetBorder", "color"),
+    (PREVIEW_THEME, r"DEFAULT_FILL_COLOR = '#(\w{6})'", "BarWidgetConfiguration", "fill_color"),
+    (INDICATOR_EDITOR, r"segment\.color \?\? '#(\w{6})'", "IndicatorSegment", "color"),
+    (INDICATOR_EDITOR, r"previous\?\.color \?\? '#(\w{6})'", "IndicatorSegment", "color"),
+]
 
 
 def differs(what: str, left: object, right: object, problems: list[str]) -> None:
@@ -116,6 +126,21 @@ def constants(problems: list[str]) -> None:
             re.findall(r"(\w+),", body), schema["enums"]["TimeFormat"]["json_values"], problems)
 
 
+def hand_colours(problems: list[str]) -> None:
+    structs = json.loads(read("configuration/configuration_schema.json"))["structs"]
+    for path, pattern, struct, name in COLOURS:
+        fields = structs.get(struct, {}).get("fields", [])
+        default = next((field.get("default") for field in fields if field["name"] == name), None)
+        differs(f"{struct}.{name} in {path} against its default in the schema",
+                "#" + one(pattern, read(path), path).upper(), str(default).upper().replace("0X", "#"), problems)
+
+
+def idf_version(problems: list[str]) -> None:
+    differs("ESP-IDF version in tools/idf-env.sh against the firmware container of build.yml",
+            one(r"^_pitrig_idf_wanted=(v[\d.]+)$", read("tools/idf-env.sh"), "tools/idf-env.sh"),
+            one(r"container: espressif/idf:(v[\d.]+)@", read(".github/workflows/build.yml"), "build.yml"), problems)
+
+
 def main() -> None:
     problems: list[str] = []
     try:
@@ -124,13 +149,15 @@ def main() -> None:
         board_facts(problems)
         constants(problems)
         track_map_codec(problems)
+        hand_colours(problems)
+        idf_version(problems)
     except Unreadable as error:
         problems.append(f"cannot read a copy, so nothing was compared: {error}")
     if problems:
         print("\n".join(problems))
         raise SystemExit(1)
-    print(f"copies: {len(boards)} boards, their facts, {len(CONSTANTS)} constants, the time formats and "
-          f"{len(FACTS)} track map codec facts agree")
+    print(f"copies: {len(boards)} boards, their facts, {len(CONSTANTS)} constants, the time formats, "
+          f"{len(FACTS)} track map codec facts, {len(COLOURS)} hand-written colours and the ESP-IDF version agree")
 
 
 if __name__ == "__main__":

@@ -1,3 +1,7 @@
+_pitrig_idf_wanted=v6.0.2
+if [ -z "${IDF_PATH:-}" ] && [ -f "$HOME/.espressif/$_pitrig_idf_wanted/esp-idf/export.sh" ]; then
+  IDF_PATH="$HOME/.espressif/$_pitrig_idf_wanted/esp-idf"
+fi
 if [ -z "${IDF_PATH:-}" ]; then
   for _pitrig_idf in "$HOME"/.espressif/v*/esp-idf "$HOME"/esp/esp-idf; do
     if [ -f "$_pitrig_idf/export.sh" ]; then
@@ -8,10 +12,17 @@ if [ -z "${IDF_PATH:-}" ]; then
 fi
 
 if [ ! -f "${IDF_PATH:-}/export.sh" ]; then
+  unset _pitrig_idf_wanted
   echo "idf-env.sh: no ESP-IDF found. Set IDF_PATH, or install one under ~/.espressif." >&2
   return 1 2>/dev/null || exit 1
 fi
 export IDF_PATH
+
+_pitrig_idf_found=$(awk '/^set\(IDF_VERSION_(MAJOR|MINOR|PATCH) /{sub(/\)$/, "", $2); printf "%s%s", sep, $2; sep="."}' "$IDF_PATH/tools/cmake/version.cmake" 2>/dev/null)
+if [ "v$_pitrig_idf_found" != "$_pitrig_idf_wanted" ]; then
+  echo "idf-env.sh: warning: using ESP-IDF ${_pitrig_idf_found:-of unknown version} at $IDF_PATH; CI builds with $_pitrig_idf_wanted." >&2
+fi
+unset _pitrig_idf_found _pitrig_idf_wanted
 
 if [ -n "${1:-}" ] && [ ! -f "$1/CMakeCache.txt" ] && [ -f "firmware/$1/CMakeCache.txt" ]; then
   echo "idf-env.sh: '$1' has no CMakeCache.txt here, but 'firmware/$1' does." >&2

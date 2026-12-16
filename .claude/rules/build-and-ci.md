@@ -12,7 +12,8 @@ Firmware is ESP-IDF and C++20. Source the environment with `source tools/idf-env
 from the root or `cd firmware && source ../tools/idf-env.sh build-x`: the argument is a **path from
 the current directory**, and a bare name from the root returns 1 and prints both forms. The script
 takes the Python virtualenv that build directory was configured with, because a mismatched
-interpreter makes `idf.py` refuse to build and suggest `fullclean`, which throws the build away.
+interpreter makes `idf.py` refuse to build and suggest `fullclean`, which throws the build away. It
+prefers `~/.espressif/v6.0.2`, the version CI builds with, and warns when it uses another.
 Plain `source <idf-path>/export.sh` is enough for a build directory that does not exist yet.
 
 Run from `firmware/`. Each board is a build directory plus a generated sdkconfig; always pass both
@@ -50,8 +51,10 @@ Kconfig and the board's sdkconfig fragment, `memory_budget.json`, the VS Code ta
 `release_notes.py`, the changelog scopes, `first-install.ts`, `DISPLAY_BOARDS`), a board's facts in
 `BOARD_PROFILES` and `transport.ts` against `board_registry.cpp` and its drivers, an asset limit or
 format version, a number transform limit, or the order of the firmware's time formats against the
-schema's `TimeFormat` differs, or when it cannot read one. `tools/check_all.py` runs every check
-above with the generators and the configurator's typecheck, lint and tests, fails when
+schema's `TimeFormat`, the configurator's hand-written colour defaults against the schema, or the
+ESP-IDF version of `tools/idf-env.sh` against the firmware container differs, or when it cannot read
+one. `tools/check_all.py` runs every check above with the generators and the configurator's
+typecheck, lint and tests, fails when
 `tools/contract_paths.json` names a path that is gone, and notes, since the newest release whose tag
 is in the checkout (`tools/previous_release.py`), the contract files changed, what
 `tools/compatibility_report.py` finds changed in the schema, the catalog and the protocol, and the

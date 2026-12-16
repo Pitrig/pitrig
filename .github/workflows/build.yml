@@ -132,7 +132,11 @@ jobs:
         shell: pwsh
         run: |
           $assembly = [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes('simhub-plugin/Pitrig.SimHub.dll'))
-          foreach ($type in 'TraceSubject', 'RollingPeak') {
+          $types = Get-ChildItem simhub/plugin -Recurse -Filter '*.Debug.cs' |
+            Select-String -CaseSensitive -Pattern '^ {0,4}(?:(?:public|internal|private|protected|static|sealed|abstract|readonly|unsafe)\s+)*(?:class|struct|record|enum|interface)\s+(\w+)' |
+            ForEach-Object { $_.Matches[0].Groups[1].Value }
+          if (-not $types) { throw 'No development-only type was found in simhub/plugin/**/*.Debug.cs' }
+          foreach ($type in $types) {
             if ($assembly.Contains($type)) { throw "The released plugin carries the development build's $type" }
           }
 
