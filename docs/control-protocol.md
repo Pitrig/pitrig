@@ -91,7 +91,7 @@ carries no sampler, so it answers `@PR:ERR:unsupported`; see
 
 ```text
 @PR:DIAG
-@PR:OK:DIAG:internal_total=393216,internal_free=180224,internal_min=172032,internal_largest=131072,psram_total=8388608,psram_free=7340032,psram_min=7208960,psram_largest=4194304,fps=59.9,cpu0=12.4,cpu1=31.0,render_us=3120,flush_us=1980,sync_us=410,frame_max_us=17600,work_max_us=6200,gap_max_us=9100,inval_px=6059,inval_areas=3,drawn_areas=1,lat_us=7100,lat_max_us=12900,lat_n=58,stack_lvgl=3200,stack_transport=2100,stack_control=1800,stack_upload=2400,stack_sampler=1500,uptime_ms=48213
+@PR:OK:DIAG:internal_total=393216,internal_free=180224,internal_min=172032,internal_largest=131072,psram_total=8388608,psram_free=7340032,psram_min=7208960,psram_largest=4194304,fps=59.9,cpu0=12.4,cpu1=31.0,render_us=3120,flush_us=1980,sync_us=410,frame_max_us=17600,work_max_us=6200,gap_max_us=9100,inval_px=6059,inval_areas=3,drawn_areas=1,lat_us=7100,lat_max_us=12900,lat_n=58,stack_lvgl=3200,stack_transport=2100,stack_control=1800,stack_upload=2400,stack_sampler=1500,stack_render=1900,stack_graph=2100,stack_leds=3800,stack_controls=2000,uptime_ms=48213
 ```
 
 Fields:
@@ -126,9 +126,12 @@ Fields:
   and by DMA, of copies that bring the hidden frame buffer up to date (CPU and
   DMA bytes), the time strips waited for those, and the time spent waiting for
   the panel to take a frame;
-- `stack_*` is the free stack of each monitored task in bytes. Font, image and
-  firmware uploads run on one task, `stack_upload`, because only one of them can
-  own the link at a time;
+- `stack_*` is the lowest free stack since start of each monitored task in
+  bytes; the tasks are in the table under
+  [Scheduling](architecture.md#scheduling). Font, image and firmware uploads run
+  on one task, `stack_upload`, because only one of them can own the link at a
+  time. `stack_render`, `stack_graph`, `stack_leds` and `stack_controls` read `0`
+  until their task first starts;
 - `uptime_ms` is milliseconds since boot.
 
 Nothing here is part of the configuration contract: the field list is a

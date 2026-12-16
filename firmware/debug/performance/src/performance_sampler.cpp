@@ -141,6 +141,14 @@ void refresh_heap_and_stacks(PerformanceStats& into) {
           stack_free_bytes(task_handles[static_cast<std::size_t>(TaskMetric::asset_upload)]),
       .sampler_free_bytes =
           stack_free_bytes(task_handles[static_cast<std::size_t>(TaskMetric::sampler)]),
+      .render_trigger_free_bytes =
+          stack_free_bytes(task_handles[static_cast<std::size_t>(TaskMetric::render_trigger)]),
+      .graph_sampler_free_bytes =
+          stack_free_bytes(task_handles[static_cast<std::size_t>(TaskMetric::graph_sampler)]),
+      .rgb_leds_free_bytes =
+          stack_free_bytes(task_handles[static_cast<std::size_t>(TaskMetric::rgb_leds)]),
+      .controls_free_bytes =
+          stack_free_bytes(task_handles[static_cast<std::size_t>(TaskMetric::controls)]),
   };
 }
 

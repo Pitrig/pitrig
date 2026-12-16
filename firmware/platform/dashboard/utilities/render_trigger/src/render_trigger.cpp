@@ -4,6 +4,9 @@
 #include "esp_lvgl_port.h"
 #include "esp_task_wdt.h"
 #include "pitrig_features.hpp"
+#if PITRIG_DEBUG
+#include "performance.hpp"
+#endif
 
 namespace pitrig::dashboard::render_trigger {
 namespace {
@@ -28,6 +31,9 @@ bool Trigger::start(const WakeHandler handler, void* const context, TaskStorage&
     context_ = nullptr;
     return false;
   }
+#if PITRIG_DEBUG
+  performance::register_task(performance::TaskMetric::render_trigger, task_);
+#endif
   return true;
 }
 

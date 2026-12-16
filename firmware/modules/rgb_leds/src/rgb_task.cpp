@@ -8,6 +8,9 @@
 #include "pitrig_features.hpp"
 #include "rgb_frames.hpp"
 #include "rgb_leds.hpp"
+#if PITRIG_DEBUG
+#include "performance.hpp"
+#endif
 
 namespace pitrig::rgb_leds {
 namespace {
@@ -46,6 +49,9 @@ bool RgbLeds::reserve_task() {
     log::error(kLedTag, "Frame task did not start");
     return false;
   }
+#if PITRIG_DEBUG
+  performance::register_task(performance::TaskMetric::rgb_leds, task_);
+#endif
   return true;
 }
 

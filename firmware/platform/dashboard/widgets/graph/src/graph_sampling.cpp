@@ -10,6 +10,9 @@
 #include "lvgl.h"
 #include "pitrig_features.hpp"
 #include "value_conditions.hpp"
+#if PITRIG_DEBUG
+#include "performance.hpp"
+#endif
 
 namespace pitrig::dashboard::graph_widget {
 namespace {
@@ -114,6 +117,9 @@ void Collection::start_sampling() {
     g_sampler_task = xTaskCreateStaticPinnedToCore(
         &Collection::sample_task, "graphSample", g_sampler_stack.size(), this, kSamplerPriority,
         g_sampler_stack.data(), &g_sampler_task_state, PITRIG_COMMUNICATION_CORE);
+#if PITRIG_DEBUG
+    performance::register_task(performance::TaskMetric::graph_sampler, g_sampler_task);
+#endif
   }
 }
 

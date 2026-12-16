@@ -13,6 +13,9 @@
 #include "freertos/task.h"
 #include "logger.hpp"
 #include "pitrig_features.hpp"
+#if PITRIG_DEBUG
+#include "performance.hpp"
+#endif
 
 namespace pitrig::controls {
 namespace {
@@ -90,6 +93,9 @@ bool Controls::reserve() {
     log::error(kTag, "Control task did not start");
     return false;
   }
+#if PITRIG_DEBUG
+  performance::register_task(performance::TaskMetric::controls, task_);
+#endif
   return true;
 }
 
