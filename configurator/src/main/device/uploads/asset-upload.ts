@@ -86,8 +86,8 @@ export async function uploadAssetPackage(
         await exchangeLine(port, namespace, begin, ready, BEGIN_TIMEOUT_MS, callbacks, signal)
         break
       } catch (error) {
-        beginMayBeActive = false
         if (!isBusyRefusal(begin, error)) throw error
+        beginMayBeActive = false
         if (Date.now() >= busyDeadline) throw stayedBusy(begin, error.token)
         await pause(retryMs, signal)
         retryMs = Math.min(retryMs * 2, BEGIN_RETRY_MAXIMUM_MS)
