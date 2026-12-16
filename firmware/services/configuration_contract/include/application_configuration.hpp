@@ -18,8 +18,6 @@ template <std::size_t Capacity>
   return {text.data(), length};
 }
 
-inline constexpr std::size_t kMaximumSurfaces = kMaximumScreens + kMaximumSharedLayers;
-
 [[nodiscard]] constexpr std::uint32_t color_rgb(const std::uint32_t color) {
   return color & 0x00FF'FFFFU;
 }
