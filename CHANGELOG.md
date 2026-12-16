@@ -59,6 +59,7 @@ Boards need no update. The new tyre surface temperature needs this SimHub plugin
 - **Configurator.** A long PC button name typed with accented or non-Latin letters is cut to fit instead of stopping Save to board.
 - **Configurator.** Reading a nearly full dashboard from a board no longer fails.
 - **Configurator.** Messages about a draft for another board show board names instead of internal ids.
+- **Configurator.** The preview reads game numbers and on/off values exactly as the board does.
 - **Development.** A SimHub plugin built from the sources reports the release's version, not 0.1.1.
 
 ## 0.6.0 — 2026-12-14 — firmware 0.6.0

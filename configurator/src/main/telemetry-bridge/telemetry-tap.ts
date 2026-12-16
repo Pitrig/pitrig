@@ -10,7 +10,12 @@ const MAXIMUM_LINE_LENGTH = 127
 const MAXIMUM_VALUE_LENGTH = 63
 const MAXIMUM_WIRE_ID_LENGTH = 2
 const UNSIGNED_INTEGER = /^\d+$/
-const SIGNED_INTEGER = /^[+-]?\d+$/
+const SIGNED_INTEGER = /^-?\d+$/
+const UINT32_MAXIMUM = 0xffff_ffff
+const INT32_MINIMUM = -0x8000_0000
+const INT32_MAXIMUM = 0x7fff_ffff
+const TRUE_WORDS: readonly string[] = ['1', 'true', 'True', 'TRUE']
+const FALSE_WORDS: readonly string[] = ['0', 'false', 'False', 'FALSE']
 
 export class TelemetryTap {
   private readonly available = new Uint8Array(TELEMETRY_SLOT_COUNT)
@@ -97,16 +102,23 @@ export class TelemetryTap {
 function decodeNumber(type: string, value: string): number | undefined {
   switch (type) {
     case 'uint32':
-      return UNSIGNED_INTEGER.test(value) ? Number(value) : undefined
+      return integerWithin(UNSIGNED_INTEGER, value, 0, UINT32_MAXIMUM)
     case 'int32':
-      return SIGNED_INTEGER.test(value) ? Number(value) : undefined
+      return integerWithin(SIGNED_INTEGER, value, INT32_MINIMUM, INT32_MAXIMUM)
     case 'boolean':
-      return value === '1' || value === 'true'
-        ? 1
-        : value === '0' || value === 'false'
-          ? 0
-          : undefined
+      return TRUE_WORDS.includes(value) ? 1 : FALSE_WORDS.includes(value) ? 0 : undefined
     default:
       return parseSourceNumber(value)
   }
+}
+
+function integerWithin(
+  pattern: RegExp,
+  value: string,
+  minimum: number,
+  maximum: number
+): number | undefined {
+  if (!pattern.test(value)) return undefined
+  const number = Number(value) + 0
+  return number >= minimum && number <= maximum ? number : undefined
 }
