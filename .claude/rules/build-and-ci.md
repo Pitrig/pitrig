@@ -53,7 +53,8 @@ Kconfig and the board's sdkconfig fragment, `memory_budget.json`, the VS Code ta
 format version, a number transform limit, or the order of the firmware's time formats against the
 schema's `TimeFormat`, the configurator's hand-written colour defaults against the schema, or the
 ESP-IDF version of `tools/idf-env.sh` against the firmware container differs, or when it cannot read
-one. `tools/check_all.py` runs every check above with the generators and the configurator's
+one. `check_doc_links.py` fails on a relative markdown link to a missing file or heading.
+`tools/check_all.py` runs every check above with the generators and the configurator's
 typecheck, lint and tests, fails when
 `tools/contract_paths.json` names a path that is gone, and notes, since the newest release whose tag
 is in the checkout (`tools/previous_release.py`), the contract files changed, what

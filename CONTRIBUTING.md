@@ -36,8 +36,9 @@ Every check the release run makes, from the repository root, once `pnpm install`
 python3 tools/check_all.py
 ```
 
-It checks the pinned dependencies, the two code rules above, every generated file, the debug hooks
-and the configurator's types and lint, and runs the tests: the last release's templates and the
+It checks the pinned dependencies, the two code rules above, every generated file, the debug hooks,
+the hand copies, the links between markdown files and the configurator's types and lint, and runs
+the tests: the last release's templates and the
 configurations in `configurator/tests/configurations/` (LEDs, PC buttons, the link and rare widget
 fields, which no template sets), and the files it saves from them, must open in this configurator
 unchanged, and that release must open what this one saves or call it newer. A release without that

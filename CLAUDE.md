@@ -36,7 +36,7 @@ planning, and read `build-and-ci.md` before the first firmware build of a sessio
 | `.claude/rules/configurator.md` | `configurator/**` | the three-way split, where a new IPC channel goes, the debug application and branding, draft and stores, live telemetry, save to board, workspaces, templates, pnpm traps |
 | `.claude/rules/dashboard-editor.md` | `configurator/src/renderer/src/features/configuration/**` | the editor's six directories and what stays out of the document |
 | `.claude/rules/codegen.md` | generator sources and outputs | the six generators, their inputs and outputs |
-| `.claude/rules/docs.md` | `docs/**`, root markdown | which document owns what, the anchors and ADR numbers to keep |
+| `.claude/rules/docs.md` | `docs/**`, `.claude/rules/**`, the root README, AGENTS, CLAUDE and CONTRIBUTING | which document owns what, the anchors and ADR numbers to keep |
 
 Before touching configuration code on either side, read
 [docs/device-configuration.md](docs/device-configuration.md),
