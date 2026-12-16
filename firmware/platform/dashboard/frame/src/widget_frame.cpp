@@ -194,6 +194,12 @@ bool build(const Layout& layout, const Config& config, const char* const tag,
   return true;
 }
 
+bool build_box(const Layout& layout, const Config& config, const char* const tag,
+               const fonts::Registry& fonts, Rect& bounds, Box& box) {
+  lv_obj_t* parent{};
+  return build(layout, config, tag, 0, 0, false, fonts, parent, bounds, box);
+}
+
 bool update(const Layout& layout, const Config& config, const char* const tag,
             const std::int32_t content_width, const std::int32_t content_height,
             const bool fill_available_width, const fonts::Registry& fonts, Box& box,

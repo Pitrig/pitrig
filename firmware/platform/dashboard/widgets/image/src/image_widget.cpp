@@ -86,10 +86,9 @@ bool Collection::build(State& state, const Layout& layout, const Config& config,
                static_cast<unsigned>(config.sprite_frame));
     return false;
   }
-  lv_obj_t* parent{};
   Rect bounds{};
   frame::Box box{};
-  if (!frame::build(layout, config.frame, kTag, 0, 0, false, fonts, parent, bounds, box)) {
+  if (!frame::build_box(layout, config.frame, kTag, fonts, bounds, box)) {
     return false;
   }
   state.container = box.container;
