@@ -8,6 +8,8 @@
 
 namespace pitrig::host {
 
+inline constexpr std::uint8_t kConfiguratorUartPortCount = 3;
+
 [[nodiscard]] inline bool read_pins(const std::string& list,
                                     configuration::LedValidationProfile& led) {
   if (list == "-") {
@@ -41,6 +43,7 @@ namespace pitrig::host {
   profile.display.height = height;
   profile.display.panel_count = static_cast<std::uint8_t>(panels);
   profile.uart_supported = uart != 0;
+  profile.uart_port_count = profile.uart_supported ? kConfiguratorUartPortCount : 0;
   profile.native_usb_cdc_supported = usb != 0;
   profile.key_count = static_cast<std::uint8_t>(keys);
   return !line.fail() && configuration::board_id_from_name(board, profile.board) &&

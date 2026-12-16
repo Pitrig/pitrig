@@ -252,7 +252,7 @@ struct ValidationContext {
   LedValidationProfile led{};
   int uart_tx_pin{};
   int uart_rx_pin{};
-  std::uint8_t uart_port_count{3};
+  std::uint8_t uart_port_count{};
   bool uart_supported{};
   bool native_usb_cdc_supported{};
   TelemetryTransportId default_transport{TelemetryTransportId::native_usb_cdc};
