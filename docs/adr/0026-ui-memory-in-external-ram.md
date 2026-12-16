@@ -193,6 +193,14 @@ the JC1060P470C's lowest was 22.5 MB and its figure is 20 MB; the other boards
 have none yet. Firmware 0.4.1 has about 380 KB less free, so a 4848 still on it
 keeps a margin of about 200 KB.
 
+Firmware after 0.6.0 reports, once composed, `psram_free` in `@PR:INFO`, and the check
+takes that, plus what the board holds, less 512 KB, before the profile's figure.
+The margin covers the largest gap measured on 2026-12-16: on the JC1060P470C
+the startup peak is 323 KB below `psram_free` and the largest free block 433 KB
+below it after every field is fed; on the T-Display-S3 a heavier dashboard
+takes 57 KB and the largest block is 128 KB below. The image buffer must be one
+block, so the margin keeps the larger gap with about 80 KB to spare.
+
 What the pools do not buy is a screen filled to 255. Widgets spread across four
 screens are free while three of them are not shown, but every object on the
 screen that is shown is walked once per drawn area, so a single dense screen

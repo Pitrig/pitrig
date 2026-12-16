@@ -109,6 +109,8 @@ export function parseAssetStatus(line: string, limits: AssetStatusLimits): Asset
   }
 }
 
+const BOOT_ID = /^[0-9a-f]{8}$/
+
 export function parseDeviceInfo(line: string): DeviceInfo {
   const fields = parseFields(line, `${CONTROL_PREFIX}OK:INFO:`, t('device.protocolParsers.infoData'))
   const board = fields.get('board') as PitrigBoardId | undefined
@@ -137,6 +139,8 @@ export function parseDeviceInfo(line: string): DeviceInfo {
   }
   const health = parseDeviceHealth(fields)
   const keyCount = Number(fields.get('keys'))
+  const psramFree = Number(fields.get('psram_free'))
+  const bootId = fields.get('boot')
   return {
     boardId: board,
     firmwareVersion,
@@ -145,7 +149,11 @@ export function parseDeviceInfo(line: string): DeviceInfo {
     documents,
     storageAvailable: fields.get('storage') === '1',
     ...(health ? { health } : {}),
-    ...(fields.has('keys') && Number.isInteger(keyCount) && keyCount >= 0 ? { keyCount } : {})
+    ...(fields.has('keys') && Number.isInteger(keyCount) && keyCount >= 0 ? { keyCount } : {}),
+    ...(fields.has('psram_free') && Number.isSafeInteger(psramFree) && psramFree >= 0
+      ? { psramFree }
+      : {}),
+    ...(bootId !== undefined && BOOT_ID.test(bootId) ? { bootId } : {})
   }
 }
 

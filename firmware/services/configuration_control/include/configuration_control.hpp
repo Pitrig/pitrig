@@ -65,6 +65,7 @@ class ConfigurationControl {
   void handle(std::span<const std::uint8_t> line);
   void answer_while_busy(std::span<const std::uint8_t> line, transport::ITransport& reply);
   void send_info();
+  [[nodiscard]] int append_boot_fields(int written, bool safe_mode);
   void send_diagnostics();
   void handle_get(std::span<const std::uint8_t> argument);
   void handle_stored(std::span<const std::uint8_t> argument);

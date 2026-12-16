@@ -1,12 +1,13 @@
 import { CONFIGURATION_DOCUMENT_IDS } from '../../shared/configuration-schema'
-import type { DeviceInfo, DeviceResult } from '../../shared/device'
+import type { DeviceInfo, DeviceResult, DeviceSession } from '../../shared/device'
 import type { ConnectionManager } from './device-connection'
-import { success } from './device-errors'
+import { DeviceServiceError, success } from './device-errors'
 import type { LinkOwner } from './link-owner'
 import { parseDeviceInfo } from './protocol/protocol-parsers'
 import { requestResponse } from './serial/serial-request'
 import { sentTraffic } from './serial/serial-traffic-reporter'
 import { readConfiguration } from './protocol/pitrig-protocol'
+import { probeAssets } from './device-probe'
 import { CONTROL_PREFIX } from '../../shared/control-protocol'
 
 const HEARTBEAT_INTERVAL_MS = 5_000
@@ -63,7 +64,8 @@ export class DeviceHeartbeat {
       )
       const info = parseDeviceInfo(line)
       const sameDocuments = storedKey(session.info) === storedKey(info)
-      if (sameDocuments && sameHealth(session.info, info)) return success(false)
+      const restarted = restartedBehind(session.info, info)
+      if (sameDocuments && sameHealth(session.info, info) && !restarted) return success(false)
       const stored = sameDocuments
         ? { configuration: session.configuration, newerDocuments: session.newerDocuments }
         : await readConfiguration(
@@ -73,12 +75,14 @@ export class DeviceHeartbeat {
             'configuration_rejected',
             () => turn.yielding
           )
+      const assets = restarted ? await assetsAfterRestart(port, onTraffic) : undefined
+      if (assets === null) return success(false)
       if (this.connection.port !== port || this.connection.getState().session !== session) {
         return success(false)
       }
       this.connection.setState({
         ...this.connection.getState(),
-        session: { ...session, info, ...stored }
+        session: assets ? restartedSession(session, info, stored, assets) : { ...session, info, ...stored }
       })
       return success(true)
     })
@@ -117,4 +121,33 @@ function sameHealth(left: DeviceInfo, right: DeviceInfo): boolean {
     left.storageAvailable === right.storageAvailable &&
     JSON.stringify(left.health ?? null) === JSON.stringify(right.health ?? null)
   )
+}
+
+function restartedBehind(left: DeviceInfo, right: DeviceInfo): boolean {
+  return left.bootId !== undefined && right.bootId !== undefined && left.bootId !== right.bootId
+}
+
+function restartedSession(
+  session: DeviceSession,
+  info: DeviceInfo,
+  stored: Pick<DeviceSession, 'configuration' | 'newerDocuments'>,
+  assets: Pick<DeviceSession, 'fontAssets' | 'imageAssets'>
+): DeviceSession {
+  const next: DeviceSession = { ...session, info, ...stored }
+  delete next.restartOwed
+  delete next.fontAssets
+  delete next.imageAssets
+  return { ...next, ...assets }
+}
+
+async function assetsAfterRestart(
+  port: Parameters<typeof probeAssets>[0],
+  onTraffic: Parameters<typeof probeAssets>[1]
+): Promise<Awaited<ReturnType<typeof probeAssets>> | null> {
+  try {
+    return await probeAssets(port, onTraffic, 0)
+  } catch (error) {
+    if (error instanceof DeviceServiceError && error.code === 'board_busy') return null
+    throw error
+  }
 }

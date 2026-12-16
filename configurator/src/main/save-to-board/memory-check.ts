@@ -1,3 +1,4 @@
+import { CONTROL_PREFIX } from '../../shared/control-protocol'
 import { BOARD_PROFILES, type DeviceSession } from '../../shared/device'
 import { documentImageIds } from '../../shared/document-assets'
 import { FONT_PACKAGE_DATA_OFFSET } from '../../shared/font-library'
@@ -8,6 +9,8 @@ import {
   type InstalledImage
 } from '../../shared/image-assets'
 import type { ImageDeliveryPlan, ImageLibraryEntry } from '../../shared/image-library'
+import type { DeviceService } from '../device/device-service'
+import { parseDeviceInfo } from '../device/protocol/protocol-parsers'
 import type { BuiltFontPackage } from '../font-assets/font-package'
 import type { ImageLibraryService } from '../image-library/image-library-service'
 import { stepFailure, type SaveStep } from './save-results'
@@ -15,18 +18,38 @@ import { t } from '@shared/ui-text'
 
 type DecodedImage = Pick<ImageLibraryEntry, 'width' | 'height' | 'format' | 'frameCount'>
 
+const INFO_PREFIX = `${CONTROL_PREFIX}OK:INFO:`
+const RUNTIME_MEMORY_MARGIN = 512 * 1024
+
+export async function boardFreeMemory(deviceService: DeviceService): Promise<number | undefined> {
+  const reply = await deviceService.sendCommandLine(`${CONTROL_PREFIX}INFO`)
+  const line = reply?.ok ? reply.value.find((candidate) => candidate.startsWith(INFO_PREFIX)) : undefined
+  if (line === undefined) return undefined
+  try {
+    return parseDeviceInfo(line).psramFree
+  } catch {
+    return undefined
+  }
+}
+
 export async function fitsBoardMemory(input: {
   session: DeviceSession
+  freeMemory: number | undefined
   fontPackage: BuiltFontPackage | undefined
   images: ImageDeliveryPlan | undefined
   library: ImageLibraryService
 }): Promise<SaveStep<void>> {
-  const available = BOARD_PROFILES[input.session.info.boardId]?.assetMemoryBytes
+  const held = heldNow(input.session)
+  const free = awaitsRestart(input.session) ? undefined : input.freeMemory
+  const available =
+    free === undefined
+      ? BOARD_PROFILES[input.session.info.boardId]?.assetMemoryBytes
+      : Math.max(0, free + held - RUNTIME_MEMORY_MARGIN)
   if (available === undefined) return { ok: true, value: undefined }
   const fonts = faceBytes(input.fontPackage?.bytes.byteLength ?? boardPackageSize(input.session))
   const images = await plannedImageBytes(input.session, input.images, input.library)
   const needed = fonts + images
-  if (needed <= available || needed <= heldNow(input.session)) return { ok: true, value: undefined }
+  if (needed <= available || needed <= held) return { ok: true, value: undefined }
   return stepFailure(
     'assets_too_large',
     t('save.memoryCheck.tooLarge', {
@@ -34,6 +57,14 @@ export async function fitsBoardMemory(input: {
       images: Math.ceil(images / 1024),
       available: Math.floor(available / 1024)
     })
+  )
+}
+
+function awaitsRestart(session: DeviceSession): boolean {
+  return (
+    (session.restartOwed ?? false) ||
+    (session.fontAssets?.rebootRequired ?? false) ||
+    (session.imageAssets?.rebootRequired ?? false)
   )
 }
 

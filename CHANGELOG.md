@@ -24,7 +24,7 @@ a release says when either applies.
 
 ## Unreleased
 
-Boards need no update. The new tyre surface temperature needs this SimHub plugin, an older one leaves it empty, and configurator 0.6.0 does not open a dashboard that shows it or save to a board that holds one. The tyre carcass temperature in Le Mans Ultimate needs this plugin too, an older one leaves it empty.
+Boards need no update, but the configurator changes that say "with this firmware" need it. The new tyre surface temperature needs this SimHub plugin, an older one leaves it empty, and configurator 0.6.0 does not open a dashboard that shows it or save to a board that holds one. The tyre carcass temperature in Le Mans Ultimate needs this plugin too, an older one leaves it empty.
 
 **Added**
 
@@ -51,11 +51,13 @@ Boards need no update. The new tyre surface temperature needs this SimHub plugin
 - **Configurator.** Dragging widgets on a large dashboard is faster, and problem markers now update when the mouse is released.
 - **Configurator.** Update board takes firmware only from a release that lists its checksum.
 - **Configurator.** Configuration problems, upload and size messages, counts and hints read as whole sentences in every interface language, with ids in the language's quotes and units on numbers.
+- **Configurator, Display boards.** The memory check before Save to board uses the board's real free memory with this firmware, so a dashboard that fits is no longer refused.
 - **Development.** CI runs on named Ubuntu and Windows images and an exact Python.
 
 **Fixed**
 
 - **Display boards.** A dashboard saved or applied while the screen slides to another is no longer refused, and the board no longer uses screen memory it has freed.
+- **Configurator, All boards.** With this firmware, the configurator notices a board that restarted on its own while connected and reads its fonts and pictures again.
 - **All boards.** When the buttons cannot start after a configuration change, the board reports it and keeps the previous configuration running, instead of answering that it applied it.
 - **Display boards.** A slot that returns to its first page after more than ten minutes is refused, as the configurator already did.
 - **Display boards.** A save sent right after start-up no longer waits for the start-up logo's two seconds.

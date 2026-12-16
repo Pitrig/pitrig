@@ -205,6 +205,8 @@ export interface DeviceInfo {
   storageAvailable: boolean
   health?: DeviceHealth
   keyCount?: number
+  psramFree?: number
+  bootId?: string
 }
 
 export interface FontAssetDeviceInfo {

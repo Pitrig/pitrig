@@ -52,20 +52,7 @@ export async function probePitrig(
 ): Promise<DeviceSession> {
   const info = await identifyPitrig(port, onTraffic)
   const stored = await readConfiguration(port, info.boardId, onTraffic, 'not_pitrig')
-  const fontAssets = await probeCapability(
-    port,
-    FONT_INFO_REQUEST,
-    `${CONTROL_PREFIX}OK:FONT:INFO:`,
-    parseFontAssetInfo,
-    onTraffic
-  )
-  const imageAssets = await probeCapability(
-    port,
-    IMAGE_INFO_REQUEST,
-    `${CONTROL_PREFIX}OK:IMAGE:INFO:`,
-    parseImageAssetInfo,
-    onTraffic
-  )
+  const assets = await probeAssets(port, onTraffic)
   const firmware = await probeCapability(
     port,
     FIRMWARE_INFO_REQUEST,
@@ -78,11 +65,37 @@ export async function probePitrig(
   return {
     info,
     ...stored,
-    ...(fontAssets ? { fontAssets } : {}),
-    ...(imageAssets ? { imageAssets } : {}),
+    ...assets,
     ...(firmware ? { firmware } : {}),
     ...(displayPanel === undefined ? {} : { displayPanel }),
     ...(displayRotation === undefined ? {} : { displayRotation })
+  }
+}
+
+export async function probeAssets(
+  port: SerialPort,
+  onTraffic: TrafficCallback,
+  busyMs = STARTUP_BUSY_MS
+): Promise<Pick<DeviceSession, 'fontAssets' | 'imageAssets'>> {
+  const fontAssets = await probeCapability(
+    port,
+    FONT_INFO_REQUEST,
+    `${CONTROL_PREFIX}OK:FONT:INFO:`,
+    parseFontAssetInfo,
+    onTraffic,
+    busyMs
+  )
+  const imageAssets = await probeCapability(
+    port,
+    IMAGE_INFO_REQUEST,
+    `${CONTROL_PREFIX}OK:IMAGE:INFO:`,
+    parseImageAssetInfo,
+    onTraffic,
+    busyMs
+  )
+  return {
+    ...(fontAssets ? { fontAssets } : {}),
+    ...(imageAssets ? { imageAssets } : {})
   }
 }
 
@@ -140,7 +153,8 @@ async function probeCapability<T>(
   request: string,
   responsePrefix: string,
   parse: (line: string) => T,
-  onTraffic: TrafficCallback
+  onTraffic: TrafficCallback,
+  busyMs = STARTUP_BUSY_MS
 ): Promise<T | undefined> {
   try {
     const line = await requestResponse(
@@ -150,7 +164,7 @@ async function probeCapability<T>(
       PROBE_TIMEOUT_MS,
       onTraffic,
       'not_pitrig',
-      STARTUP_BUSY_MS
+      busyMs
     )
     return parse(line)
   } catch (error) {

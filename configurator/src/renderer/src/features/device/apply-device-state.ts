@@ -11,6 +11,10 @@ function sameGenerations(left: DeviceInfo, right: DeviceInfo): boolean {
   )
 }
 
+function restartedBehind(before: DeviceInfo | undefined, after: DeviceInfo): boolean {
+  return before?.bootId !== undefined && after.bootId !== undefined && before.bootId !== after.bootId
+}
+
 function boardDocuments(
   state: DeviceState,
   link: ConnectionState,
@@ -26,6 +30,12 @@ function boardDocuments(
     link.session?.info.boardId === session.info.boardId &&
     sameGenerations(link.session.info, session.info) &&
     configurationsEqual(current.activeConfiguration, activeConfiguration)
+  if (sameActiveConfiguration && restartedBehind(link.session?.info, session.info)) {
+    return {
+      runningConfiguration: activeConfiguration,
+      rebootRequired: session.fontAssets?.rebootRequired ?? false
+    }
+  }
   if (sameActiveConfiguration) {
     return {
       rebootRequired: current.rebootRequired || (session.fontAssets?.rebootRequired ?? false)

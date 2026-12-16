@@ -218,7 +218,7 @@ async function commitSession(
     session: {
       ...session,
       ...stored,
-      info,
+      info: session.info.bootId === undefined ? info : { ...info, bootId: session.info.bootId },
       ...(restartOwed ? { restartOwed: true } : {})
     }
   })

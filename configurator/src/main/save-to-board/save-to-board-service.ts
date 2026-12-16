@@ -20,6 +20,7 @@ import type { ImageAssetService } from '../image-assets/image-asset-service'
 import type { ImageLibraryService } from '../image-library/image-library-service'
 import { refusedByOlderFirmware } from './firmware-check'
 import { packageAssets, planAssets, type AssetPlan } from './asset-plan'
+import { boardFreeMemory } from './memory-check'
 import { deliverFonts, type FontSources } from './font-delivery'
 import { deliverImages } from './image-delivery'
 import { boardView, describeSaving, type BoardView, type SaveScope } from './save-scope'
@@ -115,6 +116,7 @@ export class SaveToBoardService {
           session,
           fontAssets: this.fontAssets,
           library: this.images.library,
+          freeMemory: () => boardFreeMemory(this.deviceService),
           report: step
         })
       : { ok: true as const, value: undefined }

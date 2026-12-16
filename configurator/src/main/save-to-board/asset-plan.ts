@@ -47,6 +47,7 @@ export async function packageAssets(input: {
   session: DeviceSession
   fontAssets: FontAssetService
   library: ImageLibraryService
+  freeMemory: () => Promise<number | undefined>
   report: (message: string) => void
 }): Promise<SaveStep<BuiltFontPackage | undefined>> {
   const fontPackage = await plannedFontPackage({
@@ -58,6 +59,7 @@ export async function packageAssets(input: {
   if (!fontPackage.ok) return fontPackage
   const memory = await fitsBoardMemory({
     session: input.session,
+    freeMemory: await input.freeMemory(),
     fontPackage: fontPackage.value,
     images: input.plan.images,
     library: input.library

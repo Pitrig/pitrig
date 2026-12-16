@@ -196,6 +196,10 @@ needs to have produced. A recovery boot never silences at all.
 - `INFO` gains `safe_mode`, `boot_failures`, `reset_reason` and `last_phase`.
   Firmware without them reads as "cannot tell" in the configurator, never as
   "healthy".
+- `INFO` also carries `boot`, a random identity drawn once per boot. A board
+  that restarts on its own behind a port that stays open (the 4848's CH340) is
+  noticed by the configurator's poll when it changes: it reads the font and
+  image packages again and forgets a restart the board owed.
 - The configurator suppresses live apply in safe mode, skips the font package
   and the closing `APPLY` in a save, and always restarts after writing — the
   restart is the way out rather than an optimisation.
