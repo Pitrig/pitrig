@@ -43,7 +43,8 @@ export function MoreMenu({ entries }: { entries: readonly MoreEntry[] }): React.
       <button
         ref={trigger}
         type="button"
-        className="inline-flex h-8 flex-none items-center justify-center gap-1 rounded-md border bg-background px-3 text-xs font-medium hover:bg-muted"
+        className="inline-flex h-8 flex-none items-center justify-center gap-1 rounded-md border bg-background px-3 text-xs font-medium hover:bg-muted @max-[60rem]/toolbar:px-2"
+        title={t('notices.moreMenu.label')}
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen(!open)}
@@ -53,7 +54,7 @@ export function MoreMenu({ entries }: { entries: readonly MoreEntry[] }): React.
           setOpen(true)
         }}
       >
-        {t('notices.moreMenu.label')}
+        <span className="@max-[60rem]/toolbar:sr-only">{t('notices.moreMenu.label')}</span>
         <ChevronDown aria-hidden="true" className="size-3.5" />
       </button>
       {open && anchor ? (

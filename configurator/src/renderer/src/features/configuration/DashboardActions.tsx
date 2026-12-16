@@ -47,8 +47,10 @@ export function DashboardActions({ canvas }: { canvas: boolean }): React.JSX.Ele
 
   return (
     <>
-      <LiveApplyIndicator />
-      <StateBadge />
+      <div className="flex min-w-0 grow basis-[20.5rem] items-center justify-end gap-2">
+        <LiveApplyIndicator />
+        <StateBadge />
+      </div>
       <MoreMenu entries={entries} />
       <SaveToBoardButton />
       {dialog === 'template' ? <SaveToTemplatesDialog onClose={() => setDialog(undefined)} /> : null}
@@ -62,20 +64,22 @@ function StateBadge(): React.JSX.Element {
   const { dirtyDocuments } = useDraftState()
   const dirty = dirtyDocuments.includes('dashboard')
   return (
-    <span className="flex w-36 flex-none justify-end">
+    <span className="flex min-w-0 justify-end">
       {rebootRequired ? (
         <Badge
           className="max-w-full truncate border-amber-500/40 bg-amber-500/15 text-amber-300"
           variant="outline"
+          title={t('dashboard.configsPage.restartRequired')}
         >
-          {t('dashboard.configsPage.restartRequired')}
+          <span className="truncate">{t('dashboard.configsPage.restartRequired')}</span>
         </Badge>
       ) : dirty ? (
         <Badge
           className="max-w-full truncate border-sky-500/40 bg-sky-500/15 text-sky-300"
           variant="outline"
+          title={t('dashboard.configsPage.modified')}
         >
-          {t('dashboard.configsPage.modified')}
+          <span className="truncate">{t('dashboard.configsPage.modified')}</span>
         </Badge>
       ) : null}
     </span>

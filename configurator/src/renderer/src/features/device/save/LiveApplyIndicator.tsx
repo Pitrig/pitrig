@@ -11,7 +11,7 @@ import { t } from '@shared/ui-text'
 
 export function LiveApplyIndicator(): React.JSX.Element {
   return (
-    <div className="flex h-7 w-44 flex-none items-center justify-end">
+    <div className="flex h-7 min-w-0 items-center justify-end">
       <SlotContent />
     </div>
   )
@@ -119,7 +119,7 @@ function SlotContent(): React.JSX.Element | null {
 
 function Quiet({ text }: { text: string }): React.JSX.Element {
   return (
-    <span role="status" className="truncate text-xs text-muted-foreground">
+    <span role="status" className="truncate text-xs text-muted-foreground" title={text}>
       {text}
     </span>
   )

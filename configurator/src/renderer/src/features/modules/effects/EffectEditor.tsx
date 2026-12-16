@@ -6,7 +6,6 @@ import {
   type LedEffect
 } from '@shared/configuration-schema'
 import { LED_EFFECT_READS_VALUE, LED_EFFECT_USES_RANGE, lampsOf } from '@shared/led-render'
-import { TELEMETRY_CATALOG } from '@shared/telemetry-catalog'
 import { fieldBounds } from '@shared/validate/ranges'
 import { SlidersHorizontal } from 'lucide-react'
 
@@ -118,16 +117,7 @@ export function EffectEditor({
           />
         ) : null}
         {LED_EFFECT_USES_RANGE.has(type) ? (
-          <RangeRow
-            widget={effect}
-            update={update}
-            unit={(() => {
-              const binding = TELEMETRY_CATALOG.find(
-                ({ name }) => name === effect.source?.binding
-              )
-              return binding?.unit && binding.unit !== 'source' ? ` (${binding.unit})` : ''
-            })()}
-          />
+          <RangeRow widget={effect} update={update} />
         ) : null}
         {type === 'solid' || type === 'animation' || type === 'gauge' || type === 'text' ? (
           <ColorField

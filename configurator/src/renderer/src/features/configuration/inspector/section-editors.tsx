@@ -2,6 +2,7 @@ import { type ValueSourceConfiguration, type WidgetConfiguration, type WidgetPla
 import { TELEMETRY_CATALOG } from '@shared/telemetry-catalog'
 import { NEW_WIDGET_SIZE, type WidgetSelection, mutateSelectedWidget } from '../dashboard-editor'
 import { TelemetryBindingField } from './telemetry-picker/TelemetryBindingField'
+import { unitSymbol } from './telemetry-picker/telemetry-search'
 import { authored } from '@/components/form/authored'
 import { Advanced, Group } from '@/components/form/Group'
 import { t } from '@shared/ui-text'
@@ -38,8 +39,6 @@ export function SourceRangeSection<T extends RangedWidget>({
 }
 
 export function SourceRangeFields<T extends RangedWidget>({ widget, update }: { widget: T; update: (mutation: (next: T) => void) => void }): React.JSX.Element {
-  const binding = TELEMETRY_CATALOG.find(({ name }) => name === widget.source?.binding)
-  const unit = binding?.unit && binding.unit !== 'source' ? ` (${binding.unit})` : ''
   return (
     <>
       <TelemetryBindingField
@@ -61,20 +60,21 @@ export function SourceRangeFields<T extends RangedWidget>({ widget, update }: { 
         else if (next.source) delete next.source.modifiers
       })}
       />
-      <RangeRow widget={widget} update={update} unit={unit} />
+      <RangeRow widget={widget} update={update} />
     </>
   )
 }
 
 export function RangeRow<T extends RangedWidget>({
   widget,
-  update,
-  unit
+  update
 }: {
   widget: T
   update: (mutation: (next: T) => void) => void
-  unit: string
 }): React.JSX.Element {
+  const binding = TELEMETRY_CATALOG.find(({ name }) => name === widget.source?.binding)
+  const symbol = binding ? unitSymbol(binding) : undefined
+  const unit = symbol ? ` (${symbol})` : ''
   return (
     <PropertyRow
       label={t('inspector.sectionEditors.range')}
@@ -100,8 +100,8 @@ export function RangeRow<T extends RangedWidget>({
         />
       </div>
       <div className="grid grid-cols-2 gap-1 pt-0.5 text-[10px] text-muted-foreground">
-        <span className="truncate">{t('inspector.sectionEditors.minimumUnit', { unit: unit })}</span>
-        <span className="truncate">{t('inspector.sectionEditors.maximumUnit', { unit: unit })}</span>
+        <span className="break-words">{t('inspector.sectionEditors.minimumUnit', { unit: unit })}</span>
+        <span className="break-words">{t('inspector.sectionEditors.maximumUnit', { unit: unit })}</span>
       </div>
     </PropertyRow>
   )

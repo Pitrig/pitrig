@@ -69,6 +69,7 @@ Boards need no update, but the configurator changes that say "with this firmware
 - **Configurator.** Reading a nearly full dashboard from a board no longer fails.
 - **Configurator.** Messages about a draft for another board show board names instead of internal ids.
 - **Configurator.** The preview reads game numbers and on/off values exactly as the board does.
+- **Configurator.** In a small window the dashboard toolbar no longer covers its tabs, and range labels show a unit symbol such as % instead of an English word.
 - **Configurator.** Save, Update board and the asset pages tell a lost link or no answer from a refusal or a busy board.
 - **Development.** The debugger's bench shows the telemetry ticks it skips while another request holds the link.
 - **Development.** A SimHub plugin built from the sources reports the release's version, not 0.1.1.
