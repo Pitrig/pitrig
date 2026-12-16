@@ -11,7 +11,7 @@ import { fieldBounds } from '@shared/validate/ranges'
 import { SlidersHorizontal } from 'lucide-react'
 
 import { authored } from '@/components/form/authored'
-import { Group } from '@/features/configuration/inspector/Group'
+import { Group } from '@/components/form/Group'
 import { TelemetryBindingField } from '@/features/configuration/inspector/telemetry-picker/TelemetryBindingField'
 import { RangeRow } from '@/features/configuration/inspector/section-editors'
 import {
@@ -20,7 +20,7 @@ import {
   NumberField,
   SelectField,
   TextField
-} from '@/features/configuration/inspector/fields'
+} from '@/components/form/fields'
 import {
   applyDirection,
   directionLabel,

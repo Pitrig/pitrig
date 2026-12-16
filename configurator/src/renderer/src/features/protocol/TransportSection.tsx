@@ -4,7 +4,7 @@ import { EmptyState, PageSection } from '@/app/workspace/PageShell'
 import { SaveToBoardButton } from '@/features/device/save/save-to-board-ui'
 import { useDraftStore } from '@/features/device/draft/draft-store'
 import { mutateDraftConfiguration } from '@/features/device/draft/mutate-draft'
-import { CheckboxField, NumberField, SelectField } from '@/features/configuration/inspector/fields'
+import { CheckboxField, NumberField, SelectField } from '@/components/form/fields'
 import { BOARD_PROFILES, SUPPORTED_BAUD_RATES, type DeviceConfiguration } from '@shared/device'
 import {
   TELEMETRY_TRANSPORT_ID_VALUES,

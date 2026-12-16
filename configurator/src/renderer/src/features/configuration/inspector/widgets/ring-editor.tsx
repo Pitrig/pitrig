@@ -4,7 +4,7 @@ import { isNeedleArc } from '@shared/configuration-access'
 import { fittedRadius, type RingWidget } from './ring-geometry'
 import { authored } from '@/components/form/authored'
 import { t } from '@shared/ui-text'
-import { NumberField, SelectField, SliderField } from '../fields'
+import { NumberField, SelectField, SliderField } from '@/components/form/fields'
 
 export function RingFields({
   widget,

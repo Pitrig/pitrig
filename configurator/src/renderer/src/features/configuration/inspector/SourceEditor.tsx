@@ -7,7 +7,7 @@ import { authored } from '@/components/form/authored'
 import { t } from '@shared/ui-text'
 import { PropertyRow } from '@/components/form/PropertyRow'
 import { IconTextInput } from './IconPicker'
-import { NumberInput, SelectField } from './fields'
+import { NumberInput, SelectField } from '@/components/form/fields'
 import { TelemetryBindingField } from './telemetry-picker/TelemetryBindingField'
 
 export function SourceEditor({ source, index, removable, onChange, onRemove }: {

@@ -16,7 +16,7 @@ import {
   NumberInput,
   OptionalColorField,
   SelectInput
-} from '@/features/configuration/inspector/fields'
+} from '@/components/form/fields'
 import { AddButton } from '@/components/form/edit-buttons'
 import { RemoveButton } from '../RemoveButton'
 import { t } from '@shared/ui-text'

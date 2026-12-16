@@ -21,8 +21,8 @@ import {
   setHomeScreen,
   setRuleTrigger
 } from '../dashboard-editor'
-import { CONTROL, NumberField, NumberInput, SelectInput } from './fields'
-import { Group } from './Group'
+import { CONTROL, NumberField, NumberInput, SelectInput } from '@/components/form/fields'
+import { Group } from '@/components/form/Group'
 import { GROUP_ICONS } from './icons'
 import { PropertyRow } from '@/components/form/PropertyRow'
 import { TelemetryBindingField } from './telemetry-picker/TelemetryBindingField'

@@ -1,9 +1,9 @@
 import { arrayOf } from '@shared/configuration-access'
 import { MAXIMUM_TABLE_COLUMNS, TEXT_ALIGNMENT_VALUES, type TableColumn, type TableWidgetConfiguration } from '@shared/configuration-schema'
 import { t } from '@shared/ui-text'
-import { CheckboxField, ColorField, NumberField, OptionalColorField, SelectField } from '../fields'
+import { CheckboxField, ColorField, NumberField, OptionalColorField, SelectField } from '@/components/form/fields'
 import { FontEditor } from '../font-fields'
-import { Group } from '../Group'
+import { Group } from '@/components/form/Group'
 import { GROUP_ICONS } from '../icons'
 import { AddButton, RemoveButton } from '@/components/form/edit-buttons'
 

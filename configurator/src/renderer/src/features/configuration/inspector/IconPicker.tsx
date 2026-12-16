@@ -5,7 +5,7 @@ import { ICON_FAMILY, ICON_GLYPHS, ICON_GROUPS, textFits } from '@shared/icon-gl
 import { glyphFontFamily, previewFontFamily, useFontFaceStore } from '@/features/font-library/font-face-store'
 import { searchIcons, useIconCatalogStore } from '@/features/font-library/icon-catalog-store'
 import type { IconName } from '@/features/font-library/icon-ligatures'
-import { TextInput } from './fields'
+import { TextInput } from '@/components/form/fields'
 import { PropertyRow, type PropertyMeta } from '@/components/form/PropertyRow'
 import { usePopoverAnchor } from '@/components/ui/popover-anchor'
 import { t } from '@shared/ui-text'

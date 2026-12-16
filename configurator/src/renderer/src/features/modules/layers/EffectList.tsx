@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { ChevronDown, ChevronRight, Layers } from 'lucide-react'
 
 import type { HardwareDeviceConfiguration } from '@shared/configuration-schema'
-import { Group } from '@/features/configuration/inspector/Group'
+import { Group } from '@/components/form/Group'
 import { t } from '@shared/ui-text'
 import { CopyLayersMenu } from './CopyLayersMenu'
 import { EffectRow } from './EffectRow'

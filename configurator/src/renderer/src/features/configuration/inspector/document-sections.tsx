@@ -12,11 +12,11 @@ import {
   useDashboardEditorStore
 } from '../dashboard-editor'
 import { authored } from '@/components/form/authored'
-import { Group } from './Group'
+import { Group } from '@/components/form/Group'
 import { t } from '@shared/ui-text'
 import { InfoHint } from '@/components/form/InfoHint'
 import { GROUP_ICONS } from './icons'
-import { CheckboxField, ColorField, IdField, SelectField } from './fields'
+import { CheckboxField, ColorField, IdField, SelectField } from '@/components/form/fields'
 import { FontFamilyField } from './font-fields'
 import { Button } from '@/components/ui/button'
 import { dashboardFontFootprint, findFontEntry, useFontLibraryStore } from '@/features/font-library/font-library-store'

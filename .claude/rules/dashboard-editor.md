@@ -21,20 +21,23 @@ paths:
   `ContextMenu` with its entries in `menu-entries.ts`, shared with the layer list.
 - `inspector/` is the property panel: the shell dispatches by widget type into
   `widget-editors`, over shared `section-editors`, `styling-editors` and the
-  form primitives in `fields.tsx`. Layout is a folding `Group` with a summary of
-  what it holds and a `PropertyRow` with a dot for a value that differs from the
-  device default (`authored.ts` — deliberately not "the key is present", since
-  every repeated row is created carrying its defaults). `PropertyRow`,
-  `authored.ts`, `InfoHint`, `CONTROL` and the add and remove buttons live in
-  `components/form/`, because Modules, Controls and Protocol use them too.
-  Every explanation is an `InfoHint` beside a name; the texts are the
-  `inspector.hints.*` keys in `i18n/en.json`, never prose between fields.
-  Colours use `ColorPicker`, not `<input type="color">`, so the dashboard's
-  existing colours are reachable inside the picker. With nothing selected it
-  shows the dashboard's settings and `ScreenChangesSection`: the screen rules
-  and the idle return home of `dashboard.controls`. The gauge, indicator, table
-  and track-map editors are in `widgets/`, the telemetry picker in
-  `telemetry-picker/`, the colour picker in `color/` and a slot's pages in
+  form primitives in `components/form/fields.tsx`. Layout is a folding `Group`
+  with a summary of what it holds and a `PropertyRow` with a dot for a value
+  that differs from the device default (`authored.ts` — deliberately not "the
+  key is present", since every repeated row is created carrying its defaults).
+  `PropertyRow`, `authored.ts`, `InfoHint`, `CONTROL`, the add and remove
+  buttons, the fields, `Group` and `ColorPicker` (with `color/`) live in
+  `components/form/`, because Modules, Controls and Protocol use them too. They
+  read `beginEdit`, `endEdit`, the palette and the folds from the form
+  environment (`app/FormEnvironmentProvider.tsx`), and ESLint keeps
+  `components/` from importing features. Every explanation is an `InfoHint`
+  beside a name; the texts are the `inspector.hints.*` keys in `i18n/en.json`,
+  never prose between fields. Colours use `ColorPicker`, not
+  `<input type="color">`, so the dashboard's existing colours are reachable
+  inside the picker. With nothing selected it shows the dashboard's settings and
+  `ScreenChangesSection`: the screen rules and the idle return home of
+  `dashboard.controls`. The gauge, indicator, table and track-map editors are in
+  `widgets/`, the telemetry picker in `telemetry-picker/` and a slot's pages in
   `slots/`.
 - `editor/` is the document layer: view state and the active tool in
   `store.ts`, panel sizes and group folds in `panel-store.ts`, snapping

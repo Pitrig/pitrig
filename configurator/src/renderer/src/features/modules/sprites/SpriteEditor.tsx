@@ -16,8 +16,8 @@ import {
   spriteDigits,
   spriteGeometry
 } from '@shared/led-sprite'
-import { Group } from '@/features/configuration/inspector/Group'
-import { IdField, NumberInput } from '@/features/configuration/inspector/fields'
+import { Group } from '@/components/form/Group'
+import { IdField, NumberInput } from '@/components/form/fields'
 import { PropertyRow } from '@/components/form/PropertyRow'
 import { t } from '@shared/ui-text'
 import { trimToBytes } from '@shared/value-format'

@@ -11,10 +11,10 @@ import { addSlotPage, deleteSlotPage, mutateSlotPage, useDashboardEditorStore } 
 import { visibleSlotPage } from '../../preview/canvas-geometry'
 import { SlotChips } from '../../preview/toolbar/SlotChips'
 import { authored } from '@/components/form/authored'
-import { Group } from '../Group'
+import { Group } from '@/components/form/Group'
 import { t } from '@shared/ui-text'
 import { GROUP_ICONS } from '../icons'
-import { CheckboxField, NumberField, SelectField } from '../fields'
+import { CheckboxField, NumberField, SelectField } from '@/components/form/fields'
 import { DismissFields, DurationFromField } from './slot-controls'
 import { LoopWhileFields, SlotPageRules, SlotSourceField } from './slot-page-rules'
 

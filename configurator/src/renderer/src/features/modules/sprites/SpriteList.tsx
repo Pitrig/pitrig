@@ -6,8 +6,8 @@ import {
   type LedSpriteConfiguration
 } from '@shared/configuration-schema'
 import { paletteOf, spriteDigits, spriteGeometry } from '@shared/led-sprite'
-import { Group } from '@/features/configuration/inspector/Group'
-import { Hint } from '@/features/configuration/inspector/fields'
+import { Group } from '@/components/form/Group'
+import { Hint } from '@/components/form/fields'
 import { RemoveButton } from '../RemoveButton'
 import { t } from '@shared/ui-text'
 import { chequerSprite, diagonalSprite, discSprite } from './matrix-art'

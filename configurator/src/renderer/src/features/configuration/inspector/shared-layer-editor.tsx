@@ -7,9 +7,9 @@ import {
   showLayerOnScreen,
   useDashboardEditorStore
 } from '../dashboard-editor'
-import { Group } from './Group'
+import { Group } from '@/components/form/Group'
 import { GROUP_ICONS } from './icons'
-import { CheckboxField, IdField, NumberField } from './fields'
+import { CheckboxField, IdField, NumberField } from '@/components/form/fields'
 import { Button } from '@/components/ui/button'
 import { t } from '@shared/ui-text'
 

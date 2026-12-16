@@ -1,6 +1,6 @@
 import { type TrackMapWidgetConfiguration } from '@shared/configuration-schema'
 import { authored } from '@/components/form/authored'
-import { ColorField, NumberField, OptionalColorField } from '../fields'
+import { ColorField, NumberField, OptionalColorField } from '@/components/form/fields'
 import { fieldBounds } from '@shared/validate/ranges'
 
 export type Widget = TrackMapWidgetConfiguration

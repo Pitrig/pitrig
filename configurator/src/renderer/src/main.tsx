@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 
 import { App } from './app/App'
+import { FormEnvironmentProvider } from './app/FormEnvironmentProvider'
 import './styles/globals.css'
 import { t, UI_LANGUAGE } from '@shared/ui-text'
 
@@ -15,6 +16,8 @@ if (!root) {
 
 createRoot(root).render(
   <StrictMode>
-    <App />
+    <FormEnvironmentProvider>
+      <App />
+    </FormEnvironmentProvider>
   </StrictMode>
 )

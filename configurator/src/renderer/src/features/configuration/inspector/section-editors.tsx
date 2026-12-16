@@ -3,11 +3,11 @@ import { TELEMETRY_CATALOG } from '@shared/telemetry-catalog'
 import { NEW_WIDGET_SIZE, type WidgetSelection, mutateSelectedWidget } from '../dashboard-editor'
 import { TelemetryBindingField } from './telemetry-picker/TelemetryBindingField'
 import { authored } from '@/components/form/authored'
-import { Advanced, Group } from './Group'
+import { Advanced, Group } from '@/components/form/Group'
 import { t } from '@shared/ui-text'
 import { GROUP_ICONS } from './icons'
 import { PropertyRow } from '@/components/form/PropertyRow'
-import { CheckboxField, NumberField, NumberInput, SelectField } from './fields'
+import { CheckboxField, NumberField, NumberInput, SelectField } from '@/components/form/fields'
 
 interface RangedWidget {
   source?: ValueSourceConfiguration

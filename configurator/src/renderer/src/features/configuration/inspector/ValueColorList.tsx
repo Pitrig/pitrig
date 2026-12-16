@@ -1,6 +1,6 @@
 import type { RgbColor } from '@shared/configuration-schema'
 import { PropertyRow } from '@/components/form/PropertyRow'
-import { ColorSwatchInput, Hint, NumberInput } from './fields'
+import { ColorSwatchInput, Hint, NumberInput } from '@/components/form/fields'
 import { AddButton, RemoveButton } from '@/components/form/edit-buttons'
 import { t } from '@shared/ui-text'
 

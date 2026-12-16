@@ -5,7 +5,7 @@ import { authored } from '@/components/form/authored'
 import { InfoHint } from '@/components/form/InfoHint'
 import { t } from '@shared/ui-text'
 import { PropertyRow } from '@/components/form/PropertyRow'
-import { ColorSwatchInput, Hint, NumberInput, SelectField } from './fields'
+import { ColorSwatchInput, Hint, NumberInput, SelectField } from '@/components/form/fields'
 
 export function ColorRampEditor({ widget, update, unit }: {
   widget: FramedWidgetConfiguration

@@ -5,11 +5,11 @@ import { TELEMETRY_CATALOG } from '@shared/telemetry-catalog'
 import { BOOLEAN_OPERATORS, MAXIMUM_BLINK_MS, MAXIMUM_HOLD_MS, MINIMUM_BLINK_MS, operatorsFor } from '@shared/widget-conditions'
 import { TelemetryBindingField } from './telemetry-picker/TelemetryBindingField'
 import { authored } from '@/components/form/authored'
-import { Group } from './Group'
+import { Group } from '@/components/form/Group'
 import { t } from '@shared/ui-text'
 import { GROUP_ICONS } from './icons'
 import { PropertyRow } from '@/components/form/PropertyRow'
-import { CheckboxField, NumberInput, OptionalColorField, SelectField, SelectInput } from './fields'
+import { CheckboxField, NumberInput, OptionalColorField, SelectField, SelectInput } from '@/components/form/fields'
 import { ColorRampEditor } from './color-ramp-editor'
 
 export function ConditionsEditor({ widget, update }: {

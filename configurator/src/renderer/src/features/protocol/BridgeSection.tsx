@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { PageSection } from '@/app/workspace/PageShell'
-import { NumberInput, TextInput } from '@/features/configuration/inspector/fields'
+import { NumberInput, TextInput } from '@/components/form/fields'
 import {
   resetTelemetryBridge,
   setBridgeRequest,

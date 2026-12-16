@@ -3,10 +3,10 @@ import { MAXIMUM_ACTIONS, WIDGET_ACTION_TYPE_VALUES, type ScreenConfiguration, t
 import { type DeviceConfiguration } from '@shared/device'
 import { actionCount, useDashboardEditorStore } from '../dashboard-editor'
 import { authored } from '@/components/form/authored'
-import { Group } from './Group'
+import { Group } from '@/components/form/Group'
 import { t } from '@shared/ui-text'
 import { GROUP_ICONS } from './icons'
-import { SelectField } from './fields'
+import { SelectField } from '@/components/form/fields'
 
 const TAKES_A_TARGET: readonly string[] = WIDGET_ACTION_TYPE_VALUES.filter(
   (entry) => entry !== 'none'

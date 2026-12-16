@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
-import { useDraftStore } from '@/features/device/draft/draft-store'
+import { useFormEnvironment } from './form-environment'
 
 const SETTLE_MS = 200
 
 export function useLiveCommit<T>(value: T, commit: (value: T) => void): [T, (next: T) => void, () => void] {
+  const environment = useRef(useFormEnvironment())
   const [local, setLocal] = useState(value)
   const [settled, setSettled] = useState(0)
   const editing = useRef(false)
@@ -27,7 +28,7 @@ export function useLiveCommit<T>(value: T, commit: (value: T) => void): [T, (nex
   const endGroup = (): void => {
     if (!grouped.current) return
     grouped.current = false
-    useDraftStore.getState().endEdit()
+    environment.current.endEdit()
   }
   const endEditing = (): void => {
     editing.current = false
@@ -61,7 +62,7 @@ export function useLiveCommit<T>(value: T, commit: (value: T) => void): [T, (nex
   const change = (next: T): void => {
     if (!grouped.current) {
       grouped.current = true
-      useDraftStore.getState().beginEdit()
+      environment.current.beginEdit()
     }
     editing.current = true
     setLocal(next)

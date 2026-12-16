@@ -8,7 +8,7 @@ import {
 } from '@shared/configuration-schema'
 import { t } from '@shared/ui-text'
 import { authored } from '@/components/form/authored'
-import { NumberField, SelectField } from '../fields'
+import { NumberField, SelectField } from '@/components/form/fields'
 
 const SECOND_MS = 1000
 const DEFAULT_DISMISS_MS = 30_000

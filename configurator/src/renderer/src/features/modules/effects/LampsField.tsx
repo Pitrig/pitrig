@@ -9,7 +9,7 @@ import {
 } from '@shared/configuration-schema'
 import { formatLamps, mirroredParts, parseLamps, partEnd, wholeRun } from '@shared/led-parts'
 import { lampsOf, segmentBoundsOf } from '@shared/led-render'
-import { CONTROL } from '@/features/configuration/inspector/fields'
+import { CONTROL } from '@/components/form/fields'
 import { PropertyRow } from '@/components/form/PropertyRow'
 import { Select } from '@/components/ui/select'
 import { t } from '@shared/ui-text'

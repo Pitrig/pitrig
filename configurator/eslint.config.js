@@ -39,6 +39,14 @@ const noSerialImports = {
 
 const serialOwners = ['src/main/device/**', 'src/main/first-install/**']
 
+const noFeatureImports = {
+  group: ['@/features', '@/features/**', '**/features', '**/features/**'],
+  message:
+    'components/ holds parts every feature may use, so it never imports a feature. Take what a part needs from its caller or from a context such as the form environment.'
+}
+
+const sharedComponents = ['src/renderer/src/components/**/*.{ts,tsx}']
+
 const noDebugImportExpression = {
   selector: 'ImportExpression > Literal[value=/(^|\\/)debug\\/|^@debug-shared\\//]',
   message:
@@ -123,6 +131,12 @@ export default tseslint.config(
     rules: {
       'no-restricted-imports': ['error', { patterns: [noDebugImports, noSerialImports] }],
       'no-restricted-syntax': ['error', noDebugImportExpression]
+    }
+  },
+  {
+    files: sharedComponents,
+    rules: {
+      'no-restricted-imports': ['error', { patterns: [noDebugImports, noSerialImports, noFeatureImports] }]
     }
   },
   {

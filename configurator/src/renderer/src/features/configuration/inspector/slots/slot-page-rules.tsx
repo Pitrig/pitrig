@@ -5,7 +5,7 @@ import { t } from '@shared/ui-text'
 import { TelemetryBindingField } from '../telemetry-picker/TelemetryBindingField'
 import { authored } from '@/components/form/authored'
 import { PropertyRow } from '@/components/form/PropertyRow'
-import { CheckboxField, NumberInput, SelectInput } from '../fields'
+import { CheckboxField, NumberInput, SelectInput } from '@/components/form/fields'
 
 type PageChange = (mutation: (next: SlotPageConfiguration) => void) => void
 

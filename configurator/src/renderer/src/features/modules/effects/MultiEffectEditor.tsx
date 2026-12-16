@@ -3,13 +3,13 @@ import { Copy, Layers, Trash2 } from 'lucide-react'
 import type { HardwareDeviceConfiguration, LedEffect } from '@shared/configuration-schema'
 import { lampsOf } from '@shared/led-render'
 import { fieldBounds } from '@shared/validate/ranges'
-import { Group } from '@/features/configuration/inspector/Group'
+import { Group } from '@/components/form/Group'
 import {
   ColorField,
   NumberField,
   OptionalColorField,
   SelectField
-} from '@/features/configuration/inspector/fields'
+} from '@/components/form/fields'
 import { t } from '@shared/ui-text'
 import { applyDirection, directionLabel, directionOf, LAYER_DIRECTIONS, LED_EFFECT_USES_DIRECTION } from './direction'
 import { wholeValue } from '../field-values'

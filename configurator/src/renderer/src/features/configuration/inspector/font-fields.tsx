@@ -12,7 +12,7 @@ import { previewFontFamily, useFontFaceStore } from '@/features/font-library/fon
 import { isIconFace } from '@/features/font-library/icon-face'
 import { findFontEntry, useFontLibraryStore } from '@/features/font-library/font-library-store'
 
-import { NumberInput } from './fields'
+import { NumberInput } from '@/components/form/fields'
 
 function FontFamilyPicker({ family, onChange }: { family?: string; onChange: (family: string) => void }): React.JSX.Element {
   const [picking, setPicking] = useState(false)

@@ -10,7 +10,7 @@ import { MAXIMUM_CHOICES, type TemplateOption } from '@shared/template-parts'
 import { firstPageOf } from '@shared/template-settings'
 import { t } from '@shared/ui-text'
 import { MAXIMUM_TEMPLATE_NAME } from '@shared/templates'
-import { TextInput } from '../inspector/fields'
+import { TextInput } from '@/components/form/fields'
 import { useTemplateSettingsStore } from '../editor/template-settings'
 import { focusChoice, setStartPage } from '../editor/template-settings-focus'
 import {

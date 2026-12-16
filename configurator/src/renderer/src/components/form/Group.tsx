@@ -1,6 +1,6 @@
 import { ChevronDown, ChevronRight, type LucideIcon } from 'lucide-react'
 import { InfoHint } from '@/components/form/InfoHint'
-import { useEditorPanelStore } from '../editor/panel-store'
+import { useFormEnvironment } from './form-environment'
 import { t } from '@shared/ui-text'
 
 export function Group({
@@ -20,8 +20,8 @@ export function Group({
   defaultOpen?: boolean
   children: React.ReactNode
 }): React.JSX.Element {
-  const stored = useEditorPanelStore((state) => state.groups[id])
-  const setGroupOpen = useEditorPanelStore((state) => state.setGroupOpen)
+  const { useFold, setFold } = useFormEnvironment()
+  const stored = useFold(id)
   const open = stored ?? defaultOpen
   return (
     <section className="border-t first:border-t-0">
@@ -30,7 +30,7 @@ export function Group({
           type="button"
           aria-expanded={open}
           className="flex min-w-0 flex-1 items-center gap-1.5 text-left"
-          onClick={() => setGroupOpen(id, !open)}
+          onClick={() => setFold(id, !open)}
         >
           {open ? (
             <ChevronDown aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
@@ -61,8 +61,8 @@ export function Advanced({
   active: boolean
   children: React.ReactNode
 }): React.JSX.Element {
-  const stored = useEditorPanelStore((state) => state.groups[`${id}/advanced`])
-  const setGroupOpen = useEditorPanelStore((state) => state.setGroupOpen)
+  const { useFold, setFold } = useFormEnvironment()
+  const stored = useFold(`${id}/advanced`)
   const open = stored ?? active
   return (
     <div className="rounded-md border">
@@ -70,7 +70,7 @@ export function Advanced({
         type="button"
         aria-expanded={open}
         className="flex w-full items-center gap-1 px-2 py-1 text-left text-muted-foreground hover:text-foreground"
-        onClick={() => setGroupOpen(`${id}/advanced`, !open)}
+        onClick={() => setFold(`${id}/advanced`, !open)}
       >
         {open ? (
           <ChevronDown aria-hidden className="size-3 shrink-0" />

@@ -3,7 +3,7 @@ import { WIDGET_ID_CAPACITY, type WidgetConfiguration } from '@shared/configurat
 import { ActionEditor } from './ActionEditor'
 import { nameProblem } from './widget-name-problem'
 import { completePlacement, mutateSelectedWidget, renameWidget, selectedWidget, useDashboardEditorStore } from '../dashboard-editor'
-import { Hint } from './fields'
+import { Hint } from '@/components/form/fields'
 import { t } from '@shared/ui-text'
 import { WIDGET_ICONS } from './icons'
 import { InfoHint } from '@/components/form/InfoHint'

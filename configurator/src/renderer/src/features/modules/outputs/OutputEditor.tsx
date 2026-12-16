@@ -4,7 +4,7 @@ import { Cable } from 'lucide-react'
 import { LED_CHIP_VALUES, type HardwareDeviceConfiguration } from '@shared/configuration-schema'
 import { isMatrix, lampsOf } from '@shared/led-render'
 import { authored } from '@/components/form/authored'
-import { Advanced, Group } from '@/features/configuration/inspector/Group'
+import { Advanced, Group } from '@/components/form/Group'
 import { PropertyRow } from '@/components/form/PropertyRow'
 import {
   CheckboxField,
@@ -15,7 +15,7 @@ import {
   SelectInput,
   SliderField,
   TextField
-} from '@/features/configuration/inspector/fields'
+} from '@/components/form/fields'
 import { t } from '@shared/ui-text'
 import { CurrentLine } from './CurrentLine'
 import { limitsOf } from '../field-limits'

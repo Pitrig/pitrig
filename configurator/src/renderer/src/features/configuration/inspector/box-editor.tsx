@@ -1,11 +1,11 @@
 import type { FramedWidgetConfiguration } from '@shared/configuration-access'
 import { FILL_CORNERS_VALUES, GRADIENT_DIRECTION_VALUES } from '@shared/configuration-schema'
 import { authored } from '@/components/form/authored'
-import { Advanced, Group } from './Group'
+import { Advanced, Group } from '@/components/form/Group'
 import { t } from '@shared/ui-text'
 import { GROUP_ICONS } from './icons'
 import { PropertyRow } from '@/components/form/PropertyRow'
-import { ColorField, NumberField, NumberInput, OptionalColorField, SelectField } from './fields'
+import { ColorField, NumberField, NumberInput, OptionalColorField, SelectField } from '@/components/form/fields'
 import { fieldBounds } from '@shared/validate/ranges'
 
 export function BoxEditor({ widget, update }: {
