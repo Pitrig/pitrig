@@ -34,7 +34,9 @@ not exist.
 the game runs, because SimHub keeps the last raw data
 of a closed game. The
 generated catalog carries the list, so the editor's field picker and the
-Protocol page show which games send a field.
+Protocol page show which games send a field. The table also holds the codes of
+RaceRoom and AMS2, which only plugin computations use; the configurator lists
+only games some field tracks.
 
 ## Consequences
 

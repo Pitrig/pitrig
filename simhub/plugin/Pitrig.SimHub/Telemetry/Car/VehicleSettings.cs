@@ -8,7 +8,7 @@ namespace Pitrig.SimHub
     {
         private const string Iracing = TelemetryCatalog.GameIracing;
         private const string Ac = TelemetryCatalog.GameAc;
-        private const string Ams2 = "Automobilista2";
+        private const string Ams2 = TelemetryCatalog.GameAms2;
         private const string F1Prefix = "F120";
         private const string IracingBrakeBias = "DataCorePlugin.GameRawData.Telemetry.dcBrakeBias";
         private const string IracingBrakeBiasFine = "DataCorePlugin.GameRawData.Telemetry.dcBrakeBiasFine";

@@ -433,6 +433,10 @@ namespace Pitrig.SimHub
 
         public const string GameLmu = "LMU";
 
+        public const string GameRrre = "RRRE";
+
+        public const string GameAms2 = "Automobilista2";
+
         public const int FastHertz = 60;
 
         public const int NormalHertz = 20;

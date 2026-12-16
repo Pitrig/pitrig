@@ -15,6 +15,7 @@ def generate_typescript(
     games: dict[str, Any],
 ) -> str:
     records = []
+    tracked: set[str] = set()
     for field in document.get("_all", fields):
         record = {
             "name": field["name"],
@@ -32,6 +33,7 @@ def generate_typescript(
         sent_by = tracked_games(mappings[source])
         if sent_by is not None:
             record["games"] = sent_by
+            tracked.update(sent_by)
         if "derived" in field:
             record["derived"] = field["derived"]
         if field.get("system"):
@@ -42,6 +44,7 @@ def generate_typescript(
             record["releasedAs"] = field["released_as"]
         records.append("  " + json.dumps(record, ensure_ascii=False, separators=(",", ":")))
     body = ",\n".join(records)
+    games = {game_id: game for game_id, game in games.items() if game_id in tracked}
     game_ids = " | ".join(f"'{game_id}'" for game_id in games)
     game_labels = json.dumps(
         {game_id: game["label"] for game_id, game in games.items()},

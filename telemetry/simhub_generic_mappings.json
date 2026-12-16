@@ -247,7 +247,9 @@
     "ac": { "simhub": "AssettoCorsa", "label": "AC" },
     "acevo": { "simhub": "AssettoCorsaEVO", "label": "AC EVO" },
     "iracing": { "simhub": "IRacing", "label": "iRacing" },
-    "lmu": { "simhub": "LMU", "label": "LMU" }
+    "lmu": { "simhub": "LMU", "label": "LMU" },
+    "rrre": { "simhub": "RRRE", "label": "RaceRoom" },
+    "ams2": { "simhub": "Automobilista2", "label": "AMS2" }
   },
   "local_units": {
     "kilopascal": { "Psi": 6.894757293168, "Bar": 100, "Kpa": 1 }, "celsius": { "Celcius": 1, "Celsius": 1, "Fahrenheit": [0.5555555555555556, -17.77777777777778], "Kelvin": [1, -273.15] },
