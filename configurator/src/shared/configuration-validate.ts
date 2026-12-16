@@ -1,9 +1,8 @@
 import {
-  CONFIGURATION_DOCUMENTS,
   CONFIGURATION_DOCUMENT_IDS,
   type ApplicationConfiguration
 } from './configuration-schema'
-import { documentPayloadBytes } from './configuration-documents'
+import { documentLimitError, documentPayloadBytes } from './configuration-documents'
 import { t } from './ui-text'
 import { findControlsError } from './validate/controls'
 import { findDraftError } from './validate/draft-rules'
@@ -123,13 +122,8 @@ function validate(
   if (labelError) return { ok: false, error: labelError }
 
   for (const document of CONFIGURATION_DOCUMENT_IDS) {
-    const limit = CONFIGURATION_DOCUMENTS[document].maxPayload
-    if (documentPayloadBytes(configuration, document) > limit) {
-      return {
-        ok: false,
-        error: t('validation.configuration.documentExceedsDeviceLimit', { document: t(`documents.labelLower.${document}`), limit })
-      }
-    }
+    const limitError = documentLimitError(document, documentPayloadBytes(configuration, document))
+    if (limitError) return { ok: false, error: limitError }
   }
   const draftSite: ProblemSite = {}
   const draftError =

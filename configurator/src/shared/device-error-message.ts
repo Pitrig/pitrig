@@ -21,6 +21,7 @@ const UPLOAD_TOKENS = [
   'unknown_command'
 ] as const
 const DEPENDENCY_TOKENS = ['font', 'image'] as const
+const REQUEST_TOKEN_ALIASES: ReadonlyMap<string, string> = new Map([['unknown_document', 'unsupported']])
 
 type UploadKind = (typeof UPLOAD_KINDS)[number]
 type RequestToken = (typeof REQUEST_TOKENS)[number]
@@ -102,6 +103,7 @@ export const describeDeviceError = (payload: string): string => {
 
   if (isUploadKind(head)) return describeUpload(head, rest)
   if (isValidationToken(head)) return describeValidation(head, rest)
-  if (isRequestToken(head)) return t(`device.error.request.${head}`)
+  const requestToken = REQUEST_TOKEN_ALIASES.get(head) ?? head
+  if (isRequestToken(requestToken)) return t(`device.error.request.${requestToken}`)
   return t('device.error.rejected', { text })
 }

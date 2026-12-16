@@ -1,4 +1,5 @@
 import { t } from '@shared/ui-text'
+import { boardName } from '@shared/board-names'
 import {
   CONFIGURATION_DOCUMENT_IDS,
   type ConfigurationDocumentId
@@ -29,8 +30,8 @@ export function boardView(scope: SaveScope, session: DeviceSession): SaveStep<Bo
     return stepFailure(
       'invalid_configuration',
       t('device.draftState.theDraftTargetsBoardThe', {
-        board: scope.configuration.board,
-        boardId: session.info.boardId
+        board: boardName(scope.configuration.board),
+        boardId: boardName(session.info.boardId)
       })
     )
   }

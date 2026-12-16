@@ -5,6 +5,7 @@ import {
   type ConfigurationDocumentId
 } from './configuration-schema'
 import { canonicalSectionJson } from './configuration-access'
+import { t } from './ui-text'
 
 const INDENTED_TEXT_ALLOWANCE = 4
 
@@ -38,6 +39,18 @@ export function documentPayloadBytes(
   id: ConfigurationDocumentId
 ): number {
   return new TextEncoder().encode(documentJson(configuration, id)).length
+}
+
+export function documentLimitError(
+  id: ConfigurationDocumentId,
+  bytes: number
+): string | undefined {
+  const limit = CONFIGURATION_DOCUMENTS[id].maxPayload
+  if (bytes <= limit) return undefined
+  return t('validation.configuration.documentExceedsDeviceLimit', {
+    document: t(`documents.labelLower.${id}`),
+    limit
+  })
 }
 
 export function mergeDocument(
