@@ -145,7 +145,8 @@ first frame is still required: a panel that does not present one is reported
 absent rather than composed onto.
 
 **The task watchdog resets.** `CONFIG_ESP_TASK_WDT_PANIC` is on and the timeout
-is ten seconds. Only tasks that actually feed it are watched:
+is ten seconds. Only tasks that actually feed it are watched; the task table in
+[architecture.md](../architecture.md#scheduling) marks them:
 
 - Each link's read task, whose wait is bounded so an idle link still feeds. The
   handler chain — line assembly, protocol decode, control intake — runs inline
@@ -154,6 +155,9 @@ is ten seconds. Only tasks that actually feed it are watched:
   it has it. It cannot watch the LVGL task directly, because a task can only be
   fed from inside itself and that loop belongs to a vendor component; taking its
   lock is the next best thing, and a wedged LVGL task fails it.
+- The LED frame task and the button task, while they run. Neither is needed to
+  repair a board, but a stall in either is a fault all the same, and it resets
+  the board and counts toward safe mode like any other.
 
 The idle-task checks are deliberately off. Erasing the image partition starves
 idle for seconds at a time, and that is work rather than a fault. The partition

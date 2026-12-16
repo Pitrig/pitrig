@@ -135,7 +135,8 @@ What each directory holds:
   `module_composition`, `nvs_config_storage`, `partition_asset_storage`,
   `telemetry_transport`, `external_memory`.
 - `utils/` — `binary`, `pitrig_config` (the Kconfig surface and the `PITRIG_*`
-  feature aliases, here because every layer reads it), `transformers/number_transform`,
+  feature aliases, here because every layer reads it), `static_mutex` (the static
+  FreeRTOS mutex services and modules lock with), `transformers/number_transform`,
   `transformers/text_writer`, `transformers/time_transform`.
 - `debug/` — `performance`, `diagnostics_command`, `overlays`, `instrumentation`;
   each registers empty `SRCS` and `INCLUDE_DIRS` unless `CONFIG_PITRIG_DEBUG`,
@@ -246,8 +247,8 @@ is contained on the boot after it: `boot_guard` counts crashes and watchdog rese
 memory, and three in a row put the next boot on the recovery surface — the
 transport, the `@PR:` control protocol and firmware upload, nothing else — until
 a host writes or erases a document. The task watchdog resets rather than prints
-and watches only the tasks that feed it: each link's read task and the render
-trigger, which takes the LVGL lock every round.
+and watches only the tasks that feed it, marked in the task table under
+[Scheduling](#scheduling).
 
 A board whose display is sold with more than one panel picks it before the
 configuration loads, because the colour profile belongs to the panel. With no
@@ -624,14 +625,62 @@ Each subsystem owns the mechanism appropriate to its work:
 A central scheduler requires a separate architectural decision if a future
 cross-subsystem timing requirement cannot be represented by these mechanisms.
 
-On the dual-core targets the two halves of the firmware are pinned apart:
-communication — the transport read tasks, the configuration-control and
-asset-upload tasks, and the render trigger they wake — runs on
-`PITRIG_COMMUNICATION_CORE`, and the LVGL task alone on `PITRIG_RENDER_CORE`
-(both in `pitrig_features.hpp`). Parsing a telemetry chunk, validating a
-192 KB document, or a live apply therefore never time-slices with a frame, and
-because the render trigger has the lower priority on its core, a received chunk
-is parsed to the end before the single pass it triggers.
+Every board has two cores. The LVGL task runs on `PITRIG_RENDER_CORE` (1) and
+everything that serves the link on `PITRIG_COMMUNICATION_CORE` (0), both in
+`pitrig_features.hpp`, so parsing a telemetry chunk, validating a 192 KB
+document or a live apply never time-slices with a frame. These are all the
+tasks Pitrig creates or configures; ESP-IDF's own (`main`, which returns when
+startup ends, `esp_timer`, `ipc`, idle) are left out. On one core the higher
+priority runs first.
+
+| Task | Created by | Core | Priority | Stack | Memory | Task watchdog |
+| --- | --- | --- | --- | --- | --- | --- |
+| `usb_cdc_rx`, `uart_rx` or `usb_jtag_rx` | the link's read task (`transport_common`) | 0 | 5 | 4 KB | static | yes |
+| `TinyUSB` | `esp_tinyusb`, for `transport/usb_cdc` | 0 | 5 | 4 KB | heap | no |
+| `configuration_control` | `services/configuration_control` | 0 | 4 | 7.5 KB | static | no |
+| `asset_upload` | `services/asset_control` | 0 | 4 | 4 KB | static | no |
+| `render_trigger` | the dashboard, display boards only | 0 | 4 | 3 KB | static | yes |
+| `rgb_leds` | `modules/rgb_leds` on its first start, then kept | 0 | 3 | 6 KB | internal heap, once | while it runs |
+| `controls` | `modules/controls` on its first start, then kept | 0 | 3 | 3 KB | internal heap, once | while it runs |
+| `graphSample` | the first graph widget, then kept | 0 | 2 | 3 KB | static | no |
+| `taskLVGL` | `esp_lvgl_port`, started by `components/display` | 1 | 4 | 10 KB | internal heap | no |
+| `lvglFlush` | port patch `flush-worker`, on the first flush of a DSI or RGB panel the port flushes | 0 | 5 | 3 KB | heap | no |
+| `lvglRecon` | port patch `dsi-full-strips`, a DSI panel in strip mode | 0 | 5 | 3 KB | heap | no |
+| `lvglSched` | port patch `burst-scheduled-frames`, only with `CONFIG_PITRIG_DISPLAY_VSYNC_LOCK` | 0 | 6 | 2 KB | heap | no |
+| `performance` | `debug/performance`, debug builds only | 1 | 1 | 2 KB | static | no |
+
+The task watchdog (`CONFIG_ESP_TASK_WDT_PANIC`, 10 s) watches only the tasks
+that feed it, marked above (ADR 0025). The render trigger feeds it only after it
+takes the LVGL lock, which is how a wedged LVGL task is caught. `@PR:DIAG` on a
+debug build reports the free stack of every task above except `TinyUSB`,
+`lvglFlush`, `lvglRecon` and `lvglSched`.
+
+The code relies on these rules; a change that breaks one needs a new design,
+not only a new priority:
+
+- On core 0 the read task (5) runs a received chunk to the end before the
+  render trigger (4) starts the single pass it requested. While the
+  configuration-control task parses or applies a document, `rgb_leds`,
+  `controls` and `graphSample` wait: LED frames and graph samples stop for that
+  time.
+- A value-smoothing follower is a seqlock with one writer at a time: `sample()`
+  on the read task, or the re-arm on the configuration-control task, which
+  clears `armed` before it writes. Both run on core 0 and the control task has
+  the lower priority, so it never runs while the read task is inside
+  `sample()`.
+- Event-bus handlers run on the publishing task (telemetry on the read task,
+  the LED control event on `controls`), after the bus lock is released.
+  `unsubscribe` waits until no handler of that subscription runs, so a module
+  may release what its handler reads as soon as it returns. A handler therefore
+  never unsubscribes, and nothing unsubscribes while it holds the LVGL lock or
+  any lock a handler takes.
+- Lock order: the LVGL lock before the graph sampler's lock; `graphSample`
+  never takes the LVGL lock. The event bus, telemetry state, lap timer and
+  track map locks come last and are held for a copy; the configuration
+  service's board record and settings locks also cover their NVS write. None of
+  them takes another lock, and all are static FreeRTOS mutexes.
+- The read task never takes the LVGL lock, but it can wait a moment for the lap
+  timer's and the track map's locks, which the LVGL task also takes for a copy.
 
 Dashboard rendering combines the three so a telemetry change is not delayed by
 a widget timer period. The dashboard composition subscribes to telemetry update
@@ -642,7 +691,7 @@ immediately. The periodic widget timers run at `LV_DEF_REFR_PERIOD` (4 ms) and
 are the clock for everything a telemetry burst does not drive — free-running
 module sources, blinking, a held styling rule; the trigger adds no polling and
 makes no LVGL call outside the LVGL lock, and the task that committed the
-telemetry never waits on the UI. Those timers and the slot controller skip
+telemetry never waits for the LVGL lock. Those timers and the slot controller skip
 instances whose screen is neither the active one nor the one animating out, and
 are woken once when a screen is shown so it catches up on the next pass; graph
 widgets are exempt, because the render is what drains their sampler's ring.

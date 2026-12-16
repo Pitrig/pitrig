@@ -61,8 +61,8 @@ the core should rarely change.
 `tests/configuration_reader` is no component: a CMake project that builds
 `services/configuration` for the computer the tests run on, this release's and
 the last one's (`configurator/tests/board-reader.test.js`), with `host/`
-standing in for `esp_heap_caps.h`, the one ESP-IDF header that service reads,
-and `sdkconfig.h` written from `sdkconfig.defaults` alone, without a board's
+standing in for `esp_heap_caps.h` and, for `static_mutex`, `freertos/FreeRTOS.h`
+and `freertos/semphr.h`, the ESP-IDF headers that service reads, and `sdkconfig.h` written from `sdkconfig.defaults` alone, without a board's
 fragment. A reader change that reaches another ESP-IDF header, or a component
 outside `services/` and `utils/`, extends it there. The tests build the last
 release with the reader its tag carries and hand it what this release writes, so
@@ -106,8 +106,9 @@ assets → composition → complete`, and the order is the decision (ADR 0025;
   answer `busy`, under the owning kind's namespace, and do not wait.
 - Log silencing happens at the end of startup, not when the link starts.
 - The task watchdog (`CONFIG_ESP_TASK_WDT_PANIC`, 10 s, idle checks off)
-  watches only tasks that feed it: each link's read task and the render
-  trigger, whose LVGL-lock probe is what catches a wedged LVGL task.
+  watches only tasks that feed it, marked in the task table of
+  `docs/architecture.md` "Scheduling"; the render trigger's LVGL-lock probe is
+  what catches a wedged LVGL task.
 - The boot-failure count is cleared ten seconds after startup ends, not when it
   ends, or a fault just after composition would reset it every time and never
   reach the threshold. `SET`, `RESET` and a committed firmware image clear it
@@ -209,7 +210,10 @@ position. A feed must change what is shown every tick, on a fixed time grid:
 
 Static allocation, `constexpr`, bounded fixed-size structures; no heap churn in
 periodic paths, no blocking work outside dedicated FreeRTOS tasks, no global
-mutable state. There is no central application scheduler: FreeRTOS tasks for
+mutable state. A new task, lock or event-bus handler follows the table and the
+rules in `docs/architecture.md` "Scheduling" (cores, priorities, lock order,
+handlers that never unsubscribe), and a lock is a `sync::StaticMutex`, not a
+`std::mutex`. There is no central application scheduler: FreeRTOS tasks for
 blocking work, LVGL timers for rendering, event-bus callbacks for short module
 updates. Two things that look like comments are not: the `# CONFIG_X is not set`
 lines in `sdkconfig.defaults*` are kconfiglib directives, and the SPDX headers on

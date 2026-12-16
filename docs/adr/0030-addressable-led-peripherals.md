@@ -155,8 +155,10 @@ until a host attaches.
 **One task, sixty frames a second.** The module owns a FreeRTOS task that
 repaints every output on a fixed tick and feeds the watchdog, so none of its
 work runs on a transport read task, where blocking would stall telemetry for
-every widget as well. It subscribes to no event at all: the `telemetry_idle`
-gate reads the arrival timestamp the telemetry state service keeps (ADR 0005).
+every widget as well. Its one event is the LED control event, through which
+buttons dim or switch off the outputs; the handler only stores the two values.
+The `telemetry_idle` gate reads the arrival timestamp the telemetry state
+service keeps (ADR 0005).
 A dropped frame is dropped, not caught up: `xTaskDelayUntil` returns at once for every deadline
 already past, so a task starved for a tenth of a second clocked out six chains
 back to back and lamps lit at random; the loop re-seeds its cadence when it
