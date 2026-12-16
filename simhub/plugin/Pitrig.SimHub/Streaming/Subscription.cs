@@ -17,6 +17,12 @@ namespace Pitrig.SimHub
         private static readonly Regex TableWire =
             new Regex("\"(?:wire|source)\"\\s*:\\s*\"([0-9A-Za-z]{1,2})\"", RegexOptions.CultureInvariant);
 
+        private static readonly Regex DerivedEntry =
+            new Regex("\\{[^{}]*\"derived\"\\s*:\\s*\"(?!none\")[^{}]*\\}", RegexOptions.CultureInvariant);
+
+        private static readonly Regex EntryWire =
+            new Regex("\"wire\"\\s*:\\s*\"([0-9A-Za-z]{1,2})\"", RegexOptions.CultureInvariant);
+
         private static readonly Regex TrackMap =
             new Regex("\"type\"\\s*:\\s*\"track_map\"", RegexOptions.CultureInvariant);
 
@@ -28,8 +34,12 @@ namespace Pitrig.SimHub
 
         private static int[] OfTables(string[] documents)
         {
+            var derived = new HashSet<string>(documents
+                .SelectMany(document => DerivedEntry.Matches(document).Cast<Match>())
+                .Select(entry => EntryWire.Match(entry.Value).Groups[1].Value));
             var wires = documents.SelectMany(document => TableWire.Matches(document).Cast<Match>())
-                .Select(match => match.Groups[1].Value);
+                .Select(match => match.Groups[1].Value)
+                .Where(wire => !derived.Contains(wire));
             return CatalogIndex.OfWireIds(string.Join(",", wires));
         }
 
