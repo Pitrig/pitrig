@@ -46,7 +46,7 @@ function findInputsError(configuration: ApplicationConfiguration, bounded: boole
   const within = (capacity: number): number => (bounded ? capacity : Number.POSITIVE_INFINITY)
   const listError =
     badList(inputs?.buttons, within(MAXIMUM_INPUT_BUTTONS), label, 'buttons') ??
-    badList(inputs?.switch?.positions, within(MAXIMUM_SWITCH_POSITIONS), label, 'switch.positions')
+    badList(inputs?.switch?.positions, within(MAXIMUM_SWITCH_POSITIONS), label, 'switchPositions')
   if (listError) return listError
   for (const [index, button] of arrayOf(inputs?.buttons).entries()) {
     const owner = t('controls.document.buttonNumber', { number: index + 1 })
@@ -127,7 +127,7 @@ function findDashboardControlsError(
   if (!controls) return undefined
   const label = t('validation.controls.theDashboardSControls')
   const listError =
-    badList(controls.bindings, MAXIMUM_CONTROL_BINDINGS, label, 'bindings') ??
+    badList(controls.bindings, MAXIMUM_CONTROL_BINDINGS, label, 'actions') ??
     badList(controls.rules, MAXIMUM_CONTROL_RULES, label, 'rules')
   if (listError) return listError
   const rangeError = findBoundError(controls, CONTROL_RANGES, label)

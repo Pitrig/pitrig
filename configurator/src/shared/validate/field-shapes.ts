@@ -74,7 +74,7 @@ function findListError(
   here: string,
   site: ProblemSite
 ): string | undefined {
-  const listError = badList(value, shape.capacity ?? Number.POSITIVE_INFINITY, owner || key, key)
+  const listError = badList(value, shape.capacity ?? Number.POSITIVE_INFINITY, owner || key, { field: key })
   if (listError || !Array.isArray(value)) return listError
   const widgets = SCHEMA_VARIANT_ARRAYS[struct]?.includes(key) ?? false
   for (const [index, item] of value.entries()) {

@@ -39,6 +39,10 @@ function templateOf(key: string, values: UiStringArguments | undefined): string 
   return CATALOG[key] ?? EN_UI_STRINGS[key] ?? key
 }
 
+export function joinList(entries: readonly string[], type: Intl.ListFormatType = 'conjunction'): string {
+  return new Intl.ListFormat(UI_LANGUAGE, { type }).format(entries)
+}
+
 export function formatList(entries: readonly string[], shown: number): string {
   const head = entries.slice(0, shown)
   const rest = entries.length - head.length

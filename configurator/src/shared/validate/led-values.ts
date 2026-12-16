@@ -24,7 +24,7 @@ import {
   shapeOf
 } from '../led-render'
 import { findBoundError } from './ranges'
-import { badBinding, badColors, badEnum, badList, type UnknownNames } from './values'
+import { badBinding, badColors, badEnum, badList, shownId, type UnknownNames } from './values'
 import { t } from '../ui-text'
 
 function badNumber(value: unknown, label: string, key: string): string | undefined {
@@ -83,7 +83,7 @@ function findContentError(
     case 'sprite': {
       const sprite = (device.sprites ?? []).find((entry) => entry.id === effect.sprite)
       if (!sprite) {
-        return t('validation.ledValues.labelDrawsASpriteNamed', { label: label, sprite: JSON.stringify(effect.sprite ?? '') })
+        return t('validation.ledValues.labelDrawsASpriteNamed', { label: label, sprite: shownId(effect.sprite ?? '') })
       }
       const frames = sprite.frame_count ?? 1
       if ((effect.sprite_frame ?? 0) >= frames) {
@@ -151,11 +151,11 @@ function findPanelAreaError(
 
 function findListError(effect: LedEffect, label: string): string | undefined {
   return (
-    badList(effect.stops, MAXIMUM_COLOR_STOPS, label, t('validation.ledValues.colourStops')) ??
+    badList(effect.stops, MAXIMUM_COLOR_STOPS, label, 'colourStops') ??
     badList(effect.steps, MAXIMUM_INDICATOR_SEGMENTS, label, 'steps') ??
     badList(effect.conditions, MAXIMUM_WIDGET_CONDITIONS, label, 'rules') ??
     badList(effect.parts, MAXIMUM_LED_PARTS, label, 'parts') ??
-    badList(effect.color_rules, MAXIMUM_LED_COLOR_RULES, label, t('validation.ledValues.colourRules'))
+    badList(effect.color_rules, MAXIMUM_LED_COLOR_RULES, label, 'colourRules')
   )
 }
 

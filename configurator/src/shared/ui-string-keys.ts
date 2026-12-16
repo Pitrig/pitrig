@@ -2431,7 +2431,6 @@ export type UiStringKey =
   | 'validation.hardware.ownerIsWiderThanAPanel'
   | 'validation.hardware.ownerNamesNoPaletteColours'
   | 'validation.hardware.ownerOnAStripIsOneRow'
-  | 'validation.hardware.paletteColours'
   | 'validation.hardware.spriteId'
   | 'validation.hardware.theConfigurationDeclaresLengthDevices'
   | 'validation.hardware.theConfigurationDrivesTotalLamps'
@@ -2442,13 +2441,9 @@ export type UiStringKey =
   | 'validation.labels.tooManySets'
   | 'validation.ledValues.colourRuleOfLabel'
   | 'validation.ledValues.colourRuleOfLabelCompares'
-  | 'validation.ledValues.colourRules'
-  | 'validation.ledValues.colourStops'
   | 'validation.ledValues.labelCarriesASourceModifier'
   | 'validation.ledValues.labelCarriesDigitInIts'
   | 'validation.ledValues.labelCarriesLengthMaskDigits'
-  | 'validation.ledValues.labelCarriesLengthWhatThe'
-  | 'validation.ledValues.labelCarriesStrayAmongIts'
   | 'validation.ledValues.labelCoversLampsFromTo'
   | 'validation.ledValues.labelDrawsASpriteNamed'
   | 'validation.ledValues.labelHasStepNumberBelow'
@@ -2461,7 +2456,6 @@ export type UiStringKey =
   | 'validation.ledValues.labelIsATypeLayer3'
   | 'validation.ledValues.labelListsStripLamps'
   | 'validation.ledValues.labelMustCarryItsSource'
-  | 'validation.ledValues.labelMustCarryItsWhat'
   | 'validation.ledValues.labelNamesFrameSpriteFrame'
   | 'validation.ledValues.labelNamesPanelPixelsWhich'
   | 'validation.ledValues.labelNeedsAWatchedSource'
@@ -2472,6 +2466,51 @@ export type UiStringKey =
   | 'validation.ledValues.labelSetsKeyToValueWhole'
   | 'validation.ledValues.ownerPaintsNothingGiveIt'
   | 'validation.ledValues.partNumberOfLabel'
+  | 'validation.lists.actions.notAList'
+  | 'validation.lists.actions.stray'
+  | 'validation.lists.actions.tooMany'
+  | 'validation.lists.buttons.notAList'
+  | 'validation.lists.buttons.stray'
+  | 'validation.lists.buttons.tooMany'
+  | 'validation.lists.colourRules.notAList'
+  | 'validation.lists.colourRules.stray'
+  | 'validation.lists.colourRules.tooMany'
+  | 'validation.lists.colourStops.notAList'
+  | 'validation.lists.colourStops.stray'
+  | 'validation.lists.colourStops.tooMany'
+  | 'validation.lists.conditions.notAList'
+  | 'validation.lists.conditions.stray'
+  | 'validation.lists.conditions.tooMany'
+  | 'validation.lists.field.notAList'
+  | 'validation.lists.field.stray'
+  | 'validation.lists.field.tooMany'
+  | 'validation.lists.layers.notAList'
+  | 'validation.lists.layers.stray'
+  | 'validation.lists.layers.tooMany'
+  | 'validation.lists.paletteColours.notAList'
+  | 'validation.lists.paletteColours.stray'
+  | 'validation.lists.paletteColours.tooMany'
+  | 'validation.lists.parts.notAList'
+  | 'validation.lists.parts.stray'
+  | 'validation.lists.parts.tooMany'
+  | 'validation.lists.rules.notAList'
+  | 'validation.lists.rules.stray'
+  | 'validation.lists.rules.tooMany'
+  | 'validation.lists.runs.notAList'
+  | 'validation.lists.runs.stray'
+  | 'validation.lists.runs.tooMany'
+  | 'validation.lists.sources.notAList'
+  | 'validation.lists.sources.stray'
+  | 'validation.lists.sources.tooMany'
+  | 'validation.lists.sprites.notAList'
+  | 'validation.lists.sprites.stray'
+  | 'validation.lists.sprites.tooMany'
+  | 'validation.lists.steps.notAList'
+  | 'validation.lists.steps.stray'
+  | 'validation.lists.steps.tooMany'
+  | 'validation.lists.switchPositions.notAList'
+  | 'validation.lists.switchPositions.stray'
+  | 'validation.lists.switchPositions.tooMany'
   | 'validation.ranges.minimumToMaximum'
   | 'validation.ranges.ownerSetsKeyToSomething'
   | 'validation.ranges.ownerSetsKeyToValue'
@@ -2508,16 +2547,15 @@ export type UiStringKey =
   | 'validation.structure.whereHoldsLengthWidgetsThe'
   | 'validation.structure.widgetId'
   | 'validation.structure.widgetIdSitsEntirelyOff'
-  | 'validation.transforms.aSigned'
-  | 'validation.transforms.anUnsigned'
   | 'validation.transforms.significantOutOfRange'
+  | 'validation.transforms.timesSigned'
+  | 'validation.transforms.timesUnsigned'
   | 'validation.transforms.unitDoesNotFit'
   | 'validation.transforms.unitIsNotAUnitsField'
   | 'validation.transforms.whatOfLabelAsksFor'
   | 'validation.transforms.whatOfLabelIsA'
   | 'validation.transforms.whatOfLabelPutsA'
   | 'validation.transforms.whatOfLabelScalesBinding'
-  | 'validation.transforms.whatOfLabelTimesBinding'
   | 'validation.transport.telemetryTransportIdIsId'
   | 'validation.transport.theUartOnThisBoardIs'
   | 'validation.transport.theUartRunsAtBaudrate'
@@ -2855,7 +2893,7 @@ export interface UiStringParameters {
   'images.imagePackage.nameIsNotAValid': { name: string | number }
   'images.imagePackage.nameIsWidthHeightThe': { height: string | number, mAXIMUM_IMAGE_DIMENSION: string | number, name: string | number, width: string | number }
   'images.imagePackage.pathIsNotAReadable': { path: string | number }
-  'images.imagePackage.theImagePackageIsPackagesize': { mAXIMUM_IMAGE_PACKAGE_SIZE: string | number, packageSize: string | number }
+  'images.imagePackage.theImagePackageIsPackagesize': { maximum: string | number, packageSize: string | number }
   'images.imagePageParts.bytesFree': { bytes: string | number }
   'images.imagePageParts.bytesOver': { bytes: string | number }
   'images.imagePageParts.framesFramesAllConvertedTo': { frames: string | number, height: string | number, width: string | number }
@@ -3217,8 +3255,6 @@ export interface UiStringParameters {
   'validation.ledValues.labelCarriesASourceModifier': { label: string | number }
   'validation.ledValues.labelCarriesDigitInIts': { digit: string | number, label: string | number }
   'validation.ledValues.labelCarriesLengthMaskDigits': { expected: string | number, height: string | number, label: string | number, length: string | number, width: string | number }
-  'validation.ledValues.labelCarriesLengthWhatThe': { capacity: string | number, label: string | number, length: string | number, what: string | number }
-  'validation.ledValues.labelCarriesStrayAmongIts': { label: string | number, stray: string | number, what: string | number }
   'validation.ledValues.labelCoversLampsFromTo': { from: string | number, label: string | number, lamps: string | number, to: string | number }
   'validation.ledValues.labelDrawsASpriteNamed': { label: string | number, sprite: string | number }
   'validation.ledValues.labelHasStepNumberBelow': { label: string | number, number: string | number }
@@ -3231,7 +3267,6 @@ export interface UiStringParameters {
   'validation.ledValues.labelIsATypeLayer3': { label: string | number, type: string | number }
   'validation.ledValues.labelListsStripLamps': { label: string | number }
   'validation.ledValues.labelMustCarryItsSource': { label: string | number }
-  'validation.ledValues.labelMustCarryItsWhat': { label: string | number, what: string | number }
   'validation.ledValues.labelNamesFrameSpriteFrame': { frames: string | number, label: string | number, sprite_frame: string | number }
   'validation.ledValues.labelNamesPanelPixelsWhich': { label: string | number }
   'validation.ledValues.labelNeedsAWatchedSource': { label: string | number }
@@ -3242,6 +3277,51 @@ export interface UiStringParameters {
   'validation.ledValues.labelSetsKeyToValueWhole': { key: string | number, label: string | number, value: string | number }
   'validation.ledValues.ownerPaintsNothingGiveIt': { owner: string | number }
   'validation.ledValues.partNumberOfLabel': { label: string | number, number: string | number }
+  'validation.lists.actions.notAList': { label: string | number }
+  'validation.lists.actions.stray': { label: string | number, stray: string | number }
+  'validation.lists.actions.tooMany': { capacity: string | number, label: string | number, length: string | number }
+  'validation.lists.buttons.notAList': { label: string | number }
+  'validation.lists.buttons.stray': { label: string | number, stray: string | number }
+  'validation.lists.buttons.tooMany': { capacity: string | number, label: string | number, length: string | number }
+  'validation.lists.colourRules.notAList': { label: string | number }
+  'validation.lists.colourRules.stray': { label: string | number, stray: string | number }
+  'validation.lists.colourRules.tooMany': { capacity: string | number, label: string | number, length: string | number }
+  'validation.lists.colourStops.notAList': { label: string | number }
+  'validation.lists.colourStops.stray': { label: string | number, stray: string | number }
+  'validation.lists.colourStops.tooMany': { capacity: string | number, label: string | number, length: string | number }
+  'validation.lists.conditions.notAList': { label: string | number }
+  'validation.lists.conditions.stray': { label: string | number, stray: string | number }
+  'validation.lists.conditions.tooMany': { capacity: string | number, label: string | number, length: string | number }
+  'validation.lists.field.notAList': { key: string | number, label: string | number }
+  'validation.lists.field.stray': { key: string | number, label: string | number, stray: string | number }
+  'validation.lists.field.tooMany': { capacity: string | number, key: string | number, label: string | number, length: string | number }
+  'validation.lists.layers.notAList': { label: string | number }
+  'validation.lists.layers.stray': { label: string | number, stray: string | number }
+  'validation.lists.layers.tooMany': { capacity: string | number, label: string | number, length: string | number }
+  'validation.lists.paletteColours.notAList': { label: string | number }
+  'validation.lists.paletteColours.stray': { label: string | number, stray: string | number }
+  'validation.lists.paletteColours.tooMany': { capacity: string | number, label: string | number, length: string | number }
+  'validation.lists.parts.notAList': { label: string | number }
+  'validation.lists.parts.stray': { label: string | number, stray: string | number }
+  'validation.lists.parts.tooMany': { capacity: string | number, label: string | number, length: string | number }
+  'validation.lists.rules.notAList': { label: string | number }
+  'validation.lists.rules.stray': { label: string | number, stray: string | number }
+  'validation.lists.rules.tooMany': { capacity: string | number, label: string | number, length: string | number }
+  'validation.lists.runs.notAList': { label: string | number }
+  'validation.lists.runs.stray': { label: string | number, stray: string | number }
+  'validation.lists.runs.tooMany': { capacity: string | number, label: string | number, length: string | number }
+  'validation.lists.sources.notAList': { label: string | number }
+  'validation.lists.sources.stray': { label: string | number, stray: string | number }
+  'validation.lists.sources.tooMany': { capacity: string | number, label: string | number, length: string | number }
+  'validation.lists.sprites.notAList': { label: string | number }
+  'validation.lists.sprites.stray': { label: string | number, stray: string | number }
+  'validation.lists.sprites.tooMany': { capacity: string | number, label: string | number, length: string | number }
+  'validation.lists.steps.notAList': { label: string | number }
+  'validation.lists.steps.stray': { label: string | number, stray: string | number }
+  'validation.lists.steps.tooMany': { capacity: string | number, label: string | number, length: string | number }
+  'validation.lists.switchPositions.notAList': { label: string | number }
+  'validation.lists.switchPositions.stray': { label: string | number, stray: string | number }
+  'validation.lists.switchPositions.tooMany': { capacity: string | number, label: string | number, length: string | number }
   'validation.ranges.minimumToMaximum': { maximum: string | number, minimum: string | number }
   'validation.ranges.ownerSetsKeyToSomething': { key: string | number, owner: string | number }
   'validation.ranges.ownerSetsKeyToValue': { key: string | number, owner: string | number, range: string | number, value: string | number }
@@ -3274,13 +3354,14 @@ export interface UiStringParameters {
   'validation.structure.widgetId': { id: string | number }
   'validation.structure.widgetIdSitsEntirelyOff': { id: string | number }
   'validation.transforms.significantOutOfRange': { label: string | number, significant: string | number, what: string | number }
+  'validation.transforms.timesSigned': { binding: string | number, format: string | number, label: string | number, type: string | number, what: string | number }
+  'validation.transforms.timesUnsigned': { binding: string | number, format: string | number, label: string | number, type: string | number, what: string | number }
   'validation.transforms.unitDoesNotFit': { binding: string | number, label: string | number, unit: string | number, what: string | number }
   'validation.transforms.unitIsNotAUnitsField': { label: string | number, unit: string | number, what: string | number }
   'validation.transforms.whatOfLabelAsksFor': { decimals: string | number, label: string | number, mAXIMUM_TRANSFORM_DECIMALS: string | number, what: string | number }
   'validation.transforms.whatOfLabelIsA': { label: string | number, what: string | number }
   'validation.transforms.whatOfLabelPutsA': { binding: string | number, label: string | number, what: string | number }
   'validation.transforms.whatOfLabelScalesBinding': { binding: string | number, label: string | number, what: string | number }
-  'validation.transforms.whatOfLabelTimesBinding': { _ms: string | number, binding: string | number, counted: string | number, label: string | number, type: string | number, what: string | number }
   'validation.transport.telemetryTransportIdIsId': { id: string | number, join: string | number }
   'validation.transport.theUartOnThisBoardIs': { rxPin: string | number, txPin: string | number }
   'validation.transport.theUartRunsAtBaudrate': { baudRate: string | number, mAXIMUM_BAUD_RATE: string | number, mINIMUM_BAUD_RATE: string | number }
@@ -3316,7 +3397,7 @@ export interface UiStringParameters {
   'validation.widgetRules.whereHasNoTriggerSo': { where: string | number }
   'validation.widgetRules.whereLoopsWhileNeedsRules': { where: string | number }
   'validation.widgetRules.whereLoopsWhileOutOfLoop': { where: string | number }
-  'validation.widgetRules.whereStaysUpForDuration': { duration: string | number, mAXIMUM_HOLD_MS: string | number, where: string | number }
+  'validation.widgetRules.whereStaysUpForDuration': { duration: string | number, maximum: string | number, where: string | number }
   'validation.widgetRules.whereStepsWithoutAChange': { where: string | number }
   'validation.widgetValues.labelComposesLengthSourcesThe': { label: string | number, length: string | number, mAXIMUM_TEXT_SOURCES: string | number }
   'validation.widgetValues.labelDrawsLengthSourcesThe': { label: string | number, length: string | number, maximum: string | number }

@@ -212,11 +212,11 @@
         "invalid_screen": "Екран має неправильний формат, у конфігурації більше екранів, ніж дозволяє пристрій, або два екрани мають однаковий ID.",
         "invalid_dashboard": "Дашборд має неправильний формат або використовує модуль, який не ввімкнено.",
         "invalid_widget": "Властивість віджета має неправильний формат чи виходить за межі діапазону, або віджет повністю поза дисплеєм, вкладений надто глибоко чи використовує ID, який уже має інший віджет.",
-        "invalid_slot": "Слот має властивість вигляду, якої слоти не мають, його створено всередині контейнера, а не на екрані, або в ньому немає жодної сторінки, на яку можна перейти дотиком.",
+        "invalid_slot": "Слот недійсний: він задає фон, рамку, заголовок, правила або дію на дотик, які слот не використовує; він розташований усередині контейнера, а не безпосередньо на екрані; значення виходить за межі діапазону; або жодна з його сторінок не залишається в циклі, який перемикає дотик.",
         "invalid_slot_page": "Сторінка слота має неправильний формат, або її тригер не узгоджується з телеметрією, правилами й тривалістю, які вона містить.",
         "unknown_property": "Конфігурація містить властивість, якої ця версія прошивки не знає.",
         "duplicate_property": "Та сама властивість трапляється двічі в одному об’єкті.",
-        "out_of_range": "Значення в конфігурації виходить за межі діапазону, містить задовгий текст або більше елементів, ніж може вмістити властивість.",
+        "out_of_range": "Число в конфігурації виходить за межі допустимого діапазону, текст довший, ніж зберігає пристрій, або список містить більше елементів, ніж дозволяє пристрій.",
         "unknown_value": "Значення в конфігурації не відповідає жодному з варіантів, які приймає властивість.",
         "invalid_control": "Дія кнопки, перемикач, правило керування або головний екран посилаються на екран, слот чи сторінку, яких немає в дашборді, або мають ціль, яку їхня дія не використовує."
       },
@@ -1720,7 +1720,7 @@
       "pathIsNotAReadable": "Не вдається прочитати зображення «{path}».",
       "nameDecodedToAnUnexpected": "Після декодування «{name}» має неочікуваний розмір.",
       "nameCouldNotBeResized": "Не вдалося змінити розмір «{name}» до {width} × {height}.",
-      "theImagePackageIsPackagesize": "Розмір пакета зображень — {packageSize} байтів; пристрій зберігає не більше {mAXIMUM_IMAGE_PACKAGE_SIZE}.",
+      "theImagePackageIsPackagesize": "Розмір пакета зображень — {packageSize} байтів; пристрій зберігає щонайбільше {maximum} байтів.",
       "anImagePackageNeedsAt": "Пакет зображень має містити щонайменше одне зображення.",
       "theImageManifestDoesNot": "Маніфест зображень не вміщується перед піксельними даними.",
       "nameIsNotAValid": "«{name}» — недійсна назва зображення: дозволено малі латинські літери, цифри, дефіс і підкреслення, до 31 символу.",
@@ -2870,7 +2870,7 @@
       "ownerIsWiderThanAPanel": "{owner}: ширина більша, ніж може мати панель; малюнок для матриці має щонайбільше {side} у ширину.",
       "ownerOnAStripIsOneRow": "{owner} на стрічці, тож має висоту в один ряд ламп.",
       "labelCarriesASpriteWith": "{label} містить спрайт без id.",
-      "labelCarriesTwoSpritesNamed": "{label} містить два спрайти з назвою {id}.",
+      "labelCarriesTwoSpritesNamed": "{label} містить два спрайти з назвою «{id}».",
       "ownerNamesNoPaletteColours": "{owner} не задає жодного кольору палітри.",
       "ownerCarriesLengthPixelDigits": "{owner}: цифр пікселів — {length}, а за геометрією потрібно {expected}.",
       "ownerCarriesDigitWhichIs": "{owner} містить {digit}, а це не шістнадцяткова цифра пікселя.",
@@ -2883,18 +2883,15 @@
       "labelIsRotatedByRotation": "{label} повернуто на {rotation_deg}°; чвертями оберту є лише 0, 90, 180 і 270.",
       "labelDrivesLampsLampsOne": "{label}: ламп — {lamps}, а один пристрій підтримує щонайбільше {mAXIMUM_LEDS_PER_OUTPUT}.",
       "theConfigurationDrivesTotalLamps": "У конфігурації ламп — {total}, а плата підтримує щонайбільше {mAXIMUM_LEDS_TOTAL}.",
-      "spriteId": "Спрайт {id}",
-      "paletteColours": "кольорів палітри",
+      "spriteId": "Спрайт «{id}»",
       "layerId": "Шар «{id}»",
       "deviceId": "Пристрій «{id}»",
       "labelNamesPinPinBut": "{label} вказує пін {pin}, але ця плата поки не надає вільних пінів для LED.",
       "labelNamesPinPinThis": "{label} вказує пін {pin}; ця плата пропонує: {join}.",
-      "twoDevicesShareTheId": "Два пристрої мають однаковий id {id}; задайте кожному власний id."
+      "twoDevicesShareTheId": "Два пристрої мають однаковий id «{id}»; задайте кожному власний id."
     },
     "ledValues": {
-      "labelMustCarryItsWhat": "{label}: потрібен список {what}.",
-      "labelCarriesLengthWhatThe": "{label}: кількість {what} — {length}, а пристрій вміщує {capacity}.",
-      "labelDrawsASpriteNamed": "{label} малює спрайт із назвою {sprite}, якого немає на цьому пристрої.",
+      "labelDrawsASpriteNamed": "{label} малює спрайт із назвою «{sprite}», якого немає на цьому пристрої.",
       "labelNamesFrameSpriteFrame": "{label} вказує кадр {sprite_frame}, але в спрайті кадрів — {frames}.",
       "labelNamesPanelPixelsWhich": "{label} вказує пікселі панелі, а вони є лише в матриці.",
       "labelCarriesLengthMaskDigits": "{label}: цифр маски — {length}, а панелі {width} на {height} потрібно {expected}.",
@@ -2903,18 +2900,15 @@
       "labelCarriesASourceModifier": "{label} містить модифікатор джерела, а шар LED не може його застосувати.",
       "labelIsATypeLayer": "{label} — шар типу {type}, якому потрібна матриця, а не стрічка.",
       "labelIsATypeLayer2": "{label} — шар типу {type}, він не читає телеметрію, тож його джерело залишилося б непрочитаним.",
-      "labelIsATypeLayer3": "{label} — шар типу {type}, і йому потрібна телеметрія для відображення.",
+      "labelIsATypeLayer3": "{label} — шар типу {type}, який показує значення телеметрії: виберіть поле телеметрії як його джерело.",
       "labelNeedsAWatchedSource": "{label} потребує відстежуваного джерела для умови ввімкнення і правил кольору, а інакше відстежуваного джерела бути не повинно.",
       "labelSetsKeyToValue": "{label} задає для «{key}» значення {value}; пристрій підтримує: {join}.",
-      "labelCarriesStrayAmongIts": "{label}: серед {what} є сторонній елемент {stray}.",
       "labelSetsKeyToSomething": "{label} задає для «{key}» значення, яке не є числом.",
       "labelIsAGradientWhich": "{label} — шар типу gradient, якому потрібні щонайменше дві точки кольору.",
       "labelIsAStepsLayer": "{label} — шар типу steps, якому потрібен щонайменше один крок.",
       "labelIsAGaugeWith": "{label} — шар типу gauge з однією точкою кольору; потрібно або жодної, або дві й більше.",
       "labelIsATextLayer": "{label} — шар типу text, у якого немає ні тексту, ні джерела для показу.",
       "labelSelectsNoPixelsAt": "{label} не вибирає жодного пікселя.",
-      "colourStops": "точок кольору",
-      "colourRules": "правил кольору",
       "labelSetsKeyToValueWhole": "{label} задає для «{key}» значення {value}; пристрій читає його як ціле число.",
       "labelHasStepNumberBelow": "{label}: крок {number} нижчий за попередній, а пороги мають зростати.",
       "colourRuleOfLabelCompares": "Правило кольору {number} ({label}) порівнює з чимось, що не є числом.",
@@ -2938,7 +2932,7 @@
       "pathMustBeAnArray": "Значення «{path}» має бути масивом віджетів.",
       "hereMustBeAnObject": "Значення «{here}» має бути об’єктом.",
       "hereTypeMustBeOne": "Значення «{here}.type» має бути одним із: {join}.",
-      "hereIsBytesBytesThe": "Розмір «{here}» у байтах — {bytes}, а пристрій зберігає щонайбільше {capacity}.",
+      "hereIsBytesBytesThe": "Розмір «{here}» — {bytes} байтів, а пристрій зберігає щонайбільше {capacity} байтів.",
       "labelSetsKeyToValueNotText": "{label} задає для «{key}» значення {value}; пристрій приймає тут лише текст."
     },
     "structure": {
@@ -2953,29 +2947,28 @@
       "aContainer": "Контейнер",
       "containersAreNestedDepthDeep": "Контейнери вкладено на глибину {depth}, а пристрій підтримує {maximum}.",
       "widgetIdSitsEntirelyOff": "Віджет «{id}» повністю розташований за межами дисплея.",
-      "twoWidgetsShareTheId": "Два віджети мають однаковий id {id}; у дашборді кожен id може мати лише один віджет.",
-      "twoScreensShareTheId": "Два екрани мають однаковий id {id}; ціль дотику вказує екран за його id.",
+      "twoWidgetsShareTheId": "Два віджети мають однаковий id «{id}»; у дашборді кожен id може мати лише один віджет.",
+      "twoScreensShareTheId": "Два екрани мають однаковий id «{id}»; ціль дотику вказує екран за його id.",
       "widgetId": "Віджет «{id}»",
       "theFirstScreenLeavesTheLoop": "Плата запускається з першого екрана, тому він має лишатися в порядку свайпів."
     },
     "transforms": {
       "whatOfLabelIsA": "{what} ({label}) — перетворення типу time без формату; пристрою потрібен один із форматів: «duration_ms», «compact_duration_ms», «clock_ms», «compact_clock_ms», «split_ms», «hours_minutes_ms», «minutes_ms», «seconds_ms», «lap_ms», «signed_duration_ms» або «signed_digits_ms».",
-      "whatOfLabelTimesBinding": "{what} ({label}) форматує як час поле «{binding}», яке пристрій зберігає як {type}; {_ms} — це {counted} ціле число мілісекунд.",
       "whatOfLabelPutsA": "{what} ({label}) застосовує перетворення типу number до «{binding}», а це значення «так» або «ні», тож масштабувати нічого.",
       "whatOfLabelAsksFor": "{what} ({label}): знаків після коми — {decimals}, а пристрій виводить щонайбільше {mAXIMUM_TRANSFORM_DECIMALS}.",
       "whatOfLabelScalesBinding": "{what} ({label}) масштабує «{binding}» на величину, яка не є скінченним числом.",
-      "aSigned": "знакове",
-      "anUnsigned": "беззнакове",
       "significantOutOfRange": "{what} ({label}): цифр — {significant}, а пристрій залишає від 0 до 9.",
       "unitIsNotAUnitsField": "{what} ({label}) бере одиниці з «{unit}», а це не поле одиниць.",
-      "unitDoesNotFit": "{what} ({label}) бере одиниці з «{unit}»: так може лише числовий формат поля в цих одиницях, а «{binding}» не таке поле."
+      "unitDoesNotFit": "{what} ({label}) бере одиниці з «{unit}»: так може лише числовий формат поля в цих одиницях, а «{binding}» не таке поле.",
+      "timesSigned": "{what} ({label}) показує «{binding}» у форматі «{format}», якому потрібне ціле число мілісекунд зі знаком, але це поле телеметрії має тип {type}.",
+      "timesUnsigned": "{what} ({label}) показує «{binding}» у форматі «{format}», якому потрібне ціле невід’ємне число мілісекунд, але це поле телеметрії має тип {type}."
     },
     "labels": {
       "tooManySets": "У документі {length} наборів слів для кодованих полів; плата зберігає щонайбільше {count}.",
       "badLabelSet": "Слова для «{field}» не можна передати на плату: поле має надсилати цілі числа, для нього є один набір, а набір має щонайбільше {count} різних кодів зі словом до 15 байтів кожне."
     },
     "transport": {
-      "telemetryTransportIdIsId": "Значення «telemetry_transport.id» — {id}; пристрій підтримує: {join}.",
+      "telemetryTransportIdIsId": "Значення «telemetry_transport.id» — «{id}»; пристрій підтримує: {join}.",
       "thisBoardHasNoNative": "Ця плата не має власного порту USB; телеметрія має йти через її UART.",
       "thisBoardHasNoUart": "Ця плата не має UART для телеметрії; вона обмінюється даними через власний порт USB.",
       "theUartRunsAtBaudrate": "UART працює на швидкості {baudRate} біт/с; пристрій приймає від {mINIMUM_BAUD_RATE} до {mAXIMUM_BAUD_RATE}.",
@@ -2999,7 +2992,7 @@
       "labelIsASlotWith2": "{label} — слот без сторінок.",
       "labelHasLengthPagesThe": "{label}: сторінок — {length}, а пристрій вміщує {mAXIMUM_SLOT_PAGES}.",
       "labelHasNoPageIn": "{label} не має жодної сторінки, яка завжди в циклі, тож після події ніщо не поверне сторінку назад.",
-      "whereStaysUpForDuration": "{where} показується {duration} ms; пристрій утримує щонайбільше {mAXIMUM_HOLD_MS}.",
+      "whereStaysUpForDuration": "{where} показується {duration} ms; пристрій утримує сторінку щонайбільше {maximum} ms.",
       "whereHasNoTriggerSo": "{where} не має тригера, тож телеметрію, правила й тривалість ніколи не буде прочитано.",
       "whereLoopsWhileNeedsRules": "{where} лишається в циклі лише поки виконується правило, тож їй потрібні телеметрія, хоча б одне правило й нульова тривалість.",
       "whereLoopsWhileOutOfLoop": "{where} виходить із циклу за правилом, тож вона має бути в циклі й не мати тригера.",
@@ -3083,12 +3076,89 @@
       "mustBeAnArray": "Значення «dashboard.shared_layers» має бути масивом спільних шарів.",
       "tooMany": "Дашборд має не більше {maximum} спільних шарів; цей має {length}.",
       "needsId": "Спільному шару {number} потрібна назва.",
-      "duplicateId": "Два спільні шари мають однакову назву {id}.",
-      "idIsScreen": "Спільний шар {id} має назву екрана. Дайте йому іншу назву.",
+      "duplicateId": "Два спільні шари мають однакову назву «{id}».",
+      "idIsScreen": "Спільний шар «{id}» має назву екрана. Дайте йому іншу назву.",
       "noScreens": "Спільний шар {id} не показано на жодному екрані.",
       "unknownScreen": "Спільний шар {id} називає екран «{screen}», якого немає в цьому дашборді.",
       "screenTwice": "Спільний шар {id} називає екран «{screen}» двічі.",
       "offsetOffDisplay": "На екрані «{screen}» спільний шар {id} виходить за межі дисплея. Задайте ціле число, менше за розмір дисплея."
+    },
+    "lists": {
+      "actions": {
+        "notAList": "{label}: дії мають бути списком.",
+        "stray": "{label}: {stray} серед дій не є дією.",
+        "tooMany": "{label}: забагато дій ({length}); пристрій вміщує щонайбільше {capacity}."
+      },
+      "buttons": {
+        "notAList": "{label}: кнопки мають бути списком.",
+        "stray": "{label}: {stray} серед кнопок не є кнопкою.",
+        "tooMany": "{label}: забагато кнопок ({length}); пристрій вміщує щонайбільше {capacity}."
+      },
+      "colourRules": {
+        "notAList": "{label}: правила кольору мають бути списком.",
+        "stray": "{label}: {stray} серед правил кольору не є правилом кольору.",
+        "tooMany": "{label}: забагато правил кольору ({length}); пристрій вміщує щонайбільше {capacity}."
+      },
+      "colourStops": {
+        "notAList": "{label}: точки кольору мають бути списком.",
+        "stray": "{label}: {stray} серед точок кольору не є точкою кольору.",
+        "tooMany": "{label}: забагато точок кольору ({length}); пристрій вміщує щонайбільше {capacity}."
+      },
+      "conditions": {
+        "notAList": "{label}: умови мають бути списком.",
+        "stray": "{label}: {stray} серед умов не є умовою.",
+        "tooMany": "{label}: забагато умов ({length}); пристрій вміщує щонайбільше {capacity}."
+      },
+      "layers": {
+        "notAList": "{label}: шари мають бути списком.",
+        "stray": "{label}: {stray} серед шарів не є шаром.",
+        "tooMany": "{label}: забагато шарів ({length}); пристрій вміщує щонайбільше {capacity}."
+      },
+      "paletteColours": {
+        "notAList": "{label}: кольори палітри мають бути списком.",
+        "stray": "{label}: {stray} серед кольорів палітри не є кольором палітри.",
+        "tooMany": "{label}: забагато кольорів палітри ({length}); пристрій вміщує щонайбільше {capacity}."
+      },
+      "parts": {
+        "notAList": "{label}: частини мають бути списком.",
+        "stray": "{label}: {stray} серед частин не є частиною.",
+        "tooMany": "{label}: забагато частин ({length}); пристрій вміщує щонайбільше {capacity}."
+      },
+      "rules": {
+        "notAList": "{label}: правила мають бути списком.",
+        "stray": "{label}: {stray} серед правил не є правилом.",
+        "tooMany": "{label}: забагато правил ({length}); пристрій вміщує щонайбільше {capacity}."
+      },
+      "runs": {
+        "notAList": "{label}: відрізки мають бути списком.",
+        "stray": "{label}: {stray} серед відрізків не є відрізком.",
+        "tooMany": "{label}: забагато відрізків ({length}); пристрій вміщує щонайбільше {capacity}."
+      },
+      "sources": {
+        "notAList": "{label}: джерела мають бути списком.",
+        "stray": "{label}: {stray} серед джерел не є джерелом.",
+        "tooMany": "{label}: забагато джерел ({length}); пристрій вміщує щонайбільше {capacity}."
+      },
+      "sprites": {
+        "notAList": "{label}: спрайти мають бути списком.",
+        "stray": "{label}: {stray} серед спрайтів не є спрайтом.",
+        "tooMany": "{label}: забагато спрайтів ({length}); пристрій вміщує щонайбільше {capacity}."
+      },
+      "steps": {
+        "notAList": "{label}: кроки мають бути списком.",
+        "stray": "{label}: {stray} серед кроків не є кроком.",
+        "tooMany": "{label}: забагато кроків ({length}); пристрій вміщує щонайбільше {capacity}."
+      },
+      "switchPositions": {
+        "notAList": "{label}: положення перемикача мають бути списком.",
+        "stray": "{label}: {stray} серед положень перемикача не є положенням перемикача.",
+        "tooMany": "{label}: забагато положень перемикача ({length}); пристрій вміщує щонайбільше {capacity}."
+      },
+      "field": {
+        "notAList": "{label}: «{key}» має бути списком.",
+        "stray": "{label}: {stray} у «{key}» не є допустимим елементом.",
+        "tooMany": "{label}: забагато елементів у «{key}» ({length}); пристрій вміщує щонайбільше {capacity}."
+      }
     }
   },
   "misc": {

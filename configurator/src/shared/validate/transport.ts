@@ -5,6 +5,7 @@ import {
 } from '../configuration-schema'
 import { BOARD_PROFILES, type BoardProfile, type PitrigBoardId } from '../device'
 import { t } from '../ui-text'
+import { shownId } from './values'
 
 const BAUD_RATE = FIELD_RANGES.UartTelemetryConfiguration?.find((range) => range.key === 'baud_rate')
 const MINIMUM_BAUD_RATE = BAUD_RATE?.minimum ?? 0
@@ -43,7 +44,7 @@ export function findTransportError(
   if (transport === undefined) return undefined
   const id = transport.id
   if (id !== undefined && !TELEMETRY_TRANSPORT_ID_VALUES.includes(id)) {
-    return t('validation.transport.telemetryTransportIdIsId', { id: JSON.stringify(id), join: TELEMETRY_TRANSPORT_ID_VALUES.join(', ') })
+    return t('validation.transport.telemetryTransportIdIsId', { id: shownId(id), join: TELEMETRY_TRANSPORT_ID_VALUES.join(', ') })
   }
   const profile = profileOf(configuration)
   if (id === 'native_usb_cdc' && profile && !profile.transports.nativeUsbCdc) {

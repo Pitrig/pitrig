@@ -133,7 +133,7 @@ function findSlotPageError(
   const duration = page.duration_ms ?? 0
   const rules = arrayOf(page.conditions).length
   if (duration > MAXIMUM_HOLD_MS) {
-    return t('validation.widgetRules.whereStaysUpForDuration', { where: where, duration: duration, mAXIMUM_HOLD_MS: MAXIMUM_HOLD_MS })
+    return t('validation.widgetRules.whereStaysUpForDuration', { where: where, duration: duration, maximum: MAXIMUM_HOLD_MS })
   }
   const dismissError = badEnum(page.dismiss, SLOT_DISMISS_VALUES, where, 'dismiss')
   if (dismissError) return dismissError

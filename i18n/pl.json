@@ -212,11 +212,11 @@
         "invalid_screen": "Ekran ma błędną strukturę, konfiguracja ma więcej ekranów, niż urządzenie dopuszcza, lub dwa ekrany mają to samo ID.",
         "invalid_dashboard": "Dashboard ma błędną strukturę lub używa modułu, który nie jest włączony.",
         "invalid_widget": "Właściwość widżetu ma błędną strukturę lub wykracza poza zakres albo widżet leży całkowicie poza wyświetlaczem, jest zagnieżdżony zbyt głęboko lub używa ID, które ma już inny widżet.",
-        "invalid_slot": "Slot ma ustawienia wyglądu, których slot nie obsługuje, został umieszczony w kontenerze zamiast bezpośrednio na ekranie lub nie ma strony, na którą można przejść dotknięciem.",
+        "invalid_slot": "Slot jest nieprawidłowy: ustawia tło, obramowanie, tytuł, reguły lub akcję dotknięcia, których slot nie używa; leży w kontenerze zamiast bezpośrednio na ekranie; jakaś wartość wykracza poza zakres; albo żadna z jego stron nie zostaje w pętli, którą kolejno przełącza dotknięcie.",
         "invalid_slot_page": "Strona slotu ma błędną strukturę lub jej wyzwalacz nie zgadza się z telemetrią, regułami i czasem trwania, które zawiera.",
         "unknown_property": "Konfiguracja zawiera właściwość, której ta wersja firmware nie zna.",
         "duplicate_property": "Ta sama właściwość występuje dwa razy w jednym obiekcie.",
-        "out_of_range": "Wartość w konfiguracji wykracza poza zakres, jest dłuższa niż dozwolony tekst lub ma więcej pozycji, niż właściwość może pomieścić.",
+        "out_of_range": "Liczba w konfiguracji wykracza poza dozwolony zakres, tekst jest dłuższy, niż urządzenie może przechować, lub lista ma więcej pozycji, niż urządzenie dopuszcza.",
         "unknown_value": "Wartość w konfiguracji nie odpowiada żadnej z opcji, które akceptuje właściwość.",
         "invalid_control": "Akcja przycisku, przełącznik, reguła sterowania lub ekran główny wskazuje ekran, slot albo stronę, których dashboard nie ma, lub zawiera cel, którego jego akcja nie używa."
       },
@@ -1720,7 +1720,7 @@
       "pathIsNotAReadable": "„{path}” nie jest czytelnym obrazem.",
       "nameDecodedToAnUnexpected": "Po zdekodowaniu „{name}” ma nieoczekiwany rozmiar.",
       "nameCouldNotBeResized": "Nie udało się zmienić rozmiaru „{name}” na {width} × {height}.",
-      "theImagePackageIsPackagesize": "Pakiet obrazów zajmuje {packageSize} B, a urządzenie mieści najwyżej {mAXIMUM_IMAGE_PACKAGE_SIZE}.",
+      "theImagePackageIsPackagesize": "Pakiet obrazów zajmuje {packageSize} B, a urządzenie mieści najwyżej {maximum} B.",
       "anImagePackageNeedsAt": "Pakiet obrazów musi zawierać co najmniej jeden obraz.",
       "theImageManifestDoesNot": "Manifest obrazów nie mieści się przed danymi pikseli.",
       "nameIsNotAValid": "„{name}” nie jest prawidłową nazwą obrazu: dozwolone są małe litery, cyfry, myślnik i podkreślenie, maksymalnie 31 znaków.",
@@ -2870,7 +2870,7 @@
       "ownerIsWiderThanAPanel": "{owner} ma większą szerokość, niż może mieć panel: obrazek matrycy ma najwyżej {side} px szerokości.",
       "ownerOnAStripIsOneRow": "{owner} jest na taśmie, więc ma wysokość jednego rzędu lampek.",
       "labelCarriesASpriteWith": "{label} zawiera sprite bez identyfikatora.",
-      "labelCarriesTwoSpritesNamed": "{label} zawiera dwa sprite’y o nazwie {id}.",
+      "labelCarriesTwoSpritesNamed": "{label} zawiera dwa sprite’y o nazwie „{id}”.",
       "ownerNamesNoPaletteColours": "{owner} nie określa żadnych kolorów palety.",
       "ownerCarriesLengthPixelDigits": "{owner}: liczba cyfr pikseli to {length}, a geometria wymaga {expected}.",
       "ownerCarriesDigitWhichIs": "{owner} zawiera {digit}, co nie jest szesnastkową cyfrą piksela.",
@@ -2883,18 +2883,15 @@
       "labelIsRotatedByRotation": "{label} ma obrót {rotation_deg}°; wielokrotnościami ćwierć obrotu są tylko 0, 90, 180 i 270.",
       "labelDrivesLampsLampsOne": "{label} steruje {lamps} lampkami; jedno urządzenie obsługuje najwyżej {mAXIMUM_LEDS_PER_OUTPUT}.",
       "theConfigurationDrivesTotalLamps": "Konfiguracja steruje {total} lampkami; płytka obsługuje najwyżej {mAXIMUM_LEDS_TOTAL}.",
-      "spriteId": "Sprite {id}",
-      "paletteColours": "kolorów palety",
+      "spriteId": "Sprite „{id}”",
       "layerId": "Warstwa „{id}”",
       "deviceId": "Urządzenie „{id}”",
       "labelNamesPinPinBut": "{label} wskazuje pin {pin}, ale ta płytka nie udostępnia jeszcze wolnych pinów dla diod LED.",
       "labelNamesPinPinThis": "{label} wskazuje pin {pin}; ta płytka oferuje: {join}.",
-      "twoDevicesShareTheId": "Dwa urządzenia mają ten sam identyfikator {id}; nadaj każdemu własny."
+      "twoDevicesShareTheId": "Dwa urządzenia mają ten sam identyfikator „{id}”; nadaj każdemu własny."
     },
     "ledValues": {
-      "labelMustCarryItsWhat": "{label} musi podawać listę {what}.",
-      "labelCarriesLengthWhatThe": "{label}: liczba {what} to {length}, a urządzenie mieści {capacity}.",
-      "labelDrawsASpriteNamed": "{label} rysuje sprite o nazwie {sprite}, którego to urządzenie nie ma.",
+      "labelDrawsASpriteNamed": "{label} rysuje sprite o nazwie „{sprite}”, którego to urządzenie nie ma.",
       "labelNamesFrameSpriteFrame": "{label} wskazuje klatkę {sprite_frame}, ale sprite ma ich {frames}.",
       "labelNamesPanelPixelsWhich": "{label} wskazuje piksele panelu, które ma tylko matryca.",
       "labelCarriesLengthMaskDigits": "{label}: liczba cyfr maski to {length}, a panel {width} na {height} wymaga {expected}.",
@@ -2903,18 +2900,15 @@
       "labelCarriesASourceModifier": "{label} ma modyfikator źródła, którego warstwa LED nie może zastosować.",
       "labelIsATypeLayer": "{label} to warstwa {type}, która wymaga matrycy, a nie taśmy.",
       "labelIsATypeLayer2": "{label} to warstwa {type}, która nie odczytuje telemetrii, więc jej źródło pozostałoby nieodczytane.",
-      "labelIsATypeLayer3": "{label} to warstwa {type}, która potrzebuje telemetrii do odwzorowania.",
+      "labelIsATypeLayer3": "{label} to warstwa {type}, która pokazuje wartość telemetrii: wybierz pole telemetrii jako jej źródło.",
       "labelNeedsAWatchedSource": "{label} potrzebuje obserwowanego źródła dla warunku włączenia i reguł koloru, a w innym przypadku nie może go mieć.",
       "labelSetsKeyToValue": "{label} ustawia „{key}” na {value}; urządzenie zna: {join}.",
-      "labelCarriesStrayAmongIts": "{label} ma wśród {what} element {stray}, który nie jest prawidłowy.",
       "labelSetsKeyToSomething": "{label} ustawia „{key}” na coś, co nie jest liczbą.",
       "labelIsAGradientWhich": "{label} to warstwa gradient, która wymaga co najmniej dwóch punktów koloru.",
       "labelIsAStepsLayer": "{label} to warstwa steps, która wymaga co najmniej jednego kroku.",
       "labelIsAGaugeWith": "{label} to warstwa gauge z jednym punktem koloru; nie podawaj żadnego albo podaj co najmniej dwa.",
       "labelIsATextLayer": "{label} to warstwa text bez tekstu i bez źródła do wyświetlenia.",
       "labelSelectsNoPixelsAt": "{label} nie wybiera żadnych pikseli.",
-      "colourStops": "punktów koloru",
-      "colourRules": "reguł koloru",
       "labelSetsKeyToValueWhole": "{label} ustawia „{key}” na {value}; urządzenie odczytuje to jako liczbę całkowitą.",
       "labelHasStepNumberBelow": "{label} ma krok {number} poniżej poprzedniego; progi muszą rosnąć.",
       "colourRuleOfLabelCompares": "Reguła koloru {number} ({label}) porównuje z czymś, co nie jest liczbą.",
@@ -2938,7 +2932,7 @@
       "pathMustBeAnArray": "„{path}” musi być tablicą widżetów.",
       "hereMustBeAnObject": "„{here}” musi być obiektem.",
       "hereTypeMustBeOne": "„{here}.type” musi mieć jedną z wartości: {join}.",
-      "hereIsBytesBytesThe": "Rozmiar „{here}” w bajtach: {bytes}; urządzenie przechowuje najwyżej {capacity}.",
+      "hereIsBytesBytesThe": "„{here}” ma długość {bytes} B; urządzenie przechowuje najwyżej {capacity} B.",
       "labelSetsKeyToValueNotText": "{label} ustawia „{key}” na {value}; urządzenie przyjmuje tu tylko tekst."
     },
     "structure": {
@@ -2953,29 +2947,28 @@
       "aContainer": "Kontener",
       "containersAreNestedDepthDeep": "Kontenery są zagnieżdżone na głębokość {depth}; urządzenie obsługuje najwyżej {maximum}.",
       "widgetIdSitsEntirelyOff": "Widżet „{id}” leży całkowicie poza wyświetlaczem.",
-      "twoWidgetsShareTheId": "Dwa widżety mają ten sam identyfikator {id}; w jednym dashboardzie każdy identyfikator może wystąpić tylko raz.",
-      "twoScreensShareTheId": "Dwa ekrany mają ten sam identyfikator {id}; obszar dotyku wskazuje ekran po jego identyfikatorze.",
+      "twoWidgetsShareTheId": "Dwa widżety mają ten sam identyfikator „{id}”; w jednym dashboardzie każdy identyfikator może wystąpić tylko raz.",
+      "twoScreensShareTheId": "Dwa ekrany mają ten sam identyfikator „{id}”; obszar dotyku wskazuje ekran po jego identyfikatorze.",
       "widgetId": "Widżet „{id}”",
       "theFirstScreenLeavesTheLoop": "Płytka startuje od pierwszego ekranu, więc musi on zostać w kolejności przesuwania."
     },
     "transforms": {
       "whatOfLabelIsA": "{what} ({label}) ma przekształcenie czasu bez formatu; urządzenie wymaga jednego z formatów: „duration_ms”, „compact_duration_ms”, „clock_ms”, „compact_clock_ms”, „split_ms”, „hours_minutes_ms”, „minutes_ms”, „seconds_ms”, „lap_ms”, „signed_duration_ms” lub „signed_digits_ms”.",
-      "whatOfLabelTimesBinding": "{what} ({label}) formatuje jako czas pole „{binding}”, które urządzenie przechowuje jako {type}; {_ms} to liczba całkowita {counted}, wyrażona w milisekundach.",
       "whatOfLabelPutsA": "{what} ({label}) stosuje przekształcenie liczbowe do pola „{binding}”, które ma wartość prawda lub fałsz, więc nie ma czego skalować.",
       "whatOfLabelAsksFor": "{what} ({label}): liczba miejsc po przecinku to {decimals}, a urządzenie wypisuje najwyżej {mAXIMUM_TRANSFORM_DECIMALS}.",
       "whatOfLabelScalesBinding": "{what} ({label}) skaluje pole „{binding}” współczynnikiem, który nie jest skończoną liczbą.",
-      "aSigned": "ze znakiem",
-      "anUnsigned": "bez znaku",
       "significantOutOfRange": "{what} ({label}) zostawia {significant} cyfr; urządzenie zostawia od 0 do 9.",
       "unitIsNotAUnitsField": "{what} ({label}) bierze jednostki z „{unit}”, a to nie jest pole jednostek.",
-      "unitDoesNotFit": "{what} ({label}) bierze jednostki z „{unit}”: może to tylko format liczbowy pola w tych jednostkach, a „{binding}” nim nie jest."
+      "unitDoesNotFit": "{what} ({label}) bierze jednostki z „{unit}”: może to tylko format liczbowy pola w tych jednostkach, a „{binding}” nim nie jest.",
+      "timesSigned": "{what} ({label}) pokazuje pole „{binding}” w formacie „{format}”, który wymaga całkowitej liczby milisekund ze znakiem, ale to pole telemetrii ma typ {type}.",
+      "timesUnsigned": "{what} ({label}) pokazuje pole „{binding}” w formacie „{format}”, który wymaga całkowitej, nigdy ujemnej liczby milisekund, ale to pole telemetrii ma typ {type}."
     },
     "labels": {
       "tooManySets": "Dokument ma {length} zestawów słów dla pól z kodami; płytka przechowuje najwyżej {count}.",
       "badLabelSet": "Słów dla „{field}” nie można wysłać na płytkę: pole musi wysyłać liczby całkowite, ma jeden zestaw, a zestaw ma najwyżej {count} różnych kodów ze słowem do 15 bajtów każde."
     },
     "transport": {
-      "telemetryTransportIdIsId": "„telemetry_transport.id” ma wartość {id}; urządzenie zna: {join}.",
+      "telemetryTransportIdIsId": "„telemetry_transport.id” ma wartość „{id}”; urządzenie zna: {join}.",
       "thisBoardHasNoNative": "Ta płytka nie ma natywnego portu USB; telemetria musi przechodzić przez jej UART.",
       "thisBoardHasNoUart": "Ta płytka nie ma UART dla telemetrii; komunikuje się przez natywny port USB.",
       "theUartRunsAtBaudrate": "UART działa z szybkością {baudRate} bit/s; urządzenie przyjmuje od {mINIMUM_BAUD_RATE} do {mAXIMUM_BAUD_RATE}.",
@@ -2999,7 +2992,7 @@
       "labelIsASlotWith2": "{label} to slot bez stron.",
       "labelHasLengthPagesThe": "{label}: liczba stron to {length}, a urządzenie mieści {mAXIMUM_SLOT_PAGES}.",
       "labelHasNoPageIn": "{label} nie ma żadnej strony, która jest zawsze w pętli, więc po zdarzeniu nic nie przywróciłoby strony.",
-      "whereStaysUpForDuration": "{where}: czas wyświetlania to {duration} ms, a urządzenie utrzymuje najwyżej {mAXIMUM_HOLD_MS} ms.",
+      "whereStaysUpForDuration": "{where}: strona jest widoczna przez {duration} ms, a urządzenie pokazuje stronę najwyżej przez {maximum} ms.",
       "whereHasNoTriggerSo": "{where}: brak wyzwalacza, więc telemetria, reguły i czas trwania nigdy nie zostałyby odczytane.",
       "whereLoopsWhileNeedsRules": "{where}: strona zostaje w pętli tylko wtedy, gdy reguła jest spełniona, więc potrzebuje telemetrii, co najmniej jednej reguły i zerowego czasu trwania.",
       "whereLoopsWhileOutOfLoop": "{where}: strona wychodzi z pętli według reguły, więc musi być w pętli i nie mieć wyzwalacza.",
@@ -3083,12 +3076,89 @@
       "mustBeAnArray": "„dashboard.shared_layers” musi być tablicą warstw wspólnych.",
       "tooMany": "Dashboard ma najwyżej {maximum} warstwy wspólne; ten ma {length}.",
       "needsId": "Warstwa wspólna {number} potrzebuje nazwy.",
-      "duplicateId": "Dwie warstwy wspólne mają tę samą nazwę {id}.",
-      "idIsScreen": "Warstwa wspólna {id} ma nazwę ekranu. Nadaj jej inną nazwę.",
+      "duplicateId": "Dwie warstwy wspólne mają tę samą nazwę „{id}”.",
+      "idIsScreen": "Warstwa wspólna „{id}” ma nazwę ekranu. Nadaj jej inną nazwę.",
       "noScreens": "Warstwa wspólna {id} nie jest pokazana na żadnym ekranie.",
       "unknownScreen": "Warstwa wspólna {id} wskazuje ekran „{screen}”, którego ten dashboard nie ma.",
       "screenTwice": "Warstwa wspólna {id} wskazuje ekran „{screen}” dwa razy.",
       "offsetOffDisplay": "Na ekranie „{screen}” warstwa wspólna {id} wychodzi poza wyświetlacz. Podaj liczbę całkowitą mniejszą niż wyświetlacz."
+    },
+    "lists": {
+      "actions": {
+        "notAList": "{label}: akcje muszą być listą.",
+        "stray": "{label}: {stray} wśród akcji nie jest akcją.",
+        "tooMany": "{label}: za dużo akcji ({length}); urządzenie mieści najwyżej {capacity}."
+      },
+      "buttons": {
+        "notAList": "{label}: przyciski muszą być listą.",
+        "stray": "{label}: {stray} wśród przycisków nie jest przyciskiem.",
+        "tooMany": "{label}: za dużo przycisków ({length}); urządzenie mieści najwyżej {capacity}."
+      },
+      "colourRules": {
+        "notAList": "{label}: reguły koloru muszą być listą.",
+        "stray": "{label}: {stray} wśród reguł koloru nie jest regułą koloru.",
+        "tooMany": "{label}: za dużo reguł koloru ({length}); urządzenie mieści najwyżej {capacity}."
+      },
+      "colourStops": {
+        "notAList": "{label}: punkty koloru muszą być listą.",
+        "stray": "{label}: {stray} wśród punktów koloru nie jest punktem koloru.",
+        "tooMany": "{label}: za dużo punktów koloru ({length}); urządzenie mieści najwyżej {capacity}."
+      },
+      "conditions": {
+        "notAList": "{label}: warunki muszą być listą.",
+        "stray": "{label}: {stray} wśród warunków nie jest warunkiem.",
+        "tooMany": "{label}: za dużo warunków ({length}); urządzenie mieści najwyżej {capacity}."
+      },
+      "layers": {
+        "notAList": "{label}: warstwy muszą być listą.",
+        "stray": "{label}: {stray} wśród warstw nie jest warstwą.",
+        "tooMany": "{label}: za dużo warstw ({length}); urządzenie mieści najwyżej {capacity}."
+      },
+      "paletteColours": {
+        "notAList": "{label}: kolory palety muszą być listą.",
+        "stray": "{label}: {stray} wśród kolorów palety nie jest kolorem palety.",
+        "tooMany": "{label}: za dużo kolorów palety ({length}); urządzenie mieści najwyżej {capacity}."
+      },
+      "parts": {
+        "notAList": "{label}: części muszą być listą.",
+        "stray": "{label}: {stray} wśród części nie jest częścią.",
+        "tooMany": "{label}: za dużo części ({length}); urządzenie mieści najwyżej {capacity}."
+      },
+      "rules": {
+        "notAList": "{label}: reguły muszą być listą.",
+        "stray": "{label}: {stray} wśród reguł nie jest regułą.",
+        "tooMany": "{label}: za dużo reguł ({length}); urządzenie mieści najwyżej {capacity}."
+      },
+      "runs": {
+        "notAList": "{label}: odcinki muszą być listą.",
+        "stray": "{label}: {stray} wśród odcinków nie jest odcinkiem.",
+        "tooMany": "{label}: za dużo odcinków ({length}); urządzenie mieści najwyżej {capacity}."
+      },
+      "sources": {
+        "notAList": "{label}: źródła muszą być listą.",
+        "stray": "{label}: {stray} wśród źródeł nie jest źródłem.",
+        "tooMany": "{label}: za dużo źródeł ({length}); urządzenie mieści najwyżej {capacity}."
+      },
+      "sprites": {
+        "notAList": "{label}: sprite’y muszą być listą.",
+        "stray": "{label}: {stray} wśród sprite’ów nie jest sprite’em.",
+        "tooMany": "{label}: za dużo sprite’ów ({length}); urządzenie mieści najwyżej {capacity}."
+      },
+      "steps": {
+        "notAList": "{label}: kroki muszą być listą.",
+        "stray": "{label}: {stray} wśród kroków nie jest krokiem.",
+        "tooMany": "{label}: za dużo kroków ({length}); urządzenie mieści najwyżej {capacity}."
+      },
+      "switchPositions": {
+        "notAList": "{label}: pozycje przełącznika muszą być listą.",
+        "stray": "{label}: {stray} wśród pozycji przełącznika nie jest pozycją przełącznika.",
+        "tooMany": "{label}: za dużo pozycji przełącznika ({length}); urządzenie mieści najwyżej {capacity}."
+      },
+      "field": {
+        "notAList": "{label}: „{key}” musi być listą.",
+        "stray": "{label}: {stray} w „{key}” nie jest prawidłowym wpisem.",
+        "tooMany": "{label}: za dużo wpisów w „{key}” ({length}); urządzenie mieści najwyżej {capacity}."
+      }
     }
   },
   "misc": {

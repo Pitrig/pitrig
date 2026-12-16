@@ -209,11 +209,11 @@
         "invalid_screen": "화면의 형식이 잘못되었거나, 구성의 화면 수가 장치 허용치를 넘었거나, 두 화면의 ID가 같습니다.",
         "invalid_dashboard": "대시보드의 형식이 잘못되었거나, 활성화되지 않은 모듈을 사용합니다.",
         "invalid_widget": "위젯 속성의 형식이 잘못되었거나, 범위를 벗어났거나, 디스플레이 밖에 완전히 놓여 있거나, 너무 깊이 중첩되었거나, 다른 위젯이 이미 쓰는 ID를 지정했습니다.",
-        "invalid_slot": "슬롯에 없는 외형 속성이 들어 있거나, 슬롯이 화면이 아닌 컨테이너 안에 작성되었거나, 탭으로 이동할 수 있는 페이지가 없습니다.",
+        "invalid_slot": "슬롯이 올바르지 않습니다. 슬롯이 쓰지 않는 배경, 테두리, 제목, 규칙 또는 탭 동작을 설정했거나, 화면 바로 아래가 아니라 컨테이너 안에 있거나, 값이 범위를 벗어났거나, 탭하면 차례로 바뀌는 순환에 포함된 페이지가 하나도 없습니다.",
         "invalid_slot_page": "슬롯 페이지의 형식이 잘못되었거나, 트리거가 페이지의 텔레메트리, 규칙, 지속 시간과 맞지 않습니다.",
         "unknown_property": "구성에 이 펌웨어 버전이 모르는 속성이 있습니다.",
         "duplicate_property": "한 객체 안에 같은 속성이 두 번 있습니다.",
-        "out_of_range": "구성의 값이 범위를 벗어났거나, 텍스트 길이 제한보다 길거나, 속성이 담을 수 있는 것보다 많은 항목을 갖고 있습니다.",
+        "out_of_range": "구성의 숫자가 허용 범위를 벗어났거나, 텍스트가 장치가 저장할 수 있는 길이보다 길거나, 목록의 항목이 장치가 허용하는 수보다 많습니다.",
         "unknown_value": "구성의 값이 속성이 허용하는 옵션 중 어느 것에도 해당하지 않습니다.",
         "invalid_control": "버튼 동작, 스위치, 컨트롤 규칙 또는 홈 화면이 대시보드에 없는 화면, 슬롯, 페이지를 지정했거나, 동작에 쓰이지 않는 대상을 갖고 있습니다."
       },
@@ -1690,7 +1690,7 @@
       "pathIsNotAReadable": "“{path}” 파일은 읽을 수 있는 이미지가 아닙니다.",
       "nameDecodedToAnUnexpected": "“{name}”의 디코딩 결과가 예상과 다른 크기입니다.",
       "nameCouldNotBeResized": "“{name}”의 크기를 {width} × {height}에 맞게 조정할 수 없습니다.",
-      "theImagePackageIsPackagesize": "이미지 패키지가 {packageSize}바이트입니다. 장치에는 최대 {mAXIMUM_IMAGE_PACKAGE_SIZE}까지 저장할 수 있습니다.",
+      "theImagePackageIsPackagesize": "이미지 패키지가 {packageSize}바이트입니다. 장치에는 최대 {maximum}바이트까지 저장할 수 있습니다.",
       "anImagePackageNeedsAt": "이미지 패키지에는 이미지가 하나 이상 있어야 합니다.",
       "theImageManifestDoesNot": "이미지 매니페스트가 픽셀 데이터 앞 공간에 들어가지 않습니다.",
       "nameIsNotAValid": "올바른 이미지 이름이 아닙니다: “{name}”. 영문 소문자, 숫자, 대시, 밑줄로 최대 31자까지 쓸 수 있습니다.",
@@ -2792,7 +2792,7 @@
       "ownerIsWiderThanAPanel": "{owner}은(는) 패널이 가질 수 있는 너비보다 넓습니다. 매트릭스 그림의 너비는 최대 {side}입니다.",
       "ownerOnAStripIsOneRow": "{owner}은(는) 스트립에 있으므로 높이가 램프 한 줄입니다.",
       "labelCarriesASpriteWith": "{label}에 ID가 없는 스프라이트가 있습니다.",
-      "labelCarriesTwoSpritesNamed": "{label}에 이름이 {id}인 스프라이트가 두 개 있습니다.",
+      "labelCarriesTwoSpritesNamed": "{label}에 이름이 “{id}”인 스프라이트가 두 개 있습니다.",
       "ownerNamesNoPaletteColours": "{owner}에 지정된 팔레트 색상이 없습니다.",
       "ownerCarriesLengthPixelDigits": "{owner}의 픽셀 숫자는 {length}개이지만, 그 형태에는 {expected}개가 필요합니다.",
       "ownerCarriesDigitWhichIs": "{owner}에 있는 {digit}은(는) 16진수 픽셀 숫자가 아닙니다.",
@@ -2805,18 +2805,15 @@
       "labelIsRotatedByRotation": "{label}이(가) {rotation_deg}° 회전되어 있습니다. 90° 단위 회전은 0, 90, 180, 270뿐입니다.",
       "labelDrivesLampsLampsOne": "{label}은(는) 램프 {lamps}개를 구동하지만, 장치 하나에 연결할 수 있는 램프는 최대 {mAXIMUM_LEDS_PER_OUTPUT}개입니다.",
       "theConfigurationDrivesTotalLamps": "구성이 구동하는 램프는 {total}개이지만, 보드 하나가 다룰 수 있는 램프는 최대 {mAXIMUM_LEDS_TOTAL}개입니다.",
-      "spriteId": "스프라이트 {id}",
-      "paletteColours": "팔레트 색상",
+      "spriteId": "스프라이트 “{id}”",
       "layerId": "레이어 “{id}”",
       "deviceId": "장치 “{id}”",
       "labelNamesPinPinBut": "{label}에 핀 {pin}이(가) 지정되어 있지만, 이 보드는 아직 LED용 빈 핀을 제공하지 않습니다.",
       "labelNamesPinPinThis": "{label}에 핀 {pin}이(가) 지정되어 있지만, 이 보드가 제공하는 핀은 {join}입니다.",
-      "twoDevicesShareTheId": "장치 두 개가 같은 ID({id})를 씁니다. 장치마다 다른 ID를 지정하십시오."
+      "twoDevicesShareTheId": "장치 두 개가 같은 ID(“{id}”)를 씁니다. 장치마다 다른 ID를 지정하십시오."
     },
     "ledValues": {
-      "labelMustCarryItsWhat": "{label}의 {what}은(는) 목록이어야 합니다.",
-      "labelCarriesLengthWhatThe": "{label}의 {what}은(는) {length}개이지만, 장치에는 {capacity}개까지 들어갑니다.",
-      "labelDrawsASpriteNamed": "{label}이(가) 그리는 스프라이트 {sprite}이(가) 이 장치에 없습니다.",
+      "labelDrawsASpriteNamed": "{label}이(가) 그리는 스프라이트 “{sprite}”이(가) 이 장치에 없습니다.",
       "labelNamesFrameSpriteFrame": "{label}에 프레임 {sprite_frame}이(가) 지정되어 있지만, 스프라이트의 프레임은 {frames}개입니다.",
       "labelNamesPanelPixelsWhich": "{label}에 패널 픽셀이 지정되어 있지만, 패널 픽셀은 매트릭스에만 있습니다.",
       "labelCarriesLengthMaskDigits": "{label}의 마스크 숫자는 {length}개이지만, {width}×{height} 패널에는 {expected}개가 필요합니다.",
@@ -2825,18 +2822,15 @@
       "labelCarriesASourceModifier": "{label}에 소스 가공 방식이 있지만, LED 레이어는 가공 방식을 적용할 수 없습니다.",
       "labelIsATypeLayer": "{label}은(는) {type} 레이어이므로 스트립이 아니라 매트릭스가 필요합니다.",
       "labelIsATypeLayer2": "{label}은(는) 텔레메트리를 읽지 않는 {type} 레이어이므로, 소스를 지정해도 읽히지 않습니다.",
-      "labelIsATypeLayer3": "{label}은(는) {type} 레이어이므로 값을 대응시킬 텔레메트리가 필요합니다.",
+      "labelIsATypeLayer3": "{label}은(는) 텔레메트리 값을 보여 주는 {type} 레이어입니다. 소스로 쓸 텔레메트리 필드를 선택하십시오.",
       "labelNeedsAWatchedSource": "{label}에는 활성 조건과 색상 규칙에 쓸 감시 소스가 필요하며, 그 밖의 경우에는 감시 소스가 없어야 합니다.",
       "labelSetsKeyToValue": "{label}에서 “{key}” 값이 {value}이지만, 장치가 아는 값은 {join}입니다.",
-      "labelCarriesStrayAmongIts": "{label}의 {what}에 {what}이(가) 아닌 {stray}이(가) 있습니다.",
       "labelSetsKeyToSomething": "{label}에서 “{key}” 값이 숫자가 아닙니다.",
       "labelIsAGradientWhich": "{label}은(는) gradient 레이어이므로 색상 지점이 두 개 이상 필요합니다.",
       "labelIsAStepsLayer": "{label}은(는) steps 레이어이므로 단계가 하나 이상 필요합니다.",
       "labelIsAGaugeWith": "{label}은(는) 색상 지점이 하나뿐인 gauge 레이어입니다. 지점을 없애거나 두 개 이상 지정하십시오.",
       "labelIsATextLayer": "{label}은(는) 표시할 텍스트도 소스도 없는 text 레이어입니다.",
       "labelSelectsNoPixelsAt": "{label}에서 선택된 픽셀이 하나도 없습니다.",
-      "colourStops": "색상 지점",
-      "colourRules": "색상 규칙",
       "labelSetsKeyToValueWhole": "{label}에서 “{key}” 값이 {value}이지만, 장치는 이 값을 정수로 읽습니다.",
       "labelHasStepNumberBelow": "{label}의 단계 {number}이(가) 앞 단계보다 낮습니다. 임계값은 차례로 높아져야 합니다.",
       "colourRuleOfLabelCompares": "{label}의 색상 규칙 {number}이(가) 숫자가 아닌 값과 비교합니다.",
@@ -2860,7 +2854,7 @@
       "pathMustBeAnArray": "“{path}”은(는) 위젯 배열이어야 합니다.",
       "hereMustBeAnObject": "“{here}”은(는) 객체여야 합니다.",
       "hereTypeMustBeOne": "“{here}.type”은 {join} 중 하나여야 합니다.",
-      "hereIsBytesBytesThe": "“{here}”은(는) {bytes}바이트이지만, 장치는 최대 {capacity}까지 저장합니다.",
+      "hereIsBytesBytesThe": "“{here}”의 길이는 {bytes}바이트이지만, 장치는 최대 {capacity}바이트까지 저장합니다.",
       "labelSetsKeyToValueNotText": "{label}에서 “{key}” 값이 {value}이지만, 장치는 여기에 텍스트만 받습니다."
     },
     "structure": {
@@ -2875,29 +2869,28 @@
       "aContainer": "컨테이너",
       "containersAreNestedDepthDeep": "컨테이너 중첩 깊이가 {depth}이지만, 장치는 {maximum}까지 중첩할 수 있습니다.",
       "widgetIdSitsEntirelyOff": "위젯 “{id}”이(가) 디스플레이 영역을 완전히 벗어나 있습니다.",
-      "twoWidgetsShareTheId": "위젯 두 개가 같은 ID({id})를 씁니다. 대시보드 하나에서 각 ID는 한 번만 쓸 수 있습니다.",
-      "twoScreensShareTheId": "화면 두 개가 같은 ID({id})를 씁니다. 탭 대상은 ID로 화면을 지정합니다.",
+      "twoWidgetsShareTheId": "위젯 두 개가 같은 ID(“{id}”)를 씁니다. 대시보드 하나에서 각 ID는 한 번만 쓸 수 있습니다.",
+      "twoScreensShareTheId": "화면 두 개가 같은 ID(“{id}”)를 씁니다. 탭 대상은 ID로 화면을 지정합니다.",
       "widgetId": "위젯 “{id}”",
       "theFirstScreenLeavesTheLoop": "보드는 첫 화면에서 시작하므로 첫 화면은 스와이프 순서에 남아 있어야 합니다."
     },
     "transforms": {
       "whatOfLabelIsA": "{label}의 {what}은(는) 형식이 없는 시간 변환입니다. 장치에는 “duration_ms”, “compact_duration_ms”, “clock_ms”, “compact_clock_ms”, “split_ms”, “hours_minutes_ms”, “minutes_ms”, “seconds_ms”, “lap_ms”, “signed_duration_ms”, “signed_digits_ms” 중 하나가 필요합니다.",
-      "whatOfLabelTimesBinding": "{label}의 {what}이(가) “{binding}”을(를) 시간으로 표시하지만, 장치는 이 값을 {type} 형식으로 다룹니다. {_ms}은(는) {counted} 정수 밀리초 값입니다.",
       "whatOfLabelPutsA": "{label}의 {what}이(가) “{binding}”에 숫자 변환을 적용하지만, 이 값은 참 또는 거짓이므로 배율을 적용할 것이 없습니다.",
       "whatOfLabelAsksFor": "{label}의 {what}이(가) 소수점 이하 {decimals}자리를 요구하지만, 장치는 최대 {mAXIMUM_TRANSFORM_DECIMALS}자리까지 씁니다.",
       "whatOfLabelScalesBinding": "{label}의 {what}이(가) “{binding}”에 유한한 숫자가 아닌 배율을 적용합니다.",
-      "aSigned": "부호 있는",
-      "anUnsigned": "부호 없는",
       "significantOutOfRange": "{label}의 {what}은(는) {significant}자리를 유지합니다. 장치는 0~9자리를 유지합니다.",
       "unitIsNotAUnitsField": "{label}의 {what}은(는) “{unit}”을(를) 따르지만, 이것은 단위 필드가 아닙니다.",
-      "unitDoesNotFit": "{label}의 {what}은(는) “{unit}”을(를) 따릅니다. 그 단위의 필드에 대한 숫자 형식만 따를 수 있는데, “{binding}”은(는) 그런 필드가 아닙니다."
+      "unitDoesNotFit": "{label}의 {what}은(는) “{unit}”을(를) 따릅니다. 그 단위의 필드에 대한 숫자 형식만 따를 수 있는데, “{binding}”은(는) 그런 필드가 아닙니다.",
+      "timesSigned": "{label}의 {what}이(가) “{binding}”을(를) “{format}” 형식으로 보여 줍니다. 이 형식에는 부호 있는 정수 밀리초 값이 필요하지만, 이 텔레메트리 필드의 유형은 {type}입니다.",
+      "timesUnsigned": "{label}의 {what}이(가) “{binding}”을(를) “{format}” 형식으로 보여 줍니다. 이 형식에는 음수가 되지 않는 정수 밀리초 값이 필요하지만, 이 텔레메트리 필드의 유형은 {type}입니다."
     },
     "labels": {
       "tooManySets": "문서에 코드 필드용 단어 세트가 {length}개 있습니다. 보드는 최대 {count}개를 저장합니다.",
       "badLabelSet": "“{field}”의 단어를 보드로 보낼 수 없습니다. 필드는 정수를 보내야 하고, 세트는 하나이며, 세트에는 최대 {count}개의 서로 다른 코드와 각각 최대 15바이트의 단어가 있습니다."
     },
     "transport": {
-      "telemetryTransportIdIsId": "“telemetry_transport.id”가 {id}이지만, 장치가 아는 값은 {join}입니다.",
+      "telemetryTransportIdIsId": "“telemetry_transport.id”가 “{id}”이지만, 장치가 아는 값은 {join}입니다.",
       "thisBoardHasNoNative": "이 보드에는 네이티브 USB 포트가 없으므로 텔레메트리는 UART로 전송해야 합니다.",
       "thisBoardHasNoUart": "이 보드에는 텔레메트리용 UART가 없으며, 네이티브 USB 포트로 통신합니다.",
       "theUartRunsAtBaudrate": "UART 속도가 초당 {baudRate}비트이지만, 장치가 받아들이는 범위는 {mINIMUM_BAUD_RATE}~{mAXIMUM_BAUD_RATE}입니다.",
@@ -2921,7 +2914,7 @@
       "labelIsASlotWith2": "{label}은(는) 페이지가 없는 슬롯입니다.",
       "labelHasLengthPagesThe": "{label}의 페이지는 {length}개이지만, 장치에는 {mAXIMUM_SLOT_PAGES}개까지 들어갑니다.",
       "labelHasNoPageIn": "{label}에는 항상 순환에 포함된 페이지가 없어, 이벤트가 끝난 뒤 페이지를 되돌릴 수 없습니다.",
-      "whereStaysUpForDuration": "{where}이(가) {duration} ms 동안 표시되지만, 장치는 최대 {mAXIMUM_HOLD_MS}까지 유지합니다.",
+      "whereStaysUpForDuration": "{where}이(가) {duration} ms 동안 표시되지만, 장치는 페이지를 최대 {maximum} ms까지 유지합니다.",
       "whereHasNoTriggerSo": "{where}에 트리거가 없어 텔레메트리, 규칙, 지속 시간이 읽히지 않습니다.",
       "whereLoopsWhileNeedsRules": "{where}는 규칙이 맞을 때만 순환에 남으므로 텔레메트리, 규칙 하나 이상이 필요하고 지속 시간은 없어야 합니다.",
       "whereLoopsWhileOutOfLoop": "{where}는 규칙으로 순환에서 빠지므로 순환에 포함되어야 하고 트리거가 없어야 합니다.",
@@ -3005,12 +2998,89 @@
       "mustBeAnArray": "“dashboard.shared_layers”는 공유 레이어 배열이어야 합니다.",
       "tooMany": "대시보드에는 공유 레이어를 최대 {maximum}개까지 둘 수 있습니다. 이 대시보드에는 {length}개가 있습니다.",
       "needsId": "공유 레이어 {number}에 이름이 필요합니다.",
-      "duplicateId": "두 공유 레이어의 이름이 {id}(으)로 같습니다.",
-      "idIsScreen": "공유 레이어 {id}의 이름이 화면 이름과 같습니다. 다른 이름을 지정하세요.",
+      "duplicateId": "공유 레이어 두 개가 같은 이름(“{id}”)을 씁니다.",
+      "idIsScreen": "공유 레이어 “{id}”의 이름이 화면 이름과 같습니다. 다른 이름을 지정하십시오.",
       "noScreens": "공유 레이어 {id}이(가) 어떤 화면에도 표시되지 않습니다.",
       "unknownScreen": "공유 레이어 {id}이(가) 이 대시보드에 없는 화면 “{screen}”을(를) 지정합니다.",
       "screenTwice": "공유 레이어 {id}이(가) 화면 “{screen}”을(를) 두 번 지정합니다.",
       "offsetOffDisplay": "화면 “{screen}”에서 공유 레이어 {id}이(가) 디스플레이 밖으로 나갑니다. 디스플레이보다 작은 정수를 사용하세요."
+    },
+    "lists": {
+      "actions": {
+        "notAList": "{label}: 동작은 목록이어야 합니다.",
+        "stray": "{label}: 동작 목록의 {stray}은(는) 동작이 아닙니다.",
+        "tooMany": "{label}: 동작이 너무 많습니다({length}개). 장치는 최대 {capacity}개까지 담을 수 있습니다."
+      },
+      "buttons": {
+        "notAList": "{label}: 버튼은 목록이어야 합니다.",
+        "stray": "{label}: 버튼 목록의 {stray}은(는) 버튼이 아닙니다.",
+        "tooMany": "{label}: 버튼이 너무 많습니다({length}개). 장치는 최대 {capacity}개까지 담을 수 있습니다."
+      },
+      "colourRules": {
+        "notAList": "{label}: 색상 규칙은 목록이어야 합니다.",
+        "stray": "{label}: 색상 규칙 목록의 {stray}은(는) 색상 규칙이 아닙니다.",
+        "tooMany": "{label}: 색상 규칙이 너무 많습니다({length}개). 장치는 최대 {capacity}개까지 담을 수 있습니다."
+      },
+      "colourStops": {
+        "notAList": "{label}: 색상 지점은 목록이어야 합니다.",
+        "stray": "{label}: 색상 지점 목록의 {stray}은(는) 색상 지점이 아닙니다.",
+        "tooMany": "{label}: 색상 지점이 너무 많습니다({length}개). 장치는 최대 {capacity}개까지 담을 수 있습니다."
+      },
+      "conditions": {
+        "notAList": "{label}: 조건은 목록이어야 합니다.",
+        "stray": "{label}: 조건 목록의 {stray}은(는) 조건이 아닙니다.",
+        "tooMany": "{label}: 조건이 너무 많습니다({length}개). 장치는 최대 {capacity}개까지 담을 수 있습니다."
+      },
+      "layers": {
+        "notAList": "{label}: 레이어는 목록이어야 합니다.",
+        "stray": "{label}: 레이어 목록의 {stray}은(는) 레이어가 아닙니다.",
+        "tooMany": "{label}: 레이어가 너무 많습니다({length}개). 장치는 최대 {capacity}개까지 담을 수 있습니다."
+      },
+      "paletteColours": {
+        "notAList": "{label}: 팔레트 색상은 목록이어야 합니다.",
+        "stray": "{label}: 팔레트 색상 목록의 {stray}은(는) 팔레트 색상이 아닙니다.",
+        "tooMany": "{label}: 팔레트 색상이 너무 많습니다({length}개). 장치는 최대 {capacity}개까지 담을 수 있습니다."
+      },
+      "parts": {
+        "notAList": "{label}: 부분은 목록이어야 합니다.",
+        "stray": "{label}: 부분 목록의 {stray}은(는) 부분이 아닙니다.",
+        "tooMany": "{label}: 부분이 너무 많습니다({length}개). 장치는 최대 {capacity}개까지 담을 수 있습니다."
+      },
+      "rules": {
+        "notAList": "{label}: 규칙은 목록이어야 합니다.",
+        "stray": "{label}: 규칙 목록의 {stray}은(는) 규칙이 아닙니다.",
+        "tooMany": "{label}: 규칙이 너무 많습니다({length}개). 장치는 최대 {capacity}개까지 담을 수 있습니다."
+      },
+      "runs": {
+        "notAList": "{label}: 구간은 목록이어야 합니다.",
+        "stray": "{label}: 구간 목록의 {stray}은(는) 구간이 아닙니다.",
+        "tooMany": "{label}: 구간이 너무 많습니다({length}개). 장치는 최대 {capacity}개까지 담을 수 있습니다."
+      },
+      "sources": {
+        "notAList": "{label}: 소스는 목록이어야 합니다.",
+        "stray": "{label}: 소스 목록의 {stray}은(는) 소스가 아닙니다.",
+        "tooMany": "{label}: 소스가 너무 많습니다({length}개). 장치는 최대 {capacity}개까지 담을 수 있습니다."
+      },
+      "sprites": {
+        "notAList": "{label}: 스프라이트는 목록이어야 합니다.",
+        "stray": "{label}: 스프라이트 목록의 {stray}은(는) 스프라이트가 아닙니다.",
+        "tooMany": "{label}: 스프라이트가 너무 많습니다({length}개). 장치는 최대 {capacity}개까지 담을 수 있습니다."
+      },
+      "steps": {
+        "notAList": "{label}: 단계는 목록이어야 합니다.",
+        "stray": "{label}: 단계 목록의 {stray}은(는) 단계가 아닙니다.",
+        "tooMany": "{label}: 단계가 너무 많습니다({length}개). 장치는 최대 {capacity}개까지 담을 수 있습니다."
+      },
+      "switchPositions": {
+        "notAList": "{label}: 스위치 위치는 목록이어야 합니다.",
+        "stray": "{label}: 스위치 위치 목록의 {stray}은(는) 스위치 위치가 아닙니다.",
+        "tooMany": "{label}: 스위치 위치가 너무 많습니다({length}개). 장치는 최대 {capacity}개까지 담을 수 있습니다."
+      },
+      "field": {
+        "notAList": "{label}: “{key}”은(는) 목록이어야 합니다.",
+        "stray": "{label}: “{key}”의 {stray}은(는) 올바른 항목이 아닙니다.",
+        "tooMany": "{label}: “{key}”의 항목이 너무 많습니다({length}개). 장치는 최대 {capacity}개까지 담을 수 있습니다."
+      }
     }
   },
   "misc": {

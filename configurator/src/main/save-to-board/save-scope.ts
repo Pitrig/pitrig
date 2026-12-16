@@ -1,4 +1,4 @@
-import { t } from '@shared/ui-text'
+import { joinList, t } from '@shared/ui-text'
 import { boardName } from '@shared/board-names'
 import {
   CONFIGURATION_DOCUMENT_IDS,
@@ -50,7 +50,7 @@ export function describeSaving(documents: ConfigurationDocumentId[]): string {
     return t('save.stage.saving')
   }
   const names = documents.map((document) => t(`documents.labelLower.${document}`))
-  return t('save.saveToBoardService.savingTheAndConfiguration', { and: names.join(' and ') })
+  return t('save.saveToBoardService.savingTheAndConfiguration', { and: joinList(names) })
 }
 
 function clearingDocument(requested: ConfigurationDocumentId[] | undefined): ConfigurationDocumentId {

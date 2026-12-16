@@ -156,7 +156,7 @@ export function buildImagePackage(images: readonly PackageImage[]): Buffer {
   const packageSize = Math.max(offset, IMAGE_PACKAGE_DATA_OFFSET)
   if (packageSize > MAXIMUM_IMAGE_PACKAGE_SIZE) {
     throw new Error(
-      t('images.imagePackage.theImagePackageIsPackagesize', { packageSize: packageSize, mAXIMUM_IMAGE_PACKAGE_SIZE: MAXIMUM_IMAGE_PACKAGE_SIZE })
+      t('images.imagePackage.theImagePackageIsPackagesize', { packageSize: packageSize, maximum: MAXIMUM_IMAGE_PACKAGE_SIZE })
     )
   }
   const buffer = Buffer.alloc(packageSize)

@@ -211,11 +211,11 @@
         "invalid_screen": "Una pantalla tiene un formato incorrecto, la configuración tiene más pantallas de las que permite el dispositivo o dos pantallas comparten un ID.",
         "invalid_dashboard": "El dashboard tiene un formato incorrecto o usa un módulo que no está activado.",
         "invalid_widget": "Un widget tiene una propiedad con formato incorrecto o fuera de rango, queda totalmente fuera de la pantalla, está anidado a demasiada profundidad o usa un ID que ya tiene otro widget.",
-        "invalid_slot": "Un slot lleva un aspecto que no admite, se creó dentro de un contenedor en lugar de en una pantalla o no tiene ninguna página a la que pueda llegar el toque.",
+        "invalid_slot": "Un slot no es válido: define un fondo, un borde, un título, reglas o una acción de toque, que un slot no usa; está dentro de un contenedor en lugar de directamente sobre una pantalla; un valor está fuera de rango; o ninguna de sus páginas queda en el ciclo que recorre un toque.",
         "invalid_slot_page": "Una página de slot tiene un formato incorrecto, o su disparador no concuerda con la telemetría, las reglas y la duración que lleva.",
         "unknown_property": "La configuración contiene una propiedad que esta versión del firmware no conoce.",
         "duplicate_property": "La misma propiedad aparece dos veces en un mismo objeto.",
-        "out_of_range": "Un valor de la configuración está fuera de rango, es un texto más largo de lo permitido o tiene más entradas de las que admite la propiedad.",
+        "out_of_range": "Un número de la configuración está fuera de su rango permitido, un texto es más largo de lo que guarda el dispositivo o una lista tiene más entradas de las que admite el dispositivo.",
         "unknown_value": "Un valor de la configuración no corresponde a ninguna de las opciones que acepta la propiedad.",
         "invalid_control": "Una acción de botón, el selector, una regla de control o la pantalla de inicio indica una pantalla, un slot o una página que el dashboard no tiene, o lleva un destino que su acción no usa."
       },
@@ -1710,7 +1710,7 @@
       "pathIsNotAReadable": "«{path}» no es una imagen legible.",
       "nameDecodedToAnUnexpected": "«{name}» se decodificó con un tamaño inesperado.",
       "nameCouldNotBeResized": "No se pudo redimensionar «{name}» a {width} × {height}.",
-      "theImagePackageIsPackagesize": "El paquete de imágenes ocupa {packageSize} bytes; el dispositivo guarda como máximo {mAXIMUM_IMAGE_PACKAGE_SIZE}.",
+      "theImagePackageIsPackagesize": "El paquete de imágenes ocupa {packageSize} bytes; el dispositivo guarda como máximo {maximum} bytes.",
       "anImagePackageNeedsAt": "Un paquete de imágenes necesita al menos una imagen.",
       "theImageManifestDoesNot": "El manifiesto de imágenes no cabe antes de los datos de píxeles.",
       "nameIsNotAValid": "«{name}» no es un nombre de imagen válido: letras minúsculas, dígitos, guion y guion bajo, hasta 31 caracteres.",
@@ -2844,7 +2844,7 @@
       "ownerIsWiderThanAPanel": "{owner} supera el ancho que puede tener un panel: un dibujo de matriz mide como máximo {side} de ancho.",
       "ownerOnAStripIsOneRow": "{owner} está en una tira, así que tiene una sola fila de luces de alto.",
       "labelCarriesASpriteWith": "{label} tiene un sprite sin ID.",
-      "labelCarriesTwoSpritesNamed": "{label} tiene dos sprites llamados {id}.",
+      "labelCarriesTwoSpritesNamed": "{label} tiene dos sprites llamados «{id}».",
       "ownerNamesNoPaletteColours": "{owner} no indica ningún color de la paleta.",
       "ownerCarriesLengthPixelDigits": "Número de dígitos de píxel en {owner}: {length}; su geometría necesita {expected}.",
       "ownerCarriesDigitWhichIs": "{owner} contiene {digit}, que no es un dígito de píxel hexadecimal.",
@@ -2857,18 +2857,15 @@
       "labelIsRotatedByRotation": "{label} tiene un giro de {rotation_deg}°; solo 0, 90, 180 y 270 son cuartos de giro.",
       "labelDrivesLampsLampsOne": "{label} controla {lamps} luces; un dispositivo admite como máximo {mAXIMUM_LEDS_PER_OUTPUT}.",
       "theConfigurationDrivesTotalLamps": "La configuración controla {total} luces; una placa admite como máximo {mAXIMUM_LEDS_TOTAL}.",
-      "spriteId": "Sprite {id}",
-      "paletteColours": "colores de la paleta",
+      "spriteId": "Sprite «{id}»",
       "layerId": "Capa «{id}»",
       "deviceId": "Dispositivo «{id}»",
       "labelNamesPinPinBut": "{label} indica el pin {pin}, pero esta placa todavía no ofrece pines libres para LED.",
       "labelNamesPinPinThis": "{label} indica el pin {pin}; esta placa ofrece {join}.",
-      "twoDevicesShareTheId": "Dos dispositivos comparten el ID {id}; dale a cada uno el suyo."
+      "twoDevicesShareTheId": "Dos dispositivos comparten el ID «{id}»; dale a cada uno su propio ID."
     },
     "ledValues": {
-      "labelMustCarryItsWhat": "{label} debe llevar sus {what} como lista.",
-      "labelCarriesLengthWhatThe": "{label} lleva {length} {what}; el dispositivo admite {capacity}.",
-      "labelDrawsASpriteNamed": "{label} dibuja un sprite llamado {sprite}, que este dispositivo no tiene.",
+      "labelDrawsASpriteNamed": "{label} dibuja un sprite llamado «{sprite}», que este dispositivo no tiene.",
       "labelNamesFrameSpriteFrame": "{label} indica el fotograma {sprite_frame}, pero el sprite tiene {frames}.",
       "labelNamesPanelPixelsWhich": "{label} indica píxeles de panel, que solo tiene una matriz.",
       "labelCarriesLengthMaskDigits": "Número de dígitos de máscara en {label}: {length}; un panel de {width} por {height} necesita {expected}.",
@@ -2877,18 +2874,15 @@
       "labelCarriesASourceModifier": "{label} lleva un modificador de origen, que una capa LED no puede aplicar.",
       "labelIsATypeLayer": "{label} es una capa {type}, que necesita una matriz y no una tira LED.",
       "labelIsATypeLayer2": "{label} es una capa {type} y no lee telemetría, así que su origen quedaría sin leer.",
-      "labelIsATypeLayer3": "{label} es una capa {type} y necesita telemetría que representar.",
+      "labelIsATypeLayer3": "{label} es una capa {type}, que muestra un valor de telemetría: elige un campo de telemetría como su origen.",
       "labelNeedsAWatchedSource": "{label} necesita un origen vigilado para su condición de activación y sus reglas de color, y en otro caso no debe tener ninguno.",
       "labelSetsKeyToValue": "{label} asigna {value} a «{key}»; el dispositivo conoce {join}.",
-      "labelCarriesStrayAmongIts": "{label} lleva entre sus {what} un elemento que no es de ese tipo: {stray}.",
       "labelSetsKeyToSomething": "{label} asigna a «{key}» algo que no es un número.",
       "labelIsAGradientWhich": "{label} es una capa gradient, que necesita al menos dos puntos de color.",
       "labelIsAStepsLayer": "{label} es una capa steps, que necesita al menos un paso.",
       "labelIsAGaugeWith": "{label} es una capa gauge con un solo punto de color; no le pongas ninguno, o pon dos o más.",
       "labelIsATextLayer": "{label} es una capa de texto sin texto ni origen que mostrar.",
       "labelSelectsNoPixelsAt": "{label} no selecciona ningún píxel.",
-      "colourStops": "puntos de color",
-      "colourRules": "reglas de color",
       "labelSetsKeyToValueWhole": "{label} asigna {value} a «{key}»; el dispositivo lo lee como número entero.",
       "labelHasStepNumberBelow": "{label} tiene el paso {number} por debajo del anterior; los umbrales van en aumento.",
       "colourRuleOfLabelCompares": "La regla de color {number} de {label} compara con algo que no es un número.",
@@ -2912,7 +2906,7 @@
       "pathMustBeAnArray": "«{path}» debe ser una lista de widgets.",
       "hereMustBeAnObject": "«{here}» debe ser un objeto.",
       "hereTypeMustBeOne": "«{here}.type» debe ser uno de estos: {join}.",
-      "hereIsBytesBytesThe": "«{here}» ocupa {bytes} bytes; el dispositivo guarda como máximo {capacity}.",
+      "hereIsBytesBytesThe": "«{here}» ocupa {bytes} bytes; el dispositivo guarda como máximo {capacity} bytes.",
       "labelSetsKeyToValueNotText": "{label} asigna {value} a «{key}»; el dispositivo solo acepta texto ahí."
     },
     "structure": {
@@ -2927,29 +2921,28 @@
       "aContainer": "Un contenedor",
       "containersAreNestedDepthDeep": "Hay contenedores anidados a {depth} niveles de profundidad; el dispositivo admite {maximum}.",
       "widgetIdSitsEntirelyOff": "El widget «{id}» queda totalmente fuera de la pantalla.",
-      "twoWidgetsShareTheId": "Dos widgets comparten el ID {id}; un dashboard solo puede tener uno de cada ID.",
-      "twoScreensShareTheId": "Dos pantallas comparten el ID {id}; un elemento táctil nombra una pantalla por su ID.",
+      "twoWidgetsShareTheId": "Dos widgets comparten el ID «{id}»; un dashboard solo puede tener uno de cada ID.",
+      "twoScreensShareTheId": "Dos pantallas comparten el ID «{id}»; un elemento táctil nombra una pantalla por su ID.",
       "widgetId": "Widget «{id}»",
       "theFirstScreenLeavesTheLoop": "La placa arranca en la primera pantalla, así que tiene que quedarse en el orden de deslizamiento."
     },
     "transforms": {
       "whatOfLabelIsA": "{what} de {label} es una conversión de tiempo sin formato; el dispositivo necesita uno de estos: «duration_ms», «compact_duration_ms», «clock_ms», «compact_clock_ms», «split_ms», «hours_minutes_ms», «minutes_ms», «seconds_ms», «lap_ms», «signed_duration_ms» o «signed_digits_ms».",
-      "whatOfLabelTimesBinding": "{what} de {label} trata como tiempo «{binding}», que el dispositivo lleva como {type}; un {_ms} es un número entero de milisegundos {counted}.",
       "whatOfLabelPutsA": "{what} de {label} aplica una conversión numérica a «{binding}», que es verdadero o falso y no tiene nada que escalar.",
       "whatOfLabelAsksFor": "{what} de {label} pide {decimals} decimales; el dispositivo escribe como máximo {mAXIMUM_TRANSFORM_DECIMALS}.",
       "whatOfLabelScalesBinding": "{what} de {label} escala «{binding}» por algo que no es un número finito.",
-      "aSigned": "con signo",
-      "anUnsigned": "sin signo",
       "significantOutOfRange": "{what} de {label} conserva {significant} cifras; el dispositivo conserva de 0 a 9.",
       "unitIsNotAUnitsField": "{what} de {label} sigue «{unit}», que no es un campo de unidades.",
-      "unitDoesNotFit": "{what} de {label} sigue «{unit}»: solo puede hacerlo un formato numérico de un campo en esa unidad, y «{binding}» no lo es."
+      "unitDoesNotFit": "{what} de {label} sigue «{unit}»: solo puede hacerlo un formato numérico de un campo en esa unidad, y «{binding}» no lo es.",
+      "timesSigned": "{what} de {label} muestra «{binding}» como «{format}», que necesita un número entero de milisegundos con signo, pero este campo de telemetría es de tipo {type}.",
+      "timesUnsigned": "{what} de {label} muestra «{binding}» como «{format}», que necesita un número entero de milisegundos que nunca sea negativo, pero este campo de telemetría es de tipo {type}."
     },
     "labels": {
       "tooManySets": "El documento tiene {length} conjuntos de palabras para campos codificados; la placa guarda como máximo {count}.",
       "badLabelSet": "Las palabras de «{field}» no pueden ir a la placa: el campo debe enviar números enteros, tiene un conjunto, y el conjunto tiene como máximo {count} códigos distintos con una palabra de hasta 15 bytes cada uno."
     },
     "transport": {
-      "telemetryTransportIdIsId": "«telemetry_transport.id» es {id}; el dispositivo conoce {join}.",
+      "telemetryTransportIdIsId": "«telemetry_transport.id» es «{id}»; el dispositivo conoce {join}.",
       "thisBoardHasNoNative": "Esta placa no tiene puerto USB nativo; la telemetría tiene que ir por su UART.",
       "thisBoardHasNoUart": "Esta placa no tiene UART para la telemetría; se comunica por su puerto USB nativo.",
       "theUartRunsAtBaudrate": "El UART funciona a {baudRate} bits por segundo; el dispositivo acepta de {mINIMUM_BAUD_RATE} a {mAXIMUM_BAUD_RATE}.",
@@ -2973,7 +2966,7 @@
       "labelIsASlotWith2": "{label} es un slot sin páginas.",
       "labelHasLengthPagesThe": "{label} tiene {length} páginas; el dispositivo admite {mAXIMUM_SLOT_PAGES}.",
       "labelHasNoPageIn": "{label} no tiene ninguna página siempre en el ciclo, así que nada volvería a mostrar una después de un evento.",
-      "whereStaysUpForDuration": "{where} se queda visible {duration} ms; el dispositivo mantiene una página visible {mAXIMUM_HOLD_MS} como máximo.",
+      "whereStaysUpForDuration": "{where} se queda visible {duration} ms; el dispositivo mantiene una página visible {maximum} ms como máximo.",
       "whereHasNoTriggerSo": "{where} no tiene disparador, así que su telemetría, sus reglas y su duración nunca se leerían.",
       "whereLoopsWhileNeedsRules": "{where} queda en el ciclo solo mientras se cumpla una regla, así que necesita telemetría, al menos una regla y ninguna duración.",
       "whereLoopsWhileOutOfLoop": "{where} sale del ciclo por una regla, así que debe estar en el ciclo y no tener disparador.",
@@ -3057,12 +3050,89 @@
       "mustBeAnArray": "«dashboard.shared_layers» debe ser una lista de capas compartidas.",
       "tooMany": "Un dashboard tiene como máximo {maximum} capas compartidas; este tiene {length}.",
       "needsId": "La capa compartida {number} necesita un nombre.",
-      "duplicateId": "Dos capas compartidas tienen el mismo nombre {id}.",
-      "idIsScreen": "La capa compartida {id} tiene el nombre de una pantalla. Dale otro nombre.",
+      "duplicateId": "Dos capas compartidas tienen el mismo nombre «{id}».",
+      "idIsScreen": "La capa compartida «{id}» tiene el nombre de una pantalla. Dale otro nombre.",
       "noScreens": "La capa compartida {id} no se muestra en ninguna pantalla.",
       "unknownScreen": "La capa compartida {id} nombra la pantalla «{screen}», que este dashboard no tiene.",
       "screenTwice": "La capa compartida {id} nombra la pantalla «{screen}» dos veces.",
       "offsetOffDisplay": "En la pantalla «{screen}» la capa compartida {id} sale de la pantalla física. Usa un número entero menor que la pantalla."
+    },
+    "lists": {
+      "actions": {
+        "notAList": "{label}: las acciones deben ser una lista.",
+        "stray": "{label}: {stray} entre las acciones no es una acción.",
+        "tooMany": "{label}: demasiadas acciones ({length}); el dispositivo admite como máximo {capacity}."
+      },
+      "buttons": {
+        "notAList": "{label}: los botones deben ser una lista.",
+        "stray": "{label}: {stray} entre los botones no es un botón.",
+        "tooMany": "{label}: demasiados botones ({length}); el dispositivo admite como máximo {capacity}."
+      },
+      "colourRules": {
+        "notAList": "{label}: las reglas de color deben ser una lista.",
+        "stray": "{label}: {stray} entre las reglas de color no es una regla de color.",
+        "tooMany": "{label}: demasiadas reglas de color ({length}); el dispositivo admite como máximo {capacity}."
+      },
+      "colourStops": {
+        "notAList": "{label}: los puntos de color deben ser una lista.",
+        "stray": "{label}: {stray} entre los puntos de color no es un punto de color.",
+        "tooMany": "{label}: demasiados puntos de color ({length}); el dispositivo admite como máximo {capacity}."
+      },
+      "conditions": {
+        "notAList": "{label}: las condiciones deben ser una lista.",
+        "stray": "{label}: {stray} entre las condiciones no es una condición.",
+        "tooMany": "{label}: demasiadas condiciones ({length}); el dispositivo admite como máximo {capacity}."
+      },
+      "layers": {
+        "notAList": "{label}: las capas deben ser una lista.",
+        "stray": "{label}: {stray} entre las capas no es una capa.",
+        "tooMany": "{label}: demasiadas capas ({length}); el dispositivo admite como máximo {capacity}."
+      },
+      "paletteColours": {
+        "notAList": "{label}: los colores de la paleta deben ser una lista.",
+        "stray": "{label}: {stray} entre los colores de la paleta no es un color de la paleta.",
+        "tooMany": "{label}: demasiados colores de la paleta ({length}); el dispositivo admite como máximo {capacity}."
+      },
+      "parts": {
+        "notAList": "{label}: las partes deben ser una lista.",
+        "stray": "{label}: {stray} entre las partes no es una parte.",
+        "tooMany": "{label}: demasiadas partes ({length}); el dispositivo admite como máximo {capacity}."
+      },
+      "rules": {
+        "notAList": "{label}: las reglas deben ser una lista.",
+        "stray": "{label}: {stray} entre las reglas no es una regla.",
+        "tooMany": "{label}: demasiadas reglas ({length}); el dispositivo admite como máximo {capacity}."
+      },
+      "runs": {
+        "notAList": "{label}: los tramos deben ser una lista.",
+        "stray": "{label}: {stray} entre los tramos no es un tramo.",
+        "tooMany": "{label}: demasiados tramos ({length}); el dispositivo admite como máximo {capacity}."
+      },
+      "sources": {
+        "notAList": "{label}: los orígenes deben ser una lista.",
+        "stray": "{label}: {stray} entre los orígenes no es un origen.",
+        "tooMany": "{label}: demasiados orígenes ({length}); el dispositivo admite como máximo {capacity}."
+      },
+      "sprites": {
+        "notAList": "{label}: los sprites deben ser una lista.",
+        "stray": "{label}: {stray} entre los sprites no es un sprite.",
+        "tooMany": "{label}: demasiados sprites ({length}); el dispositivo admite como máximo {capacity}."
+      },
+      "steps": {
+        "notAList": "{label}: los pasos deben ser una lista.",
+        "stray": "{label}: {stray} entre los pasos no es un paso.",
+        "tooMany": "{label}: demasiados pasos ({length}); el dispositivo admite como máximo {capacity}."
+      },
+      "switchPositions": {
+        "notAList": "{label}: las posiciones del selector deben ser una lista.",
+        "stray": "{label}: {stray} entre las posiciones del selector no es una posición del selector.",
+        "tooMany": "{label}: demasiadas posiciones del selector ({length}); el dispositivo admite como máximo {capacity}."
+      },
+      "field": {
+        "notAList": "{label}: «{key}» debe ser una lista.",
+        "stray": "{label}: {stray} en «{key}» no es una entrada válida.",
+        "tooMany": "{label}: demasiadas entradas en «{key}» ({length}); el dispositivo admite como máximo {capacity}."
+      }
     }
   },
   "misc": {

@@ -112,7 +112,7 @@ function findHardwareDraftError(configuration: ApplicationConfiguration): string
   for (const [index, device] of (configuration.hardware ?? []).entries()) {
     if (device.id) {
       if (ids.has(device.id)) {
-        return t('validation.hardware.twoDevicesShareTheId', { id: JSON.stringify(device.id) })
+        return t('validation.hardware.twoDevicesShareTheId', { id: device.id })
       }
       ids.add(device.id)
     }

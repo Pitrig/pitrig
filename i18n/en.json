@@ -213,11 +213,11 @@
         "invalid_screen": "A screen is malformed, the configuration has more screens than the device allows, or two screens share an id.",
         "invalid_dashboard": "The dashboard is malformed, or it uses a module that is not enabled.",
         "invalid_widget": "A widget property is malformed, out of range, sits entirely off the display, is nested too deeply, or names an id another widget already holds.",
-        "invalid_slot": "A slot carries an appearance it has none of, was authored inside a container instead of on a screen, or holds no page the tap can reach.",
+        "invalid_slot": "A slot is not valid: it sets a background, border, title, rules or a tap action, which a slot does not use; it sits inside a container instead of directly on a screen; a value is out of range; or none of its pages stays in the loop that a tap cycles through.",
         "invalid_slot_page": "A slot page is malformed, or its trigger disagrees with the telemetry, rules and duration it carries.",
         "unknown_property": "The configuration contains a property this firmware version does not know.",
         "duplicate_property": "The same property appears twice within one object.",
-        "out_of_range": "A value in the configuration is outside the range, longer than the text, or holds more entries than the property can hold.",
+        "out_of_range": "A number in the configuration is outside its allowed range, a text is longer than the device stores, or a list holds more entries than the device allows.",
         "unknown_value": "A value in the configuration names none of the options the property accepts.",
         "invalid_control": "A button action, the switch, a control rule or the home screen names a screen, slot or page the dashboard does not have, or carries a target its action does not use."
       },
@@ -1714,7 +1714,7 @@
       "pathIsNotAReadable": "\"{path}\" is not a readable image.",
       "nameDecodedToAnUnexpected": "\"{name}\" decoded to an unexpected size.",
       "nameCouldNotBeResized": "\"{name}\" could not be resized to {width} × {height}.",
-      "theImagePackageIsPackagesize": "The image package is {packageSize} bytes; the device stores at most {mAXIMUM_IMAGE_PACKAGE_SIZE}.",
+      "theImagePackageIsPackagesize": "The image package is {packageSize} bytes; the device stores at most {maximum} bytes.",
       "anImagePackageNeedsAt": "An image package needs at least one image.",
       "theImageManifestDoesNot": "The image manifest does not fit before the pixel data.",
       "nameIsNotAValid": "\"{name}\" is not a valid image name: lower case letters, digits, dash and underscore, up to 31 characters.",
@@ -2837,7 +2837,7 @@
       "ownerIsWiderThanAPanel": "{owner} is wider than a panel can be: a matrix picture is at most {side} across.",
       "ownerOnAStripIsOneRow": "{owner} is on a strip, so it is one row of lamps tall.",
       "labelCarriesASpriteWith": "{label} carries a sprite with no id.",
-      "labelCarriesTwoSpritesNamed": "{label} carries two sprites named {id}.",
+      "labelCarriesTwoSpritesNamed": "{label} carries two sprites named \"{id}\".",
       "ownerNamesNoPaletteColours": "{owner} names no palette colours.",
       "ownerCarriesLengthPixelDigits": "{owner} carries {length} pixel digits; its geometry needs {expected}.",
       "ownerCarriesDigitWhichIs": "{owner} carries {digit}, which is not a hexadecimal pixel digit.",
@@ -2850,18 +2850,15 @@
       "labelIsRotatedByRotation": "{label} is rotated by {rotation_deg}°; only 0, 90, 180 and 270 are quarter turns.",
       "labelDrivesLampsLampsOne": "{label} drives {lamps} lamps; one device carries at most {mAXIMUM_LEDS_PER_OUTPUT}.",
       "theConfigurationDrivesTotalLamps": "The configuration drives {total} lamps; a board carries at most {mAXIMUM_LEDS_TOTAL}.",
-      "spriteId": "Sprite {id}",
-      "paletteColours": "palette colours",
+      "spriteId": "Sprite \"{id}\"",
       "layerId": "Layer \"{id}\"",
       "deviceId": "Device \"{id}\"",
       "labelNamesPinPinBut": "{label} names pin {pin}, but this board publishes no free pins for LEDs yet.",
       "labelNamesPinPinThis": "{label} names pin {pin}; this board offers {join}.",
-      "twoDevicesShareTheId": "Two devices share the id {id}; give each its own."
+      "twoDevicesShareTheId": "Two devices share the id \"{id}\"; give each its own."
     },
     "ledValues": {
-      "labelMustCarryItsWhat": "{label} must carry its {what} as a list.",
-      "labelCarriesLengthWhatThe": "{label} carries {length} {what}; the device holds {capacity}.",
-      "labelDrawsASpriteNamed": "{label} draws a sprite named {sprite}, which this device does not carry.",
+      "labelDrawsASpriteNamed": "{label} draws a sprite named \"{sprite}\", which this device does not carry.",
       "labelNamesFrameSpriteFrame": "{label} names frame {sprite_frame}, but the sprite holds {frames}.",
       "labelNamesPanelPixelsWhich": "{label} names panel pixels, which only a matrix has.",
       "labelCarriesLengthMaskDigits": "{label} carries {length} mask digits; a {width} by {height} panel needs {expected}.",
@@ -2870,18 +2867,15 @@
       "labelCarriesASourceModifier": "{label} carries a source modifier, which an LED layer cannot apply.",
       "labelIsATypeLayer": "{label} is a {type} layer, which needs a matrix rather than a strip.",
       "labelIsATypeLayer2": "{label} is a {type} layer and reads no telemetry, so its source would sit unread.",
-      "labelIsATypeLayer3": "{label} is a {type} layer and needs telemetry to map.",
+      "labelIsATypeLayer3": "{label} is a {type} layer, which shows a telemetry value: choose a telemetry field as its source.",
       "labelNeedsAWatchedSource": "{label} needs a watched source for its gate and its colour rules, and must not have one otherwise.",
       "labelSetsKeyToValue": "{label} sets \"{key}\" to {value}; the device knows {join}.",
-      "labelCarriesStrayAmongIts": "{label} carries {stray} among its {what}, which is not one.",
       "labelSetsKeyToSomething": "{label} sets \"{key}\" to something that is not a number.",
       "labelIsAGradientWhich": "{label} is a gradient, which needs at least two colour stops.",
       "labelIsAStepsLayer": "{label} is a steps layer, which needs at least one step.",
       "labelIsAGaugeWith": "{label} is a gauge with a single colour stop; give it none, or two or more.",
       "labelIsATextLayer": "{label} is a text layer with neither text nor a source to render.",
       "labelSelectsNoPixelsAt": "{label} selects no pixels at all.",
-      "colourStops": "colour stops",
-      "colourRules": "colour rules",
       "labelSetsKeyToValueWhole": "{label} sets \"{key}\" to {value}; the device reads it as a whole number.",
       "labelHasStepNumberBelow": "{label} has step {number} below the one before it; thresholds climb.",
       "colourRuleOfLabelCompares": "Colour rule {number} of {label} compares against something that is not a number.",
@@ -2905,7 +2899,7 @@
       "pathMustBeAnArray": "\"{path}\" must be an array of widgets.",
       "hereMustBeAnObject": "\"{here}\" must be an object.",
       "hereTypeMustBeOne": "\"{here}.type\" must be one of {join}.",
-      "hereIsBytesBytesThe": "\"{here}\" is {bytes} bytes; the device stores at most {capacity}.",
+      "hereIsBytesBytesThe": "\"{here}\" is {bytes} bytes long; the device stores at most {capacity} bytes.",
       "labelSetsKeyToValueNotText": "{label} sets \"{key}\" to {value}; the device takes only text there."
     },
     "structure": {
@@ -2920,29 +2914,28 @@
       "aContainer": "A container",
       "containersAreNestedDepthDeep": "Containers are nested {depth} deep; the device nests {maximum}.",
       "widgetIdSitsEntirelyOff": "Widget \"{id}\" sits entirely off the display.",
-      "twoWidgetsShareTheId": "Two widgets share the id {id}; one dashboard holds one of each id.",
-      "twoScreensShareTheId": "Two screens share the id {id}; a tap target names a screen by its id.",
+      "twoWidgetsShareTheId": "Two widgets share the id \"{id}\"; one dashboard holds one of each id.",
+      "twoScreensShareTheId": "Two screens share the id \"{id}\"; a tap target names a screen by its id.",
       "widgetId": "Widget \"{id}\"",
       "theFirstScreenLeavesTheLoop": "The first screen is where the board starts, so it has to stay in the swipe order."
     },
     "transforms": {
       "whatOfLabelIsA": "{what} of {label} is a time transform with no format; the device needs one of \"duration_ms\", \"compact_duration_ms\", \"clock_ms\", \"compact_clock_ms\", \"split_ms\", \"hours_minutes_ms\", \"minutes_ms\", \"seconds_ms\", \"lap_ms\", \"signed_duration_ms\" or \"signed_digits_ms\".",
-      "whatOfLabelTimesBinding": "{what} of {label} times \"{binding}\", which the device carries as {type}; a {_ms} is {counted} whole number of milliseconds.",
       "whatOfLabelPutsA": "{what} of {label} puts a number transform on \"{binding}\", which is true or false and has nothing to scale.",
       "whatOfLabelAsksFor": "{what} of {label} asks for {decimals} decimals; the device writes at most {mAXIMUM_TRANSFORM_DECIMALS}.",
       "whatOfLabelScalesBinding": "{what} of {label} scales \"{binding}\" by something that is not a finite number.",
-      "aSigned": "a signed",
-      "anUnsigned": "an unsigned",
       "significantOutOfRange": "{what} of {label} keeps {significant} digits; the device keeps 0 to 9.",
       "unitIsNotAUnitsField": "{what} of {label} follows \"{unit}\", which is not one of the units fields.",
-      "unitDoesNotFit": "{what} of {label} follows \"{unit}\": only a number format of a field in that unit can follow it, and \"{binding}\" is not one."
+      "unitDoesNotFit": "{what} of {label} follows \"{unit}\": only a number format of a field in that unit can follow it, and \"{binding}\" is not one.",
+      "timesSigned": "{what} of {label} shows \"{binding}\" as \"{format}\", which needs a signed whole number of milliseconds, but this telemetry field is of type {type}.",
+      "timesUnsigned": "{what} of {label} shows \"{binding}\" as \"{format}\", which needs a whole number of milliseconds that is never negative, but this telemetry field is of type {type}."
     },
     "labels": {
       "tooManySets": "The document has {length} sets of words for coded fields; the board keeps at most {count}.",
       "badLabelSet": "The words for \"{field}\" cannot go to the board: the field must send whole numbers, it has one set, and the set holds at most {count} different codes with a word of at most 15 bytes each."
     },
     "transport": {
-      "telemetryTransportIdIsId": "\"telemetry_transport.id\" is {id}; the device knows {join}.",
+      "telemetryTransportIdIsId": "\"telemetry_transport.id\" is \"{id}\"; the device knows {join}.",
       "thisBoardHasNoNative": "This board has no native USB port; telemetry has to run over its UART.",
       "thisBoardHasNoUart": "This board has no UART for telemetry; it talks over its native USB port.",
       "theUartRunsAtBaudrate": "The UART runs at {baudRate} bits per second; the device accepts {mINIMUM_BAUD_RATE} to {mAXIMUM_BAUD_RATE}.",
@@ -2966,7 +2959,7 @@
       "labelIsASlotWith2": "{label} is a slot with no pages.",
       "labelHasLengthPagesThe": "{label} has {length} pages; the device holds {mAXIMUM_SLOT_PAGES}.",
       "labelHasNoPageIn": "{label} has no page that is always in the loop, so nothing would bring one back after an event.",
-      "whereStaysUpForDuration": "{where} stays up for {duration} ms; the device holds one for {mAXIMUM_HOLD_MS}.",
+      "whereStaysUpForDuration": "{where} stays up for {duration} ms; the device keeps a page up for at most {maximum} ms.",
       "whereHasNoTriggerSo": "{where} has no trigger, so its telemetry, rules and duration would never be read.",
       "whereLoopsWhileNeedsRules": "{where} stays in the loop only while a rule holds, so it needs telemetry to watch, at least one rule and no duration.",
       "whereLoopsWhileOutOfLoop": "{where} leaves the loop by a rule, so it must be in the loop and have no trigger.",
@@ -3050,12 +3043,90 @@
       "mustBeAnArray": "\"dashboard.shared_layers\" must be an array of shared layers.",
       "tooMany": "A dashboard carries at most {maximum} shared layers; this one has {length}.",
       "needsId": "Shared layer {number} needs a name.",
-      "duplicateId": "Two shared layers share the name {id}.",
-      "idIsScreen": "The shared layer {id} has the name of a screen. Give it another name.",
+      "duplicateId": "Two shared layers share the name \"{id}\".",
+      "idIsScreen": "The shared layer \"{id}\" has the name of a screen. Give it another name.",
       "noScreens": "The shared layer {id} is shown on no screen.",
       "unknownScreen": "The shared layer {id} names the screen \"{screen}\", which this dashboard does not have.",
       "screenTwice": "The shared layer {id} names the screen \"{screen}\" twice.",
       "offsetOffDisplay": "On the screen \"{screen}\" the shared layer {id} moves off the display. Use a whole number smaller than the display."
+    },
+    "lists": {
+      "$note": "{label} names what holds the list, such as Layer \"x\" of Device \"y\", Button 3 or The PC buttons; the sentence starts with it and a colon, so nothing needs to agree with it. {stray} is the wrong entry written as JSON, such as 5 or \"red\".",
+      "actions": {
+        "notAList": "{label}: the actions must be a list.",
+        "tooMany": "{label}: too many actions ({length}); the device holds at most {capacity}.",
+        "stray": "{label}: {stray} among the actions is not an action."
+      },
+      "buttons": {
+        "notAList": "{label}: the buttons must be a list.",
+        "tooMany": "{label}: too many buttons ({length}); the device holds at most {capacity}.",
+        "stray": "{label}: {stray} among the buttons is not a button."
+      },
+      "colourRules": {
+        "notAList": "{label}: the colour rules must be a list.",
+        "tooMany": "{label}: too many colour rules ({length}); the device holds at most {capacity}.",
+        "stray": "{label}: {stray} among the colour rules is not a colour rule."
+      },
+      "colourStops": {
+        "notAList": "{label}: the colour stops must be a list.",
+        "tooMany": "{label}: too many colour stops ({length}); the device holds at most {capacity}.",
+        "stray": "{label}: {stray} among the colour stops is not a colour stop."
+      },
+      "conditions": {
+        "notAList": "{label}: the conditions must be a list.",
+        "tooMany": "{label}: too many conditions ({length}); the device holds at most {capacity}.",
+        "stray": "{label}: {stray} among the conditions is not a condition."
+      },
+      "layers": {
+        "notAList": "{label}: the layers must be a list.",
+        "tooMany": "{label}: too many layers ({length}); the device holds at most {capacity}.",
+        "stray": "{label}: {stray} among the layers is not a layer."
+      },
+      "paletteColours": {
+        "notAList": "{label}: the palette colours must be a list.",
+        "tooMany": "{label}: too many palette colours ({length}); the device holds at most {capacity}.",
+        "stray": "{label}: {stray} among the palette colours is not a palette colour."
+      },
+      "parts": {
+        "notAList": "{label}: the parts must be a list.",
+        "tooMany": "{label}: too many parts ({length}); the device holds at most {capacity}.",
+        "stray": "{label}: {stray} among the parts is not a part."
+      },
+      "rules": {
+        "notAList": "{label}: the rules must be a list.",
+        "tooMany": "{label}: too many rules ({length}); the device holds at most {capacity}.",
+        "stray": "{label}: {stray} among the rules is not a rule."
+      },
+      "runs": {
+        "notAList": "{label}: the runs must be a list.",
+        "tooMany": "{label}: too many runs ({length}); the device holds at most {capacity}.",
+        "stray": "{label}: {stray} among the runs is not a run."
+      },
+      "sources": {
+        "notAList": "{label}: the sources must be a list.",
+        "tooMany": "{label}: too many sources ({length}); the device holds at most {capacity}.",
+        "stray": "{label}: {stray} among the sources is not a source."
+      },
+      "sprites": {
+        "notAList": "{label}: the sprites must be a list.",
+        "tooMany": "{label}: too many sprites ({length}); the device holds at most {capacity}.",
+        "stray": "{label}: {stray} among the sprites is not a sprite."
+      },
+      "steps": {
+        "notAList": "{label}: the steps must be a list.",
+        "tooMany": "{label}: too many steps ({length}); the device holds at most {capacity}.",
+        "stray": "{label}: {stray} among the steps is not a step."
+      },
+      "switchPositions": {
+        "notAList": "{label}: the switch positions must be a list.",
+        "tooMany": "{label}: too many switch positions ({length}); the device holds at most {capacity}.",
+        "stray": "{label}: {stray} among the switch positions is not a switch position."
+      },
+      "field": {
+        "notAList": "{label}: \"{key}\" must be a list.",
+        "tooMany": "{label}: too many entries in \"{key}\" ({length}); the device holds at most {capacity}.",
+        "stray": "{label}: {stray} in \"{key}\" is not a valid entry."
+      }
     }
   },
   "misc": {
