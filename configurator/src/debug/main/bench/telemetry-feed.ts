@@ -29,6 +29,7 @@ export class TelemetryFeed {
   private startedAt = 0
   private pending = 0
   private droppedTicks = 0
+  private heldTicks = 0
   private writeErrors = 0
   private bucketStart = 0
   private bucketIndex = 0
@@ -51,6 +52,7 @@ export class TelemetryFeed {
     this.nextTickAt = this.startedAt + this.periodMs
     this.pending = 0
     this.droppedTicks = 0
+    this.heldTicks = 0
     this.writeErrors = 0
     this.resetBuckets(this.startedAt)
     this.schedule()
@@ -83,6 +85,7 @@ export class TelemetryFeed {
       bytesPerSecond: sum(this.byteBuckets) / seconds,
       signalCount: this.signals.length,
       droppedTicks: this.droppedTicks,
+      heldTicks: this.heldTicks,
       writeErrors: this.writeErrors,
       elapsedMs: this.running ? now - this.startedAt : 0
     }
@@ -122,7 +125,11 @@ export class TelemetryFeed {
   private emit(now: number): void {
     this.rotate(now)
     const link = this.link
-    if (link === undefined || !link.ready()) return
+    if (link === undefined) return
+    if (!link.ready()) {
+      this.heldTicks += 1
+      return
+    }
     if (this.pending >= MAXIMUM_PENDING_WRITES) {
       this.droppedTicks += 1
       return

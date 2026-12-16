@@ -50,6 +50,7 @@ export function BenchTables({ status, latest }: BenchTablesProps): React.JSX.Ele
           value={`${feed.droppedTicks} ticks · ${feed.writeErrors} write errors`}
           warn={feed.droppedTicks > 0 || feed.writeErrors > 0}
         />
+        <Row label="Held" value={`${feed.heldTicks} ticks while the link was not free`} />
         <Row
           label="Diagnostics"
           value={
