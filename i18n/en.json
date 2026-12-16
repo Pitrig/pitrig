@@ -248,15 +248,18 @@
         "font": "The dashboard uses a font family the board does not have. Save to board installs it, or choose a family the board already has. Remember that widget captions carry their own font.",
         "image": "The dashboard uses an image that is not installed on the device. Upload it, or choose one the device already has."
       },
-      "uploadKind": {
-        "FONT": "font package",
-        "IMAGE": "image",
-        "FW": "firmware image"
-      },
       "noReason": "The device rejected the request without giving a reason.",
       "noReasonGiven": "no reason given",
-      "uploadFailed": "Uploading the {kind} failed. {reason}",
-      "uploadFailedRaw": "Uploading the {kind} failed: {reason}.",
+      "uploadFailed": {
+        "FONT": "Uploading the font package failed. {reason}",
+        "IMAGE": "Uploading the image failed. {reason}",
+        "FW": "Uploading the firmware image failed. {reason}"
+      },
+      "uploadFailedRaw": {
+        "FONT": "Uploading the font package failed: {reason}.",
+        "IMAGE": "Uploading the image failed: {reason}.",
+        "FW": "Uploading the firmware image failed: {reason}."
+      },
       "locationScreen": "screen {number}",
       "locationWidget": "widget {number}",
       "location": " ({parts})",
@@ -1089,8 +1092,18 @@
       "clearLabel": "Clear {label}"
     },
     "valueColorList": {
-      "positionColour": "{position} colour",
-      "removeNounPosition": "Remove {noun} {position}"
+      "step": {
+        "entry": "Step {position}",
+        "colour": "Step {position} colour",
+        "add": "Add step",
+        "remove": "Remove step {position}"
+      },
+      "stop": {
+        "entry": "Stop {position}",
+        "colour": "Stop {position} colour",
+        "add": "Add stop",
+        "remove": "Remove stop {position}"
+      }
     },
     "slotControls": {
       "firstPageAfter": "First page after",
@@ -1233,7 +1246,12 @@
       "layers": "Layers",
       "allPaintedAtOnceWhere": "All painted at once; where two share a lamp, the one that lit last wins it.",
       "playsThisLayerInThe": "Plays this layer in the preview above, beside anything else playing, until it is pressed again",
-      "lengthLayerS": "{length} layer(s)",
+      "layerCount": {
+        "$plural": {
+          "one": "{count} layer",
+          "other": "{count} layers"
+        }
+      },
       "stopPreviewingIndex": "Stop previewing {index}",
       "previewIndex": {
         "$text": "Preview {index}",
@@ -1327,7 +1345,6 @@
       "pickAPictureToDraw": "Pick a picture to draw it, or make a new one.",
       "lEDs": "LEDs",
       "matrix": "Matrix",
-      "addNoun": "Add {noun}",
       "boardPublishesNoFreePins": "{board} publishes no free pins for LEDs yet, so a device on it would be refused by the firmware.",
       "matrices": "Matrices",
       "strips": "Strips",
@@ -1407,7 +1424,12 @@
       "addRun": "Add run",
       "anArrangementHoldsAtMost": "An arrangement holds at most {mAXIMUM_LED_SEGMENTS} runs.",
       "straightLine": "straight line",
-      "lengthRunS": "{length} run(s)",
+      "runCount": {
+        "$plural": {
+          "one": "{count} run",
+          "other": "{count} runs"
+        }
+      },
       "removeRunNumber": "Remove run {number}",
       "runNumber": "Run {number}",
       "oneLampCannotSplit": "A run of one lamp cannot be split."
@@ -1426,7 +1448,12 @@
       "showingOnPanel": "Showing on panel",
       "showOnPanel": "Show on panel",
       "spriteOfSpriteDigitBudget": "{sprite} of {sPRITE_DIGIT_BUDGET} pixel digits, carried inside the modules document.",
-      "widthHeightFramesFrameS": "{width}×{height} · {frames} frame(s)",
+      "sizeAndFrames": {
+        "$plural": {
+          "one": "{width}×{height} · {count} frame",
+          "other": "{width}×{height} · {count} frames"
+        }
+      },
       "matchesThePanelWidthBy": "Matches the panel, {width} by {height}",
       "addsAnotherLayerDrawingThis": "Adds another layer drawing this picture",
       "addsALayerThatDraws": "Adds a layer that draws this picture, which is what puts it on the panel",
@@ -1459,7 +1486,12 @@
       "playsThisPictureInThe": "Plays this picture in the preview above, and on the panel while mirroring is on",
       "disc": "Disc",
       "chequer": "Chequer",
-      "widthHeightFramesFrameS": "{width}×{height} · {frames} frame(s) · {sprite} digits",
+      "sizeFramesDigits": {
+        "$plural": {
+          "one": "{width}×{height} · {count} frame · {digits} digits",
+          "other": "{width}×{height} · {count} frames · {digits} digits"
+        }
+      },
       "lengthOfMaximumLedSprites": "{length} of {mAXIMUM_LED_SPRITES}",
       "drawsANewPictureAt": "Draws a new picture at the size of this panel",
       "aPanelCarriesMaximumLed": "A panel carries at most {mAXIMUM_LED_SPRITES} pictures",
@@ -1516,9 +1548,7 @@
       "aLayerHoldsAtMost": "A layer holds at most {maximum} steps.",
       "positionAlongTheLamps0": "Position along the lamps, 0 to 1",
       "valueThisColourSitsAt": "Value this colour sits at",
-      "aRampHoldsAtMost": "A ramp holds at most {maximum} stops.",
-      "step": "step",
-      "stop": "stop"
+      "aRampHoldsAtMost": "A ramp holds at most {maximum} stops."
     },
     "previewStatus": {
       "boardRefusedThePreview": "Board refused the preview",
@@ -1983,7 +2013,7 @@
       "unknownError": "Unknown firmware update error.",
       "theConnectedDeviceChangedWhile": "The connected device changed while the image was prepared.",
       "firmwareInstalledIntoTargetRestart": "Firmware installed into {target}. Restart the device to run it.",
-      "theInactiveSlot": "the inactive slot",
+      "firmwareInstalledIntoInactiveSlot": "Firmware installed into the inactive slot. Restart the device to run it.",
       "nameIsNotAPitrigFirmware": "{name} is not a Pitrig firmware image. Choose the Pitrig image for this board.",
       "nameIsTheFirmwareImageFor": "{name} is the firmware image for the {imageBoard}, not for this {board}. Installed here, it would leave the board without a link. Choose the image for the {board}."
     },
@@ -2301,7 +2331,18 @@
       "theTemplateIsUnreadable": "The template is unreadable.",
       "aTemplateNameNeedsAt": "A template name needs at least one letter or digit.",
       "thatCannotBeSavedAs": "That cannot be saved as a template.",
-      "theLibraryHoldsAtMost": "The library holds at most {mAXIMUM_USER_TEMPLATES} saved {kind}s.",
+      "dashboardLimit": {
+        "$plural": {
+          "one": "The library holds at most {count} saved dashboard.",
+          "other": "The library holds at most {count} saved dashboards."
+        }
+      },
+      "widgetLimit": {
+        "$plural": {
+          "one": "The library holds at most {count} saved widget.",
+          "other": "The library holds at most {count} saved widgets."
+        }
+      },
       "failedToWriteTheTemplate": "Failed to write the template.",
       "aStarterTemplateCannotBe": "A starter template cannot be deleted.",
       "failedToDeleteTheTemplate": "Failed to delete the template.",
@@ -2403,8 +2444,16 @@
       "save": "Save…",
       "saveTheConfigurationToA": "Save the configuration to a file (Cmd/Ctrl+S)",
       "thisSetupHasAnError": "This setup has an error: {error}",
-      "documentNearlyFull": "{label} is {percent}% full.",
-      "documentTooBig": "{label} is too big for the board: {percent}% of its space. Remove something before you save.",
+      "nearlyFull": {
+        "dashboard": "The dashboard configuration is {percent}% full.",
+        "modules": "The modules configuration is {percent}% full.",
+        "protocol": "The protocol configuration is {percent}% full."
+      },
+      "tooBig": {
+        "dashboard": "The dashboard configuration is too big for the board: {percent}% of its space. Remove something before you save.",
+        "modules": "The modules configuration is too big for the board: {percent}% of its space. Remove something before you save.",
+        "protocol": "The protocol configuration is too big for the board: {percent}% of its space. Remove something before you save."
+      },
       "setupForAnotherBoard": "This setup is for {draftBoard}, but the connected board is {board}. Convert it to use it here.",
       "fitToTheNewDisplay": "Fit to the new display",
       "keepProportionsCentre": "Keep proportions, centre",
@@ -3015,7 +3064,11 @@
       "configurationMustBeAJson": "Configuration must be a JSON object.",
       "configurationMustTargetASupported": "Configuration must target a supported board.",
       "theValueAtPathIs": "The value at \"{path}\" is {value}; the board accepts −{maximum} to {maximum}.",
-      "documentExceedsDeviceLimit": "The {document} configuration exceeds the {limit}-byte device limit."
+      "exceedsDeviceLimit": {
+        "dashboard": "The dashboard configuration exceeds the device limit of {limit} bytes.",
+        "modules": "The modules configuration exceeds the device limit of {limit} bytes.",
+        "protocol": "The protocol configuration exceeds the device limit of {limit} bytes."
+      }
     },
     "controls": {
       "thePcButtons": "The PC buttons",

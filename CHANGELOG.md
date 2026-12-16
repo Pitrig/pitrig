@@ -50,7 +50,7 @@ Boards need no update. The new tyre surface temperature needs this SimHub plugin
 - **Configurator.** Every whole-number setting is checked against the range the board stores, so a value the board would refuse is caught before saving.
 - **Configurator.** Dragging widgets on a large dashboard is faster, and problem markers now update when the mouse is released.
 - **Configurator.** Update board takes firmware only from a release that lists its checksum.
-- **Configurator.** Configuration problems read as whole sentences in every interface language, with ids in the language's quotes and units on numbers.
+- **Configurator.** Configuration problems, upload and size messages, counts and hints read as whole sentences in every interface language, with ids in the language's quotes and units on numbers.
 - **Development.** CI runs on named Ubuntu and Windows images and an exact Python.
 
 **Fixed**

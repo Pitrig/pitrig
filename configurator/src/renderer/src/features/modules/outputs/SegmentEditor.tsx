@@ -122,7 +122,7 @@ export function SegmentEditor({
       title={t('modules.segmentEditor.arrangement')}
       icon={Route}
       hint={t('modules.hints.device.segments')}
-      summary={runs.length === 0 ? t('modules.segmentEditor.straightLine') : t('modules.segmentEditor.lengthRunS', { length: runs.length })}
+      summary={runs.length === 0 ? t('modules.segmentEditor.straightLine') : t('modules.segmentEditor.runCount', { count: runs.length })}
       defaultOpen
     >
       {runs.length === 0 ? (

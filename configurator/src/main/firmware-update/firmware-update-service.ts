@@ -129,10 +129,11 @@ export class FirmwareUpdateService extends AssetServiceBase {
         stage: 'completed',
         completed: packageBytes.byteLength,
         total: packageBytes.byteLength,
-        message: t('firmware.firmwareUpdateService.firmwareInstalledIntoTargetRestart', {
-          target:
-            deviceSession.firmware?.target ?? t('firmware.firmwareUpdateService.theInactiveSlot')
-        })
+        message: deviceSession.firmware?.target
+          ? t('firmware.firmwareUpdateService.firmwareInstalledIntoTargetRestart', {
+              target: deviceSession.firmware.target
+            })
+          : t('firmware.firmwareUpdateService.firmwareInstalledIntoInactiveSlot')
       })
       return success(undefined)
     } catch (error) {

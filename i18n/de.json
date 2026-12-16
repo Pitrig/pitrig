@@ -245,15 +245,18 @@
         "font": "Das Dashboard nutzt eine Schriftfamilie, die das Board nicht hat. „Auf Board speichern“ installiert sie, oder wählen Sie eine Familie, die das Board schon hat. Beachten Sie, dass Widget-Beschriftungen ihre eigene Schriftart haben.",
         "image": "Das Dashboard nutzt ein Bild, das auf dem Gerät nicht installiert ist. Übertragen Sie es, oder wählen Sie eines, das das Gerät schon hat."
       },
-      "uploadKind": {
-        "FONT": "Schriftpaket",
-        "IMAGE": "Bild",
-        "FW": "Firmware-Image"
-      },
       "noReason": "Das Gerät hat die Anfrage ohne Angabe eines Grundes abgelehnt.",
       "noReasonGiven": "kein Grund angegeben",
-      "uploadFailed": "Übertragung fehlgeschlagen ({kind}). {reason}",
-      "uploadFailedRaw": "Übertragung fehlgeschlagen ({kind}): {reason}.",
+      "uploadFailed": {
+        "FONT": "Die Übertragung des Schriftpakets ist fehlgeschlagen. {reason}",
+        "IMAGE": "Die Übertragung des Bildes ist fehlgeschlagen. {reason}",
+        "FW": "Die Übertragung des Firmware-Images ist fehlgeschlagen. {reason}"
+      },
+      "uploadFailedRaw": {
+        "FONT": "Die Übertragung des Schriftpakets ist fehlgeschlagen: {reason}.",
+        "IMAGE": "Die Übertragung des Bildes ist fehlgeschlagen: {reason}.",
+        "FW": "Die Übertragung des Firmware-Images ist fehlgeschlagen: {reason}."
+      },
       "locationScreen": "Bildschirm {number}",
       "locationWidget": "Widget {number}",
       "location": " ({parts})",
@@ -1079,8 +1082,18 @@
       "clearLabel": "{label} zurücksetzen"
     },
     "valueColorList": {
-      "positionColour": "Farbe {position}",
-      "removeNounPosition": "{noun} {position} entfernen"
+      "step": {
+        "entry": "Stufe {position}",
+        "colour": "Farbe der Stufe {position}",
+        "add": "Stufe hinzufügen",
+        "remove": "Stufe {position} entfernen"
+      },
+      "stop": {
+        "entry": "Punkt {position}",
+        "colour": "Farbe des Punkts {position}",
+        "add": "Punkt hinzufügen",
+        "remove": "Punkt {position} entfernen"
+      }
     },
     "slotControls": {
       "firstPageAfter": "Erste Seite nach",
@@ -1223,7 +1236,12 @@
       "layers": "Ebenen",
       "allPaintedAtOnceWhere": "Alle werden gleichzeitig gezeichnet; teilen sich zwei eine Leuchte, gewinnt die zuletzt aufgeleuchtete.",
       "playsThisLayerInThe": "Spielt diese Ebene in der Vorschau oben ab, neben allem, was sonst gerade läuft, bis Sie erneut darauf klicken",
-      "lengthLayerS": "Ebenen: {length}",
+      "layerCount": {
+        "$plural": {
+          "one": "{count} Ebene",
+          "other": "{count} Ebenen"
+        }
+      },
       "stopPreviewingIndex": "Vorschau beenden: {index}",
       "previewIndex": "Vorschau: {index}",
       "moveLayerNumberDownThe": "Ebene {number} im Stapel nach unten verschieben",
@@ -1314,7 +1332,6 @@
       "pickAPictureToDraw": "Wählen Sie ein Motiv zum Zeichnen oder erstellen Sie ein neues.",
       "lEDs": "LEDs",
       "matrix": "Matrix",
-      "addNoun": "{noun} hinzufügen",
       "boardPublishesNoFreePins": "{board} stellt noch keine freien Pins für LEDs bereit, daher würde die Firmware ein Gerät daran ablehnen.",
       "matrices": "Matrizen",
       "strips": "LED-Streifen",
@@ -1394,7 +1411,12 @@
       "addRun": "Abschnitt hinzufügen",
       "anArrangementHoldsAtMost": "Eine Anordnung hat höchstens {mAXIMUM_LED_SEGMENTS} Abschnitte.",
       "straightLine": "gerade Linie",
-      "lengthRunS": "Abschnitte: {length}",
+      "runCount": {
+        "$plural": {
+          "one": "{count} Abschnitt",
+          "other": "{count} Abschnitte"
+        }
+      },
       "removeRunNumber": "Abschnitt {number} entfernen",
       "runNumber": "Abschnitt {number}",
       "oneLampCannotSplit": "Ein Abschnitt mit einer Leuchte lässt sich nicht teilen."
@@ -1413,7 +1435,12 @@
       "showingOnPanel": "Wird auf Panel gezeigt",
       "showOnPanel": "Auf Panel zeigen",
       "spriteOfSpriteDigitBudget": "{sprite} von {sPRITE_DIGIT_BUDGET} Pixelziffern, mitgeführt im Moduldokument.",
-      "widthHeightFramesFrameS": "{width}×{height} · Frames: {frames}",
+      "sizeAndFrames": {
+        "$plural": {
+          "one": "{width}×{height} · {count} Frame",
+          "other": "{width}×{height} · {count} Frames"
+        }
+      },
       "matchesThePanelWidthBy": "Entspricht dem Panel ({width} × {height})",
       "addsAnotherLayerDrawingThis": "Fügt eine weitere Ebene hinzu, die dieses Motiv zeichnet",
       "addsALayerThatDraws": "Fügt eine Ebene hinzu, die dieses Motiv zeichnet – erst so erscheint es auf dem Panel",
@@ -1446,7 +1473,12 @@
       "playsThisPictureInThe": "Spielt dieses Motiv in der Vorschau oben ab und, solange „Auf Panel zeigen“ an ist, auch auf dem Panel",
       "disc": "Scheibe",
       "chequer": "Schachbrett",
-      "widthHeightFramesFrameS": "{width}×{height} · Frames: {frames} · Ziffern: {sprite}",
+      "sizeFramesDigits": {
+        "$plural": {
+          "one": "{width}×{height} · {count} Frame · Ziffern: {digits}",
+          "other": "{width}×{height} · {count} Frames · Ziffern: {digits}"
+        }
+      },
       "lengthOfMaximumLedSprites": "{length} von {mAXIMUM_LED_SPRITES}",
       "drawsANewPictureAt": "Legt ein neues Motiv in der Größe dieses Panels an",
       "aPanelCarriesMaximumLed": "Ein Panel enthält höchstens {mAXIMUM_LED_SPRITES} Motive",
@@ -1503,9 +1535,7 @@
       "aLayerHoldsAtMost": "Eine Ebene hat höchstens {maximum} Stufen.",
       "positionAlongTheLamps0": "Position entlang der Leuchten, 0 bis 1",
       "valueThisColourSitsAt": "Wert, an dem diese Farbe liegt",
-      "aRampHoldsAtMost": "Eine Farbskala hat höchstens {maximum} Punkte.",
-      "step": "Stufe",
-      "stop": "Punkt"
+      "aRampHoldsAtMost": "Eine Farbskala hat höchstens {maximum} Punkte."
     },
     "previewStatus": {
       "boardRefusedThePreview": "Board hat die Vorschau abgelehnt",
@@ -1969,7 +1999,7 @@
       "unknownError": "Unbekannter Fehler beim Firmware-Update.",
       "theConnectedDeviceChangedWhile": "Das verbundene Gerät wurde gewechselt, während das Image vorbereitet wurde.",
       "firmwareInstalledIntoTargetRestart": "Die Firmware wurde in {target} installiert. Starten Sie das Gerät neu, um sie auszuführen.",
-      "theInactiveSlot": "den inaktiven Slot",
+      "firmwareInstalledIntoInactiveSlot": "Die Firmware wurde in den inaktiven Slot installiert. Starten Sie das Gerät neu, um sie auszuführen.",
       "nameIsNotAPitrigFirmware": "{name} ist kein Pitrig-Firmware-Image. Wählen Sie das Pitrig-Image für dieses Board.",
       "nameIsTheFirmwareImageFor": "{name} ist das Firmware-Image für das Board {imageBoard}, nicht für dieses Board {board}. Wenn Sie es hier installieren, verliert das Board die Verbindung. Wählen Sie das Image für das Board {board}."
     },
@@ -2284,7 +2314,18 @@
       "theTemplateIsUnreadable": "Die Vorlage ist nicht lesbar.",
       "aTemplateNameNeedsAt": "Ein Vorlagenname braucht mindestens einen Buchstaben oder eine Ziffer.",
       "thatCannotBeSavedAs": "Das kann nicht als Vorlage gespeichert werden.",
-      "theLibraryHoldsAtMost": "Die Bibliothek fasst höchstens {mAXIMUM_USER_TEMPLATES} gespeicherte Vorlagen vom Typ {kind}.",
+      "dashboardLimit": {
+        "$plural": {
+          "one": "Die Bibliothek fasst höchstens {count} gespeichertes Dashboard.",
+          "other": "Die Bibliothek fasst höchstens {count} gespeicherte Dashboards."
+        }
+      },
+      "widgetLimit": {
+        "$plural": {
+          "one": "Die Bibliothek fasst höchstens {count} gespeichertes Widget.",
+          "other": "Die Bibliothek fasst höchstens {count} gespeicherte Widgets."
+        }
+      },
       "failedToWriteTheTemplate": "Die Vorlage konnte nicht geschrieben werden.",
       "aStarterTemplateCannotBe": "Eine Starter-Vorlage kann nicht gelöscht werden.",
       "failedToDeleteTheTemplate": "Die Vorlage konnte nicht gelöscht werden.",
@@ -2386,8 +2427,16 @@
       "save": "Speichern…",
       "saveTheConfigurationToA": "Konfiguration in einer Datei speichern (Cmd/Ctrl+S)",
       "thisSetupHasAnError": "Dieses Setup hat einen Fehler: {error}",
-      "documentNearlyFull": "{label}: {percent} % belegt.",
-      "documentTooBig": "{label}: zu groß für das Board ({percent} % seines Platzes). Entfernen Sie etwas, bevor Sie speichern.",
+      "nearlyFull": {
+        "dashboard": "Die Dashboard-Konfiguration ist zu {percent} % belegt.",
+        "modules": "Die Modulkonfiguration ist zu {percent} % belegt.",
+        "protocol": "Die Protokollkonfiguration ist zu {percent} % belegt."
+      },
+      "tooBig": {
+        "dashboard": "Die Dashboard-Konfiguration ist zu groß für das Board: {percent} % seines Platzes. Entfernen Sie etwas, bevor Sie speichern.",
+        "modules": "Die Modulkonfiguration ist zu groß für das Board: {percent} % seines Platzes. Entfernen Sie etwas, bevor Sie speichern.",
+        "protocol": "Die Protokollkonfiguration ist zu groß für das Board: {percent} % seines Platzes. Entfernen Sie etwas, bevor Sie speichern."
+      },
       "setupForAnotherBoard": "Dieses Setup ist für {draftBoard}, das verbundene Board ist aber {board}. Konvertieren Sie es, um es hier zu nutzen.",
       "fitToTheNewDisplay": "An das neue Display anpassen",
       "keepProportionsCentre": "Proportionen beibehalten, zentrieren",
@@ -2996,7 +3045,11 @@
       "configurationMustBeAJson": "Die Konfiguration muss ein JSON-Objekt sein.",
       "configurationMustTargetASupported": "Die Konfiguration muss für ein unterstütztes Board bestimmt sein.",
       "theValueAtPathIs": "Der Wert „{path}“ ist {value}; das Board akzeptiert −{maximum} bis {maximum}.",
-      "documentExceedsDeviceLimit": "Die Konfiguration „{document}“ überschreitet das Gerätelimit von {limit} Byte."
+      "exceedsDeviceLimit": {
+        "dashboard": "Die Dashboard-Konfiguration überschreitet das Gerätelimit von {limit} Byte.",
+        "modules": "Die Modulkonfiguration überschreitet das Gerätelimit von {limit} Byte.",
+        "protocol": "Die Protokollkonfiguration überschreitet das Gerätelimit von {limit} Byte."
+      }
     },
     "controls": {
       "thePcButtons": "Die PC-Tastenbelegung",

@@ -47,10 +47,7 @@ export function documentLimitError(
 ): string | undefined {
   const limit = CONFIGURATION_DOCUMENTS[id].maxPayload
   if (bytes <= limit) return undefined
-  return t('validation.configuration.documentExceedsDeviceLimit', {
-    document: t(`documents.labelLower.${id}`),
-    limit
-  })
+  return t(`validation.configuration.exceedsDeviceLimit.${id}`, { limit })
 }
 
 export function mergeDocument(

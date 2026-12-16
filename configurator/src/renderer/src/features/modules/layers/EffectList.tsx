@@ -122,7 +122,7 @@ export function EffectList({
       title={t('modules.effectList.layers')}
       icon={Layers}
       hint={t('modules.hints.effect.stack')}
-      summary={t('modules.effectList.lengthLayerS', { length: effects.length })}
+      summary={t('modules.effectList.layerCount', { count: effects.length })}
       defaultOpen
     >
       <p className="pb-1 text-[10px] text-muted-foreground">

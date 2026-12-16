@@ -246,15 +246,18 @@
         "font": "El dashboard usa una familia de fuentes que la placa no tiene. «Guardar en la placa» la instala, o elige una familia que la placa ya tenga. Recuerda que los rótulos de los widgets llevan su propia fuente.",
         "image": "El dashboard usa una imagen que no está instalada en el dispositivo. Envíala o elige una que el dispositivo ya tenga."
       },
-      "uploadKind": {
-        "FONT": "el paquete de fuentes",
-        "IMAGE": "la imagen",
-        "FW": "la imagen de firmware"
-      },
       "noReason": "El dispositivo rechazó la solicitud sin dar ningún motivo.",
       "noReasonGiven": "sin motivo indicado",
-      "uploadFailed": "No se pudo enviar {kind}. {reason}",
-      "uploadFailedRaw": "No se pudo enviar {kind}: {reason}.",
+      "uploadFailed": {
+        "FONT": "No se pudo enviar el paquete de fuentes. {reason}",
+        "IMAGE": "No se pudo enviar la imagen. {reason}",
+        "FW": "No se pudo enviar la imagen de firmware. {reason}"
+      },
+      "uploadFailedRaw": {
+        "FONT": "No se pudo enviar el paquete de fuentes: {reason}.",
+        "IMAGE": "No se pudo enviar la imagen: {reason}.",
+        "FW": "No se pudo enviar la imagen de firmware: {reason}."
+      },
       "locationScreen": "pantalla {number}",
       "locationWidget": "widget {number}",
       "location": " ({parts})",
@@ -1087,8 +1090,18 @@
       "clearLabel": "Borrar {label}"
     },
     "valueColorList": {
-      "positionColour": "Color de {position}",
-      "removeNounPosition": "Quitar {noun} {position}"
+      "step": {
+        "entry": "Paso {position}",
+        "colour": "Color del paso {position}",
+        "add": "Añadir paso",
+        "remove": "Quitar paso {position}"
+      },
+      "stop": {
+        "entry": "Punto {position}",
+        "colour": "Color del punto {position}",
+        "add": "Añadir punto",
+        "remove": "Quitar punto {position}"
+      }
     },
     "slotControls": {
       "firstPageAfter": "Primera página tras",
@@ -1233,7 +1246,13 @@
       "layers": "Capas",
       "allPaintedAtOnceWhere": "Todas se pintan a la vez; si dos comparten una luz, se la queda la que se encendió la última.",
       "playsThisLayerInThe": "Reproduce esta capa en la vista previa de arriba, junto con lo que ya se esté reproduciendo, hasta que se vuelva a pulsar",
-      "lengthLayerS": "Capas: {length}",
+      "layerCount": {
+        "$plural": {
+          "one": "{count} capa",
+          "many": "{count} de capas",
+          "other": "{count} capas"
+        }
+      },
       "stopPreviewingIndex": "Detener la vista previa de {index}",
       "previewIndex": "Vista previa de {index}",
       "moveLayerNumberDownThe": "Bajar la capa {number} en la pila",
@@ -1324,7 +1343,6 @@
       "pickAPictureToDraw": "Elige un dibujo para editarlo o crea uno nuevo.",
       "lEDs": "LED",
       "matrix": "Matriz",
-      "addNoun": "Añadir {noun}",
       "boardPublishesNoFreePins": "La placa {board} aún no ofrece pines libres para LED, así que el firmware rechazaría cualquier dispositivo en ella.",
       "matrices": "Matrices",
       "strips": "Tiras",
@@ -1404,7 +1422,13 @@
       "addRun": "Añadir tramo",
       "anArrangementHoldsAtMost": "Una disposición admite como máximo {mAXIMUM_LED_SEGMENTS} tramos.",
       "straightLine": "línea recta",
-      "lengthRunS": "Tramos: {length}",
+      "runCount": {
+        "$plural": {
+          "one": "{count} tramo",
+          "many": "{count} de tramos",
+          "other": "{count} tramos"
+        }
+      },
       "removeRunNumber": "Quitar el tramo {number}",
       "runNumber": "Tramo {number}",
       "oneLampCannotSplit": "Un tramo de una sola luz no se puede dividir."
@@ -1423,7 +1447,13 @@
       "showingOnPanel": "Mostrando en el panel",
       "showOnPanel": "Mostrar en el panel",
       "spriteOfSpriteDigitBudget": "{sprite} de {sPRITE_DIGIT_BUDGET} dígitos de píxel, incluidos en el documento de módulos.",
-      "widthHeightFramesFrameS": "{width}×{height} · fotogramas: {frames}",
+      "sizeAndFrames": {
+        "$plural": {
+          "one": "{width}×{height} · {count} fotograma",
+          "many": "{width}×{height} · {count} de fotogramas",
+          "other": "{width}×{height} · {count} fotogramas"
+        }
+      },
       "matchesThePanelWidthBy": "Igual que el panel: {width} por {height}",
       "addsAnotherLayerDrawingThis": "Añade otra capa que muestra este dibujo",
       "addsALayerThatDraws": "Añade una capa que muestra este dibujo, que es lo que lo lleva al panel",
@@ -1456,7 +1486,13 @@
       "playsThisPictureInThe": "Reproduce este dibujo en la vista previa de arriba y también en el panel mientras «Mostrar en el panel» esté activado",
       "disc": "Disco",
       "chequer": "Cuadros",
-      "widthHeightFramesFrameS": "{width}×{height} · fotogramas: {frames} · dígitos: {sprite}",
+      "sizeFramesDigits": {
+        "$plural": {
+          "one": "{width}×{height} · {count} fotograma · dígitos: {digits}",
+          "many": "{width}×{height} · {count} de fotogramas · dígitos: {digits}",
+          "other": "{width}×{height} · {count} fotogramas · dígitos: {digits}"
+        }
+      },
       "lengthOfMaximumLedSprites": "{length} de {mAXIMUM_LED_SPRITES}",
       "drawsANewPictureAt": "Crea un dibujo nuevo del tamaño de este panel",
       "aPanelCarriesMaximumLed": "Un panel admite como máximo {mAXIMUM_LED_SPRITES} dibujos",
@@ -1513,9 +1549,7 @@
       "aLayerHoldsAtMost": "Una capa admite como máximo {maximum} pasos.",
       "positionAlongTheLamps0": "Posición a lo largo de las luces, de 0 a 1",
       "valueThisColourSitsAt": "Valor en el que se sitúa este color",
-      "aRampHoldsAtMost": "Una escala de colores admite como máximo {maximum} puntos.",
-      "step": "paso",
-      "stop": "punto"
+      "aRampHoldsAtMost": "Una escala de colores admite como máximo {maximum} puntos."
     },
     "previewStatus": {
       "boardRefusedThePreview": "La placa rechazó la vista previa",
@@ -1982,7 +2016,7 @@
       "unknownError": "Error desconocido al actualizar el firmware.",
       "theConnectedDeviceChangedWhile": "El dispositivo conectado cambió mientras se preparaba la imagen.",
       "firmwareInstalledIntoTargetRestart": "Firmware instalado en {target}. Reinicia el dispositivo para ejecutarlo.",
-      "theInactiveSlot": "la ranura inactiva",
+      "firmwareInstalledIntoInactiveSlot": "Firmware instalado en la ranura inactiva. Reinicia el dispositivo para ejecutarlo.",
       "nameIsNotAPitrigFirmware": "{name} no es una imagen de firmware de Pitrig. Elige la imagen de Pitrig para esta placa.",
       "nameIsTheFirmwareImageFor": "{name} es la imagen de firmware para la placa {imageBoard}, no para esta placa {board}. Instalada aquí, dejaría la placa sin conexión. Elige la imagen para la placa {board}."
     },
@@ -2301,7 +2335,20 @@
       "theTemplateIsUnreadable": "La plantilla no se puede leer.",
       "aTemplateNameNeedsAt": "El nombre de una plantilla necesita al menos una letra o un dígito.",
       "thatCannotBeSavedAs": "Eso no se puede guardar como plantilla.",
-      "theLibraryHoldsAtMost": "La biblioteca admite como máximo {mAXIMUM_USER_TEMPLATES} {kind}s guardados.",
+      "dashboardLimit": {
+        "$plural": {
+          "one": "La biblioteca admite como máximo {count} dashboard guardado.",
+          "many": "La biblioteca admite como máximo {count} de dashboards guardados.",
+          "other": "La biblioteca admite como máximo {count} dashboards guardados."
+        }
+      },
+      "widgetLimit": {
+        "$plural": {
+          "one": "La biblioteca admite como máximo {count} widget guardado.",
+          "many": "La biblioteca admite como máximo {count} de widgets guardados.",
+          "other": "La biblioteca admite como máximo {count} widgets guardados."
+        }
+      },
       "failedToWriteTheTemplate": "No se pudo escribir la plantilla.",
       "aStarterTemplateCannotBe": "Una plantilla inicial no se puede eliminar.",
       "failedToDeleteTheTemplate": "No se pudo eliminar la plantilla.",
@@ -2403,8 +2450,16 @@
       "save": "Guardar…",
       "saveTheConfigurationToA": "Guardar la configuración en un archivo (Cmd/Ctrl+S)",
       "thisSetupHasAnError": "Esta configuración tiene un error: {error}",
-      "documentNearlyFull": "{label}: ocupa el {percent}% de su espacio.",
-      "documentTooBig": "{label}: demasiado grande para la placa ({percent}% de su espacio). Quita algo antes de guardar.",
+      "nearlyFull": {
+        "dashboard": "La configuración del dashboard ocupa el {percent}% de su espacio.",
+        "modules": "La configuración de los módulos ocupa el {percent}% de su espacio.",
+        "protocol": "La configuración del protocolo ocupa el {percent}% de su espacio."
+      },
+      "tooBig": {
+        "dashboard": "La configuración del dashboard es demasiado grande para la placa: ocupa el {percent}% de su espacio. Quita algo antes de guardar.",
+        "modules": "La configuración de los módulos es demasiado grande para la placa: ocupa el {percent}% de su espacio. Quita algo antes de guardar.",
+        "protocol": "La configuración del protocolo es demasiado grande para la placa: ocupa el {percent}% de su espacio. Quita algo antes de guardar."
+      },
       "setupForAnotherBoard": "Esta configuración es para {draftBoard}, pero la placa conectada es {board}. Conviértela para usarla aquí.",
       "fitToTheNewDisplay": "Ajustar a la nueva pantalla",
       "keepProportionsCentre": "Mantener proporciones y centrar",
@@ -3022,7 +3077,11 @@
       "configurationMustBeAJson": "La configuración debe ser un objeto JSON.",
       "configurationMustTargetASupported": "La configuración debe ser para una placa compatible.",
       "theValueAtPathIs": "El valor de «{path}» es {value}; la placa acepta de −{maximum} a {maximum}.",
-      "documentExceedsDeviceLimit": "La configuración «{document}» supera el límite de {limit} bytes del dispositivo."
+      "exceedsDeviceLimit": {
+        "dashboard": "La configuración del dashboard supera el límite de {limit} bytes del dispositivo.",
+        "modules": "La configuración de los módulos supera el límite de {limit} bytes del dispositivo.",
+        "protocol": "La configuración del protocolo supera el límite de {limit} bytes del dispositivo."
+      }
     },
     "controls": {
       "thePcButtons": "Los botones del PC",

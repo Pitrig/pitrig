@@ -247,15 +247,18 @@
         "font": "Дашборд використовує сімейство шрифтів, якого немає на платі. Натисніть «Зберегти на плату», щоб встановити його, або виберіть сімейство, яке вже є на платі. Пам’ятайте, що підписи віджетів мають власний шрифт.",
         "image": "Дашборд використовує зображення, якого немає на пристрої. Передайте його на пристрій або виберіть таке, що вже є на пристрої."
       },
-      "uploadKind": {
-        "FONT": "пакет шрифтів",
-        "IMAGE": "зображення",
-        "FW": "образ прошивки"
-      },
       "noReason": "Пристрій відхилив запит без пояснення причини.",
       "noReasonGiven": "причину не вказано",
-      "uploadFailed": "Не вдалося передати {kind}. {reason}",
-      "uploadFailedRaw": "Не вдалося передати {kind}: {reason}.",
+      "uploadFailed": {
+        "FONT": "Не вдалося передати пакет шрифтів. {reason}",
+        "IMAGE": "Не вдалося передати зображення. {reason}",
+        "FW": "Не вдалося передати образ прошивки. {reason}"
+      },
+      "uploadFailedRaw": {
+        "FONT": "Не вдалося передати пакет шрифтів: {reason}.",
+        "IMAGE": "Не вдалося передати зображення: {reason}.",
+        "FW": "Не вдалося передати образ прошивки: {reason}."
+      },
       "locationScreen": "екран {number}",
       "locationWidget": "віджет {number}",
       "location": " ({parts})",
@@ -1095,8 +1098,18 @@
       "clearLabel": "Очистити: {label}"
     },
     "valueColorList": {
-      "positionColour": "{position}: колір",
-      "removeNounPosition": "Вилучити: {noun} {position}"
+      "step": {
+        "entry": "Крок {position}",
+        "colour": "Колір кроку {position}",
+        "add": "Додати крок",
+        "remove": "Вилучити крок {position}"
+      },
+      "stop": {
+        "entry": "Точка {position}",
+        "colour": "Колір точки {position}",
+        "add": "Додати точку",
+        "remove": "Вилучити точку {position}"
+      }
     },
     "slotControls": {
       "firstPageAfter": "Перша сторінка через",
@@ -1243,7 +1256,14 @@
       "layers": "Шари",
       "allPaintedAtOnceWhere": "Усі малюють одночасно; якщо два мають спільну лампу, її отримує той, що засвітився останнім.",
       "playsThisLayerInThe": "Відтворює цей шар у попередньому перегляді вище разом з усім, що вже відтворюється, доки кнопку не натиснуть знову",
-      "lengthLayerS": "Шарів: {length}",
+      "layerCount": {
+        "$plural": {
+          "one": "{count} шар",
+          "few": "{count} шари",
+          "many": "{count} шарів",
+          "other": "{count} шару"
+        }
+      },
       "stopPreviewingIndex": "Зупинити попередній перегляд шару {index}",
       "previewIndex": "Попередній перегляд шару {index}",
       "moveLayerNumberDownThe": "Перемістити шар {number} нижче в стеку",
@@ -1334,7 +1354,6 @@
       "pickAPictureToDraw": "Виберіть малюнок, щоб малювати його, або створіть новий.",
       "lEDs": "LED",
       "matrix": "Матриця",
-      "addNoun": "Додати: {noun}",
       "boardPublishesNoFreePins": "Плата {board} поки не надає вільних пінів для LED, тож прошивка відхилить пристрій на ній.",
       "matrices": "Матриці",
       "strips": "Стрічки",
@@ -1414,7 +1433,14 @@
       "addRun": "Додати відрізок",
       "anArrangementHoldsAtMost": "Максимум відрізків у розташуванні: {mAXIMUM_LED_SEGMENTS}.",
       "straightLine": "пряма лінія",
-      "lengthRunS": "Відрізків: {length}",
+      "runCount": {
+        "$plural": {
+          "one": "{count} відрізок",
+          "few": "{count} відрізки",
+          "many": "{count} відрізків",
+          "other": "{count} відрізка"
+        }
+      },
       "removeRunNumber": "Вилучити відрізок {number}",
       "runNumber": "Відрізок {number}",
       "oneLampCannotSplit": "Відрізок з однієї лампи не можна розділити."
@@ -1433,7 +1459,14 @@
       "showingOnPanel": "Показується на панелі",
       "showOnPanel": "Показати на панелі",
       "spriteOfSpriteDigitBudget": "Використано {sprite} з {sPRITE_DIGIT_BUDGET} цифр пікселів; вони містяться в документі модулів.",
-      "widthHeightFramesFrameS": "{width}×{height} · кадрів: {frames}",
+      "sizeAndFrames": {
+        "$plural": {
+          "one": "{width}×{height} · {count} кадр",
+          "few": "{width}×{height} · {count} кадри",
+          "many": "{width}×{height} · {count} кадрів",
+          "other": "{width}×{height} · {count} кадру"
+        }
+      },
       "matchesThePanelWidthBy": "Відповідає панелі, {width} на {height}",
       "addsAnotherLayerDrawingThis": "Додає ще один шар, що малює цей малюнок",
       "addsALayerThatDraws": "Додає шар, що малює цей малюнок, — саме так він потрапляє на панель",
@@ -1466,7 +1499,14 @@
       "playsThisPictureInThe": "Відтворює цей малюнок у попередньому перегляді вище, а також на панелі, поки ввімкнено показ на панелі",
       "disc": "Круг",
       "chequer": "Шахівниця",
-      "widthHeightFramesFrameS": "{width}×{height} · кадрів: {frames} · цифр: {sprite}",
+      "sizeFramesDigits": {
+        "$plural": {
+          "one": "{width}×{height} · {count} кадр · цифр: {digits}",
+          "few": "{width}×{height} · {count} кадри · цифр: {digits}",
+          "many": "{width}×{height} · {count} кадрів · цифр: {digits}",
+          "other": "{width}×{height} · {count} кадру · цифр: {digits}"
+        }
+      },
       "lengthOfMaximumLedSprites": "{length} з {mAXIMUM_LED_SPRITES}",
       "drawsANewPictureAt": "Створює новий малюнок розміром із цю панель",
       "aPanelCarriesMaximumLed": "Максимум малюнків на панелі: {mAXIMUM_LED_SPRITES}",
@@ -1523,9 +1563,7 @@
       "aLayerHoldsAtMost": "Максимум кроків у шарі: {maximum}.",
       "positionAlongTheLamps0": "Положення вздовж ламп, від 0 до 1",
       "valueThisColourSitsAt": "Значення, якому відповідає цей колір",
-      "aRampHoldsAtMost": "Максимум точок у колірній шкалі: {maximum}.",
-      "step": "крок",
-      "stop": "точка"
+      "aRampHoldsAtMost": "Максимум точок у колірній шкалі: {maximum}."
     },
     "previewStatus": {
       "boardRefusedThePreview": "Плата відхилила попередній перегляд",
@@ -1995,7 +2033,7 @@
       "unknownError": "Невідома помилка оновлення прошивки.",
       "theConnectedDeviceChangedWhile": "Під’єднаний пристрій змінився під час підготовки образу.",
       "firmwareInstalledIntoTargetRestart": "Прошивку встановлено в {target}. Перезапустіть пристрій, щоб запустити її.",
-      "theInactiveSlot": "неактивний слот",
+      "firmwareInstalledIntoInactiveSlot": "Прошивку встановлено в неактивний слот. Перезапустіть пристрій, щоб запустити її.",
       "nameIsNotAPitrigFirmware": "{name} — не образ прошивки Pitrig. Виберіть образ Pitrig для цієї плати.",
       "nameIsTheFirmwareImageFor": "{name} — образ прошивки для плати {imageBoard}, а не для цієї плати {board}. Якщо встановити його тут, плата залишиться без з’єднання. Виберіть образ для плати {board}."
     },
@@ -2318,7 +2356,22 @@
       "theTemplateIsUnreadable": "Не вдається прочитати шаблон.",
       "aTemplateNameNeedsAt": "Назва шаблону має містити принаймні одну літеру або цифру.",
       "thatCannotBeSavedAs": "Це не можна зберегти як шаблон.",
-      "theLibraryHoldsAtMost": "Максимальна кількість збережених шаблонів типу «{kind}» у бібліотеці — {mAXIMUM_USER_TEMPLATES}.",
+      "dashboardLimit": {
+        "$plural": {
+          "one": "Бібліотека вміщує щонайбільше {count} збережений дашборд.",
+          "few": "Бібліотека вміщує щонайбільше {count} збережені дашборди.",
+          "many": "Бібліотека вміщує щонайбільше {count} збережених дашбордів.",
+          "other": "Бібліотека вміщує щонайбільше {count} збереженого дашборда."
+        }
+      },
+      "widgetLimit": {
+        "$plural": {
+          "one": "Бібліотека вміщує щонайбільше {count} збережений віджет.",
+          "few": "Бібліотека вміщує щонайбільше {count} збережені віджети.",
+          "many": "Бібліотека вміщує щонайбільше {count} збережених віджетів.",
+          "other": "Бібліотека вміщує щонайбільше {count} збереженого віджета."
+        }
+      },
       "failedToWriteTheTemplate": "Не вдалося записати шаблон.",
       "aStarterTemplateCannotBe": "Стартовий шаблон не можна видалити.",
       "failedToDeleteTheTemplate": "Не вдалося видалити шаблон.",
@@ -2420,8 +2473,16 @@
       "save": "Зберегти…",
       "saveTheConfigurationToA": "Зберегти конфігурацію у файл (Cmd/Ctrl+S)",
       "thisSetupHasAnError": "У цій конфігурації є помилка: {error}",
-      "documentNearlyFull": "{label}: заповнено на {percent}%.",
-      "documentTooBig": "{label}: не вміщується на платі — {percent}% її місця. Перед збереженням щось вилучіть.",
+      "nearlyFull": {
+        "dashboard": "Конфігурацію дашборда заповнено на {percent}%.",
+        "modules": "Конфігурацію модулів заповнено на {percent}%.",
+        "protocol": "Конфігурацію протоколу заповнено на {percent}%."
+      },
+      "tooBig": {
+        "dashboard": "Конфігурація дашборда не вміщується на платі: вона займає {percent}% місця. Перед збереженням щось вилучіть.",
+        "modules": "Конфігурація модулів не вміщується на платі: вона займає {percent}% місця. Перед збереженням щось вилучіть.",
+        "protocol": "Конфігурація протоколу не вміщується на платі: вона займає {percent}% місця. Перед збереженням щось вилучіть."
+      },
       "setupForAnotherBoard": "Ця конфігурація призначена для {draftBoard}, а під’єднана плата — {board}. Перенесіть її, щоб використовувати тут.",
       "fitToTheNewDisplay": "Вписати в новий дисплей",
       "keepProportionsCentre": "Зберегти пропорції, по центру",
@@ -3048,7 +3109,11 @@
       "configurationMustBeAJson": "Конфігурація має бути об’єктом JSON.",
       "configurationMustTargetASupported": "Конфігурація має бути призначена для підтримуваної плати.",
       "theValueAtPathIs": "Значення «{path}» — {value}; плата приймає від −{maximum} до {maximum}.",
-      "documentExceedsDeviceLimit": "Конфігурація «{document}» перевищує ліміт пристрою в байтах: {limit}."
+      "exceedsDeviceLimit": {
+        "dashboard": "Конфігурація дашборда перевищує ліміт пристрою в байтах: {limit}.",
+        "modules": "Конфігурація модулів перевищує ліміт пристрою в байтах: {limit}.",
+        "protocol": "Конфігурація протоколу перевищує ліміт пристрою в байтах: {limit}."
+      }
     },
     "controls": {
       "thePcButtons": "Кнопки на комп’ютері",

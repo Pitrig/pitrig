@@ -137,7 +137,7 @@ export function SpriteList({
               >
                 {sprite.id}
                 <span className="ml-2 text-[10px] text-muted-foreground">
-                  {t('modules.spriteList.widthHeightFramesFrameS', { width: width, height: height, frames: frames, sprite: spriteDigits(sprite) })}
+                  {t('modules.spriteList.sizeFramesDigits', { width, height, count: frames, digits: spriteDigits(sprite) })}
                 </span>
               </button>
               {used.has(sprite.id) ? (

@@ -247,15 +247,18 @@
         "font": "Dashboard używa rodziny czcionek, której płytka nie ma. „Zapisz na płytce” ją zainstaluje; możesz też wybrać rodzinę, którą płytka już ma. Pamiętaj, że podpisy widżetów mają własną czcionkę.",
         "image": "Dashboard używa obrazu, który nie jest zainstalowany na urządzeniu. Prześlij go lub wybierz obraz, który urządzenie już ma."
       },
-      "uploadKind": {
-        "FONT": "pakietu czcionek",
-        "IMAGE": "obrazu",
-        "FW": "obrazu firmware"
-      },
       "noReason": "Urządzenie odrzuciło żądanie bez podania przyczyny.",
       "noReasonGiven": "nie podano przyczyny",
-      "uploadFailed": "Nie udało się przesłać {kind}. {reason}",
-      "uploadFailedRaw": "Nie udało się przesłać {kind}: {reason}.",
+      "uploadFailed": {
+        "FONT": "Nie udało się przesłać pakietu czcionek. {reason}",
+        "IMAGE": "Nie udało się przesłać obrazu. {reason}",
+        "FW": "Nie udało się przesłać obrazu firmware. {reason}"
+      },
+      "uploadFailedRaw": {
+        "FONT": "Nie udało się przesłać pakietu czcionek: {reason}.",
+        "IMAGE": "Nie udało się przesłać obrazu: {reason}.",
+        "FW": "Nie udało się przesłać obrazu firmware: {reason}."
+      },
       "locationScreen": "ekran {number}",
       "locationWidget": "widżet {number}",
       "location": " ({parts})",
@@ -1095,8 +1098,18 @@
       "clearLabel": "Wyczyść: {label}"
     },
     "valueColorList": {
-      "positionColour": "Kolor: {position}",
-      "removeNounPosition": "Usuń: {noun} {position}"
+      "step": {
+        "entry": "Krok {position}",
+        "colour": "Kolor kroku {position}",
+        "add": "Dodaj krok",
+        "remove": "Usuń krok {position}"
+      },
+      "stop": {
+        "entry": "Punkt {position}",
+        "colour": "Kolor punktu {position}",
+        "add": "Dodaj punkt",
+        "remove": "Usuń punkt {position}"
+      }
     },
     "slotControls": {
       "firstPageAfter": "Pierwsza strona po",
@@ -1243,7 +1256,14 @@
       "layers": "Warstwy",
       "allPaintedAtOnceWhere": "Wszystkie malowane naraz; gdy dwie dzielą lampkę, przejmuje ją ta, która zapaliła się ostatnia.",
       "playsThisLayerInThe": "Odtwarza tę warstwę w podglądzie powyżej, obok wszystkiego, co już jest odtwarzane, aż do ponownego naciśnięcia",
-      "lengthLayerS": "Warstwy: {length}",
+      "layerCount": {
+        "$plural": {
+          "one": "{count} warstwa",
+          "few": "{count} warstwy",
+          "many": "{count} warstw",
+          "other": "{count} warstwy"
+        }
+      },
       "stopPreviewingIndex": "Zatrzymaj podgląd {index}",
       "previewIndex": "Pokaż podgląd {index}",
       "moveLayerNumberDownThe": "Przesuń warstwę {number} w dół stosu",
@@ -1334,7 +1354,6 @@
       "pickAPictureToDraw": "Wybierz obrazek, aby go rysować, albo utwórz nowy.",
       "lEDs": "Diody LED",
       "matrix": "Matryca",
-      "addNoun": "Dodaj: {noun}",
       "boardPublishesNoFreePins": "{board} nie udostępnia jeszcze wolnych pinów dla diod LED, więc firmware odrzuciłby urządzenie na tej płytce.",
       "matrices": "Matryce",
       "strips": "Taśmy",
@@ -1414,7 +1433,14 @@
       "addRun": "Dodaj odcinek",
       "anArrangementHoldsAtMost": "Maksymalna liczba odcinków w ułożeniu to {mAXIMUM_LED_SEGMENTS}.",
       "straightLine": "Linia prosta",
-      "lengthRunS": "Odcinki: {length}",
+      "runCount": {
+        "$plural": {
+          "one": "{count} odcinek",
+          "few": "{count} odcinki",
+          "many": "{count} odcinków",
+          "other": "{count} odcinka"
+        }
+      },
       "removeRunNumber": "Usuń odcinek {number}",
       "runNumber": "Odcinek {number}",
       "oneLampCannotSplit": "Odcinka z jednej lampki nie można podzielić."
@@ -1433,7 +1459,14 @@
       "showingOnPanel": "Wyświetlanie na panelu",
       "showOnPanel": "Pokaż na panelu",
       "spriteOfSpriteDigitBudget": "{sprite} z {sPRITE_DIGIT_BUDGET} cyfr pikseli, zapisanych w dokumencie modułów.",
-      "widthHeightFramesFrameS": "{width}×{height} · klatki: {frames}",
+      "sizeAndFrames": {
+        "$plural": {
+          "one": "{width}×{height} · {count} klatka",
+          "few": "{width}×{height} · {count} klatki",
+          "many": "{width}×{height} · {count} klatek",
+          "other": "{width}×{height} · {count} klatki"
+        }
+      },
       "matchesThePanelWidthBy": "Dopasowuje do panelu ({width} na {height})",
       "addsAnotherLayerDrawingThis": "Dodaje kolejną warstwę rysującą ten obrazek",
       "addsALayerThatDraws": "Dodaje warstwę, która rysuje ten obrazek — dopiero ona umieszcza go na panelu",
@@ -1466,7 +1499,14 @@
       "playsThisPictureInThe": "Odtwarza ten obrazek w podglądzie powyżej oraz na panelu, gdy włączone jest wyświetlanie na płytce",
       "disc": "Koło",
       "chequer": "Szachownica",
-      "widthHeightFramesFrameS": "{width}×{height} · klatki: {frames} · cyfry: {sprite}",
+      "sizeFramesDigits": {
+        "$plural": {
+          "one": "{width}×{height} · {count} klatka · cyfry: {digits}",
+          "few": "{width}×{height} · {count} klatki · cyfry: {digits}",
+          "many": "{width}×{height} · {count} klatek · cyfry: {digits}",
+          "other": "{width}×{height} · {count} klatki · cyfry: {digits}"
+        }
+      },
       "lengthOfMaximumLedSprites": "{length} z {mAXIMUM_LED_SPRITES}",
       "drawsANewPictureAt": "Rysuje nowy obrazek o rozmiarze tego panelu",
       "aPanelCarriesMaximumLed": "Maksymalna liczba obrazków na panelu to {mAXIMUM_LED_SPRITES}",
@@ -1523,9 +1563,7 @@
       "aLayerHoldsAtMost": "Maksymalna liczba kroków w warstwie to {maximum}.",
       "positionAlongTheLamps0": "Położenie wzdłuż lampek, od 0 do 1",
       "valueThisColourSitsAt": "Wartość, przy której wypada ten kolor",
-      "aRampHoldsAtMost": "Maksymalna liczba punktów w skali kolorów to {maximum}.",
-      "step": "krok",
-      "stop": "punkt"
+      "aRampHoldsAtMost": "Maksymalna liczba punktów w skali kolorów to {maximum}."
     },
     "previewStatus": {
       "boardRefusedThePreview": "Płytka odrzuciła podgląd",
@@ -1995,7 +2033,7 @@
       "unknownError": "Nieznany błąd aktualizacji firmware.",
       "theConnectedDeviceChangedWhile": "Połączone urządzenie zmieniło się podczas przygotowywania obrazu.",
       "firmwareInstalledIntoTargetRestart": "Firmware zainstalowano w {target}. Uruchom urządzenie ponownie, aby z niego korzystać.",
-      "theInactiveSlot": "nieaktywnym slocie",
+      "firmwareInstalledIntoInactiveSlot": "Firmware zainstalowano w nieaktywnym slocie. Uruchom urządzenie ponownie, aby z niego korzystać.",
       "nameIsNotAPitrigFirmware": "{name} nie jest obrazem firmware Pitrig. Wybierz obraz Pitrig dla tej płytki.",
       "nameIsTheFirmwareImageFor": "{name} to obraz firmware dla płytki {imageBoard}, a nie dla tej płytki {board}. Zainstalowany tutaj zostawi płytkę bez połączenia. Wybierz obraz dla płytki {board}."
     },
@@ -2318,7 +2356,22 @@
       "theTemplateIsUnreadable": "Szablon jest nieczytelny.",
       "aTemplateNameNeedsAt": "Nazwa szablonu musi zawierać co najmniej jedną literę lub cyfrę.",
       "thatCannotBeSavedAs": "Tego nie można zapisać jako szablonu.",
-      "theLibraryHoldsAtMost": "Limit zapisanych szablonów typu {kind} w bibliotece to {mAXIMUM_USER_TEMPLATES}.",
+      "dashboardLimit": {
+        "$plural": {
+          "one": "Biblioteka mieści najwyżej {count} zapisany dashboard.",
+          "few": "Biblioteka mieści najwyżej {count} zapisane dashboardy.",
+          "many": "Biblioteka mieści najwyżej {count} zapisanych dashboardów.",
+          "other": "Biblioteka mieści najwyżej {count} zapisanego dashboardu."
+        }
+      },
+      "widgetLimit": {
+        "$plural": {
+          "one": "Biblioteka mieści najwyżej {count} zapisany widżet.",
+          "few": "Biblioteka mieści najwyżej {count} zapisane widżety.",
+          "many": "Biblioteka mieści najwyżej {count} zapisanych widżetów.",
+          "other": "Biblioteka mieści najwyżej {count} zapisanego widżetu."
+        }
+      },
       "failedToWriteTheTemplate": "Nie udało się zapisać szablonu.",
       "aStarterTemplateCannotBe": "Szablonu startowego nie można usunąć.",
       "failedToDeleteTheTemplate": "Nie udało się usunąć szablonu.",
@@ -2420,8 +2473,16 @@
       "save": "Zapisz…",
       "saveTheConfigurationToA": "Zapisz konfigurację do pliku (Cmd/Ctrl+S)",
       "thisSetupHasAnError": "Ta konfiguracja zawiera błąd: {error}",
-      "documentNearlyFull": "{label}: zajęte {percent}% miejsca.",
-      "documentTooBig": "{label}: za dużo danych dla płytki ({percent}% jej miejsca). Usuń coś przed zapisaniem.",
+      "nearlyFull": {
+        "dashboard": "Konfiguracja dashboardu zajmuje {percent}% dostępnego miejsca.",
+        "modules": "Konfiguracja modułów zajmuje {percent}% dostępnego miejsca.",
+        "protocol": "Konfiguracja protokołu zajmuje {percent}% dostępnego miejsca."
+      },
+      "tooBig": {
+        "dashboard": "Konfiguracja dashboardu jest za duża dla płytki: zajmuje {percent}% jej miejsca. Usuń coś przed zapisaniem.",
+        "modules": "Konfiguracja modułów jest za duża dla płytki: zajmuje {percent}% jej miejsca. Usuń coś przed zapisaniem.",
+        "protocol": "Konfiguracja protokołu jest za duża dla płytki: zajmuje {percent}% jej miejsca. Usuń coś przed zapisaniem."
+      },
       "setupForAnotherBoard": "Ta konfiguracja jest dla {draftBoard}, a podłączona płytka to {board}. Przekonwertuj ją, aby użyć jej tutaj.",
       "fitToTheNewDisplay": "Dopasuj do nowego wyświetlacza",
       "keepProportionsCentre": "Zachowaj proporcje, wyśrodkuj",
@@ -3048,7 +3109,11 @@
       "configurationMustBeAJson": "Konfiguracja musi być obiektem JSON.",
       "configurationMustTargetASupported": "Konfiguracja musi być przeznaczona dla obsługiwanej płytki.",
       "theValueAtPathIs": "Wartość „{path}” to {value}; płytka przyjmuje od −{maximum} do {maximum}.",
-      "documentExceedsDeviceLimit": "Konfiguracja „{document}” przekracza limit urządzenia: {limit} B."
+      "exceedsDeviceLimit": {
+        "dashboard": "Konfiguracja dashboardu przekracza limit urządzenia: {limit} B.",
+        "modules": "Konfiguracja modułów przekracza limit urządzenia: {limit} B.",
+        "protocol": "Konfiguracja protokołu przekracza limit urządzenia: {limit} B."
+      }
     },
     "controls": {
       "thePcButtons": "Sekcja przycisków na komputerze",

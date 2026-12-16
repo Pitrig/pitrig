@@ -149,10 +149,9 @@ export function templateSummary(id: string, document: TemplateDocument): Templat
 export function limitReached(kind: TemplateKind): TemplateResult<never> {
   return failure(
     'limit_reached',
-    t('templates.templateService.theLibraryHoldsAtMost', {
-      mAXIMUM_USER_TEMPLATES: MAXIMUM_USER_TEMPLATES,
-      kind
-    })
+    kind === 'dashboard'
+      ? t('templates.templateService.dashboardLimit', { count: MAXIMUM_USER_TEMPLATES })
+      : t('templates.templateService.widgetLimit', { count: MAXIMUM_USER_TEMPLATES })
   )
 }
 

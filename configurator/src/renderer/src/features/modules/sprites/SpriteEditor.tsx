@@ -100,7 +100,7 @@ export function SpriteEditor({
       id="LedSpriteEditor"
       title={sprite.id || t('modules.effectEditor.picture')}
       icon={Brush}
-      summary={t('modules.spriteEditor.widthHeightFramesFrameS', { width: width, height: height, frames: frames })}
+      summary={t('modules.spriteEditor.sizeAndFrames', { width, height, count: frames })}
       defaultOpen
     >
       <IdField

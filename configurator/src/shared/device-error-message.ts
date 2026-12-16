@@ -72,13 +72,9 @@ const describeLocation = (screen?: number, widget?: number): string => {
 
 const describeUpload = (kind: UploadKind, rest: string): string => {
   const word = rest.trim()
-  const label = t(`device.error.uploadKind.${kind}`)
   return isUploadToken(word)
-    ? t('device.error.uploadFailed', { kind: label, reason: t(`device.error.upload.${word}`) })
-    : t('device.error.uploadFailedRaw', {
-        kind: label,
-        reason: word || t('device.error.noReasonGiven')
-      })
+    ? t(`device.error.uploadFailed.${kind}`, { reason: t(`device.error.upload.${word}`) })
+    : t(`device.error.uploadFailedRaw.${kind}`, { reason: word || t('device.error.noReasonGiven') })
 }
 
 const describeValidation = (head: ValidationErrorToken, rest: string): string => {
