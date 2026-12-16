@@ -63,7 +63,6 @@ driver::Configuration initialize(const std::uint8_t panel, const bool turned) {
       .bounce_buffers = false,
       .avoid_tearing = kPanelBuffers,
       .direct_mode = PITRIG_DISPLAY_RENDER_DIRECT != 0,
-      .full_refresh = false,
       .full_strips = PITRIG_DISPLAY_RENDER_FULL_STRIPS != 0,
   };
 }

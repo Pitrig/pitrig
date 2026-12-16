@@ -158,7 +158,6 @@ driver::Configuration initialize_panel(const bool turned) {
       .bounce_buffers = false,
       .avoid_tearing = false,
       .direct_mode = false,
-      .full_refresh = false,
       .full_strips = false,
   };
 }

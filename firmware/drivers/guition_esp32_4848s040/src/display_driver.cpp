@@ -224,7 +224,6 @@ driver::Configuration initialize(std::uint8_t, const bool turned) {
       .bounce_buffers = true,
       .avoid_tearing = false,
       .direct_mode = false,
-      .full_refresh = false,
       .full_strips = true,
   };
 }
