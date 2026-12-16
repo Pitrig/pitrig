@@ -1827,7 +1827,8 @@
       "fontsWithoutImages": "Die Schriftarten wurden installiert, die Bilder aber nicht: {error} Führen Sie „Auf Board speichern“ erneut aus, bevor das Board neu startet, sonst startet es ohne seine Bilder."
     },
     "memoryCheck": {
-      "tooLarge": "Die Schriftarten dieses Dashboards brauchen {fonts} KB und seine Bilder {images} KB Arbeitsspeicher, das Board hat dafür nur {available} KB. Verwenden Sie weniger Schriftarten oder kleinere Bilder."
+      "tooLarge": "Die Schriftarten dieses Dashboards brauchen {fonts} KB und seine Bilder {images} KB Arbeitsspeicher, das Board hat dafür nur {available} KB. Verwenden Sie weniger Schriftarten oder kleinere Bilder.",
+      "tooLargeBoardFonts": "Die Schriftarten, die ein früheres Dashboard auf dem Board hinterlassen hat, brauchen {fonts} KB und die Bilder dieses Dashboards {images} KB Arbeitsspeicher, das Board hat dafür nur {available} KB. Verwenden Sie weniger oder kleinere Bilder."
     }
   },
   "common": {

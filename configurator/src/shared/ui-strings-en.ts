@@ -2089,6 +2089,7 @@ export const EN_UI_STRINGS: Readonly<Record<string, string>> = {
   'save.imageDelivery.tooMany': 'This dashboard draws {count} images, and a board holds at most {maximum}.',
   'save.imageDelivery.unavailable': 'This dashboard draws images that are neither on this PC nor on the board: {images}. Add them on the Images page.',
   'save.memoryCheck.tooLarge': 'This dashboard\'s fonts need {fonts} KB and its images {images} KB of the board\'s working memory, and the board has {available} KB for them. Use fewer fonts or smaller images.',
+  'save.memoryCheck.tooLargeBoardFonts': 'The fonts left on the board from an earlier dashboard need {fonts} KB and this dashboard\'s images {images} KB of the board\'s working memory, and the board has {available} KB for them. Use fewer or smaller images.',
   'save.saveToBoardService.checkingTheFontsThisDashboard': 'Checking the fonts and images this dashboard needs',
   'save.saveToBoardService.noPitrigBoardIsConnected': 'No Pitrig board is connected.',
   'save.saveToBoardService.nothingToSaveTheBoard': 'Nothing to save — the board already holds this configuration.',

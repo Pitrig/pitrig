@@ -1810,7 +1810,8 @@
       "fontsWithoutImages": "글꼴은 설치되었지만 이미지는 설치되지 않았습니다: {error} 보드가 다시 시작하기 전에 “보드에 저장”을 다시 실행하십시오. 그러지 않으면 보드가 이미지 없이 시작합니다."
     },
     "memoryCheck": {
-      "tooLarge": "이 대시보드의 글꼴과 이미지에는 보드 RAM이 각각 {fonts} KB, {images} KB 필요하지만 보드에는 이를 위한 공간이 {available} KB뿐입니다. 글꼴 수를 줄이거나 더 작은 이미지를 사용하십시오."
+      "tooLarge": "이 대시보드의 글꼴과 이미지에는 보드 RAM이 각각 {fonts} KB, {images} KB 필요하지만 보드에는 이를 위한 공간이 {available} KB뿐입니다. 글꼴 수를 줄이거나 더 작은 이미지를 사용하십시오.",
+      "tooLargeBoardFonts": "이전 대시보드가 보드에 남긴 글꼴에는 보드 RAM이 {fonts} KB, 이 대시보드의 이미지에는 {images} KB 필요하지만 보드에는 이를 위한 공간이 {available} KB뿐입니다. 이미지 수를 줄이거나 더 작은 이미지를 사용하십시오."
     }
   },
   "common": {

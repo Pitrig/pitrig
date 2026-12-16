@@ -1841,7 +1841,8 @@
       "fontsWithoutImages": "The fonts were installed but the images were not: {error} Save to board again before the board restarts, or it starts without its images."
     },
     "memoryCheck": {
-      "tooLarge": "This dashboard's fonts need {fonts} KB and its images {images} KB of the board's working memory, and the board has {available} KB for them. Use fewer fonts or smaller images."
+      "tooLarge": "This dashboard's fonts need {fonts} KB and its images {images} KB of the board's working memory, and the board has {available} KB for them. Use fewer fonts or smaller images.",
+      "tooLargeBoardFonts": "The fonts left on the board from an earlier dashboard need {fonts} KB and this dashboard's images {images} KB of the board's working memory, and the board has {available} KB for them. Use fewer or smaller images."
     }
   },
   "common": {

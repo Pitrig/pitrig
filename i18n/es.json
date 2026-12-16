@@ -1844,7 +1844,8 @@
       "fontsWithoutImages": "Las fuentes se instalaron, pero las imágenes no: {error} Vuelve a guardar en la placa antes de que se reinicie, o arrancará sin sus imágenes."
     },
     "memoryCheck": {
-      "tooLarge": "Las fuentes de este dashboard necesitan {fonts} KB y sus imágenes {images} KB de la memoria RAM de la placa, que solo tiene {available} KB para ellas. Usa menos fuentes o imágenes más pequeñas."
+      "tooLarge": "Las fuentes de este dashboard necesitan {fonts} KB y sus imágenes {images} KB de la memoria RAM de la placa, que solo tiene {available} KB para ellas. Usa menos fuentes o imágenes más pequeñas.",
+      "tooLargeBoardFonts": "Las fuentes que un dashboard anterior dejó en la placa necesitan {fonts} KB y las imágenes de este dashboard {images} KB de la memoria RAM de la placa, que solo tiene {available} KB para ellas. Usa menos imágenes o más pequeñas."
     }
   },
   "common": {

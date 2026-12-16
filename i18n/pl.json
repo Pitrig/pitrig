@@ -1861,7 +1861,8 @@
       "fontsWithoutImages": "Czcionki zostały zainstalowane, ale obrazy nie: {error} Jeszcze raz użyj „Zapisz na płytce”, zanim płytka uruchomi się ponownie, inaczej uruchomi się bez swoich obrazów."
     },
     "memoryCheck": {
-      "tooLarge": "Czcionki tego dashboardu zajmują {fonts} KB, a obrazy {images} KB pamięci operacyjnej płytki. Płytka ma na nie tylko {available} KB. Użyj mniej czcionek albo mniejszych obrazów."
+      "tooLarge": "Czcionki tego dashboardu zajmują {fonts} KB, a obrazy {images} KB pamięci operacyjnej płytki. Płytka ma na nie tylko {available} KB. Użyj mniej czcionek albo mniejszych obrazów.",
+      "tooLargeBoardFonts": "Czcionki pozostałe na płytce z wcześniejszego dashboardu zajmują {fonts} KB, a obrazy tego dashboardu {images} KB pamięci operacyjnej płytki. Płytka ma na nie tylko {available} KB. Użyj mniej obrazów albo mniejszych."
     }
   },
   "common": {

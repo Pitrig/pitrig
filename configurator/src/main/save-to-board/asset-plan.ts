@@ -1,5 +1,6 @@
 import type { ConfigurationDocumentId } from '../../shared/configuration-schema'
 import type { DeviceConfiguration, DeviceSession } from '../../shared/device'
+import { documentFamilyIds } from '../../shared/document-assets'
 import type { ImageDeliveryPlan } from '../../shared/image-library'
 import type { FontAssetService } from '../font-assets/font-asset-service'
 import type { BuiltFontPackage } from '../font-assets/font-package'
@@ -11,7 +12,13 @@ import type { SaveStep } from './save-results'
 
 export interface AssetPlan {
   families: string[]
+  dashboardFamilies: string[]
   images: ImageDeliveryPlan | undefined
+}
+
+export const NO_ASSETS: SaveStep<AssetPlan> = {
+  ok: true,
+  value: { families: [], dashboardFamilies: [], images: undefined }
 }
 
 export async function planAssets(input: {
@@ -39,7 +46,14 @@ export async function planAssets(input: {
     library: input.library
   })
   if (!images.ok) return images
-  return { ok: true, value: { families: families.value, images: images.value } }
+  return {
+    ok: true,
+    value: {
+      families: families.value,
+      dashboardFamilies: documentFamilyIds(input.configuration),
+      images: images.value
+    }
+  }
 }
 
 export async function packageAssets(input: {
@@ -61,6 +75,7 @@ export async function packageAssets(input: {
     session: input.session,
     freeMemory: await input.freeMemory(),
     fontPackage: fontPackage.value,
+    dashboardFamilies: input.plan.dashboardFamilies,
     images: input.plan.images,
     library: input.library
   })

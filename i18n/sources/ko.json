@@ -2060,6 +2060,7 @@
   "save.imageDelivery.tooMany": "91d9c82c",
   "save.imageDelivery.unavailable": "abda0c5f",
   "save.memoryCheck.tooLarge": "b03dde5c",
+  "save.memoryCheck.tooLargeBoardFonts": "8a41603c",
   "save.saveToBoardService.checkingTheFontsThisDashboard": "bbdf2f22",
   "save.saveToBoardService.noPitrigBoardIsConnected": "098a962c",
   "save.saveToBoardService.nothingToSaveTheBoard": "fb1e879e",

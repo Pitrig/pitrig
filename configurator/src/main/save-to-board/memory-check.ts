@@ -36,6 +36,7 @@ export async function fitsBoardMemory(input: {
   session: DeviceSession
   freeMemory: number | undefined
   fontPackage: BuiltFontPackage | undefined
+  dashboardFamilies: readonly string[]
   images: ImageDeliveryPlan | undefined
   library: ImageLibraryService
 }): Promise<SaveStep<void>> {
@@ -50,14 +51,24 @@ export async function fitsBoardMemory(input: {
   const images = await plannedImageBytes(input.session, input.images, input.library)
   const needed = fonts + images
   if (needed <= available || needed <= held) return { ok: true, value: undefined }
+  const sizes = {
+    fonts: Math.ceil(fonts / 1024),
+    images: Math.ceil(images / 1024),
+    available: Math.floor(available / 1024)
+  }
+  const boardFonts = !input.fontPackage && holdsOtherFonts(input.session, input.dashboardFamilies)
   return stepFailure(
     'assets_too_large',
-    t('save.memoryCheck.tooLarge', {
-      fonts: Math.ceil(fonts / 1024),
-      images: Math.ceil(images / 1024),
-      available: Math.floor(available / 1024)
-    })
+    boardFonts
+      ? t('save.memoryCheck.tooLargeBoardFonts', sizes)
+      : t('save.memoryCheck.tooLarge', sizes)
   )
+}
+
+function holdsOtherFonts(session: DeviceSession, families: readonly string[]): boolean {
+  const installed = session.fontAssets
+  if (!installed?.packageAvailable) return false
+  return installed.families.some((family) => !families.includes(family))
 }
 
 function awaitsRestart(session: DeviceSession): boolean {
