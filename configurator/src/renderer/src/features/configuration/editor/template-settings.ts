@@ -9,7 +9,7 @@ export interface ChoiceFocus {
   choiceId: string
 }
 
-export interface FocusHistory {
+interface FocusHistory {
   past: DeviceConfiguration[]
   future: DeviceConfiguration[]
 }

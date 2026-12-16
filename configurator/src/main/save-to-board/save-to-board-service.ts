@@ -31,11 +31,11 @@ import {
   type SaveStep
 } from './save-results'
 
-export interface SaveOptions {
+interface SaveOptions {
   keepBoardAssets?: boolean
 }
 
-export interface ImageSources {
+interface ImageSources {
   imageAssets: ImageAssetService
   library: ImageLibraryService
 }

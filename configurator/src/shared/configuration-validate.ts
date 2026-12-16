@@ -18,7 +18,7 @@ import { type DocumentRules, type UnknownNames } from './validate/values'
 
 export type { DocumentRules }
 
-export interface ValidateOptions {
+interface ValidateOptions {
   supportedBoards: readonly string[]
   rules: DocumentRules
 }

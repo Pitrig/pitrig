@@ -37,7 +37,7 @@ export const LINK_SEQUENCE_OFFSET = SIMHUB_LINK.sequenceOffset
 export const LINK_LOOPBACK_ADDRESS = '127.0.0.1'
 export const LINK_ANY_ADDRESS = '0.0.0.0'
 export const LINK_DEFAULT_SIMHUB_HOST = '127.0.0.1'
-export const LINK_KEYFRAME_INTERVAL_MS = SIMHUB_LINK.keyframeIntervalMs
+const LINK_KEYFRAME_INTERVAL_MS = SIMHUB_LINK.keyframeIntervalMs
 export const SOURCE_IDLE_MS = Math.round(LINK_KEYFRAME_INTERVAL_MS * 1.5)
 export const SUBSCRIBE_INTERVAL_MS = SIMHUB_LINK.requestIntervalMs
 

@@ -11,7 +11,7 @@ import { lampsOfLayer, panelPixelOf, zoneLamps } from '../layers/layer-lamps'
 import { useModulesStore } from '../modules-store'
 import { withPanelPixel } from '../effects/panel-pixels'
 
-export interface LampRun {
+interface LampRun {
   first: number
   last: number
 }
@@ -23,12 +23,12 @@ interface Drag {
   zone: boolean
 }
 
-export interface ShownLamp {
+interface ShownLamp {
   lamp: number
   effect: number
 }
 
-export interface LampPicking {
+interface LampPicking {
   hover: number | null
   shown: ShownLamp | null
   pending: LampRun | null
@@ -51,7 +51,7 @@ function changed(lamps: ReadonlySet<number>, run: LampRun, adding: boolean): Set
   return next
 }
 
-export function topLayerAt(
+function topLayerAt(
   lamp: number,
   order: readonly number[],
   coverage: readonly ReadonlySet<number>[]

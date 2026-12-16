@@ -7,7 +7,7 @@ import { lampsOf } from '@shared/led-render'
 import { useDeviceStore } from '@/features/device/device-store'
 import { addProfile, devicesOf, drawnOf, profileFits } from '../modules-document'
 
-export interface CopyResult {
+interface CopyResult {
   copied: number
   skipped: number
   cut: boolean

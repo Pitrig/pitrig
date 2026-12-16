@@ -60,7 +60,7 @@ function lvglProblem() {
   return undefined
 }
 
-export function boardBuilds() {
+function boardBuilds() {
   const text = readFileSync(WORKFLOW, 'utf8')
   return Object.fromEntries([...text.matchAll(BUILD_ENTRY)].map(([, id, target, defaults]) => [id, { target, defaults }]))
 }

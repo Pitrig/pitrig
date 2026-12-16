@@ -14,7 +14,7 @@ import {
 } from '@shared/layout-transfer'
 import { carryControls } from './carry-controls'
 
-export type AdoptedDashboard =
+type AdoptedDashboard =
   | { ok: true; configuration: DeviceConfiguration; report: LayoutTransferResult }
   | { ok: false; error: string }
 

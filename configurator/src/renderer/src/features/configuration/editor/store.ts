@@ -14,7 +14,7 @@ export interface PendingInsert {
   label: string
 }
 
-export interface EditorView {
+interface EditorView {
   zoom: number
   panX: number
   panY: number

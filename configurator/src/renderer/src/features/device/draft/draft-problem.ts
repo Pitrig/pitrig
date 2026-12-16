@@ -3,7 +3,7 @@ import { useMemo } from 'react'
 import { useDeviceStore } from '../device-store'
 import { useDraftState } from './draft-state'
 
-export interface DraftProblem {
+interface DraftProblem {
   message: string
   widgetId?: string
 }

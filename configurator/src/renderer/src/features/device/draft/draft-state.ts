@@ -28,7 +28,7 @@ import { useBoardActivityReason } from '../board-activity'
 import { useDeviceStore } from '../device-store'
 import { t } from '@shared/ui-text'
 
-export interface DraftState {
+interface DraftState {
   parsed: ValidationResult
   stored: ValidationResult
   dirty: boolean

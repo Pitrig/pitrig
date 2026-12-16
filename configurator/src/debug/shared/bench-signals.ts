@@ -1,6 +1,6 @@
 import { TELEMETRY_CATALOG } from '@shared/telemetry-catalog'
 
-export type BenchWaveform =
+type BenchWaveform =
   | 'sine'
   | 'triangle'
   | 'sawtooth'

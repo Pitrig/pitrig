@@ -54,7 +54,7 @@ export function isBooleanField(value: string | undefined): boolean {
   return value === '0' || value === '1'
 }
 
-export interface AssetStatusLimits {
+interface AssetStatusLimits {
   prefix: string
   label: string
   countField: string
@@ -62,7 +62,7 @@ export interface AssetStatusLimits {
   minimumFormatVersion?: number
 }
 
-export interface AssetStatus {
+interface AssetStatus {
   storageAvailable: boolean
   packageAvailable: boolean
   rebootRequired: boolean

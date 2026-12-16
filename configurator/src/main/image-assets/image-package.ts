@@ -22,7 +22,7 @@ import { t } from '@shared/ui-text'
 const HEADER_SIZE = 32
 const MANIFEST_ENTRY_SIZE = 64
 
-export const COMPRESSION_NONE = 0
+const COMPRESSION_NONE = 0
 export const COMPRESSION_DEFLATE = 1
 
 const FORMAT_CODES: Record<ImageColorFormat, number> = {
@@ -33,7 +33,7 @@ const FORMAT_CODES: Record<ImageColorFormat, number> = {
 
 const deflateRawAsync = promisify(deflateRaw)
 
-export interface ImageSource {
+interface ImageSource {
   name: string
   paths: string[]
   format: ImageColorFormat

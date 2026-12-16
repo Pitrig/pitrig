@@ -11,13 +11,13 @@ export const PART_SIDES = ['left', 'right'] as const
 export type PartSide = (typeof PART_SIDES)[number]
 export type PagePlace = PartSide | 'off'
 
-export interface TemplatePagePart {
+interface TemplatePagePart {
   id: string
   name: string
   page: SlotPageConfiguration
 }
 
-export interface TemplateAlertPart {
+interface TemplateAlertPart {
   id: string
   name: string
   pages: SlotPageConfiguration[]

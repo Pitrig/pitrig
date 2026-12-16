@@ -4,7 +4,7 @@ import type { SerialPort } from 'serialport'
 
 export type ResetKind = 'bridge' | 'usb_jtag'
 
-export function setLines(port: SerialPort, dtr: boolean, rts: boolean): Promise<void> {
+function setLines(port: SerialPort, dtr: boolean, rts: boolean): Promise<void> {
   return new Promise((resolve, reject) =>
     port.set({ dtr, rts }, (error) => (error ? reject(error) : resolve()))
   )

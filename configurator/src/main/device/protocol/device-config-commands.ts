@@ -84,7 +84,6 @@ export async function readStoredDeviceDocuments(
 }
 
 export async function applyDeviceConfiguration(
-  connection: ConnectionManager,
   owner: LinkOwner,
   json: string,
   documents?: ConfigurationDocumentId[]

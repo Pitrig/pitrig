@@ -1,5 +1,3 @@
-import { useEffect, useRef } from 'react'
-
 import type { LedSpriteConfiguration } from '@shared/configuration-schema'
 import {
   frameOf,
@@ -8,7 +6,8 @@ import {
   spriteGeometry,
   TRANSPARENT_INK
 } from '@shared/led-sprite'
-import { beginStroke, endStroke, paintPixel } from './sprite-document'
+import { paintPixel } from './sprite-document'
+import { useStroke } from './use-stroke'
 import { t } from '@shared/ui-text'
 
 const CELL = 22
@@ -49,22 +48,7 @@ export function SpriteCanvas({
   ink: number
   onion: boolean
 }): React.JSX.Element {
-  const painting = useRef(false)
-
-  useEffect(() => {
-    const stop = (): void => {
-      if (!painting.current) return
-      painting.current = false
-      endStroke()
-    }
-    window.addEventListener('pointerup', stop)
-    window.addEventListener('pointercancel', stop)
-    return () => {
-      window.removeEventListener('pointerup', stop)
-      window.removeEventListener('pointercancel', stop)
-      stop()
-    }
-  }, [])
+  const stroke = useStroke()
 
   const { width, height } = spriteGeometry(sprite)
   const digits = frameOf(sprite, frame)
@@ -79,9 +63,7 @@ export function SpriteCanvas({
     <div
       className="w-fit max-w-full overflow-auto rounded border border-white/10 bg-black/50 p-1"
       onPointerLeave={() => {
-        if (!painting.current) return
-        painting.current = false
-        endStroke()
+        stroke.end()
       }}
     >
       <div
@@ -107,13 +89,11 @@ export function SpriteCanvas({
                 className="relative rounded-sm ring-1 ring-inset ring-white/10 hover:ring-sky-400"
                 style={cellStyle(color)}
                 onPointerDown={() => {
-                  if (painting.current) endStroke()
-                  beginStroke()
-                  painting.current = true
+                  stroke.begin()
                   put(pixel)
                 }}
                 onPointerEnter={() => {
-                  if (painting.current) put(pixel)
+                  if (stroke.active()) put(pixel)
                 }}
               >
                 {color === undefined && ghost !== undefined ? (

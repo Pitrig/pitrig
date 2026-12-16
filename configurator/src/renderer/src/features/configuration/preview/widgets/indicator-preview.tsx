@@ -41,7 +41,7 @@ export function IndicatorPreview({
       blinkVisible &&
       fraction >= deviceFloat(segments[index]?.threshold ?? 0)
     if (lit) return cssColor(segments[index]?.color ?? '#00C853')
-    return unlitPainted ? (off as string) : undefined
+    return unlitPainted ? (off) : undefined
   }
 
   if ((configuration.shape ?? 'strip') === 'arc') {

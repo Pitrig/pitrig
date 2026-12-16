@@ -30,14 +30,14 @@ export class RomPortClosed extends Error {
   }
 }
 
-export interface CommandOptions {
+interface CommandOptions {
   check?: number
   timeoutMs?: number
   responseLength?: number
   ignoreStatus?: boolean
 }
 
-export interface RomReply {
+interface RomReply {
   value: number
   data: Buffer
 }

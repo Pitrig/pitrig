@@ -75,7 +75,7 @@ function formatSignedDigits(milliseconds: number): string {
 
 const SIGNED_TIME_FORMATS: ReadonlySet<string> = new Set(['signed_duration_ms', 'signed_digits_ms'])
 
-export function isSignedTimeFormat(format: string | undefined): boolean {
+function isSignedTimeFormat(format: string | undefined): boolean {
   return format !== undefined && SIGNED_TIME_FORMATS.has(format)
 }
 

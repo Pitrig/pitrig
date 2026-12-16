@@ -5,7 +5,7 @@ import {
 } from '@shared/configuration-schema'
 import { arrayOf } from '@shared/configuration-access'
 import { actionsFor } from '@shared/control-actions'
-import { BOARD_PROFILES, type DeviceConfiguration, type PitrigBoardId } from '@shared/device'
+import { BOARD_PROFILES, type DeviceConfiguration } from '@shared/device'
 import { slotChoicesOf, screenIdsOf } from '@/features/configuration/dashboard-editor'
 
 function applies(
@@ -28,7 +28,7 @@ export function carryControls(
   const before = previous.dashboard?.controls
   if (!before) return next
   const after: ControlsConfiguration = next.dashboard?.controls ?? {}
-  const display = Boolean(next.board && BOARD_PROFILES[next.board as PitrigBoardId]?.display)
+  const display = Boolean(next.board && BOARD_PROFILES[next.board]?.display)
   const actions = new Set<string>(actionsFor(display))
   const screens = new Set(screenIdsOf(next))
   const pages = new Map(slotChoicesOf(next).map((slot) => [slot.id, slot.pages]))

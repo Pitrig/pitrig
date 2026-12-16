@@ -13,7 +13,7 @@ export interface StructuralChange {
   other: boolean
 }
 
-export interface SettingsDiff {
+interface SettingsDiff {
   patches: TemplatePatch[]
   structural: StructuralChange
 }

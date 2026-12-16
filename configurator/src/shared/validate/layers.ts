@@ -62,7 +62,7 @@ export function findSharedLayerError(
     if (ids.has(id)) return t('validation.sharedLayers.duplicateId', { id: JSON.stringify(id) })
     if (screenIds.includes(id)) return t('validation.sharedLayers.idIsScreen', { id: JSON.stringify(id) })
     ids.add(id)
-    const screensError = findLayerScreensError(layer as SharedLayerConfiguration, id, screenIds, display)
+    const screensError = findLayerScreensError(layer, id, screenIds, display)
     if (screensError) return screensError
   }
   return undefined

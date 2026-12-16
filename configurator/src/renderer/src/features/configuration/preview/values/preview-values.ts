@@ -25,7 +25,7 @@ export function createPreviewValues(): PreviewValues {
   return valuesFrom(0, () => UNAVAILABLE, () => false, () => 0, undefined)
 }
 
-export function createLiveValues(revision: number): PreviewValues {
+function createLiveValues(revision: number): PreviewValues {
   return valuesFrom(revision, readLiveValue, telemetryIsLive, liveElapsedMs, liveRuleStates)
 }
 
@@ -208,7 +208,7 @@ export function alignmentAnchor(alignment: TextAlignment): {
   }
 }
 
-export interface CaptionGeometry {
+interface CaptionGeometry {
   x: number
   y: number
   gap?: Box

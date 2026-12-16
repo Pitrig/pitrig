@@ -12,7 +12,7 @@ import { useDeviceStore } from '@/features/device/device-store'
 import { useFirmwareUpdateStore } from './firmware-update-store'
 import { t } from '@shared/ui-text'
 
-export interface BoardUpdateOutcome {
+interface BoardUpdateOutcome {
   kind: 'success' | 'warning' | 'error'
   message: string
 }

@@ -52,7 +52,7 @@ function overlapsAcross(a: Placement, b: Placement, axis: 'x' | 'y'): boolean {
   return first.start < second.start + second.size && second.start < first.start + first.size
 }
 
-export interface EdgeMatch {
+interface EdgeMatch {
   value: number
   edge: SnapEdge
   distance: number
@@ -76,7 +76,7 @@ export function nearestEdge(
   return best
 }
 
-export interface Neighbours {
+interface Neighbours {
   before?: { id: string; box: Placement }
   after?: { id: string; box: Placement }
 }
@@ -119,7 +119,7 @@ export function knownGaps(box: Placement, field: SnapField, axis: 'x' | 'y'): nu
   return [...gaps]
 }
 
-export interface GapMatch {
+interface GapMatch {
   value: number
   distance: number
   gap: number

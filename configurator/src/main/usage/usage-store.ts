@@ -4,7 +4,7 @@ import { basename, dirname, join } from 'node:path'
 
 import { writeFileAtomic } from '../write-file-atomic'
 
-export interface UsageState {
+interface UsageState {
   install: string
   enabled: boolean
 }

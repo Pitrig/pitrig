@@ -7,9 +7,9 @@ import type { ConfigurationDocumentId } from '@shared/configuration-schema'
 import type { DeviceInfo } from '@shared/device'
 import { useDeviceStore } from '../device-store'
 
-export type SyncReason = 'connected' | 'board_changed'
+type SyncReason = 'connected' | 'board_changed'
 
-export interface SyncQuestion {
+interface SyncQuestion {
   key: string
   reason: SyncReason
   documents: ConfigurationDocumentId[]

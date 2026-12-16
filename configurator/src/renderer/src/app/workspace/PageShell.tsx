@@ -106,25 +106,6 @@ export function PageSection({
   )
 }
 
-export function ReadOnlyField({
-  label,
-  value,
-  title
-}: {
-  label: string
-  value: string
-  title?: string
-}): React.JSX.Element {
-  return (
-    <div className="grid gap-1">
-      <span className="text-muted-foreground">{label}</span>
-      <span className="truncate rounded-md border bg-muted/40 px-2 py-1.5" title={title ?? value}>
-        {value}
-      </span>
-    </div>
-  )
-}
-
 export function EmptyState({
   icon,
   title,

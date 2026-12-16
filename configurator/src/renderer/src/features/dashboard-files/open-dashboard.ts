@@ -10,7 +10,7 @@ import type { DashboardOpenReport, OpenedDashboard } from '@shared/dashboard-fil
 import { t } from '@shared/ui-text'
 import { useOpenReportStore } from './open-report-store'
 
-export interface OpenFeedback {
+interface OpenFeedback {
   kind: 'success' | 'error'
   message: string
 }
@@ -46,7 +46,7 @@ export function adoptOpenedDashboard(opened: OpenedDashboard, fileName: string):
   return feedback
 }
 
-export function describeOpened(opened: OpenedDashboard, scaled: boolean): string {
+function describeOpened(opened: OpenedDashboard, scaled: boolean): string {
   const parts = [t('share.open.opened', { name: opened.name }), ...describeAssets(opened.report)]
   if (scaled) parts.push(t('share.open.scaled'))
   parts.push(t('share.open.next'))

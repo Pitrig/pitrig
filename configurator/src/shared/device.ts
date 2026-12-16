@@ -99,7 +99,7 @@ export interface DisplayDescriptor {
   configurable: false
 }
 
-export interface LedDescriptor {
+interface LedDescriptor {
   outputs: number
   pins: readonly number[]
 }

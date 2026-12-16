@@ -14,7 +14,7 @@ const GEAR_STEP_MS = 700
 const RULE_STEP_MS = 1500
 const NUDGE = 0.001
 
-export interface PreviewDrive {
+interface PreviewDrive {
   valueText?: string
   watched?: number
   value?: number

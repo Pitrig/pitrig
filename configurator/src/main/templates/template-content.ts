@@ -7,8 +7,7 @@ import {
   type DashboardTemplateDocument,
   type TemplateDocument,
   type TemplateKind,
-  type TemplateSaveRequest,
-  type WidgetTemplateDocument
+  type TemplateSaveRequest
 } from '../../shared/templates'
 import {
   templateOf,
@@ -109,8 +108,4 @@ export function isDashboardDocument(
   document: TemplateDocument
 ): document is DashboardTemplateDocument {
   return document.format === TEMPLATE_FORMAT
-}
-
-export function isWidgetDocument(document: TemplateDocument): document is WidgetTemplateDocument {
-  return document.format === WIDGET_TEMPLATE_FORMAT
 }

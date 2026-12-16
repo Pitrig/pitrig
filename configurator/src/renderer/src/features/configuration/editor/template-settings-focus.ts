@@ -20,13 +20,11 @@ function show(
   history: { past: DeviceConfiguration[]; future: DeviceConfiguration[] }
 ): void {
   applying = true
-  useDeviceStore.setState({
+  useDeviceStore.getState().restoreHistory({
     draft,
-    hasLocalDraft: true,
     past: history.past,
     future: history.future,
-    editDepth: 0,
-    editRecorded: false
+    local: true
   })
   applying = false
 }

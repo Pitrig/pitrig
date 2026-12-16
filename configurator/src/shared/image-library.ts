@@ -59,7 +59,7 @@ export interface ImageLibraryIdRequest {
 
 export const EMPTY_IMAGE_LIBRARY: ImageLibrarySnapshot = { entries: [], installed: [], unreadable: 0 }
 
-export type ImageDeliveryBlocker =
+type ImageDeliveryBlocker =
   | 'no_storage'
   | 'unavailable'
   | 'board_only'

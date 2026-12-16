@@ -16,7 +16,7 @@ function channelsOf(color: RgbColor): number[] {
 function colorOf(channels: readonly number[]): RgbColor {
   const hex = (value: number): string =>
     Math.max(0, Math.min(255, value)).toString(16).padStart(2, '0')
-  return `#${channels.map(hex).join('')}` as RgbColor
+  return `#${channels.map(hex).join('')}`
 }
 
 function shade(color: RgbColor, map: (channel: number) => number): RgbColor {

@@ -29,7 +29,7 @@ export interface LinkPacket {
   at: number
 }
 
-export interface PluginListenerRequest {
+interface PluginListenerRequest {
   port: number
   simhubHost: string
   simhubPort: number

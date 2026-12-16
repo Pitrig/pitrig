@@ -33,7 +33,7 @@ export type WidgetSurface = ScreenConfiguration | SharedLayerConfiguration
 
 export type WidgetParent = WidgetSurface | ShapeWidgetConfiguration | SlotPageConfiguration
 
-export interface LayerOnScreen {
+interface LayerOnScreen {
   layer: SharedLayerConfiguration
   index: number
   x: number

@@ -12,8 +12,8 @@ import { t } from '@shared/ui-text'
 
 export const NO_TEMPLATES: TemplateLibrary = { dashboards: [], widgets: [], unreadable: 0 }
 
-export type TemplateDocumentState = 'loading' | 'failed' | DeviceConfiguration
-export type TemplateImagesState = 'loading' | 'none' | PreviewImages
+type TemplateDocumentState = 'loading' | 'failed' | DeviceConfiguration
+type TemplateImagesState = 'loading' | 'none' | PreviewImages
 
 interface TemplatesStore {
   library?: TemplateLibrary

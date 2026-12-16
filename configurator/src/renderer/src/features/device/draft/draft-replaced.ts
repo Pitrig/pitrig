@@ -3,7 +3,7 @@ import { t } from '@shared/ui-text'
 import { clearNotice, showNotice, type Notice } from '@/features/notices/notice-store'
 import { useDeviceStore } from '../device-store'
 
-export const DRAFT_REPLACED_SOURCE = 'draft-replaced'
+const DRAFT_REPLACED_SOURCE = 'draft-replaced'
 export const DRAFT_RESTORED_SOURCE = 'draft-restored'
 
 const watched = new Map<string, DeviceConfiguration | undefined>()

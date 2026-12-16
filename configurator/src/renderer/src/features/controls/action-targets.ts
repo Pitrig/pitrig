@@ -18,7 +18,7 @@ const SHOWN_BY: Readonly<Partial<Record<ControlAction, ControlAction>>> = {
   hold_page: 'show_page'
 }
 
-export function rowActionOf(action: ControlAction): ControlAction {
+function rowActionOf(action: ControlAction): ControlAction {
   return SHOWN_BY[action] ?? action
 }
 

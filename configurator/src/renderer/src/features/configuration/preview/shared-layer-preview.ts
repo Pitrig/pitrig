@@ -6,7 +6,7 @@ import { type PreviewLayer } from './canvas-geometry'
 import { flattenScreen } from './preview-layers'
 import { SCREEN_BACKGROUND } from './preview-theme'
 
-export interface CanvasSurface {
+interface CanvasSurface {
   surface: WidgetSurface | undefined
   background: string
   backdrop: PreviewLayer[]

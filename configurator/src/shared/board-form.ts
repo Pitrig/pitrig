@@ -9,7 +9,7 @@ import {
 type Rename = (value: string) => string
 type JsonObject = Record<string, unknown>
 
-export interface BoardFieldEntry {
+interface BoardFieldEntry {
   wire: string
   type: TelemetryCatalogEntry['type']
   derived?: 'bit' | 'column'
@@ -155,7 +155,7 @@ export function toBoardDocument(json: string, document: ConfigurationDocumentId)
   return JSON.stringify(value)
 }
 
-export function boardFormNames(holder: JsonObject): ReadonlyMap<string, string> | undefined {
+function boardFormNames(holder: JsonObject): ReadonlyMap<string, string> | undefined {
   if (!Array.isArray(holder.fields)) return undefined
   const names = new Map<string, string>()
   for (const field of holder.fields) {

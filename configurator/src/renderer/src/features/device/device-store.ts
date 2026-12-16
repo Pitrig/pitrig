@@ -60,7 +60,6 @@ interface DeviceStore {
     documents: readonly ConfigurationDocumentId[]
   ) => void
   markConfigurationReset: (configuration: DeviceConfiguration) => void
-  setDraftFileName: (fileName?: string) => void
   markDraftWritten: (written: DeviceConfiguration, fileName?: string) => void
   markLiveApplied: (
     configuration: DeviceConfiguration,
@@ -71,6 +70,14 @@ interface DeviceStore {
   endEdit: () => void
   undo: () => void
   redo: () => void
+  restoreHistory: (restored: RestoredHistory) => void
+}
+
+interface RestoredHistory {
+  draft: DeviceConfiguration | undefined
+  past: DeviceConfiguration[]
+  future: DeviceConfiguration[]
+  local?: boolean
 }
 
 function sameGenerations(left: DeviceInfo, right: DeviceInfo): boolean {
@@ -217,7 +224,6 @@ export const useDeviceStore = create<DeviceStore>((set, get) => ({
     }),
   markConfigurationReset: (configuration) =>
     set({ activeConfiguration: configuration, rebootRequired: true }),
-  setDraftFileName: (draftFileName) => set({ draftFileName }),
   markDraftWritten: (written, draftFileName) =>
     set({ draftFileName, savedDraft: written, savedBoard: undefined }),
   markLiveApplied: (configuration, documents) =>
@@ -242,7 +248,16 @@ export const useDeviceStore = create<DeviceStore>((set, get) => ({
   redo: () => {
     const step = stepHistory(get(), 'redo')
     if (step) takeStep(step)
-  }
+  },
+  restoreHistory: ({ draft, past, future, local }) =>
+    set({
+      draft,
+      ...(local ? { hasLocalDraft: true } : {}),
+      past,
+      future,
+      ...(local ? { editDepth: 0 } : {}),
+      editRecorded: false
+    })
 }))
 
 function takeStep({ change, settings }: NonNullable<ReturnType<typeof stepHistory>>): void {
@@ -260,4 +275,4 @@ function recordHistory(current: DeviceStore): Partial<DeviceStore> {
   }
 }
 
-export { draftText, formatConfiguration } from './draft/draft-text'
+export { formatConfiguration } from './draft/draft-text'

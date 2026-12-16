@@ -1,6 +1,6 @@
 export const MOVE_THRESHOLD_PX = 4
 
-export interface FrameView {
+interface FrameView {
   zoom: number
   panX: number
   panY: number
@@ -18,7 +18,7 @@ export interface PressFrame {
   startY: number
 }
 
-export interface TrackedPointer {
+interface TrackedPointer {
   frame: PressFrame
   x: number
   y: number

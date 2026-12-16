@@ -40,7 +40,7 @@ export interface TrackMapLook {
   fitRotation: boolean
 }
 
-export interface CarPaint {
+interface CarPaint {
   color: string
   opacity: number
 }

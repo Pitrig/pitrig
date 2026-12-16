@@ -6,14 +6,14 @@ import { scaleAxis, scaleWidgetFields } from './layout-transfer-fields'
 import { repairArcThickness, repairFrameInset } from './layout-transfer-repairs'
 import { t } from './ui-text'
 
-export interface DisplaySize {
+interface DisplaySize {
   width: number
   height: number
 }
 
 export type LayoutFit = 'contain' | 'stretch'
 
-export interface LayoutTransferTarget {
+interface LayoutTransferTarget {
   board: PitrigBoardId
   display?: DisplaySize
   fit?: LayoutFit
@@ -25,7 +25,7 @@ export interface Scale {
   min: number
 }
 
-export type LayoutTransferNoteKind =
+type LayoutTransferNoteKind =
   | 'image_resize_required'
   | 'field_clamped'
   | 'arc_thickness_reduced'

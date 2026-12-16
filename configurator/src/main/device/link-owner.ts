@@ -21,7 +21,7 @@ interface Waiting {
   readonly grant: () => void
 }
 
-export interface PollTurn {
+interface PollTurn {
   readonly yielding: boolean
 }
 

@@ -10,7 +10,7 @@ const DIAGNOSTICS_COMMAND = `${CONTROL_PREFIX}DIAG`
 const PRODUCT_BUILD_REPLY = `${CONTROL_PREFIX}ERR:unsupported`
 const PRODUCT_BUILD = 'This board runs a product build; flash a debug build for diagnostics.'
 
-export interface BenchPollHost {
+interface BenchPollHost {
   deviceService: DeviceService
   feed: TelemetryFeed
   onSample: (sample: BenchSample) => void

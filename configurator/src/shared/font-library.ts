@@ -12,11 +12,11 @@ export const FONT_LIBRARY_CHANGED_CHANNEL = 'font-library:changed' as const
 export const FONT_LIBRARY_FORMAT = 'pitrig-font-library' as const
 export const FONT_LIBRARY_FORMAT_VERSION = 1
 
-export type FontOrigin = 'bundled' | 'imported' | 'google'
+type FontOrigin = 'bundled' | 'imported' | 'google'
 
 export type FontVariant = string
 
-export interface FontVariantSource {
+interface FontVariantSource {
   family: string
   variant: FontVariant
 }
@@ -161,7 +161,7 @@ function hash6(value: string): string {
 
 export const FONT_PACKAGE_DATA_OFFSET = 4096
 
-export interface FontPackageFootprint {
+interface FontPackageFootprint {
   families: number
   bytes: number
 }

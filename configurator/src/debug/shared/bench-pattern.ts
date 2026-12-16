@@ -30,7 +30,7 @@ import { withLabelSets } from '@shared/value-labels'
 
 const GEAR_FIELD = 'transmission.gear_number'
 
-export interface BenchPatternOptions {
+interface BenchPatternOptions {
   board: BoardId
   pattern: BenchPatternId
   display: { width: number; height: number }

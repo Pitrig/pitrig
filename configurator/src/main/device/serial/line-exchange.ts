@@ -4,7 +4,7 @@ import type { SerialPort } from 'serialport'
 
 import { t } from '@shared/ui-text'
 
-export interface LineOutcome<T> {
+interface LineOutcome<T> {
   value?: T
   error?: Error
 }
@@ -15,7 +15,7 @@ export interface LineSend {
   arm: () => void
 }
 
-export interface LineExchangeOptions<T> {
+interface LineExchangeOptions<T> {
   timeoutMs: number
   bufferLimit: number
   consume: (lines: readonly string[]) => LineOutcome<T> | undefined

@@ -6,13 +6,13 @@ import { labelText } from '@shared/value-labels'
 import { useDeviceStore } from '@/features/device/device-store'
 import { layerName } from '../layers/layer-name'
 
-export const GEARS: readonly string[] = ['R', 'N', '1', '2', '3', '4', '5', '6', '7', '8', '9']
+const GEARS: readonly string[] = ['R', 'N', '1', '2', '3', '4', '5', '6', '7', '8', '9']
 
 const GEAR_BINDING = 'transmission.gear_number'
 const SWEEP_MS = 4000
 const SHOWN_NAMES = 2
 
-export type SimulatorKind = 'toggle' | 'slider' | 'gear'
+type SimulatorKind = 'toggle' | 'slider' | 'gear'
 
 export interface SimulatorControl {
   binding: string
@@ -110,7 +110,7 @@ export function simulatorControls(device: HardwareDeviceConfiguration): Simulato
   })
 }
 
-export function sweepValue(control: SimulatorControl, nowMs: number): number {
+function sweepValue(control: SimulatorControl, nowMs: number): number {
   const phase = (nowMs % SWEEP_MS) / SWEEP_MS
   return control.minimum + (control.maximum - control.minimum) * (1 - Math.abs(2 * phase - 1))
 }

@@ -65,7 +65,7 @@ export function actionLabel(action: WidgetAction | undefined): string {
 }
 
 
-export type DisplaySize = { width: number; height: number }
+type DisplaySize = { width: number; height: number }
 
 export type ResizeMode = 'nw' | 'n' | 'ne' | 'e' | 'se' | 's' | 'sw' | 'w'
 export type InteractionMode = 'move' | ResizeMode

@@ -12,7 +12,7 @@ import { writeFileAtomic } from '../write-file-atomic'
 import { isMissing } from './template-documents'
 import { t } from '@shared/ui-text'
 
-export type TemplateFileFormat = 'file' | 'legacy'
+type TemplateFileFormat = 'file' | 'legacy'
 
 export interface StoredTemplate {
   id: string

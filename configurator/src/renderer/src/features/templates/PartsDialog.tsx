@@ -38,7 +38,7 @@ function PartRow({
         aria-label={name}
         value={value}
         options={places.map((place) => ({ value: place, label: t(PLACE_LABELS[place]) }))}
-        onChange={(place) => onChange(place as PagePlace)}
+        onChange={(place) => onChange(place)}
       />
     </div>
   )

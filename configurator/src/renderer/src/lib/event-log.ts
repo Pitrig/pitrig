@@ -5,7 +5,7 @@ export interface EventLogEntry {
   data?: unknown
 }
 
-export interface EventLogSnapshot {
+interface EventLogSnapshot {
   entries: EventLogEntry[]
   omittedEntryCount: number
 }

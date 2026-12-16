@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 
 import { useDeviceStore } from '@/features/device/device-store'
 
-export interface GestureEdit {
+interface GestureEdit {
   startEdit: () => void
   finishEdit: () => void
 }

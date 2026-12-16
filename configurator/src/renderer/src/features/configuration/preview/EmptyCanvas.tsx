@@ -87,7 +87,7 @@ export function EmptyCanvas(): React.JSX.Element {
         </p>
       ) : (
         <BoardChoice
-          value={board as PitrigBoardId | ''}
+          value={board}
           onChange={(next) => {
             setOfflineBoard(next || undefined)
             setMessage(undefined)

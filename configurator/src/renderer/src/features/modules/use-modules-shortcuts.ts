@@ -5,7 +5,7 @@ import { isTextEntry } from '@/features/configuration/editor/keyboard'
 import { duplicateEffects, removeEffects } from './layers/layer-commands'
 import { useModulesStore } from './modules-store'
 
-export interface ShortcutScope {
+interface ShortcutScope {
   history: boolean
   layers: boolean
 }

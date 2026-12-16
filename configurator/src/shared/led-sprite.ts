@@ -8,12 +8,12 @@ import {
   type RgbColor
 } from './configuration-schema'
 
-export const TRANSPARENT_DIGIT = 'f'
+const TRANSPARENT_DIGIT = 'f'
 export const TRANSPARENT_INK = LED_PALETTE_SIZE - 1
 export const USABLE_PALETTE = LED_PALETTE_SIZE - 1
 export const SPRITE_DIGIT_BUDGET = LED_SPRITE_PIXEL_CAPACITY - 1
 
-export interface SpriteGeometry {
+interface SpriteGeometry {
   width: number
   height: number
   frames: number
@@ -27,7 +27,7 @@ export function spriteGeometry(sprite: LedSpriteConfiguration): SpriteGeometry {
   }
 }
 
-export function spriteArea(sprite: LedSpriteConfiguration): number {
+function spriteArea(sprite: LedSpriteConfiguration): number {
   const { width, height } = spriteGeometry(sprite)
   return Math.max(1, width * height)
 }
@@ -78,7 +78,7 @@ export function frameOf(sprite: LedSpriteConfiguration, frame: number): string {
   return pixelsOf(sprite).slice(frame * area, (frame + 1) * area)
 }
 
-export function blankFrame(area: number): string {
+function blankFrame(area: number): string {
   return TRANSPARENT_DIGIT.repeat(area)
 }
 

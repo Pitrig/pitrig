@@ -144,5 +144,5 @@ function evened(turn: number): number {
 
 export function wheel(turn: number): RgbColor {
   const channels = hueChannels(evened(turn))
-  return `#${channels.map((v) => v.toString(16).padStart(2, '0')).join('')}` as RgbColor
+  return `#${channels.map((v) => v.toString(16).padStart(2, '0')).join('')}`
 }

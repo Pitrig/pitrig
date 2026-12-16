@@ -15,7 +15,6 @@ export interface MatrixShape {
 
 export const OFF: RgbColor = '#000000'
 
-export const LED_EFFECT_DRAWS_PIXELS: ReadonlySet<string> = new Set(['sprite', 'text'])
 export const LED_EFFECT_NEEDS_PANEL: ReadonlySet<string> = new Set(['text'])
 export const LED_EFFECT_READS_VALUE: ReadonlySet<string> = new Set([
   'steps',
@@ -126,13 +125,13 @@ export function areaOf(
   }
 }
 
-export interface StripLayout {
+interface StripLayout {
   positions: readonly { x: number; y: number }[]
   width: number
   height: number
 }
 
-export interface SegmentBounds {
+interface SegmentBounds {
   start: number
   end: number
 }

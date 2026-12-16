@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 
-export type PreviewSource = 'auto' | 'simhub' | 'simulator'
+type PreviewSource = 'auto' | 'simhub' | 'simulator'
 
 export type TelemetryState = 'none' | 'idle' | 'game'
 

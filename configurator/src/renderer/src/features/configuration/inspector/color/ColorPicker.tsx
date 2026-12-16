@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { AlphaSlider, HueSlider, SaturationSquare, Swatch } from './color-picker-controls'
 import { parseHex, rgbToHsv, hsvToRgb, toHex, clamp, type Channels } from './color-math'
@@ -6,6 +6,7 @@ import { Pipette } from 'lucide-react'
 import { colorAlpha } from '@shared/color-alpha'
 import type { RgbColor } from '@shared/configuration-schema'
 import { dashboardPalette } from '../../dashboard-editor'
+import { usePopoverAnchor } from '@/components/ui/popover-anchor'
 import { useDeviceStore } from '@/features/device/device-store'
 import { t } from '@shared/ui-text'
 
@@ -19,7 +20,6 @@ declare global {
   }
 }
 
-const MARGIN = 6
 const WIDTH_PX = 232
 const NEEDED_PX = 300
 
@@ -34,10 +34,7 @@ export function ColorPicker({
   onChange: (value: RgbColor) => void
   onClose: () => void
 }): React.JSX.Element {
-  const trigger = useRef<HTMLButtonElement>(null)
-  const popover = useRef<HTMLDivElement>(null)
   const [open, setOpen] = useState(false)
-  const [anchor, setAnchor] = useState<{ left: number; top?: number; bottom?: number }>()
   const rgb = parseHex(value) ?? { r: 0, g: 0, b: 0 }
   const hsv = rgbToHsv(rgb)
   const [hue, setHue] = useState(hsv.h)
@@ -50,45 +47,11 @@ export function ColorPicker({
     closing.current = onClose
   })
 
-  useEffect(() => {
-    if (!open) return undefined
-    const place = (): void => {
-      const rect = trigger.current?.getBoundingClientRect()
-      if (!rect) return
-      const below = window.innerHeight - rect.bottom - MARGIN * 2
-      const upward = below < NEEDED_PX && rect.top > below
-      setAnchor({
-        left: Math.max(MARGIN, Math.min(rect.left, window.innerWidth - WIDTH_PX - MARGIN)),
-        top: upward ? undefined : rect.bottom + MARGIN,
-        bottom: upward ? window.innerHeight - rect.top + MARGIN : undefined
-      })
-    }
-    const close = (): void => {
-      setOpen(false)
-      closing.current()
-    }
-    const away = (event: PointerEvent): void => {
-      const target = event.target as Node | null
-      if (popover.current?.contains(target) || trigger.current?.contains(target)) return
-      close()
-    }
-    const key = (event: KeyboardEvent): void => {
-      if (event.key !== 'Escape') return
-      event.stopPropagation()
-      close()
-    }
-    place()
-    window.addEventListener('scroll', place, true)
-    window.addEventListener('resize', place)
-    window.addEventListener('pointerdown', away, true)
-    window.addEventListener('keydown', key, true)
-    return () => {
-      window.removeEventListener('scroll', place, true)
-      window.removeEventListener('resize', place)
-      window.removeEventListener('pointerdown', away, true)
-      window.removeEventListener('keydown', key, true)
-    }
-  }, [open])
+  const dismiss = useCallback(() => {
+    setOpen(false)
+    closing.current()
+  }, [])
+  const { trigger, popover, anchor } = usePopoverAnchor(open, WIDTH_PX, dismiss, NEEDED_PX, true)
 
   return (
     <>

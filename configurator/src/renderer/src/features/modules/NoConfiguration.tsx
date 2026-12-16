@@ -19,7 +19,7 @@ export function NoConfiguration(): React.JSX.Element {
   const setOfflineBoard = useDeviceStore((state) => state.setOfflineBoard)
   const [message, setMessage] = useState<string>()
   const board = session?.info.boardId ?? offlineBoard ?? ''
-  const pins = board ? (BOARD_PROFILES[board as PitrigBoardId]?.led.pins ?? []) : []
+  const pins = board ? (BOARD_PROFILES[board]?.led.pins ?? []) : []
 
   return (
     <PageSection
@@ -37,7 +37,7 @@ export function NoConfiguration(): React.JSX.Element {
             </p>
           ) : (
             <BoardChoice
-              value={board as PitrigBoardId | ''}
+              value={board}
               onChange={(next) => {
                 setOfflineBoard(next || undefined)
                 setMessage(undefined)

@@ -20,7 +20,7 @@ const brotliCompressAsync = promisify(brotliCompress)
 const brotliDecompressAsync = promisify(brotliDecompress)
 const inflateRawAsync = promisify(inflateRaw)
 
-export interface BlobRecord {
+interface BlobRecord {
   offset: number
   length: number
   codec: Codec

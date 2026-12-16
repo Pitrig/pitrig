@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 
-export interface ConfirmRequest {
+interface ConfirmRequest {
   id: number
   message: string
   danger: boolean

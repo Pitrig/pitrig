@@ -10,7 +10,7 @@ export const DEFAULT_INSPECTOR_WIDTH_PX = 352
 
 export const MINIMUM_LAYERS_HEIGHT_PX = 120
 export const MAXIMUM_LAYERS_HEIGHT_PX = 720
-export const AUTOMATIC_LAYERS_HEIGHT = 0
+const AUTOMATIC_LAYERS_HEIGHT = 0
 
 export type TemplateSort = 'size' | 'name'
 

@@ -1,7 +1,7 @@
 import { WIDGET_DEFAULTS } from '@shared/configuration-schema'
 import type { RingCentering } from '@shared/configuration-schema'
 
-export interface Ring {
+interface Ring {
   radius: number
   centerX: number
   centerY: number
@@ -55,7 +55,7 @@ function insideSector(startDegrees: number, sectorDegrees: number, degrees: numb
   return travelled <= sectorDegrees
 }
 
-export function figureOffset(
+function figureOffset(
   startDegrees: number,
   sectorDegrees: number,
   radius: number,
@@ -79,7 +79,7 @@ export function figureOffset(
   }
 }
 
-export interface ArcSlice {
+interface ArcSlice {
   start: number
   sweep: number
 }

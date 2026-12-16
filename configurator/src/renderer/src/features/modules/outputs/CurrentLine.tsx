@@ -2,7 +2,7 @@ import { Button } from '@/components/ui/button'
 import { t, UI_LANGUAGE } from '@shared/ui-text'
 import { mutateDevice } from '../modules-document'
 
-export const MILLIAMPS_PER_LAMP = 60
+const MILLIAMPS_PER_LAMP = 60
 const USB_LIMIT_MA = 500
 const AMPS = new Intl.NumberFormat(UI_LANGUAGE, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 

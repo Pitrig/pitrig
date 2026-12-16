@@ -17,7 +17,7 @@ export interface FirmwareChangeRelease {
   changes: FirmwareChange[]
 }
 
-export const DISPLAY_BOARDS: readonly PitrigBoardId[] = [
+const DISPLAY_BOARDS: readonly PitrigBoardId[] = [
   't_display_s3',
   'guition_esp32_4848s040',
   'guition_jc1060p470c'

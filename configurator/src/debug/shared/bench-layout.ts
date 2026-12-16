@@ -6,7 +6,7 @@ import type {
   WidgetTitleStyle
 } from '@shared/configuration-schema'
 
-export interface BenchBox {
+interface BenchBox {
   width: number
   height: number
 }

@@ -2,7 +2,7 @@ import { allWidgetsOf } from './configuration-access'
 import type { ApplicationConfiguration, FontSpec } from './configuration-schema'
 import { documentFonts } from './document-fonts'
 
-export interface AssetRenames {
+interface AssetRenames {
   images: ReadonlyMap<string, string>
   fonts: ReadonlyMap<string, string>
 }

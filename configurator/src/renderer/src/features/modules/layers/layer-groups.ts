@@ -20,7 +20,7 @@ function categoryOfBinding(binding: string | undefined): Category | undefined {
   return entry ? { key: entry.category, label: entry.categoryLabel } : undefined
 }
 
-export function categoryOf(effect: LedEffect): Category {
+function categoryOf(effect: LedEffect): Category {
   const gate = effect.gate ?? 'always'
   if (gate === 'telemetry_idle') {
     return { key: 'telemetry_idle', label: t('modules.layerGroups.whenTelemetryStops') }

@@ -2,7 +2,7 @@ import { nativeImage } from 'electron'
 
 import { imageAssetBytes, type ImageColorFormat } from '../../shared/image-assets'
 
-export interface ImagePlanes {
+interface ImagePlanes {
   format: ImageColorFormat
   width: number
   height: number
@@ -35,7 +35,7 @@ export function planesFromBitmap(
   return planes
 }
 
-export function bitmapFromPlanes(image: ImagePlanes): Buffer {
+function bitmapFromPlanes(image: ImagePlanes): Buffer {
   const pixels = image.width * image.height
   const frames = Math.max(1, image.frameCount)
   const colorBytes = image.format === 'alpha8' ? 0 : pixels * 2

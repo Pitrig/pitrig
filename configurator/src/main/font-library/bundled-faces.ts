@@ -10,7 +10,7 @@ import titilliumWebBold from './bundled/titillium-web_bold.ttf?asset'
 
 import type { FontVariant } from '../../shared/font-library'
 
-export interface BundledFace {
+interface BundledFace {
   id: string
   name: string
   category: string

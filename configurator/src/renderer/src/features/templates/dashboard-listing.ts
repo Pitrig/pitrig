@@ -34,7 +34,7 @@ export function listedDashboards(
     })
 }
 
-export function sameDisplay(left: string, right: string): boolean {
+function sameDisplay(left: string, right: string): boolean {
   const first = BOARD_PROFILES[left as PitrigBoardId]?.display
   const second = BOARD_PROFILES[right as PitrigBoardId]?.display
   return Boolean(first && second && first.width === second.width && first.height === second.height)

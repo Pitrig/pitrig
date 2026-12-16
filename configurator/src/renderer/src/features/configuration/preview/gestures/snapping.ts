@@ -12,8 +12,6 @@ import {
   type SnapEdge
 } from './snap-lines'
 
-export type { SnapEdge } from './snap-lines'
-
 export interface SnapField {
   siblings: readonly { id: string; box: Placement }[]
   bounds: Placement
@@ -104,7 +102,7 @@ function resolveAxis(
   if (preferences.mode === 'none') {
     return { start: Math.round(raw), gaps: measureGaps(at(raw), field, axis, false), highlighted: [] }
   }
-  if (preferences.mode === 'all' && preferences.widgets) {
+  if (preferences.widgets) {
     const edge = nearestEdge(raw, [0, size / 2, size], edges, preferences.tolerance)
     if (edge) {
       const placed = at(edge.value)
@@ -116,7 +114,7 @@ function resolveAxis(
       }
     }
   }
-  if (preferences.mode === 'all' && preferences.spacing) {
+  if (preferences.spacing) {
     const gap = nearestGap(raw, size, moving, field, axis, preferences.tolerance)
     if (gap) {
       const placed = at(gap.value)
@@ -190,7 +188,7 @@ export function snapPoint(
   const highlighted: string[] = []
   const resolve = (value: number, axis: 'x' | 'y'): number => {
     if (preferences.mode === 'none') return Math.round(value)
-    if (preferences.mode === 'all' && preferences.widgets) {
+    if (preferences.widgets) {
       const match = nearestEdge(value, [0], edges[axis], preferences.tolerance)
       if (match) {
         const dot = { x: point.x, y: point.y, width: 0, height: 0 }

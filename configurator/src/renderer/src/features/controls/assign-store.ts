@@ -15,7 +15,7 @@ export interface Clash {
   position?: number
 }
 
-export interface Guide {
+interface Guide {
   targets: ActionTarget[]
   at: number
 }

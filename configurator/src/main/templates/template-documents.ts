@@ -121,7 +121,7 @@ export function parseWidgetTemplateDocument(value: unknown): WidgetTemplateDocum
   }
 }
 
-export function widgetSummary(id: string, document: TemplateDocument): WidgetTemplateSummary {
+function widgetSummary(id: string, document: TemplateDocument): WidgetTemplateSummary {
   if (document.format !== WIDGET_TEMPLATE_FORMAT) {
     throw new Error(t('templates.templateDocuments.thatTemplateIsNotA'))
   }

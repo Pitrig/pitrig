@@ -1,4 +1,4 @@
-export type AssetUploadStage =
+type AssetUploadStage =
   | 'reading'
   | 'building'
   | 'erasing'

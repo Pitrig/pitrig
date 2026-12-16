@@ -4,7 +4,7 @@ import { t } from '@shared/ui-text'
 
 const FACTORY_BOARD_LITERAL = /\{"board":"([a-z0-9_]+)"/g
 
-export function imageBoards(image: Buffer): ReadonlySet<string> {
+function imageBoards(image: Buffer): ReadonlySet<string> {
   const boards = new Set<string>()
   for (const [, board] of image.toString('latin1').matchAll(FACTORY_BOARD_LITERAL)) {
     if (board) boards.add(board)

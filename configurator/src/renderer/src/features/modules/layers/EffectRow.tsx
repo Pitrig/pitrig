@@ -11,7 +11,7 @@ import { LayerThumb } from './LayerThumb'
 
 const ICON_BUTTON = 'flex size-7 items-center justify-center rounded text-muted-foreground hover:bg-white/5 disabled:opacity-30'
 
-export interface EffectRowProps {
+interface EffectRowProps {
   device: HardwareDeviceConfiguration
   effect: LedEffect
   index: number

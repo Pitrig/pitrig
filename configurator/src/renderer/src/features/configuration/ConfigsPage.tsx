@@ -98,7 +98,7 @@ export function ConfigsPage(): React.JSX.Element {
               title={targetBoard ? undefined : t('dashboard.configsPage.pickABoardFirst')}
               onClick={() => {
                 if (!targetBoard) return
-                void act(() => createConfiguration(targetBoard as PitrigBoardId))
+                void act(() => createConfiguration(targetBoard))
               }}
             >
               {t('dashboard.configsPage.new')}</Button>

@@ -20,7 +20,7 @@ export const SYNC_PAYLOAD = Buffer.concat([
   Buffer.alloc(32, 0x55)
 ])
 
-export interface RomResponse {
+interface RomResponse {
   op: number
   value: number
   data: Buffer

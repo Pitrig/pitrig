@@ -3,7 +3,7 @@ import type { ConfigurationDocumentId } from './configuration-schema'
 export const SAVE_TO_BOARD_CHANNEL = 'save:to-board' as const
 export const SAVE_PROGRESS_CHANNEL = 'save:progress' as const
 
-export type SaveStage =
+type SaveStage =
   | 'checking'
   | 'preparing'
   | 'building'
@@ -26,7 +26,7 @@ export interface SaveToBoardRequest {
   documents?: ConfigurationDocumentId[]
 }
 
-export interface SaveToBoardValue {
+interface SaveToBoardValue {
   configuration: unknown
   documents: ConfigurationDocumentId[]
   fontsUploaded: boolean
@@ -37,7 +37,7 @@ export interface SaveToBoardValue {
   applyFailed?: string
 }
 
-export interface UnresolvedFontsError {
+interface UnresolvedFontsError {
   code: 'fonts_unresolved'
   message: string
   families: string[]

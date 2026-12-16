@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 
 const MARGIN = 6
 
-export interface PopoverAnchor {
+interface PopoverAnchor {
   left: number
   top?: number
   bottom?: number
@@ -13,7 +13,8 @@ export function usePopoverAnchor(
   open: boolean,
   width: number,
   dismiss: () => void,
-  height?: number
+  height?: number,
+  aboveFromTriggerTop = false
 ): {
   trigger: React.RefObject<HTMLButtonElement | null>
   popover: React.RefObject<HTMLDivElement | null>
@@ -29,7 +30,7 @@ export function usePopoverAnchor(
       const rect = trigger.current?.getBoundingClientRect()
       if (!rect) return
       const below = window.innerHeight - rect.bottom - MARGIN * 2
-      const above = rect.top - MARGIN * 2
+      const above = aboveFromTriggerTop ? rect.top : rect.top - MARGIN * 2
       const upward = (height === undefined || below < height) && above > below
       setAnchor({
         left: Math.max(MARGIN, Math.min(rect.left, window.innerWidth - width - MARGIN)),
@@ -59,7 +60,7 @@ export function usePopoverAnchor(
       window.removeEventListener('pointerdown', away, true)
       window.removeEventListener('keydown', key, true)
     }
-  }, [open, width, dismiss, height])
+  }, [open, width, dismiss, height, aboveFromTriggerTop])
 
   return { trigger, popover, anchor }
 }

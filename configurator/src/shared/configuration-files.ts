@@ -18,7 +18,7 @@ export interface ConfigurationFileSaveValue {
   fileName?: string
 }
 
-export interface ConfigurationFileError {
+interface ConfigurationFileError {
   code: 'invalid_configuration' | 'read_failed' | 'write_failed'
   message: string
 }

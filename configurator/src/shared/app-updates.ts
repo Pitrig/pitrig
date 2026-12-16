@@ -16,7 +16,7 @@ export const UPDATES_STATUS_CHANNEL = 'updates:status' as const
 
 export const SIMHUB_MINIMUM_VERSION = '9.12.4'
 
-export type AppUpdateState =
+type AppUpdateState =
   | 'idle'
   | 'checking'
   | 'current'
@@ -71,7 +71,7 @@ export interface InstallPluginRequest {
   closeSimHub: boolean
 }
 
-export type InstallPluginOutcome = 'installed' | 'simhub_running' | 'failed'
+type InstallPluginOutcome = 'installed' | 'simhub_running' | 'failed'
 
 export interface InstallPluginResult {
   outcome: InstallPluginOutcome

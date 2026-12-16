@@ -4,7 +4,7 @@ import { t } from './ui-text'
 
 export const MAXIMUM_TRANSFORM_DECIMALS = 4
 
-export interface UnitPreset {
+interface UnitPreset {
   label: string
   units: readonly string[]
   bindings?: readonly string[]

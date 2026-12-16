@@ -4,7 +4,7 @@ import type { ConfigurationDocumentState, DeviceConnection, DeviceSession } from
 import { t } from '@shared/ui-text'
 import { describeBootFailures, describeLastBoot } from './device-health'
 
-export interface SupportRow {
+interface SupportRow {
   label: string
   value: string
 }

@@ -1,9 +1,8 @@
-import { useEffect, useRef } from 'react'
-
 import type { LedSpriteConfiguration } from '@shared/configuration-schema'
 import { frameOf, inkAt, inkColor, spriteGeometry } from '@shared/led-sprite'
 import { t } from '@shared/ui-text'
-import { beginStroke, endStroke, paintPixel } from './sprite-document'
+import { paintPixel } from './sprite-document'
+import { useStroke } from './use-stroke'
 
 const CLEAR =
   'linear-gradient(45deg,#ffffff1a 25%,transparent 25%,transparent 75%,#ffffff1a 75%),linear-gradient(45deg,#ffffff1a 25%,transparent 25%,transparent 75%,#ffffff1a 75%)'
@@ -27,22 +26,7 @@ export function StripTimeline({
   ink: number
   onSelect: (frame: number) => void
 }): React.JSX.Element {
-  const painting = useRef(false)
-
-  useEffect(() => {
-    const stop = (): void => {
-      if (!painting.current) return
-      painting.current = false
-      endStroke()
-    }
-    window.addEventListener('pointerup', stop)
-    window.addEventListener('pointercancel', stop)
-    return () => {
-      window.removeEventListener('pointerup', stop)
-      window.removeEventListener('pointercancel', stop)
-      stop()
-    }
-  }, [])
+  const stroke = useStroke()
 
   const { width, frames } = spriteGeometry(sprite)
   const cell = cellSize(width)
@@ -81,14 +65,12 @@ export function StripTimeline({
                     backgroundSize: color === undefined ? `${cell / 2}px ${cell / 2}px` : undefined
                   }}
                   onPointerDown={() => {
-                    if (painting.current) endStroke()
-                    beginStroke()
-                    painting.current = true
+                    stroke.begin()
                     onSelect(row)
                     put(row, lamp)
                   }}
                   onPointerEnter={() => {
-                    if (painting.current) put(row, lamp)
+                    if (stroke.active()) put(row, lamp)
                   }}
                 />
               )

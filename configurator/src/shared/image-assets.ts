@@ -5,7 +5,7 @@ export const IMAGE_CLEAR_CHANNEL = 'image-assets:clear' as const
 export const MAXIMUM_IMAGES = 32
 export const MAXIMUM_IMAGE_PACKAGE_SIZE = 7 * 1024 * 1024
 export const IMAGE_PACKAGE_DATA_OFFSET = 4096
-export const IMAGE_PACKAGE_ALIGNMENT = 64
+const IMAGE_PACKAGE_ALIGNMENT = 64
 export const MAXIMUM_IMAGE_DIMENSION = 2048
 export const IMAGE_ID_PATTERN = /^[a-z0-9_-]{1,31}$/
 export { MAXIMUM_SPRITE_FRAMES } from './configuration-schema'

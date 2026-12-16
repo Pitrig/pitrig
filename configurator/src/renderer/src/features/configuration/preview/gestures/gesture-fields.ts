@@ -49,7 +49,7 @@ export function snapField(
   }
 }
 
-export function unlockedVisible(context: CanvasContext, id: string): boolean {
+function unlockedVisible(context: CanvasContext, id: string): boolean {
   return !context.locked[id] && !context.hidden[id]
 }
 

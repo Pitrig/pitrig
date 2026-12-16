@@ -19,7 +19,7 @@ export interface ReleaseAsset {
   sha256?: string
 }
 
-export interface Release {
+interface Release {
   version: string
   assets: ReleaseAsset[]
 }

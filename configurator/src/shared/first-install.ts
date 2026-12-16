@@ -7,7 +7,7 @@ export const FIRST_INSTALL_PROGRESS_CHANNEL = 'first-install:progress' as const
 
 export type InstallChip = 'esp32s3' | 'esp32p4'
 
-export interface BoardInstallProfile {
+interface BoardInstallProfile {
   chip: InstallChip
   release: string
   link: 'native_usb' | 'uart'

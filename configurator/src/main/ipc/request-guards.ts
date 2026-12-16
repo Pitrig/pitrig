@@ -202,7 +202,7 @@ export function isBoardUpdateRequest(value: unknown): value is BoardUpdateReques
   return sourceId === undefined || isFirmwareUploadRequest({ sourceId })
 }
 
-export function isFirmwareUploadRequest(value: unknown): value is FirmwareUploadRequest {
+function isFirmwareUploadRequest(value: unknown): value is FirmwareUploadRequest {
   if (!value || typeof value !== 'object') return false
   const request = value as Partial<FirmwareUploadRequest>
   return (

@@ -107,7 +107,7 @@ export class DeviceService {
     json: string,
     documents?: ConfigurationDocumentId[]
   ): Promise<DeviceResult<DeviceConfigurationApplyResult>> {
-    return applyDeviceConfiguration(this.connection, this.owner, json, documents)
+    return applyDeviceConfiguration(this.owner, json, documents)
   }
 
   async validateConfiguration(

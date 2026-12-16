@@ -1,8 +1,8 @@
 import type { InstallChip } from '../../../shared/first-install'
 
-export type RegisterReader = (address: number) => Promise<number>
+type RegisterReader = (address: number) => Promise<number>
 
-export interface WatchdogRegisters {
+interface WatchdogRegisters {
   config: number
   protect: number
   key: number

@@ -32,7 +32,7 @@ export interface DashboardShareSaveValue {
   missingFonts?: string[]
 }
 
-export interface RenamedAsset {
+interface RenamedAsset {
   from: string
   to: string
 }

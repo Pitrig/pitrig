@@ -40,7 +40,7 @@ export const TRACK_MAP_ROLES = {
 
 export type TrackPoint = readonly [number, number]
 
-export interface TrackPitLane {
+interface TrackPitLane {
   from: number
   to: number
   points: readonly TrackPoint[]
@@ -61,7 +61,7 @@ export interface TrackMapCar {
   cls: number
 }
 
-export interface OutlinePiece {
+interface OutlinePiece {
   index: number
   count: number
   id: string
@@ -162,7 +162,7 @@ function readHeader(reader: DigitReader): OutlineHeader | undefined {
   return fits ? header : undefined
 }
 
-export function decodeOutlineBody(id: string, body: string): TrackOutline | undefined {
+function decodeOutlineBody(id: string, body: string): TrackOutline | undefined {
   if (!checkDigitsMatch(body)) return undefined
   const reader = new DigitReader(body.slice(0, body.length - CHECK_DIGITS))
   const header = readHeader(reader)
@@ -187,7 +187,7 @@ export function decodeOutlineBody(id: string, body: string): TrackOutline | unde
   }
 }
 
-export function parseOutlinePiece(text: string): OutlinePiece | undefined {
+function parseOutlinePiece(text: string): OutlinePiece | undefined {
   if (text.length <= PIECE_HEADER_DIGITS) return undefined
   const index = digitValue(text, 0)
   const count = digitValue(text, 1)
