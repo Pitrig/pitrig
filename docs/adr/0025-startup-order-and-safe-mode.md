@@ -70,7 +70,8 @@ created before them, which read on the panel as the dashboard flashing through
 mid-boot. The cover is deleted in one frame when the dashboard is ready — the
 finished screen is the first thing drawn after it, with nothing dissolving over
 a half-drawn dashboard. It is held for at least two seconds so a fast board does not flash
-it, and a configuration that draws nothing — or one whose composition failed —
+it; a one-shot LVGL timer takes it down when that time is up, so startup finishes and the
+write gate opens without waiting for it. A configuration that draws nothing — or one whose composition failed —
 keeps it instead of showing an empty screen; the first applied document that
 does draw something takes it down without waiting. "Draws something" is **any**
 screen with a widget or a background of its own, not only the first, and it is
