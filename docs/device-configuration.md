@@ -452,8 +452,7 @@ external RAM at startup, so a save also stops when the fonts and images the
 board would hold pass what it can hold and more than it holds now. What it can
 hold is the `psram_free` of `@PR:INFO`, plus the fonts and images it holds, less
 512 KB; a board that sends no `psram_free`, or owes a restart, uses the
-`assetMemoryBytes` measured for its board instead; only the ESP32-4848S040 and
-the JC1060P470C have a figure so far.
+`assetMemoryBytes` measured for its board instead. The DevKitC-1 has no figure.
 Firmware checks fonts and images alike before it lets a configuration replace
 the running dashboard.
 

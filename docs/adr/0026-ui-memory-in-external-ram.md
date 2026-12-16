@@ -189,8 +189,8 @@ pass `assetMemoryBytes` in the board profile and more than it holds now: the
 lowest free external RAM with the board's own dashboard, plus the fonts and
 images that dashboard holds, less a margin for the glyph caches and objects of a
 heavier one. On the ESP32-4848S040 that is 2,367 + 400 − about 590 = 2,175 KB;
-the JC1060P470C's lowest was 22.5 MB and its figure is 20 MB; the other boards
-have none yet. Firmware 0.4.1 has about 380 KB less free, so a 4848 still on it
+the JC1060P470C's lowest was 22.5 MB and its figure is 20 MB; the T-Display-S3's
+is below, and the DevKitC-1, with no display, has none. Firmware 0.4.1 has about 380 KB less free, so a 4848 still on it
 keeps a margin of about 200 KB.
 
 Firmware after 0.6.0 reports, once composed, `psram_free` in `@PR:INFO`, and the check
@@ -199,7 +199,10 @@ The margin covers the largest gap measured on 2026-12-16: on the JC1060P470C
 the startup peak is 323 KB below `psram_free` and the largest free block 433 KB
 below it after every field is fed; on the T-Display-S3 a heavier dashboard
 takes 57 KB and the largest block is 128 KB below. The image buffer must be one
-block, so the margin keeps the larger gap with about 80 KB to spare.
+block, so the margin keeps the larger gap with about 80 KB to spare. The
+T-Display-S3's figure, used without `psram_free`, is 5 MB: 5,627 KB lowest
+with the lilygo-lap dashboard, about 290 KB of fonts and images, less the
+margin, rounded down.
 
 What the pools do not buy is a screen filled to 255. Widgets spread across four
 screens are free while three of them are not shown, but every object on the

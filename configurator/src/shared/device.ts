@@ -116,6 +116,7 @@ export interface BoardProfile {
 export const BOARD_PROFILES: Record<PitrigBoardId, BoardProfile> = {
   t_display_s3: {
     display: { width: 320, height: 170, configurable: false },
+    assetMemoryBytes: 5 * 1_024 * 1_024,
     transports: { uart: true, nativeUsbCdc: true },
     led: { outputs: 4, pins: [1, 2, 10, 11, 12, 13, 16, 17, 18, 21] },
     keys: 2
