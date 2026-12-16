@@ -145,7 +145,12 @@ waited for scan-out, so it is unchanged.
   (see the amendment below), partial strips as the opt-out
   (`sdkconfig.defaults.render-partial`), and direct mode for a build that
   trades frame rate for rendering straight into the panel's PSRAM buffers. The
-  tear-free builds skip the navigation controller's transition switching.
+  driver reports the mode in its `driver::Configuration`, and the dashboard
+  reads what follows from it through `display::composition()`: the tear-free
+  builds skip the navigation controller's transition switching, and in the
+  strip-composed mode a text widget redraws its whole width, which costs
+  nothing there because each strip is copied as whole rows. The 4848S040's RGB
+  strips take neither branch.
 - Full-screen mode, which repainted the whole frame into PSRAM every frame, is
   removed and is not to be brought back. Even with a third panel frame buffer,
   the 512 KB L2 cache and two draw units it stayed 2-3x behind partial on every

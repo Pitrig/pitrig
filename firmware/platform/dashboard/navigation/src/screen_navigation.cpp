@@ -2,9 +2,9 @@
 
 #include <cstdint>
 
+#include "display.hpp"
 #include "esp_lvgl_port.h"
 #include "lvgl.h"
-#include "pitrig_features.hpp"
 #include "screen_loop.hpp"
 
 namespace pitrig::dashboard::navigation {
@@ -166,7 +166,7 @@ void Controller::on_action(lv_event_t* const event) {
 }
 
 void Controller::begin_tear_free() {
-  if (display_ == nullptr || PITRIG_DISPLAY_RENDER_TEAR_FREE != 0) {
+  if (display_ == nullptr || display::composition(display_).tear_free) {
     return;
   }
   if (lvgl_port_disp_set_tear_free(display_, true) == ESP_OK) {
@@ -175,7 +175,7 @@ void Controller::begin_tear_free() {
 }
 
 void Controller::end_tear_free() {
-  if (display_ != nullptr && PITRIG_DISPLAY_RENDER_TEAR_FREE == 0) {
+  if (display_ != nullptr && !display::composition(display_).tear_free) {
     (void)lvgl_port_disp_set_tear_free(display_, false);
   }
   sync_phase_ = SyncPhase::idle;

@@ -75,8 +75,9 @@ and the wakes that drew nothing, over `@PR:DIAG`.
 Everything lives in the last `esp_lvgl_port` patch of the stack,
 `esp-lvgl-port-2.8.0-burst-scheduled-frames.patch`, and two product hooks: the dashboard
 composition notes every telemetry value before its busy gate, and the render trigger no longer
-wakes LVGL under the option. Off, the builds compile the same code they did, except the frame
-cost measurement, which is a correction rather than a choice.
+wakes LVGL under the option, which it reads as `burst_scheduled` from
+`display::composition()`. Off, the builds behave as they did, except the frame cost
+measurement, which is a correction rather than a choice.
 
 ## Consequences
 

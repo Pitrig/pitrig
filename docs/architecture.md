@@ -638,6 +638,13 @@ ahead of the next frame. The display component owns that state because it owns
 the LVGL lifecycle; rendering pace stays a property of the display, not of the
 telemetry rate.
 
+What the dashboard must know about how frames reach the panel it reads from
+`display::composition()`: whether damage is copied as whole rows, whether every
+frame is already tear-free, and whether frames start from the telemetry burst
+instead of the render trigger's wake. The display component derives them from
+the `driver::Configuration` the board's driver returned, and the last one also
+from the port's vsync-lock option, so no widget reads a board's Kconfig.
+
 Long-running work must execute in dedicated tasks.
 
 Blocking operations should be avoided.

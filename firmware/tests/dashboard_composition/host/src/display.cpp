@@ -19,4 +19,6 @@ bool rendering_in_progress() { return false; }
 
 void restart_frame_mode_choice(lv_display_t*) {}
 
+Composition composition(lv_display_t*) { return {}; }
+
 }

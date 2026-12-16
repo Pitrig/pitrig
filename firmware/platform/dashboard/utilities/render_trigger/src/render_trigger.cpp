@@ -1,5 +1,6 @@
 #include "render_trigger.hpp"
 
+#include "display.hpp"
 #include "esp_lvgl_port.h"
 #include "esp_task_wdt.h"
 #include "pitrig_features.hpp"
@@ -46,11 +47,13 @@ void Trigger::process() {
     if (!lvgl_port_lock(kLockTimeoutMs)) {
       continue;
     }
+    bool wake_display = false;
     if (render) {
       handler_(context_);
+      wake_display = !display::composition(lv_display_get_default()).burst_scheduled;
     }
     lvgl_port_unlock();
-    if (render && PITRIG_DISPLAY_VSYNC_LOCK == 0) {
+    if (wake_display) {
       (void)lvgl_port_task_wake(LVGL_PORT_EVENT_DISPLAY, nullptr);
     }
     (void)esp_task_wdt_reset();
