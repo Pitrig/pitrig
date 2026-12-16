@@ -58,9 +58,8 @@ export function exchangeLines<T>(
       if (text.length === 0) return
       options.onReceive?.(text)
       if (!armed) return
-      buffer = (buffer + text).slice(-options.bufferLimit)
-      const lines = buffer.replaceAll('\r', '').split('\n')
-      buffer = lines.pop() ?? ''
+      const lines = (buffer + text).replaceAll('\r', '').split('\n')
+      buffer = (lines.pop() ?? '').slice(-options.bufferLimit)
       const outcome = options.consume(lines)
       if (outcome) settle(outcome)
     }
