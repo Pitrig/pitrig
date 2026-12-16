@@ -72,7 +72,7 @@ namespace Pitrig.SimHub
         public double? Mean(TelemetryState state, FieldComputation computation)
         {
             return TeamLinq.First(state, Channels[computation], (shared, channel) => Shared(shared, channel),
-                (own, channel) => own.Averages.means[channel]);
+                (own, channel) => means[channel]);
         }
 
         private static double? Shared(TelemetryState state, int channel)

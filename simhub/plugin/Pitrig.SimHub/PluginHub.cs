@@ -60,8 +60,6 @@ namespace Pitrig.SimHub
 
         public bool PortInUse => portInUse;
 
-        public int LinkPort => linkPort;
-
         public string RunningGame => state.Status != null ? state.GameName : null;
 
         public ReleaseCheck Releases => releases;
