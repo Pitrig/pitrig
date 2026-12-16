@@ -15,7 +15,7 @@ flush would cost every frame.
 
 ## Decision
 
-- A display driver may name a measured `ColorProfile` (`interfaces/display`):
+- A display driver may name a measured `ColorProfile` (`interfaces/display_driver`):
   the XYZ of its three primaries and the light of every 8-bit drive level of
   each channel. Only the JC1060P470C has one.
 - `platform/display_color` turns it into a `Correction`. An sRGB colour's

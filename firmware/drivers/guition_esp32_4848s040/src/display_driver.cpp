@@ -1,4 +1,4 @@
-#include "display_driver.hpp"
+#include "display_driver_configuration.hpp"
 
 #include <array>
 #include <cstddef>
@@ -42,7 +42,11 @@ struct Hardware {
   esp_lcd_panel_handle_t panel;
 };
 
-Hardware hardware;
+Hardware panel_hardware;
+
+[[nodiscard]] Hardware& hardware_of(void* const context) {
+  return *static_cast<Hardware*>(context);
+}
 
 [[nodiscard]] bool configure_backlight() {
   const gpio_config_t output_config = {
@@ -176,7 +180,7 @@ Hardware hardware;
 
 namespace {
 
-void release() {
+void release_hardware(Hardware& hardware) {
   if (hardware.panel != nullptr) {
     (void)esp_lcd_panel_del(hardware.panel);
     hardware.panel = nullptr;
@@ -188,7 +192,10 @@ void release() {
   (void)gpio_set_level(kBacklightPin, 0);
 }
 
-driver::Configuration initialize(std::uint8_t, const bool turned) {
+void release(void* const context) { release_hardware(hardware_of(context)); }
+
+driver::Configuration initialize(void* const context, std::uint8_t, const bool turned) {
+  Hardware& hardware = hardware_of(context);
   ESP_LOGI(kTag, "Initializing 480x480 ST7701(S) RGB display");
   if (!configure_backlight()) {
     ESP_LOGE(kTag, "Backlight pin is unavailable");
@@ -197,13 +204,13 @@ driver::Configuration initialize(std::uint8_t, const bool turned) {
   hardware.io = create_command_io();
   if (hardware.io == nullptr) {
     ESP_LOGE(kTag, "Three-wire SPI command bus is unavailable");
-    release();
+    release_hardware(hardware);
     return {};
   }
   hardware.panel = create_panel(hardware.io, turned);
   if (hardware.panel == nullptr) {
     ESP_LOGE(kTag, "ST7701 panel did not come up");
-    release();
+    release_hardware(hardware);
     return {};
   }
 
@@ -228,7 +235,7 @@ driver::Configuration initialize(std::uint8_t, const bool turned) {
   };
 }
 
-void on_display_ready() {
+void on_display_ready(void*) {
   if (gpio_set_level(kBacklightPin, 1) != ESP_OK) {
     ESP_LOGW(kTag, "Backlight did not turn on");
   }
@@ -237,6 +244,7 @@ void on_display_ready() {
 
 const driver::Driver kDriver{
     .name = "guition_esp32_4848s040",
+    .context = &panel_hardware,
     .initialize = initialize,
     .release = release,
     .on_display_ready = on_display_ready,

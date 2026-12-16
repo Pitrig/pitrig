@@ -1,7 +1,7 @@
 idf_component_register(
   SRCS "src/module_composition.cpp"
   INCLUDE_DIRS "include"
-  REQUIRES configuration_contract controls event_bus interfaces lap_timer
+  REQUIRES configuration_contract controls event_bus lap_timer led_driver
            module_manager rgb_leds
            telemetry
   PRIV_REQUIRES logger pitrig_config)

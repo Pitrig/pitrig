@@ -43,7 +43,7 @@ target_link_libraries(host_esp_lvgl_port INTERFACE host_platform host_lvgl)
 
 add_library(host_display INTERFACE)
 target_include_directories(host_display INTERFACE "${FIRMWARE}/components/display/include")
-target_link_libraries(host_display INTERFACE host_platform host_lvgl component_interfaces)
+target_link_libraries(host_display INTERFACE host_platform host_lvgl component_display_driver)
 
 pitrig_components(dashboard_composition simhub configuration)
 pitrig_forced_symbols(component_dashboard)

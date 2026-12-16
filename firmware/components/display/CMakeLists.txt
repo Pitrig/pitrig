@@ -1,6 +1,6 @@
 idf_component_register(SRCS "src/display.cpp" "src/backlight.cpp" "src/port_display.cpp"
                        INCLUDE_DIRS "include"
-                       REQUIRES interfaces
+                       REQUIRES display_driver
                        PRIV_REQUIRES esp_driver_ledc esp_lvgl_port instrumentation log
                                      pitrig_config)
 

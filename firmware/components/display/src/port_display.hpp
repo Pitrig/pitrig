@@ -1,7 +1,7 @@
 #pragma once
 
 #include "display.hpp"
-#include "display_driver.hpp"
+#include "display_driver_configuration.hpp"
 #include "esp_lvgl_port.h"
 
 namespace pitrig::display {

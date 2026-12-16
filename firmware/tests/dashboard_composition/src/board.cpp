@@ -92,7 +92,7 @@ std::string Board::boot() {
     return "telemetry storage is unavailable";
   }
   create_display();
-  if (!composition::show_startup_screen(display_, configuration_->current())) {
+  if (!composition::show_startup_screen(display::Handle{display_}, configuration_->current())) {
     std::cerr << "W pitrig: Startup screen is unavailable for this display\n";
   }
   (void)font_assets_.initialize(font_storage);
@@ -154,9 +154,9 @@ std::string Board::compose() {
   if (!module_composition::start(modules_, services, configuration_->current())) {
     return "one or more configured modules failed to start";
   }
-  if (!composition::create(display_, configuration_->current(), modules_, composition::instance(),
-                           telemetry_registry_, telemetry_state_, start_smoothing(),
-                           track_map_.active() ? &track_map_ : nullptr)) {
+  if (!composition::create(display::Handle{display_}, configuration_->current(), modules_,
+                           composition::instance(), telemetry_registry_, telemetry_state_,
+                           start_smoothing(), track_map_.active() ? &track_map_ : nullptr)) {
     return "dashboard composition is incomplete";
   }
   if (!composition::start_render_trigger(composition::instance(), event_bus_)) {
@@ -218,9 +218,9 @@ std::string Board::recompose(const configuration::ApplicationConfiguration& prev
       return "images could not be loaded for the new configuration";
     }
   }
-  if (!composition::create(display_, candidate, modules_, composition::instance(),
-                           telemetry_registry_, telemetry_state_, start_smoothing(),
-                           track_map_.active() ? &track_map_ : nullptr)) {
+  if (!composition::create(display::Handle{display_}, candidate, modules_,
+                           composition::instance(), telemetry_registry_, telemetry_state_,
+                           start_smoothing(), track_map_.active() ? &track_map_ : nullptr)) {
     return "invalid_dashboard";
   }
   composition::dismiss_startup_screen(candidate, false);

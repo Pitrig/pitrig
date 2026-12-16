@@ -7,6 +7,7 @@
 #include "communication_composition.hpp"
 #include "configuration_service.hpp"
 #include "display_color.hpp"
+#include "display_handle.hpp"
 #include "event_bus.hpp"
 #include "external_memory_buffer.hpp"
 #include "firmware_update_service.hpp"
@@ -22,9 +23,6 @@
 #include "telemetry_transport_composition.hpp"
 #include "track_map.hpp"
 #include "value_smoothing.hpp"
-
-struct _lv_display_t;
-using lv_display_t = _lv_display_t;
 
 namespace pitrig {
 
@@ -61,7 +59,7 @@ struct Application {
   module_composition::Modules modules;
   communication::Composition communication{services.telemetry_registry};
   keys::Keys keys;
-  lv_display_t* display{};
+  display::Handle display{};
   transport::ITransport* telemetry_transport{};
   std::optional<display_color::Correction> color_correction;
 };

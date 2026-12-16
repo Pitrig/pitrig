@@ -23,10 +23,12 @@ bool Keys::start(const input::driver::Driver& driver, const bool turned, const L
     return true;
   }
   const input::driver::Keys& keys = driver.keys;
-  if (keys.count == 0 || keys.read == nullptr || (keys.start != nullptr && !keys.start())) {
+  if (keys.count == 0 || keys.read == nullptr ||
+      (keys.start != nullptr && !keys.start(driver.context))) {
     return false;
   }
   read_ = keys.read;
+  read_context_ = driver.context;
   turned_ = turned;
   listener_ = listener;
   context_ = context;
@@ -52,7 +54,7 @@ bool Keys::start(const input::driver::Driver& driver, const bool turned, const L
 void Keys::tick(void* const context) { static_cast<Keys*>(context)->sample(); }
 
 void Keys::sample() {
-  const std::uint32_t raw = read_(turned_);
+  const std::uint32_t raw = read_(read_context_, turned_);
   if (raw != seen_) {
     seen_ = raw;
     return;

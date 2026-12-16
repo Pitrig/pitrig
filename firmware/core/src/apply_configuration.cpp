@@ -37,7 +37,7 @@ display_color::Correction* color_correction(Application& application) {
 namespace {
 
 void follow_swap(Application& application, const configuration::ApplicationConfiguration& from) {
-  if (application.display != nullptr) {
+  if (application.display.valid()) {
     dashboard_composition::follow_configuration(
         from, application.services.configuration.current(), dashboard_composition::instance());
   }
@@ -95,7 +95,7 @@ configuration::ValidationFailure restore_dashboard(
     const configuration::ApplicationConfiguration& candidate) {
   log::error(kTag, "Applying configuration failed; restoring the previous one");
   revert(application, service);
-  if (application.display != nullptr) {
+  if (application.display.valid()) {
     dashboard_composition::destroy(dashboard_composition::instance());
     (void)module_composition::before_dashboard(application.modules, candidate, previous);
     (void)create_dashboard(application);
@@ -110,7 +110,7 @@ configuration::ValidationFailure apply_dashboard_document(
     const configuration::ApplicationConfiguration& candidate) {
   module_composition::Modules& modules = application.modules;
   bool rebuilt = false;
-  if (application.display != nullptr &&
+  if (application.display.valid() &&
       (dashboard_composition::rebinds_all(previous, candidate) ||
        !dashboard_composition::images_loaded(candidate, dashboard_composition::instance()) ||
        !dashboard_composition::apply_incremental(previous, candidate,
@@ -122,7 +122,7 @@ configuration::ValidationFailure apply_dashboard_document(
     }
     rebuilt = true;
   }
-  if (application.display != nullptr) {
+  if (application.display.valid()) {
     dashboard_composition::dismiss_startup_screen(candidate, false);
   }
   if (!module_composition::after_dashboard(modules, candidate, rebuilt)) {

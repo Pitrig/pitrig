@@ -1,4 +1,4 @@
-#include "display_driver.hpp"
+#include "display_driver_configuration.hpp"
 
 #include <cstddef>
 #include <cstdint>
@@ -26,16 +26,25 @@ struct Hardware {
   esp_lcd_panel_handle_t panel;
 };
 
-Hardware hardware;
+Hardware panel_hardware;
+
+[[nodiscard]] Hardware& hardware_of(void* const context) {
+  return *static_cast<Hardware*>(context);
+}
 
 const driver::Panel kPanels[] = {
     {.color_profile = &kColorProfile},
     {.color_profile = nullptr},
 };
 
-void release() { pitrig_jc1060p470c_panel_release(&hardware.io, &hardware.panel); }
+void release(void* const context) {
+  Hardware& hardware = hardware_of(context);
+  pitrig_jc1060p470c_panel_release(&hardware.io, &hardware.panel);
+}
 
-driver::Configuration initialize(const std::uint8_t panel, const bool turned) {
+driver::Configuration initialize(void* const context, const std::uint8_t panel,
+                                 const bool turned) {
+  Hardware& hardware = hardware_of(context);
   ESP_LOGI(kTag, "Initializing 1024x600 JD9165 MIPI-DSI %s display, panel index %u",
            kTrueColor ? "RGB888" : "RGB565", static_cast<unsigned>(panel));
   if (pitrig_jc1060p470c_panel_initialize(&hardware.io, &hardware.panel, panel) != ESP_OK) {
@@ -67,7 +76,7 @@ driver::Configuration initialize(const std::uint8_t panel, const bool turned) {
   };
 }
 
-void on_display_ready() {
+void on_display_ready(void*) {
   if (pitrig_jc1060p470c_backlight_on() != ESP_OK) {
     ESP_LOGW(kTag, "Backlight did not turn on");
   }
@@ -76,6 +85,7 @@ void on_display_ready() {
 
 const driver::Driver kDriver{
     .name = "guition_jc1060p470c",
+    .context = &panel_hardware,
     .initialize = initialize,
     .release = release,
     .on_display_ready = on_display_ready,

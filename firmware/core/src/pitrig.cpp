@@ -13,7 +13,7 @@
 #include "communication_composition.hpp"
 #include "configuration_service.hpp"
 #include "dashboard_composition.hpp"
-#include "display.hpp"
+#include "display_handle.hpp"
 #include "esp_timer.h"
 #include "event_bus.hpp"
 #include "external_memory_buffer.hpp"
@@ -81,13 +81,12 @@ bool initialize_display(Application& application, const board_registry::BoardDef
   application.display =
       display::initialize(*board.display, panel, turned,
                           application.services.configuration.settings().display_brightness);
-  if (application.display == nullptr) {
+  if (!application.display.valid()) {
     log::error(kTag, "Display did not come up; running without a dashboard");
     return false;
   }
   const bool has_touch = board.input != nullptr && board.input->initialize != nullptr;
-  const bool touch =
-      has_touch && input::initialize(*board.input, application.display, turned) != nullptr;
+  const bool touch = has_touch && input::initialize(*board.input, application.display, turned);
   if (has_touch && !touch) {
     log::warn(kTag, "Touch input unavailable; running without a pointer");
   }
@@ -99,7 +98,7 @@ bool initialize_display(Application& application, const board_registry::BoardDef
 
 void load_uploaded_assets(Application& application,
                           const configuration::ApplicationConfiguration& configuration) {
-  if (application.display == nullptr) {
+  if (!application.display.valid()) {
     return;
   }
   const std::size_t face_bytes = application.services.font_assets.face_bytes_total();
@@ -146,13 +145,13 @@ bool compose(Application& application, const board_registry::BoardDefinition& bo
                    .store_display_percent = &store_display_percent,
                    .context = &application},
       .dashboard =
-          application.display != nullptr ? dashboard_composition::control_target() : nullptr,
+          application.display.valid() ? dashboard_composition::control_target() : nullptr,
       .keys = &application.keys,
   };
   if (!module_composition::start(application.modules, services, configuration)) {
     log::error(kTag, "One or more configured modules failed to start");
   }
-  if (application.display == nullptr) {
+  if (!application.display.valid()) {
     return false;
   }
   const bool composed = dashboard_composition::create(

@@ -20,7 +20,7 @@ constexpr gt911::Panel kPanel = {
     .mirror_y = false,
 };
 
-driver::Configuration initialize() { return gt911::create(kPanel); }
+driver::Configuration initialize(void*) { return gt911::create(kPanel); }
 
 constexpr driver::Driver kDriver = {
     .name = "guition_esp32_4848s040_gt911",

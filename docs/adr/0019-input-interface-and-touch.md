@@ -28,7 +28,7 @@ Mirror the display boundary exactly, because input has the same shape: a
 board-specific initialization that produces a handle, and a framework component
 that adapts the handle to LVGL.
 
-`interfaces/input` is a new contract component holding a POD driver descriptor —
+`interfaces/input_driver` is a new contract component holding a POD driver descriptor —
 a stable name and an initialization callback returning a configuration that
 carries the `esp_lcd_touch` handle. Exposing that handle in the contract is
 deliberate and is the same trade the display interface already makes: the

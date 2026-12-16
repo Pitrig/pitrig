@@ -4,7 +4,7 @@
 #include <cstdint>
 
 #include "backlight.hpp"
-#include "display_driver.hpp"
+#include "display_driver_configuration.hpp"
 #include "esp_err.h"
 #include "esp_log.h"
 #include "esp_lvgl_port.h"
@@ -32,7 +32,7 @@ struct DisplayState {
   SemaphoreHandle_t refresh_signal{};
   std::atomic<bool> rendering{false};
   Backlight backlight{};
-  void (*present)(const driver::FrameStrip&){};
+  const driver::Driver* driver{};
   Composition composition{};
 };
 
@@ -70,7 +70,8 @@ void release_strip(void* const context) {
 
 void present_strip(lv_display_t* const display, const lv_area_t* const area,
                    std::uint8_t* const pixels) {
-  state_of(display)->present({
+  const driver::Driver& driver = *state_of(display)->driver;
+  driver.present(driver.context, {
       .x = static_cast<int>(area->x1),
       .y = static_cast<int>(area->y1),
       .width = static_cast<int>(lv_area_get_width(area)),
@@ -86,7 +87,6 @@ void attach_presenter(lv_display_t* const display, const driver::Driver& driver)
   if (driver.present == nullptr) {
     return;
   }
-  state.present = driver.present;
   lv_display_set_flush_cb(display, present_strip);
   lv_display_set_flush_wait_cb(display, nullptr);
 }
@@ -112,7 +112,7 @@ void release_lvgl(const driver::Driver& selected_driver) {
     state.refresh_signal = nullptr;
   }
   (void)lvgl_port_deinit();
-  selected_driver.release();
+  selected_driver.release(selected_driver.context);
 }
 
 }
@@ -170,23 +170,24 @@ bool refresh_and_wait(lv_display_t* const display, const std::uint32_t timeout_m
   return refreshed;
 }
 
-lv_display_t* initialize(const driver::Driver& selected_driver, const std::uint8_t panel,
-                         const bool turned, const std::uint8_t backlight_percent) {
+Handle initialize(const driver::Driver& selected_driver, const std::uint8_t panel,
+                  const bool turned, const std::uint8_t backlight_percent) {
   if (selected_driver.initialize == nullptr || selected_driver.release == nullptr ||
       selected_driver.on_display_ready == nullptr) {
     ESP_LOGE(kTag, "Board display driver is incomplete");
-    return nullptr;
+    return {};
   }
-  const driver::Configuration hardware = selected_driver.initialize(panel, turned);
+  const driver::Configuration hardware =
+      selected_driver.initialize(selected_driver.context, panel, turned);
   if (!driver::succeeded(hardware)) {
     ESP_LOGE(kTag, "Board display driver did not bring its panel up");
-    return nullptr;
+    return {};
   }
   const lv_color_format_t color_format = to_lvgl_color_format(hardware.color_format);
   if (color_format == LV_COLOR_FORMAT_UNKNOWN) {
     ESP_LOGE(kTag, "Board display driver asked for an unsupported color format");
-    selected_driver.release();
-    return nullptr;
+    selected_driver.release(selected_driver.context);
+    return {};
   }
 
   lvgl_port_cfg_t lvgl_config = ESP_LVGL_PORT_INIT_CONFIG();
@@ -196,20 +197,21 @@ lv_display_t* initialize(const driver::Driver& selected_driver, const std::uint8
   lvgl_config.timer_period_ms = kTimerPeriodMs;
   if (lvgl_port_init(&lvgl_config) != ESP_OK) {
     ESP_LOGE(kTag, "LVGL port did not start");
-    selected_driver.release();
-    return nullptr;
+    selected_driver.release(selected_driver.context);
+    return {};
   }
   state.refresh_signal = xSemaphoreCreateBinaryStatic(&state.refresh_signal_storage);
   if (state.refresh_signal == nullptr) {
     ESP_LOGE(kTag, "No memory for the refresh signal");
     release_lvgl(selected_driver);
-    return nullptr;
+    return {};
   }
 
   (void)lvgl_port_lock(0);
   lv_display_t* const display = add_port_display(hardware, color_format);
   if (display != nullptr) {
     state.composition = composition_of(hardware);
+    state.driver = &selected_driver;
     lv_display_set_user_data(display, &state);
     attach_presenter(display, selected_driver);
   }
@@ -217,7 +219,7 @@ lv_display_t* initialize(const driver::Driver& selected_driver, const std::uint8
   if (display == nullptr) {
     ESP_LOGE(kTag, "LVGL port refused the panel");
     release_lvgl(selected_driver);
-    return nullptr;
+    return {};
   }
   lv_display_add_event_cb(display, on_rendering_started, LV_EVENT_RENDER_START, &state);
   lv_display_add_event_cb(display, on_rendering_finished, LV_EVENT_REFR_READY, &state);
@@ -228,14 +230,14 @@ lv_display_t* initialize(const driver::Driver& selected_driver, const std::uint8
     ESP_LOGE(kTag, "Panel did not present its first frame");
     (void)lvgl_port_remove_disp(display);
     release_lvgl(selected_driver);
-    return nullptr;
+    return {};
   }
-  selected_driver.on_display_ready();
+  selected_driver.on_display_ready(selected_driver.context);
   if (selected_driver.backlight_pin >= 0 &&
       !state.backlight.attach(selected_driver.backlight_pin, backlight_percent)) {
     ESP_LOGW(kTag, "Backlight stays at full brightness");
   }
-  return display;
+  return Handle{display};
 }
 
 bool set_backlight(const std::uint8_t percent) { return state.backlight.set(percent); }

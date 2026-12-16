@@ -95,12 +95,17 @@ What each directory holds:
   `pitrig_boot.cpp` (the configuration-memory reservation, the stored-document
   load and its report, and opening the asset storages) and `module_manager`
   (compile-time descriptors with function pointers and explicit contexts; no
-  allocation, no name lookup). It reaches no LVGL header:
-  the dashboard is opaque to it through `dashboard_composition::instance()`.
-- `interfaces/` — `display` and `input` in one component, `transport` in its own.
+  allocation, no name lookup). It reaches no LVGL header and no `esp_lcd` header:
+  the dashboard is opaque to it through `dashboard_composition::instance()`, the
+  display through `display::Handle`.
+- `interfaces/` — `display_driver`, `input_driver`, `led_driver` and `transport`, one
+  component each, so a user takes only the ESP-IDF parts its contract needs. The
+  `esp_lcd` types live in `display_driver_configuration.hpp` and
+  `input_driver_configuration.hpp`, which only drivers and the components read.
 - `components/` — `display`, `input`, `keys`, `led`. They depend on interfaces, never on
   a concrete driver and never on a service, so `led` knows nothing of the
-  configuration contract and the module translates for it.
+  configuration contract and the module translates for it. `input` takes the
+  display's handle from `display`.
 - `drivers/` — `t_display_s3`, `guition_esp32_4848s040`, `guition_jc1060p470c`,
   `touch/gt911`, `transport/uart`, `transport/usb_cdc` (the whole native USB
   device: a composite CDC serial port and an HID gamepad, ADR 0029),
@@ -479,7 +484,9 @@ What exists:
   device, which on a board that has one enumerates as a composite CDC serial
   port plus an HID gamepad
 
-Drivers implement interfaces used by components.
+Drivers implement interfaces used by components. A display or input driver
+descriptor carries a context, the driver's one static state, which each of its
+callbacks receives, as module descriptors do.
 
 Drivers should not contain application logic.
 
