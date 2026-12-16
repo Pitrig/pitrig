@@ -14,6 +14,6 @@ idf_component_register(
     INCLUDE_DIRS "include"
     REQUIRES board_registry configuration_contract pitrig_config transport
              ${transport_driver_dependencies}
-    PRIV_REQUIRES esp_driver_uart)
+    PRIV_REQUIRES esp_driver_uart logger)
 
 target_compile_options(${COMPONENT_LIB} PRIVATE -std=c++20)
