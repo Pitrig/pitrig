@@ -177,9 +177,6 @@
     "deviceConfigCommands": {
       "theConnectedDeviceChangedDuring": "Das verbundene Board wurde gewechselt, während seine Konfiguration gelesen wurde."
     },
-    "deviceProbe": {
-      "theDeviceConfigurationBoardDoes": "Die Konfiguration auf dem Board nennt ein anderes Board als die verbundene Hardware."
-    },
     "protocolParsers": {
       "theDeviceReturnedMalformedFieldname": "Das Gerät hat fehlerhafte Daten gemeldet: {fieldName}.",
       "theDeviceReturnedMalformedLabel": "Das Gerät hat fehlerhafte Daten gemeldet: {label}.",
@@ -318,7 +315,7 @@
       "theRequestWasCancelled": "Die Anfrage wurde abgebrochen."
     },
     "pitrigProtocol": {
-      "theDeviceConfigurationBoardDoes": "Das Board in der Gerätekonfiguration passt nicht zur verbundenen Hardware."
+      "theDeviceConfigurationBoardDoes": "Die Konfiguration auf dem Board nennt ein anderes Board als die verbundene Hardware."
     },
     "bridgeErrors": {
       "theConfigurationBridgeIsNot": "Die Konfigurationsbrücke ist nicht geladen. Starten Sie den Pitrig-Konfigurator vollständig neu und verbinden Sie das Board erneut.",
@@ -637,7 +634,7 @@
       "bar": {
         "origin": "Die Füllung reicht von diesem Wert bis zum aktuellen statt vom Minimum. So wird ein Bereich mit Vorzeichen und Ursprung null zu einer Anzeige mit dem Nullpunkt in der Mitte.",
         "fill": "Die Farbe des gefüllten Teils. Der Hintergrund des Rahmens darunter ist die Bahn, über die die Füllung läuft.",
-        "gradient": "Legt bis zu drei Farben entlang der ganzen Bahn – die Füllfarbe am Minimum, optional eine Mitte und die Endfarbe. Die Füllung legt den Verlauf beim Wachsen frei, statt ihn zu strecken: Ein halb voller Balken zeigt also die erste Hälfte des Verlaufs.",
+        "gradient": "Legt bis zu drei Farben entlang der ganzen Bahn – die Füllfarbe am Minimum, optional eine Mitte und die Endfarbe. Die Füllung legt den Verlauf beim Wachsen frei, statt ihn zu strecken. Ein halb voller Balken zeigt also die erste Hälfte des Verlaufs.",
         "inverted": "Füllt vom anderen Ende des Balkens aus statt vom Anfang."
       },
       "fill": {
@@ -1198,7 +1195,7 @@
         "sprite": "Welches Motiv des Geräts diese Ebene zeichnet. Motive entstehen auf dem Tab „Motive“, und ein Profil bringt seine eigenen mit – die Flaggen haben ihre Grafiken dabei; eine Ebene, deren Motiv das Panel nicht enthält, führt zu einem Fehler beim Zusammensetzen statt zu einem leeren Panel.",
         "loop": "Durchläuft die Frames des Motivs im eigenen Takt dieser Ebene, jeweils einen für die unter „Frame-Dauer“ eingestellte Zeit – so bewegt sich eine Grafik, ohne dass Telemetrie sie antreibt. Ausgeschaltet hält die Ebene den einen unten angegebenen Frame.",
         "blend": "Blendet jeden Frame während der „Frame-Dauer“ in den nächsten über, sodass ein Motiv, das pro Frame um eine Leuchte wandert, gleitet statt zu springen. Für Bild-für-Bild-Animationen, die hart wechseln sollen, ausschalten.",
-        "gate": "Wann diese Ebene überhaupt zeichnet. „always“ zeichnet in jedem Frame; „conditions“ zeichnet, solange eine Regel über ihren eigenen beobachteten Wert zutrifft; „telemetry idle“ zeichnet erst nach zwei Sekunden ohne Daten – genau das brauchen eine Leerlauf-Animation und eine Warnung bei Verbindungsverlust.",
+        "gate": "Wann diese Ebene überhaupt zeichnet. „always“ zeichnet in jedem Frame; „conditions“ zeichnet, solange eine Regel über ihren eigenen beobachteten Wert zutrifft; „telemetry_idle“ zeichnet erst nach zwei Sekunden ohne Daten – genau das brauchen eine Leerlauf-Animation und eine Warnung bei Verbindungsverlust.",
         "hold": "Lässt die Ebene noch so lange weiterzeichnen, nachdem ihre Einschaltbedingung nicht mehr erfüllt ist, sodass auch ein kurzes Ereignis wie ein Eingriff der Traktionskontrolle sichtbar aufblitzt.",
         "background": "Füllt die Leuchten dieser Ebene, bevor sie zeichnet, und hält sie gefüllt, während sie blinkt, sodass die Ebenen darunter nie durchscheinen. Schwarz verdeckt sie; eine andere Farbe wird zum Untergrund, auf dem die Ebene zeichnet. Bei „Aus“ scheinen die Ebenen darunter überall dort durch, wo diese Ebene nichts zeichnet – in den Blinkpausen, zwischen den Punkten einer Animation, auf den noch nicht leuchtenden Stufen.",
         "ruleTiming": "„Blinken“ ist die Periode, mit der die ganze Ebene blinkt, solange diese Regel zutrifft – so kann ein Wertebereich blinken, ohne dass eine zweite Ebene darüberliegt; das ersetzt das eigene Blinken der Ebene. „Halten“ hält die Regel so lange aktiv, nachdem sie nicht mehr zutrifft, sodass auch ein kurzer Auslöser einen sichtbaren Farbblitz hinterlässt.",
@@ -1207,9 +1204,9 @@
         "lamps": "Welche Leuchten diese Ebene abdeckt, ab 1 nach der Verdrahtung nummeriert. Trennen Sie Abschnitte mit Kommas; ein absteigend geschriebener Abschnitt wie 30-27 läuft rückwärts, und eine Füllung folgt der Reihenfolge, in der Sie die Abschnitte schreiben. Klicken Sie in der Vorschau auf Leuchten, um sie hinzuzufügen oder zu entfernen, oder ziehen Sie über einen Abschnitt.",
         "spread": "„Als eine Linie“ reiht die Abschnitte aneinander, sodass eine Füllung von einem in den nächsten läuft. „Jeder Abschnitt für sich“ zeichnet den ganzen Effekt gleichzeitig auf jedem Abschnitt, sodass die Flaggen an beiden Enden eines Lenkrads gemeinsam blinken.",
         "hysteresis": "Ist die Einschaltbedingung erfüllt, muss der beobachtete Wert um so viel hinter den Schwellenwert einer Regel zurückfallen, bevor die Ebene wieder ausgeht, sodass eine Drehzahl, die um einen Schaltpunkt pendelt, sie nicht in jedem Frame ein- und ausschalten kann. Bei 0 geht sie sofort aus.",
-        "span": "Wie viele Leuchten die Bewegung umfasst: der Schweif des Kometen, die Lücke beim Theater-Lauflicht, der springende Block, die Funken eines Durchgangs.",
+        "span": "Wie viele Leuchten die Bewegung umfasst: der Schweif bei „comet“, die Lücke zwischen den eingeschalteten Leuchten bei „theater“, der Block bei „bounce“, die Funken eines Durchgangs bei „sparkle“.",
         "scaled": "Bildet den verknüpften Wert über Minimum und Maximum auf die Frames des Motivs ab – der erste Frame beim Minimum, der letzte beim Maximum –, sodass ein als Abfolge gezeichnetes Motiv der Drehzahl folgt. Ausgeschaltet ist der Wert selbst die Frame-Nummer.",
-        "shape": "In welcher Richtung die Ebene ihre Leuchten füllt. Entlang des Abschnitts beginnt die Füllung bei der ersten Leuchte, rückwärts bei der letzten. Von der Mitte nach außen füllt sie gleichzeitig in beide Richtungen – genau das braucht ein zentrierter Drehzahlbalken; von den Enden nach innen ist es umgekehrt, und die Füllung schließt sich zur Mitte hin."
+        "shape": "In welcher Richtung die Ebene ihre Leuchten füllt. Bei „vorwärts“ beginnt die Füllung bei der ersten Leuchte, bei „rückwärts“ bei der letzten. Bei „von der Mitte nach außen“ füllt die Ebene von der Mitte aus gleichzeitig in beide Richtungen – genau das braucht ein zentrierter Drehzahlbalken; bei „von den Enden nach innen“ ist es umgekehrt, und die Füllung schließt sich zur Mitte hin."
       }
     },
     "effectEditor": {
@@ -1266,7 +1263,7 @@
     "layerWarnings": {
       "coversNoLamps": "Deckt keine Leuchten ab: Die erste Leuchte der Ebene liegt hinter dem Ende des LED-Streifens.",
       "sameAsLayer": "Identisch mit {name}, daher ist eine der beiden wirkungslos.",
-      "alwaysHiddenUnder": "Nie sichtbar: {name} zeichnet immer über alle Leuchten dieser Ebene.",
+      "alwaysHiddenUnder": "Nie sichtbar: {name} zeichnet immer über alle Leuchten, die diese Ebene abdeckt.",
       "showsThroughBetweenFlashes": "In den Blinkpausen scheinen durch: {names}. Mit „Deckend“ bleibt dort alles dunkel."
     },
     "multiEffectEditor": {

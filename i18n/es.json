@@ -178,9 +178,6 @@
     "deviceConfigCommands": {
       "theConnectedDeviceChangedDuring": "La placa conectada cambió mientras se leía su configuración."
     },
-    "deviceProbe": {
-      "theDeviceConfigurationBoardDoes": "La configuración de la placa indica una placa distinta del hardware conectado."
-    },
     "protocolParsers": {
       "theDeviceReturnedMalformedFieldname": "El dispositivo devolvió datos con formato incorrecto: {fieldName}.",
       "theDeviceReturnedMalformedLabel": "El dispositivo devolvió datos con formato incorrecto: {label}.",
@@ -319,7 +316,7 @@
       "theRequestWasCancelled": "Se canceló la solicitud."
     },
     "pitrigProtocol": {
-      "theDeviceConfigurationBoardDoes": "La placa indicada en la configuración del dispositivo no coincide con el hardware conectado."
+      "theDeviceConfigurationBoardDoes": "La configuración de la placa indica una placa distinta del hardware conectado."
     },
     "bridgeErrors": {
       "theConfigurationBridgeIsNot": "El puente de configuración no está cargado. Reinicia Pitrig Configurator por completo y vuelve a conectar la placa.",
@@ -602,7 +599,7 @@
         "gap": "Cuánto espacio libre deja el corte a cada lado del rótulo."
       },
       "box": {
-        "fillCorners": "Cómo se unen el fondo y el relleno de un valor con las esquinas redondeadas. Con rounded siguen la misma curva; con square quedan rectos y se recortan en el contorno del recuadro, así que una barra mantiene recto su borde delantero mientras sus extremos siguen el redondeo.",
+        "fillCorners": "Cómo se unen el fondo y el relleno de un valor con las esquinas redondeadas. Con «rounded» siguen la misma curva; con «square» quedan rectos y se recortan en el contorno del recuadro, así que una barra mantiene recto su borde delantero mientras sus extremos siguen el redondeo.",
         "background": "El relleno detrás del widget. Si no se define, no se dibuja nada y se ve el fondo de la pantalla.",
         "gradient": "El extremo lejano del relleno del fondo. Si no se define, el fondo se pinta liso.",
         "axis": "La dirección en la que avanza el degradado del fondo.",
@@ -1208,7 +1205,7 @@
         "sprite": "Qué dibujo del dispositivo muestra esta capa. Los dibujos se crean en la pestaña «Dibujos», y un perfil trae los suyos (las banderas llevan consigo sus dibujos); una capa cuyo dibujo no está en el panel es un error de composición, no un panel en blanco.",
         "loop": "Recorre los fotogramas del dibujo con el reloj propio de esta capa, uno por cada intervalo de «Duración de fotograma»; así los dibujos se mueven sin que los controle la telemetría. Si se deja desactivado, la capa mantiene fijo el fotograma indicado abajo.",
         "blend": "Funde cada fotograma con el siguiente durante la «Duración de fotograma»; así un dibujo que avanza una luz por fotograma se desliza en vez de saltar. Desactívalo para animaciones fotograma a fotograma que deban cambiar de golpe.",
-        "gate": "Cuándo pinta esta capa. always pinta en cada fotograma; conditions pinta mientras se cumple una regla sobre su propio valor vigilado; telemetry idle pinta solo tras dos segundos de silencio, que es lo que necesitan tanto una animación de reposo como un aviso de conexión perdida.",
+        "gate": "Cuándo pinta esta capa. Con «always» pinta en cada fotograma; con «conditions», mientras se cumple una regla sobre su propio valor vigilado; con «telemetry_idle», solo tras dos segundos de silencio, que es lo que necesitan tanto una animación de reposo como un aviso de conexión perdida.",
         "hold": "Mantiene la capa pintando durante este tiempo después de que su condición de activación deje de cumplirse, para que un evento momentáneo, como el control de tracción, siga produciendo un destello visible.",
         "background": "Rellena las luces de esta capa antes de que dibuje y las mantiene rellenas mientras parpadea, para que nunca se vean a través de ella las capas de debajo. El negro las oculta; otro color pasa a ser el fondo sobre el que dibuja la capa. Si está desactivado, se ven las capas de debajo allí donde esta capa no dibuja nada: entre parpadeos, entre los puntos de una animación, en los pasos aún no encendidos.",
         "ruleTiming": "«Parpadeo» es el periodo con el que parpadea toda la capa mientras se cumple esta regla, para que una franja de valores pueda parpadear sin otra capa encima; sustituye al parpadeo propio de la capa. «Retención» mantiene la regla aplicada durante ese tiempo después de que deje de coincidir, para que un disparo momentáneo siga dejando un destello de color visible.",
@@ -1217,9 +1214,9 @@
         "lamps": "Qué luces cubre esta capa, numeradas desde 1 en el orden del cableado. Separa los tramos con comas; un tramo escrito de mayor a menor, como 30-27, va al revés, y el orden en que los escribes es el que sigue el relleno. Haz clic en las luces del mapa para añadirlas o quitarlas, o arrastra sobre un tramo.",
         "spread": "«Como una línea» coloca las partes una tras otra, así que un relleno pasa de una a la siguiente. «Cada parte por separado» pinta el efecto completo en todas las partes a la vez, así que las banderas de los dos extremos de un volante parpadean como una sola.",
         "hysteresis": "Cuando la condición de activación ya se cumple, el valor vigilado tiene que retroceder esta cantidad más allá del umbral de una regla antes de que la capa se desactive, para que unas revoluciones que rondan el punto de cambio no la enciendan y apaguen en cada fotograma. 0 la desactiva al instante.",
-        "span": "Cuántas luces abarca el movimiento: la cola en comet, el hueco en theater, el bloque que rebota en bounce, los destellos de una pasada en sparkle.",
+        "span": "Cuántas luces abarca el movimiento: la cola en «comet», el hueco entre las luces encendidas en «theater», el bloque en «bounce» y los destellos de una pasada en «sparkle».",
         "scaled": "Asigna el valor vinculado a los fotogramas del dibujo mediante «Mínimo» y «Máximo»: el primer fotograma en el mínimo y el último en el máximo, para que un dibujo hecho como secuencia siga las revoluciones. Si está desactivado, el valor es directamente el número de fotograma.",
-        "shape": "En qué sentido rellena la capa las luces que cubre. A lo largo del tramo empieza en la primera luz; al revés, en la última. Desde el centro pinta hacia ambos lados a la vez, que es lo que pide una barra de revoluciones centrada; desde los extremos hace lo contrario y se cierra hacia el centro."
+        "shape": "En qué sentido rellena la capa las luces que cubre. Con «hacia delante» empieza en la primera luz; con «hacia atrás», en la última. Con «del centro hacia fuera» pinta hacia ambos lados a la vez desde el centro, que es lo que pide una barra de revoluciones centrada; con «de los extremos hacia dentro» hace lo contrario y converge en el centro."
       }
     },
     "effectEditor": {
@@ -1277,7 +1274,7 @@
     "layerWarnings": {
       "coversNoLamps": "No cubre ninguna luz: su primera luz está más allá del final de la tira.",
       "sameAsLayer": "Igual que {name}, así que una de las dos no hace nada.",
-      "alwaysHiddenUnder": "Nunca se ve: {name} siempre pinta encima de todas las luces que cubre.",
+      "alwaysHiddenUnder": "Nunca se ve: {name} siempre pinta encima de todas las luces que cubre esta capa.",
       "showsThroughBetweenFlashes": "Entre destellos se ven las capas de debajo: {names}. Si marcas «Cubre», quedan a oscuras."
     },
     "multiEffectEditor": {

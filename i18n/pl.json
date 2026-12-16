@@ -179,9 +179,6 @@
     "deviceConfigCommands": {
       "theConnectedDeviceChangedDuring": "Połączona płytka zmieniła się podczas odczytu jej konfiguracji."
     },
-    "deviceProbe": {
-      "theDeviceConfigurationBoardDoes": "Konfiguracja na płytce wskazuje inną płytkę niż podłączony sprzęt."
-    },
     "protocolParsers": {
       "theDeviceReturnedMalformedFieldname": "Urządzenie zwróciło błędną odpowiedź: {fieldName}.",
       "theDeviceReturnedMalformedLabel": "Urządzenie zwróciło błędną odpowiedź: {label}.",
@@ -320,7 +317,7 @@
       "theRequestWasCancelled": "Żądanie anulowano."
     },
     "pitrigProtocol": {
-      "theDeviceConfigurationBoardDoes": "Płytka wskazana w konfiguracji urządzenia nie pasuje do podłączonego sprzętu."
+      "theDeviceConfigurationBoardDoes": "Konfiguracja na płytce wskazuje inną płytkę niż podłączony sprzęt."
     },
     "bridgeErrors": {
       "theConfigurationBridgeIsNot": "Most konfiguracji nie jest wczytany. Całkowicie uruchom ponownie Pitrig Configurator i ponownie połącz płytkę.",
@@ -609,7 +606,7 @@
         "gap": "Ile wolnego miejsca przerwa zostawia po obu stronach podpisu."
       },
       "box": {
-        "fillCorners": "Jak tło i wypełnienie wartości stykają się z zaokrąglonymi narożnikami. Przy rounded mają to samo zaokrąglenie; przy square zostają proste i są przycinane na obrysie obszaru, więc pasek zachowuje płaską przednią krawędź, a jego końce nadal podążają za zaokrągleniem.",
+        "fillCorners": "Jak tło i wypełnienie wartości stykają się z zaokrąglonymi narożnikami. Przy „rounded” mają to samo zaokrąglenie; przy „square” zostają proste i są przycinane na obrysie obszaru, więc pasek zachowuje płaską przednią krawędź, a jego końce nadal podążają za zaokrągleniem.",
         "background": "Wypełnienie za widżetem. Bez ustawienia nic nie jest rysowane i prześwituje tło ekranu.",
         "gradient": "Kolor na dalszym końcu wypełnienia tła. Bez ustawienia tło jest jednolite.",
         "axis": "Kierunek, w którym biegnie gradient tła.",
@@ -651,7 +648,7 @@
       "bar": {
         "origin": "Wypełnienie biegnie między tą wartością a bieżącą, a nie od minimum, więc przedział z wartościami ujemnymi i dodatnimi z punktem wyjścia w zerze działa jak wyśrodkowany miernik.",
         "fill": "Kolor wypełnionej części. Tło obszaru pod spodem jest ścieżką, po której biegnie wypełnienie.",
-        "gradient": "Rozkłada do trzech kolorów wzdłuż całej ścieżki — kolor wypełnienia na końcu minimum, opcjonalny kolor środkowy i kolor końcowy. Rosnące wypełnienie odsłania gradient zamiast go rozciągać, więc pasek wypełniony do połowy pokazuje pierwszą połowę gradientu.",
+        "gradient": "Rozkłada do trzech kolorów wzdłuż całej ścieżki — kolor wypełnienia przy minimum, opcjonalny kolor środkowy i kolor końcowy. Rosnące wypełnienie odsłania gradient zamiast go rozciągać, więc pasek wypełniony do połowy pokazuje pierwszą połowę gradientu.",
         "inverted": "Wypełnia od dalszego końca paska zamiast od bliższego."
       },
       "fill": {
@@ -1218,7 +1215,7 @@
         "sprite": "Który z obrazków urządzenia rysuje ta warstwa. Obrazki rysuje się na karcie „Obrazki”, a profil wnosi własne — flagi mają swoje grafiki; warstwa, której obrazka nie ma na panelu, to błąd kompozycji, a nie pusty panel.",
         "loop": "Przechodzi przez klatki obrazka według własnego zegara warstwy, po jednej klatce co odstęp z pola „Czas klatki” — tak grafika porusza się bez udziału telemetrii. Gdy ta opcja jest wyłączona, warstwa pokazuje stale jedną klatkę wskazaną poniżej.",
         "blend": "Płynnie przenika każdą klatkę w następną w odstępie z pola „Czas klatki”, więc obrazek, który przesuwa się o lampkę na klatkę, sunie zamiast skakać. Wyłącz dla animacji poklatkowej, która ma zmieniać się ostro.",
-        "gate": "Kiedy ta warstwa w ogóle maluje. always maluje w każdej klatce; conditions maluje, gdy spełniona jest reguła dotycząca jej obserwowanej wartości; telemetry idle maluje dopiero po dwóch sekundach ciszy — tego potrzebują zarówno animacja bezczynności, jak i ostrzeżenie o utracie połączenia.",
+        "gate": "Kiedy ta warstwa w ogóle maluje. Opcja „always” maluje w każdej klatce; „conditions” maluje, gdy spełniona jest reguła dotycząca jej obserwowanej wartości; „telemetry_idle” maluje dopiero po dwóch sekundach ciszy — tego potrzebują zarówno animacja bezczynności, jak i ostrzeżenie o utracie połączenia.",
         "hold": "Utrzymuje malowanie warstwy przez tyle czasu po tym, jak jej warunek włączenia przestanie być spełniony, więc nawet chwilowe zdarzenie, np. zadziałanie kontroli trakcji, daje widoczny błysk.",
         "background": "Wypełnia lampki tej warstwy, zanim zacznie ona rysować, i utrzymuje to wypełnienie podczas migania, więc warstwy poniżej nigdy przez nią nie prześwitują. Czarny je ukrywa; inny kolor staje się podkładem, na którym rysuje warstwa. Gdy tło jest wyłączone, warstwy poniżej prześwitują wszędzie tam, gdzie ta warstwa nic nie rysuje — między mignięciami, między kropkami animacji, na jeszcze niezapalonych krokach.",
         "ruleTiming": "„Miganie” to okres, z jakim miga cała warstwa, gdy ta reguła jest spełniona, więc jeden przedział wartości może migać bez drugiej warstwy na wierzchu; zastępuje ono własne miganie warstwy. „Podtrzymanie” utrzymuje regułę przez tyle czasu po tym, jak przestanie pasować, więc chwilowy wyzwalacz nadal daje widoczny błysk koloru.",
@@ -1227,9 +1224,9 @@
         "lamps": "Które lampki obejmuje ta warstwa, numerowane od 1 w kolejności okablowania. Oddzielaj odcinki przecinkami; odcinek zapisany malejąco, np. 30-27, biegnie wstecz, a wypełnienie postępuje w kolejności zapisu. Klikaj lampki na mapie, aby je dodać lub usunąć, albo przeciągnij po odcinku.",
         "spread": "„Jako jedna linia” układa części jedna za drugą, więc wypełnienie przechodzi z jednej w następną. „Każda część osobno” maluje cały efekt w każdej części jednocześnie, więc flagi na obu końcach kierownicy migają jak jedna.",
         "hysteresis": "Gdy warunek włączenia jest już spełniony, obserwowana wartość musi cofnąć się o tyle poza próg reguły, zanim warstwa się wyłączy, więc obroty krążące wokół punktu zmiany biegu nie mogą jej włączać i wyłączać w każdej klatce. Przy 0 wyłącza się od razu.",
-        "span": "Ile lampek obejmuje ruch: ogon komety, przerwa w efekcie theater chase, odbijający się blok, iskierki jednego cyklu.",
+        "span": "Ile lampek obejmuje ruch: ogon w „comet”, przerwa między zapalonymi lampkami w „theater”, blok w „bounce”, iskierki jednego cyklu w „sparkle”.",
         "scaled": "Przekłada powiązaną wartość przez „Minimum” i „Maksimum” na klatki obrazka: pierwsza klatka odpowiada minimum, a ostatnia maksimum, więc obrazek narysowany jako sekwencja podąża za obrotami. Gdy ta opcja jest wyłączona, wartość jest po prostu numerem klatki.",
-        "shape": "W którą stronę warstwa wypełnia obejmowane lampki. „along the run” zaczyna od pierwszej lampki, „backwards” — od ostatniej. „out from the middle” maluje jednocześnie w obie strony od środka, czego potrzebuje wyśrodkowany pasek obrotów; „in from the ends” działa odwrotnie i zbiega się do środka."
+        "shape": "W którą stronę warstwa wypełnia obejmowane lampki. Kierunek „do przodu” zaczyna od pierwszej lampki, a „wstecz” — od ostatniej. Kierunek „od środka na boki” maluje jednocześnie w obie strony od środka, czego potrzebuje wyśrodkowany pasek obrotów; „od końców do środka” działa odwrotnie i zbiega się do środka."
       }
     },
     "effectEditor": {
@@ -1288,7 +1285,7 @@
     "layerWarnings": {
       "coversNoLamps": "Nie obejmuje żadnej lampki: jej pierwsza lampka leży za końcem taśmy.",
       "sameAsLayer": "Taka sama jak {name}, więc jedna z nich nic nie robi.",
-      "alwaysHiddenUnder": "Nigdy niewidoczna: {name} zawsze zamalowuje wszystkie jej lampki.",
+      "alwaysHiddenUnder": "Tej warstwy nigdy nie widać: warstwa „{name}” zawsze zamalowuje wszystkie jej lampki.",
       "showsThroughBetweenFlashes": "Między błyskami widać {names}. Zaznaczenie opcji „Zakrywa” sprawi, że pozostaną ciemne."
     },
     "multiEffectEditor": {

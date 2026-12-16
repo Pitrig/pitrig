@@ -32,6 +32,7 @@ introduces it.
 | caption | підпис | podpis | 캡션 | Beschriftung | rótulo |
 | rule / condition / threshold | правило / умова / поріг | reguła / warunek / próg | 규칙 / 조건 / 임계값 | Regel / Bedingung / Schwellenwert | regla / condición / umbral |
 | ramp / stop | колірна шкала / точка | skala kolorów / punkt | 색상 램프 / 지점 | Farbskala / Punkt | escala de colores / punto |
+| gradient (a fill whose colour changes along its length) | градієнт | gradient | 그라데이션 | Verlauf | degradado |
 | lamp (one LED) | лампа | lampka | 램프 | Leuchte | luz |
 | LED strip (hardware) | світлодіодна стрічка | taśma LED | LED 스트립 | LED-Streifen | tira LED |
 | strip (the on-screen row of lamps) | стрічка | rząd lampek | 스트립 | Leuchtenreihe | fila de luces |

@@ -503,7 +503,6 @@ export type UiStringKey =
   | 'device.deviceErrors.theSerialPortIsBusy'
   | 'device.deviceErrors.theSerialPortIsNo'
   | 'device.deviceOperation.noPitrigDeviceIsConnected'
-  | 'device.deviceProbe.theDeviceConfigurationBoardDoes'
   | 'device.deviceScan.multiplePitrigDevicesWereFound'
   | 'device.deviceScan.noCompatiblePitrigDeviceResponded'
   | 'device.deviceScan.noUsbSerialPortsWere'

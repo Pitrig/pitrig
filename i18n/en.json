@@ -180,9 +180,6 @@
     "deviceConfigCommands": {
       "theConnectedDeviceChangedDuring": "The connected board changed while its configuration was being read."
     },
-    "deviceProbe": {
-      "theDeviceConfigurationBoardDoes": "The configuration on the board names a different board than the connected hardware."
-    },
     "protocolParsers": {
       "theDeviceReturnedMalformedFieldname": "The device returned malformed {fieldName}.",
       "theDeviceReturnedMalformedLabel": "The device returned malformed {label}.",
@@ -321,7 +318,7 @@
       "theRequestWasCancelled": "The request was cancelled."
     },
     "pitrigProtocol": {
-      "theDeviceConfigurationBoardDoes": "The device configuration board does not match the connected hardware."
+      "theDeviceConfigurationBoardDoes": "The configuration on the board names a different board than the connected hardware."
     },
     "bridgeErrors": {
       "theConfigurationBridgeIsNot": "The configuration bridge is not loaded. Fully restart Pitrig Configurator and reconnect the board.",
@@ -599,7 +596,7 @@
         "gap": "How much clear space the cut leaves on each side of the caption."
       },
       "box": {
-        "fillCorners": "How the background and a value fill meet the rounded corners. Rounded gives them the same curve; square leaves them straight and cuts them on the box outline instead, so a bar keeps a flat leading edge while its ends still follow the rounding.",
+        "fillCorners": "How the background and a value fill meet the rounded corners. \"rounded\" gives them the same curve; \"square\" leaves them straight and cuts them on the box outline instead, so a bar keeps a flat leading edge while its ends still follow the rounding.",
         "background": "The fill behind the widget. Unset draws nothing, which is what leaves the screen background showing through.",
         "gradient": "The far end of the background fill. Unset paints the background flat.",
         "axis": "The direction the background gradient runs in.",
@@ -641,7 +638,7 @@
       "bar": {
         "origin": "The fill runs between this value and the current one instead of from the minimum, so a signed window with a zero origin reads as a centred meter.",
         "fill": "The colour of the filled part. The box background underneath is the track the fill runs over.",
-        "gradient": "Lays up to three colours along the whole track — the fill colour at the minimum end, an optional middle, and the end colour. The fill uncovers it as it grows rather than stretching it, so a half-full bar shows the first half of the ramp.",
+        "gradient": "Lays up to three colours along the whole track — the fill colour at the minimum end, an optional middle, and the end colour. The fill uncovers it as it grows rather than stretching it, so a half-full bar shows the first half of the gradient.",
         "inverted": "Fills from the far end of the bar instead of from the near one."
       },
       "fill": {
@@ -1208,7 +1205,7 @@
         "sprite": "Which of the device’s pictures this layer draws. Pictures are drawn on the Pictures tab, and a profile brings its own — the flags carry their artwork with them; a layer whose picture the panel does not carry is a composition error rather than a blank panel.",
         "loop": "Walks the picture’s frames on this layer’s own clock, one every Frame holds interval, which is how artwork moves without telemetry driving it. Left off, the layer holds the one frame named below.",
         "blend": "Fades each frame into the next across the Frame holds interval, so a picture that moves a lamp per frame glides instead of jumping. Turn it off for frame-by-frame art that should change sharply.",
-        "gate": "When this layer paints at all. always paints on every frame; conditions paints while a rule over its own watched value holds; telemetry idle paints only after two seconds of silence, which is what an idle animation and a lost-link warning both want.",
+        "gate": "When this layer paints at all. \"always\" paints on every frame; \"conditions\" paints while a rule over its own watched value holds; \"telemetry_idle\" paints only after two seconds of silence, which is what an idle animation and a lost-link warning both want.",
         "hold": "Keeps the layer painting for this long after its gate stops holding, so a momentary event such as traction control still produces a visible flash.",
         "background": "Fills this layer’s lamps before it draws and keeps them filled while it blinks, so the layers below never show through it. Black hides them; another colour becomes the ground the layer draws on. Off lets the layers below show wherever this layer draws nothing — between blinks, between the dots of an animation, on the steps not yet lit.",
         "ruleTiming": "Blink is the period the whole layer flashes at while this rule holds, so one band of a value can flash without a second layer over it; it takes over from the layer’s own blink. Hold keeps the rule applied for that long after it stops matching, so a momentary trigger still leaves a visible flash of colour.",
@@ -1217,9 +1214,9 @@
         "lamps": "Which lamps this layer covers, numbered from 1 as they are wired. Separate runs with commas; a run written high to low, such as 30-27, runs backwards, and the order you write them in is the order a fill takes. Click lamps on the map to add or remove them, or drag across a run.",
         "spread": "As one line lays the parts end to end, so a fill runs from one into the next. Each part on its own paints the whole effect in every part at once, so the flags at both ends of a wheel flash as one.",
         "hysteresis": "Once the gate holds, the watched value has to fall this far back past a rule's threshold before the layer lets go, so revs hovering on a shift point cannot switch it on and off every frame. 0 lets go at once.",
-        "span": "How many lamps the motion spans: the comet's tail, the gap of a theater chase, the bouncing block, the sparkles of one pass.",
+        "span": "How many lamps the motion spans: the tail of \"comet\", the gap between the lit lamps of \"theater\", the block of \"bounce\", the sparkles of one pass of \"sparkle\".",
         "scaled": "Maps the bound value through Minimum and Maximum onto the picture's frames, the first frame at the minimum and the last at the maximum, so a picture drawn as a sequence follows the revs. Off, the value is the frame number itself.",
-        "shape": "Which way the layer fills the lamps it covers. Along the run starts at the first lamp; backwards starts at the last. Out from the middle paints both ways at once from the centre, which is what a centred rev bar wants; in from the ends does the opposite, closing on the centre."
+        "shape": "Which way the layer fills the lamps it covers. \"along the run\" starts at the first lamp; \"backwards\" starts at the last. \"out from the middle\" paints both ways at once from the centre, which is what a centred rev bar wants; \"in from the ends\" does the opposite, closing on the centre."
       }
     },
     "effectEditor": {
@@ -1279,7 +1276,7 @@
     "layerWarnings": {
       "coversNoLamps": "Covers no lamps: its first lamp is past the end of the strip.",
       "sameAsLayer": "Same as {name}, so one of the two does nothing.",
-      "alwaysHiddenUnder": "Never seen: {name} always paints over every lamp it covers.",
+      "alwaysHiddenUnder": "Never seen: {name} always paints over every lamp this layer covers.",
       "showsThroughBetweenFlashes": "Between flashes {names} show through. Ticking Covers keeps them dark."
     },
     "multiEffectEditor": {
