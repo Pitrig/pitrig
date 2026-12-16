@@ -105,17 +105,13 @@ bool UsbCdcTransport::start(const DataHandler handler, void* const context) {
     return false;
   }
 
-  task_ = xTaskCreateStaticPinnedToCore(&UsbCdcTransport::task_entry, "usb_cdc_rx",
-                                        task_stack_.size(), this, kTaskPriority, task_stack_.data(),
-                                        &task_state_, PITRIG_COMMUNICATION_CORE);
-  if (task_ == nullptr) {
+  if (!read_task_.start<&UsbCdcTransport::process>("usb_cdc_rx", *this)) {
     tinyusb_cdcacm_deinit(TINYUSB_CDC_ACM_0);
     tinyusb_driver_uninstall();
     active_transport.store(nullptr, std::memory_order_release);
     release_rtos_objects();
     return false;
   }
-  register_read_task(task_);
   started_ = true;
   ESP_LOGI(kTag, "Native USB CDC transport started");
   return true;
@@ -128,7 +124,7 @@ void UsbCdcTransport::stop() {
 
   started_ = false;
   active_transport.store(nullptr, std::memory_order_release);
-  delete_read_task(task_);
+  read_task_.stop();
   ESP_ERROR_CHECK_WITHOUT_ABORT(tinyusb_cdcacm_deinit(TINYUSB_CDC_ACM_0));
   ESP_ERROR_CHECK_WITHOUT_ABORT(tinyusb_driver_uninstall());
   handler_.release();
@@ -198,10 +194,6 @@ void UsbCdcTransport::release_rtos_objects() {
   }
 }
 
-void UsbCdcTransport::task_entry(void* const context) {
-  static_cast<UsbCdcTransport*>(context)->process();
-}
-
 void UsbCdcTransport::receive(const TickType_t lock_timeout) {
   if (queue_ == nullptr || receive_mutex_ == nullptr ||
       xSemaphoreTake(receive_mutex_, lock_timeout) != pdTRUE) {
@@ -232,7 +224,6 @@ void UsbCdcTransport::receive(const TickType_t lock_timeout) {
 void UsbCdcTransport::process() {
   Chunk chunk;
   FloodBreak flood{};
-  watch_current_task();
   while (true) {
     const bool has_chunk = xQueueReceive(queue_, &chunk, kWatchdogFeedTicks) == pdTRUE;
     feed_watchdog();

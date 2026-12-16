@@ -1,5 +1,6 @@
 #include "uart_transport.hpp"
 
+#include <array>
 #include <span>
 
 #include "esp_err.h"
@@ -68,17 +69,13 @@ bool UartTransport::start(const DataHandler handler, void* const context) {
 #endif
   handler_.bind(handler, context);
   started_ = true;
-  task_ = xTaskCreateStaticPinnedToCore(&UartTransport::task_entry, "uart_rx", task_stack_.size(),
-                                        this, kTaskPriority, task_stack_.data(), &task_state_,
-                                        PITRIG_COMMUNICATION_CORE);
-  if (task_ == nullptr) {
+  if (!read_task_.start<&UartTransport::process>("uart_rx", *this)) {
     started_ = false;
     uart_driver_delete(configuration_.port);
     event_queue_ = nullptr;
     handler_.release();
     return false;
   }
-  register_read_task(task_);
 #if PITRIG_DEBUG
   instrumentation::watch_buffer(&instrumentation::uart_buffered_bytes, &configuration_.port);
 #endif
@@ -97,7 +94,7 @@ void UartTransport::stop() {
   }
 
   started_ = false;
-  delete_read_task(task_);
+  read_task_.stop();
   ESP_ERROR_CHECK_WITHOUT_ABORT(uart_driver_delete(configuration_.port));
   event_queue_ = nullptr;
   handler_.release();
@@ -113,14 +110,9 @@ bool UartTransport::write(const std::span<const std::uint8_t> data) {
          static_cast<int>(data.size());
 }
 
-void UartTransport::task_entry(void* const context) {
-  static_cast<UartTransport*>(context)->process();
-}
-
 void UartTransport::process() {
-  std::array<std::uint8_t, kChunkSize> data{};
+  std::array<std::uint8_t, kReadChunkSize> data{};
   uart_event_t event{};
-  watch_current_task();
   while (true) {
     const bool has_event = xQueueReceive(event_queue_, &event, kWatchdogFeedTicks) == pdTRUE;
     feed_watchdog();

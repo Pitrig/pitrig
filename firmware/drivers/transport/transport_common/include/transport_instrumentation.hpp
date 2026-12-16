@@ -4,8 +4,6 @@
 #include <span>
 
 #include "esp_log.h"
-#include "freertos/FreeRTOS.h"
-#include "freertos/task.h"
 #include "pitrig_features.hpp"
 #include "transport.hpp"
 #if PITRIG_DEBUG
@@ -13,12 +11,6 @@
 #endif
 
 namespace pitrig::transport {
-
-void register_read_task(TaskHandle_t task);
-
-void unregister_read_task();
-
-void delete_read_task(TaskHandle_t& task);
 
 class LogSilencer final {
  public:

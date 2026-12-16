@@ -1,13 +1,11 @@
 #pragma once
 
-#include <array>
 #include <cstddef>
 #include <cstdint>
 
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
-#include "freertos/task.h"
-#include "pitrig_features.hpp"
+#include "read_task.hpp"
 #include "transport.hpp"
 #include "transport_instrumentation.hpp"
 
@@ -31,24 +29,17 @@ class UsbSerialJtagTransport final : public ITransport {
   void silence_logs() override;
 
  private:
-  static constexpr std::size_t kChunkSize = 512;
-  static constexpr std::size_t kTaskStackSize = 4096;
-  static constexpr UBaseType_t kTaskPriority = 5;
   static constexpr std::size_t kDriverRxBufferSize = 2048;
   static constexpr std::size_t kDriverTxBufferSize = 1024;
   static constexpr std::size_t kWriteChunkSize = kDriverTxBufferSize / 2;
   static constexpr TickType_t kWriteTimeout = pdMS_TO_TICKS(1'000);
   static constexpr TickType_t kWriteStallTimeout = pdMS_TO_TICKS(100);
 
-  static void task_entry(void* context);
-
   void process();
   void release_write_mutex();
 
   ReadHandler handler_{};
-  TaskHandle_t task_{};
-  StaticTask_t task_state_{};
-  std::array<StackType_t, kTaskStackSize / sizeof(StackType_t)> task_stack_{};
+  ReadTask read_task_{};
   SemaphoreHandle_t write_mutex_{};
   StaticSemaphore_t write_mutex_state_{};
   LogSilencer log_silencer_{};

@@ -1,14 +1,12 @@
 #pragma once
 
-#include <array>
 #include <cstddef>
 #include <cstdint>
 
 #include "driver/uart.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/queue.h"
-#include "freertos/task.h"
-#include "pitrig_features.hpp"
+#include "read_task.hpp"
 #include "transport.hpp"
 #include "transport_instrumentation.hpp"
 
@@ -38,24 +36,17 @@ class UartTransport final : public ITransport {
   void silence_logs() override;
 
  private:
-  static constexpr std::size_t kChunkSize = 512;
-  static constexpr std::size_t kTaskStackSize = 4096;
   static constexpr std::size_t kEventQueueDepth = 16;
   static constexpr std::size_t kDriverRxBufferSize = 2048;
   static constexpr std::size_t kRxFullThresholdBytes = 8;
   static constexpr std::uint8_t kRxTimeoutSymbols = 1;
-  static constexpr UBaseType_t kTaskPriority = 5;
-
-  static void task_entry(void* context);
 
   void process();
 
   UartConfiguration configuration_;
   ReadHandler handler_{};
-  TaskHandle_t task_{};
   QueueHandle_t event_queue_{};
-  StaticTask_t task_state_{};
-  std::array<StackType_t, kTaskStackSize / sizeof(StackType_t)> task_stack_{};
+  ReadTask read_task_{};
   LogSilencer log_silencer_{};
   bool started_{};
 };

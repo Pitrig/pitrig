@@ -3,7 +3,7 @@
   "firmware/components/display/src/display.cpp": 2,
   "firmware/core/src/pitrig.cpp": 2,
   "firmware/drivers/transport/transport_common/include/transport_instrumentation.hpp": 2,
-  "firmware/drivers/transport/transport_common/src/transport_instrumentation.cpp": 5,
+  "firmware/drivers/transport/transport_common/src/read_task.cpp": 5,
   "firmware/drivers/transport/uart/src/uart_transport.cpp": 5,
   "firmware/drivers/transport/usb_cdc/src/usb_cdc_transport.cpp": 4,
   "firmware/drivers/transport/usb_serial_jtag/src/usb_serial_jtag_transport.cpp": 2,
