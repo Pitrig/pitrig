@@ -1608,6 +1608,7 @@
   "language.section.restartToApply": "El nuevo idioma se aplica cuando Pitrig se reinicia.",
   "language.section.system": "Sistema ({language})",
   "language.section.title": "Idioma",
+  "language.section.unloaded": "No se pudo cargar el texto en {language}, así que Pitrig muestra inglés. Reinstala Pitrig para repararlo o elige otro idioma.",
   "layers.layerList.fold": "Contraer",
   "layers.layerList.hideInTheEditorOnly": "Ocultar solo en el editor",
   "layers.layerList.lockSoTheCanvasCannot": "Bloquear para que no se pueda mover en el lienzo",

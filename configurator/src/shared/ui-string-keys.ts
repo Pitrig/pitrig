@@ -1561,6 +1561,7 @@ export type UiStringKey =
   | 'language.section.restartToApply'
   | 'language.section.system'
   | 'language.section.title'
+  | 'language.section.unloaded'
   | 'layers.layerList.fold'
   | 'layers.layerList.hideInTheEditorOnly'
   | 'layers.layerList.lockSoTheCanvasCannot'
@@ -3013,6 +3014,7 @@ export interface UiStringParameters {
   'inspector.widgetEditors.lengthSources': { length: string | number }
   'ipc.registerAssetHandlers.familyCouldNotBeDownloaded': { family: string | number }
   'language.section.system': { language: string | number }
+  'language.section.unloaded': { language: string | number }
   'layers.layerList.typeDoubleClickToRename': { type: string | number }
   'layers.layerList.widgetsHeld': { count: number }
   'layers.slotPages.pageNumberNotInLoop': { number: string | number }

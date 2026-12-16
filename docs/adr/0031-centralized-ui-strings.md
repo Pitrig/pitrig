@@ -63,7 +63,8 @@ reads that language's catalog and publishes both as the `pitrigUiText` global
 that `ui-text.ts` reads once; the preload takes the same value with one
 synchronous `ui-language:catalog` call and exposes it under that name. Only `en`
 is bundled, as the fallback for a missing key, a missing or unreadable catalog
-and the tests; the other locales are generated as
+(which the Info page names instead of offering a restart) and the tests; the
+other locales are generated as
 `main/ui-language/catalogs/ui-strings-<locale>.json`, shipped beside the main
 bundle as assets and read only for the language in use. Changing the language on the Info page
 saves the choice and relaunches the application; the debug application sets

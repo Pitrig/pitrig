@@ -40,8 +40,13 @@ function loadUiText(language: UiLanguage): UiText {
 
 export const SYSTEM_UI_LANGUAGE = matchUiLanguage(app.getPreferredSystemLanguages())
 
-export const STARTUP_UI_TEXT = loadUiText(readChosenUiLanguage() ?? SYSTEM_UI_LANGUAGE)
+const STARTUP_REQUEST = readChosenUiLanguage() ?? SYSTEM_UI_LANGUAGE
+
+export const STARTUP_UI_TEXT = loadUiText(STARTUP_REQUEST)
 
 export const STARTUP_UI_LANGUAGE = STARTUP_UI_TEXT.language
+
+export const UNLOADED_UI_LANGUAGE =
+  STARTUP_UI_LANGUAGE === STARTUP_REQUEST ? null : STARTUP_REQUEST
 
 Reflect.set(globalThis, UI_TEXT_GLOBAL, STARTUP_UI_TEXT)

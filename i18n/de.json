@@ -3354,7 +3354,8 @@
       "system": "System ({language})",
       "machineTranslated": "Diese Übersetzung wurde mit Hilfe von KI erstellt. Wenn Sie einen Fehler sehen, schreiben Sie uns: Die Kontaktdaten stehen unten.",
       "restartToApply": "Die neue Sprache gilt nach einem Neustart von Pitrig.",
-      "restartNow": "Jetzt neu starten"
+      "restartNow": "Jetzt neu starten",
+      "unloaded": "Der Text in {language} konnte nicht geladen werden, daher zeigt Pitrig Englisch. Installieren Sie Pitrig neu, um das zu beheben, oder wählen Sie eine andere Sprache."
     }
   },
   "contact": {

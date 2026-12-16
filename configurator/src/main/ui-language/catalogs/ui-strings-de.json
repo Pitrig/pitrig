@@ -1585,6 +1585,7 @@
   "language.section.restartToApply": "Die neue Sprache gilt nach einem Neustart von Pitrig.",
   "language.section.system": "System ({language})",
   "language.section.title": "Sprache",
+  "language.section.unloaded": "Der Text in {language} konnte nicht geladen werden, daher zeigt Pitrig Englisch. Installieren Sie Pitrig neu, um das zu beheben, oder wählen Sie eine andere Sprache.",
   "layers.layerList.fold": "Einklappen",
   "layers.layerList.hideInTheEditorOnly": "Nur im Editor ausblenden",
   "layers.layerList.lockSoTheCanvasCannot": "Sperren, damit es auf der Arbeitsfläche nicht verschoben werden kann",

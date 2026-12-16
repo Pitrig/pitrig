@@ -1562,6 +1562,7 @@
   "language.section.restartToApply": "새 언어는 Pitrig를 다시 시작한 후에 적용됩니다.",
   "language.section.system": "시스템 설정({language})",
   "language.section.title": "언어",
+  "language.section.unloaded": "{language} 텍스트를 불러올 수 없어 Pitrig가 영어로 표시됩니다. Pitrig를 다시 설치해 문제를 해결하거나 다른 언어를 선택하십시오.",
   "layers.layerList.fold": "접기",
   "layers.layerList.hideInTheEditorOnly": "편집기에서만 숨기기",
   "layers.layerList.lockSoTheCanvasCannot": "캔버스에서 움직일 수 없도록 잠금",

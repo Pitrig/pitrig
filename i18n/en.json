@@ -3375,7 +3375,8 @@
       "system": "System ({language})",
       "machineTranslated": "This translation was made with the help of AI. If you see a mistake, write to us: the contact details are below.",
       "restartToApply": "The new language applies after Pitrig restarts.",
-      "restartNow": "Restart now"
+      "restartNow": "Restart now",
+      "unloaded": "The {language} text could not be loaded, so Pitrig shows English. Reinstall Pitrig to repair it, or choose another language."
     }
   },
   "contact": {

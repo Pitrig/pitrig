@@ -3420,7 +3420,8 @@
       "system": "Systemowy ({language})",
       "machineTranslated": "To tłumaczenie powstało z pomocą AI. Jeśli zauważysz błąd, napisz do nas: dane kontaktowe są poniżej.",
       "restartToApply": "Nowy język zacznie działać po ponownym uruchomieniu Pitrig.",
-      "restartNow": "Uruchom ponownie teraz"
+      "restartNow": "Uruchom ponownie teraz",
+      "unloaded": "Nie udało się wczytać tekstów w języku {language}, więc Pitrig pokazuje angielski. Zainstaluj Pitrig ponownie, aby to naprawić, albo wybierz inny język."
     }
   },
   "contact": {

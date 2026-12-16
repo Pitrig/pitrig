@@ -1631,6 +1631,7 @@
   "language.section.restartToApply": "Нова мова з’явиться після перезапуску Pitrig.",
   "language.section.system": "Як у системі ({language})",
   "language.section.title": "Мова",
+  "language.section.unloaded": "Не вдалося завантажити текст мовою {language}, тому Pitrig показує англійську. Перевстановіть Pitrig, щоб виправити це, або виберіть іншу мову.",
   "layers.layerList.fold": "Згорнути",
   "layers.layerList.hideInTheEditorOnly": "Приховати лише в редакторі",
   "layers.layerList.lockSoTheCanvasCannot": "Заблокувати, щоб його не можна було зсунути на полотні",

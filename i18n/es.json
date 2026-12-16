@@ -3387,7 +3387,8 @@
       "system": "Sistema ({language})",
       "machineTranslated": "Esta traducción se hizo con ayuda de IA. Si ves un error, escríbenos: los datos de contacto están más abajo.",
       "restartToApply": "El nuevo idioma se aplica cuando Pitrig se reinicia.",
-      "restartNow": "Reiniciar ahora"
+      "restartNow": "Reiniciar ahora",
+      "unloaded": "No se pudo cargar el texto en {language}, así que Pitrig muestra inglés. Reinstala Pitrig para repararlo o elige otro idioma."
     }
   },
   "contact": {

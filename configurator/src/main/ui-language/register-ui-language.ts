@@ -19,7 +19,8 @@ import {
   STARTUP_UI_LANGUAGE,
   STARTUP_UI_TEXT,
   SYSTEM_UI_LANGUAGE,
-  UI_LANGUAGE_FILE
+  UI_LANGUAGE_FILE,
+  UNLOADED_UI_LANGUAGE
 } from './startup-language'
 
 function settings(): UiLanguageSettings {
@@ -27,6 +28,7 @@ function settings(): UiLanguageSettings {
     active: STARTUP_UI_LANGUAGE,
     chosen: readChosenUiLanguage(),
     system: SYSTEM_UI_LANGUAGE,
+    unloaded: UNLOADED_UI_LANGUAGE,
     canRestart: !isDevelopment()
   }
 }

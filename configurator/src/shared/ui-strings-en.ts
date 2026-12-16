@@ -1584,6 +1584,7 @@ export const EN_UI_STRINGS: Readonly<Record<string, string>> = {
   'language.section.restartToApply': 'The new language applies after Pitrig restarts.',
   'language.section.system': 'System ({language})',
   'language.section.title': 'Language',
+  'language.section.unloaded': 'The {language} text could not be loaded, so Pitrig shows English. Reinstall Pitrig to repair it, or choose another language.',
   'layers.layerList.fold': 'Fold',
   'layers.layerList.hideInTheEditorOnly': 'Hide in the editor only',
   'layers.layerList.lockSoTheCanvasCannot': 'Lock so the canvas cannot move it',

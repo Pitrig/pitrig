@@ -39,7 +39,9 @@ export function LanguageSection(): React.JSX.Element | null {
     },
     ...UI_LANGUAGES.map((language) => ({ value: language, label: UI_LANGUAGE_NAMES[language] }))
   ]
-  const pending = (settings.chosen ?? settings.system) !== settings.active
+  const wanted = settings.chosen ?? settings.system
+  const unloaded = wanted === settings.unloaded
+  const pending = wanted !== settings.active && !unloaded
 
   const choose = async (choice: LanguageChoice): Promise<void> => {
     setBusy(true)
@@ -70,6 +72,11 @@ export function LanguageSection(): React.JSX.Element | null {
           className="w-48 flex-none"
         />
       </div>
+      {unloaded ? (
+        <p className="mt-2 text-[11.5px] text-muted-foreground">
+          {t('language.section.unloaded', { language: UI_LANGUAGE_NAMES[wanted] })}
+        </p>
+      ) : null}
       {pending ? (
         <div className="mt-2 flex items-center justify-between gap-3">
           <p className="text-[11.5px] text-muted-foreground">{t('language.section.restartToApply')}</p>

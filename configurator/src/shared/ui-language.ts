@@ -34,6 +34,7 @@ export interface UiLanguageSettings {
   active: UiLanguage
   chosen: UiLanguage | null
   system: UiLanguage
+  unloaded: UiLanguage | null
   canRestart: boolean
 }
 
