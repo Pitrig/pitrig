@@ -218,6 +218,17 @@ export function canonicalJson(value: unknown): string {
   return JSON.stringify(sortKeys(value))
 }
 
+const canonicalSections = new WeakMap<object, string>()
+
+export function canonicalSectionJson(section: unknown): string {
+  if (typeof section !== 'object' || section === null) return canonicalJson(section)
+  const known = canonicalSections.get(section)
+  if (known !== undefined) return known
+  const text = canonicalJson(section)
+  canonicalSections.set(section, text)
+  return text
+}
+
 export function configurationsEqual(
   left: ApplicationConfiguration | undefined,
   right: ApplicationConfiguration | undefined

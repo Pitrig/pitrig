@@ -1,31 +1,13 @@
-import { documentsDiffering } from '@shared/configuration-documents'
 import type { ConfigurationDocumentId } from '@shared/configuration-schema'
-import {
-  validateDraft,
-  type DraftValidation,
-  type ValidationResult
-} from '@shared/configuration-validate'
-import { PITRIG_BOARD_IDS, type DeviceConfiguration } from '@shared/device'
-import { documentImageIds } from '@shared/document-assets'
-import {
-  MAXIMUM_IMAGES,
-  MAXIMUM_IMAGE_PACKAGE_SIZE,
-  type ImageAssetState
-} from '@shared/image-assets'
-import {
-  planImageDelivery,
-  type ImageDeliveryPlan,
-  type ImageLibrarySnapshot
-} from '@shared/image-library'
+import type { ValidationResult } from '@shared/configuration-validate'
+import { MAXIMUM_IMAGES, MAXIMUM_IMAGE_PACKAGE_SIZE } from '@shared/image-assets'
+import type { ImageDeliveryPlan } from '@shared/image-library'
 import { boardName } from '@shared/board-names'
 import { boardSchemaReason, newerDocumentsReason } from '@shared/newer-documents'
 import { useImageLibraryStore } from '@/features/image-assets/image-library-store'
-import {
-  collectFontRequirements,
-  missingFontFamilies
-} from '@/features/font-library/font-requirements'
 import { useBoardActivityReason } from '../board-activity'
 import { useDeviceStore } from '../device-store'
+import { compare, inspect, planImages } from './draft-inspection'
 import { t } from '@shared/ui-text'
 
 interface DraftState {
@@ -54,10 +36,16 @@ export function useDraftState(): DraftState {
   const hasLocalDraft = useDeviceStore((state) => state.hasLocalDraft)
   const activeConfiguration = useDeviceStore((state) => state.activeConfiguration)
   const runningConfiguration = useDeviceStore((state) => state.runningConfiguration)
+  const editing = useDeviceStore((state) => state.editDepth > 0 && state.editRecorded)
   const imageLibrary = useImageLibraryStore((state) => state.snapshot)
   const busyReason = useBoardActivityReason()
 
-  const { parsed, stored, missingFamilies } = inspect(draft, hasLocalDraft, session?.fontAssets?.families)
+  const { parsed, stored, missingFamilies } = inspect(
+    draft,
+    hasLocalDraft,
+    session?.fontAssets?.families,
+    editing
+  )
 
   const compared = hasLocalDraft ? draft : undefined
   const dirtyDocuments = compare(compared, session ? activeConfiguration : undefined)
@@ -129,23 +117,6 @@ export function useDraftState(): DraftState {
   }
 }
 
-let memo:
-  | {
-      draft: DeviceConfiguration | undefined
-      hasLocalDraft: boolean
-      installed: readonly string[] | undefined
-      value: { parsed: ValidationResult; stored: ValidationResult; missingFamilies: string[] }
-    }
-  | undefined
-
-interface DiffMemo {
-  draft: DeviceConfiguration | undefined
-  board: DeviceConfiguration | undefined
-  value: ConfigurationDocumentId[]
-}
-
-const diffMemos: DiffMemo[] = []
-
 function liveApplyBlocker(state: {
   connected: boolean
   safeMode: boolean
@@ -174,38 +145,6 @@ function liveApplyBlocker(state: {
   return undefined
 }
 
-let imageMemo:
-  | {
-      configuration: DeviceConfiguration | undefined
-      library: ImageLibrarySnapshot
-      board: ImageAssetState | undefined
-      value: ImageDeliveryPlan
-    }
-  | undefined
-
-function planImages(
-  configuration: DeviceConfiguration | undefined,
-  library: ImageLibrarySnapshot,
-  board: ImageAssetState | undefined
-): ImageDeliveryPlan {
-  if (
-    imageMemo &&
-    imageMemo.configuration === configuration &&
-    imageMemo.library === library &&
-    imageMemo.board === board
-  ) {
-    return imageMemo.value
-  }
-  const value = planImageDelivery({
-    needed: documentImageIds(configuration),
-    library: library.entries,
-    board,
-    installed: library.installed
-  })
-  imageMemo = { configuration, library, board, value }
-  return value
-}
-
 function imageBlockerReason(plan: ImageDeliveryPlan): string | undefined {
   switch (plan.blocker) {
     case 'unavailable':
@@ -227,53 +166,4 @@ function imageBlockerReason(plan: ImageDeliveryPlan): string | undefined {
     default:
       return undefined
   }
-}
-
-function compare(
-  draft: DeviceConfiguration | undefined,
-  board: DeviceConfiguration | undefined
-): ConfigurationDocumentId[] {
-  const hit = diffMemos.find((entry) => entry.draft === draft && entry.board === board)
-  if (hit) return hit.value
-  const value = documentsDiffering(draft, board)
-  diffMemos.unshift({ draft, board, value })
-  diffMemos.length = Math.min(diffMemos.length, 2)
-  return value
-}
-
-function inspect(
-  draft: DeviceConfiguration | undefined,
-  hasLocalDraft: boolean,
-  installed: readonly string[] | undefined
-): { parsed: ValidationResult; stored: ValidationResult; missingFamilies: string[] } {
-  if (
-    memo &&
-    memo.draft === draft &&
-    memo.hasLocalDraft === hasLocalDraft &&
-    memo.installed === installed
-  ) {
-    return memo.value
-  }
-  const { draft: parsed, stored } = parseDraft(draft, hasLocalDraft)
-  const value = {
-    parsed,
-    stored,
-    missingFamilies: missingFontFamilies(
-      parsed.ok ? collectFontRequirements(parsed.configuration) : [],
-      installed ?? []
-    )
-  }
-  memo = { draft, hasLocalDraft, installed, value }
-  return value
-}
-
-function parseDraft(
-  draft: DeviceConfiguration | undefined,
-  hasLocalDraft: boolean
-): DraftValidation {
-  if (!hasLocalDraft || !draft) {
-    const missing: ValidationResult = { ok: false, error: t('device.draftState.noLocalConfiguration') }
-    return { stored: missing, draft: missing }
-  }
-  return validateDraft(draft, PITRIG_BOARD_IDS)
 }

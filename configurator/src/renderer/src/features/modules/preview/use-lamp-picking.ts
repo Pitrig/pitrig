@@ -188,6 +188,7 @@ export function useLampPicking({
       }
       event.preventDefault()
       if (state.kind === 'pixel') {
+        if (painting.current !== null) return
         useDeviceStore.getState().beginEdit()
         painting.current = state.adding
         setStroke(state.adding)
@@ -209,6 +210,15 @@ export function useLampPicking({
   )
 
   const onLeave = useCallback((): void => setHover(null), [])
+
+  useEffect(
+    () => () => {
+      if (painting.current === null) return
+      painting.current = null
+      useDeviceStore.getState().endEdit()
+    },
+    []
+  )
 
   useEffect(() => {
     if (!drag && stroke === null) return undefined

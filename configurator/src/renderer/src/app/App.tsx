@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 
 import wordmark from '@/assets/pitrig-wordmark.svg'
 import { ConfirmDialogHost } from '@/components/ui/confirm-dialog'
+import { DraftMirror } from './DraftMirror'
 import { WorkspaceRail } from './workspace/WorkspaceRail'
 import { useWorkspaceStore } from './workspace/workspace-store'
 import { ConfigsPage } from '@/features/configuration/ConfigsPage'
@@ -10,28 +11,19 @@ import { saveFileWithNotice } from '@/features/notices/file-save'
 import { NoticeBar } from '@/features/notices/NoticeBar'
 import { isTextEntry } from '@/features/configuration/editor/keyboard'
 import { BoardSyncDialog } from '@/features/device/save/BoardSyncDialog'
-import { useBoardSync, useBoardSyncStore } from '@/features/device/save/board-sync-store'
 import { DeviceConnection } from '@/features/device/DeviceConnection'
 import { useAppInfo } from '@/features/device/app-info'
-import { useDraftState } from '@/features/device/draft/draft-state'
 import { InfoPage } from '@/features/device/InfoPage'
-import { reportLiveApply } from '@/features/device/save/live-apply-store'
 import { NewerBoardBanner } from '@/features/device/banners/NewerBoardBanner'
 import { SafeModeBanner } from '@/features/device/banners/SafeModeBanner'
 import { SchemaBanner } from '@/features/device/banners/SchemaBanner'
 import { FirmwareBehindGate, UnresolvedFontsGate } from '@/features/device/save/save-to-board-ui'
-import { useSaveToBoardStore } from '@/features/device/save/save-to-board-store'
 import { useDraftKeeper } from '@/features/device/draft/use-draft-keeper'
 import { usePageRevision } from '@/features/device/use-held-session'
-import { useLiveApply } from '@/features/device/save/use-live-apply'
-import { useBoardPreview } from '@/features/modules/preview/use-board-preview'
-import { useModulesStore } from '@/features/modules/modules-store'
-import { useDeviceStore } from '@/features/device/device-store'
 import { FirmwarePage } from '@/features/firmware-update/FirmwarePage'
-import { useBoardUpdateStore } from '@/features/firmware-update/board-update-store'
 import { UpdatesButton } from '@/features/updates/UpdatesButton'
 import { UpdateAllDialog } from '@/features/updates/UpdateAllDialog'
-import { subscribeToUpdateAll, useUpdateAllStore } from '@/features/updates/update-all-store'
+import { subscribeToUpdateAll } from '@/features/updates/update-all-store'
 import { subscribeToUpdates } from '@/features/updates/update-store'
 import { subscribeToFontLibrary } from '@/features/font-library/font-library-store'
 import { subscribeToImageLibrary } from '@/features/image-assets/image-library-store'
@@ -40,7 +32,6 @@ import { ControlsPage } from '@/features/controls/ControlsPage'
 import { ProtocolPage } from '@/features/protocol/ProtocolPage'
 import { subscribeToTelemetryBridge } from '@/features/telemetry/bridge-store'
 import { startLiveTelemetry } from '@/features/telemetry/live-telemetry'
-import { useTelemetryInterest } from '@/features/telemetry/telemetry-interest'
 import { t } from '@shared/ui-text'
 
 export function App(): React.JSX.Element {
@@ -48,16 +39,6 @@ export function App(): React.JSX.Element {
   const appInfo = useAppInfo()
   const tab = useWorkspaceStore((state) => state.tab)
   const pageRevision = usePageRevision()
-  const saving = useSaveToBoardStore((state) => state.running)
-  const updating = useBoardUpdateStore((state) => state.running)
-  const updatingAll = useUpdateAllStore((state) => state.running)
-  const syncQuestion = useBoardSyncStore((state) => state.question)
-  const writingBoard = useDeviceStore(
-    (state) => state.activity === 'save' || state.activity === 'update'
-  )
-  const newerBoard = useDeviceStore((state) => (state.session?.newerDocuments.length ?? 0) > 0)
-  const { liveApplyAllowed, dirtyDocuments } = useDraftState()
-  const layerPreview = useModulesStore((state) => state.preview)
 
   useEffect(() => subscribeToFontLibrary(), [])
   useEffect(() => subscribeToUpdates(), [])
@@ -65,13 +46,7 @@ export function App(): React.JSX.Element {
   useEffect(() => subscribeToImageLibrary(), [])
   useEffect(() => subscribeToTelemetryBridge(), [])
   useEffect(() => startLiveTelemetry(), [])
-  useTelemetryInterest()
   useDraftKeeper()
-  useBoardSync(dirtyDocuments, updating || saving || writingBoard || newerBoard, updatingAll)
-
-  const mirroring = liveApplyAllowed && !saving && !updating && !updatingAll && syncQuestion === undefined
-  useLiveApply(mirroring && layerPreview.length === 0, reportLiveApply)
-  useBoardPreview(mirroring)
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent): void => {
@@ -117,6 +92,7 @@ export function App(): React.JSX.Element {
           {appInfo ? t('app.app.nameVersion', { name: appInfo.name, version: appInfo.version }) : t('app.app.loadingApplicationInfo')}
         </span>
       </footer>
+      <DraftMirror />
     </div>
   )
 }

@@ -261,7 +261,7 @@ export const useDeviceStore = create<DeviceStore>((set, get) => ({
 }))
 
 function takeStep({ change, settings }: NonNullable<ReturnType<typeof stepHistory>>): void {
-  useDeviceStore.setState(change)
+  useDeviceStore.setState({ ...change, editRecorded: false })
   if (settings) useTemplateSettingsStore.getState().restore(settings)
 }
 

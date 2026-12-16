@@ -4,7 +4,7 @@ import {
   type ApplicationConfiguration,
   type ConfigurationDocumentId
 } from './configuration-schema'
-import { canonicalJson } from './configuration-access'
+import { canonicalSectionJson } from './configuration-access'
 
 const INDENTED_TEXT_ALLOWANCE = 4
 
@@ -70,9 +70,26 @@ export function documentsDiffering(
 ): ConfigurationDocumentId[] {
   if (!draft) return []
   if (!board) return [...CONFIGURATION_DOCUMENT_IDS]
-  return CONFIGURATION_DOCUMENT_IDS.filter(
-    (id) => canonicalJson(documentOf(draft, id)) !== canonicalJson(documentOf(board, id))
-  )
+  return CONFIGURATION_DOCUMENT_IDS.filter((id) => !sameDocument(draft, board, id))
+}
+
+function sameDocument(
+  left: ApplicationConfiguration,
+  right: ApplicationConfiguration,
+  id: ConfigurationDocumentId
+): boolean {
+  const leftDocument = documentOf(left, id) as unknown as Record<string, unknown>
+  const rightDocument = documentOf(right, id) as unknown as Record<string, unknown>
+  const keys = Object.keys(leftDocument)
+  if (keys.every((key) => leftDocument[key] === rightDocument[key])) {
+    if (keys.length === Object.keys(rightDocument).length) return true
+  }
+  return canonicalDocumentJson(leftDocument) === canonicalDocumentJson(rightDocument)
+}
+
+function canonicalDocumentJson(document: Record<string, unknown>): string {
+  const keys = Object.keys(document).filter((key) => document[key] !== undefined).sort()
+  return `{${keys.map((key) => `${JSON.stringify(key)}:${canonicalSectionJson(document[key])}`).join(',')}}`
 }
 
 export function isConfigurationDocumentId(value: string): value is ConfigurationDocumentId {
