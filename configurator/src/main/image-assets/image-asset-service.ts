@@ -14,6 +14,7 @@ import {
   AssetServiceBase,
   failure,
   success,
+  uploadErrorCode,
   type AssetKind
 } from '../assets/asset-service-base'
 import { DeviceService } from '../device/device-service'
@@ -191,7 +192,7 @@ export class ImageAssetService extends AssetServiceBase {
       const message =
         error instanceof Error ? error.message : t('common.unknownError')
       report({ stage: cancelled ? 'cancelled' : 'error', completed: 0, total: 0, message })
-      return failure(cancelled ? 'cancelled' : 'device_error', message)
+      return failure(cancelled ? 'cancelled' : uploadErrorCode(error), message)
     } finally {
       this.release(operation)
     }

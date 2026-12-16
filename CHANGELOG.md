@@ -63,6 +63,7 @@ Boards need no update. The new tyre surface temperature needs this SimHub plugin
 - **Configurator.** Reading a nearly full dashboard from a board no longer fails.
 - **Configurator.** Messages about a draft for another board show board names instead of internal ids.
 - **Configurator.** The preview reads game numbers and on/off values exactly as the board does.
+- **Configurator.** Save, Update board and the asset pages tell a lost link or no answer from a refusal or a busy board.
 - **Development.** A SimHub plugin built from the sources reports the release's version, not 0.1.1.
 
 ## 0.6.0 — 2026-12-14 — firmware 0.6.0

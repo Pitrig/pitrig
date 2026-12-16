@@ -4,7 +4,8 @@ import type { AssetUploadProgress } from '../../../shared/asset-upload'
 import { describeDeviceError } from '../../../shared/device-error-message'
 import { crc32 } from './asset-crc'
 import { exchangeLines } from '../serial/line-exchange'
-import { isBusyToken } from '../serial/serial-request'
+import { answers, errorToken, isBusyToken } from '../serial/serial-request'
+import { DeviceServiceError } from '../device-errors'
 import { t } from '@shared/ui-text'
 import { kilobytes } from '@shared/byte-size'
 import { CONTROL_PREFIX } from '@shared/control-protocol'
@@ -15,17 +16,13 @@ const MAXIMUM_CHUNK_SIZE = 4096
 const BEGIN_TIMEOUT_MS = 30_000
 const FRAME_TIMEOUT_MS = 5_000
 const RESPONSE_BUFFER_LIMIT = 8192
-const DEVICE_ERROR_PREFIX = `${CONTROL_PREFIX}ERR:`
 const BEGIN_BUSY_WINDOW_MS = 15_000
 const BEGIN_RETRY_INITIAL_MS = 500
 const BEGIN_RETRY_MAXIMUM_MS = 2_000
 
-class DeviceRejectedUploadError extends Error {
-  constructor(
-    message: string,
-    readonly token: string
-  ) {
-    super(message)
+class DeviceRejectedUploadError extends DeviceServiceError {
+  constructor(readonly token: string) {
+    super('board_refused', describeDeviceError(token), token)
   }
 }
 
@@ -39,8 +36,17 @@ interface UploadCallbacks {
   onTransmit?: (data: string, encoding: 'utf8' | 'hex') => void
 }
 
-function isBusyRefusal(begin: Buffer, error: unknown): boolean {
+function isBusyRefusal(begin: Buffer, error: unknown): error is DeviceRejectedUploadError {
   return error instanceof DeviceRejectedUploadError && isBusyToken(begin.toString('utf8'), error.token)
+}
+
+function stayedBusy(begin: Buffer, token: string): DeviceServiceError {
+  const request = begin.toString('utf8').trim().split(':').slice(0, 2).join(':')
+  return new DeviceServiceError(
+    'board_busy',
+    t('device.serialRequest.theBoardStayedBusy', { request }),
+    token
+  )
 }
 
 async function pause(milliseconds: number, signal: AbortSignal): Promise<void> {
@@ -77,11 +83,12 @@ export async function uploadAssetPackage(
     for (;;) {
       beginMayBeActive = true
       try {
-        await exchangeLine(port, begin, ready, BEGIN_TIMEOUT_MS, callbacks, signal)
+        await exchangeLine(port, namespace, begin, ready, BEGIN_TIMEOUT_MS, callbacks, signal)
         break
       } catch (error) {
         beginMayBeActive = false
-        if (!isBusyRefusal(begin, error) || Date.now() >= busyDeadline) throw error
+        if (!isBusyRefusal(begin, error)) throw error
+        if (Date.now() >= busyDeadline) throw stayedBusy(begin, error.token)
         await pause(retryMs, signal)
         retryMs = Math.min(retryMs * 2, BEGIN_RETRY_MAXIMUM_MS)
       }
@@ -98,6 +105,7 @@ export async function uploadAssetPackage(
       )
       const response = await exchangeLine(
         port,
+        namespace,
         createFrame(1, sequence, payload),
         `${CONTROL_PREFIX}OK:${namespace.command}:ACK:`,
         sequence === 0 ? BEGIN_TIMEOUT_MS : FRAME_TIMEOUT_MS,
@@ -127,6 +135,7 @@ export async function uploadAssetPackage(
     })
     await exchangeLine(
       port,
+      namespace,
       createFrame(2, sequence),
       `${CONTROL_PREFIX}OK:${namespace.command}:COMMITTED:reboot_required=1`,
       FRAME_TIMEOUT_MS,
@@ -172,6 +181,7 @@ async function cancelSession(
   try {
     await exchangeLine(
       port,
+      namespace,
       createFrame(3, sequence),
       `${CONTROL_PREFIX}OK:${namespace.command}:CANCELLED`,
       FRAME_TIMEOUT_MS,
@@ -184,6 +194,7 @@ async function cancelSession(
 
 function exchangeLine(
   port: SerialPort,
+  namespace: AssetNamespace,
   request: Buffer,
   responsePrefix: string,
   timeoutMs: number,
@@ -197,19 +208,29 @@ function exchangeLine(
     consume: (lines) => {
       const response = lines.find((line) => line.startsWith(responsePrefix))
       if (response) return { value: response }
-      const deviceError = lines.find((line) => line.startsWith(DEVICE_ERROR_PREFIX))
-      if (!deviceError) return undefined
-      const token = deviceError.slice(DEVICE_ERROR_PREFIX.length)
-      return { error: new DeviceRejectedUploadError(describeDeviceError(token), token) }
+      const asked = `${CONTROL_PREFIX}${namespace.command}:`
+      for (const line of lines) {
+        const token = errorToken(line)
+        if (token !== undefined && answers(asked, token)) {
+          return { error: new DeviceRejectedUploadError(token) }
+        }
+      }
+      return undefined
     },
-    onTimeout: () => ({ error: new Error(t('device.assetUpload.theDeviceDidNotAnswer', { responsePrefix: responsePrefix })) }),
-    onClose: () => new Error(t('device.assetUpload.theSerialPortClosedDuring')),
-    onAbort: () => new Error(t('device.assetUpload.theUploadWasCancelled')),
+    onTimeout: () => ({
+      error: new DeviceServiceError(
+        'no_answer',
+        t('device.assetUpload.theDeviceDidNotAnswer', { responsePrefix })
+      )
+    }),
+    onClose: () =>
+      new DeviceServiceError('serial_error', t('device.assetUpload.theSerialPortClosedDuring')),
+    onAbort: () => new DeviceServiceError('cancelled', t('device.assetUpload.theUploadWasCancelled')),
     send: ({ fail, arm }) => {
       arm()
       port.write(request, (error) => {
         if (error) {
-          fail(error)
+          fail(new DeviceServiceError('serial_error', error.message))
           return
         }
         if (callbacks.onTransmit) {
@@ -220,7 +241,7 @@ function exchangeLine(
           )
         }
         port.drain((drainError) => {
-          if (drainError) fail(drainError)
+          if (drainError) fail(new DeviceServiceError('serial_error', drainError.message))
         })
       })
     }

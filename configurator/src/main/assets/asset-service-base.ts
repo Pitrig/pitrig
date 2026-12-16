@@ -1,8 +1,9 @@
 import type { BrowserWindow, OpenDialogOptions } from 'electron'
 
-import type { AssetError, AssetResult } from '@shared/asset-upload'
+import type { AssetError, AssetErrorCode, AssetResult } from '@shared/asset-upload'
 import { chooseFile } from './choose-file'
 import type { DeviceService } from '../device/device-service'
+import { DeviceServiceError, toDeviceError } from '../device/device-errors'
 
 export interface SourceRecord {
   id: string
@@ -31,6 +32,14 @@ export function failure<T>(code: AssetError['code'], message: string): AssetResu
 }
 
 export class PackageTooLargeError extends Error {}
+
+const LINK_OUTCOMES: readonly AssetErrorCode[] = ['busy', 'board_busy', 'no_answer', 'serial_error']
+
+export function uploadErrorCode(error: unknown): AssetErrorCode {
+  if (!(error instanceof DeviceServiceError)) return 'device_error'
+  const { code } = toDeviceError(error)
+  return LINK_OUTCOMES.find((outcome) => outcome === code) ?? 'device_error'
+}
 
 export abstract class AssetServiceBase {
   protected readonly sources = new Map<string, SourceRecord>()

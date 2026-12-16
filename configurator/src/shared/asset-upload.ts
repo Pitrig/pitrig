@@ -16,11 +16,14 @@ export interface AssetUploadProgress {
 }
 
 export type AssetErrorCode =
+  | 'board_busy'
   | 'busy'
   | 'cancelled'
   | 'device_error'
   | 'invalid_request'
+  | 'no_answer'
   | 'package_too_large'
+  | 'serial_error'
   | 'source_missing'
   | 'source_unreadable'
   | 'unsupported_firmware'

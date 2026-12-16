@@ -10,6 +10,7 @@ import {
   AssetServiceBase,
   failure,
   success,
+  uploadErrorCode,
   type AssetKind
 } from '../assets/asset-service-base'
 import { PackageTooLargeError } from '../assets/asset-service-base'
@@ -113,7 +114,7 @@ export class FontAssetService extends AssetServiceBase {
         return failure('cancelled', t('fonts.fontAssetService.fontUploadWasCancelled'))
       }
       report({ stage: 'error', completed: 0, total: 0, message })
-      return failure('device_error', message)
+      return failure(uploadErrorCode(error), message)
     } finally {
       this.release(operation)
     }
