@@ -109,7 +109,8 @@ What each directory holds:
 - `drivers/` — `t_display_s3`, `guition_esp32_4848s040`, `guition_jc1060p470c`,
   `touch/gt911`, `transport/uart`, `transport/usb_cdc` (the whole native USB
   device: a composite CDC serial port and an HID gamepad, ADR 0029),
-  `transport/usb_serial_jtag` (an opt-in P4 fallback link, ADR 0029),
+  `transport/usb_serial_jtag` (an opt-in P4 fallback link, ADR 0029) with
+  `transport/esp_driver_usb_serial_jtag` (ESP-IDF's driver under it, patched for that link),
   `transport/transport_common` (the read counters every link shares and the
   console-port log silencing) and `led/ws2812_rmt`, which drives one RMT
   transmit channel per output — why four outputs is the ceiling on both chips.

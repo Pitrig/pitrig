@@ -40,7 +40,7 @@ void View::render() {
                 "Uptime %llus\n"
                 "Link %lluB/s %lluR/s\n"
                 "Queue %luB\n"
-                "Overflow %lu/%lu\n"
+                "Overflow %lu/%lu Drop %luB\n"
                 "Gap %lums Handler %luus\n"
                 "Stack L/T/C/F/P %lu/%lu/%lu/%lu/%luB",
                 static_cast<double>(stats.fps), static_cast<double>(stats.cpu_core0),
@@ -60,6 +60,7 @@ void View::render() {
                 static_cast<unsigned long>(transport_stats.buffered_bytes),
                 static_cast<unsigned long>(transport_stats.fifo_overflows),
                 static_cast<unsigned long>(transport_stats.buffer_full_events),
+                static_cast<unsigned long>(transport_stats.dropped_bytes),
                 static_cast<unsigned long>(transport_stats.maximum_read_gap_ms),
                 static_cast<unsigned long>(transport_stats.maximum_handler_time_us),
                 static_cast<unsigned long>(stats.task_stacks.lvgl_free_bytes),

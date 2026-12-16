@@ -10,6 +10,9 @@
 #include "soc/soc.h"
 #include "soc/usb_serial_jtag_reg.h"
 #include "transport_watchdog.hpp"
+#if PITRIG_DEBUG
+#include "usb_serial_jtag_rx_drops.h"
+#endif
 
 namespace pitrig::transport {
 namespace {
@@ -121,6 +124,7 @@ void UsbSerialJtagTransport::process() {
 
 #if PITRIG_DEBUG
     instrumentation::record_read(static_cast<std::size_t>(received));
+    instrumentation::record_dropped(usb_serial_jtag_rx_dropped_bytes());
 #endif
     handler_.dispatch(
         std::span<const std::uint8_t>(data.data(), static_cast<std::size_t>(received)));

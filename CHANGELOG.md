@@ -75,6 +75,7 @@ Boards need no update, but the configurator changes that say "with this firmware
 - **SimHub plugin.** A telemetry field the plugin does not know is named once in the SimHub log instead of being dropped silently.
 - **SimHub plugin.** A document read the board refuses now stops at once; only a busy answer is asked again.
 - **Development.** `tools/idf-env.sh` works in zsh when no ESP-IDF version is installed under `~/.espressif`.
+- **Development.** A JC1060P470C built with the USB-Serial-JTAG fallback no longer loses telemetry sent faster than it reads it.
 
 ## 0.6.0 — 2026-12-14 — firmware 0.6.0
 

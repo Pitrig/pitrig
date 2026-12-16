@@ -6,7 +6,7 @@
   "firmware/drivers/transport/transport_common/src/read_task.cpp": 5,
   "firmware/drivers/transport/uart/src/uart_transport.cpp": 5,
   "firmware/drivers/transport/usb_cdc/src/usb_cdc_transport.cpp": 4,
-  "firmware/drivers/transport/usb_serial_jtag/src/usb_serial_jtag_transport.cpp": 2,
+  "firmware/drivers/transport/usb_serial_jtag/src/usb_serial_jtag_transport.cpp": 4,
   "firmware/platform/dashboard/layout/include/dashboard_layout_internal.hpp": 2,
   "firmware/platform/dashboard/layout/src/dashboard_layout.cpp": 12,
   "firmware/platform/dashboard/widgets/text/src/text_widget.cpp": 3,

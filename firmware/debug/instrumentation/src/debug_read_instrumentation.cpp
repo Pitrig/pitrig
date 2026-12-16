@@ -14,6 +14,7 @@ std::atomic<std::uint64_t> received_bytes;
 std::atomic<std::uint64_t> read_events;
 std::atomic<std::uint32_t> fifo_overflows;
 std::atomic<std::uint32_t> buffer_full_events;
+std::atomic<std::uint32_t> dropped_bytes;
 std::atomic<std::uint32_t> queued_bytes;
 std::atomic<std::uint32_t> maximum_read_gap_ms;
 std::atomic<std::uint32_t> maximum_handler_time_us;
@@ -29,6 +30,7 @@ void begin() {
   read_events.store(0, std::memory_order_relaxed);
   fifo_overflows.store(0, std::memory_order_relaxed);
   buffer_full_events.store(0, std::memory_order_relaxed);
+  dropped_bytes.store(0, std::memory_order_relaxed);
   queued_bytes.store(0, std::memory_order_relaxed);
   maximum_read_gap_ms.store(0, std::memory_order_relaxed);
   maximum_handler_time_us.store(0, std::memory_order_relaxed);
@@ -70,6 +72,10 @@ void record_overflow(const Overflow overflow) {
       .fetch_add(1, std::memory_order_relaxed);
 }
 
+void record_dropped(const std::uint32_t total_bytes) {
+  dropped_bytes.store(total_bytes, std::memory_order_relaxed);
+}
+
 Stats stats() {
   std::uint32_t buffered = queued_bytes.load(std::memory_order_relaxed);
   const BufferedBytes source = buffered_bytes_source.load(std::memory_order_acquire);
@@ -82,6 +88,7 @@ Stats stats() {
       .read_events = read_events.load(std::memory_order_relaxed),
       .fifo_overflows = fifo_overflows.load(std::memory_order_relaxed),
       .buffer_full_events = buffer_full_events.load(std::memory_order_relaxed),
+      .dropped_bytes = dropped_bytes.load(std::memory_order_relaxed),
       .buffered_bytes = buffered,
       .maximum_read_gap_ms = maximum_read_gap_ms.load(std::memory_order_relaxed),
       .maximum_handler_time_us = maximum_handler_time_us.load(std::memory_order_relaxed),

@@ -180,6 +180,13 @@ The stack is applied for **every** target, not only the P4, because the
 sets that flag on every board. Keep S3 and P4 builds sequential: an S3
 configure re-resolves `managed_components` and removes the P4-only components
 from under a running P4 configure.
+`esp-idf-6.0.2-usb-serial-jtag-rx-backpressure.patch` patches ESP-IDF's own
+USB-Serial-JTAG driver. Every P4 build takes the driver from
+`drivers/transport/esp_driver_usb_serial_jtag`, which overrides the IDF
+component with IDF's own sources and refuses any ESP-IDF but 6.0.2; only a
+jtag-fallback build has `cmake/apply_usb_serial_jtag_patch.cmake` copy
+`usb_serial_jtag.c` into the build directory on each configure and patch it
+there (`DIRECTORY`), so its build directory must be inside the repository.
 
 ## Measuring a change
 
