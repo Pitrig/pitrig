@@ -114,7 +114,12 @@ assets → composition → complete`, and the order is the decision (ADR 0025;
   too.
 - Applying `modules` restarts `rgb_leds`, and the controls when their plan
   changed; applying `dashboard` restarts the lap timer only when the document
-  starts or stops using it.
+  starts or stops using it, and the controls when the dashboard was rebuilt or
+  their plan changed. These rules live in `module_composition`
+  (`apply_modules`, `before_dashboard`, `after_dashboard`), not in the core. A
+  module task is created on its first start and kept; a failed start reverts
+  the apply (`invalid_hardware` for `modules`, `invalid_dashboard` for
+  `dashboard`).
 
 ## Boards
 

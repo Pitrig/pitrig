@@ -51,6 +51,7 @@ Boards need no update. The new tyre surface temperature needs this SimHub plugin
 **Fixed**
 
 - **Display boards.** A dashboard saved or applied while the screen slides to another is no longer refused, and the board no longer uses screen memory it has freed.
+- **All boards.** When the buttons cannot start after a configuration change, the board reports it and keeps the previous configuration running, instead of answering that it applied it.
 - **Display boards.** A slot that returns to its first page after more than ten minutes is refused, as the configurator already did.
 - **Configurator.** A setting of the wrong kind, a list longer than the board holds and a table row on a field that is not text are caught before saving, instead of the board refusing the document.
 - **Configurator.** A configuration whose PC buttons pass their limits opens, and Save to board names the limit.

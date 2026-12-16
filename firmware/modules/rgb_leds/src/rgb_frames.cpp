@@ -7,6 +7,7 @@
 #include "esp_task_wdt.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
+#include "freertos/semphr.h"
 #include "freertos/task.h"
 #include "led_matrix_paint.hpp"
 #include "led_paint.hpp"
@@ -72,11 +73,21 @@ void pace(TickType_t& wake, const std::uint32_t period_ms) {
 
 }
 
-void RgbLeds::task_entry(void* const context) { static_cast<RgbLeds*>(context)->run(); }
-
 void RgbLeds::run() {
   prepare_wheel();
-  (void)esp_task_wdt_add(nullptr);
+  for (;;) {
+    (void)ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
+    if (running_.load()) {
+      (void)esp_task_wdt_add(nullptr);
+      paint_frames();
+      settle_transmissions();
+      (void)esp_task_wdt_delete(nullptr);
+    }
+    (void)xSemaphoreGive(static_cast<SemaphoreHandle_t>(parked_));
+  }
+}
+
+void RgbLeds::paint_frames() {
   TickType_t wake = xTaskGetTickCount();
   while (running_.load()) {
     render(static_cast<std::uint64_t>(esp_timer_get_time()));
@@ -91,10 +102,6 @@ void RgbLeds::run() {
     (void)esp_task_wdt_reset();
     pace(wake, kFramePeriodMs / passes);
   }
-  settle_transmissions();
-  (void)esp_task_wdt_delete(nullptr);
-  finished_.store(true);
-  vTaskDelete(nullptr);
 }
 
 void RgbLeds::render(const std::uint64_t now_us) {

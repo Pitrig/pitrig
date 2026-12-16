@@ -189,4 +189,34 @@ BaseType_t xSemaphoreGiveRecursive(const SemaphoreHandle_t semaphore) {
   return pdTRUE;
 }
 
+SemaphoreHandle_t xSemaphoreCreateBinaryStatic(StaticSemaphore_t* const semaphore) {
+  semaphore->length = 1;
+  semaphore->count = 0;
+  semaphore->host = new HostQueue();
+  return semaphore;
+}
+
+BaseType_t xSemaphoreTake(const SemaphoreHandle_t semaphore, const TickType_t ticks_to_wait) {
+  auto& host = *static_cast<HostQueue*>(semaphore->host);
+  std::unique_lock<std::mutex> lock(host.mutex);
+  const auto given = [semaphore] { return semaphore->count > 0; };
+  if (!host.changed.wait_until(
+          lock, deadline(ticks_to_wait == portMAX_DELAY ? 3'600'000 : ticks_to_wait), given)) {
+    return pdFALSE;
+  }
+  --semaphore->count;
+  return pdTRUE;
+}
+
+BaseType_t xSemaphoreGive(const SemaphoreHandle_t semaphore) {
+  auto& host = *static_cast<HostQueue*>(semaphore->host);
+  const std::lock_guard<std::mutex> lock(host.mutex);
+  if (semaphore->count >= semaphore->length) {
+    return pdFALSE;
+  }
+  ++semaphore->count;
+  host.changed.notify_all();
+  return pdTRUE;
+}
+
 }

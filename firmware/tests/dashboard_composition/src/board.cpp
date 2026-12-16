@@ -199,8 +199,8 @@ std::string Board::recompose(const configuration::ApplicationConfiguration& prev
       composition::images_loaded(candidate, composition::instance()) &&
       composition::apply_incremental(previous, candidate, composition::instance())) {
     composition::dismiss_startup_screen(candidate, false);
-    (void)module_composition::after_dashboard(modules_, candidate, false);
-    return {};
+    return module_composition::after_dashboard(modules_, candidate, false) ? ""
+                                                                           : "invalid_dashboard";
   }
   composition::destroy(composition::instance());
   rebuilt_ = true;
@@ -224,8 +224,8 @@ std::string Board::recompose(const configuration::ApplicationConfiguration& prev
     return "invalid_dashboard";
   }
   composition::dismiss_startup_screen(candidate, false);
-  (void)module_composition::after_dashboard(modules_, candidate, true);
-  return {};
+  return module_composition::after_dashboard(modules_, candidate, true) ? ""
+                                                                        : "invalid_dashboard";
 }
 
 void Board::feed(const std::span<const std::uint8_t> line) {

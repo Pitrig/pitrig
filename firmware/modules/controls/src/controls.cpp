@@ -1,5 +1,6 @@
 #include "controls.hpp"
 
+#include <array>
 #include <new>
 
 #include "control_plan.hpp"
@@ -8,6 +9,7 @@
 #include "esp_task_wdt.h"
 #include "esp_timer.h"
 #include "freertos/FreeRTOS.h"
+#include "freertos/semphr.h"
 #include "freertos/task.h"
 #include "logger.hpp"
 #include "pitrig_features.hpp"
@@ -18,8 +20,13 @@ namespace {
 constexpr std::uint32_t kTickMs = 10;
 constexpr std::uint32_t kTaskStackBytes = 3072;
 constexpr UBaseType_t kTaskPriority = 3;
-constexpr std::size_t kStopWaitTicks = 200;
-constexpr std::uint32_t kStopPollMs = 5;
+constexpr std::uint32_t kStopWaitMs = 1000;
+
+struct TaskMemory {
+  StaticTask_t task;
+  StaticSemaphore_t parked;
+  std::array<StackType_t, kTaskStackBytes / sizeof(StackType_t)> stack;
+};
 
 template <typename Type>
 [[nodiscard]] Type* allocate() {
@@ -42,46 +49,75 @@ Controls::~Controls() { stop(); }
 
 bool Controls::plan_matches(const telemetry::ITelemetryRegistry& registry,
                             const configuration::ApplicationConfiguration& configuration) const {
-  if (!running_.load() || plan_ == nullptr) {
+  if (!running_.load() || plan_ == nullptr || candidate_plan_ == nullptr) {
     return !used(configuration);
   }
-  Plan* const candidate = allocate<Plan>();
-  if (candidate == nullptr) {
+  build_plan(configuration, registry, *candidate_plan_);
+  return *candidate_plan_ == *plan_;
+}
+
+bool Controls::reserve() {
+  if (task_ != nullptr) {
+    return true;
+  }
+  if (plan_ == nullptr) {
+    plan_ = allocate<Plan>();
+  }
+  if (candidate_plan_ == nullptr) {
+    candidate_plan_ = allocate<Plan>();
+  }
+  if (state_ == nullptr) {
+    state_ = allocate<State>();
+  }
+  if (task_memory_ == nullptr) {
+    task_memory_ = heap_caps_calloc(1, sizeof(TaskMemory), MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
+  }
+  if (plan_ == nullptr || candidate_plan_ == nullptr || state_ == nullptr ||
+      task_memory_ == nullptr) {
+    log::error(kTag, "No memory for the button controls");
     return false;
   }
-  build_plan(configuration, registry, *candidate);
-  const bool same = *candidate == *plan_;
-  candidate->~Plan();
-  heap_caps_free(candidate);
-  return same;
+  auto& memory = *static_cast<TaskMemory*>(task_memory_);
+  if (parked_ == nullptr) {
+    parked_ = xSemaphoreCreateBinaryStatic(&memory.parked);
+  }
+  if (parked_ != nullptr) {
+    task_ = xTaskCreateStaticPinnedToCore(&Controls::task_entry, "controls", memory.stack.size(),
+                                          this, kTaskPriority, memory.stack.data(), &memory.task,
+                                          PITRIG_COMMUNICATION_CORE);
+  }
+  if (task_ == nullptr) {
+    log::error(kTag, "Control task did not start");
+    return false;
+  }
+  return true;
+}
+
+bool Controls::settle() {
+  if (!awake_) {
+    return true;
+  }
+  if (xSemaphoreTake(static_cast<SemaphoreHandle_t>(parked_), 0) != pdTRUE) {
+    log::error(kTag, "Previous control task has not finished yet");
+    return false;
+  }
+  awake_ = false;
+  return true;
 }
 
 bool Controls::start(events::EventBus& event_bus, const telemetry::ITelemetryRegistry& registry,
-                     const telemetry::ITelemetryReader& reader,
-                     const SettingsPort& settings, DashboardTarget* const dashboard, const keys::Keys* const keys,
+                     const telemetry::ITelemetryReader& reader, const SettingsPort& settings,
+                     DashboardTarget* const dashboard, const keys::Keys* const keys,
                      const configuration::ApplicationConfiguration& configuration) {
   if (running_.load()) {
     return true;
   }
-  if (settings.display_percent == nullptr || settings.store_display_percent == nullptr) {
-    return false;
-  }
-  if (task_ != nullptr) {
-    if (!finished_.load()) {
-      log::error(kTag, "Previous control task has not finished yet");
-      return false;
-    }
-    task_ = nullptr;
-  }
-  release_memory();
-  plan_ = allocate<Plan>();
-  state_ = allocate<State>();
-  if (plan_ == nullptr || state_ == nullptr) {
-    log::error(kTag, "No memory for the button controls");
-    release_memory();
+  if (settings.display_percent == nullptr || settings.store_display_percent == nullptr ||
+      !settle() || !reserve()) {
     return false;
   }
   build_plan(configuration, registry, *plan_);
+  *state_ = State{};
   event_bus_ = &event_bus;
   keys_ = keys;
   reader_ = &reader;
@@ -89,51 +125,41 @@ bool Controls::start(events::EventBus& event_bus, const telemetry::ITelemetryReg
   dashboard_ = dashboard;
   state_->activity_us = now();
   state_->display_percent = settings.display_percent(settings.context);
-
+  awake_ = true;
   running_.store(true);
-  finished_.store(false);
-  TaskHandle_t task = nullptr;
-  if (xTaskCreatePinnedToCore(&Controls::task_entry, "controls", kTaskStackBytes, this,
-                              kTaskPriority, &task, PITRIG_COMMUNICATION_CORE) != pdPASS) {
-    task = nullptr;
-  }
-  task_ = task;
-  if (task_ == nullptr) {
-    log::error(kTag, "Control task did not start");
-    running_.store(false);
-    finished_.store(true);
-    release_memory();
-    return false;
-  }
+  xTaskNotifyGive(static_cast<TaskHandle_t>(task_));
   return true;
 }
 
 void Controls::stop() {
   running_.store(false);
-  if (task_ != nullptr) {
-    for (std::size_t wait = 0; wait < kStopWaitTicks && !finished_.load(); ++wait) {
-      vTaskDelay(pdMS_TO_TICKS(kStopPollMs));
-    }
-    if (!finished_.load()) {
-      log::error(kTag, "Control task did not finish");
-      return;
-    }
-    task_ = nullptr;
+  if (!awake_) {
+    return;
   }
-  release_memory();
-}
-
-void Controls::release_memory() {
-  heap_caps_free(plan_);
-  heap_caps_free(state_);
-  plan_ = nullptr;
-  state_ = nullptr;
+  if (xSemaphoreTake(static_cast<SemaphoreHandle_t>(parked_), pdMS_TO_TICKS(kStopWaitMs)) !=
+      pdTRUE) {
+    log::error(kTag, "Control task did not finish");
+    return;
+  }
+  awake_ = false;
 }
 
 void Controls::task_entry(void* const context) { static_cast<Controls*>(context)->run(); }
 
 void Controls::run() {
-  (void)esp_task_wdt_add(nullptr);
+  for (;;) {
+    (void)ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
+    if (running_.load()) {
+      (void)esp_task_wdt_add(nullptr);
+      follow_until_stopped();
+      store_brightness(now(), true);
+      (void)esp_task_wdt_delete(nullptr);
+    }
+    (void)xSemaphoreGive(static_cast<SemaphoreHandle_t>(parked_));
+  }
+}
+
+void Controls::follow_until_stopped() {
   const TickType_t period = pdMS_TO_TICKS(kTickMs);
   TickType_t wake = xTaskGetTickCount();
   while (running_.load()) {
@@ -144,10 +170,6 @@ void Controls::run() {
       wake = xTaskGetTickCount();
     }
   }
-  store_brightness(now(), true);
-  (void)esp_task_wdt_delete(nullptr);
-  finished_.store(true);
-  vTaskDelete(nullptr);
 }
 
 void Controls::tick(const std::uint64_t now_us) {

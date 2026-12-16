@@ -1,4 +1,4 @@
-idf_component_register(SRCS "src/rgb_leds.cpp" "src/rgb_frames.cpp" "src/rgb_gates.cpp"
+idf_component_register(SRCS "src/rgb_leds.cpp" "src/rgb_frames.cpp" "src/rgb_gates.cpp" "src/rgb_task.cpp"
                             "src/led_device.cpp"
                             "src/led_matrix_paint.cpp" "src/led_paint.cpp"
                             "src/led_rainbow.cpp"

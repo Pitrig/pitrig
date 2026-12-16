@@ -187,7 +187,10 @@ or stops using it.
 - The frame buffers are sized by the configured devices and allocated when the
   module starts: working and shadow colour bytes prefer external RAM, the wire
   bytes are internal DMA-capable, and a board that drives no LEDs allocates
-  nothing.
+  nothing. They only grow: a restart that needs no more reuses them, and they
+  are not freed when the module stops. The frame task, its 6 KB internal stack
+  and the layer stores sized for four devices are made on the first start and
+  kept (ADR 0008).
 - The preview in the configurator is a second implementation of the painters,
   kept in step by mirroring the firmware's painting code line for line; there
   is no automated lamp-for-lamp comparison. Playing a picture or a layer goes

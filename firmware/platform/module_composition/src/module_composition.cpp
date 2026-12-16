@@ -171,13 +171,8 @@ bool start(Modules& modules, const Services& services,
 }
 
 bool apply_modules(Modules& modules, const configuration::ApplicationConfiguration& candidate) {
-  if (!restart(modules, Module::rgb_leds, candidate)) {
-    return false;
-  }
-  if (!controls_current(modules, candidate)) {
-    (void)restart(modules, Module::controls, candidate);
-  }
-  return true;
+  return restart(modules, Module::rgb_leds, candidate) &&
+         (controls_current(modules, candidate) || restart(modules, Module::controls, candidate));
 }
 
 bool before_dashboard(Modules& modules, const configuration::ApplicationConfiguration& previous,

@@ -316,6 +316,9 @@ the telemetry state service keeps. `controls` samples `input.buttons`,
 into screen and page commands through `controls::DashboardTarget`, which the
 dashboard composition drains on an LVGL timer, into backlight steps and into
 `LedControl` events ([ADR 0038](adr/0038-pc-buttons-drive-the-board.md)).
+A module task is created on the module's first start and kept: a restart parks
+and wakes it rather than deleting it and allocates nothing unless the LED
+frames must grow ([ADR 0008](adr/0008-instance-owned-module-state.md)).
 
 Modules communicate through platform services rather than directly with each other whenever possible.
 

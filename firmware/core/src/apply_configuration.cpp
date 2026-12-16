@@ -94,37 +94,46 @@ configuration::ValidationFailure apply_modules_document(
   return {.error = configuration::ValidationError::invalid_hardware};
 }
 
+configuration::ValidationFailure restore_dashboard(
+    Application& application, configuration::ConfigurationService& service,
+    const configuration::ApplicationConfiguration& previous,
+    const configuration::ApplicationConfiguration& candidate) {
+  log::error(kTag, "Applying configuration failed; restoring the previous one");
+  revert(application, service);
+  if (application.display != nullptr) {
+    dashboard_composition::destroy(dashboard_composition::instance());
+    (void)module_composition::before_dashboard(application.modules, candidate, previous);
+    (void)create_dashboard(application);
+  }
+  (void)module_composition::after_dashboard(application.modules, previous, true);
+  return {.error = configuration::ValidationError::invalid_dashboard};
+}
+
 configuration::ValidationFailure apply_dashboard_document(
     Application& application, configuration::ConfigurationService& service,
     const configuration::ApplicationConfiguration& previous,
     const configuration::ApplicationConfiguration& candidate) {
   module_composition::Modules& modules = application.modules;
-  if (application.display == nullptr) {
-    (void)module_composition::after_dashboard(modules, candidate, false);
-    return {};
+  bool rebuilt = false;
+  if (application.display != nullptr &&
+      (dashboard_composition::rebinds_all(previous, candidate) ||
+       !dashboard_composition::images_loaded(candidate, dashboard_composition::instance()) ||
+       !dashboard_composition::apply_incremental(previous, candidate,
+                                                 dashboard_composition::instance()))) {
+    dashboard_composition::destroy(dashboard_composition::instance());
+    const bool modules_started = module_composition::before_dashboard(modules, previous, candidate);
+    if (!create_dashboard(application) || !modules_started) {
+      return restore_dashboard(application, service, previous, candidate);
+    }
+    rebuilt = true;
   }
-  if (!dashboard_composition::rebinds_all(previous, candidate) &&
-      dashboard_composition::images_loaded(candidate, dashboard_composition::instance()) &&
-      dashboard_composition::apply_incremental(previous, candidate,
-                                               dashboard_composition::instance())) {
+  if (application.display != nullptr) {
     dashboard_composition::dismiss_startup_screen(candidate, false);
-    (void)module_composition::after_dashboard(modules, candidate, false);
-    return {};
   }
-  dashboard_composition::destroy(dashboard_composition::instance());
-  const bool modules_started = module_composition::before_dashboard(modules, previous, candidate);
-  if (create_dashboard(application) && modules_started) {
-    dashboard_composition::dismiss_startup_screen(candidate, false);
-    (void)module_composition::after_dashboard(modules, candidate, true);
-    return {};
+  if (!module_composition::after_dashboard(modules, candidate, rebuilt)) {
+    return restore_dashboard(application, service, previous, candidate);
   }
-  log::error(kTag, "Applying configuration failed; restoring the previous one");
-  revert(application, service);
-  dashboard_composition::destroy(dashboard_composition::instance());
-  (void)module_composition::before_dashboard(modules, candidate, previous);
-  (void)create_dashboard(application);
-  (void)module_composition::after_dashboard(modules, previous, true);
-  return {.error = configuration::ValidationError::invalid_dashboard};
+  return {};
 }
 
 configuration::ValidationFailure apply_document(
