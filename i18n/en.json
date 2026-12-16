@@ -10,7 +10,6 @@
       "disconnect": "Disconnect",
       "disconnecting": "Disconnecting…",
       "connectedAt": "{displayName} at {baudRate}",
-      "disconnected": "Device disconnected",
       "lookingOn": "Looking on {port} ({attempt} of {total})…",
       "lookingOnPort": "Looking on {port}…",
       "notice": {
@@ -87,7 +86,6 @@
     "infoPage": {
       "info": "Info",
       "board": "Board",
-      "display": "Display",
       "firmware": "Firmware",
       "firmwareSlots": "Firmware slots",
       "lastBoot": "Last boot",
@@ -95,7 +93,6 @@
       "port": "Port",
       "speed": "Speed",
       "name": "Name",
-      "version": "Version",
       "displaySize": "{width} × {height}",
       "singlePartition": "Single application partition",
       "firmwareSlotsValue": "{running} running · installs into {target}",
@@ -2207,7 +2204,6 @@
       "dashboards": "Dashboards",
       "noDashboards": "No dashboards",
       "saveToTemplates": "Save to templates",
-      "showEverySize": "Show every size",
       "starter": "Starter",
       "use": "Use",
       "replaceEverythingYouHaveOpen": "Replace everything you have open with this template",
@@ -2251,7 +2247,6 @@
       }
     },
     "saveToTemplates": {
-      "keepThisDashboardOrThe": "Keep this dashboard, or the selected widget, in the template library",
       "descriptionOptional": "Description (optional)",
       "aNameNeedsAtLeast": "A name needs at least one letter or digit.",
       "rPMGauge": "RPM gauge",

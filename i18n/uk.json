@@ -10,7 +10,6 @@
       "disconnect": "Від’єднати",
       "disconnecting": "Від’єднання…",
       "connectedAt": "{displayName} на швидкості {baudRate}",
-      "disconnected": "Пристрій від’єднано",
       "lookingOn": "Шукаю на {port} ({attempt} з {total})…",
       "lookingOnPort": "Шукаю на {port}…",
       "notice": {
@@ -86,7 +85,6 @@
     "infoPage": {
       "info": "Інформація",
       "board": "Плата",
-      "display": "Дисплей",
       "firmware": "Прошивка",
       "firmwareSlots": "Слоти прошивки",
       "lastBoot": "Останній запуск",
@@ -94,7 +92,6 @@
       "port": "Порт",
       "speed": "Швидкість",
       "name": "Назва",
-      "version": "Версія",
       "displaySize": "{width} × {height}",
       "singlePartition": "Один розділ застосунку",
       "firmwareSlotsValue": "Працює {running} · встановлення в {target}",
@@ -2229,7 +2226,6 @@
       "dashboards": "Дашборди",
       "noDashboards": "Немає дашбордів",
       "saveToTemplates": "Зберегти в шаблони",
-      "showEverySize": "Показати всі розміри",
       "starter": "Стартовий",
       "use": "Використати",
       "replaceEverythingYouHaveOpen": "Замінити все відкрите цим шаблоном",
@@ -2274,7 +2270,6 @@
       }
     },
     "saveToTemplates": {
-      "keepThisDashboardOrThe": "Зберегти цей дашборд або вибраний віджет у бібліотеці шаблонів",
       "descriptionOptional": "Опис (необов’язково)",
       "aNameNeedsAtLeast": "Назва має містити принаймні одну літеру або цифру.",
       "rPMGauge": "Тахометр",

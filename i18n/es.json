@@ -10,7 +10,6 @@
       "disconnect": "Desconectar",
       "disconnecting": "Desconectando…",
       "connectedAt": "{displayName} a {baudRate}",
-      "disconnected": "Dispositivo desconectado",
       "lookingOn": "Buscando en {port} ({attempt} de {total})…",
       "lookingOnPort": "Buscando en {port}…",
       "notice": {
@@ -85,7 +84,6 @@
     "infoPage": {
       "info": "Info",
       "board": "Placa",
-      "display": "Pantalla",
       "firmware": "Firmware",
       "firmwareSlots": "Ranuras de firmware",
       "lastBoot": "Último arranque",
@@ -93,7 +91,6 @@
       "port": "Puerto",
       "speed": "Velocidad",
       "name": "Nombre",
-      "version": "Versión",
       "displaySize": "{width} × {height}",
       "singlePartition": "Partición de aplicación única",
       "firmwareSlotsValue": "{running} en ejecución · se instala en {target}",
@@ -2215,7 +2212,6 @@
       "dashboards": "Dashboards",
       "noDashboards": "No hay dashboards",
       "saveToTemplates": "Guardar plantilla",
-      "showEverySize": "Mostrar todos los tamaños",
       "starter": "Inicial",
       "use": "Usar",
       "replaceEverythingYouHaveOpen": "Reemplazar todo lo que tienes abierto por esta plantilla",
@@ -2259,7 +2255,6 @@
       }
     },
     "saveToTemplates": {
-      "keepThisDashboardOrThe": "Guardar este dashboard, o el widget seleccionado, en la biblioteca de plantillas",
       "descriptionOptional": "Descripción (opcional)",
       "aNameNeedsAtLeast": "Un nombre necesita al menos una letra o un dígito.",
       "rPMGauge": "Indicador de RPM",

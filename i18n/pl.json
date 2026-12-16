@@ -10,7 +10,6 @@
       "disconnect": "Rozłącz",
       "disconnecting": "Rozłączanie…",
       "connectedAt": "{displayName} z szybkością {baudRate}",
-      "disconnected": "Urządzenie rozłączone",
       "lookingOn": "Szukam na {port} ({attempt} z {total})…",
       "lookingOnPort": "Szukam na {port}…",
       "notice": {
@@ -86,7 +85,6 @@
     "infoPage": {
       "info": "Informacje",
       "board": "Płytka",
-      "display": "Wyświetlacz",
       "firmware": "Firmware",
       "firmwareSlots": "Sloty firmware",
       "lastBoot": "Ostatnie uruchomienie",
@@ -94,7 +92,6 @@
       "port": "Port",
       "speed": "Szybkość",
       "name": "Nazwa",
-      "version": "Wersja",
       "displaySize": "{width} × {height}",
       "singlePartition": "Jedna partycja aplikacji",
       "firmwareSlotsValue": "działa: {running} · instalacja do: {target}",
@@ -2229,7 +2226,6 @@
       "dashboards": "Dashboardy",
       "noDashboards": "Brak dashboardów",
       "saveToTemplates": "Zapisz w szablonach",
-      "showEverySize": "Pokaż wszystkie rozmiary",
       "starter": "Startowy",
       "use": "Użyj",
       "replaceEverythingYouHaveOpen": "Zastąp wszystko, co masz otwarte, tym szablonem",
@@ -2274,7 +2270,6 @@
       }
     },
     "saveToTemplates": {
-      "keepThisDashboardOrThe": "Zachowaj ten dashboard lub zaznaczony widżet w bibliotece szablonów",
       "descriptionOptional": "Opis (opcjonalnie)",
       "aNameNeedsAtLeast": "Nazwa musi zawierać co najmniej jedną literę lub cyfrę.",
       "rPMGauge": "Wskaźnik RPM",

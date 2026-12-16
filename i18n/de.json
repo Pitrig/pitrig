@@ -10,7 +10,6 @@
       "disconnect": "Trennen",
       "disconnecting": "Wird getrennt…",
       "connectedAt": "{displayName} mit {baudRate}",
-      "disconnected": "Gerät getrennt",
       "lookingOn": "Suche an {port} ({attempt} von {total})…",
       "lookingOnPort": "Suche an {port}…",
       "notice": {
@@ -84,7 +83,6 @@
     "infoPage": {
       "info": "Info",
       "board": "Board",
-      "display": "Display",
       "firmware": "Firmware",
       "firmwareSlots": "Firmware-Slots",
       "lastBoot": "Letzter Start",
@@ -92,7 +90,6 @@
       "port": "Port",
       "speed": "Baudrate",
       "name": "Name",
-      "version": "Version",
       "displaySize": "{width} × {height}",
       "singlePartition": "Nur eine Anwendungspartition",
       "firmwareSlotsValue": "{running} läuft · Installation in {target}",
@@ -2201,7 +2198,6 @@
       "dashboards": "Dashboards",
       "noDashboards": "Keine Dashboards",
       "saveToTemplates": "Vorlage speichern",
-      "showEverySize": "Alle Größen anzeigen",
       "starter": "Starter",
       "use": "Verwenden",
       "replaceEverythingYouHaveOpen": "Alles Geöffnete durch diese Vorlage ersetzen",
@@ -2244,7 +2240,6 @@
       }
     },
     "saveToTemplates": {
-      "keepThisDashboardOrThe": "Dieses Dashboard oder das ausgewählte Widget in der Vorlagenbibliothek ablegen",
       "descriptionOptional": "Beschreibung (optional)",
       "aNameNeedsAtLeast": "Ein Name braucht mindestens einen Buchstaben oder eine Ziffer.",
       "rPMGauge": "RPM-Anzeige",
