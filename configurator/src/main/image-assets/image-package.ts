@@ -128,6 +128,12 @@ export async function packageImage(image: ConvertedImage): Promise<PackageImage>
   }
 }
 
+const PAYLOAD_CRC_OFFSET = 24
+
+export function imagePackageCrc(bytes: Buffer): number {
+  return bytes.readUInt32LE(PAYLOAD_CRC_OFFSET)
+}
+
 export function buildImagePackage(images: readonly PackageImage[]): Buffer {
   validateImages(images)
   const ordered = [...images].sort((left, right) => (left.name < right.name ? -1 : 1))
@@ -171,7 +177,7 @@ export function buildImagePackage(images: readonly PackageImage[]): Buffer {
   buffer.writeUInt16LE(0, 14)
   buffer.writeUInt32LE(packageSize, 16)
   buffer.writeUInt32LE(crc32(buffer.subarray(HEADER_SIZE, HEADER_SIZE + manifest.byteLength)), 20)
-  buffer.writeUInt32LE(crc32(buffer.subarray(IMAGE_PACKAGE_DATA_OFFSET, packageSize)), 24)
+  buffer.writeUInt32LE(crc32(buffer.subarray(IMAGE_PACKAGE_DATA_OFFSET, packageSize)), PAYLOAD_CRC_OFFSET)
   buffer.writeUInt32LE(crc32(buffer.subarray(0, 28)), 28)
   return buffer
 }

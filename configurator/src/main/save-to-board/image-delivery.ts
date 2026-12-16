@@ -2,8 +2,9 @@ import type { AssetUploadProgress } from '../../shared/asset-upload'
 import type { DeviceConfiguration, DeviceSession } from '../../shared/device'
 import { documentImageIds } from '../../shared/document-assets'
 import { MAXIMUM_IMAGES, MAXIMUM_IMAGE_PACKAGE_SIZE } from '../../shared/image-assets'
-import { planImageDelivery, type ImageDeliveryPlan } from '../../shared/image-library'
+import { planImageDelivery, sameGeometry, type ImageDeliveryPlan } from '../../shared/image-library'
 import type { ImageAssetService } from '../image-assets/image-asset-service'
+import { buildImagePackage, imagePackageCrc, type PackageImage } from '../image-assets/image-package'
 import type { ImageLibraryService } from '../image-library/image-library-service'
 import {
   messageOf,
@@ -89,7 +90,34 @@ export async function deliverImages(input: {
   } catch (error) {
     return stepFailure('image_upload_failed', messageOf(error, t('save.imageDelivery.failed')))
   }
+  if (await boardHoldsPackage(input.currentSession(), images, input.library)) {
+    return { ok: true, value: false }
+  }
   const installed = await input.imageAssets.install(images, input.onProgress)
   if (!installed.ok) return uploadFailure('image_upload_failed', installed.error)
   return { ok: true, value: true }
+}
+
+async function boardHoldsPackage(
+  session: DeviceSession | undefined,
+  images: readonly PackageImage[],
+  library: ImageLibraryService
+): Promise<boolean> {
+  const board = session?.imageAssets
+  if (!board?.packageAvailable || board.rebootRequired || board.payloadCrc === undefined) return false
+  const listed =
+    board.images.length === images.length &&
+    images.every((image) =>
+      board.images.some((held) => held.name === image.name && sameGeometry(image, held))
+    )
+  if (!listed) return false
+  let bytes: Buffer
+  try {
+    bytes = buildImagePackage(images)
+  } catch {
+    return false
+  }
+  if (bytes.byteLength !== board.packageSize || imagePackageCrc(bytes) !== board.payloadCrc) return false
+  await library.recordInstalled(images, bytes.byteLength, board.payloadCrc).catch(() => undefined)
+  return true
 }

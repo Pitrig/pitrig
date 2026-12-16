@@ -151,6 +151,7 @@ export function advanceImageSession(
           formatVersion: IMAGE_PACKAGE_FORMAT_VERSION,
           images: [...installed],
           packageSize: bytes.byteLength,
+          payloadCrc: new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(24, true),
           rebootRequired: true
         }
       }
@@ -198,6 +199,7 @@ function withoutImagePackage(
       formatVersion: 0,
       images: [],
       packageSize: 0,
+      payloadCrc: undefined,
       rebootRequired
     }
   }

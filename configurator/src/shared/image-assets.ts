@@ -77,5 +77,6 @@ export interface ImageAssetState {
   rebootRequired: boolean
   formatVersion: number
   packageSize: number
+  payloadCrc?: number
   images: InstalledImage[]
 }

@@ -9,8 +9,8 @@ namespace pitrig::image_assets {
 namespace {
 
 constexpr std::string_view kInfoBodyPrefix =
-    "storage=1,package=1,format=2,images=32,size=7340032,reboot_required=0,"
-    "entries=";
+    "storage=1,package=1,format=2,images=32,size=7340032,crc=4294967295,"
+    "reboot_required=0,entries=";
 constexpr std::size_t kInfoEntryCapacity =
     kMaximumImageIdLength + std::string_view{":2048x2048:rgb565a8:64;"}.size();
 static_assert(kInfoBodyPrefix.size() + kMaximumImages * kInfoEntryCapacity <=
@@ -21,11 +21,12 @@ int write_info_body(const Service& service, char* const out, const std::size_t s
   const Status& status = service.status();
   int written = std::snprintf(
       out, size,
-      "storage=%u,package=%u,format=%u,images=%u,size=%lu,reboot_required=%u,"
+      "storage=%u,package=%u,format=%u,images=%u,size=%lu,crc=%lu,reboot_required=%u,"
       "entries=",
       status.storage_available ? 1U : 0U, status.package_available ? 1U : 0U,
       static_cast<unsigned>(status.format_version), static_cast<unsigned>(status.entry_count),
-      static_cast<unsigned long>(status.package_size), status.reboot_required ? 1U : 0U);
+      static_cast<unsigned long>(status.package_size),
+      static_cast<unsigned long>(service.payload_crc()), status.reboot_required ? 1U : 0U);
   if (written <= 0 || static_cast<std::size_t>(written) >= size) {
     return -1;
   }

@@ -39,6 +39,7 @@ export interface InstalledImageRecord {
 
 export interface InstalledPackageRecord {
   size: number
+  crc?: number
   images: InstalledImageRecord[]
   installedAt: number
 }
@@ -120,6 +121,7 @@ export function planImageDelivery(input: {
   if (hashes) {
     return { ...plan, install: !needed.every((id) => hashes.get(id) === byId.get(id)?.sha256) }
   }
+  if (board.payloadCrc !== undefined) return { ...plan, install: true }
   return { ...plan, install: board.packageSize !== packageSize }
 }
 
@@ -130,7 +132,10 @@ export function boardImageHashes(
   if (!board?.packageAvailable || board.rebootRequired) return undefined
   const reported = boardSignature(board.images)
   const matches = installed.filter(
-    (record) => record.size === board.packageSize && recordSignature(record) === reported
+    (record) =>
+      record.size === board.packageSize &&
+      recordSignature(record) === reported &&
+      (board.payloadCrc === undefined || record.crc === board.payloadCrc)
   )
   const first = matches[0]
   if (!first) return undefined

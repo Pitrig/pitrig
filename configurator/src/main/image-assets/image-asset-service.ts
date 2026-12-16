@@ -22,6 +22,7 @@ import type { ImageLibraryService } from '../image-library/image-library-service
 import { hasTransparency } from './image-pixels'
 import {
   buildImagePackage,
+  imagePackageCrc,
   convertImage,
   packageImage,
   type ConvertedImage,
@@ -179,7 +180,9 @@ export class ImageAssetService extends AssetServiceBase {
           frameCount
         }))
       )
-      await this.library.recordInstalled(images, packageBytes.byteLength).catch(() => undefined)
+      await this.library
+        .recordInstalled(images, packageBytes.byteLength, imagePackageCrc(packageBytes))
+        .catch(() => undefined)
       report({
         stage: 'completed',
         completed: packageBytes.byteLength,

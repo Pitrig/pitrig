@@ -24,6 +24,7 @@ void Service::publish_entry(void* const kind, Status& status) {
   status.format_version = service.package_.format_version;
   status.entry_count = service.package_.image_count;
   status.package_size = service.package_.package_size;
+  service.payload_crc_ = service.package_.payload_crc;
   service.image_catalog_ = {};
   for (std::size_t index = 0; index < service.package_.image_count; ++index) {
     const ImageAsset& asset = service.package_.images[index];
@@ -37,6 +38,10 @@ void Service::publish_entry(void* const kind, Status& status) {
 
 void Service::discard_entry(void* const kind) { static_cast<Service*>(kind)->package_ = {}; }
 
-void Service::forget_entry(void* const kind) { static_cast<Service*>(kind)->image_catalog_ = {}; }
+void Service::forget_entry(void* const kind) {
+  auto& service = *static_cast<Service*>(kind);
+  service.payload_crc_ = 0;
+  service.image_catalog_ = {};
+}
 
 }

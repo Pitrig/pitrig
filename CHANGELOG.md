@@ -57,6 +57,7 @@ Boards need no update, but the configurator changes that say "with this firmware
 **Fixed**
 
 - **Display boards.** A dashboard saved or applied while the screen slides to another is no longer refused, and the board no longer uses screen memory it has freed.
+- **Configurator, Display boards.** With this firmware, Save to board sends a changed picture that has the same name and size as the one on the board.
 - **Configurator, All boards.** With this firmware, the configurator notices a board that restarted on its own while connected and reads its fonts and pictures again.
 - **All boards.** When the buttons cannot start after a configuration change, the board reports it and keeps the previous configuration running, instead of answering that it applied it.
 - **Display boards.** A slot that returns to its first page after more than ten minutes is refused, as the configurator already did.

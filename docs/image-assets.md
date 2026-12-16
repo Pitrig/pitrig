@@ -205,11 +205,12 @@ What is image-specific:
 
 ```text
 @PR:IMAGE:INFO
-@PR:OK:IMAGE:INFO:storage=1,package=1,format=2,images=2,size=397312,reboot_required=0,entries=logo:128x64:rgb565a8;shift_bar:320x24:rgb565
+@PR:OK:IMAGE:INFO:storage=1,package=1,format=2,images=2,size=397312,crc=1734017923,reboot_required=0,entries=logo:128x64:rgb565a8;shift_bar:320x24:rgb565
 ```
 
-`storage`, `package`, `format`, `images` and `size` mean what they do for
-fonts; `entries` is semicolon-separated, each entry `<id>:<width>x<height>:<format>`
+`storage`, `package`, `format`, `images`, `size` and `crc` mean what they do
+for fonts (firmware up to and including 0.6.0 leaves `crc` out); `entries` is
+semicolon-separated, each entry `<id>:<width>x<height>:<format>`
 with `:<frames>` appended for a sprite sheet, so the configurator can tell
 whether an installed image still suits the dashboard without re-uploading to
 find out. `@PR:IMAGE:CLEAR` erases the installed package outside a session and

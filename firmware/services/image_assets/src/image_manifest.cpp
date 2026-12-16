@@ -75,6 +75,7 @@ bool Service::validate_package(const std::span<const std::uint8_t> storage_bytes
   parsed.image_count = entry_count;
   parsed.format_version = header.format_version;
   parsed.package_size = payload_size;
+  parsed.payload_crc = header.payload_crc;
   for (std::size_t index = 0; index < entry_count; ++index) {
     const auto entry = manifest.subspan(index * kManifestEntrySize, kManifestEntrySize);
     ImageAsset& asset = parsed.images[index];

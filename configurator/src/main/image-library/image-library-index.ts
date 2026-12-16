@@ -117,6 +117,7 @@ function isInstalledPackage(value: unknown): value is InstalledPackageRecord {
   if (!isRecord(value)) return false
   return (
     isCount(value.size, MAXIMUM_IMAGE_PACKAGE_SIZE) &&
+    (value.crc === undefined || isCrc(value.crc)) &&
     typeof value.installedAt === 'number' &&
     Array.isArray(value.images) &&
     value.images.length <= MAXIMUM_IMAGES &&
@@ -142,6 +143,10 @@ function hasGeometry(value: Record<string, unknown>): boolean {
     isCount(value.frameCount, MAXIMUM_SPRITE_FRAMES) &&
     IMAGE_COLOR_FORMATS.includes(value.format as ImageColorFormat)
   )
+}
+
+function isCrc(value: unknown): boolean {
+  return Number.isSafeInteger(value) && (value as number) >= 0 && (value as number) <= 0xffff_ffff
 }
 
 function isCount(value: unknown, maximum: number): boolean {
