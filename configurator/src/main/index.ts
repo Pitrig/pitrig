@@ -1,20 +1,12 @@
-import { app, BrowserWindow, crashReporter } from 'electron'
-import { join } from 'node:path'
-
+import './bootstrap'
 import { STARTUP_UI_LANGUAGE } from './ui-language/startup-language'
 
-applyBranding()
-applyApplicationMenu()
-crashReporter.start({ uploadToServer: false })
+import { app, BrowserWindow } from 'electron'
+import { join } from 'node:path'
 
-if (!app.requestSingleInstanceLock()) {
-  app.exit(0)
-}
-
-import { applyApplicationMenu } from './app-menu'
 import { createAppServices, disposeAppServices, type AppServices } from './app-services'
 import { createAppWindow, isDevelopment } from './app-window'
-import { applyBranding, applyDockIcon } from './branding'
+import { applyDockIcon } from './branding'
 import {
   broadcastDeviceState,
   broadcastBoardUpdateProgress,

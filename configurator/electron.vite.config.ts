@@ -14,7 +14,7 @@ import {
 export default defineConfig(({ command }) => ({
   main: {
     resolve: { alias: sharedAlias },
-    define: releaseDefine,
+    define: { ...releaseDefine, __PITRIG_APP_NAME__: JSON.stringify('Pitrig') },
     build: {
       lib: {
         entry: resolve('src/main/index.ts')

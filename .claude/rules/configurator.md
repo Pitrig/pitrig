@@ -238,8 +238,11 @@ Text lives in `i18n/en.json` with `uk.json`, `ko.json`, `pl.json`, `de.json` and
 message carries its five translations in the same change, in the terms and
 style of `i18n/glossary.md`; a reworded one needs them updated by hand, since
 nothing detects it. The language is fixed for a run:
-`main/ui-language/startup-language.ts` is the first import of `main/index.ts`
-and must stay ahead of every module that calls `t()`. The Info page's Language
+`main/bootstrap.ts` is the first import of both entry points: it names the
+application (which moves `userData`), sets the menu and the crash reporter, and
+takes the product's single-instance lock. `main/ui-language/startup-language.ts`
+comes right after it in `main/index.ts` and must stay ahead of every module that
+calls `t()`. The Info page's Language
 section writes `language.json` in userData and relaunches the packaged
 application; in development it only saves, so restart `pnpm run dev` to see it.
 

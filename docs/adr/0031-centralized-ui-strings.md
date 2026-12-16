@@ -55,8 +55,8 @@ a code-on-the-wire scheme would add a second mechanism rather than replace one.
 **The language is fixed for a run and resolved before any text loads.** The
 menu descriptors and the LED profiles call `t()` at module scope, so a setter
 called later would leave them frozen and lie about it. Instead
-`main/ui-language/startup-language.ts`, the first import of the product's main
-entry, takes the choice saved in `language.json` in userData, else the first
+`main/ui-language/startup-language.ts`, imported by the product's main entry
+right after `main/bootstrap.ts` names the application, takes the choice saved in `language.json` in userData, else the first
 supported language of `app.getPreferredSystemLanguages()`, else English. It
 publishes the result as the `pitrigUiLanguage` global that `ui-text.ts` reads
 once, and the window receives the same value as an `additionalArguments` entry
