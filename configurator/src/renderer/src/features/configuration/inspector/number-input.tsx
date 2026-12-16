@@ -1,6 +1,6 @@
 import { useEffect, useId, useState } from 'react'
 import { t } from '@shared/ui-text'
-import { CONTROL } from './control-style'
+import { CONTROL } from '@/components/form/control-style'
 import { useLiveCommit } from './use-live-commit'
 
 const MESSAGE_DELAY_MS = 400

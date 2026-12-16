@@ -3,9 +3,9 @@ import { Cable } from 'lucide-react'
 
 import { LED_CHIP_VALUES, type HardwareDeviceConfiguration } from '@shared/configuration-schema'
 import { isMatrix, lampsOf } from '@shared/led-render'
-import { authored } from '@/features/configuration/inspector/authored'
+import { authored } from '@/components/form/authored'
 import { Advanced, Group } from '@/features/configuration/inspector/Group'
-import { PropertyRow } from '@/features/configuration/inspector/PropertyRow'
+import { PropertyRow } from '@/components/form/PropertyRow'
 import {
   CheckboxField,
   Hint,

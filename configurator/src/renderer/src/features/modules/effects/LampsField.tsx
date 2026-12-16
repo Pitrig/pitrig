@@ -10,7 +10,7 @@ import {
 import { formatLamps, mirroredParts, parseLamps, partEnd, wholeRun } from '@shared/led-parts'
 import { lampsOf, segmentBoundsOf } from '@shared/led-render'
 import { CONTROL } from '@/features/configuration/inspector/fields'
-import { PropertyRow } from '@/features/configuration/inspector/PropertyRow'
+import { PropertyRow } from '@/components/form/PropertyRow'
 import { Select } from '@/components/ui/select'
 import { t } from '@shared/ui-text'
 

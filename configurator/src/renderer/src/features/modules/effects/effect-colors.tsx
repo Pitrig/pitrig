@@ -10,14 +10,14 @@ import {
   MAXIMUM_HOLD_MS,
   MINIMUM_BLINK_MS
 } from '@shared/widget-conditions'
-import { PropertyRow } from '@/features/configuration/inspector/PropertyRow'
+import { PropertyRow } from '@/components/form/PropertyRow'
 import { TelemetryBindingField } from '@/features/configuration/inspector/telemetry-picker/TelemetryBindingField'
 import {
   NumberInput,
   OptionalColorField,
   SelectInput
 } from '@/features/configuration/inspector/fields'
-import { AddButton } from '@/features/configuration/inspector/widget-editors'
+import { AddButton } from '@/components/form/edit-buttons'
 import { RemoveButton } from '../RemoveButton'
 import { t } from '@shared/ui-text'
 import { Subsection } from '../Subsection'

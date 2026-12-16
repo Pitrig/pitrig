@@ -7,7 +7,7 @@ import {
   type SlotWidgetConfiguration
 } from '@shared/configuration-schema'
 import { t } from '@shared/ui-text'
-import { authored } from '../authored'
+import { authored } from '@/components/form/authored'
 import { NumberField, SelectField } from '../fields'
 
 const SECOND_MS = 1000

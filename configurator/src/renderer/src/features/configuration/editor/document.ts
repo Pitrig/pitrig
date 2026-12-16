@@ -7,7 +7,7 @@ import {
 import { type SlotPageConfiguration, type WidgetConfiguration } from '@shared/configuration-schema'
 import { type DeviceConfiguration } from '@shared/device'
 import { type WidgetSelection, useDashboardEditorStore } from './store'
-import { useDeviceStore } from '@/features/device/device-store'
+import { mutateDraftConfiguration } from '@/features/device/draft/mutate-draft'
 
 export interface WidgetLocation {
   screenIndex: number
@@ -15,7 +15,7 @@ export interface WidgetLocation {
   widget: WidgetConfiguration
 }
 
-export function activeSurfaceIndex(configuration: DeviceConfiguration | undefined): number {
+function activeSurfaceIndex(configuration: DeviceConfiguration | undefined): number {
   const { activeScreenIndex, activeLayerIndex } = useDashboardEditorStore.getState()
   return activeLayerIndex === undefined
     ? activeScreenIndex
@@ -155,17 +155,6 @@ export function selectedWidget(
 ): WidgetConfiguration | undefined {
   if (selection?.type !== 'widget') return undefined
   return findWidget(configuration, selection.id)?.widget
-}
-
-export function mutateDraftConfiguration(
-  mutation: (configuration: DeviceConfiguration) => boolean | void
-): boolean {
-  const store = useDeviceStore.getState()
-  if (!store.draft) return false
-  const next = structuredClone(store.draft)
-  if (mutation(next) === false) return false
-  store.setDraft(next)
-  return true
 }
 
 export function mutateSelectedWidget(

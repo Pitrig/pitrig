@@ -6,7 +6,7 @@ import { completePlacement, mutateSelectedWidget, renameWidget, selectedWidget, 
 import { Hint } from './fields'
 import { t } from '@shared/ui-text'
 import { WIDGET_ICONS } from './icons'
-import { InfoHint } from './InfoHint'
+import { InfoHint } from '@/components/form/InfoHint'
 import { DashboardSection, ScreenEditor } from './document-sections'
 import { ScreenChangesSection } from './ScreenChangesSection'
 import { TemplateSettingsSection } from '../settings/TemplateSettingsSection'

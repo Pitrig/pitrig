@@ -1,10 +1,10 @@
 import { Plus, Trash2 } from 'lucide-react'
-import { type ConditionOperator, MAXIMUM_WIDGET_CONDITIONS, type SlotPageConfiguration } from '@shared/configuration-schema'
+import { MAXIMUM_WIDGET_CONDITIONS, type SlotPageConfiguration } from '@shared/configuration-schema'
 import { operatorsFor } from '@shared/widget-conditions'
 import { t } from '@shared/ui-text'
 import { TelemetryBindingField } from '../telemetry-picker/TelemetryBindingField'
-import { authored } from '../authored'
-import { PropertyRow } from '../PropertyRow'
+import { authored } from '@/components/form/authored'
+import { PropertyRow } from '@/components/form/PropertyRow'
 import { CheckboxField, NumberInput, SelectInput } from '../fields'
 
 type PageChange = (mutation: (next: SlotPageConfiguration) => void) => void
@@ -41,7 +41,7 @@ export function SlotPageRules({
               onChange={(op) =>
                 change((next) => {
                   const rules = next.conditions ?? []
-                  rules[index] = { ...rules[index], op: op as ConditionOperator }
+                  rules[index] = { ...rules[index], op: op }
                   next.conditions = rules
                 })
               }
@@ -132,20 +132,32 @@ export function LoopWhileFields({
       />
       {page.loop_while ? (
         <>
-          <TelemetryBindingField
-            label={t('inspector.conditionsEditor.watch')}
-            value={page.source?.binding ?? ''}
-            onReset={() => change((next) => { delete next.source })}
-            onChange={(binding) =>
-              change((next) => {
-                if (!binding) delete next.source
-                else next.source = { ...next.source, binding }
-              })
-            }
-          />
+          <SlotSourceField page={page} change={change} />
           <SlotPageRules page={page} change={change} />
         </>
       ) : null}
     </>
+  )
+}
+
+export function SlotSourceField({
+  page,
+  change
+}: {
+  page: SlotPageConfiguration
+  change: PageChange
+}): React.JSX.Element {
+  return (
+    <TelemetryBindingField
+      label={t('inspector.conditionsEditor.watch')}
+      value={page.source?.binding ?? ''}
+      onReset={() => change((next) => { delete next.source })}
+      onChange={(binding) =>
+        change((next) => {
+          if (!binding) delete next.source
+          else next.source = { ...next.source, binding }
+        })
+      }
+    />
   )
 }

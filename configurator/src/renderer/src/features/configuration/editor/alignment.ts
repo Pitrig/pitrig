@@ -1,11 +1,12 @@
 import { type DeviceConfiguration } from '@shared/device'
 import type { WidgetConfiguration, WidgetPlacement } from '@shared/configuration-schema'
-import { ancestorsOf, findWidget, mutateDraftConfiguration } from './document'
+import { ancestorsOf, findWidget } from './document'
+import { mutateDraftConfiguration } from '@/features/device/draft/mutate-draft'
 import { absolutePlacement, parentOffset, writePlacement } from './document-geometry'
 import { useDashboardEditorStore } from './store'
 
 export type AlignmentEdge = 'left' | 'center' | 'right' | 'top' | 'middle' | 'bottom'
-export type DistributionAxis = 'horizontal' | 'vertical'
+type DistributionAxis = 'horizontal' | 'vertical'
 
 export function alignWidgets(ids: readonly string[], edge: AlignmentEdge): void {
   if (ids.length < 2) return

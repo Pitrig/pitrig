@@ -10,8 +10,7 @@ import {
 import type { ProfileParts } from './profiles/profile-types'
 import {
   BOARD_PROFILES,
-  type DeviceConfiguration,
-  type PitrigBoardId
+  type DeviceConfiguration
 } from '@shared/device'
 import { documentPayloadBytes } from '@shared/configuration-documents'
 import { withLabelSets } from '@shared/value-labels'
@@ -24,11 +23,11 @@ import {
   writeMask
 } from '@shared/led-render'
 import { useDeviceStore } from '@/features/device/device-store'
-import { mutateDraftConfiguration } from '@/features/configuration/dashboard-editor'
+import { mutateDraftConfiguration } from '@/features/device/draft/mutate-draft'
 
 const MODULES_PAYLOAD_LIMIT = CONFIGURATION_DOCUMENTS.modules.maxPayload
 
-export interface DrawnSize {
+interface DrawnSize {
   width: number
   height: number
 }
@@ -127,7 +126,7 @@ export function devicesOf(
 
 export function ledPinsOf(draft: DeviceConfiguration | undefined): readonly number[] {
   if (!draft) return []
-  return BOARD_PROFILES[draft.board as PitrigBoardId]?.led.pins ?? []
+  return BOARD_PROFILES[draft.board]?.led.pins ?? []
 }
 
 export function freePins(
@@ -150,7 +149,7 @@ function shownFields(devices: readonly HardwareDeviceConfiguration[]): string[] 
   )
 }
 
-export function mutateDevices(
+function mutateDevices(
   mutation: (devices: HardwareDeviceConfiguration[]) => void
 ): void {
   mutateDraftConfiguration((configuration) => {
@@ -193,7 +192,7 @@ export function growDevice(
 
 export function maximumOutputsOf(draft: DeviceConfiguration | undefined): number {
   const outputs = draft
-    ? BOARD_PROFILES[draft.board as PitrigBoardId]?.led.outputs
+    ? BOARD_PROFILES[draft.board]?.led.outputs
     : undefined
   return Math.min(outputs ?? MAXIMUM_HARDWARE_DEVICES, MAXIMUM_HARDWARE_DEVICES)
 }

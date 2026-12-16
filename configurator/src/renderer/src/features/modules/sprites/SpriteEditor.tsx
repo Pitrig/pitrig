@@ -18,7 +18,7 @@ import {
 } from '@shared/led-sprite'
 import { Group } from '@/features/configuration/inspector/Group'
 import { IdField, NumberInput } from '@/features/configuration/inspector/fields'
-import { PropertyRow } from '@/features/configuration/inspector/PropertyRow'
+import { PropertyRow } from '@/components/form/PropertyRow'
 import { t } from '@shared/ui-text'
 import { trimToBytes } from '@shared/value-format'
 import { drawnOf, mutateEffects } from '../modules-document'

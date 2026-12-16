@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 
 import type { HardwareDeviceConfiguration, LedEffect } from '@shared/configuration-schema'
 import { drawnSize, readMask, shapeOf, writeMask } from '@shared/led-render'
-import { PropertyRow } from '@/features/configuration/inspector/PropertyRow'
+import { PropertyRow } from '@/components/form/PropertyRow'
 import { useDeviceStore } from '@/features/device/device-store'
 import { t } from '@shared/ui-text'
 import { withPanelPixel } from './panel-pixels'

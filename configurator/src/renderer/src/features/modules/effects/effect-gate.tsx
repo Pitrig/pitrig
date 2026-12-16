@@ -6,8 +6,8 @@ import {
 import { TELEMETRY_CATALOG } from '@shared/telemetry-catalog'
 import { operatorsFor } from '@shared/widget-conditions'
 import { fieldBounds } from '@shared/validate/ranges'
-import { authored } from '@/features/configuration/inspector/authored'
-import { PropertyRow } from '@/features/configuration/inspector/PropertyRow'
+import { authored } from '@/components/form/authored'
+import { PropertyRow } from '@/components/form/PropertyRow'
 import { TelemetryBindingField } from '@/features/configuration/inspector/telemetry-picker/TelemetryBindingField'
 import {
   NumberField,
@@ -16,7 +16,7 @@ import {
   SelectField,
   SelectInput
 } from '@/features/configuration/inspector/fields'
-import { AddButton } from '@/features/configuration/inspector/widget-editors'
+import { AddButton } from '@/components/form/edit-buttons'
 import { RemoveButton } from '../RemoveButton'
 import { t } from '@shared/ui-text'
 import { Subsection } from '../Subsection'

@@ -1,6 +1,7 @@
 import { allWidgetsOf, layersOf, screensOf } from '@shared/configuration-access'
 import { WIDGET_ID_CAPACITY } from '@shared/configuration-schema'
-import { findWidget, mutateDraftConfiguration } from './document'
+import { findWidget } from './document'
+import { mutateDraftConfiguration } from '@/features/device/draft/mutate-draft'
 import { ensureScreen, renameScreenInLayers } from './screens'
 import { useDashboardEditorStore } from './store'
 import { useDeviceStore } from '@/features/device/device-store'

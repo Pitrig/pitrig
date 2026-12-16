@@ -1,12 +1,12 @@
 import type { WidgetConfiguration } from '@shared/configuration-schema'
 import { scaleWidgetPixels } from '@shared/layout-transfer'
 import { clamp } from './placement'
-import { mutateDraftConfiguration } from './document'
+import { mutateDraftConfiguration } from '@/features/device/draft/mutate-draft'
 import { completePlacement } from './document-geometry'
 import type { PendingInsert, WidgetSelection } from './store'
 import { insertWidget } from './widgets'
 
-export interface FittedWidget {
+interface FittedWidget {
   widget: WidgetConfiguration
   width: number
   height: number

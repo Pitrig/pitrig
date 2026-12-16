@@ -3,11 +3,18 @@ import { SCREEN_TRANSITION_VALUES, VALUE_SMOOTHING_VALUES } from '@shared/config
 import { type DeviceConfiguration } from '@shared/device'
 import { documentFonts } from '@shared/document-fonts'
 import { MAXIMUM_FONT_FAMILIES } from '@shared/font-assets'
-import { applyFontFamilyToDashboard, draftFontFamily, mutateActiveScreen, mutateDraftConfiguration, renameScreen, useDashboardEditorStore } from '../dashboard-editor'
-import { authored } from './authored'
+import {
+  applyFontFamilyToDashboard,
+  draftFontFamily,
+  mutateActiveScreen,
+  mutateDraftConfiguration,
+  renameScreen,
+  useDashboardEditorStore
+} from '../dashboard-editor'
+import { authored } from '@/components/form/authored'
 import { Group } from './Group'
 import { t } from '@shared/ui-text'
-import { InfoHint } from './InfoHint'
+import { InfoHint } from '@/components/form/InfoHint'
 import { GROUP_ICONS } from './icons'
 import { CheckboxField, ColorField, IdField, SelectField } from './fields'
 import { FontFamilyField } from './font-fields'
@@ -99,7 +106,12 @@ export function DashboardSection({
           else draft.dashboard = { ...draft.dashboard, smoothing }
         })}
       />
-      <FontFamilyField label={t('inspector.documentSections.newWidgets')} family={family} onChange={setDefaultFontFamily} hint={t('inspector.hints.dashboard.font')} />
+      <FontFamilyField
+        label={t('inspector.documentSections.newWidgets')}
+        family={family}
+        onChange={setDefaultFontFamily}
+        hint={t('inspector.hints.dashboard.font')}
+      />
       <Button
         variant="outline"
         className="w-full"

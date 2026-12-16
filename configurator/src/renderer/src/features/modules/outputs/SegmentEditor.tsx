@@ -9,7 +9,7 @@ import {
 import { segmentBoundsOf, stripLayout } from '@shared/led-render'
 import { Button } from '@/components/ui/button'
 import { Group } from '@/features/configuration/inspector/Group'
-import { PropertyRow } from '@/features/configuration/inspector/PropertyRow'
+import { PropertyRow } from '@/components/form/PropertyRow'
 import { Hint, NumberInput, SelectInput } from '@/features/configuration/inspector/fields'
 import { RemoveButton } from '../RemoveButton'
 import { t } from '@shared/ui-text'

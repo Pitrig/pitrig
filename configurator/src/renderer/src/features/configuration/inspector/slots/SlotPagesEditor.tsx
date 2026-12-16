@@ -4,21 +4,19 @@ import {
   MAXIMUM_SLOT_PAGES,
   SLOT_TRIGGER_VALUES,
   type SlotPageConfiguration,
-  type SlotTrigger,
   type SlotWidgetConfiguration
 } from '@shared/configuration-schema'
 import { MAXIMUM_HOLD_MS } from '@shared/widget-conditions'
 import { addSlotPage, deleteSlotPage, mutateSlotPage, useDashboardEditorStore } from '../../dashboard-editor'
 import { visibleSlotPage } from '../../preview/canvas-geometry'
 import { SlotChips } from '../../preview/toolbar/SlotChips'
-import { TelemetryBindingField } from '../telemetry-picker/TelemetryBindingField'
-import { authored } from '../authored'
+import { authored } from '@/components/form/authored'
 import { Group } from '../Group'
 import { t } from '@shared/ui-text'
 import { GROUP_ICONS } from '../icons'
 import { CheckboxField, NumberField, SelectField } from '../fields'
 import { DismissFields, DurationFromField } from './slot-controls'
-import { LoopWhileFields, SlotPageRules } from './slot-page-rules'
+import { LoopWhileFields, SlotPageRules, SlotSourceField } from './slot-page-rules'
 
 export function SlotPagesEditor({ slot }: { slot: SlotWidgetConfiguration }): React.JSX.Element {
   const slotId = slot.id ?? ''
@@ -114,7 +112,7 @@ export function SlotPagesEditor({ slot }: { slot: SlotWidgetConfiguration }): Re
             }
             onChange={(value) =>
               change((next) => {
-                const chosen = value as SlotTrigger
+                const chosen = value
                 if (chosen === 'none') {
                   delete next.trigger
                   delete next.source
@@ -140,17 +138,7 @@ export function SlotPagesEditor({ slot }: { slot: SlotWidgetConfiguration }): Re
           />
           {trigger === 'none' ? null : (
             <>
-              <TelemetryBindingField
-                label={t('inspector.conditionsEditor.watch')}
-                value={page.source?.binding ?? ''}
-                onReset={() => change((next) => { delete next.source })}
-                onChange={(binding) =>
-                  change((next) => {
-                    if (!binding) delete next.source
-                    else next.source = { ...next.source, binding }
-                  })
-                }
-              />
+              <SlotSourceField page={page} change={change} />
               <NumberField
                 label={t('inspector.slotPagesEditor.duration')}
                 hint={t('inspector.hints.slot.duration')}

@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { EmptyState, PageSection } from '@/app/workspace/PageShell'
 import { SaveToBoardButton } from '@/features/device/save/save-to-board-ui'
 import { useDeviceStore } from '@/features/device/device-store'
-import { mutateDraftConfiguration } from '@/features/configuration/editor/document'
+import { mutateDraftConfiguration } from '@/features/device/draft/mutate-draft'
 import { CheckboxField, NumberField, SelectField } from '@/features/configuration/inspector/fields'
 import { BOARD_PROFILES, SUPPORTED_BAUD_RATES, type DeviceConfiguration } from '@shared/device'
 import {
@@ -92,7 +92,7 @@ export function TransportSection(): React.JSX.Element {
           onChange={(id) =>
             mutateDraftConfiguration((configuration) => {
               configuration.telemetry_transport ??= {}
-              configuration.telemetry_transport.id = id as TelemetryTransportId
+              configuration.telemetry_transport.id = id
             })
           }
         />

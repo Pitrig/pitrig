@@ -1,5 +1,5 @@
 import { ChevronDown, ChevronRight, type LucideIcon } from 'lucide-react'
-import { InfoHint } from './InfoHint'
+import { InfoHint } from '@/components/form/InfoHint'
 import { useEditorPanelStore } from '../editor/panel-store'
 import { t } from '@shared/ui-text'
 

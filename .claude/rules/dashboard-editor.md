@@ -24,21 +24,26 @@ paths:
   form primitives in `fields.tsx`. Layout is a folding `Group` with a summary of
   what it holds and a `PropertyRow` with a dot for a value that differs from the
   device default (`authored.ts` — deliberately not "the key is present", since
-  every repeated row is created carrying its defaults). Every explanation is an
-  `InfoHint` beside a name; the texts are the `inspector.hints.*` keys in
-  `i18n/en.json`, never prose between fields. Colours use `ColorPicker`, not
-  `<input type="color">`, so the dashboard's existing colours are reachable
-  inside the picker. With nothing selected it shows the dashboard's settings and
-  `ScreenChangesSection`: the screen rules and the idle return home of
-  `dashboard.controls`. The gauge, indicator, table and track-map editors are in
-  `widgets/`, the telemetry picker in `telemetry-picker/`, the colour picker in
-  `color/` and a slot's pages in `slots/`.
+  every repeated row is created carrying its defaults). `PropertyRow`,
+  `authored.ts`, `InfoHint`, `CONTROL` and the add and remove buttons live in
+  `components/form/`, because Modules, Controls and Protocol use them too.
+  Every explanation is an `InfoHint` beside a name; the texts are the
+  `inspector.hints.*` keys in `i18n/en.json`, never prose between fields.
+  Colours use `ColorPicker`, not `<input type="color">`, so the dashboard's
+  existing colours are reachable inside the picker. With nothing selected it
+  shows the dashboard's settings and `ScreenChangesSection`: the screen rules
+  and the idle return home of `dashboard.controls`. The gauge, indicator, table
+  and track-map editors are in `widgets/`, the telemetry picker in
+  `telemetry-picker/`, the colour picker in `color/` and a slot's pages in
+  `slots/`.
 - `editor/` is the document layer: view state and the active tool in
   `store.ts`, panel sizes and group folds in `panel-store.ts`, snapping
-  preferences in `snap-store.ts`, access and mutation in `document.ts`, and one
-  module per command family (`widgets`, `screens`, `slots`, `controls`,
-  `clipboard`, `naming`, `palette`, and the arrange family: `alignment`,
-  `geometry-commands`, `grouping`, `placement`, `reparent`, `stacking`).
+  preferences in `snap-store.ts`, access and mutation in `document.ts` (the
+  draft write itself, `mutateDraftConfiguration`, lives in
+  `features/device/draft/mutate-draft.ts`), and one module per command family
+  (`widgets`, `screens`, `slots`, `controls`, `clipboard`, `naming`, `palette`,
+  and the arrange family: `alignment`, `geometry-commands`, `grouping`,
+  `placement`, `reparent`, `stacking`).
   `dashboard-editor.ts` re-exports the commands as one surface; the stores and
   the geometry helpers are not in it, so `panel-store`, `snap-store`,
   `placement`, `geometry-commands` and `insert-template` are imported from their

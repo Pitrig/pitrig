@@ -5,7 +5,7 @@ import {
   type MatrixOrder,
   type MatrixOrigin
 } from '@shared/configuration-schema'
-import { PropertyRow } from '@/features/configuration/inspector/PropertyRow'
+import { PropertyRow } from '@/components/form/PropertyRow'
 import { t } from '@shared/ui-text'
 import { ChoiceGroup, type Choice } from '../ChoiceGroup'
 import { carryGeometry, drawnOf, mutateDevice } from '../modules-document'

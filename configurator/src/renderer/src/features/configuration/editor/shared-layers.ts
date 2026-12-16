@@ -8,7 +8,7 @@ import {
   type SharedLayerConfiguration
 } from '@shared/configuration-schema'
 import { type DeviceConfiguration } from '@shared/device'
-import { mutateDraftConfiguration } from './document'
+import { mutateDraftConfiguration } from '@/features/device/draft/mutate-draft'
 import { ensureScreen } from './screens'
 import { useDashboardEditorStore } from './store'
 import { useDeviceStore } from '@/features/device/device-store'

@@ -1,11 +1,11 @@
 import { ChevronsUpDown } from 'lucide-react'
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { TELEMETRY_CATALOG, type TelemetryCatalogEntry } from '@shared/telemetry-catalog'
+import { TELEMETRY_CATALOG } from '@shared/telemetry-catalog'
 import { usePopoverAnchor } from '@/components/ui/popover-anchor'
 import { GameMarks } from '@/features/telemetry/GameMarks'
 import { t } from '@shared/ui-text'
-import { PropertyRow } from '../PropertyRow'
+import { PropertyRow } from '@/components/form/PropertyRow'
 import { TelemetryPickerDetails } from './TelemetryPickerDetails'
 import { TelemetryPickerFilters } from './TelemetryPickerFilters'
 import { TelemetryPickerList } from './TelemetryPickerList'
@@ -15,7 +15,19 @@ const MINIMUM_WIDTH_PX = 480
 const HEIGHT_PX = 560
 const DETAILS_MINIMUM_HEIGHT_PX = 400
 
-export function TelemetryBindingField({ value, onChange, onReset, label = t('inspector.telemetryBindingField.binding'), hint = t('inspector.hints.data.binding') }: { value: string; onChange: (value: string) => void; onReset?: () => void; label?: string; hint?: string }): React.JSX.Element {
+export function TelemetryBindingField({
+  value,
+  onChange,
+  onReset,
+  label = t('inspector.telemetryBindingField.binding'),
+  hint = t('inspector.hints.data.binding')
+}: {
+  value: string
+  onChange: (value: string) => void
+  onReset?: () => void
+  label?: string
+  hint?: string
+}): React.JSX.Element {
   const buttonId = useId()
   const listId = useId()
   const searchRef = useRef<HTMLInputElement>(null)
@@ -139,7 +151,7 @@ export function TelemetryBindingField({ value, onChange, onReset, label = t('ins
           <span className="block text-[11px] leading-4">
             {t('inspector.telemetryBindingField.fieldSummary', { category: selected.categoryLabel, type: selected.type, unit: selected.unit, rate: selected.rate, wireId: selected.wireId })}
             {' '}
-            <GameMarks entry={selected as TelemetryCatalogEntry} />
+            <GameMarks entry={selected} />
           </span>
         ) : value ? (
           <span role="status" className="block text-[11px] leading-4 text-amber-400">{t('inspector.telemetryBindingField.unknownTelemetryBinding')}</span>

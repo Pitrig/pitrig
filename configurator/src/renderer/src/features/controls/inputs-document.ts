@@ -8,13 +8,14 @@ import {
   type InputsConfiguration
 } from '@shared/configuration-schema'
 import { arrayOf } from '@shared/configuration-access'
-import { BOARD_PROFILES, type DeviceConfiguration, type PitrigBoardId } from '@shared/device'
+import { BOARD_PROFILES, type DeviceConfiguration } from '@shared/device'
 import { t } from '@shared/ui-text'
 import { trimToBytes } from '@shared/value-format'
-import { controlsOf, mutateDraftConfiguration } from '@/features/configuration/dashboard-editor'
+import { controlsOf } from '@/features/configuration/dashboard-editor'
+import { mutateDraftConfiguration } from '@/features/device/draft/mutate-draft'
 import { boardKeyOf } from '@shared/board-keys'
 
-export type InputTarget = { kind: 'button'; index: number } | { kind: 'position'; index: number }
+type InputTarget = { kind: 'button'; index: number } | { kind: 'position'; index: number }
 
 const PLUGIN_PREFIX = /^[A-Za-z]+Plugin\./
 
@@ -33,7 +34,7 @@ export function switchPositionsOf(draft: DeviceConfiguration | undefined): reado
 }
 
 export function boardHasDisplay(draft: DeviceConfiguration | undefined): boolean {
-  const board = draft?.board as PitrigBoardId | undefined
+  const board = draft?.board
   return Boolean(board && BOARD_PROFILES[board]?.display)
 }
 

@@ -10,7 +10,7 @@ import { TELEMETRY_CATALOG } from '@shared/telemetry-catalog'
 import { fieldBounds } from '@shared/validate/ranges'
 import { SlidersHorizontal } from 'lucide-react'
 
-import { authored } from '@/features/configuration/inspector/authored'
+import { authored } from '@/components/form/authored'
 import { Group } from '@/features/configuration/inspector/Group'
 import { TelemetryBindingField } from '@/features/configuration/inspector/telemetry-picker/TelemetryBindingField'
 import { RangeRow } from '@/features/configuration/inspector/section-editors'

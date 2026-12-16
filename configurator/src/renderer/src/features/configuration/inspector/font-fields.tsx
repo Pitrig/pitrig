@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import type { FontSpec } from '@shared/configuration-schema'
 import { MAXIMUM_FONT_SIZE_PX } from '@shared/font-assets'
-import { authored } from './authored'
+import { authored } from '@/components/form/authored'
 import { t } from '@shared/ui-text'
-import { InfoHint } from './InfoHint'
-import { PropertyRow } from './PropertyRow'
+import { InfoHint } from '@/components/form/InfoHint'
+import { PropertyRow } from '@/components/form/PropertyRow'
 import { draftFontFamily, useDashboardEditorStore } from '../dashboard-editor'
 import { useDeviceStore } from '@/features/device/device-store'
 import { FontPicker } from '@/features/font-library/FontPicker'
@@ -14,7 +14,7 @@ import { findFontEntry, useFontLibraryStore } from '@/features/font-library/font
 
 import { NumberInput } from './fields'
 
-export function FontFamilyPicker({ family, onChange }: { family?: string; onChange: (family: string) => void }): React.JSX.Element {
+function FontFamilyPicker({ family, onChange }: { family?: string; onChange: (family: string) => void }): React.JSX.Element {
   const [picking, setPicking] = useState(false)
   const entries = useFontLibraryStore((state) => state.entries)
   const loaded = useFontFaceStore((state) => state.loaded)
@@ -47,7 +47,17 @@ export function FontFamilyPicker({ family, onChange }: { family?: string; onChan
   )
 }
 
-export function FontFamilyField({ label = t('inspector.fontFields.font'), family, onChange, hint }: { label?: string; family?: string; onChange: (family: string) => void; hint?: string }): React.JSX.Element {
+export function FontFamilyField({
+  label = t('inspector.fontFields.font'),
+  family,
+  onChange,
+  hint
+}: {
+  label?: string
+  family?: string
+  onChange: (family: string) => void
+  hint?: string
+}): React.JSX.Element {
   return (
     <PropertyRow label={label} hint={hint}>
       <FontFamilyPicker family={family} onChange={onChange} />
@@ -57,14 +67,32 @@ export function FontFamilyField({ label = t('inspector.fontFields.font'), family
 
 function BrowseIcon(): React.JSX.Element {
   return (
-    <svg aria-hidden viewBox="0 0 16 16" className="size-3.5 shrink-0 text-muted-foreground" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
+    <svg
+      aria-hidden
+      viewBox="0 0 16 16"
+      className="size-3.5 shrink-0 text-muted-foreground"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+    >
       <circle cx="7" cy="7" r="4.25" />
       <path d="M10.2 10.2 13.5 13.5" />
     </svg>
   )
 }
 
-export function FontEditor({ font, defaultSizePx, onChange, hint }: { font?: FontSpec; defaultSizePx: number; onChange: (font: FontSpec) => void; hint?: string }): React.JSX.Element {
+export function FontEditor({
+  font,
+  defaultSizePx,
+  onChange,
+  hint
+}: {
+  font?: FontSpec
+  defaultSizePx: number
+  onChange: (font: FontSpec) => void
+  hint?: string
+}): React.JSX.Element {
   const family = draftFontFamily(
     useDeviceStore((state) => state.draft),
     useDashboardEditorStore((state) => state.defaultFontFamily)
@@ -78,7 +106,13 @@ export function FontEditor({ font, defaultSizePx, onChange, hint }: { font?: Fon
     >
       <div className="grid grid-cols-[minmax(0,1fr)_3.5rem] gap-1">
         <FontFamilyPicker family={font?.family} onChange={(chosen) => onChange({ ...font, family: chosen, size_px: font?.size_px ?? defaultSizePx })} />
-        <NumberInput title={t('inspector.fontFields.sizeInPixels')} value={font?.size_px ?? defaultSizePx} min={1} max={MAXIMUM_FONT_SIZE_PX} onChange={(size_px) => onChange({ ...font, family: font?.family ?? family, size_px })} />
+        <NumberInput
+          title={t('inspector.fontFields.sizeInPixels')}
+          value={font?.size_px ?? defaultSizePx}
+          min={1}
+          max={MAXIMUM_FONT_SIZE_PX}
+          onChange={(size_px) => onChange({ ...font, family: font?.family ?? family, size_px })}
+        />
       </div>
       <FallbackRow font={font} onChange={onChange} />
     </PropertyRow>

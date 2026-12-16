@@ -4,7 +4,8 @@ import {
   type SlotWidgetConfiguration
 } from '@shared/configuration-schema'
 import { type DeviceConfiguration } from '@shared/device'
-import { findWidget, mutateDraftConfiguration } from './document'
+import { findWidget } from './document'
+import { mutateDraftConfiguration } from '@/features/device/draft/mutate-draft'
 import { useDashboardEditorStore } from './store'
 
 function slotOf(
