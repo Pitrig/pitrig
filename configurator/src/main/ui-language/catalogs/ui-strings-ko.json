@@ -79,6 +79,7 @@
   "canvas.layerMenu.moveToScreen": "화면 {screen}(으)로 이동",
   "canvas.layerMenu.moveToSharedLayer": "공유 레이어로 이동",
   "canvas.layerTabs.addSharedLayer": "공유 레이어 추가",
+  "canvas.layerTabs.deleteSharedLayer": "{name} 및 해당 위젯 삭제",
   "canvas.layerTabs.editLayer": "{name} 편집: 여러 화면에 그려지는 위젯",
   "canvas.layerTabs.sharedLayers": "공유 레이어",
   "canvas.menuEntries.add": "추가",

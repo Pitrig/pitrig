@@ -2859,7 +2859,8 @@
     "layerTabs": {
       "sharedLayers": "Спільні шари",
       "editLayer": "Редагувати {name}: віджети, які показано на кількох екранах",
-      "addSharedLayer": "Додати спільний шар"
+      "addSharedLayer": "Додати спільний шар",
+      "deleteSharedLayer": "Видалити {name} і його віджети"
     },
     "layerMenu": {
       "moveToScreen": "Перенести на екран {screen}",

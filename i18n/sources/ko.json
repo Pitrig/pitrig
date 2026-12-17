@@ -76,6 +76,7 @@
   "canvas.layerMenu.moveToScreen": "e234f05e",
   "canvas.layerMenu.moveToSharedLayer": "2a557909",
   "canvas.layerTabs.addSharedLayer": "c449c9cc",
+  "canvas.layerTabs.deleteSharedLayer": "714e22ca",
   "canvas.layerTabs.editLayer": "049067c9",
   "canvas.layerTabs.sharedLayers": "9952e86b",
   "canvas.menuEntries.add": "286aa3ee",

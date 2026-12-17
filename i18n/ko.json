@@ -2763,7 +2763,8 @@
     "layerTabs": {
       "sharedLayers": "공유 레이어",
       "editLayer": "{name} 편집: 여러 화면에 그려지는 위젯",
-      "addSharedLayer": "공유 레이어 추가"
+      "addSharedLayer": "공유 레이어 추가",
+      "deleteSharedLayer": "{name} 및 해당 위젯 삭제"
     },
     "layerMenu": {
       "moveToScreen": "화면 {screen}(으)로 이동",

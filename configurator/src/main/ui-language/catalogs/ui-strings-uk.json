@@ -79,6 +79,7 @@
   "canvas.layerMenu.moveToScreen": "Перенести на екран {screen}",
   "canvas.layerMenu.moveToSharedLayer": "Перенести у спільний шар",
   "canvas.layerTabs.addSharedLayer": "Додати спільний шар",
+  "canvas.layerTabs.deleteSharedLayer": "Видалити {name} і його віджети",
   "canvas.layerTabs.editLayer": "Редагувати {name}: віджети, які показано на кількох екранах",
   "canvas.layerTabs.sharedLayers": "Спільні шари",
   "canvas.menuEntries.add": "Додати",

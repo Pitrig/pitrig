@@ -2813,7 +2813,8 @@
     "layerTabs": {
       "sharedLayers": "Shared layers",
       "editLayer": "Edit {name}: widgets drawn on several screens",
-      "addSharedLayer": "Add a shared layer"
+      "addSharedLayer": "Add a shared layer",
+      "deleteSharedLayer": "Delete {name} and its widgets"
     },
     "layerMenu": {
       "moveToScreen": "Move to the screen {screen}",

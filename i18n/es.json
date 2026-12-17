@@ -2827,7 +2827,8 @@
     "layerTabs": {
       "sharedLayers": "Capas compartidas",
       "editLayer": "Editar {name}: widgets que se dibujan en varias pantallas",
-      "addSharedLayer": "Añadir una capa compartida"
+      "addSharedLayer": "Añadir una capa compartida",
+      "deleteSharedLayer": "Eliminar {name} y sus widgets"
     },
     "layerMenu": {
       "moveToScreen": "Mover a la pantalla {screen}",

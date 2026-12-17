@@ -46,6 +46,7 @@ Boards need no update, but the configurator changes that say "with this firmware
 
 **Changed**
 
+- **Configurator.** A "−" beside the shared layers' "+" deletes the layer being edited.
 - **Configurator.** A 0.5.1 dashboard not yet opened in 0.6.0 keeps the old tyre surface temperature as the new field.
 - **Configurator.** Every whole-number setting is checked against the range the board stores, so a value the board would refuse is caught before saving.
 - **Configurator.** Dragging widgets on a large dashboard is faster, and problem markers now update when the mouse is released.

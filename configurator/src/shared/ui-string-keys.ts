@@ -78,6 +78,7 @@ export type UiStringKey =
   | 'canvas.layerMenu.moveToScreen'
   | 'canvas.layerMenu.moveToSharedLayer'
   | 'canvas.layerTabs.addSharedLayer'
+  | 'canvas.layerTabs.deleteSharedLayer'
   | 'canvas.layerTabs.editLayer'
   | 'canvas.layerTabs.sharedLayers'
   | 'canvas.menuEntries.add'
@@ -2653,6 +2654,7 @@ export interface UiStringParameters {
   'canvas.gesture.regroupedOut': { group: string | number, widget: string | number }
   'canvas.gesture.unlock': { widget: string | number }
   'canvas.layerMenu.moveToScreen': { screen: string | number }
+  'canvas.layerTabs.deleteSharedLayer': { name: string | number }
   'canvas.layerTabs.editLayer': { name: string | number }
   'canvas.menuEntries.widthHeight': { height: string | number, width: string | number }
   'canvas.screenTabs.deleteActivescreenindexAndEverythingOn': { activeScreenIndex: string | number }

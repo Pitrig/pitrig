@@ -78,6 +78,7 @@ export const EN_UI_STRINGS: Readonly<Record<string, string>> = {
   'canvas.layerMenu.moveToScreen': 'Move to the screen {screen}',
   'canvas.layerMenu.moveToSharedLayer': 'Move to a shared layer',
   'canvas.layerTabs.addSharedLayer': 'Add a shared layer',
+  'canvas.layerTabs.deleteSharedLayer': 'Delete {name} and its widgets',
   'canvas.layerTabs.editLayer': 'Edit {name}: widgets drawn on several screens',
   'canvas.layerTabs.sharedLayers': 'Shared layers',
   'canvas.menuEntries.add': 'Add',

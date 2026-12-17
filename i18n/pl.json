@@ -2859,7 +2859,8 @@
     "layerTabs": {
       "sharedLayers": "Warstwy wspólne",
       "editLayer": "Edytuj {name}: widżety rysowane na kilku ekranach",
-      "addSharedLayer": "Dodaj warstwę wspólną"
+      "addSharedLayer": "Dodaj warstwę wspólną",
+      "deleteSharedLayer": "Usuń {name} i jej widżety"
     },
     "layerMenu": {
       "moveToScreen": "Przenieś na ekran {screen}",

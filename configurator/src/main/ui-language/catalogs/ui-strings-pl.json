@@ -79,6 +79,7 @@
   "canvas.layerMenu.moveToScreen": "Przenieś na ekran {screen}",
   "canvas.layerMenu.moveToSharedLayer": "Przenieś do warstwy wspólnej",
   "canvas.layerTabs.addSharedLayer": "Dodaj warstwę wspólną",
+  "canvas.layerTabs.deleteSharedLayer": "Usuń {name} i jej widżety",
   "canvas.layerTabs.editLayer": "Edytuj {name}: widżety rysowane na kilku ekranach",
   "canvas.layerTabs.sharedLayers": "Warstwy wspólne",
   "canvas.menuEntries.add": "Dodaj",

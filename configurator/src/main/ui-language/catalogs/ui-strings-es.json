@@ -79,6 +79,7 @@
   "canvas.layerMenu.moveToScreen": "Mover a la pantalla {screen}",
   "canvas.layerMenu.moveToSharedLayer": "Mover a una capa compartida",
   "canvas.layerTabs.addSharedLayer": "Añadir una capa compartida",
+  "canvas.layerTabs.deleteSharedLayer": "Eliminar {name} y sus widgets",
   "canvas.layerTabs.editLayer": "Editar {name}: widgets que se dibujan en varias pantallas",
   "canvas.layerTabs.sharedLayers": "Capas compartidas",
   "canvas.menuEntries.add": "Añadir",

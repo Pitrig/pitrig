@@ -79,6 +79,7 @@
   "canvas.layerMenu.moveToScreen": "Auf den Bildschirm {screen} verschieben",
   "canvas.layerMenu.moveToSharedLayer": "In eine gemeinsame Ebene verschieben",
   "canvas.layerTabs.addSharedLayer": "Gemeinsame Ebene hinzufügen",
+  "canvas.layerTabs.deleteSharedLayer": "{name} und ihre Widgets löschen",
   "canvas.layerTabs.editLayer": "{name} bearbeiten: Widgets, die auf mehreren Bildschirmen erscheinen",
   "canvas.layerTabs.sharedLayers": "Gemeinsame Ebenen",
   "canvas.menuEntries.add": "Hinzufügen",
