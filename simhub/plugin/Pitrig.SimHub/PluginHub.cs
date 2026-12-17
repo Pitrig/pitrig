@@ -62,6 +62,8 @@ namespace Pitrig.SimHub
 
         public string RunningGame => state.Status != null ? state.GameName : null;
 
+        public StatusDataBase Status => state.Status;
+
         public ReleaseCheck Releases => releases;
 
         public bool Playing => playing;

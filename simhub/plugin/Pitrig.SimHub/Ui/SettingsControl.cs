@@ -24,14 +24,15 @@ namespace Pitrig.SimHub
         {
             this.plugin = plugin;
             SettingsTab settings = null;
+            Action report = () => ReportWindow.Open(this, plugin);
             var status = new StatusTab(plugin, Change, () =>
             {
                 tabs.SelectedIndex = 1;
                 settings.RevealPort();
-            });
+            }, report);
             settings = new SettingsTab(plugin, Change);
             var buttons = new ButtonsTab(plugin.Hub.Inputs, plugin.Hub.Boards.Describe);
-            var about = new AboutTab(plugin.Hub);
+            var about = new AboutTab(plugin.Hub, report);
             Add(UiText.TabsStatus, status.Content, status.Show);
             Add(UiText.TabsSettings, settings.Content, settings.Show);
             buttonsTab = Add(UiText.TabsButtons, buttons.Content, buttons.Show);

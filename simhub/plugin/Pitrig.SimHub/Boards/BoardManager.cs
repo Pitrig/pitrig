@@ -112,6 +112,7 @@ namespace Pitrig.SimHub
                     Port = session.PortName,
                     Board = session.Board,
                     Firmware = session.Firmware,
+                    BaudRate = session.BaudRate,
                     UnreadSettings = session.UnreadSettings,
                     State = session.State,
                     Fields = session.Fields.Length,
