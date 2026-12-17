@@ -1398,7 +1398,6 @@
   "inspector.sectionEditors.minimumUnit": "Minimum{unit}",
   "inspector.sectionEditors.position": "Position",
   "inspector.sectionEditors.range": "Bereich",
-  "inspector.sharedLayer.delete": "Diese gemeinsame Ebene und ihre Widgets löschen",
   "inspector.sharedLayer.offsetX": "Versatz X",
   "inspector.sharedLayer.offsetY": "Versatz Y",
   "inspector.sharedLayer.showOn": "Auf {screen}",

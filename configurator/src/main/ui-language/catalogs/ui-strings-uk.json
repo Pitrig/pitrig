@@ -1442,7 +1442,6 @@
   "inspector.sectionEditors.minimumUnit": "Мінімум{unit}",
   "inspector.sectionEditors.position": "Положення",
   "inspector.sectionEditors.range": "Діапазон",
-  "inspector.sharedLayer.delete": "Видалити цей спільний шар і його віджети",
   "inspector.sharedLayer.offsetX": "Зсув X",
   "inspector.sharedLayer.offsetY": "Зсув Y",
   "inspector.sharedLayer.showOn": "На {screen}",

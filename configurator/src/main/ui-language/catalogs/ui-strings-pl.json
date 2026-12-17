@@ -1442,7 +1442,6 @@
   "inspector.sectionEditors.minimumUnit": "Minimum{unit}",
   "inspector.sectionEditors.position": "Pozycja",
   "inspector.sectionEditors.range": "Zakres",
-  "inspector.sharedLayer.delete": "Usuń tę warstwę wspólną i jej widżety",
   "inspector.sharedLayer.offsetX": "Przesunięcie X",
   "inspector.sharedLayer.offsetY": "Przesunięcie Y",
   "inspector.sharedLayer.showOn": "Na {screen}",

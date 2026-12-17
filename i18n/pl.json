@@ -1148,8 +1148,7 @@
     "sharedLayer": {
       "showOn": "Na {screen}",
       "offsetX": "Przesunięcie X",
-      "offsetY": "Przesunięcie Y",
-      "delete": "Usuń tę warstwę wspólną i jej widżety"
+      "offsetY": "Przesunięcie Y"
     },
     "tableEditor": {
       "rows": "Wiersze",

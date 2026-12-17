@@ -1420,7 +1420,6 @@
   "inspector.sectionEditors.minimumUnit": "Mínimo{unit}",
   "inspector.sectionEditors.position": "Posición",
   "inspector.sectionEditors.range": "Rango",
-  "inspector.sharedLayer.delete": "Eliminar esta capa compartida y sus widgets",
   "inspector.sharedLayer.offsetX": "Desplazamiento X",
   "inspector.sharedLayer.offsetY": "Desplazamiento Y",
   "inspector.sharedLayer.showOn": "En {screen}",

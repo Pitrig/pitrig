@@ -1138,8 +1138,7 @@
     "sharedLayer": {
       "showOn": "On {screen}",
       "offsetX": "Offset X",
-      "offsetY": "Offset Y",
-      "delete": "Delete this shared layer and its widgets"
+      "offsetY": "Offset Y"
     },
     "tableEditor": {
       "rows": "Rows",

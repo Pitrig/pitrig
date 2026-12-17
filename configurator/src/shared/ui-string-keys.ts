@@ -1375,7 +1375,6 @@ export type UiStringKey =
   | 'inspector.sectionEditors.minimumUnit'
   | 'inspector.sectionEditors.position'
   | 'inspector.sectionEditors.range'
-  | 'inspector.sharedLayer.delete'
   | 'inspector.sharedLayer.offsetX'
   | 'inspector.sharedLayer.offsetY'
   | 'inspector.sharedLayer.showOn'

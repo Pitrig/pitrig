@@ -1118,8 +1118,7 @@
     "sharedLayer": {
       "showOn": "{screen}에 표시",
       "offsetX": "X 오프셋",
-      "offsetY": "Y 오프셋",
-      "delete": "이 공유 레이어와 위젯 삭제"
+      "offsetY": "Y 오프셋"
     },
     "tableEditor": {
       "rows": "행",

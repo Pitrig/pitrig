@@ -1376,7 +1376,6 @@
   "inspector.sectionEditors.minimumUnit": "최솟값{unit}",
   "inspector.sectionEditors.position": "위치",
   "inspector.sectionEditors.range": "범위",
-  "inspector.sharedLayer.delete": "이 공유 레이어와 위젯 삭제",
   "inspector.sharedLayer.offsetX": "X 오프셋",
   "inspector.sharedLayer.offsetY": "Y 오프셋",
   "inspector.sharedLayer.showOn": "{screen}에 표시",

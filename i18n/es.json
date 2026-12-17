@@ -1138,8 +1138,7 @@
     "sharedLayer": {
       "showOn": "En {screen}",
       "offsetX": "Desplazamiento X",
-      "offsetY": "Desplazamiento Y",
-      "delete": "Eliminar esta capa compartida y sus widgets"
+      "offsetY": "Desplazamiento Y"
     },
     "tableEditor": {
       "rows": "Filas",

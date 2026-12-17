@@ -1397,7 +1397,6 @@ export const EN_UI_STRINGS: Readonly<Record<string, string>> = {
   'inspector.sectionEditors.minimumUnit': 'Minimum{unit}',
   'inspector.sectionEditors.position': 'Position',
   'inspector.sectionEditors.range': 'Range',
-  'inspector.sharedLayer.delete': 'Delete this shared layer and its widgets',
   'inspector.sharedLayer.offsetX': 'Offset X',
   'inspector.sharedLayer.offsetY': 'Offset Y',
   'inspector.sharedLayer.showOn': 'On {screen}',

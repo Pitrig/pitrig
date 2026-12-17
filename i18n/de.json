@@ -1128,8 +1128,7 @@
     "sharedLayer": {
       "showOn": "Auf {screen}",
       "offsetX": "Versatz X",
-      "offsetY": "Versatz Y",
-      "delete": "Diese gemeinsame Ebene und ihre Widgets löschen"
+      "offsetY": "Versatz Y"
     },
     "tableEditor": {
       "rows": "Zeilen",

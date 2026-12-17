@@ -1148,8 +1148,7 @@
     "sharedLayer": {
       "showOn": "На {screen}",
       "offsetX": "Зсув X",
-      "offsetY": "Зсув Y",
-      "delete": "Видалити цей спільний шар і його віджети"
+      "offsetY": "Зсув Y"
     },
     "tableEditor": {
       "rows": "Рядки",
