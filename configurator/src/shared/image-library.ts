@@ -131,12 +131,10 @@ export function boardImageHashes(
 ): Map<string, string> | undefined {
   if (!board?.packageAvailable || board.rebootRequired) return undefined
   const reported = boardSignature(board.images)
-  const matches = installed.filter(
-    (record) =>
-      record.size === board.packageSize &&
-      recordSignature(record) === reported &&
-      (board.payloadCrc === undefined || record.crc === board.payloadCrc)
+  const listed = installed.filter(
+    (record) => record.size === board.packageSize && recordSignature(record) === reported
   )
+  const matches = recordsOfPayload(listed, board.payloadCrc)
   const first = matches[0]
   if (!first) return undefined
   const hashes = new Map(first.images.map((image) => [image.id, image.sha256]))
@@ -144,6 +142,15 @@ export function boardImageHashes(
     record.images.every((image) => hashes.get(image.id) === image.sha256)
   )
   return consistent ? hashes : undefined
+}
+
+function recordsOfPayload(
+  records: readonly InstalledPackageRecord[],
+  payloadCrc: number | undefined
+): readonly InstalledPackageRecord[] {
+  if (payloadCrc === undefined) return records
+  const signed = records.filter((record) => record.crc === payloadCrc)
+  return signed.length > 0 ? signed : records.filter((record) => record.crc === undefined)
 }
 
 export function sameGeometry(

@@ -22,6 +22,7 @@ const OPENING = [
   'TELEMETRY_CATALOG'
 ]
 const CONVERTING = ['convertTelemetryNames', 'convertedFieldName', 'boardSchemaReason']
+const IMAGES = ['planImageDelivery', 'boardImageHashes', 'storedImagePackageSize', 'imageAssetBytes']
 const tag = previousReleaseTag()
 
 describe(`compatibility with ${tag ?? 'the previous release'}`, { skip: !tag && !process.env.CI && 'no tag' }, () => {
@@ -33,7 +34,7 @@ describe(`compatibility with ${tag ?? 'the previous release'}`, { skip: !tag && 
     assert.ok(tag, 'no release named in CHANGELOG.md has its tag in this checkout')
     released = releasedConfigurator(tag)
     then = await configuratorCode(OPENING, released.base)
-    now = await configuratorCode([...OPENING, ...CONVERTING])
+    now = await configuratorCode([...OPENING, ...CONVERTING, ...IMAGES])
   })
 
   after(() => released?.remove())
@@ -98,6 +99,37 @@ describe(`compatibility with ${tag ?? 'the previous release'}`, { skip: !tag && 
     const lost = names.filter((name) => !current.has(name) && !current.has(now.convertedFieldName(name)) && !retired(name))
     assert.deepEqual(changed, [], 'still in the catalog, yet a dashboard opened here renames or drops them')
     assert.deepEqual(lost, [], 'gone from the catalog with no conversion, so a dashboard bound to them fails to open')
+  })
+
+  test('the image packages it recorded still count on a board that reports a crc', () => {
+    const image = (id, sha256) => ({ id, width: 40, height: 20, format: 'rgb565', frameCount: 1, sha256 })
+    const stored = now.imageAssetBytes(40, 20, 'rgb565')
+    const entry = (id) => ({ ...image(id, `${id}-hash`), storedBytes: stored, updatedAt: 1 })
+    const held = (ids) => ({
+      storageAvailable: true,
+      packageAvailable: true,
+      rebootRequired: false,
+      formatVersion: 1,
+      packageSize: now.storedImagePackageSize(ids.map(() => stored)),
+      payloadCrc: 7,
+      images: ids.map((name) => ({ name, width: 40, height: 20, format: 'rgb565', frameCount: 1 }))
+    })
+    const recorded = (board, extra = {}, hash = (id) => `${id}-hash`) => ({
+      size: board.packageSize,
+      installedAt: 1,
+      images: board.images.map(({ name }) => image(name, hash(name))),
+      ...extra
+    })
+    const plan = (board, installed) =>
+      now.planImageDelivery({ needed: ['logo'], library: [entry('logo'), entry('flag')], board, installed })
+    const exact = held(['logo'])
+    const more = held(['flag', 'logo'])
+    assert.equal(plan(exact, [recorded(exact)]).install, false, 'its record of exactly the needed images')
+    assert.equal(plan(more, [recorded(more)]).install, false, 'its record of more images than needed')
+    assert.equal(plan(exact, [recorded(exact), recorded(exact, { crc: 8 }, (id) => `${id}-other`)]).install, false, 'beside a record of another crc')
+    assert.equal(plan(exact, [recorded(exact, { crc: 8 })]).install, true, 'a record of another crc alone')
+    const signed = recorded(exact, { crc: 7 }, (id) => `${id}-new`)
+    assert.equal(now.boardImageHashes(exact, [recorded(exact), signed]).get('logo'), 'logo-new', 'the record of its crc wins')
   })
 
   test('it opens what this release saves or calls it newer, unless a save to its boards is refused', async (context) => {
