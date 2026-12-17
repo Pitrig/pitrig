@@ -19,6 +19,7 @@ import { canonicalJson } from '@shared/configuration-access'
 import type { DeviceConfiguration } from '@shared/device'
 import type { ConfigurationDocumentId } from '@shared/configuration-schema'
 import { useDraftState } from '@/features/device/draft/draft-state'
+import { ReportProblemButton } from './ReportProblemButton'
 import { useWorkspaceStore, WORKSPACE_TABS, type WorkspaceTab } from './workspace-store'
 import { t } from '@shared/ui-text'
 
@@ -150,6 +151,7 @@ export function WorkspaceRail(): React.JSX.Element {
           )
         })}
       </div>
+      <ReportProblemButton expanded={expanded} />
     </nav>
   )
 }

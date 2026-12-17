@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from ..common import csharp_literal
-from . import BANNER, BASE_LOCALE, PLUGIN_PREFIX
+from . import BANNER, BASE_LOCALE, PLUGIN_PREFIX, SHARED_PREFIX
 from .catalog import Message
 from .errors import fail
 
@@ -18,7 +18,8 @@ KEYWORDS = {
 
 
 def member_name(key: str) -> str:
-    return "".join(part[:1].upper() + part[1:] for part in key[len(PLUGIN_PREFIX):].split("."))
+    path = key[len(PLUGIN_PREFIX):] if key.startswith(PLUGIN_PREFIX) else key
+    return "".join(part[:1].upper() + part[1:] for part in path.split("."))
 
 
 def table_name(locale: str) -> str:
@@ -26,7 +27,7 @@ def table_name(locale: str) -> str:
 
 
 def plugin_keys(base: dict[str, Message]) -> list[str]:
-    keys = sorted(key for key in base if key.startswith(PLUGIN_PREFIX))
+    keys = sorted(key for key in base if key.startswith((PLUGIN_PREFIX, SHARED_PREFIX)))
     names: dict[str, str] = {}
     for key in keys:
         message = base[key]

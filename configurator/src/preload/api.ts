@@ -20,6 +20,7 @@ import {
   type UpdateStatus
 } from '../shared/app-updates'
 import { draftKeeperApi } from './draft-keeper-api'
+import { problemReportApi } from './problem-report-api'
 import { USAGE_GET_CHANNEL, USAGE_SET_CHANNEL } from '../shared/usage'
 import {
   UI_LANGUAGE_GET_CHANNEL,
@@ -258,5 +259,6 @@ export const productApi: PitrigApi = {
     return () => ipcRenderer.removeListener(DEVICE_STATE_CHANGED_CHANNEL, handler)
   },
   telemetryBridge: telemetryBridgeApi,
-  draftKeeper: draftKeeperApi
+  draftKeeper: draftKeeperApi,
+  problemReport: problemReportApi
 }

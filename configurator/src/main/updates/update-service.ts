@@ -24,7 +24,9 @@ const PAGES: Record<UpdatePage, string> = {
   release: LATEST_RELEASE_PAGE,
   simhub: 'https://www.simhubdash.com/download-2/',
   contact: 'https://www.pitrig.com/contact',
-  discord: 'https://discord.gg/er2VUvXr4M'
+  discord: 'https://discord.gg/er2VUvXr4M',
+  issues: 'https://github.com/Pitrig/pitrig/issues/new/choose',
+  privacy: 'https://www.pitrig.com/privacy'
 }
 
 export class UpdateService {

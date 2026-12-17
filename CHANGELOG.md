@@ -28,6 +28,7 @@ Boards need no update, but the configurator changes that say "with this firmware
 
 **Added**
 
+- **Configurator.** "Report a problem" at the bottom of the left column sends a problem report, with the details you choose, to the developer.
 - **SimHub plugin.** New field: the tyre surface temperature, the mean across the tread, in Le Mans Ultimate, Assetto Corsa and AC EVO.
 - **SimHub plugin.** The tyre carcass temperature now works in Le Mans Ultimate.
 - **Development.** `tools/release.py` prepares a release, and CI refuses one whose versions, changelog heading or telemetry records are incomplete.

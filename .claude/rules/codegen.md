@@ -110,8 +110,8 @@ banner.
   `PLURAL_CATEGORIES` in `catalog.py` lists for its locale; placeholders are
   `{name}`, and `$note` is data for the translator (a plain message carries it
   as `{"$text", "$note"}`). A locale lacking a key of `en.json` fails the run. Keys under `simhub.` skip those tables and become the
-  plugin's `simhub/plugin/Pitrig.SimHub/Generated/UiStrings.g.cs`; they may not be plural
-  (ADR 0031).
+  plugin's `simhub/plugin/Pitrig.SimHub/Generated/UiStrings.g.cs`; keys under `report.` (the problem
+  report form, ADR 0053) go to both; neither may be plural (ADR 0031).
 - `control_protocol` — `configuration/control_protocol.json` (the `@PR:` and
   `@PT:` line prefixes) →
   `firmware/services/control_protocol/include/control_protocol_generated.hpp`

@@ -259,7 +259,9 @@ export class ConnectionManager {
       path: record.path,
       displayName: record.summary.displayName,
       baudRate,
-      usb: usbPortKind(record.summary)
+      usb: usbPortKind(record.summary),
+      ...(record.summary.vendorId ? { vendorId: record.summary.vendorId } : {}),
+      ...(record.summary.productId ? { productId: record.summary.productId } : {})
     }
     this.setState({ status: 'connected', connection, session })
   }

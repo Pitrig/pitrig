@@ -3648,6 +3648,11 @@
       "ledsBrighter": "Jaśniejsze diody LED",
       "ledsDimmer": "Ciemniejsze diody LED",
       "ledsToggle": "Włącz lub wyłącz diody LED"
+    },
+    "report": {
+      "includePlugin": "Wtyczka, SimHub i komputer",
+      "includeCar": "Samochód i tor",
+      "includeMessages": "Ostatnie komunikaty wtyczki"
     }
   },
   "templateSettings": {
@@ -3785,5 +3790,56 @@
       "title": "Nie można zachować wersji roboczej",
       "detail": "Zapisz ją do pliku przed zamknięciem okna."
     }
+  },
+  "report": {
+    "title": "Zgłoś problem",
+    "intro": "Opisz, co poszło nie tak, i wyślij to twórcy. Możesz też napisać na Discordzie albo otworzyć zgłoszenie w GitHub Issues.",
+    "discord": "Discord",
+    "github": "GitHub Issues",
+    "privacy": "Co zawiera zgłoszenie i jak długo jest przechowywane",
+    "reason": "Czego dotyczy",
+    "reasons": {
+      "connection": "Połączenie z płytką",
+      "dashboard": "Dashboard",
+      "gameData": "Dane z gry",
+      "update": "Aktualizacja lub instalacja",
+      "configurator": "Konfigurator",
+      "plugin": "Wtyczka SimHub",
+      "modules": "Przyciski, lampki i moduły",
+      "idea": "Pomysł",
+      "other": "Coś innego"
+    },
+    "game": "Gra",
+    "noGame": "Nie dotyczy gry",
+    "otherGame": "Inna gra",
+    "description": "Co się stało",
+    "descriptionHint": "Wykonane działanie, oczekiwany wynik i to, co pojawiło się zamiast niego.",
+    "steps": "Jak to powtórzyć (opcjonalnie)",
+    "stepsHint": "Kroki, po jednym w wierszu.",
+    "contact": "Kontakt (opcjonalnie)",
+    "contactHint": "Adres e-mail lub nazwa na Discordzie, jeśli oczekujesz odpowiedzi.",
+    "include": "Dołącz do zgłoszenia",
+    "includeBoard": "Płytka i połączenie",
+    "showSent": "Pokaż, co zostanie wysłane",
+    "hideSent": "Ukryj, co zostanie wysłane",
+    "send": "Wyślij",
+    "sending": "Wysyłanie…",
+    "copy": "Kopiuj zgłoszenie",
+    "copied": "Skopiowano",
+    "copyFailed": "Nie udało się skopiować zgłoszenia. Spróbuj ponownie.",
+    "cancel": "Anuluj",
+    "close": "Zamknij",
+    "sent": "Zgłoszenie {code} zostało wysłane. Dziękujemy! Podaj ten numer, jeśli piszesz o tym na Discordzie lub GitHubie.",
+    "failed": "Nie udało się wysłać zgłoszenia. Tekst został zachowany: spróbuj później albo skopiuj zgłoszenie i opublikuj je na Discordzie lub GitHubie.",
+    "rateLimited": "Z tej sieci wysłano w ostatniej godzinie zbyt wiele zgłoszeń. Spróbuj później albo skopiuj zgłoszenie.",
+    "tooLarge": "Zgłoszenie jest za duże. Wyłącz zrzut okna lub konfigurację i spróbuj ponownie.",
+    "notOfficial": "Ta wersja Pitrig nie wysyła zgłoszeń. Skopiuj zgłoszenie i opublikuj je na Discordzie lub GitHubie."
+  },
+  "reportDialog": {
+    "includeApp": "Konfigurator i komputer",
+    "includeConfiguration": "Otwarta konfiguracja",
+    "includeErrors": "Ostatnie błędy i ostrzeżenia",
+    "includePicture": "Zrzut okna konfiguratora",
+    "noBoard": "Nie połączono żadnej płytki."
   }
 }

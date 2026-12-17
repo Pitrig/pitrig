@@ -20,11 +20,12 @@ through the chip's ROM loader, its client under `rom/`, ADR 0045), the
 `telemetry-bridge/` relay, the `updates/` channel
 (ADR 0037, registered by the product entry point only, like the bridge), the
 `usage/` reporter (ADR 0040, product entry point only, off in development), the
+`problem-report/` sender and in-memory error list (ADR 0053, product entry point only), the
 `ipc/` registrations, config files, the dashboard `templates/` library, the
 `configs/` folder and recent-files list),
 `preload/`, `renderer/src/` (React + Zustand + Tailwind 4, organized by feature:
 `configuration`, `controls`, `dashboard-files`, `device`, `firmware-update`, `font-library`,
-`image-assets`, `modules`, `protocol`, `telemetry`, `templates`, `updates`). `shared/` is everything both
+`image-assets`, `modules`, `problem-report`, `protocol`, `telemetry`, `templates`, `updates`). `shared/` is everything both
 processes run, not only types: the validators, the layout transfer, LED
 rendering, `t()` and the generated contracts.
 `src/shared/ipc.ts` declares the `PitrigApi` surface and `APP_GET_INFO_CHANNEL`
@@ -38,7 +39,8 @@ dashboard files, `register-asset-handlers.ts` for fonts, images, the image
 library, firmware and the first install; a feature folder with its own
 `register-*.ts` for the bridge (`telemetry-bridge/`), app and plugin updates
 (`updates/`), usage statistics (`usage/`), the interface language
-(`ui-language/`) and the kept draft (`draft-keeper/`) — and the preload bridge.
+(`ui-language/`), the kept draft (`draft-keeper/`) and problem reports
+(`problem-report/`) — and the preload bridge.
 
 `src/debug/` is a second Electron application from the same package
 (`pnpm run dev:debug`, `electron.vite.debug.config.ts` → `out-debug/`): the
@@ -234,7 +236,7 @@ section's Open adds a received one through `templates:import`.
 ## Interface text
 
 Text lives in `i18n/en.json` with `uk.json`, `ko.json`, `pl.json`, `de.json` and
-`es.json` beside it (ADR 0031); the keys under `simhub.` are the SimHub plugin's. The generator fails while a locale lacks a key, so a new English
+`es.json` beside it (ADR 0031); the keys under `simhub.` are the SimHub plugin's, and those under `report.` both apps'. The generator fails while a locale lacks a key, so a new English
 message carries its five translations in the same change, in the terms and
 style of `i18n/glossary.md`. `i18n/sources/<locale>.json` records the English
 text each translation was made from, so `tools/check_translations.py` fails on a

@@ -85,6 +85,8 @@ export interface DeviceConnection {
   displayName: string
   baudRate: number
   usb?: UsbPortKind
+  vendorId?: string
+  productId?: string
 }
 
 export type PitrigBoardId = BoardId

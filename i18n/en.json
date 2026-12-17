@@ -3604,6 +3604,11 @@
       "ledsBrighter": "LEDs brighter",
       "ledsDimmer": "LEDs dimmer",
       "ledsToggle": "LEDs on or off"
+    },
+    "report": {
+      "includePlugin": "Plugin, SimHub and PC",
+      "includeCar": "Car and track",
+      "includeMessages": "Recent plugin messages"
     }
   },
   "templateSettings": {
@@ -3741,5 +3746,56 @@
       "title": "Your draft could not be kept",
       "detail": "Save it to a file before you close the window."
     }
+  },
+  "report": {
+    "title": "Report a problem",
+    "intro": "Describe what went wrong and send it to the developer. You can also write on Discord or open an issue on GitHub.",
+    "discord": "Discord",
+    "github": "GitHub Issues",
+    "privacy": "What a report holds and how long it is kept",
+    "reason": "What is it about",
+    "reasons": {
+      "connection": "Board connection",
+      "dashboard": "Dashboard",
+      "gameData": "Game data",
+      "update": "Update or installation",
+      "configurator": "Configurator",
+      "plugin": "SimHub plugin",
+      "modules": "Buttons, lights and modules",
+      "idea": "An idea",
+      "other": "Something else"
+    },
+    "game": "Game",
+    "noGame": "Not about a game",
+    "otherGame": "Another game",
+    "description": "What happened",
+    "descriptionHint": "What you did, what you expected and what you saw instead.",
+    "steps": "How to make it happen again (optional)",
+    "stepsHint": "The steps, one per line.",
+    "contact": "How to reach you (optional)",
+    "contactHint": "An email address or a Discord name, if you want an answer.",
+    "include": "Send with the report",
+    "includeBoard": "Board and connection",
+    "showSent": "Show what is sent",
+    "hideSent": "Hide what is sent",
+    "send": "Send",
+    "sending": "Sending…",
+    "copy": "Copy report",
+    "copied": "Copied",
+    "copyFailed": "The report could not be copied. Try again.",
+    "cancel": "Cancel",
+    "close": "Close",
+    "sent": "Report {code} is sent. Thank you! Give this number if you write about it on Discord or GitHub.",
+    "failed": "The report could not be sent. Your text is kept: try again later, or copy the report and post it on Discord or GitHub.",
+    "rateLimited": "Too many reports came from this network in the last hour. Try again later, or copy the report.",
+    "tooLarge": "The report is too large. Turn off the picture or the configuration and try again.",
+    "notOfficial": "This build of Pitrig does not send reports. Copy the report and post it on Discord or GitHub."
+  },
+  "reportDialog": {
+    "includeApp": "Configurator and PC",
+    "includeConfiguration": "The configuration you have open",
+    "includeErrors": "Recent errors and warnings",
+    "includePicture": "A picture of the configurator window",
+    "noBoard": "No board is connected."
   }
 }

@@ -3615,6 +3615,11 @@
       "ledsBrighter": "LED más brillantes",
       "ledsDimmer": "LED más tenues",
       "ledsToggle": "Encender/apagar LED"
+    },
+    "report": {
+      "includePlugin": "Plugin, SimHub y PC",
+      "includeCar": "Auto y circuito",
+      "includeMessages": "Mensajes recientes del plugin"
     }
   },
   "templateSettings": {
@@ -3752,5 +3757,56 @@
       "title": "No se pudo conservar el borrador",
       "detail": "Guárdalo en un archivo antes de cerrar la ventana."
     }
+  },
+  "report": {
+    "title": "Informar de un problema",
+    "intro": "Describe qué salió mal y envíalo al desarrollador. También puedes escribir en Discord o abrir un issue en GitHub.",
+    "discord": "Discord",
+    "github": "GitHub Issues",
+    "privacy": "Qué contiene un informe y cuánto tiempo se guarda",
+    "reason": "Tema",
+    "reasons": {
+      "connection": "Conexión con la placa",
+      "dashboard": "Dashboard",
+      "gameData": "Datos del juego",
+      "update": "Actualización o instalación",
+      "configurator": "Configurador",
+      "plugin": "Plugin de SimHub",
+      "modules": "Botones, luces y módulos",
+      "idea": "Una idea",
+      "other": "Otra cosa"
+    },
+    "game": "Juego",
+    "noGame": "No es sobre un juego",
+    "otherGame": "Otro juego",
+    "description": "Qué pasó",
+    "descriptionHint": "Qué hiciste, qué esperabas y qué viste en su lugar.",
+    "steps": "Cómo repetirlo (opcional)",
+    "stepsHint": "Los pasos, uno por línea.",
+    "contact": "Cómo contactarte (opcional)",
+    "contactHint": "Una dirección de correo o un nombre de Discord, si quieres una respuesta.",
+    "include": "Enviar con el informe",
+    "includeBoard": "Placa y conexión",
+    "showSent": "Mostrar lo que se envía",
+    "hideSent": "Ocultar lo que se envía",
+    "send": "Enviar",
+    "sending": "Enviando…",
+    "copy": "Copiar informe",
+    "copied": "Copiado",
+    "copyFailed": "No se pudo copiar el informe. Inténtalo de nuevo.",
+    "cancel": "Cancelar",
+    "close": "Cerrar",
+    "sent": "Se envió el informe {code}. ¡Gracias! Indica este número si escribes sobre ello en Discord o GitHub.",
+    "failed": "No se pudo enviar el informe. Tu texto se conserva: inténtalo más tarde, o copia el informe y publícalo en Discord o GitHub.",
+    "rateLimited": "Llegaron demasiados informes desde esta red en la última hora. Inténtalo más tarde, o copia el informe.",
+    "tooLarge": "El informe es demasiado grande. Desactiva la captura o la configuración e inténtalo de nuevo.",
+    "notOfficial": "Esta compilación de Pitrig no envía informes. Copia el informe y publícalo en Discord o GitHub."
+  },
+  "reportDialog": {
+    "includeApp": "Configurador y PC",
+    "includeConfiguration": "La configuración abierta",
+    "includeErrors": "Errores y avisos recientes",
+    "includePicture": "Captura de la ventana del configurador",
+    "noBoard": "No hay ninguna placa conectada."
   }
 }

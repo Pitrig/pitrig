@@ -57,7 +57,14 @@ export function offerUpdateEverything(): void {
 
 function isOpenPageRequest(value: unknown): value is OpenUpdatePageRequest {
   const page = (value as Partial<OpenUpdatePageRequest> | null)?.page
-  return page === 'release' || page === 'simhub' || page === 'contact' || page === 'discord'
+  return (
+    page === 'release' ||
+    page === 'simhub' ||
+    page === 'contact' ||
+    page === 'discord' ||
+    page === 'issues' ||
+    page === 'privacy'
+  )
 }
 
 function isInstallPluginRequest(value: unknown): value is InstallPluginRequest {

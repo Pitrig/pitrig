@@ -3549,6 +3549,11 @@
       "ledsBrighter": "LED 밝게",
       "ledsDimmer": "LED 어둡게",
       "ledsToggle": "LED 켜기/끄기"
+    },
+    "report": {
+      "includePlugin": "플러그인, SimHub 및 PC",
+      "includeCar": "자동차 및 트랙",
+      "includeMessages": "최근 플러그인 메시지"
     }
   },
   "templateSettings": {
@@ -3686,5 +3691,56 @@
       "title": "작업본을 보관하지 못했습니다",
       "detail": "창을 닫기 전에 파일로 저장하세요."
     }
+  },
+  "report": {
+    "title": "문제 보고",
+    "intro": "무엇이 잘못되었는지 설명하여 개발자에게 보내 주십시오. Discord에 글을 쓰거나 GitHub Issues에 이슈를 열 수도 있습니다.",
+    "discord": "Discord",
+    "github": "GitHub Issues",
+    "privacy": "보고에 담기는 내용과 보관 기간",
+    "reason": "주제",
+    "reasons": {
+      "connection": "보드 연결",
+      "dashboard": "대시보드",
+      "gameData": "게임 데이터",
+      "update": "업데이트 또는 설치",
+      "configurator": "Configurator",
+      "plugin": "SimHub 플러그인",
+      "modules": "버튼, LED 및 모듈",
+      "idea": "아이디어",
+      "other": "기타"
+    },
+    "game": "게임",
+    "noGame": "게임과 무관",
+    "otherGame": "다른 게임",
+    "description": "발생한 일",
+    "descriptionHint": "무엇을 했는지, 무엇을 기대했는지, 대신 무엇이 보였는지 적어 주십시오.",
+    "steps": "재현 방법(선택)",
+    "stepsHint": "한 줄에 한 단계씩 적어 주십시오.",
+    "contact": "연락처(선택)",
+    "contactHint": "답변을 원하시면 이메일 주소나 Discord 이름을 적어 주십시오.",
+    "include": "보고에 포함",
+    "includeBoard": "보드 및 연결",
+    "showSent": "보낼 내용 보기",
+    "hideSent": "보낼 내용 숨기기",
+    "send": "보내기",
+    "sending": "보내는 중…",
+    "copy": "보고 내용 복사",
+    "copied": "복사됨",
+    "copyFailed": "보고 내용을 복사하지 못했습니다. 다시 시도하십시오.",
+    "cancel": "취소",
+    "close": "닫기",
+    "sent": "보고를 보냈습니다. 번호: {code}. 감사합니다! Discord나 GitHub에 글을 쓸 때 이 번호를 알려 주십시오.",
+    "failed": "보고를 보내지 못했습니다. 입력한 내용은 그대로 있습니다. 나중에 다시 시도하거나 보고 내용을 복사하여 Discord나 GitHub에 올려 주십시오.",
+    "rateLimited": "지난 한 시간 동안 이 네트워크에서 너무 많은 보고가 왔습니다. 나중에 다시 시도하거나 보고 내용을 복사하십시오.",
+    "tooLarge": "보고가 너무 큽니다. 창 캡처나 구성을 끄고 다시 시도하십시오.",
+    "notOfficial": "이 Pitrig 빌드는 보고를 보내지 않습니다. 보고 내용을 복사하여 Discord나 GitHub에 올려 주십시오."
+  },
+  "reportDialog": {
+    "includeApp": "Configurator 및 PC",
+    "includeConfiguration": "열려 있는 구성",
+    "includeErrors": "최근 오류 및 경고",
+    "includePicture": "Configurator 창 캡처",
+    "noBoard": "연결된 보드가 없습니다."
   }
 }

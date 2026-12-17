@@ -3582,6 +3582,11 @@
       "ledsBrighter": "LEDs heller",
       "ledsDimmer": "LEDs dunkler",
       "ledsToggle": "LEDs ein/aus"
+    },
+    "report": {
+      "includePlugin": "Plugin, SimHub und PC",
+      "includeCar": "Auto und Strecke",
+      "includeMessages": "Letzte Plugin-Nachrichten"
     }
   },
   "templateSettings": {
@@ -3719,5 +3724,56 @@
       "title": "Der Entwurf konnte nicht gesichert werden",
       "detail": "Speichern Sie ihn in eine Datei, bevor Sie das Fenster schließen."
     }
+  },
+  "report": {
+    "title": "Problem melden",
+    "intro": "Beschreiben Sie, was schiefgelaufen ist, und senden Sie es an den Entwickler. Sie können auch auf Discord schreiben oder ein Issue auf GitHub eröffnen.",
+    "discord": "Discord",
+    "github": "GitHub Issues",
+    "privacy": "Was eine Meldung enthält und wie lange sie gespeichert wird",
+    "reason": "Worum geht es",
+    "reasons": {
+      "connection": "Board-Verbindung",
+      "dashboard": "Dashboard",
+      "gameData": "Spieldaten",
+      "update": "Update oder Installation",
+      "configurator": "Konfigurator",
+      "plugin": "SimHub-Plugin",
+      "modules": "Tasten, Leuchten und Module",
+      "idea": "Eine Idee",
+      "other": "Etwas anderes"
+    },
+    "game": "Spiel",
+    "noGame": "Betrifft kein Spiel",
+    "otherGame": "Anderes Spiel",
+    "description": "Was ist passiert",
+    "descriptionHint": "Was Sie getan haben, was Sie erwartet haben und was Sie stattdessen gesehen haben.",
+    "steps": "Schritte zum Wiederholen (optional)",
+    "stepsHint": "Ein Schritt pro Zeile.",
+    "contact": "Kontakt (optional)",
+    "contactHint": "Eine E-Mail-Adresse oder ein Discord-Name, wenn Sie eine Antwort möchten.",
+    "include": "Mit der Meldung senden",
+    "includeBoard": "Board und Verbindung",
+    "showSent": "Gesendete Daten anzeigen",
+    "hideSent": "Gesendete Daten ausblenden",
+    "send": "Senden",
+    "sending": "Wird gesendet…",
+    "copy": "Meldung kopieren",
+    "copied": "Kopiert",
+    "copyFailed": "Die Meldung konnte nicht kopiert werden. Versuchen Sie es erneut.",
+    "cancel": "Abbrechen",
+    "close": "Schließen",
+    "sent": "Meldung {code} wurde gesendet. Vielen Dank! Nennen Sie diese Nummer, wenn Sie auf Discord oder GitHub darüber schreiben.",
+    "failed": "Die Meldung konnte nicht gesendet werden. Ihr Text bleibt erhalten: Versuchen Sie es später erneut, oder kopieren Sie die Meldung und posten Sie sie auf Discord oder GitHub.",
+    "rateLimited": "Aus diesem Netzwerk kamen in der letzten Stunde zu viele Meldungen. Versuchen Sie es später erneut, oder kopieren Sie die Meldung.",
+    "tooLarge": "Die Meldung ist zu groß. Schalten Sie das Fensterbild oder die Konfiguration aus und versuchen Sie es erneut.",
+    "notOfficial": "Dieser Build von Pitrig sendet keine Meldungen. Kopieren Sie die Meldung und posten Sie sie auf Discord oder GitHub."
+  },
+  "reportDialog": {
+    "includeApp": "Konfigurator und PC",
+    "includeConfiguration": "Die geöffnete Konfiguration",
+    "includeErrors": "Letzte Fehler und Warnungen",
+    "includePicture": "Bild des Konfigurator-Fensters",
+    "noBoard": "Kein Board verbunden."
   }
 }

@@ -1,4 +1,5 @@
 import './bootstrap'
+import './problem-report/watch-console'
 import './ui-language/startup-language'
 
 import { app, BrowserWindow } from 'electron'
@@ -17,6 +18,7 @@ import {
 } from './ipc/broadcast'
 import { registerIpcHandlers } from './ipc/register-ipc-handlers'
 import { registerDraftKeeper } from './draft-keeper/register-draft-keeper'
+import { registerProblemReport } from './problem-report/register-problem-report'
 import { registerTelemetryBridge } from './telemetry-bridge/register-telemetry-bridge'
 import { registerUiLanguage } from './ui-language/register-ui-language'
 import { offerUpdateEverything, registerUpdates } from './updates/register-updates'
@@ -44,6 +46,7 @@ const services: AppServices = createAppServices({
   }
 })
 registerDraftKeeper()
+registerProblemReport(services.deviceService)
 registerUiLanguage(() => services.deviceService.whenIdle())
 const telemetryBridge = registerTelemetryBridge(services.deviceService)
 const updates = registerUpdates(services.deviceService, services.firmwareUpdateService)

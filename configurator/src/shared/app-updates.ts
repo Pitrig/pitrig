@@ -52,7 +52,7 @@ export interface UpdateStatus {
   simhub?: SimHubStatus
 }
 
-export type UpdatePage = 'release' | 'simhub' | 'contact' | 'discord'
+export type UpdatePage = 'release' | 'simhub' | 'contact' | 'discord' | 'issues' | 'privacy'
 
 export interface OpenUpdatePageRequest {
   page: UpdatePage
