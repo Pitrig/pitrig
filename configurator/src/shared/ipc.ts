@@ -11,6 +11,7 @@ import type {
 } from './image-library'
 import type {
   DashboardFileResult,
+  DashboardShareInspectRequest,
   DashboardShareRequest,
   DashboardShareSaveValue,
   DashboardShareSummary,
@@ -198,9 +199,9 @@ export interface PitrigApi {
   ) => Promise<AssetResult<ImageLibraryEntry[]>>
   removeLibraryImage: (request: ImageLibraryIdRequest) => Promise<AssetResult<boolean>>
   onImageLibraryChanged: (listener: (snapshot: ImageLibrarySnapshot) => void) => () => void
-  inspectDashboardShare: (request: {
-    json: string
-  }) => Promise<DashboardFileResult<DashboardShareSummary>>
+  inspectDashboardShare: (
+    request: DashboardShareInspectRequest
+  ) => Promise<DashboardFileResult<DashboardShareSummary>>
   saveDashboardShare: (
     request: DashboardShareRequest
   ) => Promise<DashboardFileResult<DashboardShareSaveValue>>
