@@ -18,8 +18,9 @@ new section, and a new document needs a reason. Who owns what:
 - `docs/device-configuration.md` — board identity, the three documents and
   their presence rules, authoring in the configurator, fonts, the payload. When
   a save restarts the board is stated once, under "Saving to the board"; the
-  fonts section, `.claude/rules/configurator.md` and ADR 0024 point at it rather
-  than repeating it, which is how the four conditions drifted apart before;
+  fonts section, `.claude/rules/configurator.md` and ADRs 0010, 0018 and 0025
+  point at it rather than repeating it, which is how the list drifted apart
+  before;
   `docs/dashboard-widgets.md` — screens, containers, slots, widget types,
   captions, conditional styling and ramps; `docs/control-protocol.md` — the
   `@PR:` commands, the `INFO` and `DIAG` replies, error tokens and NVS records.

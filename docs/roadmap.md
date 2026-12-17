@@ -57,9 +57,9 @@ Editor gaps against SimHub are in
 - [*] Containers and slots
 - [*] RGB strips and matrices
 - [*] Composite USB — telemetry and gamepad on one cable
+- [*] Colour transparency
 - [ ] Value nodes — min, max, clamp, abs, arithmetic, threshold
 - [ ] Repeated structures
-- [ ] Colour transparency
 - [ ] Button matrix
 - [ ] On-screen button and slider
 - [ ] Gamepad report mapping

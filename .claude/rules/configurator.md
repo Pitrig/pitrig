@@ -35,9 +35,10 @@ beside its request and result types, into `PitrigApi`, into the registration
 that owns the area — `main/ipc/register-ipc-handlers.ts` for the device and the
 save, `register-library-handlers.ts` for files, configurations, templates and
 dashboard files, `register-asset-handlers.ts` for fonts, images, the image
-library, firmware and the first install,
-`main/telemetry-bridge/register-telemetry-bridge.ts` for the bridge — and the
-preload bridge.
+library, firmware and the first install; a feature folder with its own
+`register-*.ts` for the bridge (`telemetry-bridge/`), app and plugin updates
+(`updates/`), usage statistics (`usage/`), the interface language
+(`ui-language/`) and the kept draft (`draft-keeper/`) — and the preload bridge.
 
 `src/debug/` is a second Electron application from the same package
 (`pnpm run dev:debug`, `electron.vite.debug.config.ts` → `out-debug/`): the
@@ -166,15 +167,11 @@ exactly the images the dashboard draws from the image library and skips it when
 `planImageDelivery` in `shared/image-library.ts` finds the board holding them —
 the same function draft-state uses to enable the button and hold live apply
 back. Assets are checked whenever the dashboard is in scope, not only when its
-document changed, so a board that lost a face or an image gets it back. It
-restarts the board only when a package was actually installed, when the board
-already owed a restart, when the dashboard it writes needs a larger image
-buffer than the board holds and than `psram_largest` (`imageBufferNeedsRestart`
-in `memory-check.ts`), when the `protocol` document was written
-(`reboot_required=1`), or when a write takes the board out of safe mode;
-otherwise it closes with `@PR:APPLY` per written document. That list is stated
-once, in `docs/device-configuration.md` under "Saving to the board" — change it
-there too. An unresolvable family stops the save and asks for a file, an image
+document changed, so a board that lost a face or an image gets it back. When
+the save restarts the board instead of closing with `@PR:APPLY` is stated once,
+in `docs/device-configuration.md` under "Saving to the board"; the image buffer
+reason is `imageBufferNeedsRestart` in `memory-check.ts`. Change that section
+with the code. An unresolvable family stops the save and asks for a file, an image
 on neither this PC nor the board stops it with the names, as does one the save
 could install only by dropping a picture just the board holds, and live apply is
 suppressed while the board lacks a family or an image, because firmware rejects

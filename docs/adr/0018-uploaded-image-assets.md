@@ -85,9 +85,10 @@ while the running dashboard is still intact.
 
 The `SCF1` framing, the stop-and-wait sequence, the CRC, the inactivity timeout,
 the worker task and the `binary_session` claim are identical for every uploaded
-asset kind, so they live once in `services/asset_control`. A kind supplies its
-protocol tag, its task identity, an `Operations` table over its own service, and
-the body of its `INFO` reply; nothing else about the transfer is per-kind. The
+asset kind, so they live once in `services/asset_control`, and one
+`asset_upload` worker task serves every kind. A kind supplies its protocol tag,
+an `Operations` table over its own service, and the body of its `INFO` reply;
+nothing else about the transfer is per-kind. The
 engine is plain data rather than a template, so the binary carries one copy of
 the state machine.
 
@@ -259,7 +260,8 @@ of [ADR 0010](0010-uploaded-font-assets.md) owns them.
 
 `Save to board` installs from the library as it installs fonts: it builds a
 package holding exactly the images the dashboard draws and sends it only when
-the board does not already hold them, then restarts. The board reports names,
+the board does not already hold them; a new package ends the save in a restart
+([Saving to the board](../device-configuration.md#saving-to-the-board)). The board reports names,
 geometry and package size but no checksum, so the configurator remembers the
 last sixteen packages it installed with a SHA-256 per image, the newest install
 of a given shape replacing the older; a board reporting one of them is known

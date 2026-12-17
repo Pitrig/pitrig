@@ -253,10 +253,10 @@ colors, alignment, background, caption placement, and unavailable text.
 Until a value arrives, a widget renders a zero through each source's own
 transform, so a plain value reads `0` and a time value keeps its format with
 every field zeroed, such as `00:00.000`. A gauge does the same with the number
-rather than with the text: a bar, arc, indicator or graph trace with no value
-draws value 0 clamped into its `range`, so one whose range starts above zero
-rests at its low end and a centred bar rests at its origin rather than at the
-range minimum. Once the first telemetry line has
+rather than with the text: a bar, arc or graph trace with no value draws value
+0 clamped into its `range`, so one whose range starts above zero rests at its
+low end and a centred bar rests at its origin rather than at the range minimum.
+An indicator with no value lights no lamp. Once the first telemetry line has
 reached the board, a widget still without a value shows its `unavailable_text`
 instead when it has one: before the feed starts nothing is missing yet, after
 it a value the game does not send is. `unavailable_color` paints that text, or
@@ -384,7 +384,9 @@ as an integer, or as a float to three decimals with trailing zeros dropped.
 Optional `prefix` and `suffix` strings belong to the transform rather than to
 one of its types, so they apply to an untransformed value too; each is limited to 15 UTF-8 bytes, and a value
 long enough to crowd them out keeps its own text. Incompatible binding,
-modifier, and transform types are rejected before the dashboard is created.
+modifier, and transform types are rejected before the dashboard is created. A
+key of the other transform type — `format` on a `number`; `decimals`, `scale`,
+`offset`, `absolute` or `significant` on a `time` — is accepted and ignored.
 
 ## Widgets that map one source
 
@@ -650,8 +652,10 @@ widget displays, which is what makes a shift indicator possible:
 
 The first rule whose comparison holds describes the widget, and whatever it
 leaves unset stays as authored — rules do not accumulate, so order is the
-priority. `op` is `above`, `at_or_above`, `below`, `at_or_below`, `equal`, or
-`not_equal`, compared against `value`, or `unavailable`, which holds while the
+priority. `op` is `above`, `at_or_above`, `below`, `at_or_below`, `equal` or
+`not_equal`, compared against `value`; `bit_set`, which holds while bit
+number `value` of the field is 1, counted from 1 (see the PC buttons above); or
+`unavailable`, which holds while the
 watched field has no value and ignores `value` — the one rule that applies
 without one, so an icon or a word can hide while a game does not send its field. A rule may set `color`,
 `background_color`, `border_color`, `title_color`, `hidden`, and `blink_ms`; up

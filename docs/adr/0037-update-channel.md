@@ -70,4 +70,6 @@ link has its own connector, connected over the USB-Serial-JTAG port (ADR 0029).
 - A board's firmware update needs the configurator updated first, which is the
   order that keeps schemas matching.
 - The configurator and the plugin each ask GitHub once a day, anonymously and well within the rate
-  limit; nothing about the user, the board or SimHub leaves the PC.
+  limit; the update request carries nothing about the user, the board or SimHub. The usage
+  statistics, on until turned off, are a separate request
+  ([ADR 0040](0040-anonymous-usage-statistics.md)).

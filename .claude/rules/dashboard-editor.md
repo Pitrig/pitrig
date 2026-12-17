@@ -44,13 +44,13 @@ paths:
   preferences in `snap-store.ts`, access and mutation in `document.ts` (the
   draft write itself, `mutateDraftConfiguration`, lives in
   `features/device/draft/mutate-draft.ts`), and one module per command family
-  (`widgets`, `screens`, `slots`, `controls`, `clipboard`, `naming`, `palette`,
-  and the arrange family: `alignment`, `geometry-commands`, `grouping`,
-  `placement`, `reparent`, `stacking`).
-  `dashboard-editor.ts` re-exports the commands as one surface; the stores and
-  the geometry helpers are not in it, so `panel-store`, `snap-store`,
-  `placement`, `geometry-commands` and `insert-template` are imported from their
-  own modules.
+  (`widgets`, `screens`, `slots`, `controls`, `shared-layers`, `clipboard`,
+  `naming`, `palette`, and the arrange family: `alignment`,
+  `geometry-commands`, `grouping`, `placement`, `reparent`, `stacking`).
+  `dashboard-editor.ts` re-exports the commands, the editor store (`store.ts`),
+  the document reads and the placement math of `document-geometry.ts` as one
+  surface; `panel-store`, `snap-store`, `placement`, `geometry-commands` and
+  `insert-template` are not in it and are imported from their own modules.
 - `settings/` is the template-settings authoring: the inspector section, the
   canvas banner and the cards, over `editor/template-settings*.ts`. A choice is
   edited by showing it on the canvas; `template-settings-focus.ts` keeps the base

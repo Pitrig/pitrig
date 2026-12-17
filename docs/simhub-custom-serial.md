@@ -119,5 +119,5 @@ port; only a build with the USB-Serial-JTAG fallback option carries the link
 there ([ADR 0029](adr/0029-single-link-and-composite-usb-gamepad.md)).
 
 Only one upload may own the binary stream at a time; a `BEGIN`, `INFO` or
-`CLEAR` for either asset kind that finds it claimed — by startup, which is still
+`CLEAR` for any upload kind (fonts, images, firmware) that finds it claimed — by startup, which is still
 reading the partitions, or by an upload not yet torn down — is answered `busy`.

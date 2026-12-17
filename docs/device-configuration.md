@@ -268,7 +268,7 @@ logical pixel (ten with `Shift`, resizing with `Cmd`/`Ctrl` and `Alt`),
 `Shift+G`, `S`, `]` and `[` undo, redo, copy, paste, duplicate, wrap in a
 container, unwrap, save to a file, bring to front and send to back (`Alt` with
 a bracket moves one step). `Cmd`/`Ctrl`+`S` saves to a file and never to the
-board, because saving to the board delivers fonts and restarts it. A copied
+board, because saving to the board delivers fonts and images and can restart it. A copied
 widget travels as JSON through the system clipboard, and a pasted fragment is
 validated against the same schema allow-list the device payload uses.
 

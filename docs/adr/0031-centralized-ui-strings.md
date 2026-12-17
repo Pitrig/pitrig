@@ -96,7 +96,8 @@ from the document. Strings that are identity as well as display — an icon's
 label, because localising them breaks lookup and corrupts saved documents. The
 telemetry catalog's field titles, descriptions and categories stay English in
 every locale: they are written once in `telemetry/telemetry_catalog.json`, so
-adding a field needs no translation.
+adding a field needs no translation. So do the firmware change notes the update
+screens list: the build reads them from the lines of `CHANGELOG.md`.
 
 ## Consequences
 

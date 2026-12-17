@@ -29,9 +29,10 @@ Fields:
   dashboard, no modules, no font or image upload, and no telemetry decode. It
   checks a stored document's record header and CRC only, so `valid` there means
   intact, not parsed. See [ADR 0025](adr/0025-startup-order-and-safe-mode.md);
-- `boot_failures` counts the crashes and watchdog resets since the last power-on
-  or the last document written or erased. Three of them in a row is what sets
-  `safe_mode`, and a successful `SET` or `RESET` is what clears it;
+- `boot_failures` counts the crashes and watchdog resets in a row since the
+  last power-on. Three of them is what sets `safe_mode`. A successful `SET` or
+  `RESET` clears the count, as do a firmware image that commits and ten seconds
+  of running after startup ends;
 - `reset_reason` is why this boot happened: `power_on`, `software`, `panic`,
   `task_watchdog`, `brownout` or `other`;
 - `last_phase` is how far the **previous** boot got: `none`, `configuration`,

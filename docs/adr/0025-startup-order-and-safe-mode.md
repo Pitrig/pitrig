@@ -109,7 +109,9 @@ The counter is cleared by the first document a host writes or erases, and by a
 firmware image that commits: a board is out of safe mode when what broke it has
 been changed.
 Because clearing it is what a `SET` does, the ordinary "save to board" is also
-the way out, and the restart that save already performs starts a normal boot.
+the way out, and the restart that ends any save in safe mode
+([Saving to the board](../device-configuration.md#saving-to-the-board)) starts
+a normal boot.
 `RESET` clears it too — a board put back to its factory values must not come up
 in safe mode for a configuration it no longer holds.
 
@@ -204,8 +206,9 @@ needs to have produced. A recovery boot never silences at all.
   that restarts on its own behind a port that stays open (the 4848's CH340) is
   noticed by the configurator's poll when it changes: it reads the font and
   image packages again and forgets a restart the board owed.
-- The configurator suppresses live apply in safe mode, skips the font package
-  and the closing `APPLY` in a save, and always restarts after writing — the
+- The configurator suppresses live apply in safe mode, skips the font and image
+  packages in a save, and ends it in a restart
+  ([Saving to the board](../device-configuration.md#saving-to-the-board)) — the
   restart is the way out rather than an optimisation.
 - On the Guition 4848S040, whose telemetry runs over the console UART, startup
   log lines now reach the wire. A host already streaming telemetry may see one
