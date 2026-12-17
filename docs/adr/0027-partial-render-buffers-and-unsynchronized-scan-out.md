@@ -38,10 +38,17 @@ waited for scan-out, so it is unchanged.
   strips tear-free into three PSRAM frame buffers (see the amendment on the
   RGB board below), with 480×32 px strips, 480×20 px bounce buffers and its
   pixel clock at 17.1 MHz.
-- Tearing is accepted for widget updates: a strip lands in the frame buffer
+- Widget updates tear in the JC1060P470C's opt-in partial mode
+  (`sdkconfig.defaults.render-partial`): a strip lands in the frame buffer
   mid-scan, and for numeric readouts the artifact is a one-frame horizontal
   seam inside a glyph, judged worth 14–17 ms of latency on every value the
-  dashboard shows. A screen change is the case it is not acceptable for — a
+  dashboard shows. By default the JC1060P470C composes its strips tear-free
+  (`PITRIG_DISPLAY_RENDER_FULL_STRIPS`; `PITRIG_DISPLAY_RENDER_DIRECT` is
+  tear-free too), the 4848S040 always does, and the T-Display-S3 sends complete
+  frames behind the panel's scan; only a T-Display-S3 panel whose scan row
+  cannot be read is written without waiting and can show a diagonal seam on a
+  full redraw (the amendments below). In the partial mode a screen change is the case the seam is not
+  acceptable for — a
   slide invalidates the whole screen every frame and the seams read as the
   image breaking apart — so the navigation controller switches the display to
   tear-free rendering into the panel frame buffers for the duration of a

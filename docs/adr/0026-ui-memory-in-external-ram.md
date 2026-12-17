@@ -116,6 +116,15 @@ JC1060P470C the patch lifts `round-twin-dial` from 40 to about 46 fps, 49 with
 the ring arc's partial repaint, and leaves every other bench screen within
 noise ([performance-baselines.md](../performance-baselines.md)).
 
+The graph painter of ADR 0012 replaced a canvas that held a picture of the plot
+in external RAM: 68 KB for one of the debugger's six graphs on the Guition
+ESP32-4848S040 and 190 KB on the JC1060P470C, where the history takes 2 KB at
+any size. On those six graphs at a 16 ms interval a frame takes 5.1 ms sweeping
+against 29.6 ms scrolling noise and 21.4 ms scrolling smooth traces on the
+Guition ESP32-4848S040, and 3.1, 27.8 and 20.4 ms on the JC1060P470C; the canvas
+took 29.5 and 26.9 ms scrolling whatever the traces held, at 25 and 26.7 fps
+against 29 and 28.7 with the painter.
+
 **A cap is now a decision about frame time, not about memory.** Raising one
 costs drawing time in proportion to how many of the widgets it admits actually
 change, and nothing in internal RAM. That is the question to ask of the next

@@ -50,10 +50,10 @@ display drivers require `touch/gt911`, and the `transport/` drivers require
 `transport/transport_common`.
 
 Every layer directory is a separate ESP-IDF component. All of them except
-`components/` are registered in `EXTRA_COMPONENT_DIRS` in
+`components/` and `main/` are registered in `EXTRA_COMPONENT_DIRS` in
 `firmware/CMakeLists.txt` — **adding a new service, module or driver means adding
-its path there**, and the P4-vs-S3 branch for board drivers. `components/` is
-ESP-IDF's default search path. Public headers live in `include/`, sources in
+its path there**, and the P4-vs-S3 branch for board drivers. `components/` and
+`main/` are ESP-IDF's default search paths. Public headers live in `include/`, sources in
 `src/`. Extension order: a module first, reuse components and services, a
 component only for a new hardware capability, a driver only for new hardware;
 the core should rarely change.
@@ -100,7 +100,8 @@ assets → composition → complete`, and the order is the decision (ADR 0025;
   is answered `busy` after ten seconds; reads and `REBOOT` never wait. One
   `@PR:` command is handled at a time: a second arriving mid-flight is answered
   `busy` on the reader task, except `REBOOT`, which is served there. A `@PR:`
-  line past the io bound is answered `unknown_command`, not dropped.
+  line past the io bound is answered `malformed` (`busy` while another command is
+in flight), not dropped.
 - `binary_session::Claim` stays closed until composition, so an upload cannot
   erase a partition startup is still copying out of — `BEGIN`/`INFO`/`CLEAR`
   answer `busy`, under the owning kind's namespace, and do not wait.
@@ -209,8 +210,9 @@ position. A feed must change what is shown every tick, on a fixed time grid:
 ## Conventions
 
 Static allocation, `constexpr`, bounded fixed-size structures; no heap churn in
-periodic paths, no blocking work outside dedicated FreeRTOS tasks, no global
-mutable state. A new task, lock or event-bus handler follows the table and the
+periodic paths, no blocking work outside dedicated FreeRTOS tasks, and no
+global mutable state beyond the list under "Architectural Rules" in
+`docs/architecture.md`; a new one joins that list. A new task, lock or event-bus handler follows the table and the
 rules in `docs/architecture.md` "Scheduling" (cores, priorities, lock order,
 handlers that never unsubscribe), and a lock is a `sync::StaticMutex`, not a
 `std::mutex`. There is no central application scheduler: FreeRTOS tasks for
