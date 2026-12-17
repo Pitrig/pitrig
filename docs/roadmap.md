@@ -55,6 +55,7 @@ Editor gaps against SimHub are in
 - [*] Colour ramps and gradients
 - [*] Image widgets and sprite sheets
 - [*] Containers and slots
+- [*] Value smoothing between telemetry packets
 - [*] RGB strips and matrices
 - [*] Composite USB — telemetry and gamepad on one cable
 - [*] Colour transparency
@@ -81,6 +82,7 @@ Editor gaps against SimHub are in
 
 - [*] Touch input
 - [*] Multiple screens with swipe navigation
+- [*] PC buttons — screens, pages, brightness and LEDs from SimHub's inputs
 - [*] Applying a configuration without restarting
 - [*] Undo and redo
 - [*] Copy, paste and duplicate
