@@ -27,7 +27,7 @@ namespace Pitrig.SimHub
             foreach (var code in ReportReasons.Codes) reason.Items.Add(Item(ReportReasons.Label(code), code));
             reason.SelectedIndex = reason.Items.Count - 1;
             game.Items.Add(Item(UiText.ReportNoGame, string.Empty));
-            if (!string.IsNullOrEmpty(runningGame)) game.Items.Add(Item(runningGame, runningGame));
+            if (!string.IsNullOrEmpty(runningGame)) game.Items.Add(Item(GameLabel(runningGame), runningGame));
             game.Items.Add(Item(UiText.ReportOtherGame, OtherGame));
             game.SelectedIndex = string.IsNullOrEmpty(runningGame) ? 0 : 1;
             reason.SelectionChanged += (sender, arguments) => Changed?.Invoke();
@@ -78,6 +78,11 @@ namespace Pitrig.SimHub
         private static string Code(ComboBox box)
         {
             return (box.SelectedItem as ComboBoxItem)?.Tag as string;
+        }
+
+        private static string GameLabel(string code)
+        {
+            return TelemetryCatalog.GameLabels.TryGetValue(code, out var label) ? label : code;
         }
 
         private static ComboBox Choice()

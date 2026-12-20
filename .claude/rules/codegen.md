@@ -72,8 +72,8 @@ banner.
   plugin works out names its C# computation with `computed`; mappings hold no
   formulas. The link also gives the plugin the header length, the sequence's
   offset, the request interval and the silence; the plugin's `TelemetryCatalog`
-  carries them, the `games` codes as `Game*` and each parameter's default and
-  bounds. A mapping's `games` lists which tracked games send the field and gives
+  carries them, the `games` codes as `Game*`, their labels as `GameLabels` and
+  each parameter's default and bounds. A mapping's `games` lists which tracked games send the field and gives
   a game its raw `GameRawData` source, which the plugin reads for the current
   game (ADR 0039); `"any": true` beside a generic property keeps every game and
   lets the other entries give single games their own source. A `format` may be a

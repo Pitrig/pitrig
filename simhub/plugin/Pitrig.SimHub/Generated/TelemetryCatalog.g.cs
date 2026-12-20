@@ -437,6 +437,18 @@ namespace Pitrig.SimHub
 
         public const string GameAms2 = "Automobilista2";
 
+        public static readonly System.Collections.Generic.Dictionary<string, string> GameLabels =
+            new System.Collections.Generic.Dictionary<string, string>(System.StringComparer.Ordinal)
+        {
+            { "AssettoCorsaCompetizione", "ACC" },
+            { "AssettoCorsa", "AC" },
+            { "AssettoCorsaEVO", "AC EVO" },
+            { "IRacing", "iRacing" },
+            { "LMU", "LMU" },
+            { "RRRE", "RaceRoom" },
+            { "Automobilista2", "AMS2" },
+        };
+
         public const int FastHertz = 60;
 
         public const int NormalHertz = 20;

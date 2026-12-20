@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Threading;
 using SimHub.Plugins.Styles;
 
 namespace Pitrig.SimHub
@@ -15,9 +16,10 @@ namespace Pitrig.SimHub
         private const string Issues = "https://github.com/Pitrig/pitrig/issues/new/choose";
         private const string Privacy = "https://www.pitrig.com/privacy";
         private const double StartWidth = 640;
-        private const double StartHeight = 780;
+        private const double ScreenShare = 0.9;
         private const double PreviewHeight = 320;
         private const double ButtonGap = 8;
+        private const double DimmedOpacity = 0.5;
 
         private static ReportWindow open;
 
@@ -48,7 +50,9 @@ namespace Pitrig.SimHub
             form = new ReportForm(plugin.Hub.RunningGame);
             Title = UiText.ReportTitle;
             Width = StartWidth;
-            Height = StartHeight;
+            SizeToContent = SizeToContent.Height;
+            MaxHeight = SystemParameters.WorkArea.Height * ScreenShare;
+            ContentRendered += (sender, arguments) => KeepSize();
             ShowInTaskbar = false;
             if (parent != null)
             {
@@ -125,7 +129,10 @@ namespace Pitrig.SimHub
 
         private void Refresh()
         {
-            send.IsEnabled = !sending && !sent && ReportBody.Ready(form.Request());
+            var ready = !sending && ReportBody.Ready(form.Request());
+            send.IsHitTestVisible = ready;
+            send.Opacity = ready ? 1 : DimmedOpacity;
+            if (sent) send.Visibility = Visibility.Collapsed;
             copy.Content = UiText.ReportCopy;
             if (preview.Visibility == Visibility.Visible) preview.Text = ReportText.Pretty(ReportBody.Json(Body()));
         }
@@ -141,6 +148,18 @@ namespace Pitrig.SimHub
             preview.Visibility = shown ? Visibility.Collapsed : Visibility.Visible;
             showSent.Content = shown ? UiText.ReportShowSent : UiText.ReportHideSent;
             Refresh();
+            if (!shown) Reveal(preview);
+        }
+
+        private void KeepSize()
+        {
+            SizeToContent = SizeToContent.Manual;
+            MaxHeight = double.PositiveInfinity;
+        }
+
+        private void Reveal(FrameworkElement element)
+        {
+            Dispatcher.BeginInvoke(new Action(element.BringIntoView), DispatcherPriority.Loaded);
         }
 
         private async void Send()
@@ -165,6 +184,7 @@ namespace Pitrig.SimHub
             send.Content = UiText.ReportSend;
             ShowAnswer(answer);
             Refresh();
+            Reveal(result);
         }
 
         private void ShowAnswer(ReportAnswer answer)
@@ -201,6 +221,7 @@ namespace Pitrig.SimHub
             {
                 result.Text = UiText.ReportCopyFailed;
                 result.Foreground = PageParts.ProblemBrush;
+                Reveal(result);
             }
         }
     }

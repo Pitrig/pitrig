@@ -205,6 +205,10 @@ def generate_csharp(
         f"\n        public const string Game{pascal(game_id)} = {csharp_literal(game['simhub'])};\n"
         for game_id, game in profile["games"].items()
     )
+    game_labels = "".join(
+        f"            {{ {csharp_literal(game['simhub'])}, {csharp_literal(game['label'])} }},\n"
+        for game in profile["games"].values()
+    )
     units = "".join(unit_table(unit, factors) for unit, factors in profile["local_units"].items())
     units += flag_codes(flag_words(fields, mappings, label_sets))
     types = csharp_types(computation_names, comparison_names)
@@ -237,6 +241,11 @@ namespace Pitrig.SimHub
 
         public const int LinkSilenceMs = {link["silence_ms"]};
 {games}
+        public static readonly System.Collections.Generic.Dictionary<string, string> GameLabels =
+            new System.Collections.Generic.Dictionary<string, string>(System.StringComparer.Ordinal)
+        {{
+{game_labels}        }};
+
         public const int FastHertz = {frequencies["fast"]};
 
         public const int NormalHertz = {frequencies["normal"]};
