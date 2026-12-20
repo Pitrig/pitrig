@@ -2312,6 +2312,34 @@
   "unit": "count",
   "format": "0"
  },
+ "Ja": {
+  "name": "tyre.front_left.temperature_surface",
+  "since": "0.6.5",
+  "type": "float32",
+  "unit": "celsius",
+  "format": "0.###"
+ },
+ "Jb": {
+  "name": "tyre.front_right.temperature_surface",
+  "since": "0.6.5",
+  "type": "float32",
+  "unit": "celsius",
+  "format": "0.###"
+ },
+ "Jc": {
+  "name": "tyre.rear_left.temperature_surface",
+  "since": "0.6.5",
+  "type": "float32",
+  "unit": "celsius",
+  "format": "0.###"
+ },
+ "Jd": {
+  "name": "tyre.rear_right.temperature_surface",
+  "since": "0.6.5",
+  "type": "float32",
+  "unit": "celsius",
+  "format": "0.###"
+ },
  "KA": {
   "name": "session.class_standings.leader.name",
   "since": "0.4.1",
