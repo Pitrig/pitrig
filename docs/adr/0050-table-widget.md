@@ -33,8 +33,9 @@ and the best lap, the player mark, and the last and the best lap's state (0 none
 
 ## Consequences
 
-- A table costs one widget of its own pool and no texts; its cells are LVGL
-  labels created once and repainted when a row's revision moves.
+- A table costs one widget of its own pool and no texts: besides its frame it
+  has one body object, created with the dashboard, which draws every cell with
+  `lv_draw_label`; a row whose revision moves invalidates only its own area.
 - The board does not sort: what a row shows is the plugin's choice, so another
   table (relative, class) is another set of fields, not a firmware change.
 - Names and cars are cut short so a row stays within 63 characters.

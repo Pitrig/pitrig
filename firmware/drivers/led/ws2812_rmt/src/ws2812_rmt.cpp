@@ -5,6 +5,7 @@
 
 #include "driver/rmt_tx.h"
 #include "esp_err.h"
+#include "esp_heap_caps.h"
 #include "esp_log.h"
 #include "soc/soc_caps.h"
 #include "ws2812_encoder.hpp"
@@ -32,6 +33,7 @@ constexpr std::array<Attempt, 2> kAttempts{{
 struct Channel {
   rmt_channel_handle_t channel{};
   ChainEncoder encoder{};
+  std::uint8_t* wire{};
   bool open{};
 };
 
@@ -51,6 +53,8 @@ void release(Channel& slot) {
     slot.channel = nullptr;
   }
   encoder_close(slot.encoder);
+  heap_caps_free(slot.wire);
+  slot.wire = nullptr;
   slot.open = false;
 }
 
@@ -67,6 +71,14 @@ driver::Handle open(const driver::Configuration& configuration) {
     return {};
   }
   Channel& slot = channels[index];
+  const std::size_t wire_bytes = configuration.lamps * driver::bytes_per_lamp(configuration.chip);
+  slot.wire = static_cast<std::uint8_t*>(
+      heap_caps_calloc(wire_bytes, 1, MALLOC_CAP_INTERNAL | MALLOC_CAP_DMA));
+  if (slot.wire == nullptr) {
+    ESP_LOGE(kTag, "No memory for the %u wire bytes of pin %d", static_cast<unsigned>(wire_bytes),
+             configuration.pin);
+    return {};
+  }
   const std::size_t first = configuration.lamps >= kDmaLampThreshold ? 0 : 1;
   const Attempt* taken = nullptr;
   for (std::size_t attempt = first; attempt < kAttempts.size(); ++attempt) {
@@ -90,6 +102,7 @@ driver::Handle open(const driver::Configuration& configuration) {
   }
   if (taken == nullptr) {
     ESP_LOGE(kTag, "Pin %d could not take a transmit channel", configuration.pin);
+    release(slot);
     return {};
   }
   if (encoder_open(slot.encoder, kResolutionHz) != ESP_OK || rmt_enable(slot.channel) != ESP_OK) {
@@ -101,7 +114,9 @@ driver::Handle open(const driver::Configuration& configuration) {
   ESP_LOGI(kTag, "Pin %d clocks %u lamps from %u symbols%s", configuration.pin,
            static_cast<unsigned>(configuration.lamps), static_cast<unsigned>(taken->symbols),
            taken->with_dma ? " over dma" : "");
-  return {.index = static_cast<std::uint8_t>(index), .dma = taken->with_dma};
+  return {.index = static_cast<std::uint8_t>(index),
+          .dma = taken->with_dma,
+          .wire = {slot.wire, wire_bytes}};
 }
 
 bool transmit(const driver::Handle handle, const std::span<const std::uint8_t> bytes) {

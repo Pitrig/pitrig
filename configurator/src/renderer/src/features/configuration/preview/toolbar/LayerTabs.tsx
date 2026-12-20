@@ -1,15 +1,16 @@
 import { layersOf } from '@shared/configuration-access'
 import { MAXIMUM_SHARED_LAYERS } from '@shared/configuration-schema'
-import { addSharedLayer, useDashboardEditorStore } from '../../dashboard-editor'
-import { useDeviceStore } from '@/features/device/device-store'
+import { addSharedLayer, deleteSharedLayer, useDashboardEditorStore } from '../../dashboard-editor'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 import { TOOLBAR_GHOST, TOOLBAR_ITEM, TOOLBAR_ITEM_ACTIVE, ToolbarGroup } from './toolbar-parts'
 import { t } from '@shared/ui-text'
 
 export function LayerTabs(): React.JSX.Element {
-  const configuration = useDeviceStore((state) => state.draft)
+  const configuration = useDraftStore((state) => state.draft)
   const activeLayerIndex = useDashboardEditorStore((state) => state.activeLayerIndex)
   const setActiveLayer = useDashboardEditorStore((state) => state.setActiveLayer)
   const layers = layersOf(configuration)
+  const activeLayer = activeLayerIndex === undefined ? undefined : layers[activeLayerIndex]
   return (
     <ToolbarGroup label={t('canvas.layerTabs.sharedLayers')}>
       {layers.map((layer, index) => (
@@ -36,6 +37,20 @@ export function LayerTabs(): React.JSX.Element {
           onClick={addSharedLayer}
         >
           +
+        </button>
+      ) : null}
+      {activeLayer ? (
+        <button
+          type="button"
+          title={t('canvas.layerTabs.deleteSharedLayer', {
+            name: activeLayer.id ?? t('common.sharedLayerNumber', { number: (activeLayerIndex ?? 0) + 1 })
+          })}
+          className={TOOLBAR_GHOST}
+          onClick={() => {
+            if (activeLayerIndex !== undefined) deleteSharedLayer(activeLayerIndex)
+          }}
+        >
+          −
         </button>
       ) : null}
     </ToolbarGroup>

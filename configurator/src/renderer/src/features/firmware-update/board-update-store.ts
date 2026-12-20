@@ -8,11 +8,11 @@ import type {
 } from '@shared/firmware-update'
 import { writeEventLog } from '@/lib/event-log'
 import { operationErrorMessage } from '@/features/device/bridge-errors'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 import { useFirmwareUpdateStore } from './firmware-update-store'
 import { t } from '@shared/ui-text'
 
-export interface BoardUpdateOutcome {
+interface BoardUpdateOutcome {
   kind: 'success' | 'warning' | 'error'
   message: string
 }
@@ -44,7 +44,7 @@ export async function updateBoard(sourceId?: string): Promise<void> {
     }
     useFirmwareUpdateStore.getState().setSource(undefined)
     if (result.value.restored.length > 0) {
-      useDeviceStore
+      useDraftStore
         .getState()
         .markConfigurationSaved(
           result.value.configuration as DeviceConfiguration,

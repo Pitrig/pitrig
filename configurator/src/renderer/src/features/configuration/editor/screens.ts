@@ -1,7 +1,7 @@
 import { allWidgetsOf, layersOf, screensOf } from '@shared/configuration-access'
 import { MAXIMUM_SCREENS, type ScreenConfiguration } from '@shared/configuration-schema'
 import { type DeviceConfiguration } from '@shared/device'
-import { mutateDraftConfiguration } from './document'
+import { mutateDraftConfiguration } from '@/features/device/draft/mutate-draft'
 import { useDashboardEditorStore } from './store'
 
 export function mutateActiveScreen(

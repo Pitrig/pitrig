@@ -69,8 +69,9 @@ export function transformError(
       return t('validation.transforms.whatOfLabelIsA', { what: what, label: label })
     }
     if (type === READS[format]) return undefined
-    const counted = READS[format] === 'int32' ? t('validation.transforms.aSigned') : t('validation.transforms.anUnsigned')
-    return t('validation.transforms.whatOfLabelTimesBinding', { what: what, label: label, binding: binding, type: type, _ms: format.replace('_ms', ''), counted: counted })
+    return READS[format] === 'int32'
+      ? t('validation.transforms.timesSigned', { what, label, binding, type, format })
+      : t('validation.transforms.timesUnsigned', { what, label, binding, type, format })
   }
 
   if (type === 'boolean') {

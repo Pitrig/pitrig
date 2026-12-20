@@ -25,20 +25,21 @@ export const SNAPSHOT_INTERVAL_MS = 16
 
 export const PLUGIN_STATUS_MARKER = `${PLUGIN_PREFIX}STATUS`
 export const PLUGIN_INPUT_MARKER = `${PLUGIN_PREFIX}INPUT`
-export const PLUGIN_SILENCE_MS = 3_000
+export const PLUGIN_SILENCE_MS = SIMHUB_LINK.silenceMs
 
 export const LINK_MAGIC = SIMHUB_LINK.magic
 export const LINK_VERSION = SIMHUB_LINK.version
 export const LINK_DEFAULT_PORT = SIMHUB_LINK.port
 export const LINK_SOURCE_PORT = SIMHUB_LINK.sourcePort
 export const LINK_MAXIMUM_PAYLOAD = SIMHUB_LINK.maximumPayload
-export const LINK_HEADER_BYTES = 7
+export const LINK_HEADER_BYTES = SIMHUB_LINK.headerBytes
+export const LINK_SEQUENCE_OFFSET = SIMHUB_LINK.sequenceOffset
 export const LINK_LOOPBACK_ADDRESS = '127.0.0.1'
 export const LINK_ANY_ADDRESS = '0.0.0.0'
 export const LINK_DEFAULT_SIMHUB_HOST = '127.0.0.1'
-export const LINK_KEYFRAME_INTERVAL_MS = SIMHUB_LINK.keyframeIntervalMs
+const LINK_KEYFRAME_INTERVAL_MS = SIMHUB_LINK.keyframeIntervalMs
 export const SOURCE_IDLE_MS = Math.round(LINK_KEYFRAME_INTERVAL_MS * 1.5)
-export const SUBSCRIBE_INTERVAL_MS = 1_000
+export const SUBSCRIBE_INTERVAL_MS = SIMHUB_LINK.requestIntervalMs
 
 export interface TelemetryBridgeStartRequest {
   port: number

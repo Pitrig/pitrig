@@ -55,11 +55,12 @@ Editor gaps against SimHub are in
 - [*] Colour ramps and gradients
 - [*] Image widgets and sprite sheets
 - [*] Containers and slots
+- [*] Value smoothing between telemetry packets
 - [*] RGB strips and matrices
 - [*] Composite USB — telemetry and gamepad on one cable
+- [*] Colour transparency
 - [ ] Value nodes — min, max, clamp, abs, arithmetic, threshold
 - [ ] Repeated structures
-- [ ] Colour transparency
 - [ ] Button matrix
 - [ ] On-screen button and slider
 - [ ] Gamepad report mapping
@@ -74,13 +75,14 @@ Editor gaps against SimHub are in
   frames
 - [ ] Containers clipped to an ellipse or a mask — for round displays (GC9A01) and
   shaped panels; the container form of image masks
-- [ ] Table widget
+- [*] Table widget ([ADR 0050](adr/0050-table-widget.md))
 - [*] Track map widget ([ADR 0043](adr/0043-track-map.md))
 
 # Phase 5 — Interaction
 
 - [*] Touch input
 - [*] Multiple screens with swipe navigation
+- [*] PC buttons — screens, pages, brightness and LEDs from SimHub's inputs
 - [*] Applying a configuration without restarting
 - [*] Undo and redo
 - [*] Copy, paste and duplicate

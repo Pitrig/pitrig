@@ -121,7 +121,7 @@ export function parseWidgetTemplateDocument(value: unknown): WidgetTemplateDocum
   }
 }
 
-export function widgetSummary(id: string, document: TemplateDocument): WidgetTemplateSummary {
+function widgetSummary(id: string, document: TemplateDocument): WidgetTemplateSummary {
   if (document.format !== WIDGET_TEMPLATE_FORMAT) {
     throw new Error(t('templates.templateDocuments.thatTemplateIsNotA'))
   }
@@ -149,10 +149,9 @@ export function templateSummary(id: string, document: TemplateDocument): Templat
 export function limitReached(kind: TemplateKind): TemplateResult<never> {
   return failure(
     'limit_reached',
-    t('templates.templateService.theLibraryHoldsAtMost', {
-      mAXIMUM_USER_TEMPLATES: MAXIMUM_USER_TEMPLATES,
-      kind
-    })
+    kind === 'dashboard'
+      ? t('templates.templateService.dashboardLimit', { count: MAXIMUM_USER_TEMPLATES })
+      : t('templates.templateService.widgetLimit', { count: MAXIMUM_USER_TEMPLATES })
   )
 }
 

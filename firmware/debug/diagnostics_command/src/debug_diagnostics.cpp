@@ -83,8 +83,6 @@ struct Tenths {
   return static_cast<std::size_t>(written) < size ? written : 0;
 }
 
-}
-
 int write(char* const out, const std::size_t size) {
   constexpr std::uint32_t kInternal = MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT;
   constexpr std::uint32_t kExternal = MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT;
@@ -198,17 +196,33 @@ int write(char* const out, const std::size_t size) {
     const int field =
         std::snprintf(out + written, size - static_cast<std::size_t>(written),
                       ",stack_lvgl=%u,stack_transport=%u,stack_control=%u,stack_upload=%u,"
-                      "stack_sampler=%u,uptime_ms=%llu",
+                      "stack_sampler=%u,stack_render=%u,stack_graph=%u,stack_leds=%u,"
+                      "stack_controls=%u,uptime_ms=%llu",
                       static_cast<unsigned>(stacks.lvgl_free_bytes),
                       static_cast<unsigned>(stacks.transport_free_bytes),
                       static_cast<unsigned>(stacks.configuration_free_bytes),
                       static_cast<unsigned>(stacks.asset_upload_free_bytes),
                       static_cast<unsigned>(stacks.sampler_free_bytes),
+                      static_cast<unsigned>(stacks.render_trigger_free_bytes),
+                      static_cast<unsigned>(stacks.graph_sampler_free_bytes),
+                      static_cast<unsigned>(stacks.rgb_leds_free_bytes),
+                      static_cast<unsigned>(stacks.controls_free_bytes),
                       static_cast<unsigned long long>(stats.uptime_ms));
     written = append(out, size, field > 0 ? written + field : 0);
   }
 
   return written;
+}
+
+}
+
+std::size_t write_line(const std::span<std::uint8_t> out) {
+  const int written = write(reinterpret_cast<char*>(out.data()), out.size());
+  if (written <= 0 || static_cast<std::size_t>(written) + 1U >= out.size()) {
+    return 0;
+  }
+  out[static_cast<std::size_t>(written)] = '\n';
+  return static_cast<std::size_t>(written) + 1U;
 }
 
 }

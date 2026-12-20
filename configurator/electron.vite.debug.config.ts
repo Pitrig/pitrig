@@ -17,7 +17,7 @@ const outDir = resolve('out-debug')
 export default defineConfig(({ command }) => ({
   main: {
     resolve: { alias: { ...sharedAlias, ...debugAlias } },
-    define: releaseDefine,
+    define: { ...releaseDefine, __PITRIG_APP_NAME__: JSON.stringify('Pitrig Debugger') },
     build: {
       outDir: resolve(outDir, 'main'),
       lib: {

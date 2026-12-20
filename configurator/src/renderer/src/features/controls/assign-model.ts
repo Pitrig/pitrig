@@ -30,7 +30,7 @@ export function shortLabel(id: string): string {
   return SHORT_TAIL.exec(label)?.[1] ?? label
 }
 
-export function bindingsIn(configuration: DeviceConfiguration | undefined): ControlBinding[] {
+function bindingsIn(configuration: DeviceConfiguration | undefined): ControlBinding[] {
   return [...arrayOf(configuration?.dashboard?.controls?.bindings)]
 }
 

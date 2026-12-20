@@ -1,5 +1,3 @@
-using System;
-using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -36,8 +34,6 @@ namespace Pitrig.SimHub
         };
 
         public static Brush ProblemBrush => ToneBrush(Tone.Problem);
-
-        public static Brush AccentBrush => ToneBrush(Tone.Elsewhere);
 
         public static TabItem Tab(string header, UIElement content)
         {
@@ -138,18 +134,6 @@ namespace Pitrig.SimHub
             }
             button.Click += (sender, arguments) => ConfiguratorApp.Open(ConfiguratorApp.Find());
             return button;
-        }
-
-        public static void Watch(FrameworkElement element, DependencyProperty property, Action changed)
-        {
-            var descriptor = DependencyPropertyDescriptor.FromProperty(property, element.GetType());
-            EventHandler handler = (sender, arguments) => changed();
-            element.Loaded += (sender, arguments) =>
-            {
-                descriptor.RemoveValueChanged(element, handler);
-                descriptor.AddValueChanged(element, handler);
-            };
-            element.Unloaded += (sender, arguments) => descriptor.RemoveValueChanged(element, handler);
         }
 
         private static Brush Solid(byte red, byte green, byte blue)

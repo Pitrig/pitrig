@@ -10,16 +10,17 @@ const API = `https://api.github.com/repos/${REPOSITORY}/releases`
 const STALLED_AFTER_MS = 60_000
 const ANSWER_LIMIT_MS = 30_000
 const DOWNLOADS = `https://github.com/${REPOSITORY}/releases/download/`
+const SHA256_DIGEST_PREFIX = 'sha256:'
 export const LATEST_RELEASE_PAGE = `https://github.com/${REPOSITORY}/releases/latest`
 
 export interface ReleaseAsset {
   name: string
   url: string
   size: number
-  sha256?: string
+  sha256: string
 }
 
-export interface Release {
+interface Release {
   version: string
   assets: ReleaseAsset[]
 }
@@ -54,7 +55,7 @@ export async function downloadAsset(
 ): Promise<void> {
   const bytes = await download(asset, onProgress, signal)
   const digest = createHash('sha256').update(bytes).digest('hex')
-  if (bytes.byteLength !== asset.size || (asset.sha256 !== undefined && digest !== asset.sha256)) {
+  if (bytes.byteLength !== asset.size || digest !== asset.sha256) {
     throw new Error(t('updates.releaseFeed.downloadDamaged', { name: asset.name }))
   }
   await mkdir(dirname(path), { recursive: true })
@@ -133,20 +134,18 @@ function parseAsset(value: unknown): ReleaseAsset[] {
     typeof asset?.name !== 'string' ||
     typeof asset.browser_download_url !== 'string' ||
     !asset.browser_download_url.startsWith(DOWNLOADS) ||
-    typeof asset.size !== 'number'
+    typeof asset.size !== 'number' ||
+    typeof asset.digest !== 'string' ||
+    !asset.digest.startsWith(SHA256_DIGEST_PREFIX)
   ) {
     return []
   }
-  const digest =
-    typeof asset.digest === 'string' && asset.digest.startsWith('sha256:')
-      ? asset.digest.slice('sha256:'.length)
-      : undefined
   return [
     {
       name: asset.name,
       url: asset.browser_download_url,
       size: asset.size,
-      ...(digest ? { sha256: digest } : {})
+      sha256: asset.digest.slice(SHA256_DIGEST_PREFIX.length)
     }
   ]
 }

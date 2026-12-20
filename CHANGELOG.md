@@ -2,12 +2,13 @@
 
 Changes to Pitrig, newest first.
 
-Each entry is one short line: what changes for the user, without the details.
-It opens with a bold label: `Configurator`, `SimHub plugin`, `Development`,
-`All boards`, `Display boards`, or a board's name, several joined by commas. A
-released heading names its firmware, as in `## 0.3.1 — 2026-11-02 — firmware 0.3.1`.
-The configurator shows a board the entries for it, and its build fails on an
-entry without a known label.
+Each entry is one short line: what changes for the user, without the details,
+under **Added**, **Changed**, **Fixed** or **Removed**. It opens with a bold
+label: `Configurator`, `SimHub plugin`, `Development`, `All boards`,
+`Display boards`, or a board's name, several joined by commas. A released
+heading names its firmware, as in `## 0.3.1 — 2026-11-02 — firmware 0.3.1`. The
+configurator shows a board the entries for it, and its build fails on an entry
+without a known label.
 
 | Number | Source | Governs |
 | --- | --- | --- |
@@ -20,6 +21,66 @@ shows its built-in dashboard until its configuration is saved again; **Update
 board** does that for you, and nothing is erased. A partition table change needs
 a cable flash and erases the configuration, fonts and images. The first line of
 a release says when either applies.
+
+## 0.6.5 — 2026-12-20 — firmware 0.6.5
+
+Boards need no update, but the configurator changes that say "with this firmware" need it. The new tyre surface temperature needs this SimHub plugin, an older one leaves it empty, and configurator 0.6.0 does not open a dashboard that shows it or save to a board that holds one. The tyre carcass temperature in Le Mans Ultimate needs this plugin too, an older one leaves it empty.
+
+**Added**
+
+- **Configurator.** "Report a problem" at the bottom of the left column sends a problem report, with the details you choose, to the developer.
+- **SimHub plugin.** "Report a problem" on the Status tab and in About sends a problem report, with the details you choose, to the developer.
+- **SimHub plugin.** New field: the tyre surface temperature, the mean across the tread, in Le Mans Ultimate, Assetto Corsa and AC EVO.
+- **SimHub plugin.** The tyre carcass temperature now works in Le Mans Ultimate.
+- **Development.** `tools/release.py` prepares a release, and CI refuses one whose versions, changelog heading or telemetry records are incomplete.
+- **Development.** The telemetry catalog fails when a released field changes its type, unit, text or the word of a code.
+- **Development.** `python3 tools/check_all.py` runs every check of a release and names the contract files and the feat or fix commits without a changelog line since the last release.
+- **Development.** A comment or a file over 300 lines in the firmware, configurator, plugin or tools code now fails the checks.
+- **Development.** The checks open the last release's templates, and the files it saves from them, in the new configurator, check that the last release opens what the new one writes or calls it newer, and list what changed in the schema, the telemetry catalog and the protocol.
+- **Development.** The checks fail when a hand copy of the board list, a board's facts, an asset limit or format version or the time formats differ between the firmware, the configurator and the build files.
+- **Development.** The checks build the board's configuration code of this release and the last one for the computer, check what each takes of what both configurators save, and check that a board updated from the last release loads what it stored or Update board saves it again.
+- **Development.** The checks also compare LED, button and link settings between this release and the last one.
+- **Development.** The checks change the templates one value at a time and fail when the configurator saves what the board refuses, cannot open what the board takes, or reads back something other than what it saved.
+- **Development.** The checks drive the SimHub plugin's lap, fuel and standings calculations through simulated races and fail when a plugin fix from 0.3.0 to 0.6.0 stops working.
+- **Development.** The checks fail on a broken link or heading anchor between the markdown documents.
+- **Development.** The checks fail when an English interface text changed after its translations were made.
+- **Development.** The checks build each display board's dashboard for the computer and fail when a template, a test configuration or a template the last release saved does not start on its board, or another one cannot be applied live, also while the screen slides.
+
+**Changed**
+
+- **Configurator.** A shared layer is deleted with the "−" beside the "+", as a screen is, not from the inspector.
+- **Configurator.** A 0.5.1 dashboard not yet opened in 0.6.0 keeps the old tyre surface temperature as the new field.
+- **Configurator.** Every whole-number setting is checked against the range the board stores, so a value the board would refuse is caught before saving.
+- **Configurator.** Dragging widgets on a large dashboard is faster, and problem markers now update when the mouse is released.
+- **Configurator.** Update board takes firmware only from a release that lists its checksum.
+- **Configurator.** Configuration problems, upload and size messages, counts and hints read as whole sentences in every interface language, with ids in the language's quotes and units on numbers.
+- **Configurator, Display boards.** The memory check before Save to board uses the board's real free memory with this firmware, so a dashboard that fits is no longer refused, and a dashboard whose images need a larger free block than the board has is saved with a restart.
+- **Configurator.** The app loads only the interface language in use, which makes it about 1.4 MB smaller.
+- **Development.** CI runs on named Ubuntu and Windows images and an exact Python.
+
+**Fixed**
+
+- **Display boards.** A dashboard saved or applied while the screen slides to another is no longer refused, and the board no longer uses screen memory it has freed.
+- **Configurator, Display boards.** With this firmware, Save to board sends a changed picture that has the same name and size as the one on the board.
+- **Configurator, All boards.** With this firmware, the configurator notices a board that restarted on its own while connected and reads its fonts and pictures again.
+- **All boards.** When the buttons cannot start after a configuration change, the board reports it and keeps the previous configuration running, instead of answering that it applied it.
+- **Display boards.** A slot that returns to its first page after more than ten minutes is refused, as the configurator already did.
+- **Display boards.** A save sent right after start-up no longer waits for the start-up logo's two seconds.
+- **Display boards.** A dashboard change that starts or stops the lap timer while telemetry arrives can no longer crash the board.
+- **Configurator.** A setting of the wrong kind, a list longer than the board holds and a table row on a field that is not text are caught before saving, instead of the board refusing the document.
+- **Configurator.** A configuration whose PC buttons pass their limits opens, and Save to board names the limit.
+- **Configurator.** A long PC button name typed with accented or non-Latin letters is cut to fit instead of stopping Save to board.
+- **Configurator.** Reading a nearly full dashboard from a board no longer fails.
+- **Configurator.** Messages about a draft for another board show board names instead of internal ids.
+- **Configurator.** The preview reads game numbers and on/off values exactly as the board does.
+- **Configurator.** In a small window the dashboard toolbar no longer covers its tabs, and range labels show a unit symbol such as % instead of an English word.
+- **Configurator.** Save, Update board and the asset pages tell a lost link or no answer from a refusal or a busy board.
+- **Development.** The debugger's bench shows the telemetry ticks it skips while another request holds the link.
+- **Development.** A SimHub plugin built from the sources reports the release's version, not 0.1.1.
+- **SimHub plugin.** A telemetry field the plugin does not know is named once in the SimHub log instead of being dropped silently.
+- **SimHub plugin.** A document read the board refuses now stops at once; only a busy answer is asked again.
+- **Development.** `tools/idf-env.sh` works in zsh when no ESP-IDF version is installed under `~/.espressif`.
+- **Development.** A JC1060P470C built with the USB-Serial-JTAG fallback no longer loses telemetry sent faster than it reads it.
 
 ## 0.6.0 — 2026-12-14 — firmware 0.6.0
 

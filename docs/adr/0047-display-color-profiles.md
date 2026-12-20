@@ -15,7 +15,7 @@ flush would cost every frame.
 
 ## Decision
 
-- A display driver may name a measured `ColorProfile` (`interfaces/display`):
+- A display driver may name a measured `ColorProfile` (`interfaces/display_driver`):
   the XYZ of its three primaries and the light of every 8-bit drive level of
   each channel. Only the JC1060P470C has one.
 - `platform/display_color` turns it into a `Correction`. An sRGB colour's
@@ -56,7 +56,7 @@ flush would cost every frame.
 - The profile comes from one unit, and other panels of the model may differ.
   Measuring a panel again needs a build whose driver names no profile. Guition's
   New_Panel display, on boards sold since 2026, has other glass and another
-  gamma table, so the driver names none for it (ADR 0048). The boot splash and
-  the safe-mode screen keep their built-in colours.
+  gamma table, so the driver names none for it (ADR 0048, panel variants). The
+  boot splash and the safe-mode screen keep their built-in colours.
 - A colour field added to the schema is corrected without a code change; a board
   without a profile behaves as before.

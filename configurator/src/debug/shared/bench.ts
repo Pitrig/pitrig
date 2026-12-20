@@ -114,6 +114,7 @@ export interface BenchFeedStats {
   bytesPerSecond: number
   signalCount: number
   droppedTicks: number
+  heldTicks: number
   writeErrors: number
   elapsedMs: number
 }

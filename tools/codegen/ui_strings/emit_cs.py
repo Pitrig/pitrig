@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-from . import BANNER, BASE_LOCALE, PLUGIN_PREFIX
+from ..common import csharp_literal
+from . import BANNER, BASE_LOCALE, PLUGIN_PREFIX, SHARED_PREFIX
 from .catalog import Message
 from .errors import fail
 
@@ -17,20 +18,16 @@ KEYWORDS = {
 
 
 def member_name(key: str) -> str:
-    return "".join(part[:1].upper() + part[1:] for part in key[len(PLUGIN_PREFIX):].split("."))
+    path = key[len(PLUGIN_PREFIX):] if key.startswith(PLUGIN_PREFIX) else key
+    return "".join(part[:1].upper() + part[1:] for part in path.split("."))
 
 
 def table_name(locale: str) -> str:
     return locale[:1].upper() + locale[1:].replace("-", "")
 
 
-def literal(text: str) -> str:
-    body = text.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n").replace("\r", "\\r")
-    return f'"{body}"'
-
-
 def plugin_keys(base: dict[str, Message]) -> list[str]:
-    keys = sorted(key for key in base if key.startswith(PLUGIN_PREFIX))
+    keys = sorted(key for key in base if key.startswith((PLUGIN_PREFIX, SHARED_PREFIX)))
     names: dict[str, str] = {}
     for key in keys:
         message = base[key]
@@ -98,7 +95,7 @@ def table(locale: str, keys: list[str], messages: dict[str, Message]) -> list[st
     lines = ["", f"        private static readonly string[] {table_name(locale)} =", "        {"]
     for index, key in enumerate(keys):
         comma = "," if index < len(keys) - 1 else ""
-        lines.append(f"            {literal(messages[key].forms[None])}{comma}")
+        lines.append(f"            {csharp_literal(messages[key].forms[None])}{comma}")
     lines.append("        };")
     return lines
 

@@ -19,7 +19,8 @@ import { FontAssetService } from '../font-assets/font-asset-service'
 import type { ImageAssetService } from '../image-assets/image-asset-service'
 import type { ImageLibraryService } from '../image-library/image-library-service'
 import { refusedByOlderFirmware } from './firmware-check'
-import { packageAssets, planAssets, type AssetPlan } from './asset-plan'
+import { NO_ASSETS, packageAssets, planAssets, type AssetPlan } from './asset-plan'
+import { awaitsRestart, boardMemory, imageBufferNeedsRestart } from './memory-check'
 import { deliverFonts, type FontSources } from './font-delivery'
 import { deliverImages } from './image-delivery'
 import { boardView, describeSaving, type BoardView, type SaveScope } from './save-scope'
@@ -31,11 +32,11 @@ import {
   type SaveStep
 } from './save-results'
 
-export interface SaveOptions {
+interface SaveOptions {
   keepBoardAssets?: boolean
 }
 
-export interface ImageSources {
+interface ImageSources {
   imageAssets: ImageAssetService
   library: ImageLibraryService
 }
@@ -50,8 +51,6 @@ interface DeliveredAssets {
   imagesUploaded: boolean
   imagesKept?: string[]
 }
-
-const NO_ASSETS: SaveStep<AssetPlan> = { ok: true, value: { families: [], images: undefined } }
 
 export class SaveToBoardService {
   constructor(
@@ -115,6 +114,7 @@ export class SaveToBoardService {
           session,
           fontAssets: this.fontAssets,
           library: this.images.library,
+          memory: () => boardMemory(this.deviceService),
           report: step
         })
       : { ok: true as const, value: undefined }
@@ -144,12 +144,18 @@ export class SaveToBoardService {
           )
         : images.result
     }
-    const imagesKept = keptImages(planned.value.images)
-    return this.writeDocuments(scope, {
-      fontsUploaded: fonts.value,
-      imagesUploaded: images.value,
-      ...(imagesKept ? { imagesKept } : {})
+    const current = this.deviceService.getState().session ?? session
+    const recheck = boardView(scope, current)
+    const board = recheck.ok ? recheck.value : { ...view.value, session: current }
+    const growImages = await imageBufferNeedsRestart(board, planned.value.images, {
+      restarts: fonts.value || images.value,
+      library: this.images.library,
+      memory: () => boardMemory(this.deviceService)
     })
+    const imagesKept = keptImages(planned.value.images)
+    const delivered = { fontsUploaded: fonts.value, imagesUploaded: images.value }
+    const assets = imagesKept ? { ...delivered, imagesKept } : delivered
+    return this.writeDocuments(scope, assets, growImages)
   }
 
   private async plan(
@@ -171,7 +177,8 @@ export class SaveToBoardService {
 
   private async writeDocuments(
     scope: SaveScope,
-    assets: DeliveredAssets
+    assets: DeliveredAssets,
+    growImages: boolean
   ): Promise<SaveToBoardResult> {
     const session = this.deviceService.getState().session
     if (!session) return noBoard()
@@ -197,8 +204,8 @@ export class SaveToBoardService {
       leavingSafeMode ||
       assets.fontsUploaded ||
       assets.imagesUploaded ||
-      assetsAwaitingRestart(current) ||
-      (current?.restartOwed ?? false) ||
+      (growImages && (written?.documents.includes('dashboard') ?? false)) ||
+      awaitsRestart(current) ||
       (written?.rebootRequired ?? false)
     if (restartNeeded) {
       const restarted = await this.restart()
@@ -285,10 +292,6 @@ export class SaveToBoardService {
 
 function noBoard(): SaveToBoardResult {
   return saveFailure('device_error', t('save.saveToBoardService.noPitrigBoardIsConnected'))
-}
-
-function assetsAwaitingRestart(session: DeviceSession | undefined): boolean {
-  return Boolean(session?.fontAssets?.rebootRequired || session?.imageAssets?.rebootRequired)
 }
 
 function keptImages(plan: ImageDeliveryPlan | undefined): string[] | undefined {

@@ -1,9 +1,7 @@
-import { app, BrowserWindow, crashReporter } from 'electron'
-import { join } from 'node:path'
+import '@main/bootstrap'
 
-applyBranding(DEBUG_APP_NAME)
-applyApplicationMenu()
-crashReporter.start({ uploadToServer: false })
+import { app, BrowserWindow } from 'electron'
+import { join } from 'node:path'
 
 import { BenchService } from './bench/bench-service'
 import {
@@ -12,10 +10,9 @@ import {
   registerDebugHandlers
 } from './ipc/register-debug-handlers'
 import { SerialTrafficBatcher } from './ipc/serial-traffic-batcher'
-import { applyApplicationMenu } from '@main/app-menu'
 import { createAppServices, disposeAppServices, type AppServices } from '@main/app-services'
 import { createAppWindow, isDevelopment } from '@main/app-window'
-import { applyBranding, applyDockIcon, DEBUG_APP_NAME } from '@main/branding'
+import { applyDockIcon } from '@main/branding'
 import {
   broadcastDeviceState,
   broadcastBoardUpdateProgress,

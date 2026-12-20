@@ -1,5 +1,5 @@
 import { clearNotice, showNotice } from '@/features/notices/notice-store'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 import { t } from '@shared/ui-text'
 import type { HardwareDeviceConfiguration } from '@shared/configuration-schema'
 import { layerName } from '../layers/layer-name'
@@ -43,7 +43,7 @@ export function announceLamps(
       {
         label: t('modules.lamps.undo'),
         run: () => {
-          useDeviceStore.getState().undo()
+          useDraftStore.getState().undo()
           clearNotice(LAMP_NOTICE)
         }
       }

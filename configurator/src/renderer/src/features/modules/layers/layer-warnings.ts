@@ -12,14 +12,14 @@ export type LayerWarning =
 
 const GAPPED_ANIMATIONS: ReadonlySet<string> = new Set(['chase', 'scan', 'wipe', 'pulse'])
 
-export function flashes(effect: LedEffect): boolean {
+function flashes(effect: LedEffect): boolean {
   return (
     (effect.blink_ms ?? 0) > 0 ||
     (effect.color_rules ?? []).some((rule) => (rule.blink_ms ?? 0) > 0)
   )
 }
 
-export function leavesGaps(effect: LedEffect): boolean {
+function leavesGaps(effect: LedEffect): boolean {
   if (flashes(effect)) return true
   return (effect.type ?? 'solid') === 'animation' && GAPPED_ANIMATIONS.has(effect.animation ?? 'rainbow')
 }

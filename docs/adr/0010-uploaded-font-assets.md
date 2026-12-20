@@ -185,7 +185,9 @@ to write a catalog that contains a collision.
 The library is the author's; the package is the board's; they meet only at save.
 Saving to a board resolves every family the document names, builds a package
 holding exactly those and no more, compares it against what the device reports,
-uploads only on a difference, saves the configuration, and reboots. A family the
+uploads only on a difference, and saves the configuration; when that save
+restarts the board is under
+[Saving to the board](../device-configuration.md#saving-to-the-board). A family the
 library cannot answer for stops the save before a byte is written and asks for a
 file. Live apply is suppressed while the draft names a family the board does not
 hold, because firmware rejects such a document whole; the canvas shows the new

@@ -6,7 +6,8 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { confirmAction } from '@/components/ui/confirm-store'
 import { usePreviewAssetStore } from '@/features/configuration/preview/preview-assets'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useConnectionStore } from '@/features/device/connection-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 import { kilobytes } from '@shared/byte-size'
 import { documentImageIds } from '@shared/document-assets'
 import { t } from '@shared/ui-text'
@@ -34,8 +35,8 @@ export function LibraryImagesSection({
 }): React.JSX.Element {
   const snapshot = useImageLibraryStore((state) => state.snapshot)
   const previews = usePreviewAssetStore((state) => state.images)
-  const board = useDeviceStore((state) => state.session?.imageAssets)
-  const draft = useDeviceStore((state) => state.draft)
+  const board = useConnectionStore((state) => state.session?.imageAssets)
+  const draft = useDraftStore((state) => state.draft)
   const needed = useMemo(() => documentImageIds(draft), [draft])
   const statuses = useMemo(() => boardStatuses(snapshot, board), [snapshot, board])
   const known = new Set(snapshot.entries.map((entry) => entry.id))

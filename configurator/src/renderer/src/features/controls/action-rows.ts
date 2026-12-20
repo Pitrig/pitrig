@@ -8,7 +8,7 @@ import { keyOf, targetOf, type ActionTarget } from './action-targets'
 import { blocksOf, type Block } from './blocks'
 import { boardHasDisplay } from './inputs-document'
 
-export type GroupKey = 'screens' | 'blocks' | 'brightness' | 'leds' | 'popups' | 'gone'
+type GroupKey = 'screens' | 'blocks' | 'brightness' | 'leds' | 'popups' | 'gone'
 
 export interface ActionRow extends ActionTarget {
   key: string

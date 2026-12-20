@@ -185,6 +185,6 @@ direct_dependencies:
 - espressif/esp_tinyusb
 - espressif/tinyusb
 - lvgl/lvgl
-manifest_hash: 5c7bea13eacbe90bdc7e24a71f88b97520db77a211f4f507e43bfe4cd6e35ba0
+manifest_hash: 6e8b09af1d65cf440d8d05664191c005d97b40e50e7ddc94199afa71a0088a28
 target: esp32s3
 version: 3.0.0

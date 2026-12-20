@@ -4,10 +4,10 @@ import {
   type LedEffect
 } from '@shared/configuration-schema'
 import { lampsOf } from '@shared/led-render'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 import { addProfile, devicesOf, drawnOf, profileFits } from '../modules-document'
 
-export interface CopyResult {
+interface CopyResult {
   copied: number
   skipped: number
   cut: boolean
@@ -48,7 +48,7 @@ export function copyLayers(
   indices: readonly number[],
   to: number
 ): CopyResult | undefined {
-  const devices = devicesOf(useDeviceStore.getState().draft)
+  const devices = devicesOf(useDraftStore.getState().draft)
   const source = devices[from]
   const target = devices[to]
   if (!source || !target) return undefined
@@ -62,7 +62,7 @@ export function copyLayers(
   const parts = { effects, sprites }
   if (effects.length === 0 || !profileFits(target, parts)) return undefined
   addProfile(to, parts)
-  const after = (devicesOf(useDeviceStore.getState().draft)[to]?.effects ?? []).length
+  const after = (devicesOf(useDraftStore.getState().draft)[to]?.effects ?? []).length
   const copied = after - (target.effects ?? []).length
   if (copied <= 0) return undefined
   return {

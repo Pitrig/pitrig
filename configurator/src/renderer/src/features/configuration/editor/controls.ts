@@ -6,9 +6,9 @@ import {
 } from '@shared/configuration-schema'
 import { allWidgetsOf, arrayOf, pagesOf, screensOf } from '@shared/configuration-access'
 import type { DeviceConfiguration } from '@shared/device'
-import { mutateDraftConfiguration } from './document'
+import { mutateDraftConfiguration } from '@/features/device/draft/mutate-draft'
 
-export interface SlotChoice {
+interface SlotChoice {
   id: string
   pages: number
 }

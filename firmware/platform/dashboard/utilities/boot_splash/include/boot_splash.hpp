@@ -18,11 +18,13 @@ class Splash final {
 
  private:
   [[nodiscard]] bool build(lv_display_t* display, lv_obj_t* layer, const lv_image_dsc_t& asset);
-  [[nodiscard]] bool claim();
+  [[nodiscard]] bool schedule_release(std::uint32_t delay_ms);
+  static void release_when_due(lv_timer_t* timer);
   void release();
 
   Glow glow_{};
   lv_obj_t* container_{};
+  lv_timer_t* release_timer_{};
   std::uint32_t shown_tick_{};
   bool dismissing_{};
 };

@@ -20,7 +20,7 @@ function holds(box: Placement, point: Point): boolean {
   )
 }
 
-export function stackUnder(context: CanvasContext, point: Point): string[] {
+function stackUnder(context: CanvasContext, point: Point): string[] {
   const found: string[] = []
   for (const layer of [...context.layers].reverse()) {
     const id = layer.configuration.id
@@ -35,7 +35,7 @@ export function stackUnder(context: CanvasContext, point: Point): string[] {
   return found
 }
 
-export function nextUnder(context: CanvasContext, point: Point): string | undefined {
+function nextUnder(context: CanvasContext, point: Point): string | undefined {
   const stack = stackUnder(context, point)
   if (stack.length === 0) return undefined
   const selection = useDashboardEditorStore.getState().selection
@@ -138,7 +138,7 @@ export function lockedAt(context: CanvasContext, point: Point): string | undefin
   return found
 }
 
-export function caughtBy(context: CanvasContext, bounds: Placement): string[] {
+function caughtBy(context: CanvasContext, bounds: Placement): string[] {
   return context.layers
     .map((layer) => layer.configuration.id)
     .filter((id): id is string => Boolean(id) && !context.hidden[id as string] && !context.locked[id as string])

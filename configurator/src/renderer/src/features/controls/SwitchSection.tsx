@@ -2,10 +2,10 @@ import { MAXIMUM_SWITCH_POSITIONS } from '@shared/configuration-schema'
 import { t } from '@shared/ui-text'
 import { cn } from '@/lib/utils'
 import { Select } from '@/components/ui/select'
-import { useDeviceStore } from '@/features/device/device-store'
-import { CONTROL } from '@/features/configuration/inspector/fields'
-import { PropertyRow } from '@/features/configuration/inspector/PropertyRow'
-import { RemoveButton } from '@/features/configuration/inspector/widget-editors'
+import { useDraftStore } from '@/features/device/draft/draft-store'
+import { CONTROL } from '@/components/form/fields'
+import { PropertyRow } from '@/components/form/PropertyRow'
+import { RemoveButton } from '@/components/form/edit-buttons'
 import { controlsOf, setSwitchSlot, slotChoicesOf } from '@/features/configuration/dashboard-editor'
 import { blocksOf } from './blocks'
 import { assignInput, removeInput, removePosition, switchPositionsOf } from './inputs-document'
@@ -20,7 +20,7 @@ function positionCapture(index: number): InputCapture {
 }
 
 export function SwitchSection({ listening }: { listening: boolean }): React.JSX.Element {
-  const draft = useDeviceStore((state) => state.draft)
+  const draft = useDraftStore((state) => state.draft)
   const tester = useInputTester()
   const positions = switchPositionsOf(draft)
   const selected = selectedPosition(tester, positions)

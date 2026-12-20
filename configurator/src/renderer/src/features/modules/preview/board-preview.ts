@@ -10,7 +10,7 @@ export interface PlayedLayer {
   layer: LedEffect
 }
 
-export function previewLayerOf(
+function previewLayerOf(
   device: HardwareDeviceConfiguration,
   target: ShownTarget
 ): LedEffect | undefined {

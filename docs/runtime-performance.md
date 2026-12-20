@@ -206,10 +206,8 @@ per-screen tuning:
 - **A scrolling graph redraws its whole plot at every sample**, so a short
   `sample_interval_ms` on a large plot costs a full redraw of it every frame,
   and steep, busy traces cost the most to draw; one that sets `sweep` redraws
-  only the columns a sample changes. Six graphs sampled every 16 ms draw a
-  frame in 5.1 ms sweeping, 21.4 ms scrolling smooth traces and 29.6 ms
-  scrolling noise on the Guition ESP32-4848S040, and in 3.1, 20.4 and 27.8 ms
-  on the JC1060P470C.
+  only the columns a sample changes, several times cheaper on both large
+  boards ([ADR 0026](adr/0026-ui-memory-in-external-ram.md#consequences)).
 - **Screens and slot pages that are not shown cost nothing**, so splitting a
   dense dashboard across screens or slot pages buys frame budget directly;
   transitions are tear-free and do not tax the steady state. Widget timers and
@@ -270,19 +268,13 @@ visible on a quiet one.
 The strip-composed mode runs whichever of its two modes — repainting the whole
 frame, or reconciling the untouched rows and drawing only the damage — it
 measures as cheaper; both are tear-free, so the choice is purely about cost.
-It measured the wrong one until the settle gate of ADR 0027's amendment: the
-frames of a screen still composing repaint everything and pay the reconcile
-copy on top, so every early sample favoured the widened mode, and a dense
-dashboard ran at 47 fps where the other mode gives 59. Nothing is recorded now
-until eight consecutive frames have covered less than half the screen (or four
-seconds pass). Before against after, over the debugger's sixteen stress
-patterns and that dashboard's three screens: its main screen 59 fps on every
-boot of six (was five of eight), `shapes_96` 33 to 59, `text_32_plain` 46 to 57,
-`text_32` 50 to 55, `bars_24` 47 to 51, eleven unchanged; `full_screen_bar`
-49 to 42 and `indicators_12` 58.5 to 54 pay for it, because the gate delays
-electing the widened mode on the screens that want it. Every composition
-starts the choice again, as a boot does, so a dashboard applied or saved
-without a restart is not judged by the costs of the one before it.
+It records nothing until the screen has settled, so the frames of a screen still
+composing, which repaint everything, do not bias the choice; the before and
+after figures are in
+[ADR 0027](adr/0027-partial-render-buffers-and-unsynchronized-scan-out.md#amendment-the-mode-economics-measure-only-a-settled-screen).
+Every composition starts the choice again, as a boot does, so a dashboard
+applied or saved without a restart is not judged by the costs of the one before
+it.
 
 ### Where a frame's latency actually goes
 

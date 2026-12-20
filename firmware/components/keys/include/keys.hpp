@@ -28,7 +28,8 @@ class Keys final {
   static void tick(void* context);
   void sample();
 
-  std::uint32_t (*read_)(bool){};
+  std::uint32_t (*read_)(void*, bool){};
+  void* read_context_{};
   Listener listener_{};
   void* context_{};
   esp_timer* timer_{};

@@ -1,75 +1,126 @@
 {
  "00": {
   "name": "vehicle.throttle",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "percent",
+  "format": "0.###"
  },
  "01": {
   "name": "vehicle.brake",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "percent",
+  "format": "0.###"
  },
  "02": {
   "name": "vehicle.clutch",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "percent",
+  "format": "0.###"
  },
  "03": {
   "name": "vehicle.handbrake",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "percent",
+  "format": "0.###"
  },
  "04": {
   "name": "vehicle.steering",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "normalized",
+  "format": "0.###"
  },
  "05": {
   "name": "vehicle.steering_angle",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "degree",
+  "format": "0.###"
  },
  "06": {
   "name": "engine.max_rpm",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "rpm",
+  "format": "0"
  },
  "07": {
   "name": "engine.shift_rpm",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "rpm",
+  "format": "0"
  },
  "08": {
   "name": "engine.rpm_percent",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "percent",
+  "format": "0.###"
  },
  "09": {
   "name": "engine.running",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "boolean",
+  "unit": "boolean"
  },
  "0a": {
   "name": "engine.ignition",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "boolean",
+  "unit": "boolean"
  },
  "0b": {
   "name": "engine.starter",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "boolean",
+  "unit": "boolean"
  },
  "0c": {
   "name": "engine.water_temperature",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "celsius",
+  "format": "0.###"
  },
  "0d": {
   "name": "engine.oil_temperature",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "celsius",
+  "format": "0.###"
  },
  "0e": {
   "name": "engine.oil_pressure",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "kilopascal",
+  "format": "0.###"
  },
  "0f": {
   "name": "engine.turbo_pressure",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "kilopascal",
+  "format": "0.###"
  },
  "0g": {
   "name": "engine.turbo_level",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "percent",
+  "format": "0.###"
  },
  "0h": {
   "name": "engine.torque",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "newton_meter",
+  "format": "0.###"
  },
  "0i": {
   "name": "engine.power",
@@ -77,7 +128,9 @@
  },
  "0j": {
   "name": "engine.map",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "text",
+  "unit": "source"
  },
  "0k": {
   "name": "engine.damage",
@@ -85,7 +138,14 @@
  },
  "0l": {
   "name": "transmission.gear_number",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "int32",
+  "unit": "count",
+  "format": "0",
+  "codes": {
+   "-1": "R",
+   "0": "N"
+  }
  },
  "0m": {
   "name": "transmission.shifting",
@@ -97,31 +157,50 @@
  },
  "0o": {
   "name": "session.lap.current",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "uint32",
+  "unit": "count",
+  "format": "0"
  },
  "0p": {
   "name": "session.lap.total",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "uint32",
+  "unit": "count",
+  "format": "0"
  },
  "0q": {
   "name": "session.lap.completed",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "uint32",
+  "unit": "count",
+  "format": "0"
  },
  "0r": {
   "name": "session.lap.last_time",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "uint32",
+  "unit": "millisecond"
  },
  "0s": {
   "name": "session.lap.session_best_time",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "uint32",
+  "unit": "millisecond"
  },
  "0t": {
   "name": "session.lap.delta_best",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "int32",
+  "unit": "millisecond",
+  "format": "0"
  },
  "0u": {
   "name": "session.lap.delta_session_best",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "int32",
+  "unit": "millisecond",
+  "format": "0"
  },
  "0v": {
   "name": "session.lap.invalid",
@@ -129,51 +208,85 @@
  },
  "0w": {
   "name": "session.lap.valid",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "boolean",
+  "unit": "boolean"
  },
  "0x": {
   "name": "session.sector.current",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "uint32",
+  "unit": "count",
+  "format": "0"
  },
  "0y": {
   "name": "session.sector.current_time",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "uint32",
+  "unit": "millisecond",
+  "format": "0"
  },
  "0z": {
   "name": "session.sector.1_time",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "uint32",
+  "unit": "millisecond",
+  "format": "0"
  },
  "10": {
   "name": "session.sector.2_time",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "uint32",
+  "unit": "millisecond",
+  "format": "0"
  },
  "11": {
   "name": "session.sector.3_time",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "uint32",
+  "unit": "millisecond",
+  "format": "0"
  },
  "12": {
   "name": "session.sector.1_best",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "uint32",
+  "unit": "millisecond",
+  "format": "0"
  },
  "13": {
   "name": "session.sector.2_best",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "uint32",
+  "unit": "millisecond",
+  "format": "0"
  },
  "14": {
   "name": "session.sector.3_best",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "uint32",
+  "unit": "millisecond",
+  "format": "0"
  },
  "15": {
   "name": "session.sector.delta",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "int32",
+  "unit": "millisecond",
+  "format": "0"
  },
  "16": {
   "name": "track.position_percent",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "normalized",
+  "format": "0.###"
  },
  "17": {
   "name": "session.type",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "text",
+  "unit": "source"
  },
  "18": {
   "name": "session.name",
@@ -185,115 +298,189 @@
  },
  "1a": {
   "name": "session.position",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "uint32",
+  "unit": "count",
+  "format": "0"
  },
  "1b": {
   "name": "session.class_position",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "uint32",
+  "unit": "count",
+  "format": "0"
  },
  "1c": {
   "name": "session.participants",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "uint32",
+  "unit": "count",
+  "format": "0"
  },
  "1d": {
   "name": "session.class_participants",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "uint32",
+  "unit": "count",
+  "format": "0"
  },
  "1e": {
   "name": "session.time_elapsed",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "uint32",
+  "unit": "millisecond"
  },
  "1f": {
   "name": "session.time_remaining",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "uint32",
+  "unit": "millisecond"
  },
  "1g": {
   "name": "session.laps_remaining",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "uint32",
+  "unit": "count",
+  "format": "0"
  },
  "1h": {
   "name": "session.is_timed",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "boolean",
+  "unit": "boolean"
  },
  "1i": {
   "name": "session.finished",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "boolean",
+  "unit": "boolean"
  },
  "1j": {
   "name": "session.checkered",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "boolean",
+  "unit": "boolean"
  },
  "1k": {
   "name": "session.starting_grid_position",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "uint32",
+  "unit": "count",
+  "format": "0"
  },
  "1l": {
   "name": "session.gap_ahead",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "second",
+  "format": "0.000"
  },
  "1m": {
   "name": "session.gap_behind",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "second",
+  "format": "0.000"
  },
  "1n": {
   "name": "session.gap_leader",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "second",
+  "format": "0.000"
  },
  "1o": {
   "name": "vehicle.fuel.percent",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "percent",
+  "format": "0.###"
  },
  "1p": {
   "name": "vehicle.fuel.capacity",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "liter",
+  "format": "0.###"
  },
  "1q": {
   "name": "vehicle.fuel.current_consumption",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "liter",
+  "format": "0.###"
  },
  "1r": {
   "name": "vehicle.fuel.time_remaining",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "uint32",
+  "unit": "millisecond"
  },
  "1s": {
   "name": "vehicle.fuel.required_to_finish",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "liter",
+  "format": "0.###"
  },
  "1t": {
   "name": "vehicle.fuel.to_add",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "liter",
+  "format": "0.###"
  },
  "1u": {
   "name": "vehicle.fuel.last_lap_consumption",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "liter",
+  "format": "0.###"
  },
  "1v": {
   "name": "vehicle.energy.level",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "source",
+  "format": "0.###"
  },
  "1w": {
   "name": "vehicle.energy.percent",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "percent",
+  "format": "0.###"
  },
  "1x": {
   "name": "vehicle.energy.deployment_mode",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "text",
+  "unit": "source"
  },
  "1y": {
   "name": "vehicle.energy.recovery_mode",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "text",
+  "unit": "source"
  },
  "1z": {
   "name": "vehicle.energy.laps_remaining",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "count",
+  "format": "0.##"
  },
  "20": {
   "name": "vehicle.aids.traction_control_active",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "boolean",
+  "unit": "boolean"
  },
  "21": {
   "name": "vehicle.aids.abs_active",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "boolean",
+  "unit": "boolean"
  },
  "22": {
   "name": "vehicle.aids.stability_control",
@@ -301,27 +488,39 @@
  },
  "23": {
   "name": "vehicle.pit_limiter.enabled",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "boolean",
+  "unit": "boolean"
  },
  "24": {
   "name": "vehicle.in_pit_lane",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "boolean",
+  "unit": "boolean"
  },
  "25": {
   "name": "vehicle.in_pit_box",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "boolean",
+  "unit": "boolean"
  },
  "26": {
   "name": "vehicle.pit_requested",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "boolean",
+  "unit": "boolean"
  },
  "27": {
   "name": "vehicle.drs.available",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "boolean",
+  "unit": "boolean"
  },
  "28": {
   "name": "vehicle.drs.active",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "boolean",
+  "unit": "boolean"
  },
  "29": {
   "name": "vehicle.push_to_pass.available",
@@ -329,7 +528,9 @@
  },
  "2a": {
   "name": "vehicle.push_to_pass.active",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "boolean",
+  "unit": "boolean"
  },
  "2b": {
   "name": "vehicle.headlights",
@@ -349,7 +550,10 @@
  },
  "2f": {
   "name": "vehicle.damage.aero",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "percent",
+  "format": "0.###"
  },
  "2g": {
   "name": "vehicle.damage.suspension",
@@ -365,47 +569,105 @@
  },
  "2j": {
   "name": "session.flag.green",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "boolean",
+  "unit": "boolean",
+  "derived": {
+   "bit": 1,
+   "source": "FB"
+  }
  },
  "2k": {
   "name": "session.flag.yellow",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "boolean",
+  "unit": "boolean",
+  "derived": {
+   "bit": 2,
+   "source": "FB"
+  }
  },
  "2l": {
   "name": "session.flag.blue",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "boolean",
+  "unit": "boolean",
+  "derived": {
+   "bit": 3,
+   "source": "FB"
+  }
  },
  "2m": {
   "name": "session.flag.white",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "boolean",
+  "unit": "boolean",
+  "derived": {
+   "bit": 4,
+   "source": "FB"
+  }
  },
  "2n": {
   "name": "session.flag.red",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "boolean",
+  "unit": "boolean",
+  "derived": {
+   "bit": 5,
+   "source": "FB"
+  }
  },
  "2o": {
   "name": "session.flag.black",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "boolean",
+  "unit": "boolean",
+  "derived": {
+   "bit": 6,
+   "source": "FB"
+  }
  },
  "2p": {
   "name": "session.flag.checkered",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "boolean",
+  "unit": "boolean",
+  "derived": {
+   "bit": 7,
+   "source": "FB"
+  }
  },
  "2q": {
   "name": "session.flag.black_white",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "boolean",
+  "unit": "boolean",
+  "derived": {
+   "bit": 8,
+   "source": "FB"
+  }
  },
  "2r": {
   "name": "session.flag.black_orange",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "boolean",
+  "unit": "boolean",
+  "derived": {
+   "bit": 9,
+   "source": "FB"
+  }
  },
  "2s": {
   "name": "session.local_yellow",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "boolean",
+  "unit": "boolean"
  },
  "2t": {
   "name": "session.safety_car",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "boolean",
+  "unit": "boolean"
  },
  "2u": {
   "name": "session.virtual_safety_car",
@@ -413,15 +675,22 @@
  },
  "2v": {
   "name": "session.penalty.active",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "boolean",
+  "unit": "boolean"
  },
  "2w": {
   "name": "session.penalty.type",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "text",
+  "unit": "source"
  },
  "2x": {
   "name": "session.penalty.time",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "int32",
+  "unit": "millisecond",
+  "format": "0"
  },
  "2y": {
   "name": "session.penalty.message",
@@ -429,39 +698,64 @@
  },
  "2z": {
   "name": "track.name",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "text",
+  "unit": "source"
  },
  "30": {
   "name": "track.configuration",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "text",
+  "unit": "source"
  },
  "31": {
   "name": "track.length",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "meter",
+  "format": "0.###"
  },
  "32": {
   "name": "track.temperature",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "celsius",
+  "format": "0.###"
  },
  "33": {
   "name": "track.wetness",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "percent",
+  "format": "0.###"
  },
  "34": {
   "name": "environment.air_temperature",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "celsius",
+  "format": "0.###"
  },
  "35": {
   "name": "environment.rain_level",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "percent",
+  "format": "0.###"
  },
  "36": {
   "name": "environment.wind_speed",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "meter_per_second",
+  "format": "0.###"
  },
  "37": {
   "name": "environment.wind_direction",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "degree",
+  "format": "0.###"
  },
  "38": {
   "name": "environment.time_of_day",
@@ -469,7 +763,10 @@
  },
  "39": {
   "name": "environment.cloud_level",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "percent",
+  "format": "0.###"
  },
  "3a": {
   "name": "environment.forecast",
@@ -489,131 +786,227 @@
  },
  "3e": {
   "name": "motion.g_force_longitudinal",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "g",
+  "format": "0.###"
  },
  "3f": {
   "name": "motion.g_force_lateral",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "g",
+  "format": "0.###"
  },
  "3g": {
   "name": "motion.g_force_vertical",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "g",
+  "format": "0.###"
  },
  "3h": {
   "name": "motion.pitch",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "degree",
+  "format": "0.###"
  },
  "3i": {
   "name": "motion.roll",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "degree",
+  "format": "0.###"
  },
  "3j": {
   "name": "motion.yaw",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "degree",
+  "format": "0.###"
  },
  "3k": {
   "name": "motion.slip_angle",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "degree",
+  "format": "0.###"
  },
  "3l": {
   "name": "motion.ffb_force",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "normalized",
+  "format": "0.###"
  },
  "3m": {
   "name": "tyre.front_left.pressure",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "kilopascal",
+  "format": "0.###"
  },
  "3n": {
   "name": "tyre.front_right.pressure",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "kilopascal",
+  "format": "0.###"
  },
  "3o": {
   "name": "tyre.rear_left.pressure",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "kilopascal",
+  "format": "0.###"
  },
  "3p": {
   "name": "tyre.rear_right.pressure",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "kilopascal",
+  "format": "0.###"
  },
  "3q": {
   "name": "tyre.front_left.temperature",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "celsius",
+  "format": "0.###"
  },
  "3r": {
   "name": "tyre.front_right.temperature",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "celsius",
+  "format": "0.###"
  },
  "3s": {
   "name": "tyre.rear_left.temperature",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "celsius",
+  "format": "0.###"
  },
  "3t": {
   "name": "tyre.rear_right.temperature",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "celsius",
+  "format": "0.###"
  },
  "3u": {
   "name": "tyre.front_left.temperature_inner",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "celsius",
+  "format": "0.###"
  },
  "3v": {
   "name": "tyre.front_right.temperature_inner",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "celsius",
+  "format": "0.###"
  },
  "3w": {
   "name": "tyre.rear_left.temperature_inner",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "celsius",
+  "format": "0.###"
  },
  "3x": {
   "name": "tyre.rear_right.temperature_inner",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "celsius",
+  "format": "0.###"
  },
  "3y": {
   "name": "tyre.front_left.temperature_middle",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "celsius",
+  "format": "0.###"
  },
  "3z": {
   "name": "tyre.front_right.temperature_middle",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "celsius",
+  "format": "0.###"
  },
  "40": {
   "name": "tyre.rear_left.temperature_middle",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "celsius",
+  "format": "0.###"
  },
  "41": {
   "name": "tyre.rear_right.temperature_middle",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "celsius",
+  "format": "0.###"
  },
  "42": {
   "name": "tyre.front_left.temperature_outer",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "celsius",
+  "format": "0.###"
  },
  "43": {
   "name": "tyre.front_right.temperature_outer",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "celsius",
+  "format": "0.###"
  },
  "44": {
   "name": "tyre.rear_left.temperature_outer",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "celsius",
+  "format": "0.###"
  },
  "45": {
   "name": "tyre.rear_right.temperature_outer",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "celsius",
+  "format": "0.###"
  },
  "46": {
   "name": "tyre.front_left.carcass_temperature",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "celsius",
+  "format": "0.###"
  },
  "47": {
   "name": "tyre.front_right.carcass_temperature",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "celsius",
+  "format": "0.###"
  },
  "48": {
   "name": "tyre.rear_left.carcass_temperature",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "celsius",
+  "format": "0.###"
  },
  "49": {
   "name": "tyre.rear_right.carcass_temperature",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "celsius",
+  "format": "0.###"
  },
  "4a": {
   "name": "tyre.front_left.surface_temperature",
@@ -633,51 +1026,79 @@
  },
  "4e": {
   "name": "tyre.front_left.wear",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "percent",
+  "format": "0.###"
  },
  "4f": {
   "name": "tyre.front_right.wear",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "percent",
+  "format": "0.###"
  },
  "4g": {
   "name": "tyre.rear_left.wear",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "percent",
+  "format": "0.###"
  },
  "4h": {
   "name": "tyre.rear_right.wear",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "percent",
+  "format": "0.###"
  },
  "4i": {
   "name": "tyre.front_left.detached",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "boolean",
+  "unit": "boolean"
  },
  "4j": {
   "name": "tyre.front_right.detached",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "boolean",
+  "unit": "boolean"
  },
  "4k": {
   "name": "tyre.rear_left.detached",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "boolean",
+  "unit": "boolean"
  },
  "4l": {
   "name": "tyre.rear_right.detached",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "boolean",
+  "unit": "boolean"
  },
  "4m": {
   "name": "tyre.front_left.punctured",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "boolean",
+  "unit": "boolean"
  },
  "4n": {
   "name": "tyre.front_right.punctured",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "boolean",
+  "unit": "boolean"
  },
  "4o": {
   "name": "tyre.rear_left.punctured",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "boolean",
+  "unit": "boolean"
  },
  "4p": {
   "name": "tyre.rear_right.punctured",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "boolean",
+  "unit": "boolean"
  },
  "4q": {
   "name": "tyre.front_left.flat_spot",
@@ -697,83 +1118,143 @@
  },
  "4u": {
   "name": "tyre.front_left.slip",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "normalized",
+  "format": "0.###"
  },
  "4v": {
   "name": "tyre.front_right.slip",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "normalized",
+  "format": "0.###"
  },
  "4w": {
   "name": "tyre.rear_left.slip",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "normalized",
+  "format": "0.###"
  },
  "4x": {
   "name": "tyre.rear_right.slip",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "normalized",
+  "format": "0.###"
  },
  "4y": {
   "name": "tyre.front_left.load",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "newton",
+  "format": "0.###"
  },
  "4z": {
   "name": "tyre.front_right.load",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "newton",
+  "format": "0.###"
  },
  "50": {
   "name": "tyre.rear_left.load",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "newton",
+  "format": "0.###"
  },
  "51": {
   "name": "tyre.rear_right.load",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "newton",
+  "format": "0.###"
  },
  "52": {
   "name": "tyre.front_left.rotation_speed",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "radian_per_second",
+  "format": "0.###"
  },
  "53": {
   "name": "tyre.front_right.rotation_speed",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "radian_per_second",
+  "format": "0.###"
  },
  "54": {
   "name": "tyre.rear_left.rotation_speed",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "radian_per_second",
+  "format": "0.###"
  },
  "55": {
   "name": "tyre.rear_right.rotation_speed",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "radian_per_second",
+  "format": "0.###"
  },
  "56": {
   "name": "brake.front_left.temperature",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "celsius",
+  "format": "0.###"
  },
  "57": {
   "name": "brake.front_right.temperature",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "celsius",
+  "format": "0.###"
  },
  "58": {
   "name": "brake.rear_left.temperature",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "celsius",
+  "format": "0.###"
  },
  "59": {
   "name": "brake.rear_right.temperature",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "celsius",
+  "format": "0.###"
  },
  "5a": {
   "name": "brake.front_left.pressure",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "kilopascal",
+  "format": "0.###"
  },
  "5b": {
   "name": "brake.front_right.pressure",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "kilopascal",
+  "format": "0.###"
  },
  "5c": {
   "name": "brake.rear_left.pressure",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "kilopascal",
+  "format": "0.###"
  },
  "5d": {
   "name": "brake.rear_right.pressure",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "kilopascal",
+  "format": "0.###"
  },
  "5e": {
   "name": "brake.front_left.wear",
@@ -809,55 +1290,94 @@
  },
  "5m": {
   "name": "suspension.front_left.travel",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "millimeter",
+  "format": "0.###"
  },
  "5n": {
   "name": "suspension.front_right.travel",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "millimeter",
+  "format": "0.###"
  },
  "5o": {
   "name": "suspension.rear_left.travel",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "millimeter",
+  "format": "0.###"
  },
  "5p": {
   "name": "suspension.rear_right.travel",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "millimeter",
+  "format": "0.###"
  },
  "5q": {
   "name": "suspension.front_left.velocity",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "millimeter_per_second",
+  "format": "0.###"
  },
  "5r": {
   "name": "suspension.front_right.velocity",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "millimeter_per_second",
+  "format": "0.###"
  },
  "5s": {
   "name": "suspension.rear_left.velocity",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "millimeter_per_second",
+  "format": "0.###"
  },
  "5t": {
   "name": "suspension.rear_right.velocity",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "millimeter_per_second",
+  "format": "0.###"
  },
  "5u": {
   "name": "suspension.front_left.damage",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "percent",
+  "format": "0.###"
  },
  "5v": {
   "name": "suspension.front_right.damage",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "percent",
+  "format": "0.###"
  },
  "5w": {
   "name": "suspension.rear_left.damage",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "percent",
+  "format": "0.###"
  },
  "5x": {
   "name": "suspension.rear_right.damage",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "percent",
+  "format": "0.###"
  },
  "5y": {
   "name": "engine.shift_percent",
-  "since": "0.2.0"
+  "since": "0.2.0",
+  "type": "float32",
+  "unit": "percent",
+  "format": "0.###"
  },
  "5z": {
   "name": "engine.redline_reached",
@@ -865,147 +1385,513 @@
  },
  "60": {
   "name": "session.lap.all_time_best_time",
-  "since": "0.2.0"
+  "since": "0.2.0",
+  "type": "uint32",
+  "unit": "millisecond"
  },
  "61": {
   "name": "session.lap.delta_all_time_best",
-  "since": "0.2.0"
+  "since": "0.2.0",
+  "type": "int32",
+  "unit": "millisecond",
+  "format": "0"
  },
  "62": {
   "name": "session.lap.delta_status",
-  "since": "0.2.0"
+  "since": "0.2.0",
+  "type": "uint32",
+  "unit": "status",
+  "format": "0"
  },
  "63": {
   "name": "session.lap.last_status",
-  "since": "0.2.0"
+  "since": "0.2.0",
+  "type": "uint32",
+  "unit": "status",
+  "format": "0"
  },
  "64": {
   "name": "session.sector.1_status",
-  "since": "0.2.0"
+  "since": "0.2.0",
+  "type": "uint32",
+  "unit": "status",
+  "format": "0"
  },
  "65": {
   "name": "session.sector.2_status",
-  "since": "0.2.0"
+  "since": "0.2.0",
+  "type": "uint32",
+  "unit": "status",
+  "format": "0"
  },
  "66": {
   "name": "session.sector.3_status",
-  "since": "0.2.0"
+  "since": "0.2.0",
+  "type": "uint32",
+  "unit": "status",
+  "format": "0"
  },
  "67": {
   "name": "vehicle.fuel.at_finish",
-  "since": "0.2.0"
+  "since": "0.2.0",
+  "type": "float32",
+  "unit": "liter",
+  "format": "0.###"
  },
  "68": {
   "name": "vehicle.fuel.pit_now",
-  "since": "0.2.0"
+  "since": "0.2.0",
+  "type": "boolean",
+  "unit": "boolean"
  },
  "69": {
   "name": "tyre.front_left.pressure_average",
-  "since": "0.2.0"
+  "since": "0.2.0",
+  "type": "float32",
+  "unit": "kilopascal",
+  "format": "0.###"
  },
  "6a": {
   "name": "tyre.front_right.pressure_average",
-  "since": "0.2.0"
+  "since": "0.2.0",
+  "type": "float32",
+  "unit": "kilopascal",
+  "format": "0.###"
  },
  "6b": {
   "name": "tyre.rear_left.pressure_average",
-  "since": "0.2.0"
+  "since": "0.2.0",
+  "type": "float32",
+  "unit": "kilopascal",
+  "format": "0.###"
  },
  "6c": {
   "name": "tyre.rear_right.pressure_average",
-  "since": "0.2.0"
+  "since": "0.2.0",
+  "type": "float32",
+  "unit": "kilopascal",
+  "format": "0.###"
  },
  "6d": {
   "name": "tyre.front_left.temperature_average",
-  "since": "0.2.0"
+  "since": "0.2.0",
+  "type": "float32",
+  "unit": "celsius",
+  "format": "0.###"
  },
  "6e": {
   "name": "tyre.front_right.temperature_average",
-  "since": "0.2.0"
+  "since": "0.2.0",
+  "type": "float32",
+  "unit": "celsius",
+  "format": "0.###"
  },
  "6f": {
   "name": "tyre.rear_left.temperature_average",
-  "since": "0.2.0"
+  "since": "0.2.0",
+  "type": "float32",
+  "unit": "celsius",
+  "format": "0.###"
  },
  "6g": {
   "name": "tyre.rear_right.temperature_average",
-  "since": "0.2.0"
+  "since": "0.2.0",
+  "type": "float32",
+  "unit": "celsius",
+  "format": "0.###"
  },
  "6h": {
   "name": "brake.front_left.temperature_average",
-  "since": "0.2.0"
+  "since": "0.2.0",
+  "type": "float32",
+  "unit": "celsius",
+  "format": "0.###"
  },
  "6i": {
   "name": "brake.front_right.temperature_average",
-  "since": "0.2.0"
+  "since": "0.2.0",
+  "type": "float32",
+  "unit": "celsius",
+  "format": "0.###"
  },
  "6j": {
   "name": "brake.rear_left.temperature_average",
-  "since": "0.2.0"
+  "since": "0.2.0",
+  "type": "float32",
+  "unit": "celsius",
+  "format": "0.###"
  },
  "6k": {
   "name": "brake.rear_right.temperature_average",
-  "since": "0.2.0"
+  "since": "0.2.0",
+  "type": "float32",
+  "unit": "celsius",
+  "format": "0.###"
  },
  "6l": {
   "name": "tyre.front_left.temperature_working",
-  "since": "0.4.0"
+  "since": "0.4.0",
+  "type": "float32",
+  "unit": "celsius",
+  "format": "0.###"
  },
  "6m": {
   "name": "tyre.front_right.temperature_working",
-  "since": "0.4.0"
+  "since": "0.4.0",
+  "type": "float32",
+  "unit": "celsius",
+  "format": "0.###"
  },
  "6n": {
   "name": "tyre.rear_left.temperature_working",
-  "since": "0.4.0"
+  "since": "0.4.0",
+  "type": "float32",
+  "unit": "celsius",
+  "format": "0.###"
  },
  "6o": {
   "name": "tyre.rear_right.temperature_working",
-  "since": "0.4.0"
+  "since": "0.4.0",
+  "type": "float32",
+  "unit": "celsius",
+  "format": "0.###"
  },
  "6p": {
   "name": "brake.front_left.pad_life",
-  "since": "0.4.1"
+  "since": "0.4.1",
+  "type": "float32",
+  "unit": "percent",
+  "format": "0.#"
  },
  "6q": {
   "name": "brake.front_right.pad_life",
-  "since": "0.4.1"
+  "since": "0.4.1",
+  "type": "float32",
+  "unit": "percent",
+  "format": "0.#"
  },
  "6r": {
   "name": "brake.rear_left.pad_life",
-  "since": "0.4.1"
+  "since": "0.4.1",
+  "type": "float32",
+  "unit": "percent",
+  "format": "0.#"
  },
  "6s": {
   "name": "brake.rear_right.pad_life",
-  "since": "0.4.1"
+  "since": "0.4.1",
+  "type": "float32",
+  "unit": "percent",
+  "format": "0.#"
  },
  "6t": {
   "name": "brake.front_left.disc_life",
-  "since": "0.4.1"
+  "since": "0.4.1",
+  "type": "float32",
+  "unit": "percent",
+  "format": "0.#"
  },
  "6u": {
   "name": "brake.front_right.disc_life",
-  "since": "0.4.1"
+  "since": "0.4.1",
+  "type": "float32",
+  "unit": "percent",
+  "format": "0.#"
  },
  "6v": {
   "name": "brake.rear_left.disc_life",
-  "since": "0.4.1"
+  "since": "0.4.1",
+  "type": "float32",
+  "unit": "percent",
+  "format": "0.#"
  },
  "6w": {
   "name": "brake.rear_right.disc_life",
-  "since": "0.4.1"
+  "since": "0.4.1",
+  "type": "float32",
+  "unit": "percent",
+  "format": "0.#"
+ },
+ "6x": {
+  "name": "tyre.front_left.slip_state",
+  "since": "0.6.0",
+  "type": "uint32",
+  "unit": "position",
+  "format": "0"
+ },
+ "6y": {
+  "name": "tyre.front_right.slip_state",
+  "since": "0.6.0",
+  "type": "uint32",
+  "unit": "position",
+  "format": "0"
+ },
+ "6z": {
+  "name": "tyre.rear_left.slip_state",
+  "since": "0.6.0",
+  "type": "uint32",
+  "unit": "position",
+  "format": "0"
+ },
+ "70": {
+  "name": "tyre.rear_right.slip_state",
+  "since": "0.6.0",
+  "type": "uint32",
+  "unit": "position",
+  "format": "0"
  },
  "A": {
   "name": "vehicle.aids.abs_level",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "int32",
+  "unit": "count",
+  "format": "0"
  },
  "B": {
   "name": "session.lap.best_time",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "uint32",
+  "unit": "millisecond"
  },
  "BB": {
   "name": "vehicle.brake_bias",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "percent",
+  "format": "0.0"
+ },
+ "Bs": {
+  "name": "session.lap.best_status",
+  "since": "0.6.0",
+  "type": "uint32",
+  "unit": "status",
+  "format": "0"
+ },
+ "C0": {
+  "name": "session.class_rival.ahead_row",
+  "since": "0.6.0",
+  "type": "text",
+  "unit": "source"
+ },
+ "C1": {
+  "name": "session.class_rival.behind_row",
+  "since": "0.6.0",
+  "type": "text",
+  "unit": "source"
+ },
+ "C2": {
+  "name": "session.class_rival.trend",
+  "since": "0.6.0",
+  "type": "int32",
+  "unit": "code",
+  "format": "0"
+ },
+ "C3": {
+  "name": "session.class_rival.ahead.position",
+  "since": "0.6.0",
+  "type": "uint32",
+  "unit": "count",
+  "derived": {
+   "column": 0,
+   "source": "C0"
+  }
+ },
+ "C4": {
+  "name": "session.class_rival.ahead.class",
+  "since": "0.6.0",
+  "type": "text",
+  "unit": "source",
+  "derived": {
+   "column": 1,
+   "source": "C0"
+  }
+ },
+ "C5": {
+  "name": "session.class_rival.ahead.name",
+  "since": "0.6.0",
+  "type": "text",
+  "unit": "source",
+  "derived": {
+   "column": 2,
+   "source": "C0"
+  }
+ },
+ "C6": {
+  "name": "session.class_rival.ahead.gap",
+  "since": "0.6.0",
+  "type": "text",
+  "unit": "source",
+  "derived": {
+   "column": 3,
+   "source": "C0"
+  }
+ },
+ "C7": {
+  "name": "session.class_rival.ahead.laps",
+  "since": "0.6.0",
+  "type": "text",
+  "unit": "source",
+  "derived": {
+   "column": 4,
+   "source": "C0"
+  }
+ },
+ "C8": {
+  "name": "session.class_rival.ahead.last_lap",
+  "since": "0.6.0",
+  "type": "uint32",
+  "unit": "millisecond",
+  "derived": {
+   "column": 5,
+   "source": "C0"
+  }
+ },
+ "C9": {
+  "name": "session.class_rival.ahead.best_lap",
+  "since": "0.6.0",
+  "type": "uint32",
+  "unit": "millisecond",
+  "derived": {
+   "column": 6,
+   "source": "C0"
+  }
+ },
+ "CA": {
+  "name": "session.class_rival.ahead.last_status",
+  "since": "0.6.0",
+  "type": "uint32",
+  "unit": "code",
+  "derived": {
+   "column": 7,
+   "source": "C0"
+  }
+ },
+ "CB": {
+  "name": "session.class_rival.ahead.best_status",
+  "since": "0.6.0",
+  "type": "uint32",
+  "unit": "code",
+  "derived": {
+   "column": 8,
+   "source": "C0"
+  }
+ },
+ "CC": {
+  "name": "session.class_rival.ahead.class_index",
+  "since": "0.6.0",
+  "type": "uint32",
+  "unit": "count",
+  "derived": {
+   "column": 9,
+   "source": "C0"
+  }
+ },
+ "CD": {
+  "name": "session.class_rival.behind.position",
+  "since": "0.6.0",
+  "type": "uint32",
+  "unit": "count",
+  "derived": {
+   "column": 0,
+   "source": "C1"
+  }
+ },
+ "CE": {
+  "name": "session.class_rival.behind.class",
+  "since": "0.6.0",
+  "type": "text",
+  "unit": "source",
+  "derived": {
+   "column": 1,
+   "source": "C1"
+  }
+ },
+ "CF": {
+  "name": "session.class_rival.behind.name",
+  "since": "0.6.0",
+  "type": "text",
+  "unit": "source",
+  "derived": {
+   "column": 2,
+   "source": "C1"
+  }
+ },
+ "CG": {
+  "name": "session.class_rival.behind.gap",
+  "since": "0.6.0",
+  "type": "text",
+  "unit": "source",
+  "derived": {
+   "column": 3,
+   "source": "C1"
+  }
+ },
+ "CH": {
+  "name": "session.class_rival.behind.laps",
+  "since": "0.6.0",
+  "type": "text",
+  "unit": "source",
+  "derived": {
+   "column": 4,
+   "source": "C1"
+  }
+ },
+ "CI": {
+  "name": "session.class_rival.behind.last_lap",
+  "since": "0.6.0",
+  "type": "uint32",
+  "unit": "millisecond",
+  "derived": {
+   "column": 5,
+   "source": "C1"
+  }
+ },
+ "CJ": {
+  "name": "session.class_rival.behind.best_lap",
+  "since": "0.6.0",
+  "type": "uint32",
+  "unit": "millisecond",
+  "derived": {
+   "column": 6,
+   "source": "C1"
+  }
+ },
+ "CK": {
+  "name": "session.class_rival.behind.last_status",
+  "since": "0.6.0",
+  "type": "uint32",
+  "unit": "code",
+  "derived": {
+   "column": 7,
+   "source": "C1"
+  }
+ },
+ "CL": {
+  "name": "session.class_rival.behind.best_status",
+  "since": "0.6.0",
+  "type": "uint32",
+  "unit": "code",
+  "derived": {
+   "column": 8,
+   "source": "C1"
+  }
+ },
+ "CM": {
+  "name": "session.class_rival.behind.class_index",
+  "since": "0.6.0",
+  "type": "uint32",
+  "unit": "count",
+  "derived": {
+   "column": 9,
+   "source": "C1"
+  }
+ },
+ "Cg": {
+  "name": "session.class_positions_gained",
+  "since": "0.6.0",
+  "type": "int32",
+  "unit": "count",
+  "format": "0"
  },
  "D": {
   "name": "session.lap.delta",
@@ -1013,310 +1899,1388 @@
  },
  "DB": {
   "name": "vehicle.damage.rear_grade",
-  "since": "0.3.1"
+  "since": "0.3.1",
+  "type": "uint32",
+  "unit": "count",
+  "format": "0"
  },
  "DF": {
   "name": "vehicle.damage.front_grade",
-  "since": "0.3.1"
+  "since": "0.3.1",
+  "type": "uint32",
+  "unit": "count",
+  "format": "0"
  },
  "DH": {
   "name": "vehicle.damage.hits",
-  "since": "0.4.1"
+  "since": "0.4.1",
+  "type": "uint32",
+  "unit": "count",
+  "format": "0"
  },
  "DL": {
   "name": "vehicle.damage.left_grade",
-  "since": "0.3.1"
+  "since": "0.3.1",
+  "type": "uint32",
+  "unit": "count",
+  "format": "0"
  },
  "DR": {
   "name": "vehicle.damage.right_grade",
-  "since": "0.3.1"
+  "since": "0.3.1",
+  "type": "uint32",
+  "unit": "count",
+  "format": "0"
+ },
+ "Ds": {
+  "name": "vehicle.drs.state",
+  "since": "0.6.0",
+  "type": "uint32",
+  "unit": "code",
+  "format": "0"
+ },
+ "EI": {
+  "name": "vehicle.energy.deployment_index",
+  "since": "0.6.0",
+  "type": "uint32",
+  "unit": "position",
+  "format": "0"
+ },
+ "Eb": {
+  "name": "session.lap.estimate_basis",
+  "since": "0.6.0",
+  "type": "uint32",
+  "unit": "code",
+  "format": "0"
+ },
+ "Ed": {
+  "name": "session.lap.estimate_display",
+  "since": "0.6.0",
+  "type": "uint32",
+  "unit": "millisecond",
+  "format": "0"
  },
  "F": {
   "name": "vehicle.fuel.level",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "liter",
+  "format": [
+   {
+    "below": 9.995,
+    "format": "0.00"
+   },
+   {
+    "below": 99.95,
+    "format": "0.0"
+   },
+   {
+    "format": "0"
+   }
+  ]
  },
  "F3": {
   "name": "environment.forecast_30",
   "since": "0.3.1"
  },
+ "FB": {
+  "name": "session.flag.bits",
+  "since": "0.6.0",
+  "type": "uint32",
+  "unit": "bitmask",
+  "format": "0"
+ },
  "FC": {
   "name": "vehicle.fuel.average_consumption",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "liter",
+  "format": [
+   {
+    "below": 9.995,
+    "format": "0.00"
+   },
+   {
+    "below": 99.95,
+    "format": "0.0"
+   },
+   {
+    "format": "0"
+   }
+  ]
  },
  "FL": {
   "name": "vehicle.fuel.laps_remaining",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "count",
+  "format": [
+   {
+    "below": 9.995,
+    "format": "0.00"
+   },
+   {
+    "below": 99.95,
+    "format": "0.0"
+   },
+   {
+    "format": "0"
+   }
+  ]
+ },
+ "Fa": {
+  "name": "session.flag.sector_1_yellow",
+  "since": "0.6.0",
+  "type": "boolean",
+  "unit": "boolean",
+  "derived": {
+   "bit": 10,
+   "source": "FB"
+  }
+ },
+ "Fb": {
+  "name": "session.flag.sector_2_yellow",
+  "since": "0.6.0",
+  "type": "boolean",
+  "unit": "boolean",
+  "derived": {
+   "bit": 11,
+   "source": "FB"
+  }
+ },
+ "Fc": {
+  "name": "session.flag.sector_3_yellow",
+  "since": "0.6.0",
+  "type": "boolean",
+  "unit": "boolean",
+  "derived": {
+   "bit": 12,
+   "source": "FB"
+  }
+ },
+ "Fd": {
+  "name": "session.flag.debris",
+  "since": "0.6.0",
+  "type": "boolean",
+  "unit": "boolean",
+  "derived": {
+   "bit": 13,
+   "source": "FB"
+  }
+ },
+ "Fe": {
+  "name": "session.flag.sector_yellow",
+  "since": "0.6.0",
+  "type": "boolean",
+  "unit": "boolean",
+  "derived": {
+   "bit": 17,
+   "source": "FB"
+  }
+ },
+ "Fh": {
+  "name": "vehicle.fuel.average_held",
+  "since": "0.6.0",
+  "type": "boolean",
+  "unit": "boolean"
+ },
+ "Fl": {
+  "name": "session.flag.final_lap",
+  "since": "0.6.0",
+  "type": "boolean",
+  "unit": "boolean",
+  "derived": {
+   "bit": 15,
+   "source": "FB"
+  }
+ },
+ "Fp": {
+  "name": "session.flag.primary",
+  "since": "0.6.0",
+  "type": "uint32",
+  "unit": "code",
+  "format": "0",
+  "codes": {
+   "0": "NONE",
+   "1": "GREEN",
+   "2": "YELLOW",
+   "3": "BLUE",
+   "4": "WHITE",
+   "5": "BLACK",
+   "6": "CHECKERED",
+   "7": "ORANGE",
+   "8": "RED"
+  }
+ },
+ "Fs": {
+  "name": "session.flag.slow_car",
+  "since": "0.6.0",
+  "type": "boolean",
+  "unit": "boolean",
+  "derived": {
+   "bit": 14,
+   "source": "FB"
+  }
+ },
+ "Fy": {
+  "name": "session.flag.double_yellow",
+  "since": "0.6.0",
+  "type": "boolean",
+  "unit": "boolean",
+  "derived": {
+   "bit": 16,
+   "source": "FB"
+  }
  },
  "G": {
   "name": "transmission.gear",
   "since": "0.1.1"
  },
+ "G1": {
+  "name": "session.sector.1_gap",
+  "since": "0.6.0",
+  "type": "int32",
+  "unit": "millisecond",
+  "format": "0"
+ },
+ "G2": {
+  "name": "session.sector.2_gap",
+  "since": "0.6.0",
+  "type": "int32",
+  "unit": "millisecond",
+  "format": "0"
+ },
+ "G3": {
+  "name": "session.sector.3_gap",
+  "since": "0.6.0",
+  "type": "int32",
+  "unit": "millisecond",
+  "format": "0"
+ },
+ "GR": {
+  "name": "session.game_running",
+  "since": "0.6.0",
+  "type": "boolean",
+  "unit": "boolean"
+ },
+ "Ga": {
+  "name": "tyre.front_left.temperature_grade",
+  "since": "0.6.0",
+  "type": "float32",
+  "unit": "normalized",
+  "format": "0.##"
+ },
+ "Gb": {
+  "name": "tyre.front_right.temperature_grade",
+  "since": "0.6.0",
+  "type": "float32",
+  "unit": "normalized",
+  "format": "0.##"
+ },
+ "Gc": {
+  "name": "tyre.rear_left.temperature_grade",
+  "since": "0.6.0",
+  "type": "float32",
+  "unit": "normalized",
+  "format": "0.##"
+ },
+ "Gd": {
+  "name": "tyre.rear_right.temperature_grade",
+  "since": "0.6.0",
+  "type": "float32",
+  "unit": "normalized",
+  "format": "0.##"
+ },
+ "Ge": {
+  "name": "brake.front_left.temperature_grade",
+  "since": "0.6.0",
+  "type": "float32",
+  "unit": "normalized",
+  "format": "0.##"
+ },
+ "Gf": {
+  "name": "brake.front_right.temperature_grade",
+  "since": "0.6.0",
+  "type": "float32",
+  "unit": "normalized",
+  "format": "0.##"
+ },
+ "Gg": {
+  "name": "brake.rear_left.temperature_grade",
+  "since": "0.6.0",
+  "type": "float32",
+  "unit": "normalized",
+  "format": "0.##"
+ },
+ "Gh": {
+  "name": "brake.rear_right.temperature_grade",
+  "since": "0.6.0",
+  "type": "float32",
+  "unit": "normalized",
+  "format": "0.##"
+ },
+ "Gm": {
+  "name": "session.game",
+  "since": "0.6.0",
+  "type": "uint32",
+  "unit": "code",
+  "format": "0"
+ },
  "HL": {
   "name": "vehicle.lights.beam",
-  "since": "0.4.1"
+  "since": "0.4.1",
+  "type": "uint32",
+  "unit": "position",
+  "format": "0",
+  "codes": {
+   "0": "Off",
+   "1": "On",
+   "2": "High"
+  }
+ },
+ "Ha": {
+  "name": "tyre.front_left.pressure_state",
+  "since": "0.6.0",
+  "type": "uint32",
+  "unit": "position",
+  "format": "0"
+ },
+ "Hb": {
+  "name": "tyre.front_right.pressure_state",
+  "since": "0.6.0",
+  "type": "uint32",
+  "unit": "position",
+  "format": "0"
+ },
+ "Hc": {
+  "name": "tyre.rear_left.pressure_state",
+  "since": "0.6.0",
+  "type": "uint32",
+  "unit": "position",
+  "format": "0"
+ },
+ "Hd": {
+  "name": "tyre.rear_right.pressure_state",
+  "since": "0.6.0",
+  "type": "uint32",
+  "unit": "position",
+  "format": "0"
+ },
+ "He": {
+  "name": "tyre.held",
+  "since": "0.6.0",
+  "type": "boolean",
+  "unit": "boolean"
+ },
+ "Hf": {
+  "name": "tyre.front.compound",
+  "since": "0.6.0",
+  "type": "text",
+  "unit": "source"
+ },
+ "Hg": {
+  "name": "tyre.rear.compound",
+  "since": "0.6.0",
+  "type": "text",
+  "unit": "source"
  },
  "IB": {
   "name": "input.buttons",
-  "since": "0.3.0"
+  "since": "0.3.0",
+  "type": "uint32",
+  "unit": "bitmask",
+  "format": "0"
  },
  "IS": {
   "name": "input.switch",
-  "since": "0.3.0"
+  "since": "0.3.0",
+  "type": "uint32",
+  "unit": "position",
+  "format": "0"
+ },
+ "Il": {
+  "name": "session.incident_limit",
+  "since": "0.6.0",
+  "type": "uint32",
+  "unit": "count",
+  "format": "0"
+ },
+ "In": {
+  "name": "session.incidents",
+  "since": "0.6.0",
+  "type": "uint32",
+  "unit": "count",
+  "format": "0"
+ },
+ "Ja": {
+  "name": "tyre.front_left.temperature_surface",
+  "since": "0.6.5",
+  "type": "float32",
+  "unit": "celsius",
+  "format": "0.###"
+ },
+ "Jb": {
+  "name": "tyre.front_right.temperature_surface",
+  "since": "0.6.5",
+  "type": "float32",
+  "unit": "celsius",
+  "format": "0.###"
+ },
+ "Jc": {
+  "name": "tyre.rear_left.temperature_surface",
+  "since": "0.6.5",
+  "type": "float32",
+  "unit": "celsius",
+  "format": "0.###"
+ },
+ "Jd": {
+  "name": "tyre.rear_right.temperature_surface",
+  "since": "0.6.5",
+  "type": "float32",
+  "unit": "celsius",
+  "format": "0.###"
  },
  "KA": {
   "name": "session.class_standings.leader.name",
-  "since": "0.4.1"
+  "since": "0.4.1",
+  "type": "text",
+  "unit": "source",
+  "derived": {
+   "column": 0,
+   "source": "Z5"
+  }
  },
  "KB": {
   "name": "session.class_standings.leader.car",
-  "since": "0.4.1"
+  "since": "0.4.1",
+  "type": "text",
+  "unit": "source",
+  "derived": {
+   "column": 1,
+   "source": "Z5"
+  }
  },
  "KC": {
   "name": "session.class_standings.leader.last_lap",
-  "since": "0.4.1"
+  "since": "0.4.1",
+  "type": "uint32",
+  "unit": "millisecond",
+  "derived": {
+   "column": 2,
+   "source": "Z5"
+  }
  },
  "KD": {
   "name": "session.class_standings.ahead.position",
-  "since": "0.4.1"
+  "since": "0.4.1",
+  "type": "uint32",
+  "unit": "count",
+  "derived": {
+   "column": 0,
+   "source": "Z6"
+  }
  },
  "KE": {
   "name": "session.class_standings.ahead.name",
-  "since": "0.4.1"
+  "since": "0.4.1",
+  "type": "text",
+  "unit": "source",
+  "derived": {
+   "column": 1,
+   "source": "Z6"
+  }
  },
  "KF": {
   "name": "session.class_standings.ahead.car",
-  "since": "0.4.1"
+  "since": "0.4.1",
+  "type": "text",
+  "unit": "source",
+  "derived": {
+   "column": 2,
+   "source": "Z6"
+  }
  },
  "KG": {
   "name": "session.class_standings.ahead.gap",
-  "since": "0.4.1"
+  "since": "0.4.1",
+  "type": "text",
+  "unit": "source",
+  "derived": {
+   "column": 3,
+   "source": "Z6"
+  }
  },
  "KH": {
   "name": "session.class_standings.ahead.interval",
-  "since": "0.4.1"
+  "since": "0.4.1",
+  "type": "text",
+  "unit": "source",
+  "derived": {
+   "column": 4,
+   "source": "Z6"
+  }
  },
  "KI": {
   "name": "session.class_standings.player.gap",
-  "since": "0.4.1"
+  "since": "0.4.1",
+  "type": "text",
+  "unit": "source",
+  "derived": {
+   "column": 0,
+   "source": "Z7"
+  }
  },
  "KJ": {
   "name": "session.class_standings.behind.position",
-  "since": "0.4.1"
+  "since": "0.4.1",
+  "type": "uint32",
+  "unit": "count",
+  "derived": {
+   "column": 0,
+   "source": "Z8"
+  }
  },
  "KK": {
   "name": "session.class_standings.behind.name",
-  "since": "0.4.1"
+  "since": "0.4.1",
+  "type": "text",
+  "unit": "source",
+  "derived": {
+   "column": 1,
+   "source": "Z8"
+  }
  },
  "KL": {
   "name": "session.class_standings.behind.car",
-  "since": "0.4.1"
+  "since": "0.4.1",
+  "type": "text",
+  "unit": "source",
+  "derived": {
+   "column": 2,
+   "source": "Z8"
+  }
  },
  "KM": {
   "name": "session.class_standings.behind.gap",
-  "since": "0.4.1"
+  "since": "0.4.1",
+  "type": "text",
+  "unit": "source",
+  "derived": {
+   "column": 3,
+   "source": "Z8"
+  }
  },
  "KN": {
   "name": "session.class_standings.behind.interval",
-  "since": "0.4.1"
+  "since": "0.4.1",
+  "type": "text",
+  "unit": "source",
+  "derived": {
+   "column": 4,
+   "source": "Z8"
+  }
  },
  "L": {
   "name": "session.lap.current_time",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "uint32",
+  "unit": "millisecond"
  },
  "LD": {
   "name": "session.lap.last_delta_best",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "int32",
+  "unit": "millisecond",
+  "format": "0"
+ },
+ "Lf": {
+  "name": "vehicle.lights.flashing",
+  "since": "0.6.0",
+  "type": "boolean",
+  "unit": "boolean"
+ },
+ "Lm": {
+  "name": "vehicle.launch_state",
+  "since": "0.6.0",
+  "type": "uint32",
+  "unit": "code",
+  "format": "0"
  },
  "MA": {
   "name": "track.map.cars_1",
-  "since": "0.4.1"
+  "since": "0.4.1",
+  "type": "text",
+  "unit": "source"
  },
  "MB": {
   "name": "track.map.cars_2",
-  "since": "0.4.1"
+  "since": "0.4.1",
+  "type": "text",
+  "unit": "source"
  },
  "MC": {
   "name": "track.map.cars_3",
-  "since": "0.4.1"
+  "since": "0.4.1",
+  "type": "text",
+  "unit": "source"
  },
  "MD": {
   "name": "track.map.cars_4",
-  "since": "0.4.1"
+  "since": "0.4.1",
+  "type": "text",
+  "unit": "source"
  },
  "MO": {
   "name": "track.map.outline",
-  "since": "0.4.1"
+  "since": "0.4.1",
+  "type": "text",
+  "unit": "source"
+ },
+ "MP": {
+  "name": "track.map.cars_by_position",
+  "since": "0.6.0",
+  "type": "boolean",
+  "unit": "boolean"
  },
  "OL": {
   "name": "session.lap.optimal_time",
-  "since": "0.4.1"
+  "since": "0.4.1",
+  "type": "uint32",
+  "unit": "millisecond",
+  "format": "0"
  },
  "P": {
   "name": "session.lap.estimated_time",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "uint32",
+  "unit": "millisecond",
+  "format": "0"
  },
  "PG": {
   "name": "session.positions_gained",
-  "since": "0.4.0"
+  "since": "0.4.0",
+  "type": "int32",
+  "unit": "count",
+  "format": "0"
+ },
+ "PS": {
+  "name": "vehicle.pit_stop_time",
+  "since": "0.6.0",
+  "type": "uint32",
+  "unit": "millisecond",
+  "format": "0"
  },
  "QA": {
   "name": "session.standings.leader.name",
-  "since": "0.4.1"
+  "since": "0.4.1",
+  "type": "text",
+  "unit": "source",
+  "derived": {
+   "column": 0,
+   "source": "Z1"
+  }
  },
  "QB": {
   "name": "session.standings.leader.car",
-  "since": "0.4.1"
+  "since": "0.4.1",
+  "type": "text",
+  "unit": "source",
+  "derived": {
+   "column": 1,
+   "source": "Z1"
+  }
  },
  "QC": {
   "name": "session.standings.leader.class",
-  "since": "0.4.1"
+  "since": "0.4.1",
+  "type": "text",
+  "unit": "source",
+  "derived": {
+   "column": 2,
+   "source": "Z1"
+  }
  },
  "QD": {
   "name": "session.standings.leader.class_index",
-  "since": "0.4.1"
+  "since": "0.4.1",
+  "type": "uint32",
+  "unit": "count",
+  "derived": {
+   "column": 3,
+   "source": "Z1"
+  }
  },
  "QE": {
   "name": "session.standings.leader.last_lap",
-  "since": "0.4.1"
+  "since": "0.4.1",
+  "type": "uint32",
+  "unit": "millisecond",
+  "derived": {
+   "column": 4,
+   "source": "Z1"
+  }
  },
  "QF": {
   "name": "session.standings.ahead.position",
-  "since": "0.4.1"
+  "since": "0.4.1",
+  "type": "uint32",
+  "unit": "count",
+  "derived": {
+   "column": 0,
+   "source": "Z2"
+  }
  },
  "QG": {
   "name": "session.standings.ahead.name",
-  "since": "0.4.1"
+  "since": "0.4.1",
+  "type": "text",
+  "unit": "source",
+  "derived": {
+   "column": 1,
+   "source": "Z2"
+  }
  },
  "QH": {
   "name": "session.standings.ahead.car",
-  "since": "0.4.1"
+  "since": "0.4.1",
+  "type": "text",
+  "unit": "source",
+  "derived": {
+   "column": 2,
+   "source": "Z2"
+  }
  },
  "QI": {
   "name": "session.standings.ahead.class",
-  "since": "0.4.1"
+  "since": "0.4.1",
+  "type": "text",
+  "unit": "source",
+  "derived": {
+   "column": 3,
+   "source": "Z2"
+  }
  },
  "QJ": {
   "name": "session.standings.ahead.class_index",
-  "since": "0.4.1"
+  "since": "0.4.1",
+  "type": "uint32",
+  "unit": "count",
+  "derived": {
+   "column": 4,
+   "source": "Z2"
+  }
  },
  "QK": {
   "name": "session.standings.ahead.gap",
-  "since": "0.4.1"
+  "since": "0.4.1",
+  "type": "text",
+  "unit": "source",
+  "derived": {
+   "column": 5,
+   "source": "Z2"
+  }
  },
  "QL": {
   "name": "session.standings.player.class",
-  "since": "0.4.1"
+  "since": "0.4.1",
+  "type": "text",
+  "unit": "source",
+  "derived": {
+   "column": 0,
+   "source": "Z3"
+  }
  },
  "QM": {
   "name": "session.standings.player.class_index",
-  "since": "0.4.1"
+  "since": "0.4.1",
+  "type": "uint32",
+  "unit": "count",
+  "derived": {
+   "column": 1,
+   "source": "Z3"
+  }
  },
  "QN": {
   "name": "session.standings.player.car",
-  "since": "0.4.1"
+  "since": "0.4.1",
+  "type": "text",
+  "unit": "source",
+  "derived": {
+   "column": 2,
+   "source": "Z3"
+  }
  },
  "QO": {
   "name": "session.standings.player.gap",
-  "since": "0.4.1"
+  "since": "0.4.1",
+  "type": "text",
+  "unit": "source",
+  "derived": {
+   "column": 3,
+   "source": "Z3"
+  }
  },
  "QP": {
   "name": "session.standings.behind.position",
-  "since": "0.4.1"
+  "since": "0.4.1",
+  "type": "uint32",
+  "unit": "count",
+  "derived": {
+   "column": 0,
+   "source": "Z4"
+  }
  },
  "QQ": {
   "name": "session.standings.behind.name",
-  "since": "0.4.1"
+  "since": "0.4.1",
+  "type": "text",
+  "unit": "source",
+  "derived": {
+   "column": 1,
+   "source": "Z4"
+  }
  },
  "QR": {
   "name": "session.standings.behind.car",
-  "since": "0.4.1"
+  "since": "0.4.1",
+  "type": "text",
+  "unit": "source",
+  "derived": {
+   "column": 2,
+   "source": "Z4"
+  }
  },
  "QS": {
   "name": "session.standings.behind.class",
-  "since": "0.4.1"
+  "since": "0.4.1",
+  "type": "text",
+  "unit": "source",
+  "derived": {
+   "column": 3,
+   "source": "Z4"
+  }
  },
  "QT": {
   "name": "session.standings.behind.class_index",
-  "since": "0.4.1"
+  "since": "0.4.1",
+  "type": "uint32",
+  "unit": "count",
+  "derived": {
+   "column": 4,
+   "source": "Z4"
+  }
  },
  "QU": {
   "name": "session.standings.behind.gap",
-  "since": "0.4.1"
+  "since": "0.4.1",
+  "type": "text",
+  "unit": "source",
+  "derived": {
+   "column": 5,
+   "source": "Z4"
+  }
  },
  "R": {
   "name": "engine.rpm",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "rpm",
+  "format": "0"
+ },
+ "R0": {
+  "name": "session.relative.table_1",
+  "since": "0.6.0",
+  "type": "text",
+  "unit": "source"
+ },
+ "R1": {
+  "name": "session.relative.table_2",
+  "since": "0.6.0",
+  "type": "text",
+  "unit": "source"
+ },
+ "R2": {
+  "name": "session.relative.table_3",
+  "since": "0.6.0",
+  "type": "text",
+  "unit": "source"
+ },
+ "R3": {
+  "name": "session.relative.table_4",
+  "since": "0.6.0",
+  "type": "text",
+  "unit": "source"
+ },
+ "R4": {
+  "name": "session.relative.table_5",
+  "since": "0.6.0",
+  "type": "text",
+  "unit": "source"
+ },
+ "R5": {
+  "name": "session.relative.table_6",
+  "since": "0.6.0",
+  "type": "text",
+  "unit": "source"
+ },
+ "R6": {
+  "name": "session.relative.table_7",
+  "since": "0.6.0",
+  "type": "text",
+  "unit": "source"
+ },
+ "R7": {
+  "name": "session.relative.table_8",
+  "since": "0.6.0",
+  "type": "text",
+  "unit": "source"
+ },
+ "R8": {
+  "name": "session.relative.table_9",
+  "since": "0.6.0",
+  "type": "text",
+  "unit": "source"
+ },
+ "R9": {
+  "name": "session.relative.table_10",
+  "since": "0.6.0",
+  "type": "text",
+  "unit": "source"
+ },
+ "RA": {
+  "name": "session.relative.table_11",
+  "since": "0.6.0",
+  "type": "text",
+  "unit": "source"
  },
  "RB": {
   "name": "vehicle.damage.rear_repair_time",
-  "since": "0.4.0"
+  "since": "0.4.0",
+  "type": "uint32",
+  "unit": "millisecond",
+  "format": "0"
+ },
+ "RC": {
+  "name": "session.standings.fastest_row",
+  "since": "0.6.0",
+  "type": "text",
+  "unit": "source"
+ },
+ "RD": {
+  "name": "session.standings.fastest.label",
+  "since": "0.6.0",
+  "type": "text",
+  "unit": "source",
+  "derived": {
+   "column": 0,
+   "source": "RC"
+  }
+ },
+ "RE": {
+  "name": "session.standings.fastest.position",
+  "since": "0.6.0",
+  "type": "text",
+  "unit": "source",
+  "derived": {
+   "column": 1,
+   "source": "RC"
+  }
  },
  "RF": {
   "name": "vehicle.damage.front_repair_time",
-  "since": "0.4.0"
+  "since": "0.4.0",
+  "type": "uint32",
+  "unit": "millisecond",
+  "format": "0"
+ },
+ "RG": {
+  "name": "session.standings.fastest.name",
+  "since": "0.6.0",
+  "type": "text",
+  "unit": "source",
+  "derived": {
+   "column": 2,
+   "source": "RC"
+  }
+ },
+ "RH": {
+  "name": "session.standings.fastest.time",
+  "since": "0.6.0",
+  "type": "text",
+  "unit": "source",
+  "derived": {
+   "column": 3,
+   "source": "RC"
+  }
  },
  "RL": {
   "name": "vehicle.damage.left_repair_time",
-  "since": "0.4.0"
+  "since": "0.4.0",
+  "type": "uint32",
+  "unit": "millisecond",
+  "format": "0"
  },
  "RN": {
   "name": "vehicle.lights.rain",
-  "since": "0.4.1"
+  "since": "0.4.1",
+  "type": "boolean",
+  "unit": "boolean"
  },
  "RR": {
   "name": "vehicle.damage.right_repair_time",
-  "since": "0.4.0"
+  "since": "0.4.0",
+  "type": "uint32",
+  "unit": "millisecond",
+  "format": "0"
  },
  "RT": {
   "name": "vehicle.damage.repair_time",
-  "since": "0.3.1"
+  "since": "0.3.1",
+  "type": "uint32",
+  "unit": "millisecond",
+  "format": "0"
  },
  "S": {
   "name": "vehicle.speed",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "float32",
+  "unit": "kilometer_per_hour",
+  "format": "0"
  },
  "SP": {
   "name": "engine.shift_progress",
-  "since": "0.3.0"
+  "since": "0.3.0",
+  "type": "float32",
+  "unit": "percent",
+  "format": "0.#"
+ },
+ "Sk": {
+  "name": "session.kind",
+  "since": "0.6.0",
+  "type": "uint32",
+  "unit": "code",
+  "format": "0"
+ },
+ "Sl": {
+  "name": "session.stint.lap",
+  "since": "0.6.0",
+  "type": "uint32",
+  "unit": "count",
+  "format": "0"
+ },
+ "St": {
+  "name": "session.stint.time",
+  "since": "0.6.0",
+  "type": "uint32",
+  "unit": "millisecond",
+  "format": "0"
  },
  "T": {
   "name": "vehicle.aids.traction_control_level",
-  "since": "0.1.1"
+  "since": "0.1.1",
+  "type": "int32",
+  "unit": "count",
+  "format": "0"
  },
  "TC": {
   "name": "vehicle.aids.traction_control_cut",
-  "since": "0.3.0"
+  "since": "0.3.0",
+  "type": "int32",
+  "unit": "count",
+  "format": "0"
  },
  "TD": {
   "name": "track.distance_remaining",
-  "since": "0.5.0"
+  "since": "0.5.0",
+  "type": "uint32",
+  "unit": "meter",
+  "format": "0"
+ },
+ "TG": {
+  "name": "track.condition_level",
+  "since": "0.6.0",
+  "type": "uint32",
+  "unit": "position",
+  "format": "0"
  },
  "TK": {
   "name": "track.condition",
-  "since": "0.3.1"
+  "since": "0.3.1",
+  "type": "text",
+  "unit": "source"
  },
  "TL": {
   "name": "vehicle.lights.turn_left",
-  "since": "0.4.1"
+  "since": "0.4.1",
+  "type": "boolean",
+  "unit": "boolean"
  },
  "TR": {
   "name": "vehicle.lights.turn_right",
-  "since": "0.4.1"
+  "since": "0.4.1",
+  "type": "boolean",
+  "unit": "boolean"
+ },
+ "TY": {
+  "name": "tyre.compound",
+  "since": "0.6.0",
+  "type": "text",
+  "unit": "source"
+ },
+ "Td": {
+  "name": "environment.time_of_day",
+  "since": "0.6.0",
+  "type": "uint32",
+  "unit": "millisecond",
+  "format": "0"
+ },
+ "Up": {
+  "name": "units.pressure",
+  "since": "0.6.0",
+  "type": "uint32",
+  "unit": "code",
+  "format": "0",
+  "codes": {
+   "0": "kPa",
+   "1": "bar",
+   "2": "psi"
+  }
+ },
+ "Us": {
+  "name": "units.speed",
+  "since": "0.6.0",
+  "type": "uint32",
+  "unit": "code",
+  "format": "0",
+  "codes": {
+   "0": "km/h",
+   "1": "mph",
+   "2": "kn"
+  }
+ },
+ "Ut": {
+  "name": "units.temperature",
+  "since": "0.6.0",
+  "type": "uint32",
+  "unit": "code",
+  "format": "0",
+  "codes": {
+   "0": "°C",
+   "1": "°F",
+   "2": "K"
+  }
+ },
+ "Uv": {
+  "name": "units.volume",
+  "since": "0.6.0",
+  "type": "uint32",
+  "unit": "code",
+  "format": "0",
+  "codes": {
+   "0": "L",
+   "1": "gal"
+  }
  },
  "VE": {
   "name": "vehicle.energy.virtual",
-  "since": "0.3.0"
+  "since": "0.3.0",
+  "type": "float32",
+  "unit": "percent",
+  "format": "0.#"
+ },
+ "VL": {
+  "name": "vehicle.energy.virtual_last_lap",
+  "since": "0.6.0",
+  "type": "float32",
+  "unit": "percent",
+  "format": "0.##"
  },
  "W1": {
   "name": "environment.rain_forecast_10",
-  "since": "0.4.1"
+  "since": "0.4.1",
+  "type": "float32",
+  "unit": "percent",
+  "format": "0.###"
  },
  "W3": {
   "name": "environment.rain_forecast_30",
-  "since": "0.4.1"
+  "since": "0.4.1",
+  "type": "float32",
+  "unit": "percent",
+  "format": "0.###"
  },
  "WP": {
   "name": "vehicle.wiper_level",
-  "since": "0.4.1"
+  "since": "0.4.1",
+  "type": "uint32",
+  "unit": "position",
+  "format": "0",
+  "codes": {
+   "0": "Off",
+   "1": "Slow",
+   "2": "Medium",
+   "3": "Fast"
+  }
+ },
+ "WX": {
+  "name": "environment.weather_code",
+  "since": "0.6.0",
+  "type": "uint32",
+  "unit": "position",
+  "format": "0"
+ },
+ "X1": {
+  "name": "environment.weather_code_10",
+  "since": "0.6.0",
+  "type": "uint32",
+  "unit": "position",
+  "format": "0",
+  "codes": {
+   "0": "Dry",
+   "1": "Dry",
+   "2": "Drizzle",
+   "3": "Light rain",
+   "4": "Medium rain",
+   "5": "Heavy rain",
+   "6": "Thunderstorm",
+   "7": "Dry",
+   "8": "Dry",
+   "9": "Dry",
+   "10": "Dry"
+  }
+ },
+ "X3": {
+  "name": "environment.weather_code_30",
+  "since": "0.6.0",
+  "type": "uint32",
+  "unit": "position",
+  "format": "0",
+  "codes": {
+   "0": "Dry",
+   "1": "Dry",
+   "2": "Drizzle",
+   "3": "Light rain",
+   "4": "Medium rain",
+   "5": "Heavy rain",
+   "6": "Thunderstorm",
+   "7": "Dry",
+   "8": "Dry",
+   "9": "Dry",
+   "10": "Dry"
+  }
+ },
+ "Y1": {
+  "name": "session.standings.table_1",
+  "since": "0.6.0",
+  "type": "text",
+  "unit": "source"
+ },
+ "Y2": {
+  "name": "session.standings.table_2",
+  "since": "0.6.0",
+  "type": "text",
+  "unit": "source"
+ },
+ "Y3": {
+  "name": "session.standings.table_3",
+  "since": "0.6.0",
+  "type": "text",
+  "unit": "source"
+ },
+ "Y4": {
+  "name": "session.standings.table_4",
+  "since": "0.6.0",
+  "type": "text",
+  "unit": "source"
+ },
+ "Y5": {
+  "name": "session.standings.table_5",
+  "since": "0.6.0",
+  "type": "text",
+  "unit": "source"
+ },
+ "Y6": {
+  "name": "session.standings.table_6",
+  "since": "0.6.0",
+  "type": "text",
+  "unit": "source"
+ },
+ "Y7": {
+  "name": "session.standings.table_7",
+  "since": "0.6.0",
+  "type": "text",
+  "unit": "source"
+ },
+ "Y8": {
+  "name": "session.standings.table_8",
+  "since": "0.6.0",
+  "type": "text",
+  "unit": "source"
+ },
+ "Y9": {
+  "name": "session.standings.table_9",
+  "since": "0.6.0",
+  "type": "text",
+  "unit": "source"
+ },
+ "YA": {
+  "name": "session.standings.table_10",
+  "since": "0.6.0",
+  "type": "text",
+  "unit": "source"
+ },
+ "YB": {
+  "name": "session.standings.table_11",
+  "since": "0.6.0",
+  "type": "text",
+  "unit": "source"
+ },
+ "Z1": {
+  "name": "session.standings.leader_row",
+  "since": "0.6.0",
+  "type": "text",
+  "unit": "source"
+ },
+ "Z2": {
+  "name": "session.standings.ahead_row",
+  "since": "0.6.0",
+  "type": "text",
+  "unit": "source"
+ },
+ "Z3": {
+  "name": "session.standings.player_row",
+  "since": "0.6.0",
+  "type": "text",
+  "unit": "source"
+ },
+ "Z4": {
+  "name": "session.standings.behind_row",
+  "since": "0.6.0",
+  "type": "text",
+  "unit": "source"
+ },
+ "Z5": {
+  "name": "session.class_standings.leader_row",
+  "since": "0.6.0",
+  "type": "text",
+  "unit": "source"
+ },
+ "Z6": {
+  "name": "session.class_standings.ahead_row",
+  "since": "0.6.0",
+  "type": "text",
+  "unit": "source"
+ },
+ "Z7": {
+  "name": "session.class_standings.player_row",
+  "since": "0.6.0",
+  "type": "text",
+  "unit": "source"
+ },
+ "Z8": {
+  "name": "session.class_standings.behind_row",
+  "since": "0.6.0",
+  "type": "text",
+  "unit": "source"
  }
 }

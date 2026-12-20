@@ -3,7 +3,6 @@
 #include "control_plan.hpp"
 #include "control_state.hpp"
 #include "controls.hpp"
-#include "logger.hpp"
 #include "screen_loop.hpp"
 #include "value_conditions.hpp"
 
@@ -154,9 +153,7 @@ void Controls::store_brightness(const std::uint64_t now_us, const bool force) {
     return;
   }
   state_->save_due_us = 0;
-  if (!settings_->save_settings({.display_brightness = state_->display_percent})) {
-    log::warn(kTag, "Display brightness could not be stored");
-  }
+  settings_.store_display_percent(state_->display_percent, settings_.context);
 }
 
 }

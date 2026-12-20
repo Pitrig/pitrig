@@ -5,7 +5,7 @@ from typing import Any
 
 from pathlib import Path
 
-from . import RELEASED_IDS_SOURCE, SIMHUB_MAPPINGS_SOURCE, SOURCE, V1_MAPPINGS_SOURCE, V1_SOURCE
+from . import SIMHUB_MAPPINGS_SOURCE, SOURCE, V1_MAPPINGS_SOURCE, V1_SOURCE
 from .labels import validate_labels
 from .constants import UNSIGNED_UNAVAILABLE, VALID_RATES, WHEEL_LABELS
 from .errors import fail
@@ -21,6 +21,7 @@ from .validate import (
 )
 from .titles import validate_titles
 from .derived import validate_derived
+from .released import validate_released_identifiers
 
 
 def load_catalog() -> tuple[dict[str, Any], list[dict[str, str]]]:
@@ -81,25 +82,6 @@ def read_catalog(source: Path) -> tuple[dict[str, Any], list[dict[str, str]]]:
     document["_all"] = fields
     document["_sent"] = sent
     return document, sent
-
-
-def validate_released_identifiers(
-    fields: list[dict[str, Any]], v1_fields: list[dict[str, Any]]
-) -> None:
-    released = json.loads(RELEASED_IDS_SOURCE.read_text(encoding="utf-8"))
-    current = {field["wire_id"]: field for field in fields}
-    served_to_v1 = {field["wire_id"]: field["name"] for field in v1_fields}
-    for identifier, entry in released.items():
-        if served_to_v1.get(identifier) != entry["name"]:
-            fail(f"wire id {identifier} was released for {entry['name']}, which the v1 catalog must keep")
-        field = current.get(identifier)
-        if field is None:
-            continue
-        if entry["name"] not in (field["name"], field.get("released_as")):
-            fail(f"wire id {identifier} was released for {entry['name']} and now names {field['name']}")
-    for field in fields:
-        if "released_as" in field and released.get(field["wire_id"], {}).get("name") != field["released_as"]:
-            fail(f"{field['name']} names {field['released_as']} as its released name, which its wire id never had")
 
 
 def load_v1_mappings(document: dict[str, Any]) -> dict[str, dict[str, Any]]:

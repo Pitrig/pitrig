@@ -84,7 +84,7 @@ export function snapMode(event: { metaKey: boolean; ctrlKey: boolean }): SnapMod
   return event.metaKey || event.ctrlKey ? 'none' : 'all'
 }
 
-export const MINIMUM_DRAWN_PX = 4
+const MINIMUM_DRAWN_PX = 4
 
 const MINIMUM_DRAWN_SIZE: Partial<
   Record<Exclude<CanvasTool, 'select'>, { width: number; height: number }>

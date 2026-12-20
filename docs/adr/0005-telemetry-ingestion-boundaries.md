@@ -1,5 +1,9 @@
 # ADR 0005: Telemetry Ingestion Boundaries
 
+Status: Accepted. Amended by
+[ADR 0051](0051-field-table-in-the-configuration.md): the firmware knows wire
+ids and the field tables the documents carry, not field names.
+
 ## Context
 
 Pitrig needs to receive telemetry from SimHub over a board-appropriate
@@ -16,28 +20,36 @@ Use the following ingestion and consumption boundaries:
 Transport -> Protocol -> TelemetryProvider -> TelemetryState
                         TelemetryRegistry
                                 |
-                     startup binding to handles
+             binding to handles at startup and on APPLY
                                 |
                      Modules and platform widgets
 ```
 
-The immutable telemetry registry owns canonical field metadata: protocol-neutral
-name, value type, and runtime slot. The checked-in
-`telemetry/telemetry_catalog.json` manifest is the source of truth for this
-bounded catalog. Generated firmware, SimHub protocol, the plugin's field table,
-the configurator's data and the documentation must agree with that manifest.
-The catalog contains 330 fields and reserves at most 350 runtime slots. Generic
-SimHub property mappings live in the separate source-specific
-`telemetry/simhub_generic_mappings.json` manifest.
+The checked-in `telemetry/telemetry_catalog.json` manifest is the source of
+truth for field names, value types and wire ids. The plugin's field table, the
+configurator's data, the documentation and the firmware's ten system fields are
+generated from it and must agree with it. The catalog contains 334 fields and
+allows at most 350. Generic SimHub property mappings live in the separate
+source-specific `telemetry/simhub_generic_mappings.json` manifest.
 
-Resolving a name returns a handle containing the slot and type. Names are
-resolved only during startup; handles remain valid for the firmware lifetime
-and are never persisted. Supported value types are bounded source text,
-unsigned and signed 32-bit integers, 32-bit floating point, and boolean.
+The firmware knows no field names. Its telemetry registry is built from the
+field tables the stored `dashboard` and `modules` documents carry: each entry
+gives a wire id a runtime slot and a value type. The ten system fields the
+firmware reads itself keep a permanent slot, so the registry holds at most 330
+slots: 320 for the documents' tables and the ten system fields.
 
-Transports deliver raw bytes and know no telemetry semantics. A protocol binds
-its source identifiers to canonical handles during construction, then decodes
-raw data into one-field typed `TelemetryUpdate` values. It does not know the
+Resolving a wire id returns a handle containing the slot, the type and a
+generation. Handles are never persisted. An `APPLY` keeps the slot of every
+field the old and the new tables define the same way: the same type and, for a
+derived field, the same rule, argument and source. A derived field keeps its
+slot only while its source keeps its own. Any other field takes a slot with a
+new generation, so a stale handle reads unavailable. Supported value types are
+bounded source text, unsigned and signed 32-bit integers, 32-bit floating point,
+and boolean.
+
+Transports deliver raw bytes and know no telemetry semantics. A protocol
+resolves the wire id of each line it receives, a binary search of the published
+table, then decodes raw data into one-field typed `TelemetryUpdate` values. It does not know the
 state service or Event Bus.
 
 `TelemetryProvider` commits updates through the telemetry state service and
@@ -60,19 +72,23 @@ for a writer; writers, the transport tasks, serialise among themselves and
 bump the slot's sequence around each change, so a reader that raced a change
 simply copies again.
 
-Modules receive typed handles from startup composition. Widget binding resolves
-configured canonical names to handles before creating LVGL objects. Widgets
-store handles and never know source identifiers, SimHub, or canonical names.
+Modules receive typed handles from composition, at startup or on an `APPLY`.
+Widget binding resolves the configured wire ids to handles before creating LVGL
+objects. Widgets store handles and never know source identifiers, SimHub, or
+field names.
 
 ## Consequences
 
 - Transports and protocols remain replaceable independently.
 - Adding a new source requires identifier-to-canonical-handle bindings, not
   changes to widgets or domain modules.
-- Name lookup, binding validation, and type validation happen during startup.
+- Binding and type validation happen when a document is applied. The update
+  path's only lookup is the protocol resolving a line's wire id: the ten system
+  keys, then a binary search of at most 320 entries.
 - Update and rendering paths use fixed storage without runtime allocation.
-- The field catalog can grow only within its explicit static limit; changing
-  the limit requires an intentional RAM-budget review.
+- The catalog grows without a firmware release. A board gives slots to at
+  most 320 fields of its documents; changing that bound requires an intentional
+  RAM-budget review.
 - Catalog edits are generated and validated with
   `python3 -m tools.codegen.telemetry_catalog --check`.
 - Events are not limited by a 32-bit field mask.

@@ -1,11 +1,4 @@
 #!/usr/bin/env python3
-"""Choose which serial port to flash or monitor, from the ports actually present.
-
-The chosen device goes to stdout and everything else to stderr, so a task can
-capture it with $(...). macOS numbers usbmodem ports by which USB socket the
-board is in, so a remembered name goes stale as soon as the cable moves; asking
-is the only thing that stays correct.
-"""
 
 from __future__ import annotations
 

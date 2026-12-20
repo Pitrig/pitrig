@@ -9,14 +9,22 @@ namespace Pitrig.SimHub
     {
         private static readonly char[] Invalid = Path.GetInvalidFileNameChars();
 
-        private TrackIdentity(string game, string id, string name, string code, string configuration, double? length)
+        private readonly string trackId;
+        private readonly string trackConfig;
+        private readonly double trackLength;
+
+        private TrackIdentity(string game, string id, StatusDataBase status, double? length)
         {
             Game = game;
             Id = id;
-            Name = name;
-            Code = code;
-            Configuration = configuration;
+            Name = status.TrackName;
+            Code = status.TrackCode;
+            Configuration = Blank(status.TrackConfig);
             LengthMeters = length;
+            Key = game + "|" + id + "|" + Configuration;
+            trackId = status.TrackId;
+            trackConfig = status.TrackConfig;
+            trackLength = status.TrackLength;
         }
 
         public string Game { get; }
@@ -31,18 +39,26 @@ namespace Pitrig.SimHub
 
         public double? LengthMeters { get; }
 
-        public string Key => Game + "|" + Id + "|" + Configuration;
+        public string Key { get; }
 
         public string FileName => new string((Id + (string.IsNullOrEmpty(Configuration) ? "" : "-" + Configuration))
             .Select(character => Invalid.Contains(character) ? '_' : character).ToArray());
 
-        public static TrackIdentity Of(string game, StatusDataBase status)
+        public static TrackIdentity Of(string game, StatusDataBase status, TrackIdentity previous)
         {
+            if (previous != null && previous.ReadFrom(game, status)) return previous;
             if (status == null || string.IsNullOrWhiteSpace(game)) return null;
             var id = First(status.TrackId, status.TrackCode, status.TrackName);
             if (id == null) return null;
             var length = status.TrackLength > 0 ? status.TrackLength : (double?)null;
-            return new TrackIdentity(game, id, status.TrackName, status.TrackCode, Blank(status.TrackConfig), length);
+            return new TrackIdentity(game, id, status, length);
+        }
+
+        private bool ReadFrom(string game, StatusDataBase status)
+        {
+            return status != null && game == Game && status.TrackId == trackId && status.TrackCode == Code &&
+                   status.TrackName == Name && status.TrackConfig == trackConfig &&
+                   status.TrackLength.Equals(trackLength);
         }
 
         public bool Matches(string name, string configuration)
@@ -54,11 +70,6 @@ namespace Pitrig.SimHub
         public bool NamedIn(string fileName)
         {
             return Contains(fileName, Id) || Contains(fileName, Name) || Contains(fileName, Code);
-        }
-
-        public double[] MapPoint(double x, double z)
-        {
-            return new[] { x, z };
         }
 
         private static bool Same(string left, string right)

@@ -23,20 +23,21 @@ Remove dashboard regions from the persisted configuration and runtime
 composition. Do not persist region identifiers, anchors, or anchor-relative
 offsets.
 
-Every configured widget uses absolute `x`, `y`, `width`, and `height` values in
-the logical display coordinate space reported by the immutable board
-descriptor. The display screen is the only configuration coordinate space.
-The dashboard may additionally define one opaque `background_color`; when it
-is absent the screen remains black.
+Every configured widget uses literal `x`, `y`, `width`, and `height` values in
+the coordinate space of what holds it: its screen, sized by the logical display
+the immutable board descriptor reports (ADR 0014), or a container shape or slot
+page, whose box it is placed inside (ADR 0021). Each screen may define one
+opaque `background_color`; when it is absent the screen remains black.
 
 Each widget may define a signed 16-bit `z_index`; larger values render above
 smaller values. The default is zero. Equal values retain stable authored order.
 The configurator preview uses the same ordering rule as LVGL. Widget presence in
 the sparse configuration controls whether a widget is created.
 
-Value bindings remain bounded canonical telemetry fields. A startup-only binder
-resolves and type-checks bindings and modifier pipelines before LVGL objects are
-created; periodic update paths keep using only bound read callbacks.
+Value bindings remain bounded canonical telemetry fields. A binder resolves and
+type-checks bindings and modifier pipelines when the dashboard is composed or
+rebuilt ([ADR 0016](0016-runtime-configuration-ownership.md)), before LVGL
+objects are created; periodic update paths keep using only bound read callbacks.
 
 ## Consequences
 

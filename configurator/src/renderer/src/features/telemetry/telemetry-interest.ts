@@ -12,7 +12,8 @@ import { BUTTON_TEXT_LIMIT, type ButtonAction } from '@shared/telemetry-bridge'
 import { describeBindings } from '@/features/controls/action-rows'
 import { blocksOf } from '@/features/controls/blocks'
 import { useInputTester } from '@/features/controls/input-tester'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useConnectionStore } from '@/features/device/connection-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 import { telemetryBridge } from './bridge-store'
 
 const CONTROLS_TEXT_DELAY_MS = 300
@@ -57,9 +58,9 @@ export function useCatalogInterest(): void {
 }
 
 export function useTelemetryInterest(): void {
-  const draft = useDeviceStore((state) => state.draft)
-  const running = useDeviceStore((state) => state.runningConfiguration)
-  const newer = useDeviceStore((state) => (state.session?.newerDocuments.length ?? 0) > 0)
+  const draft = useDraftStore((state) => state.draft)
+  const running = useDraftStore((state) => state.runningConfiguration)
+  const newer = useConnectionStore((state) => (state.session?.newerDocuments.length ?? 0) > 0)
   const all = useCatalogWatchers((state) => state.count > 0)
   const inputs = useInputTester((state) => state.watchers > 0)
   const draftKey = useMemo(() => bindingKey(telemetryBindings(draft)), [draft])

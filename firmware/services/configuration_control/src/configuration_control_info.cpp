@@ -1,4 +1,5 @@
 #include <cstddef>
+#include <cstdint>
 #include <cstdio>
 #include <string_view>
 
@@ -6,9 +7,19 @@
 #include "configuration_control.hpp"
 #include "control_protocol_generated.hpp"
 #include "esp_app_desc.h"
+#include "esp_heap_caps.h"
+#include "esp_random.h"
 #include "transport.hpp"
 
 namespace pitrig::configuration {
+namespace {
+
+std::uint32_t boot_identity() {
+  static const std::uint32_t identity = esp_random();
+  return identity;
+}
+
+}
 
 void ConfigurationControl::send_info() {
   const ConfigurationStatus status = service_->status();
@@ -41,11 +52,35 @@ void ConfigurationControl::send_info() {
     }
     written += field;
   }
+  written = append_boot_fields(written, health.safe_mode);
   if (written > 0 && static_cast<std::size_t>(written) + 1U < io_buffer_.size()) {
     io_buffer_[static_cast<std::size_t>(written)] = '\n';
     (void)write_reply(
         std::span<const std::uint8_t>(io_buffer_.data(), static_cast<std::size_t>(written) + 1U));
   }
+}
+
+int ConfigurationControl::append_boot_fields(const int written, const bool safe_mode) {
+  if (written <= 0) {
+    return written;
+  }
+  char* const out = reinterpret_cast<char*>(io_buffer_.data()) + written;
+  const std::size_t room = io_buffer_.size() - static_cast<std::size_t>(written);
+  const bool composed =
+      composed_ != nullptr && (xEventGroupGetBits(composed_) & kComposedBit) != 0;
+  const bool settled = composed && !safe_mode && heap_caps_get_total_size(MALLOC_CAP_SPIRAM) > 0;
+  const int field =
+      settled
+          ? std::snprintf(
+                out, room,
+                ",psram_free=%lu,psram_largest=%lu,font_memory=%lu,image_memory=%lu,boot=%08lx",
+                static_cast<unsigned long>(heap_caps_get_free_size(MALLOC_CAP_SPIRAM)),
+                static_cast<unsigned long>(heap_caps_get_largest_free_block(MALLOC_CAP_SPIRAM)),
+                static_cast<unsigned long>(font_memory_.load(std::memory_order_relaxed)),
+                static_cast<unsigned long>(image_memory_.load(std::memory_order_relaxed)),
+                static_cast<unsigned long>(boot_identity()))
+          : std::snprintf(out, room, ",boot=%08lx", static_cast<unsigned long>(boot_identity()));
+  return field > 0 && static_cast<std::size_t>(field) < room ? written + field : 0;
 }
 
 }

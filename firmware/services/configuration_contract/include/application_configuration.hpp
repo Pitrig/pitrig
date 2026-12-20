@@ -18,8 +18,6 @@ template <std::size_t Capacity>
   return {text.data(), length};
 }
 
-inline constexpr std::size_t kMaximumSurfaces = kMaximumScreens + kMaximumSharedLayers;
-
 [[nodiscard]] constexpr std::uint32_t color_rgb(const std::uint32_t color) {
   return color & 0x00FF'FFFFU;
 }
@@ -254,7 +252,7 @@ struct ValidationContext {
   LedValidationProfile led{};
   int uart_tx_pin{};
   int uart_rx_pin{};
-  std::uint8_t uart_port_count{3};
+  std::uint8_t uart_port_count{};
   bool uart_supported{};
   bool native_usb_cdc_supported{};
   TelemetryTransportId default_transport{TelemetryTransportId::native_usb_cdc};

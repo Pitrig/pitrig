@@ -11,20 +11,22 @@ repeated here.
 
 ### 1. Widget types
 
-Missing: tables. The track map needed no new kind of payload: the plugin
-repeats the outline as pieces of one text field and packs every car's place on
-the lap into four ([ADR 0043](adr/0043-track-map.md)).
+Tables have the `table` widget ([ADR 0050](adr/0050-table-widget.md)), and the
+track map needed no new kind of payload: the plugin repeats the outline as
+pieces of one text field and packs every car's place on the lap into four
+([ADR 0043](adr/0043-track-map.md)).
 
 Every type needs an LVGL implementation, a compile-time descriptor per
 [ADR 0015](adr/0015-widget-descriptors.md) and an entry in the schema. That is
 firmware work; the configurator follows the generated contract.
 
-A table does not wait on a widget, though: `<id>;<value>` addresses one scalar,
-so there is nothing for it to iterate. A runtime
-repeater is refused — it costs the per-instance lifecycle ADR 0015 deliberately
-does not have. What replaces it is a bounded relative: N cars ahead and N behind
-plus the leader, as flat fields the plugin sorts, leaving protocol, pools and
-read path untouched. A twenty-car tower is the price. Roadmap Phase 7.
+Neither the table nor the track map needed a list on the link: `<id>;<value>`
+addresses one scalar, so a table's rows are up to twelve packed text fields the
+plugin sorts and fills. A runtime repeater, one row copied for every car in the
+session, stays refused: widget instances follow the dashboard document and
+change only when one is applied (ADR 0015), and a repeater would create and
+remove them from telemetry during a race, for content read on a straight. A
+twenty-car tower is the price.
 
 ### 2. Formulas and expressions over telemetry
 
@@ -62,27 +64,28 @@ meant for small ones.
 ### 4. Multiple screens and navigation
 
 Up to four screens, swiped between and reachable by a tap
-([ADR 0020](adr/0020-screen-navigation.md)). Two constraints on it are worth
-stating: **the T-Display-S3 has no digitizer**, so on that board a second screen
-is authored, validated and never reachable; and buttons and encoders are still
-owed on every board ([ADR 0019](adr/0019-input-interface-and-touch.md)).
+([ADR 0020](adr/0020-screen-navigation.md)), and moved by buttons and game
+events ([ADR 0038](adr/0038-pc-buttons-drive-the-board.md)): a logical button —
+a PC input the plugin forwards, or a key on the board itself — brings a screen or
+a slot page forward, and the rules of `dashboard.controls` bring a screen forward
+while a game event or a silent link holds. So the T-Display-S3, which has no
+digitizer, reaches its second screen through its two keys or a PC button.
+Buttons and encoders wired to a board are still owed
+([ADR 0019](adr/0019-input-interface-and-touch.md)).
 
 A dashboard says whether a move between screens slides or lands in one frame;
 which of the two it is is the whole of the authored transition.
 
-Missing: a per-screen or per-move transition, a duration for it, vertical
-navigation, and switching a screen from telemetry. The last of those is the one
-that matters most: a slot page can be raised by a condition and a screen cannot,
-so a single document covering several cars is authored around slots instead.
+Missing: a per-screen or per-move transition, a duration for it, and vertical
+navigation.
 
-Buttons, switches and encoders stop being owed and become planned, and a button
-and a slider drawn on the glass join them: a board is a controller as well as a
-display, and the sim is meant to see it as a plain USB gamepad. That puts GPIO,
-the bus service and the generalisation of `interfaces/input` on the critical
-path, and gives the 32-button HID descriptor ADR 0029 already spent flash on
-something to send. It also gives the T-Display-S3 a way to reach its second
-screen. Nothing analog is planned — no potentiometers, no pedal or handbrake
-axes — so a control is a button, a switch, an encoder, or a touch widget.
+Buttons, switches and encoders wired to a board, and a button and a slider drawn
+on the glass, are planned: a board is a controller as well as a display, and the
+sim is meant to see it as a plain USB gamepad. That puts GPIO, the bus service
+and the generalisation of `interfaces/input` on the critical path; the 32-button
+HID descriptor of ADR 0029 already sends a board's own keys. Nothing analog is
+planned — no potentiometers, no pedal or handbrake axes — so a control is a
+button, a switch, an encoder, or a touch widget.
 
 ### 5. Graphical assets
 
@@ -138,8 +141,8 @@ own placeholder, exactly as the board does before its first telemetry line; an
 value. That is a state the dashboard really has rather than a stand-in for one,
 and it is the state a hiding rule exists for. What it costs is that
 conditional rules and the colour ramp cannot be seen reacting: no reading means
-no rule matches, so the canvas shows the authored appearance, a graph shows the
-frame and one baseline per trace, and an indicator shows its unlit lamps.
+no rule matches, so the canvas shows the authored appearance and an indicator
+shows its unlit lamps.
 Inventing a value silently would be worse — a signal the game never sent, judged
 as though it had.
 
@@ -150,9 +153,13 @@ and antialiases differently from LVGL's TinyTTF, so the preview matches the
 board's layout rather than its pixels — and an *imported* face or an image
 uploaded on another machine, which fall back to a stand-in face and a named box.
 
-Two gaps remain against a running board even with the stream: `dashboard.smoothing`
-and the track map's cars glide between packets on the device while the canvas steps, and
-`session.lap.current_time` is extrapolated on the device and only sampled here.
+Three gaps remain against a running board even with the stream:
+`dashboard.smoothing` and the track map's cars glide between packets on the device
+while the canvas steps; `session.lap.current_time` is extrapolated on the device and
+only sampled here; and a graph plots no data on the canvas, only its frame and one
+faint line per trace at a fixed height, whatever its range, `point_count`,
+`sample_interval_ms`, `sweep` and the stream, while the board plots each trace's
+history.
 
 Missing, and much cheaper than the bridge was: a value the author sets by hand on
 any source, held until it is cleared and overridden by the stream when one
@@ -192,8 +199,9 @@ so a widget reports the size it needs instead.
 
 Transparency is in the colour, as SimHub writes it: `#AARRGGBB`, alpha first.
 The board keeps 255 minus alpha in the top byte, so `#RRGGBB` stays solid and
-only a fully clear white meets the `kTransparentColor` sentinel, which draws
-the same nothing. The graph's raster and a track map's background stay solid.
+only a fully clear white meets the `kTransparentColor` sentinel, which reads as
+"not set" ([ADR 0017](adr/0017-conditional-widget-styling.md)). The graph's
+raster and a track map's background stay solid.
 
 The bounded caps — per widget type, per source list, per modifier list, per
 string — are embedded-system limits rather than unfinished work. Their values
@@ -208,12 +216,12 @@ and reading `render_us` back over `@PR:DIAG`.
 
 The remaining items are tracked in [roadmap.md](roadmap.md). The order worth
 doing them in: the bounded value nodes first, which more remaining items wait on
-than any other; then transparency and repeated structures; then images that survive a move
-together with reflow in the transfer; and last the table, which needs firmware
-work and the plugin frame of Phase 7.
+than any other; then repeated structures; and last images that
+survive a move together with reflow in the transfer.
 
 This document covers the editor. The wider comparison — what SimHub is besides
 Dash Studio, and what it feeds a dashboard with — is not a parity list, because
 the answer is not to copy it: the source becomes a first-party plugin, opponents
-arrive as a bounded relative rather than a table, and haptics, motion and
-ShakeIt stay on the PC. Those are roadmap Phase 7 and Phase 8.
+arrive as bounded rows the plugin sorts rather than a list of every car, and
+haptics, motion and ShakeIt stay on the PC. Those are roadmap Phase 7 and
+Phase 8.

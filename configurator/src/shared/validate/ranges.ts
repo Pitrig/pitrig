@@ -1,4 +1,4 @@
-import { FIELD_RANGES, WIDGET_TYPES, type FieldRange } from '../configuration-schema'
+import { FIELD_RANGES, type FieldRange } from '../configuration-schema'
 import { pagesOf, surfacesOf, widgetsOf, type WidgetParent } from '../configuration-access'
 import type { ApplicationConfiguration, WidgetConfiguration } from '../configuration-schema'
 import { t } from '../ui-text'
@@ -7,40 +7,8 @@ import { widgetLabel } from './values'
 const SLOT_PAGE_RANGES = 'SlotPageConfiguration'
 const WIDGET_CONDITION_RANGES = 'WidgetCondition'
 
-const INT16 = { minimum: -32768, maximum: 32767 }
-const INT32 = { minimum: -2147483648, maximum: 2147483647 }
-const UINT8 = { minimum: 0, maximum: 255 }
-const UINT16 = { minimum: 0, maximum: 65535 }
-
-const FRAME_STORAGE: readonly FieldRange[] = [
-  { key: 'placement.x', ...INT32 },
-  { key: 'placement.y', ...INT32 },
-  { key: 'placement.width', ...INT32 },
-  { key: 'placement.height', ...INT32 },
-  { key: 'z_index', ...INT16 },
-  { key: 'padding.left', ...UINT16 },
-  { key: 'padding.top', ...UINT16 },
-  { key: 'padding.right', ...UINT16 },
-  { key: 'padding.bottom', ...UINT16 },
-  { key: 'background_inset_px', ...UINT16 },
-  { key: 'title.offset_x_px', ...INT16 },
-  { key: 'title.offset_y_px', ...INT16 }
-]
-
-const OWNER_STORAGE: Record<string, readonly FieldRange[]> = {
-  indicator: [
-    { key: 'segment_gap_px', ...UINT16 },
-    { key: 'segment_radius_px', ...UINT16 }
-  ],
-  image: [{ key: 'recolor_opa', ...UINT8 }]
-}
-
 function rangesOf(owner: string): readonly FieldRange[] {
-  return [
-    ...(FIELD_RANGES[owner] ?? []),
-    ...(WIDGET_TYPES.includes(owner) ? FRAME_STORAGE : []),
-    ...(OWNER_STORAGE[owner] ?? [])
-  ]
+  return FIELD_RANGES[owner] ?? []
 }
 
 function read(source: unknown, key: string): unknown {

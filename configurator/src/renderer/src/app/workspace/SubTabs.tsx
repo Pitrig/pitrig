@@ -54,7 +54,12 @@ export function SubTabs<Id extends string>({
   }
 
   return (
-    <div className="flex h-11 flex-none items-center gap-4 border-b px-3">
+    <div
+      className={cn(
+        'flex h-11 flex-none items-center gap-4 border-b px-3',
+        actions && '@container/toolbar'
+      )}
+    >
       <div
         aria-label={label}
         className="flex flex-none items-center gap-1"
@@ -75,7 +80,7 @@ export function SubTabs<Id extends string>({
               aria-selected={active}
               tabIndex={active ? 0 : -1}
               className={cn(
-                'flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-colors',
+                'flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-colors @max-[60rem]/toolbar:px-2',
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary',
                 active
                   ? 'bg-muted text-foreground'
@@ -83,7 +88,7 @@ export function SubTabs<Id extends string>({
               )}
               onClick={() => onChange(tab.id)}
             >
-              {tab.icon ? <tab.icon aria-hidden="true" className="size-3.5" /> : null}
+              {tab.icon ? <tab.icon aria-hidden="true" className="size-3.5 @max-[60rem]/toolbar:hidden" /> : null}
               <span>{tab.label}</span>
               {tab.badge}
             </button>

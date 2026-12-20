@@ -8,7 +8,8 @@ idf_component_register(
        "src/screens_overflow.cpp"
        "src/screens_z_order.cpp"
   INCLUDE_DIRS "include"
-  PRIV_REQUIRES configuration_contract controls dashboard display esp_lvgl_port event_bus
+  REQUIRES display
+  PRIV_REQUIRES configuration_contract controls dashboard esp_lvgl_port event_bus
                 font_assets image_assets logger lvgl__lvgl module_composition
                 overlays pitrig_config telemetry track_map)
 

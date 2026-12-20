@@ -43,15 +43,14 @@ pass decides the appearance. A rule may set the value colour, the background
 colour, the border colour, the caption colour, visibility, and a blink period.
 The caption colour came later, as an optional field a stored document does not
 carry, so the schema version did not move. Because the
-transparent sentinel already means "unset" for a colour, a rule can change a
-background but not clear one; a widget that needs that starts transparent and
-lets a rule paint it.
+transparent sentinel already means "unset" for a colour, a rule cannot clear a
+background with it; it sets a fully clear colour instead, as below.
 
 No match is the authored style, and so is an unavailable or unparseable
 condition value. A widget therefore cannot latch a colour that the telemetry has
 left behind — pulling the cable returns the dashboard to how it was authored.
 
-Evaluation lives in `platform/dashboard/conditions`, which depends on the
+Evaluation lives in `services/value_conditions`, which depends on the
 configuration contract and telemetry types but not on LVGL: it maps a telemetry
 read to an optional number and resolves rules against a fallback style. The
 widget owns everything LVGL, applying only the properties that differ from what
@@ -131,11 +130,14 @@ refuses a gradient on a ring wider than the display. On the ESP32-P4 a gradient
 fill is refused by the PPA, so those widgets fall back to the software renderer
 — a performance note, not a correctness one.
 
-Opacity and rotation remain out of scope. Both were excluded by decision rather
-than deferred: opacity is not wanted, and packing it into the colour would make
-`#FFFFFFFF` indistinguishable from the transparent sentinel; rotation exists
-only for images and disables the P4 accelerator, so a rotated image is prepared
-as one.
+Opacity is in the colour, not a property: a colour may be `#AARRGGBB`, alpha
+first as SimHub writes it, and the board keeps 255 minus alpha in the top byte,
+so `#RRGGBB` stays solid and only a fully clear white, `#00FFFFFF`, meets the
+transparent sentinel. That one reads as "not set", so a rule that clears a
+colour uses another fully clear one, such as `#00000000`. The graph's raster and
+a track map's background stay solid. Rotation remains out of scope by decision
+rather than deferred: it exists only for images and disables the P4 accelerator,
+so a rotated image is prepared as one.
 
 ## Consequences
 
@@ -150,8 +152,9 @@ as one.
 - A held rule outlives the telemetry that raised it, so the dashboard can show
   an event that lasted a few milliseconds. It also means a widget can be showing
   a state the car is no longer in, bounded by the hold.
-- Gradients, rotation, opacity as a property, and animation curves remain out of
-  scope. Adding an effect means another cached property and another comparison
-  on every render.
+- Rotation, opacity as a separate property, and animation curves remain out of
+  scope.
+  Adding an effect means another cached property and another comparison on
+  every render.
 - A second widget type that wants rules reuses the resolver; only the LVGL
   application is widget-specific.

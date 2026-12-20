@@ -11,7 +11,7 @@ import {
 
 const MAXIMUM_HISTORY_ENTRIES = 100
 
-export interface DraftState {
+interface DraftState {
   draft?: DeviceConfiguration
   savedDraft?: DeviceConfiguration
   savedBoard?: DeviceConfiguration

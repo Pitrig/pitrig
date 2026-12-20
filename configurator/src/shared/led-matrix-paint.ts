@@ -11,7 +11,7 @@ import type {
   RgbColor
 } from './configuration-schema'
 
-export interface Panel {
+interface Panel {
   device: HardwareDeviceConfiguration
   frame: RgbColor[]
   area: LampArea

@@ -1,13 +1,9 @@
 #pragma once
 
-#include <atomic>
-#include <cstddef>
 #include <cstdint>
 #include <span>
 
 #include "esp_log.h"
-#include "freertos/FreeRTOS.h"
-#include "freertos/task.h"
 #include "pitrig_features.hpp"
 #include "transport.hpp"
 #if PITRIG_DEBUG
@@ -15,12 +11,6 @@
 #endif
 
 namespace pitrig::transport {
-
-void register_read_task(TaskHandle_t task);
-
-void unregister_read_task();
-
-void delete_read_task(TaskHandle_t& task);
 
 class LogSilencer final {
  public:
@@ -61,29 +51,19 @@ class ReadHandler final {
 
   [[nodiscard]] bool bound() const { return handler_ != nullptr; }
 
-  template <typename Instrumentation>
-  void dispatch(const std::span<const std::uint8_t> data, Instrumentation& instrumentation) const {
+  void dispatch(const std::span<const std::uint8_t> data) const {
     if (handler_ == nullptr) {
       return;
     }
-    const std::int64_t started_at_us = Instrumentation::handler_started();
+#if PITRIG_DEBUG
+    const instrumentation::HandlerTimer timer;
+#endif
     handler_(data, context_);
-    instrumentation.record_handler(started_at_us);
   }
 
  private:
   DataHandler handler_{};
   void* context_{};
 };
-
-#if !PITRIG_DEBUG
-class ReadInstrumentation final {
- public:
-  void reset() {}
-  void record_read(std::size_t) {}
-  [[nodiscard]] static std::int64_t handler_started() { return 0; }
-  void record_handler(std::int64_t) {}
-};
-#endif
 
 }

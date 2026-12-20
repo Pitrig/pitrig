@@ -1,7 +1,7 @@
 import { Pause, Play, RotateCcw } from 'lucide-react'
 
 import type { HardwareDeviceConfiguration } from '@shared/configuration-schema'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useConnectionStore } from '@/features/device/connection-store'
 import { t } from '@shared/ui-text'
 import { gearName, simulatedValue, type SimulatorControl } from './simulator-controls'
 import { followsSimHub, useSimulatorStore, type TelemetryState } from './simulator-store'
@@ -83,7 +83,7 @@ export function Simulator({
   const reset = useSimulatorStore((state) => state.reset)
   const onBoard = useSimulatorStore((state) => state.onBoard)
   const setOnBoard = useSimulatorStore((state) => state.setOnBoard)
-  const connected = useDeviceStore((state) => state.status === 'connected' && state.session !== undefined)
+  const connected = useConnectionStore((state) => state.status === 'connected' && state.session !== undefined)
   const live = telemetry !== 'none'
   const following = followsSimHub(source, telemetry)
   const shownOnBoard = !following && onBoard && connected

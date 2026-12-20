@@ -2,10 +2,12 @@ from __future__ import annotations
 
 from typing import Any
 
+from ..common import csharp_literal
 from .constants import UNAVAILABLE_OPERATORS
-from .errors import fail
 from .csharp_types import csharp_types
+from .csharp_values import csharp_value, flag_codes, flag_words, has_offsets, pascal, unit_table
 from .formats import csharp_steps, default_format
+from .implied import implied_fields
 
 CONVERSIONS = {
     "number": "Number",
@@ -15,17 +17,6 @@ CONVERSIONS = {
 }
 
 NEW_DATA_SEGMENT = ".GameData.NewData."
-
-
-def literal(value: str | None) -> str:
-    if value is None:
-        return "null"
-    escaped = value.replace("\\", "\\\\").replace('"', '\\"')
-    return f'"{escaped}"'
-
-
-def pascal(name: str) -> str:
-    return "".join(part.capitalize() for part in name.split("_"))
 
 
 def comparisons() -> list[str]:
@@ -48,26 +39,18 @@ def computations(*tables: dict[str, dict[str, Any]]) -> list[str]:
     return ["None", *sorted(names)]
 
 
-def csharp_value(value: Any) -> str:
-    if isinstance(value, bool):
-        return "true" if value else "false"
-    if isinstance(value, str):
-        return literal(value)
-    return f"{float(value)!r}"
-
-
 def game_source(game: str, source: dict[str, Any]) -> str:
     values = source.get("values")
     pairs = (
         "null"
         if values is None
         else "new object[] { "
-        + ", ".join(f"{literal(key)}, {csharp_value(value)}" for key, value in values.items())
+        + ", ".join(f"{csharp_literal(key)}, {csharp_value(value)}" for key, value in values.items())
         + " }"
     )
     parts = [
-        literal(game),
-        literal(source["property"]),
+        csharp_literal(game),
+        csharp_literal(source["property"]),
         repr(float(source.get("scale", 1))),
         pairs,
         csharp_value(source["default"]) if "default" in source else "null",
@@ -97,51 +80,28 @@ def entry(
     computed = mapping.get("computed")
     rule = mapping.get("unavailable_when")
     parts = [
-        literal(field["wire_id"]),
-        literal(field["name"]),
-        literal(name),
-        literal(None if name is None else property_fallback(name)),
+        csharp_literal(field["wire_id"]),
+        csharp_literal(field["name"]),
+        csharp_literal(name),
+        csharp_literal(None if name is None else property_fallback(name)),
         f"FieldComputation.{computed or 'None'}",
         f"FieldConversion.{CONVERSIONS[mapping.get('conversion', 'number')]}",
-        literal(default_format(mapping["format"]) if "format" in mapping else None),
+        csharp_literal(default_format(mapping["format"]) if "format" in mapping else None),
         repr(float(mapping.get("scale", 1))),
-        literal(mapping.get("fallback")),
+        csharp_literal(mapping.get("fallback")),
         f"FieldComparison.{pascal(rule['op']) if rule else 'None'}",
         repr(float(rule["value"] if rule else 0)),
         f"FieldRate.{field['rate'].capitalize()}",
         game_sources(mapping, games),
-        literal(mapping.get("unit_property")),
+        csharp_literal(mapping.get("unit_property")),
         f"{pascal(field['unit'])}Units" if "unit_factors" in mapping else "null",
         f"{pascal(field['unit'])}Offsets" if has_offsets(mapping.get("unit_factors")) else "null",
         csharp_steps(mapping.get("format", "")),
         f"FieldBoards.{boards}",
-        literal(v1_name),
+        csharp_literal(v1_name),
         provider_sources(mapping.get("teamlinq"), games),
     ]
     return f"            new TelemetryField({', '.join(parts)}),"
-
-
-def has_offsets(factors: dict[str, Any] | None) -> bool:
-    return factors is not None and any(isinstance(value, list) for value in factors.values())
-
-
-def dictionary(name: str, pairs: str) -> str:
-    return (
-        f"        public static readonly System.Collections.Generic.Dictionary<string, double> {name} =\n"
-        f"            new System.Collections.Generic.Dictionary<string, double> {{ {pairs} }};\n\n"
-    )
-
-
-def unit_table(unit: str, factors: dict[str, Any]) -> str:
-    def part(value: Any, index: int) -> float:
-        return float(value[index]) if isinstance(value, list) else float(value if index == 0 else 0)
-
-    scales = ", ".join(f"{{ {literal(name)}, {part(value, 0)!r} }}" for name, value in factors.items())
-    table = dictionary(f"{pascal(unit)}Units", scales)
-    if not has_offsets(factors):
-        return table
-    offsets = ", ".join(f"{{ {literal(name)}, {part(value, 1)!r} }}" for name, value in factors.items())
-    return table + dictionary(f"{pascal(unit)}Offsets", offsets)
 
 
 def comparable(mapping: dict[str, Any]) -> str:
@@ -149,15 +109,15 @@ def comparable(mapping: dict[str, Any]) -> str:
 
 
 def provider_source(source: dict[str, Any], games: dict[str, Any]) -> str:
-    names = ", ".join(literal(games[game_id]["simhub"]) for game_id in source.get("only", []))
+    names = ", ".join(csharp_literal(games[game_id]["simhub"]) for game_id in source.get("only", []))
     pairs = ", ".join(
         f"{float(key)!r}, {float(value)!r}" for key, value in source.get("values", {}).items()
     )
     parts = [
-        literal(source["property"]),
+        csharp_literal(source["property"]),
         repr(float(source.get("scale", 1))),
         "true" if source.get("signed") else "false",
-        literal(source.get("speed_unit")),
+        csharp_literal(source.get("speed_unit")),
         f"new[] {{ {names} }}" if names else "null",
         f"new object[] {{ {pairs} }}" if pairs else "null",
     ]
@@ -209,32 +169,13 @@ def board_entries(
     return lines, only_v1
 
 
-FLAG_COMPUTATION = "FlagPrimary"
-
-
-def flag_words(
-    fields: list[dict[str, str]],
-    mappings: dict[str, dict[str, Any]],
-    label_sets: dict[str, dict[str, str]],
-) -> dict[str, str]:
-    flagged = [field for field in fields if mappings[field["name"]].get("computed") == FLAG_COMPUTATION]
-    if len(flagged) != 1 or "labels" not in flagged[0]:
-        fail(f"exactly one field computed by {FLAG_COMPUTATION} names its label set")
-    words = label_sets[flagged[0]["labels"]]
-    if len({text.casefold() for text in words.values()}) != len(words):
-        fail(f"the {flagged[0]['labels']} label set repeats a word, which the plugin reads SimHub's Flag_Name by")
-    if words.get("0") is None:
-        fail(f"the {flagged[0]['labels']} label set names code 0, the plugin's answer for no flag")
-    return words
-
-
-def flag_codes(words: dict[str, str]) -> str:
-    pairs = ", ".join(f"{{ {literal(text)}, {code} }}" for code, text in words.items())
-    return (
-        "        public static readonly System.Collections.Generic.Dictionary<string, int> FlagCodes =\n"
-        "            new System.Collections.Generic.Dictionary<string, int>(System.StringComparer.OrdinalIgnoreCase)\n"
-        f"            {{ {pairs} }};\n\n"
-    )
+def released_implied(fields: list[dict[str, str]], v1_fields: list[dict[str, str]]) -> str:
+    released = {field["wire_id"]: field["name"] for field in v1_fields}
+    text = ""
+    for feature, members in implied_fields(fields).items():
+        names = ", ".join(csharp_literal(released[field["wire_id"]]) for field in members if field["wire_id"] in released)
+        text += f"        public static readonly string[] Implied{pascal(feature)} = {{ {names} }};\n\n"
+    return text
 
 
 def generate_csharp(
@@ -255,20 +196,30 @@ def generate_csharp(
     computation_names = ",\n        ".join(computations(mappings, only_v1))
     comparison_names = ",\n        ".join(comparisons())
     parameters = "".join(
-        f"        public const double Parameter{pascal(name)} = "
-        f"{float(parameter['default'])!r};\n\n"
+        f"        public const double Parameter{pascal(name)}{suffix} = "
+        f"{float(parameter[key])!r};\n\n"
         for name, parameter in profile["parameters"].items()
+        for suffix, key in (("", "default"), ("Minimum", "minimum"), ("Maximum", "maximum"))
+    )
+    games = "".join(
+        f"\n        public const string Game{pascal(game_id)} = {csharp_literal(game['simhub'])};\n"
+        for game_id, game in profile["games"].items()
+    )
+    game_labels = "".join(
+        f"            {{ {csharp_literal(game['simhub'])}, {csharp_literal(game['label'])} }},\n"
+        for game in profile["games"].values()
     )
     units = "".join(unit_table(unit, factors) for unit, factors in profile["local_units"].items())
     units += flag_codes(flag_words(fields, mappings, label_sets))
     types = csharp_types(computation_names, comparison_names)
+    implied = released_implied(fields, v1["fields"])
     return f"""// Generated by tools/codegen/telemetry_catalog. Do not edit.
 
 namespace Pitrig.SimHub
 {{
 {types}    internal static class TelemetryCatalog
     {{
-        public const string LinkMagic = {literal(link["magic"])};
+        public const string LinkMagic = {csharp_literal(link["magic"])};
 
         public const byte LinkVersion = {link["version"]};
 
@@ -282,13 +233,26 @@ namespace Pitrig.SimHub
 
         public const int LinkFieldTablesSchema = {link["field_tables_schema"]};
 
+        public const int LinkHeaderBytes = {link["header_bytes"]};
+
+        public const int LinkSequenceOffset = {link["sequence_offset"]};
+
+        public const int LinkRequestIntervalMs = {link["request_interval_ms"]};
+
+        public const int LinkSilenceMs = {link["silence_ms"]};
+{games}
+        public static readonly System.Collections.Generic.Dictionary<string, string> GameLabels =
+            new System.Collections.Generic.Dictionary<string, string>(System.StringComparer.Ordinal)
+        {{
+{game_labels}        }};
+
         public const int FastHertz = {frequencies["fast"]};
 
         public const int NormalHertz = {frequencies["normal"]};
 
         public const int SlowHertz = {frequencies["slow"]};
 
-{parameters}{units}        public static readonly System.Collections.Generic.Dictionary<string, string> DerivedSources =
+{parameters}{implied}{units}        public static readonly System.Collections.Generic.Dictionary<string, string> DerivedSources =
             new System.Collections.Generic.Dictionary<string, string>(System.StringComparer.Ordinal)
         {{
 {derived_entries}        }};

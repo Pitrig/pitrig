@@ -1,6 +1,8 @@
+using System;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
+using SimHub.Plugins.Styles;
 
 namespace Pitrig.SimHub
 {
@@ -9,7 +11,6 @@ namespace Pitrig.SimHub
         private const string Website = "https://www.pitrig.com";
         private const string Guides = Website + "/docs";
         private const string Repository = "https://github.com/Pitrig/pitrig";
-        private const string Issues = Repository + "/issues";
         private const string Contact = Website + "/contact";
         private const string Email = "contact.pitrig@gmail.com";
         private const string Discord = "https://discord.gg/er2VUvXr4M";
@@ -20,7 +21,7 @@ namespace Pitrig.SimHub
         private readonly PluginHub hub;
         private readonly TextBlock technical = PageParts.Caption(string.Empty);
 
-        public AboutTab(PluginHub hub)
+        public AboutTab(PluginHub hub, Action report)
         {
             this.hub = hub;
             var version = typeof(PitrigPlugin).Assembly.GetName().Version.ToString(3);
@@ -51,7 +52,7 @@ namespace Pitrig.SimHub
                         PageParts.Link(UiText.AboutWebsite, Website),
                         PageParts.Link(UiText.AboutGuides, Guides),
                         PageParts.Link(UiText.AboutSourceCode, Repository),
-                        PageParts.Link(UiText.AboutReportProblem, Issues))),
+                        ReportLink(report))),
                     PageParts.Section(UiText.AboutContact,
                         PageParts.Text(UiText.AboutContactText),
                         Links(
@@ -66,6 +67,13 @@ namespace Pitrig.SimHub
         }
 
         public UIElement Content { get; }
+
+        private static Button ReportLink(Action report)
+        {
+            var link = new SHLinkButton { Content = UiText.ReportTitle, HorizontalAlignment = HorizontalAlignment.Left };
+            link.Click += (sender, arguments) => report();
+            return link;
+        }
 
         private static WrapPanel Links(params Button[] links)
         {

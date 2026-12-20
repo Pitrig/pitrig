@@ -13,7 +13,7 @@ import {
 } from '@/features/configuration/preview/preview-assets'
 import { useEditorPanelStore } from '@/features/configuration/editor/panel-store'
 import { displaySize } from '@/features/configuration/board-labels'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 import { insertScreensFromDocument } from './insert-screen'
 import { useInsertScreenStore } from './insert-screen-store'
 import { ScreenView } from './ScreenGallery'
@@ -26,7 +26,7 @@ export function InsertScreenDialog(): React.JSX.Element | null {
   const preselected = useInsertScreenStore((state) => state.template)
   const close = useInsertScreenStore((state) => state.close)
   const dashboards = useTemplatesStore((state) => state.library ?? NO_TEMPLATES).dashboards
-  const draft = useDeviceStore((state) => state.draft)
+  const draft = useDraftStore((state) => state.draft)
   const fit = useEditorPanelStore((state) => state.transferFit)
   const setActiveScreen = useDashboardEditorStore((state) => state.setActiveScreen)
   const [chosen, setChosen] = useState<DashboardTemplateSummary>()

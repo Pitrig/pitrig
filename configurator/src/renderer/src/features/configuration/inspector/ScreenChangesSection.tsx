@@ -2,7 +2,6 @@ import {
   CONTROL_TRIGGER_VALUES,
   MAXIMUM_CONTROL_RULES,
   MAXIMUM_IDLE_RETURN_MS,
-  type ConditionOperator,
   type ControlRule,
   type ControlTrigger,
   type ValueCondition
@@ -22,12 +21,12 @@ import {
   setHomeScreen,
   setRuleTrigger
 } from '../dashboard-editor'
-import { CONTROL, NumberField, NumberInput, SelectInput } from './fields'
-import { Group } from './Group'
+import { CONTROL, NumberField, NumberInput, SelectInput } from '@/components/form/fields'
+import { Group } from '@/components/form/Group'
 import { GROUP_ICONS } from './icons'
-import { PropertyRow } from './PropertyRow'
+import { PropertyRow } from '@/components/form/PropertyRow'
 import { TelemetryBindingField } from './telemetry-picker/TelemetryBindingField'
-import { AddButton, RemoveButton } from './widget-editors'
+import { AddButton, RemoveButton } from '@/components/form/edit-buttons'
 
 const SECOND_MS = 1000
 
@@ -66,7 +65,7 @@ function RuleComparison({ rule, index }: { rule: ControlRule; index: number }): 
         <SelectInput
           value={condition.op ?? 'at_or_above'}
           options={operatorsFor(binding)}
-          onChange={(op) => setFirstCondition(index, { op: op as ConditionOperator })}
+          onChange={(op) => setFirstCondition(index, { op })}
         />
         <NumberInput
           title={t('inspector.screenChanges.value')}
@@ -114,7 +113,7 @@ function RuleCard({
           className={CONTROL}
           value={rule.trigger ?? 'conditions'}
           options={CONTROL_TRIGGER_VALUES.map((value) => ({ value, label: t(TRIGGER_LABELS[value]) }))}
-          onChange={(value) => setRuleTrigger(index, value as ControlTrigger)}
+          onChange={(value) => setRuleTrigger(index, value)}
         />
       </PropertyRow>
       {rule.trigger === 'telemetry_idle' ? null : <RuleComparison rule={rule} index={index} />}

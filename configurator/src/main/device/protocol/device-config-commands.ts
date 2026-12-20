@@ -84,7 +84,6 @@ export async function readStoredDeviceDocuments(
 }
 
 export async function applyDeviceConfiguration(
-  connection: ConnectionManager,
   owner: LinkOwner,
   json: string,
   documents?: ConfigurationDocumentId[]
@@ -219,7 +218,7 @@ async function commitSession(
     session: {
       ...session,
       ...stored,
-      info,
+      info: session.info.bootId === undefined ? info : { ...info, bootId: session.info.bootId },
       ...(restartOwed ? { restartOwed: true } : {})
     }
   })

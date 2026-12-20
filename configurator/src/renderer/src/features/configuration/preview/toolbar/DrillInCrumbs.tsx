@@ -3,12 +3,12 @@ import { screensOf } from '@shared/configuration-access'
 import { useDashboardEditorStore } from '../../dashboard-editor'
 import { openedChain } from '../opened-chain'
 import { screenName } from '../screen-name'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 import { TOOLBAR_ITEM, TOOLBAR_ITEM_ACTIVE, ToolbarGroup } from './toolbar-parts'
 import { t } from '@shared/ui-text'
 
 export function DrillInCrumbs(): React.JSX.Element | null {
-  const configuration = useDeviceStore((state) => state.draft)
+  const configuration = useDraftStore((state) => state.draft)
   const drillIn = useDashboardEditorStore((state) => state.drillIn)
   const setDrillIn = useDashboardEditorStore((state) => state.setDrillIn)
   const activeScreenIndex = useDashboardEditorStore((state) => state.activeScreenIndex)

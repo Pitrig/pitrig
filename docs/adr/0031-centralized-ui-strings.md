@@ -25,7 +25,8 @@ generator matches how this repository already treats data two consumers share â€
 **`i18n/en.json` is the source, and `tools/codegen/ui_strings` generates the
 TypeScript.** Strings are nested by feature and addressed by a dotted key.
 Placeholders are `{name}`. A `$note` field carries what a translator needs to
-know about a placeholder; it is data, not a comment, and never becomes a key.
+know about a placeholder, on a plain message as `{"$text", "$note"}`; it is
+data, not a comment, and never becomes a key.
 
 **Plural messages carry a `$plural` object of CLDR categories** (`one`, `other`,
 and whatever else a locale needs), selected at runtime by `Intl.PluralRules`. No
@@ -55,17 +56,24 @@ a code-on-the-wire scheme would add a second mechanism rather than replace one.
 **The language is fixed for a run and resolved before any text loads.** The
 menu descriptors and the LED profiles call `t()` at module scope, so a setter
 called later would leave them frozen and lie about it. Instead
-`main/ui-language/startup-language.ts`, the first import of the product's main
-entry, takes the choice saved in `language.json` in userData, else the first
+`main/ui-language/startup-language.ts`, imported by the product's main entry
+right after `main/bootstrap.ts` names the application, takes the choice saved in `language.json` in userData, else the first
 supported language of `app.getPreferredSystemLanguages()`, else English. It
-publishes the result as the `pitrigUiLanguage` global that `ui-text.ts` reads
-once, and the window receives the same value as an `additionalArguments` entry
-the preload exposes under that name. Changing the language on the Info page
+reads that language's catalog and publishes both as the `pitrigUiText` global
+that `ui-text.ts` reads once; the preload takes the same value with one
+synchronous `ui-language:catalog` call and exposes it under that name. Only `en`
+is bundled, as the fallback for a missing key, a missing or unreadable catalog
+(which the Info page names instead of offering a restart) and the tests; the
+other locales are generated as
+`main/ui-language/catalogs/ui-strings-<locale>.json`, shipped beside the main
+bundle as assets and read only for the language in use. Changing the language on the Info page
 saves the choice and relaunches the application; the debug application sets
 nothing and stays English.
 
 **Six locales.** `en` is the source, and `uk`, `ko`, `pl`, `de` and `es` sit
-beside it in `i18n/`. Every locale carries every key, and every plural message carries
+beside it in `i18n/`. `i18n/sources/<locale>.json` keeps a short hash of the
+English text each translated message was made from, and
+`tools/check_translations.py` fails when the English changed since. Every locale carries every key, and every plural message carries
 exactly the CLDR categories `PLURAL_CATEGORIES` lists for its locale, so no form
 is missing at runtime. Terms and style follow `i18n/glossary.md`. The `ko`, `pl`,
 `de` and `es` text is a machine translation no native speaker has checked, and
@@ -88,12 +96,13 @@ from the document. Strings that are identity as well as display â€” an icon's
 label, because localising them breaks lookup and corrupts saved documents. The
 telemetry catalog's field titles, descriptions and categories stay English in
 every locale: they are written once in `telemetry/telemetry_catalog.json`, so
-adding a field needs no translation.
+adding a field needs no translation. So do the firmware change notes the update
+screens list: the build reads them from the lines of `CHANGELOG.md`.
 
 ## Consequences
 
 A phrase now has one home, and a locale is one JSON file, its plural categories,
-its entry in the catalog map and its name in `ui-language.ts`. The generator's `--check` runs in CI, so a
+its entry in `main/ui-language/ui-catalog-files.ts` and its name in `ui-language.ts`. The generator's `--check` runs in CI, so a
 catalog edited without regenerating fails the build, and so does an English key
 the other locales lack: every change to `i18n/en.json` carries its text in
 every other locale in the same change. A reworded English message is not detected in

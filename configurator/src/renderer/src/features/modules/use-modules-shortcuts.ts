@@ -1,11 +1,11 @@
 import { useEffect } from 'react'
 
-import { useDeviceStore } from '@/features/device/device-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 import { isTextEntry } from '@/features/configuration/editor/keyboard'
 import { duplicateEffects, removeEffects } from './layers/layer-commands'
 import { useModulesStore } from './modules-store'
 
-export interface ShortcutScope {
+interface ShortcutScope {
   history: boolean
   layers: boolean
 }
@@ -39,7 +39,7 @@ function layerKey(output: number, event: KeyboardEvent, accelerator: boolean): v
 
 function historyKey(event: KeyboardEvent, accelerator: boolean): boolean {
   const key = event.key.toLowerCase()
-  const draft = useDeviceStore.getState()
+  const draft = useDraftStore.getState()
   if (accelerator && key === 'z') {
     event.preventDefault()
     if (event.shiftKey) draft.redo()

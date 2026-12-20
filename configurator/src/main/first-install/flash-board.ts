@@ -30,14 +30,14 @@ const RESET_ROUNDS = 4
 const SYNC_ATTEMPTS = 5
 const MANUAL_SYNC_ATTEMPTS = 20
 
-export type FlashReporter = (
+type FlashReporter = (
   stage: FirstInstallStage,
   completed: number,
   total: number,
   name?: string
 ) => void
 
-export interface FlashBoardRequest {
+interface FlashBoardRequest {
   port: SerialPort
   transport: ResetKind
   autoReset: boolean

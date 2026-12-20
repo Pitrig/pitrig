@@ -3,8 +3,8 @@ import { memo, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { PageShell } from '@/app/workspace/PageShell'
-import { useDeviceStore } from '@/features/device/device-store'
-import { controlCommandRefusal } from '@shared/control-command'
+import { useConnectionStore } from '@/features/device/connection-store'
+import { controlCommandRefusal } from '@debug-shared/control-command'
 import {
   clearEventLog,
   getEventLogSnapshot,
@@ -29,7 +29,7 @@ export function DebugPage(): React.JSX.Element {
     getEventLogSnapshot,
     getEventLogSnapshot
   )
-  const connected = useDeviceStore((state) => state.status === 'connected')
+  const connected = useConnectionStore((state) => state.status === 'connected')
   const outputRef = useRef<HTMLDivElement>(null)
   const [autoScroll, setAutoScroll] = useState(true)
   const [command, setCommand] = useState('')

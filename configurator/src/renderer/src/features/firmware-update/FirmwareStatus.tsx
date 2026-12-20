@@ -11,7 +11,7 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { boardName } from '@/features/configuration/board-labels'
 import { useBoardActivityReason } from '@/features/device/board-activity'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useConnectionStore } from '@/features/device/connection-store'
 import { FirmwareChangeList } from '@/features/updates/FirmwareChangeList'
 import { updateBoardFromRelease, useUpdateStore } from '@/features/updates/update-store'
 import { BoardUpdateSteps } from './BoardUpdateSteps'
@@ -40,7 +40,7 @@ function VersionChip({ behind, released }: { behind: boolean; released?: string 
 }
 
 function SelfUpdateNotice({ session }: { session: DeviceSession }): React.JSX.Element {
-  const portId = useDeviceStore((state) => state.connection?.portId)
+  const portId = useConnectionStore((state) => state.connection?.portId)
   return (
     <section className="space-y-2 rounded-xl border border-amber-500/35 bg-amber-500/10 px-3 py-2.5 text-xs text-amber-200 shadow-sm">
       <p>{t('firmware.firmwareStatus.cannotUpdateItself')}</p>
@@ -85,7 +85,7 @@ export function FirmwareStatus({ session }: { session: DeviceSession }): React.J
   const preparing = useUpdateStore((state) => state.preparing)
   const running = useBoardUpdateStore((state) => state.running)
   const busyReason = useBoardActivityReason()
-  const connection = useDeviceStore((state) => state.connection)
+  const connection = useConnectionStore((state) => state.connection)
   const [changesOpen, setChangesOpen] = useState(true)
   const { boardId, firmwareVersion, schemaVersion } = session.info
   const firmware = session.firmware

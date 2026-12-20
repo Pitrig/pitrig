@@ -2,7 +2,7 @@ import { create } from 'zustand'
 
 export type NoticeKind = 'progress' | 'success' | 'info' | 'error'
 
-export interface NoticeAction {
+interface NoticeAction {
   label: string
   run: () => void
   primary?: boolean

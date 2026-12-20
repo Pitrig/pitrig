@@ -17,18 +17,30 @@ env:
   NODE_VERSION: '24.22.3'
   PNPM_VERSION: '11.20.0'
   DOTNET_VERSION: '8.0.428'
+  PYTHON_VERSION: '3.15.2'
   SIMHUB_VERSION: '9.13.2'
   SIMHUB_SHA256: '9eeba279cc48bde4aea87671f04b0cecfb2e8c05a7d8b6f5484d229c0ad39589'
+  CJSON_COMPONENT: '1.7.19~2'
+  CJSON_COMMIT: 'b2890c8d76bbb64e710585ebc0a917196b9c67e7'
+  CJSON_C_SHA256: '607e756460fa0de37d20a7a9181f2de29c97bfb7ce5a0e6c2f548243836cd852'
+  CJSON_H_SHA256: '25b0145150d500498e4d209cec69c18c42cf818bffcc54690be3b895a2a16dee'
+  LVGL_COMPONENT: '9.6.0~1'
+  LVGL_COMMIT: '60b614c23c816ca5edc5f2840c9945eff7da0ad4'
   PITRIG_OFFICIAL_BUILD: ${{ github.repository == 'Pitrig/pitrig' && github.ref == 'refs/heads/release' && '1' || '0' }}
 
 jobs:
   checks:
     name: Checks
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+          fetch-depth: 0
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
 
       - name: Dependencies pinned
         run: python3 tools/check_pinned_dependencies.py
@@ -39,29 +51,40 @@ jobs:
 
       - run: npm install --global pnpm@${{ env.PNPM_VERSION }}
 
-      - name: Generated contracts are current
-        run: |
-          python3 -m tools.codegen.configuration_schema --check
-          python3 -m tools.codegen.telemetry_catalog --check
-          python3 -m tools.codegen.font_catalog --check
-          python3 -m tools.codegen.led_font --check
-          python3 -m tools.codegen.ui_strings --check
-          python3 -m tools.codegen.control_protocol --check
-
-      - name: Debug hooks unchanged
-        run: python3 tools/check_debug_isolation.py --check
-
-      - name: Configurator typecheck and lint
+      - name: Configurator dependencies
         working-directory: configurator
+        run: pnpm install --frozen-lockfile
+
+      - name: cJSON for the board reader test
         run: |
-          pnpm install --frozen-lockfile
-          pnpm run typecheck
-          pnpm run lint
+          mkdir -p "$RUNNER_TEMP/cjson"
+          for file in cJSON.c cJSON.h; do
+            curl -sSfL -o "$RUNNER_TEMP/cjson/$file" "https://raw.githubusercontent.com/DaveGamble/cJSON/$CJSON_COMMIT/$file"
+          done
+          echo "$CJSON_C_SHA256  $RUNNER_TEMP/cjson/cJSON.c" | sha256sum --check --strict -
+          echo "$CJSON_H_SHA256  $RUNNER_TEMP/cjson/cJSON.h" | sha256sum --check --strict -
+          echo "PITRIG_CJSON=$RUNNER_TEMP/cjson" >> "$GITHUB_ENV"
+
+      - name: LVGL for the composition test
+        run: |
+          mkdir -p firmware/managed_components/lvgl__lvgl
+          git init --quiet "$RUNNER_TEMP/lvgl"
+          git -C "$RUNNER_TEMP/lvgl" fetch --quiet --depth 1 https://github.com/lvgl/lvgl.git "$LVGL_COMMIT"
+          git -C "$RUNNER_TEMP/lvgl" --work-tree="$GITHUB_WORKSPACE/firmware/managed_components/lvgl__lvgl" checkout --quiet FETCH_HEAD -- .
+
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73
+        env:
+          DOTNET_INSTALL_DIR: ${{ runner.temp }}/dotnet
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: All checks
+        run: python3 tools/check_all.py ${{ github.ref == 'refs/heads/release' && '--release' || '' }}
 
   simhub-plugin:
     name: SimHub plugin
     needs: checks
-    runs-on: windows-latest
+    runs-on: windows-2025
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -99,7 +122,7 @@ jobs:
       - name: Build
         shell: pwsh
         run: |
-          $version = node -p "require('./configurator/package.json').version"
+          $version = (Get-Content configurator/package.json -Raw | ConvertFrom-Json).version
           $output = Join-Path $env:RUNNER_TEMP 'simhub-plugin'
           dotnet build simhub/plugin/Pitrig.SimHub/Pitrig.SimHub.csproj -c Release "-p:SimHubPath=C:\simhub" "-p:Version=$version" -o $output
           New-Item -ItemType Directory -Force simhub-plugin | Out-Null
@@ -109,7 +132,11 @@ jobs:
         shell: pwsh
         run: |
           $assembly = [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes('simhub-plugin/Pitrig.SimHub.dll'))
-          foreach ($type in 'TraceSubject', 'RollingPeak') {
+          $types = Get-ChildItem simhub/plugin -Recurse -Filter '*.Debug.cs' |
+            Select-String -CaseSensitive -Pattern '^ {0,4}(?:(?:public|internal|private|protected|static|sealed|abstract|readonly|unsafe)\s+)*(?:class|struct|record|enum|interface)\s+(\w+)' |
+            ForEach-Object { $_.Matches[0].Groups[1].Value }
+          if (-not $types) { throw 'No development-only type was found in simhub/plugin/**/*.Debug.cs' }
+          foreach ($type in $types) {
             if ($assembly.Contains($type)) { throw "The released plugin carries the development build's $type" }
           }
 
@@ -122,7 +149,7 @@ jobs:
   configurator:
     name: Configurator (Windows)
     needs: [checks, simhub-plugin]
-    runs-on: windows-latest
+    runs-on: windows-2025
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -183,7 +210,7 @@ jobs:
   firmware:
     name: Firmware (${{ matrix.board }})
     needs: checks
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     container: espressif/idf:v6.0.2@sha256:0d8c9773d48a327233f9c1d7c654ff0bcf133ae24503ea2e97a57cfe02b8cb67
     strategy:
       fail-fast: false
@@ -263,13 +290,17 @@ jobs:
     name: Draft release
     needs: [configurator, firmware]
     if: github.ref == 'refs/heads/release'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
@@ -292,7 +323,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          version=$(node -p "require('./configurator/package.json').version")
+          version=$(python3 -c 'import json; print(json.load(open("configurator/package.json"))["version"])')
           firmware=$(cat firmware/version.txt)
           tag="v$version"
           python3 tools/release_notes.py release \

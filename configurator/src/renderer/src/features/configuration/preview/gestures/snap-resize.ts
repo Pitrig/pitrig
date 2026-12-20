@@ -22,7 +22,7 @@ import {
 
 export const MINIMUM_SIZE_PX = 8
 
-export interface ResizeOptions {
+interface ResizeOptions {
   proportional: boolean
   fromCenter: boolean
 }
@@ -37,7 +37,7 @@ function resolveEdge(
   side: 'near' | 'far'
 ): { value: number; guide?: SnapGuide; highlighted?: string; matchedGap: boolean } {
   if (preferences.mode === 'none') return { value: Math.round(raw), matchedGap: false }
-  if (preferences.mode === 'all' && preferences.widgets) {
+  if (preferences.widgets) {
     const edge = nearestEdge(raw, [0], edges, preferences.tolerance)
     if (edge) {
       return {
@@ -48,7 +48,7 @@ function resolveEdge(
       }
     }
   }
-  if (preferences.mode === 'all' && preferences.spacing) {
+  if (preferences.spacing) {
     const { before, after } = neighboursOf(moving, field, axis)
     const against = side === 'near' ? before : after
     if (against) {

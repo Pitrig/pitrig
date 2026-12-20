@@ -16,7 +16,7 @@ import { writeFileAtomic } from '../write-file-atomic'
 
 const DAMAGED_INDEX_EXTENSION = '.bak'
 
-export interface LoadedIndex {
+interface LoadedIndex {
   index: StoredIndex
   changed: boolean
 }

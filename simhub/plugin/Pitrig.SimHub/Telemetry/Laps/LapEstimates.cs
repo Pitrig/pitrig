@@ -57,7 +57,7 @@ namespace Pitrig.SimHub
         {
             var status = state.Status;
             if (status == null) return null;
-            var seconds = Estimate(state, out _, out _) ?? (state.LapTimerStale ? 0 : status.CurrentLapTime.TotalSeconds);
+            var seconds = Estimate(state, out _, out _) ?? (state.Laps.TimerStale ? 0 : status.CurrentLapTime.TotalSeconds);
             return seconds * 1000;
         }
 

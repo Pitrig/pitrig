@@ -5,7 +5,8 @@ import { Button } from '@/components/ui/button'
 import { Select } from '@/components/ui/select'
 import { writeEventLog } from '@/lib/event-log'
 import { activityReason } from '@/features/device/board-activity'
-import { useDeviceStore } from '@/features/device/device-store'
+import { applyDeviceState } from '@/features/device/apply-device-state'
+import { useConnectionStore } from '@/features/device/connection-store'
 import { useFirstInstallStore } from '@/features/firmware-update/first-install/first-install-store'
 import { BoardChoiceDialog } from '@/features/device/BoardChoiceDialog'
 import { AUTO_PORT_ID, connectChosen, useConnectChoice } from '@/features/device/connect-choice'
@@ -56,11 +57,10 @@ export function DeviceConnection({
 }: DeviceConnectionProps): React.JSX.Element {
   const [ports, setPorts] = useState<SerialPortSummary[]>([])
   const { portId: selectedPortId, baudRate: selectedBaudRate } = useConnectChoice()
-  const applyDeviceState = useDeviceStore((store) => store.applyDeviceState)
-  const status = useDeviceStore((store) => store.status)
-  const connection = useDeviceStore((store) => store.connection)
-  const scan = useDeviceStore((store) => store.scan)
-  const error = useDeviceStore((store) => store.error)
+  const status = useConnectionStore((store) => store.status)
+  const connection = useConnectionStore((store) => store.connection)
+  const scan = useConnectionStore((store) => store.scan)
+  const error = useConnectionStore((store) => store.error)
 
   const applyPortResult = useCallback((result: DeviceResult<SerialPortSummary[]>): void => {
     writeEventLog('Serial ports listed', result)
@@ -87,10 +87,10 @@ export function DeviceConnection({
       writeEventLog('Device state changed', nextState)
       applyDeviceState(nextState)
     })
-  }, [applyDeviceState, applyPortResult])
+  }, [applyPortResult])
 
   const installing = useFirstInstallStore((state) => state.phase === 'running')
-  const activity = useDeviceStore((state) => state.activity)
+  const activity = useConnectionStore((state) => state.activity)
   const cancellable =
     activity === 'connect' ||
     (activity === 'restart' && (status === 'scanning' || status === 'connecting'))

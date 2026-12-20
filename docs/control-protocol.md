@@ -15,7 +15,7 @@ and no program writes either by hand ([ADR 0044](adr/0044-generated-protocol-tok
 
 ```text
 @PR:INFO
-@PR:OK:INFO:board=t_display_s3,firmware=<version>,schema=24,storage=1,safe_mode=0,boot_failures=0,reset_reason=power_on,last_phase=none,keys=2,dashboard=valid:3,modules=absent:0,protocol=valid:1
+@PR:OK:INFO:board=t_display_s3,firmware=<version>,schema=24,storage=1,safe_mode=0,boot_failures=0,reset_reason=power_on,last_phase=none,keys=2,dashboard=valid:3,modules=absent:0,protocol=valid:1,psram_free=5021696,psram_largest=4849664,font_memory=184320,image_memory=36864,boot=7c1f03a2
 ```
 
 Fields:
@@ -29,9 +29,10 @@ Fields:
   dashboard, no modules, no font or image upload, and no telemetry decode. It
   checks a stored document's record header and CRC only, so `valid` there means
   intact, not parsed. See [ADR 0025](adr/0025-startup-order-and-safe-mode.md);
-- `boot_failures` counts the crashes and watchdog resets since the last power-on
-  or the last document written or erased. Three of them in a row is what sets
-  `safe_mode`, and a successful `SET` or `RESET` is what clears it;
+- `boot_failures` counts the crashes and watchdog resets in a row since the
+  last power-on. Three of them is what sets `safe_mode`. A successful `SET` or
+  `RESET` clears the count, as do a firmware image that commits and ten seconds
+  of running after startup ends;
 - `reset_reason` is why this boot happened: `power_on`, `software`, `panic`,
   `task_watchdog`, `brownout` or `other`;
 - `last_phase` is how far the **previous** boot got: `none`, `configuration`,
@@ -44,7 +45,18 @@ Fields:
   `<outcome>:<generation>`. The outcome is `absent`, `malformed_record`,
   `unsupported_schema`, `corrupt_payload`, `rejected` or `valid`; the generation
   is the stored record's, or `0` when there is none. `absent` is not a fault —
-  it is a board running that document's factory value.
+  it is a board running that document's factory value;
+- `psram_free` is the free external RAM in bytes, sent only once the dashboard
+  is composed, outside safe mode and on a board with external RAM, so it counts
+  what the running dashboard, its fonts and its images hold;
+- `psram_largest` is the largest free block of external RAM in bytes, sent with
+  `psram_free`: an image buffer that must grow on `@PR:APPLY` is one allocation;
+- `font_memory` and `image_memory` are the bytes the board's font and image
+  buffers hold, sent with `psram_free`: `0` when it has none or could not
+  allocate one, and the image buffer never shrinks until a restart;
+- `boot` is eight hex digits drawn at random once per boot, so a host that sees
+  it change knows the board restarted behind an open port. Firmware up to and
+  including 0.6.0 sends none of the last five fields.
 
 A value outside these sets comes from newer firmware: the configurator reads it
 as `other` and still connects, so firmware only adds values and never changes
@@ -85,7 +97,7 @@ carries no sampler, so it answers `@PR:ERR:unsupported`; see
 
 ```text
 @PR:DIAG
-@PR:OK:DIAG:internal_total=393216,internal_free=180224,internal_min=172032,internal_largest=131072,psram_total=8388608,psram_free=7340032,psram_min=7208960,psram_largest=4194304,fps=59.9,cpu0=12.4,cpu1=31.0,render_us=3120,flush_us=1980,sync_us=410,frame_max_us=17600,work_max_us=6200,gap_max_us=9100,inval_px=6059,inval_areas=3,drawn_areas=1,lat_us=7100,lat_max_us=12900,lat_n=58,stack_lvgl=3200,stack_transport=2100,stack_control=1800,stack_upload=2400,stack_sampler=1500,uptime_ms=48213
+@PR:OK:DIAG:internal_total=393216,internal_free=180224,internal_min=172032,internal_largest=131072,psram_total=8388608,psram_free=7340032,psram_min=7208960,psram_largest=4194304,fps=59.9,cpu0=12.4,cpu1=31.0,render_us=3120,flush_us=1980,sync_us=410,frame_max_us=17600,work_max_us=6200,gap_max_us=9100,inval_px=6059,inval_areas=3,drawn_areas=1,lat_us=7100,lat_max_us=12900,lat_n=58,stack_lvgl=3200,stack_transport=2100,stack_control=1800,stack_upload=2400,stack_sampler=1500,stack_render=1900,stack_graph=2100,stack_leds=3800,stack_controls=2000,uptime_ms=48213
 ```
 
 Fields:
@@ -120,9 +132,12 @@ Fields:
   and by DMA, of copies that bring the hidden frame buffer up to date (CPU and
   DMA bytes), the time strips waited for those, and the time spent waiting for
   the panel to take a frame;
-- `stack_*` is the free stack of each monitored task in bytes. Font, image and
-  firmware uploads run on one task, `stack_upload`, because only one of them can
-  own the link at a time;
+- `stack_*` is the lowest free stack since start of each monitored task in
+  bytes; the tasks are in the table under
+  [Scheduling](architecture.md#scheduling). Font, image and firmware uploads run
+  on one task, `stack_upload`, because only one of them can own the link at a
+  time. `stack_render`, `stack_graph`, `stack_leds` and `stack_controls` read `0`
+  until their task first starts;
 - `uptime_ms` is milliseconds since boot.
 
 Nothing here is part of the configuration contract: the field list is a
@@ -164,9 +179,9 @@ them is answered `@PR:ERR:unknown_document`.
 | `@PR:RESET:<doc>` | `@PR:OK:RESET:<doc>:reboot_required=1` | Remove one saved document. |
 | `@PR:RESET` | `@PR:OK:RESET:reboot_required=1` | Remove every saved document. |
 | `@PR:REBOOT` | `@PR:OK:REBOOTING` | Restart the device. |
-| `@PR:PANEL` | `@PR:OK:PANEL:<index\|check>` | Read which display panel the board drives, or `check` while its screen asks; after the check's last try, the panel it drives (ADR 0048). |
+| `@PR:PANEL` | `@PR:OK:PANEL:<index\|check>` | Read which display panel the board drives, or `check` while its screen asks; after the check's last try, the panel it drives (ADR 0048, panel variants). |
 | `@PR:PANEL:<index\|check>` | `@PR:OK:PANEL:<index\|check>:reboot_required=1` | Store the panel, or a new screen check, for the next start. |
-| `@PR:ROTATION` | `@PR:OK:ROTATION:<0\|180>` | Read whether the board turns its picture 180° for a board mounted upside down (ADR 0048). |
+| `@PR:ROTATION` | `@PR:OK:ROTATION:<0\|180>` | Read whether the board turns its picture 180° for a board mounted upside down (ADR 0048, panel variants). |
 | `@PR:ROTATION:<0\|180>` | `@PR:OK:ROTATION:<0\|180>:reboot_required=1` | Store the turn for the next start. |
 
 `reboot_required` on a save is a property of the document, generated from the
@@ -177,8 +192,9 @@ the protocol document is accepted and stages it, but rebuilds nothing — the
 board picks the link up on its next start.
 
 `@PR:INFO` reports `board`, `firmware`, `schema`, `storage`, the four boot-health
-fields above, and then one field per document spelled
-`<doc>=<outcome>:<generation>`. The outcome is one of
+fields above, `keys`, one field per document, then `psram_free`, `psram_largest`, `font_memory`,
+`image_memory` and `boot`. A
+document field is spelled `<doc>=<outcome>:<generation>`. The outcome is one of
 `absent`, `malformed_record`, `unsupported_schema`, `corrupt_payload`,
 `rejected` or `valid`; the generation is the stored record's, or `0` when there
 is none. `absent` means the record is not there; a storage read that fails
@@ -238,7 +254,7 @@ writes, and which `RESET` erases with the rest. A four-byte board record in its
 own namespace, `pitrig_board`, holds the display panel that `PANEL` reads and
 writes, and a two-byte `rotation` record beside it — a version and the quarter
 turns, 0 or 2 — holds the turn `ROTATION` reads and writes; `RESET` keeps both
-(ADR 0048).
+(ADR 0048, panel variants).
 
 Records of any earlier schema are unsupported and are not migrated. That
 document falls back to its compiled factory payload while the other two load

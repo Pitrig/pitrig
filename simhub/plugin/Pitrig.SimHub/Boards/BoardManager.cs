@@ -2,7 +2,6 @@ using System;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
-using System.Globalization;
 using System.Linq;
 using System.Threading;
 
@@ -113,6 +112,7 @@ namespace Pitrig.SimHub
                     Port = session.PortName,
                     Board = session.Board,
                     Firmware = session.Firmware,
+                    BaudRate = session.BaudRate,
                     UnreadSettings = session.UnreadSettings,
                     State = session.State,
                     Fields = session.Fields.Length,

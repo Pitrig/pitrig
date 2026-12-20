@@ -38,7 +38,7 @@ function countTry(): number {
   }
 }
 
-export function forgetTries(): void {
+function forgetTries(): void {
   try {
     rmSync(triesPath(), { force: true })
   } catch (error) {

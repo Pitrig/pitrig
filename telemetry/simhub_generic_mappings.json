@@ -11,6 +11,10 @@
       "source_port": 45456,
       "maximum_payload": 1200,
       "keyframe_interval_ms": 1000,
+      "header_bytes": 7,
+      "sequence_offset": 3,
+      "request_interval_ms": 1000,
+      "silence_ms": 3000,
       "field_tables_schema": 29
     }
   },
@@ -243,7 +247,9 @@
     "ac": { "simhub": "AssettoCorsa", "label": "AC" },
     "acevo": { "simhub": "AssettoCorsaEVO", "label": "AC EVO" },
     "iracing": { "simhub": "IRacing", "label": "iRacing" },
-    "lmu": { "simhub": "LMU", "label": "LMU" }
+    "lmu": { "simhub": "LMU", "label": "LMU" },
+    "rrre": { "simhub": "RRRE", "label": "RaceRoom" },
+    "ams2": { "simhub": "Automobilista2", "label": "AMS2" }
   },
   "local_units": {
     "kilopascal": { "Psi": 6.894757293168, "Bar": 100, "Kpa": 1 }, "celsius": { "Celcius": 1, "Celsius": 1, "Fahrenheit": [0.5555555555555556, -17.77777777777778], "Kelvin": [1, -273.15] },
@@ -267,7 +273,8 @@
     "tyre.{wheel}.temperature_inner": { "unit_property": "DataCorePlugin.GameData.NewData.TemperatureUnit", "property": "DataCorePlugin.GameData.NewData.TyreTemperature{suffix}Inner", "format": "0.###", "unavailable_when": { "op": "at_or_below", "value": 0 }, "games": { "any": true, "acevo": { "property": "DataCorePlugin.GameRawData.Graphics.tyre_{short_corner}.tyre_temperature_{inner_side}" } }, "teamlinq": [{ "property": "LovelyPlugin.TeamLINQ.Tyres.Temp{code}Inner" }] },
     "tyre.{wheel}.temperature_middle": { "unit_property": "DataCorePlugin.GameData.NewData.TemperatureUnit", "property": "DataCorePlugin.GameData.NewData.TyreTemperature{suffix}Middle", "format": "0.###", "unavailable_when": { "op": "at_or_below", "value": 0 }, "games": { "any": true, "acevo": { "property": "DataCorePlugin.GameRawData.Graphics.tyre_{short_corner}.tyre_temperature_center" } }, "teamlinq": [{ "property": "LovelyPlugin.TeamLINQ.Tyres.Temp{code}Middle" }] },
     "tyre.{wheel}.temperature_outer": { "unit_property": "DataCorePlugin.GameData.NewData.TemperatureUnit", "property": "DataCorePlugin.GameData.NewData.TyreTemperature{suffix}Outer", "format": "0.###", "unavailable_when": { "op": "at_or_below", "value": 0 }, "games": { "any": true, "acevo": { "property": "DataCorePlugin.GameRawData.Graphics.tyre_{short_corner}.tyre_temperature_{outer_side}" } }, "teamlinq": [{ "property": "LovelyPlugin.TeamLINQ.Tyres.Temp{code}Outer" }] },
-    "tyre.{wheel}.carcass_temperature": { "format": "0.###", "games": { "acc": { "property": "DataCorePlugin.GameRawData.Physics.TyreCoreTemperature{index}" }, "ac": { "property": "DataCorePlugin.GameRawData.Physics.TyreCoreTemperature{index}" } } },
+    "tyre.{wheel}.temperature_surface": { "unit_property": "DataCorePlugin.GameData.NewData.TemperatureUnit", "computed": "TyreTemperatureSurface{suffix}", "format": "0.###", "unavailable_when": { "op": "at_or_below", "value": 0 }, "games": { "ac": true, "acevo": true, "lmu": true } },
+    "tyre.{wheel}.carcass_temperature": { "computed": "TyreCarcassTemperature{suffix}", "format": "0.###", "games": { "acc": true, "ac": true, "lmu": true } },
     "tyre.{wheel}.wear": { "property": "DataCorePlugin.GameData.NewData.TyreWear{suffix}", "format": "0.###", "unavailable_when": { "op": "at_or_below", "value": 0 }, "teamlinq": [{ "property": "LovelyPlugin.TeamLINQ.Tyres.Wear{code}" }] },
     "tyre.{wheel}.detached": { "conversion": "boolean", "games": { "lmu": { "property": "DataCorePlugin.GameRawData.CurrentPlayerTelemetry.mWheels{index}.mDetached" } } },
     "tyre.{wheel}.punctured": { "conversion": "boolean", "games": { "lmu": { "property": "DataCorePlugin.GameRawData.CurrentPlayerTelemetry.mWheels{index}.mFlat" } } },

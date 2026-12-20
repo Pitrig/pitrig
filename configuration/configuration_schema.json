@@ -38,7 +38,7 @@
     },
     "kMaximumSharedLayers": {
       "value": 4,
-      "doc": "Shared layers one dashboard may hold (ADR 0048). Each is one widget tree drawn above every screen it names, so a widget shown on several screens costs its pools and its payload once."
+      "doc": "Shared layers one dashboard may hold (ADR 0048, shared layers). Each is one widget tree drawn above every screen it names, so a widget shown on several screens costs its pools and its payload once."
     },
     "kMaximumWidgetsPerLayer": {
       "value": 64,
@@ -179,7 +179,7 @@
     "kValueBindingCapacity": {
       "value": 4,
       "host_value": 40,
-      "doc": "A binding as the board stores it: the field's wire id, one or two characters, with the terminator. Files and the configurator hold the canonical name there instead, up to host_value including the terminator, which must match CANONICAL_NAME_CAPACITY in tools/codegen/telemetry_catalog (ADR 0051)."
+      "doc": "A binding as the board stores it: the field's wire id, one or two characters, with the terminator. Files and the configurator hold the canonical name there instead, up to host_value including the terminator, the limit the telemetry catalog generator checks names against (ADR 0051)."
     },
     "kMaximumDashboardFields": {
       "value": 255,
@@ -439,6 +439,11 @@
       "json_values": ["none", "time", "number"],
       "default": "none",
       "doc": "Presentation transform applied after the modifier pipeline."
+    },
+    "TimeFormat": {
+      "json_values": ["duration_ms", "signed_duration_ms", "clock_ms", "compact_duration_ms", "compact_clock_ms", "signed_digits_ms", "split_ms", "hours_minutes_ms", "minutes_ms", "seconds_ms", "lap_ms"],
+      "default": "duration_ms",
+      "doc": "The format a time transform names, in the order of transformers::time_transform::Format; TimeTransformConfig describes each."
     },
     "GradientDirection": {
       "json_values": ["horizontal", "vertical"],
@@ -707,18 +712,18 @@
     "WidgetInsets": {
       "doc": "Space held clear inside the widget's box, outside whatever it draws. The padding and the border together must leave an interior, so the effective bound is the placement rather than each property's own maximum.",
       "fields": [
-        { "name": "left", "kind": "uint16", "default": 0 },
-        { "name": "top", "kind": "uint16", "default": 0 },
-        { "name": "right", "kind": "uint16", "default": 0 },
-        { "name": "bottom", "kind": "uint16", "default": 0 }
+        { "name": "left", "kind": "uint16", "pixel": "x", "default": 0 },
+        { "name": "top", "kind": "uint16", "pixel": "y", "default": 0 },
+        { "name": "right", "kind": "uint16", "pixel": "x", "default": 0 },
+        { "name": "bottom", "kind": "uint16", "pixel": "y", "default": 0 }
       ]
     },
 
     "WidgetBorder": {
       "fields": [
         { "name": "color", "kind": "color", "default": "0xAEAEAE" },
-        { "name": "width_px", "kind": "uint16", "default": 0, "maximum": 240, "doc": "Border thickness. The border and the background inset together must leave an interior, so the effective bound is half the shorter side of the placement rather than this maximum." },
-        { "name": "radius_px", "kind": "uint16", "default": 0, "maximum": 480 }
+        { "name": "width_px", "kind": "uint16", "pixel": "length", "pixel_at_least_one": true, "default": 0, "maximum": 240, "doc": "Border thickness. The border and the background inset together must leave an interior, so the effective bound is half the shorter side of the placement rather than this maximum." },
+        { "name": "radius_px", "kind": "uint16", "pixel": "length", "default": 0, "maximum": 480 }
       ]
     },
 
@@ -767,10 +772,10 @@
         { "name": "font", "kind": "external", "external": "FontSpec" },
         { "name": "color", "kind": "color", "default": "0xE8E8E8" },
         { "name": "alignment", "kind": "enum", "enum": "TextAlignment", "default": "top_center", "doc": "Which point of the widget's outer box the caption is anchored to before the offsets move it. The top and bottom rows straddle their border line, so the caption breaks it; the middle row sits inside the box and breaks nothing." },
-        { "name": "offset_x_px", "kind": "int16", "default": 0 },
-        { "name": "offset_y_px", "kind": "int16", "default": 0 },
+        { "name": "offset_x_px", "kind": "int16", "pixel": "x", "default": 0 },
+        { "name": "offset_y_px", "kind": "int16", "pixel": "y", "default": 0 },
         { "name": "border_gap", "kind": "bool", "default": true, "doc": "Cuts the border line where the caption crosses it. A caption that crosses no border cuts nothing." },
-        { "name": "gap_padding_px", "kind": "uint16", "default": 4, "maximum": 240, "doc": "Clear space kept around the caption inside that cut, on every side. Bounded like the line it widens the mask over." }
+        { "name": "gap_padding_px", "kind": "uint16", "pixel": "length", "default": 4, "maximum": 240, "doc": "Clear space kept around the caption inside that cut, on every side. Bounded like the line it widens the mask over." }
       ]
     },
 
@@ -855,7 +860,7 @@
         { "name": "background_color", "kind": "optional_color", "default": "kTransparentColor" },
         { "name": "background_grad_color", "kind": "optional_color", "default": "kTransparentColor", "doc": "Far end of a linear gradient across the background. Omitted paints the background flat." },
         { "name": "background_grad_dir", "kind": "enum", "enum": "GradientDirection" },
-        { "name": "background_inset_px", "kind": "uint16", "default": 0, "doc": "Gap between the border and the painted background, so a filled widget keeps its frame visible. Applies to the authored background and to one a rule paints." },
+        { "name": "background_inset_px", "kind": "uint16", "pixel": "length", "default": 0, "doc": "Gap between the border and the painted background, so a filled widget keeps its frame visible. Applies to the authored background and to one a rule paints." },
         { "name": "fill_corners", "kind": "enum", "enum": "FillCorners" },
         { "name": "action", "kind": "struct", "struct": "WidgetAction" },
         { "name": "condition_source", "kind": "struct", "struct": "ValueSourceConfiguration" },
@@ -913,10 +918,10 @@
         { "name": "range", "kind": "struct", "struct": "ValueRange", "flatten": true },
         { "name": "center_angle_deg", "kind": "uint16", "default": 270, "maximum": 359, "doc": "Middle of the sector, in LVGL degrees: zero is three o'clock and the angle grows clockwise. Half of sector_deg is spread either side of it, so the usual car gauge sits at 270, symmetric about twelve o'clock." },
         { "name": "sector_deg", "kind": "uint16", "default": 270, "minimum": 1, "maximum": 360, "doc": "How wide the sector is, centred on center_angle_deg. A sector of zero would draw nothing and one past a full turn would wrap over itself." },
-        { "name": "thickness_px", "kind": "uint16", "default": 8, "minimum": 1, "doc": "Ring thickness. With no radius of its own, two of these also have to fit across the widget, which the display-aware validator checks separately." },
-        { "name": "radius_px", "kind": "uint16", "default": 0, "minimum": 1, "maximum": 2048, "zero_means_off": true, "doc": "Radius of the ring's centre line. Zero takes it from the box, which is what an arc has always done: half the shorter inner side, less half the thickness. A radius of its own is free to be larger than the box, and the widget still clips to its box, so a ring wider than the box shows only the band that crosses it." },
-        { "name": "x_offset_px", "kind": "int16", "default": 0, "minimum": -2048, "maximum": 2048, "doc": "Moves the circle sideways from the centre of the box, positive right, leaving the radius as it is. Pushing the centre outside the box is how a shallow band across a corner of a round display is authored." },
-        { "name": "y_offset_px", "kind": "int16", "default": 0, "minimum": -2048, "maximum": 2048, "doc": "Moves the circle down from the centre of the box, positive down, leaving the radius as it is." },
+        { "name": "thickness_px", "kind": "uint16", "pixel": "length", "pixel_at_least_one": true, "default": 8, "minimum": 1, "doc": "Ring thickness. With no radius of its own, two of these also have to fit across the widget, which the display-aware validator checks separately." },
+        { "name": "radius_px", "kind": "uint16", "pixel": "length", "default": 0, "minimum": 1, "maximum": 2048, "zero_means_off": true, "doc": "Radius of the ring's centre line. Zero takes it from the box, which is what an arc has always done: half the shorter inner side, less half the thickness. A radius of its own is free to be larger than the box, and the widget still clips to its box, so a ring wider than the box shows only the band that crosses it." },
+        { "name": "x_offset_px", "kind": "int16", "pixel": "x", "default": 0, "minimum": -2048, "maximum": 2048, "doc": "Moves the circle sideways from the centre of the box, positive right, leaving the radius as it is. Pushing the centre outside the box is how a shallow band across a corner of a round display is authored." },
+        { "name": "y_offset_px", "kind": "int16", "pixel": "y", "default": 0, "minimum": -2048, "maximum": 2048, "doc": "Moves the circle down from the centre of the box, positive down, leaving the radius as it is." },
         { "name": "centering", "kind": "enum", "enum": "RingCentering" },
         { "name": "track_color", "kind": "optional_color", "default": "kTransparentColor", "doc": "Unfilled part of the sector. Omitted leaves it unpainted, which suits an arc drawn over a shape." },
         { "name": "fill_color", "kind": "color", "default": "0x38BDF8" },
@@ -946,13 +951,13 @@
         { "name": "orientation", "kind": "enum", "enum": "BarOrientation" },
         { "name": "center_angle_deg", "kind": "uint16", "default": 270, "maximum": 359, "doc": "Middle of an arc strip's sector, in LVGL degrees: zero is three o'clock and the angle grows clockwise. Ignored by a strip." },
         { "name": "sector_deg", "kind": "uint16", "default": 270, "minimum": 1, "maximum": 360, "doc": "How wide an arc strip's sector is, centred on center_angle_deg and shared out between its lamps and the gaps between them. Ignored by a strip." },
-        { "name": "thickness_px", "kind": "uint16", "default": 8, "minimum": 1, "doc": "Ring thickness of an arc strip. With no radius of its own, two of these also have to fit across the widget, which the display-aware validator checks separately. Ignored by a strip." },
-        { "name": "radius_px", "kind": "uint16", "default": 0, "minimum": 1, "maximum": 2048, "zero_means_off": true, "doc": "Radius of the lamp ring's centre line. Zero takes it from the box, half the shorter inner side less half the thickness. A radius of its own may exceed the box, which the widget still clips to. Ignored by a strip." },
-        { "name": "x_offset_px", "kind": "int16", "default": 0, "minimum": -2048, "maximum": 2048, "doc": "Moves the ring sideways from the centre of the box, positive right, leaving the radius as it is. Ignored by a strip." },
-        { "name": "y_offset_px", "kind": "int16", "default": 0, "minimum": -2048, "maximum": 2048, "doc": "Moves the ring down from the centre of the box, positive down, leaving the radius as it is. Ignored by a strip." },
+        { "name": "thickness_px", "kind": "uint16", "pixel": "length", "pixel_at_least_one": true, "default": 8, "minimum": 1, "doc": "Ring thickness of an arc strip. With no radius of its own, two of these also have to fit across the widget, which the display-aware validator checks separately. Ignored by a strip." },
+        { "name": "radius_px", "kind": "uint16", "pixel": "length", "default": 0, "minimum": 1, "maximum": 2048, "zero_means_off": true, "doc": "Radius of the lamp ring's centre line. Zero takes it from the box, half the shorter inner side less half the thickness. A radius of its own may exceed the box, which the widget still clips to. Ignored by a strip." },
+        { "name": "x_offset_px", "kind": "int16", "pixel": "x", "default": 0, "minimum": -2048, "maximum": 2048, "doc": "Moves the ring sideways from the centre of the box, positive right, leaving the radius as it is. Ignored by a strip." },
+        { "name": "y_offset_px", "kind": "int16", "pixel": "y", "default": 0, "minimum": -2048, "maximum": 2048, "doc": "Moves the ring down from the centre of the box, positive down, leaving the radius as it is. Ignored by a strip." },
         { "name": "centering", "kind": "enum", "enum": "RingCentering" },
-        { "name": "segment_gap_px", "kind": "uint16", "default": 4, "doc": "Clear space between lamps. An arc spends it along its own ring, so the gap stays the same width wherever the lamp sits." },
-        { "name": "segment_radius_px", "kind": "uint16", "default": 0, "doc": "Corner radius of a strip lamp. An arc lamp has no corners, so any non-zero value rounds its ends instead." },
+        { "name": "segment_gap_px", "kind": "uint16", "pixel": "length", "default": 4, "doc": "Clear space between lamps. An arc spends it along its own ring, so the gap stays the same width wherever the lamp sits." },
+        { "name": "segment_radius_px", "kind": "uint16", "pixel": "length", "default": 0, "doc": "Corner radius of a strip lamp. An arc lamp has no corners, so any non-zero value rounds its ends instead." },
         { "name": "inverted", "kind": "bool", "default": false, "doc": "Lights from the far end instead of the near one: right instead of left, top instead of bottom, or the end of the sector instead of its start. Which lamp lights when is unchanged — the thresholds still climb down the list — so a mirrored pair of rev bars is one authored strip placed twice." },
         { "name": "off_color", "kind": "optional_color", "default": "kTransparentColor", "doc": "Colour of a segment that is not lit. Omitted leaves it unpainted." },
         { "name": "blink_threshold", "kind": "float", "default": 2, "doc": "Range fraction at or above which every lit segment blinks. The default is past the top of the range, which is how a strip says never." },
@@ -981,7 +986,7 @@
         { "name": "point_count", "kind": "uint16", "default": 64, "minimum": 2, "maximum": "kMaximumGraphPoints", "doc": "Samples the trace shows. The ring buffer is sized by kMaximumGraphPoints whatever this asks for, and every trace of one graph keeps the same count." },
         { "name": "sample_interval_ms", "kind": "uint16", "default": 100, "minimum": 1, "doc": "How often a sample is taken, which with point_count sets how far back the trace reaches. One clock for the whole widget, so the traces stay aligned along it." },
         { "name": "line_color", "kind": "color", "default": "0x38BDF8" },
-        { "name": "line_width_px", "kind": "uint16", "default": 2, "minimum": 1, "doc": "Thickness of every trace. Half of it is reserved inside the plot on each side, so a value at either end of its window is drawn whole rather than cut by the frame." },
+        { "name": "line_width_px", "kind": "uint16", "pixel": "length", "pixel_at_least_one": true, "default": 2, "minimum": 1, "doc": "Thickness of every trace. Half of it is reserved inside the plot on each side, so a value at either end of its window is drawn whole rather than cut by the frame." },
         { "name": "sweep", "kind": "bool", "default": false, "doc": "Draws the traces across the plot over their oldest samples instead of scrolling the plot under them, with a gap ahead of the newest of three line widths, or a quarter of the plot if that is less, widened to whole samples, so a sample redraws only the columns it changes rather than the whole plot." },
         { "name": "trace_count", "kind": "uint8", "default": 0, "serialized": false },
         { "name": "traces", "kind": "array", "struct": "GraphTraceConfiguration", "capacity": "kMaximumGraphTraces", "count_field": "trace_count", "doc": "Further sources over the same plot, each with its own window and colour. The widget's own source is the first trace, so this holds one fewer than kMaximumGraphSources." }
@@ -1057,14 +1062,14 @@
       "fields": [
         { "name": "frame", "kind": "struct", "struct": "WidgetFrame", "flatten": true },
         { "name": "line_color", "kind": "color", "default": "0x6B7280", "doc": "Colour of the track. A styling rule that names a color repaints it." },
-        { "name": "line_width_px", "kind": "uint16", "default": 3, "minimum": 1, "maximum": 16, "doc": "Thickness of the track. The pit lane is drawn half as thick, and never thinner than a pixel." },
+        { "name": "line_width_px", "kind": "uint16", "pixel": "length", "pixel_at_least_one": true, "default": 3, "minimum": 1, "maximum": 16, "doc": "Thickness of the track. The pit lane is drawn half as thick, and never thinner than a pixel." },
         { "name": "sector_mark_color", "kind": "optional_color", "default": "kTransparentColor", "doc": "Colour of a thin mark across the track where each sector after the first begins. Omitted draws no marks." },
         { "name": "pit_lane_color", "kind": "optional_color", "default": "kTransparentColor", "doc": "Colour of the pit lane, once the plugin has seen a car drive it. Omitted leaves the pit lane out, and a car in it is drawn on the track at its place on the lap." },
         { "name": "finish_line_color", "kind": "optional_color", "default": "kTransparentColor", "doc": "Colour of a short mark across the track at the start and finish line. Omitted draws no mark." },
         { "name": "car_color", "kind": "color", "default": "0xE5E7EB", "doc": "Colour of a car on the player's lap that no other colour claims." },
-        { "name": "car_size_px", "kind": "uint16", "default": 8, "minimum": 2, "maximum": 32, "doc": "Diameter of the dot each other car is drawn as. A one-pixel ring of the background colour around it keeps it apart from the track." },
+        { "name": "car_size_px", "kind": "uint16", "pixel": "length", "pixel_at_least_one": true, "default": 8, "minimum": 2, "maximum": 32, "doc": "Diameter of the dot each other car is drawn as. A one-pixel ring of the background colour around it keeps it apart from the track." },
         { "name": "player_color", "kind": "color", "default": "0xC27BFF", "doc": "Colour of the player's own dot, which is drawn over every other car." },
-        { "name": "player_size_px", "kind": "uint16", "default": 12, "minimum": 2, "maximum": 48, "doc": "Diameter of the player's dot." },
+        { "name": "player_size_px", "kind": "uint16", "pixel": "length", "pixel_at_least_one": true, "default": 12, "minimum": 2, "maximum": 48, "doc": "Diameter of the player's dot." },
         { "name": "player_border_color", "kind": "optional_color", "default": "kTransparentColor", "doc": "Colour of the one-pixel ring around the player's dot. Omitted rings it in the background colour, as every other car is." },
         { "name": "ahead_color", "kind": "optional_color", "default": "kTransparentColor", "doc": "Colour of the car one place ahead of the player in the player's class. Omitted draws it like any other car." },
         { "name": "behind_color", "kind": "optional_color", "default": "kTransparentColor", "doc": "Colour of the car one place behind the player in the player's class. Omitted draws it like any other car." },
@@ -1175,7 +1180,7 @@
       "fields": [
         { "name": "id", "kind": "text", "capacity": "kWidgetIdCapacity", "default": "" },
         { "name": "background_color", "kind": "color", "default": "0x000000" },
-        { "name": "in_loop", "kind": "bool", "default": true, "doc": "Includes this screen in the order swipes and next or previous screen move through. A screen left out is reached only by a screen rule, a goto_screen tap or the return home, and a swipe on it does nothing, which is what an idle screen wants. The first screen, where the board starts, and the home screen stay in the loop." },
+        { "name": "in_loop", "kind": "bool", "default": true, "doc": "Includes this screen in the order swipes and next or previous screen move through. A screen left out is reached only by a screen rule, a goto_screen tap, a show or hold screen button or the return home, and a swipe on it does nothing, which is what an idle screen wants. The first screen, where the board starts, and the home screen stay in the loop." },
         { "name": "widget_count", "kind": "uint8", "default": 0, "serialized": false },
         {
           "name": "widgets",
@@ -1210,7 +1215,7 @@
     },
 
     "SharedLayerConfiguration": {
-      "doc": "Widgets drawn above the widgets of several screens and composed once (ADR 0048). Its widgets are placed in screen coordinates, as on a screen, and moved by the offset of the screen being shown. A slot on a layer is one slot on every screen, so its page and its control bindings are shared.",
+      "doc": "Widgets drawn above the widgets of several screens and composed once (ADR 0048, shared layers). Its widgets are placed in screen coordinates, as on a screen, and moved by the offset of the screen being shown. A slot on a layer is one slot on every screen, so its page and its control bindings are shared.",
       "fields": [
         { "name": "id", "kind": "text", "capacity": "kWidgetIdCapacity", "default": "", "doc": "Unique among the layers and never a screen's id, so a goto_screen tap or a screen rule cannot name a layer." },
         { "name": "screen_count", "kind": "uint8", "default": 0, "serialized": false },
@@ -1338,7 +1343,7 @@
         { "name": "screen_count", "kind": "uint8", "default": 0, "serialized": false },
         { "name": "screens", "kind": "array", "struct": "ScreenConfiguration", "capacity": "kMaximumScreens", "count_field": "screen_count" },
         { "name": "shared_layer_count", "kind": "uint8", "default": 0, "serialized": false },
-        { "name": "shared_layers", "kind": "array", "struct": "SharedLayerConfiguration", "capacity": "kMaximumSharedLayers", "count_field": "shared_layer_count", "doc": "Widgets several screens draw, stored and composed once and drawn above each named screen's own widgets (ADR 0048)." },
+        { "name": "shared_layers", "kind": "array", "struct": "SharedLayerConfiguration", "capacity": "kMaximumSharedLayers", "count_field": "shared_layer_count", "doc": "Widgets several screens draw, stored and composed once and drawn above each named screen's own widgets (ADR 0048, shared layers)." },
         { "name": "text_widget_count", "kind": "uint8", "default": 0, "serialized": false },
         { "name": "text_widgets", "kind": "array", "struct": "TextWidgetConfiguration", "capacity": "kMaximumTextWidgets", "count_field": "text_widget_count", "serialized": false },
         { "name": "shape_widget_count", "kind": "uint8", "default": 0, "serialized": false },

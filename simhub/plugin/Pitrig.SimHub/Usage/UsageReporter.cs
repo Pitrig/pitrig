@@ -46,9 +46,7 @@ namespace Pitrig.SimHub
 
         public void Start()
         {
-            var official = false;
-            MarkOfficial(ref official);
-            if (!official) return;
+            if (!OfficialBuild()) return;
             lock (gate)
             {
                 if (timer != null) return;
@@ -67,6 +65,15 @@ namespace Pitrig.SimHub
             lastGame = game;
             lastGameDay = day;
             Report("game", null, game);
+        }
+
+        public static string InstalledSimHub => SimHubVersion.Value;
+
+        public static bool OfficialBuild()
+        {
+            var official = false;
+            MarkOfficial(ref official);
+            return official;
         }
 
         static partial void MarkOfficial(ref bool official);

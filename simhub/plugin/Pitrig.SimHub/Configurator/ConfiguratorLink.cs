@@ -10,9 +10,9 @@ namespace Pitrig.SimHub
 {
     internal sealed partial class ConfiguratorLink : ILineSink
     {
-        private const int HeaderBytes = 7;
-        private const int SubscriberTimeoutMs = 3000;
-        private const int StatusIntervalMs = 1000;
+        private const int HeaderBytes = TelemetryCatalog.LinkHeaderBytes;
+        private const int SubscriberTimeoutMs = TelemetryCatalog.LinkSilenceMs;
+        private const int StatusIntervalMs = TelemetryCatalog.LinkRequestIntervalMs;
         private const int ConnectionResetControlCode = -1744830452;
         private const int ReceiveCapacity = 65536;
         private const string StatusMarker = ControlProtocol.PluginPrefix + "STATUS\n";
@@ -196,7 +196,7 @@ namespace Pitrig.SimHub
             var payload = Encoding.UTF8.GetBytes(text);
             if (payload.Length > TelemetryCatalog.LinkMaximumPayload) return;
             var packet = new byte[HeaderBytes + payload.Length];
-            Array.Copy(datagram, packet, 3);
+            Array.Copy(datagram, packet, TelemetryCatalog.LinkSequenceOffset);
             Buffer.BlockCopy(payload, 0, packet, HeaderBytes, payload.Length);
             Send(packet, packet.Length, destination);
         }
@@ -204,10 +204,8 @@ namespace Pitrig.SimHub
         private void Send(byte[] packet, int count, IPEndPoint destination)
         {
             var number = (uint)Interlocked.Increment(ref datagramSequence);
-            packet[3] = (byte)number;
-            packet[4] = (byte)(number >> 8);
-            packet[5] = (byte)(number >> 16);
-            packet[6] = (byte)(number >> 24);
+            for (var index = 0; index < 4; index++)
+                packet[TelemetryCatalog.LinkSequenceOffset + index] = (byte)(number >> (8 * index));
             try
             {
                 socket?.SendTo(packet, 0, count, SocketFlags.None, destination);

@@ -4,6 +4,7 @@ import { dirname } from 'node:path'
 
 import {
   isUiLanguage,
+  UI_LANGUAGE_CATALOG_CHANNEL,
   UI_LANGUAGE_GET_CHANNEL,
   UI_LANGUAGE_RESTART_CHANNEL,
   UI_LANGUAGE_SET_CHANNEL,
@@ -16,8 +17,10 @@ import { writeFileAtomic } from '../write-file-atomic'
 import {
   readChosenUiLanguage,
   STARTUP_UI_LANGUAGE,
+  STARTUP_UI_TEXT,
   SYSTEM_UI_LANGUAGE,
-  UI_LANGUAGE_FILE
+  UI_LANGUAGE_FILE,
+  UNLOADED_UI_LANGUAGE
 } from './startup-language'
 
 function settings(): UiLanguageSettings {
@@ -25,6 +28,7 @@ function settings(): UiLanguageSettings {
     active: STARTUP_UI_LANGUAGE,
     chosen: readChosenUiLanguage(),
     system: SYSTEM_UI_LANGUAGE,
+    unloaded: UNLOADED_UI_LANGUAGE,
     canRestart: !isDevelopment()
   }
 }
@@ -39,6 +43,9 @@ async function choose(language: UiLanguage | null): Promise<void> {
 }
 
 export function registerUiLanguage(whenBoardIdle: () => Promise<void>): void {
+  ipcMain.on(UI_LANGUAGE_CATALOG_CHANNEL, (event) => {
+    event.returnValue = STARTUP_UI_TEXT
+  })
   ipcMain.handle(UI_LANGUAGE_GET_CHANNEL, settings)
   ipcMain.handle(UI_LANGUAGE_SET_CHANNEL, async (_event, request: unknown) => {
     const language = (request as Partial<UiLanguageSetRequest> | null)?.language

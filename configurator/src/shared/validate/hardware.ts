@@ -16,11 +16,11 @@ import {
   type HardwareDeviceConfiguration,
   type LedEffect
 } from '../configuration-schema'
-import { BOARD_PROFILES, type PitrigBoardId } from '../device'
+import { BOARD_PROFILES } from '../device'
 import { isMatrix, lampsOf } from '../led-render'
 import { findEffectError } from './led-values'
 import { findBoundError } from './ranges'
-import { badColors, badEnum, badList, type UnknownNames } from './values'
+import { badColors, badEnum, badList, shownId, type UnknownNames } from './values'
 import { t } from '../ui-text'
 
 function findListError(device: HardwareDeviceConfiguration, label: string): string | undefined {
@@ -67,9 +67,9 @@ function findSpriteError(device: HardwareDeviceConfiguration, label: string): st
   for (const sprite of sprites) {
     const id = sprite.id ?? ''
     if (!id) return t('validation.hardware.labelCarriesASpriteWith', { label: label })
-    if (seen.has(id)) return t('validation.hardware.labelCarriesTwoSpritesNamed', { label: label, id: JSON.stringify(id) })
+    if (seen.has(id)) return t('validation.hardware.labelCarriesTwoSpritesNamed', { label: label, id: shownId(id) })
     seen.add(id)
-    const owner = t('validation.hardware.spriteId', { id: JSON.stringify(id) })
+    const owner = t('validation.hardware.spriteId', { id: shownId(id) })
     const boundError = findBoundError(sprite, FIELD_RANGES['LedSpriteConfiguration'], owner)
     if (boundError) return boundError
     if (isMatrix(device) && (sprite.width ?? 8) > MAXIMUM_MATRIX_SIDE) {
@@ -78,7 +78,7 @@ function findSpriteError(device: HardwareDeviceConfiguration, label: string): st
     if (!isMatrix(device) && (sprite.height ?? 8) !== 1) {
       return t('validation.hardware.ownerOnAStripIsOneRow', { owner })
     }
-    const listError = badList(sprite.palette, LED_PALETTE_SIZE, owner, t('validation.hardware.paletteColours'))
+    const listError = badList(sprite.palette, LED_PALETTE_SIZE, owner, 'paletteColours')
     if (listError) return listError
     const colorError = badColors(sprite, owner)
     if (colorError) return colorError
@@ -114,7 +114,7 @@ export function findHardwareError(
   const devices = configuration.hardware
   if (devices === undefined) return undefined
   if (!Array.isArray(devices)) return t('validation.hardware.theHardwareSectionMustBe')
-  const profile = BOARD_PROFILES[configuration.board as PitrigBoardId]
+  const profile = BOARD_PROFILES[configuration.board]
   const outputs = Math.min(profile?.led.outputs ?? MAXIMUM_HARDWARE_DEVICES, MAXIMUM_HARDWARE_DEVICES)
   if (devices.length > outputs) {
     return t('validation.hardware.theConfigurationDeclaresLengthDevices', { length: devices.length, outputs: outputs })

@@ -3,12 +3,13 @@ import { memo, useState } from 'react'
 import { screensOf } from '@shared/configuration-access'
 import { BOARD_PROFILES, type PitrigBoardId } from '@shared/device'
 import { t } from '@shared/ui-text'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 import { controlsOf } from '@/features/configuration/dashboard-editor'
 import { ScreenView } from '@/features/templates/ScreenGallery'
 import type { ActionRow } from './action-rows'
 import { buttonAt, chipsOf } from './assign-model'
 import { buttonLit, useInputTester } from './input-tester'
+import { useConnectionStore } from '@/features/device/connection-store'
 
 const FRAME_COLOR = '#C27BFF'
 const MemoScreen = memo(ScreenView)
@@ -25,11 +26,9 @@ export function MiniScreen({
   rows: readonly ActionRow[]
   hovered: ActionRow | undefined
 }): React.JSX.Element | null {
-  const draft = useDeviceStore((state) => state.draft)
-  const display = useDeviceStore(
-    (state) =>
-      state.session?.info.display ?? BOARD_PROFILES[state.draft?.board as PitrigBoardId]?.display
-  )
+  const draft = useDraftStore((state) => state.draft)
+  const boardDisplay = useConnectionStore((state) => state.session?.info.display)
+  const display = boardDisplay ?? BOARD_PROFILES[draft?.board as PitrigBoardId]?.display
   const tester = useInputTester()
   const [lastLitKey, setLastLitKey] = useState<string | undefined>(undefined)
   const lit = rows.find(

@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 
-import { useDeviceStore } from '../device-store'
+import { useConnectionStore } from '../connection-store'
 import type { LiveApplyState } from './use-live-apply'
 
 const IDLE: LiveApplyState = { pending: false }
@@ -11,7 +11,7 @@ export function reportLiveApply(state: LiveApplyState): void {
   useLiveApplyStore.setState(state, true)
 }
 
-useDeviceStore.subscribe((state, previous) => {
+useConnectionStore.subscribe((state, previous) => {
   const reconnected = state.connectionRevision !== previous.connectionRevision
   const dropped = state.status !== 'connected' && previous.status === 'connected'
   if (reconnected || dropped) useLiveApplyStore.setState({ ...IDLE }, true)

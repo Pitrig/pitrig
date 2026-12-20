@@ -2,7 +2,7 @@ import { useState, type MouseEvent } from 'react'
 
 const WINDOW = 120
 
-export interface ChartSeries {
+interface ChartSeries {
   label: string
   color: string
   points: number[]

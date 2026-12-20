@@ -33,7 +33,7 @@ export type WidgetSurface = ScreenConfiguration | SharedLayerConfiguration
 
 export type WidgetParent = WidgetSurface | ShapeWidgetConfiguration | SlotPageConfiguration
 
-export interface LayerOnScreen {
+interface LayerOnScreen {
   layer: SharedLayerConfiguration
   index: number
   x: number
@@ -216,6 +216,17 @@ export function withWidgetIds(
 
 export function canonicalJson(value: unknown): string {
   return JSON.stringify(sortKeys(value))
+}
+
+const canonicalSections = new WeakMap<object, string>()
+
+export function canonicalSectionJson(section: unknown): string {
+  if (typeof section !== 'object' || section === null) return canonicalJson(section)
+  const known = canonicalSections.get(section)
+  if (known !== undefined) return known
+  const text = canonicalJson(section)
+  canonicalSections.set(section, text)
+  return text
 }
 
 export function configurationsEqual(

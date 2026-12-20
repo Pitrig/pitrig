@@ -1,6 +1,6 @@
 import type { RgbColor } from './configuration-schema'
 
-export interface RgbaColor {
+interface RgbaColor {
   r: number
   g: number
   b: number
@@ -8,10 +8,6 @@ export interface RgbaColor {
 }
 
 const COLOR_FORM = /^#(?:[0-9a-fA-F]{2})?[0-9a-fA-F]{6}$/
-
-export function isColor(value: unknown): value is RgbColor {
-  return typeof value === 'string' && COLOR_FORM.test(value)
-}
 
 export function parseColor(value: string | undefined): RgbaColor | undefined {
   if (typeof value !== 'string' || !COLOR_FORM.test(value)) return undefined

@@ -8,10 +8,10 @@ import {
   type SharedLayerConfiguration
 } from '@shared/configuration-schema'
 import { type DeviceConfiguration } from '@shared/device'
-import { mutateDraftConfiguration } from './document'
+import { mutateDraftConfiguration } from '@/features/device/draft/mutate-draft'
 import { ensureScreen } from './screens'
 import { useDashboardEditorStore } from './store'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 
 function takenIds(configuration: DeviceConfiguration | undefined): Set<string> {
   return new Set(
@@ -70,7 +70,7 @@ export function deleteSharedLayer(index: number): void {
 
 export function renameSharedLayer(index: number, name: string): boolean {
   const trimmed = name.trim()
-  const configuration = useDeviceStore.getState().draft
+  const configuration = useDraftStore.getState().draft
   const layer = layersOf(configuration)[index]
   if (!layer || trimmed.length === 0 || trimmed === layer.id) return false
   if (new TextEncoder().encode(trimmed).byteLength >= WIDGET_ID_CAPACITY) return false

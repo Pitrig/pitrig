@@ -1,5 +1,8 @@
 # ADR 0011: Static Composition and Module Lifecycle
 
+Status: Accepted. The startup order is
+[ADR 0025](0025-startup-order-and-safe-mode.md).
+
 ## Context
 
 The architecture named a Service Registry, Module Lifecycle, and Scheduler as
@@ -19,7 +22,10 @@ Use a bounded Module Manager in the core infrastructure. Platform composition
 registers compile-time module descriptors containing an enabled flag, function
 pointers, and an explicit context pointer. The manager starts enabled modules,
 tracks successful starts, and stops them in reverse registration order. It
-performs no allocation, RTTI, or name-based runtime lookup.
+performs no allocation, RTTI, or name-based runtime lookup. The core fills one
+`module_composition::Services` at composition and names no module afterwards:
+an apply sequences `apply_modules`, `before_dashboard` and `after_dashboard`,
+which hold the restart rules, and maps their failure to an error token.
 
 Keep transport, control routing, binary asset-upload routing, and the concrete
 telemetry protocol in a platform communication composition. The core supplies
@@ -51,8 +57,8 @@ scheduling requirement is identified and recorded by another ADR.
 ## Consequences
 
 - Service ownership and dependencies remain explicit and statically bounded.
-- Adding a module changes its implementation and the application registration
-  table, not the Module Manager.
+- Adding a module or a restart rule changes its implementation and the module
+  composition, not the Module Manager or the core.
 - Module shutdown order is deterministic.
 - Replacing SimHub or adding another protocol does not require protocol code in
   the firmware core.

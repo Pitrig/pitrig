@@ -14,7 +14,7 @@ import { clamp } from '../../editor/placement'
 import { type Placement, logicalPoint } from '../canvas-geometry'
 import type { CanvasContext } from './canvas-gesture-context'
 import { containerUnder } from './gesture-fields'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 import { withEditGroup } from '@/features/device/edit-group'
 
 export function useCanvasInsert(
@@ -63,7 +63,7 @@ export function useCanvasInsert(
     withEditGroup(() => {
       added = placeTemplateWidget(pendingInsert, display, point)
       if (added?.type !== 'widget') return
-      if (parentContainerId(useDeviceStore.getState().draft, added) !== into) {
+      if (parentContainerId(useDraftStore.getState().draft, added) !== into) {
         moveWidgetInto(added.id, into)
       }
       settlePlacement(added.id, box)

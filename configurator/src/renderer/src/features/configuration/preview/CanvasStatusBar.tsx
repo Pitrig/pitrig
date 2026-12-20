@@ -4,12 +4,12 @@ import type { DisplayDescriptor } from '@shared/device'
 import { MAXIMUM_ZOOM, MINIMUM_ZOOM, absolutePlacement, useDashboardEditorStore } from '../dashboard-editor'
 import { clamp } from '../editor/placement'
 import { MAXIMUM_GRID_PX, MAXIMUM_TOLERANCE_PX, MINIMUM_GRID_PX, MINIMUM_TOLERANCE_PX, resolveGridSize, useSnapStore } from '../editor/snap-store'
-import { NumberInput } from '../inspector/number-input'
+import { NumberInput } from '@/components/form/number-input'
 import { BoardPicker } from './BoardPicker'
 import { useSampleValuesStore } from './values/sample-values-store'
 import { telemetryIsCurrent, useSlowRevision } from '@/features/telemetry/live-telemetry'
 import { type Placement, clampPan, viewForBox } from './canvas-geometry'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 import { t } from '@shared/ui-text'
 
 const COMPACT_FIELD = 'h-6 rounded-md border bg-transparent px-1'
@@ -19,7 +19,7 @@ export function CanvasStatusBar({ display }: { display: DisplayDescriptor }): Re
   const setView = useDashboardEditorStore((state) => state.setView)
   const selection = useDashboardEditorStore((state) => state.selection)
   const selectedIds = useDashboardEditorStore((state) => state.selectedIds)
-  const configuration = useDeviceStore((state) => state.draft)
+  const configuration = useDraftStore((state) => state.draft)
   const snap = useSnapStore()
   const gridSize = resolveGridSize(snap, display)
   const box =

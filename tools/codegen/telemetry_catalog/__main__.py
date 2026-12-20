@@ -11,6 +11,7 @@ from .cpp import generate_system_fields
 from .csharp import generate_csharp
 from .errors import LABEL, fail
 from .markdown import generate_markdown
+from .released import validate_released_forms
 from .simhub import generate_simhub_typescript
 from .typescript import generate_typescript
 
@@ -19,6 +20,7 @@ def expected_outputs(
     document: dict[str, Any], fields: list[dict[str, str]]
 ) -> dict[Path, str]:
     simhub_profile, simhub_mappings = load_simhub_mappings(document, fields)
+    validate_released_forms(document, simhub_mappings)
     generators = {
         "system_fields": generate_system_fields,
     }

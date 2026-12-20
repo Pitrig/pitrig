@@ -25,20 +25,27 @@ const noDebugImports = {
 const noSerialImports = {
   group: [
     'serialport',
+    '**/device/serial/*',
+    '!**/device/serial/port-leases',
+    '**/first-install/rom/*',
     '**/device/uploads/asset-upload',
     '**/device/device-connection',
-    '**/device/serial/line-exchange',
     '**/device/link-owner',
-    '**/device/protocol/pitrig-protocol',
-    '**/device/serial/port-opening',
-    '**/device/serial/serial-port-lifecycle',
-    '**/device/serial/serial-request'
+    '**/device/protocol/pitrig-protocol'
   ],
   message:
     'Only src/main/device writes to the serial port, through its LinkOwner, so a board action cannot slip between the steps of another. Call DeviceService instead (ADR 0046).'
 }
 
 const serialOwners = ['src/main/device/**', 'src/main/first-install/**']
+
+const noFeatureImports = {
+  group: ['@/features', '@/features/**', '**/features', '**/features/**'],
+  message:
+    'components/ holds parts every feature may use, so it never imports a feature. Take what a part needs from its caller or from a context such as the form environment.'
+}
+
+const sharedComponents = ['src/renderer/src/components/**/*.{ts,tsx}']
 
 const noDebugImportExpression = {
   selector: 'ImportExpression > Literal[value=/(^|\\/)debug\\/|^@debug-shared\\//]',
@@ -127,6 +134,12 @@ export default tseslint.config(
     }
   },
   {
+    files: sharedComponents,
+    rules: {
+      'no-restricted-imports': ['error', { patterns: [noDebugImports, noSerialImports, noFeatureImports] }]
+    }
+  },
+  {
     files: serialOwners,
     rules: {
       'no-restricted-imports': ['error', { patterns: [noDebugImports] }]
@@ -171,7 +184,8 @@ export default tseslint.config(
       'src/shared/**/*.ts',
       'src/debug/main/**/*.ts',
       'src/debug/preload/**/*.ts',
-      'src/debug/shared/**/*.ts'
+      'src/debug/shared/**/*.ts',
+      'tests/**/*.js'
     ],
     languageOptions: {
       globals: globals.node

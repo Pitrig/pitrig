@@ -8,10 +8,10 @@ import {
 } from '@shared/configuration-schema'
 import { segmentBoundsOf, stripLayout } from '@shared/led-render'
 import { Button } from '@/components/ui/button'
-import { Group } from '@/features/configuration/inspector/Group'
-import { PropertyRow } from '@/features/configuration/inspector/PropertyRow'
-import { Hint, NumberInput, SelectInput } from '@/features/configuration/inspector/fields'
-import { RemoveButton } from '../RemoveButton'
+import { Group } from '@/components/form/Group'
+import { PropertyRow } from '@/components/form/PropertyRow'
+import { Hint, NumberInput, SelectInput } from '@/components/form/fields'
+import { RemoveButton } from '@/components/form/edit-buttons'
 import { t } from '@shared/ui-text'
 import { limitsOf } from '../field-limits'
 import { carryGeometry, drawnOf, mutateDevice } from '../modules-document'
@@ -122,7 +122,7 @@ export function SegmentEditor({
       title={t('modules.segmentEditor.arrangement')}
       icon={Route}
       hint={t('modules.hints.device.segments')}
-      summary={runs.length === 0 ? t('modules.segmentEditor.straightLine') : t('modules.segmentEditor.lengthRunS', { length: runs.length })}
+      summary={runs.length === 0 ? t('modules.segmentEditor.straightLine') : t('modules.segmentEditor.runCount', { count: runs.length })}
       defaultOpen
     >
       {runs.length === 0 ? (

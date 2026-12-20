@@ -1,6 +1,6 @@
 import type { LedEffect, LedPart, LedSpriteConfiguration } from '@shared/configuration-schema'
 
-export type LampSet = readonly LedPart[] | undefined
+type LampSet = readonly LedPart[] | undefined
 
 export interface MatrixSize {
   width: number

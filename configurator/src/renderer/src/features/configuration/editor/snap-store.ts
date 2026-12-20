@@ -8,7 +8,7 @@ export const MINIMUM_TOLERANCE_PX = 1
 export const MAXIMUM_TOLERANCE_PX = 32
 const DEFAULT_TOLERANCE_PX = 10
 
-export interface SnapSettings {
+interface SnapSettings {
   snapToGrid: boolean
   gridSize?: number
   snapToWidgets: boolean

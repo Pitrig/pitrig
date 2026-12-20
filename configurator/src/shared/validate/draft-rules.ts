@@ -3,13 +3,16 @@ import {
   type ApplicationConfiguration,
   type GraphWidgetConfiguration,
   type LedEffect,
+  type TableWidgetConfiguration,
   type WidgetConfiguration
 } from '../configuration-schema'
-import { allWidgetsOf, pagesOf } from '../configuration-access'
+import { allWidgetsOf, arrayOf, pagesOf } from '../configuration-access'
 import { documentFonts } from '../document-fonts'
+import { TELEMETRY_CATALOG } from '../telemetry-catalog'
 import { t } from '../ui-text'
 import { MINIMUM_GRAPH_PLOT_WIDTH_PX, graphPlotReserve } from '../widget-box'
-import { findBoardKeyDraftError } from './controls'
+import { findBoardKeyDraftError, findInputsDraftError } from './controls'
+import { findFieldShapeError } from './field-shapes'
 import { findFontBudgetError } from './fonts'
 import { labelOfDevice, labelOfEffect } from './hardware'
 import { findTransportDraftError } from './transport'
@@ -29,6 +32,17 @@ function findPlotError(widget: GraphWidgetConfiguration, label: string): string 
     : undefined
 }
 
+function findTableRowError(widget: TableWidgetConfiguration, label: string): string | undefined {
+  for (const [index, row] of arrayOf(widget.rows).entries()) {
+    const type = TELEMETRY_CATALOG.find(({ name }) => name === row.binding)?.type
+    if (type !== undefined && type !== 'text') {
+      const what = t('inspector.tableEditor.rowNumber', { number: index + 1 })
+      return t('validation.widgetValues.whatOfLabelReadsNameNotText', { what, label, name: row.binding ?? '' })
+    }
+  }
+  return undefined
+}
+
 function findWidgetDraftError(widget: WidgetConfiguration): string | undefined {
   const label = widgetLabel(widget)
   const lapTimerError = findLapTimerSourceError(widget, label)
@@ -36,6 +50,8 @@ function findWidgetDraftError(widget: WidgetConfiguration): string | undefined {
   switch (widget.type) {
     case 'graph':
       return findPlotError(widget, label)
+    case 'table':
+      return findTableRowError(widget, label)
     case 'image':
       return (widget.sprite_frame ?? 0) < MAXIMUM_SPRITE_FRAMES
         ? undefined
@@ -96,7 +112,7 @@ function findHardwareDraftError(configuration: ApplicationConfiguration): string
   for (const [index, device] of (configuration.hardware ?? []).entries()) {
     if (device.id) {
       if (ids.has(device.id)) {
-        return t('validation.hardware.twoDevicesShareTheId', { id: JSON.stringify(device.id) })
+        return t('validation.hardware.twoDevicesShareTheId', { id: device.id })
       }
       ids.add(device.id)
     }
@@ -114,6 +130,8 @@ export function findDraftError(
   site: ProblemSite = {}
 ): string | undefined {
   return (
+    findInputsDraftError(configuration) ??
+    findFieldShapeError(configuration, site) ??
     findDashboardDraftError(configuration, site) ??
     findHardwareDraftError(configuration) ??
     findTransportDraftError(configuration) ??

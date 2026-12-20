@@ -4,7 +4,7 @@ const SECTOR = 0x1000
 const ERASE_BLOCK = 0x10000
 const ERASE_CHUNK = 0x40000
 
-export interface FlashRegion {
+interface FlashRegion {
   offset: number
   size: number
 }

@@ -46,6 +46,22 @@ std::uint32_t screen_background(const configuration::ApplicationConfiguration& c
              : kDefaultBackgroundColor;
 }
 
+void finish_screen_change(lv_obj_t* const first) {
+  lv_display_t* const display = lv_obj_get_display(first);
+  if (lv_display_get_screen_loading(display) == nullptr &&
+      lv_display_get_screen_prev(display) == nullptr) {
+    return;
+  }
+  lv_obj_t* const scratch = lv_obj_create(nullptr);
+  if (scratch == nullptr) {
+    log::error("dashboard", "Failed to finish the screen change before releasing the screens");
+    return;
+  }
+  lv_screen_load(scratch);
+  lv_screen_load(first);
+  lv_obj_delete(scratch);
+}
+
 }
 
 lv_obj_t* screen_object(lv_display_t* const display, const std::size_t index) {
@@ -221,6 +237,7 @@ void release(Dashboard& dashboard) {
   dashboard.slot_overflow = {};
   release_layers(dashboard);
   if (dashboard.screens[0] != nullptr) {
+    finish_screen_change(dashboard.screens[0]);
     lv_screen_load(dashboard.screens[0]);
   }
   for (std::size_t index = 1; index < dashboard.screens.size(); ++index) {

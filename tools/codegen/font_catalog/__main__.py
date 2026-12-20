@@ -25,9 +25,7 @@ def main() -> None:
             fail("--refresh rewrites the snapshot, so it cannot be combined with --check")
         snapshot = refresh_snapshot()
         SNAPSHOT.parent.mkdir(parents=True, exist_ok=True)
-        SNAPSHOT.write_text(
-            json.dumps(snapshot, indent=1, sort_keys=False) + "\n", encoding="utf-8"
-        )
+        SNAPSHOT.write_bytes((json.dumps(snapshot, indent=1, sort_keys=False) + "\n").encode("utf-8"))
 
     snapshot = load_json(SNAPSHOT, "the Google Fonts snapshot")
     selection = load_json(SELECTION, "the Google Fonts selection")

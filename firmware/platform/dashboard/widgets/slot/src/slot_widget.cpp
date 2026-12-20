@@ -55,10 +55,9 @@ bool Collection::place_pages(State& state, const std::size_t index, const Config
 
 bool Collection::build(State& state, const std::size_t index, const Layout& layout,
                        const Config& config, const fonts::Registry& fonts) {
-  lv_obj_t* parent{};
   Rect bounds{};
   frame::Box box{};
-  if (!frame::build(layout, config.frame, kTag, 0, 0, false, fonts, parent, bounds, box)) {
+  if (!frame::build_box(layout, config.frame, kTag, fonts, bounds, box)) {
     return false;
   }
   state.box = box;

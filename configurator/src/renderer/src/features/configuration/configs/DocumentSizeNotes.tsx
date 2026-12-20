@@ -25,18 +25,17 @@ export function DocumentSizeNotes({
   if (notes.length === 0) return null
   return (
     <div className="space-y-0.5 text-[11px]">
-      {notes.map(({ id, percent }) => {
-        const label = t(`documents.label.${id}`)
-        return percent > 100 ? (
+      {notes.map(({ id, percent }) =>
+        percent > 100 ? (
           <p key={id} className="text-red-400">
-            {t('dashboard.configsPage.documentTooBig', { label, percent })}
+            {t(`dashboard.configsPage.tooBig.${id}`, { percent })}
           </p>
         ) : (
           <p key={id} className="text-amber-300">
-            {t('dashboard.configsPage.documentNearlyFull', { label, percent })}
+            {t(`dashboard.configsPage.nearlyFull.${id}`, { percent })}
           </p>
         )
-      })}
+      )}
     </div>
   )
 }

@@ -50,9 +50,6 @@ namespace pitrig::telemetry {
 class ITelemetryReader;
 class ITelemetryRegistry;
 }
-namespace pitrig::transport {
-class ITransport;
-}
 namespace pitrig::value_smoothing {
 class Service;
 }

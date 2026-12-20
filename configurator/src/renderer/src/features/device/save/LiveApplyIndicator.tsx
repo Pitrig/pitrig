@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button'
 import { useBoardSyncStore } from './board-sync-store'
-import { useDeviceStore } from '../device-store'
+import { useConnectionStore } from '../connection-store'
 import { useDraftProblem } from '../draft/draft-problem'
 import { useDraftState } from '../draft/draft-state'
 import { useLiveApplyStore } from './live-apply-store'
@@ -11,14 +11,14 @@ import { t } from '@shared/ui-text'
 
 export function LiveApplyIndicator(): React.JSX.Element {
   return (
-    <div className="flex h-7 w-44 flex-none items-center justify-end">
+    <div className="flex h-7 min-w-0 items-center justify-end">
       <SlotContent />
     </div>
   )
 }
 
 function SlotContent(): React.JSX.Element | null {
-  const connected = useDeviceStore((state) => state.status === 'connected')
+  const connected = useConnectionStore((state) => state.status === 'connected')
   const saving = useSaveToBoardStore((state) => state.running)
   const pending = useLiveApplyStore((state) => state.pending)
   const error = useLiveApplyStore((state) => state.error)
@@ -119,7 +119,7 @@ function SlotContent(): React.JSX.Element | null {
 
 function Quiet({ text }: { text: string }): React.JSX.Element {
   return (
-    <span role="status" className="truncate text-xs text-muted-foreground">
+    <span role="status" className="truncate text-xs text-muted-foreground" title={text}>
       {text}
     </span>
   )

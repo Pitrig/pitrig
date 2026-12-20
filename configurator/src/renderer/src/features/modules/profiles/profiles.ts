@@ -16,7 +16,7 @@ import {
 } from './profile-types'
 import { t } from '@shared/ui-text'
 
-export type { LampSet, LedProfile, MatrixSize, ProfileParts } from './profile-types'
+export type { LedProfile } from './profile-types'
 
 const SHIFT_RAMP: readonly RgbColor[] = ['#00C853', '#FFD600', '#FF2D95']
 const SHIFT_PROGRESS = 'engine.shift_progress'

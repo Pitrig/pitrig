@@ -1,5 +1,5 @@
 import { t } from '@shared/ui-text'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 import { withEditGroup } from '@/features/device/edit-group'
 import { clearNotice, showNotice } from '@/features/notices/notice-store'
 import {
@@ -19,7 +19,7 @@ let stopWatching: (() => void) | undefined
 
 function announceRegroup(id: string, from: string | undefined, to: string | undefined): void {
   stopWatching?.()
-  const after = useDeviceStore.getState().draft
+  const after = useDraftStore.getState().draft
   showNotice({
     source: REGROUP_SOURCE,
     kind: 'info',
@@ -27,9 +27,9 @@ function announceRegroup(id: string, from: string | undefined, to: string | unde
       to === undefined
         ? t('canvas.gesture.regroupedOut', { widget: id, group: from ?? '' })
         : t('canvas.gesture.regroupedIn', { widget: id, group: to }),
-    actions: [{ label: t('canvas.gesture.undo'), run: () => useDeviceStore.getState().undo() }]
+    actions: [{ label: t('canvas.gesture.undo'), run: () => useDraftStore.getState().undo() }]
   })
-  const stop = useDeviceStore.subscribe((state) => {
+  const stop = useDraftStore.subscribe((state) => {
     if (state.draft === after) return
     clearNotice(REGROUP_SOURCE)
     stop()
@@ -47,7 +47,7 @@ export function settleMove(
   if (interaction.mode !== 'move' || interaction.target.type !== 'widget') return
   if (interaction.followers.length > 0 || event.metaKey || event.ctrlKey) return
   const movedId = interaction.target.id
-  const draft = useDeviceStore.getState().draft
+  const draft = useDraftStore.getState().draft
   const box = absolutePlacement(draft, movedId)
   const parent = parentContainerId(draft, interaction.target)
   const landing = landingLevel(
@@ -65,7 +65,7 @@ export function settleMove(
 
 export function dropAsCopy(mark: DocumentMark | undefined, interaction: Interaction): void {
   if (interaction.target.type !== 'widget') return
-  const draft = useDeviceStore.getState().draft
+  const draft = useDraftStore.getState().draft
   const ids = [interaction.target.id, ...interaction.followers.map((follower) => follower.id)]
   const boxes = ids.map((id) => absolutePlacement(draft, id))
   restoreDocument(mark)

@@ -14,6 +14,7 @@ import {
   AssetServiceBase,
   failure,
   success,
+  uploadErrorCode,
   type AssetKind
 } from '../assets/asset-service-base'
 import { DeviceService } from '../device/device-service'
@@ -21,6 +22,7 @@ import type { ImageLibraryService } from '../image-library/image-library-service
 import { hasTransparency } from './image-pixels'
 import {
   buildImagePackage,
+  imagePackageCrc,
   convertImage,
   packageImage,
   type ConvertedImage,
@@ -178,7 +180,9 @@ export class ImageAssetService extends AssetServiceBase {
           frameCount
         }))
       )
-      await this.library.recordInstalled(images, packageBytes.byteLength).catch(() => undefined)
+      await this.library
+        .recordInstalled(images, packageBytes.byteLength, imagePackageCrc(packageBytes))
+        .catch(() => undefined)
       report({
         stage: 'completed',
         completed: packageBytes.byteLength,
@@ -191,7 +195,7 @@ export class ImageAssetService extends AssetServiceBase {
       const message =
         error instanceof Error ? error.message : t('common.unknownError')
       report({ stage: cancelled ? 'cancelled' : 'error', completed: 0, total: 0, message })
-      return failure(cancelled ? 'cancelled' : 'device_error', message)
+      return failure(cancelled ? 'cancelled' : uploadErrorCode(error), message)
     } finally {
       this.release(operation)
     }

@@ -13,7 +13,9 @@ list(APPEND EXTRA_COMPONENT_DIRS
      "${CMAKE_CURRENT_LIST_DIR}/drivers/transport/transport_common"
      "${CMAKE_CURRENT_LIST_DIR}/drivers/transport/uart"
      "${CMAKE_CURRENT_LIST_DIR}/drivers/transport/usb_cdc"
-     "${CMAKE_CURRENT_LIST_DIR}/interfaces"
+     "${CMAKE_CURRENT_LIST_DIR}/interfaces/display_driver"
+     "${CMAKE_CURRENT_LIST_DIR}/interfaces/input_driver"
+     "${CMAKE_CURRENT_LIST_DIR}/interfaces/led_driver"
      "${CMAKE_CURRENT_LIST_DIR}/interfaces/transport"
      "${CMAKE_CURRENT_LIST_DIR}/modules/controls"
      "${CMAKE_CURRENT_LIST_DIR}/modules/lap_timer"
@@ -53,6 +55,7 @@ list(APPEND EXTRA_COMPONENT_DIRS
      "${CMAKE_CURRENT_LIST_DIR}/services/value_smoothing"
      "${CMAKE_CURRENT_LIST_DIR}/utils/binary"
      "${CMAKE_CURRENT_LIST_DIR}/utils/pitrig_config"
+     "${CMAKE_CURRENT_LIST_DIR}/utils/static_mutex"
      "${CMAKE_CURRENT_LIST_DIR}/utils/transformers/number_transform"
      "${CMAKE_CURRENT_LIST_DIR}/utils/transformers/text_writer"
      "${CMAKE_CURRENT_LIST_DIR}/utils/transformers/time_transform")
@@ -66,6 +69,7 @@ list(APPEND EXTRA_COMPONENT_DIRS
 if(IDF_TARGET STREQUAL "esp32p4")
     list(APPEND EXTRA_COMPONENT_DIRS
          "${CMAKE_CURRENT_LIST_DIR}/drivers/guition_jc1060p470c"
+         "${CMAKE_CURRENT_LIST_DIR}/drivers/transport/esp_driver_usb_serial_jtag"
          "${CMAKE_CURRENT_LIST_DIR}/drivers/transport/usb_serial_jtag")
 else()
     list(APPEND EXTRA_COMPONENT_DIRS

@@ -32,9 +32,7 @@ UNSIGNED_UNAVAILABLE = {"op": "below", "value": 0}
 PARAMETER_PATTERN = re.compile(r"\{\{([a-z][a-z0-9_]*)\}\}")
 
 
-
-
-CANONICAL_NAME_CAPACITY = 40
+FIELD_NAME_PATTERN = re.compile(r"[a-z0-9_.]+")
 
 
 MAXIMUM_TITLE_LENGTH = 44

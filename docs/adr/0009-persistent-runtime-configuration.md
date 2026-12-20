@@ -56,24 +56,24 @@ the same public JSON through desktop file dialogs. File import checks
 the supported board, bounded schema shape, and compact firmware payload limit.
 Local files introduce no project-only properties into the device payload.
 
-Persist the exact validated sparse payload through `IConfigurationStorage`.
-Keep the existing two-slot `pitrig_cfg` NVS strategy: every internal record
-contains magic, record and schema versions, payload size, generation, and
-CRC32. Write and verify the inactive slot before selecting it. These record
-headers and slot mechanics remain private firmware details.
+Persist the exact validated sparse payload through `IConfigurationStorage`,
+one record per configuration document under its own key in the `pitrig_cfg`
+NVS partition (ADR 0024). Every internal record contains magic, record and
+schema versions, payload size, generation, and CRC32. A save writes the record,
+then reads it back and verifies it. These record headers remain private
+firmware details.
 
 Bound the compact JSON payload at `kMaximumPayloadSize`, which the generated
-configuration contract defines. Size the dedicated
-`pitrig_cfg` NVS partition at 1 MiB (`0x100000`). Two full-size records, the
-copy NVS keeps while it rewrites one, and NVS's own page metadata fit in a
-quarter of that; the rest is deliberate headroom for storing several
-configurations rather than one, which is planned and would otherwise force a
-second flash migration. ADR 0022 later cut it to 512 KiB (`0x80000`): ADR 0024
-split the stored configuration into three documents totalling 66 KiB rather than
-two 64 KiB records, so half the partition buys the same headroom and the other
-half was worth more as flash a board can be given assets in. The slots
-themselves stay a pair — `StorageSlot{a, b}` is how one record is replaced
-atomically, not how profiles are kept.
+configuration contract defines. Size the dedicated `pitrig_cfg` NVS partition at
+1 MiB (`0x100000`). Two full-size records, the copy NVS keeps while it rewrites
+one, and NVS's own page metadata fit in a quarter of that; the rest was headroom
+for storing several configurations rather than one. ADR 0022 later cut it to 512
+KiB (`0x80000`), when the three documents of ADR 0024 came to 66 KiB and half
+the partition bought the same headroom, and gave the other half to flash a board
+can be given assets in. Since the `modules` bound of ADR 0030 the three
+documents come to 225 KiB at their bounds, and replacing the dashboard at its
+bound needs 417 KiB while NVS keeps the old copy, so the partition holds one
+configuration at its bounds, not several.
 
 The partition was 256 KiB at `0x210000` until ADR 0022 rebuilt the table around
 two application slots. Growing it moves everything after it, so installing
@@ -96,8 +96,8 @@ platform-independent services. Keep the bounded telemetry line buffer in
 internal RAM; the communication router switches to the external control-line
 workspace only after recognizing the `@PR:` prefix.
 
-A record of an unsupported schema version is not migrated: startup falls back
-to the other valid slot or to the board-only factory configuration.
+A record of an unsupported schema version is not migrated: startup uses the
+board's factory values for that document.
 
 ## Consequences
 
@@ -114,7 +114,9 @@ to the other valid slot or to the board-only factory configuration.
   sparse document.
 - Connecting or disconnecting hardware cannot silently discard a local draft.
 - A local draft for one board cannot be written to a different board.
-- Interrupted or corrupt writes retain the existing verified-slot recovery.
+- An interrupted write leaves the previous record readable, because NVS writes
+  a new blob before it retires the old one; a corrupt record fails its CRC32
+  and that document starts from its factory values.
 - Storage, protocol, and runtime containers remain bounded and deterministic.
 - Large configuration workspaces do not consume internal RAM, while normal
   telemetry ingestion remains on the internal-memory hot path.

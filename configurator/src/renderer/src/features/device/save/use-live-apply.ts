@@ -7,7 +7,8 @@ import {
   type ConfigurationDocumentId
 } from '@shared/configuration-schema'
 import type { DeviceConfiguration, DeviceErrorCode } from '@shared/device'
-import { formatConfiguration, useDeviceStore } from '../device-store'
+import { useDraftStore } from '../draft/draft-store'
+import { formatConfiguration } from '../draft/draft-text'
 
 const APPLY_DELAY_MS = 250
 const BUSY_RETRY_DELAY_MS = 750
@@ -33,14 +34,14 @@ export function recordRunningConfiguration(
   configuration: DeviceConfiguration | undefined,
   documents?: readonly ConfigurationDocumentId[]
 ): void {
-  const store = useDeviceStore.getState()
+  const store = useDraftStore.getState()
   if (configuration) store.markLiveApplied(configuration, documents)
   else store.markRunningUnknown()
 }
 
 export function useLiveApply(enabled: boolean, onState: (state: LiveApplyState) => void): void {
-  const draft = useDeviceStore((state) => state.draft)
-  const running = useDeviceStore((state) => state.runningConfiguration)
+  const draft = useDraftStore((state) => state.draft)
+  const running = useDraftStore((state) => state.runningConfiguration)
   const inFlight = useRef(false)
   const queued = useRef<DeviceConfiguration | undefined>(undefined)
   const report = useRef(onState)
@@ -100,7 +101,7 @@ function liveDocumentsDiffering(
 ): ConfigurationDocumentId[] {
   const changed = documentsDiffering(
     configuration,
-    useDeviceStore.getState().runningConfiguration
+    useDraftStore.getState().runningConfiguration
   )
   return LIVE_DOCUMENTS.filter((id) => changed.includes(id))
 }

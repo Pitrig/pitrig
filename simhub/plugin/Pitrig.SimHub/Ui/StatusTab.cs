@@ -22,14 +22,21 @@ namespace Pitrig.SimHub
         private readonly UIElement updateSection;
         private string configuratorLabel;
 
-        public StatusTab(PitrigPlugin plugin, Action<Action<PluginSettings>> change, Action showPort)
+        public StatusTab(PitrigPlugin plugin, Action<Action<PluginSettings>> change, Action showPort, Action report)
         {
             this.plugin = plugin;
             this.showPort = showPort;
             enabled.IsChecked = plugin.Settings.Enabled;
             enabled.Click += (sender, arguments) => change(settings => settings.Enabled = enabled.IsChecked == true);
             updateSection = PageParts.Section(UiText.StatusUpdates, updates.Host);
-            Content = AdaptivePanel.Columns(
+            var reportButton = new SHButtonSecondary
+            {
+                Content = UiText.ReportTitle,
+                HorizontalAlignment = HorizontalAlignment.Left,
+                Margin = PageParts.BlockMargin
+            };
+            reportButton.Click += (sender, arguments) => report();
+            Content = PageParts.Stack(AdaptivePanel.Columns(
                 PageParts.Stack(
                     updateSection,
                     PageParts.Section(UiText.StatusTelemetry,
@@ -40,7 +47,8 @@ namespace Pitrig.SimHub
                 PageParts.Stack(
                     PageParts.Section(UiText.StatusConfigurator, configurator.Host),
                     PageParts.Section(UiText.StatusCurrentCar,
-                        AdaptivePanel.Row(SettingRows.Label(UiText.StatusShiftPoints), shifts))));
+                        AdaptivePanel.Row(SettingRows.Label(UiText.StatusShiftPoints), shifts)))),
+                reportButton);
         }
 
         public UIElement Content { get; }

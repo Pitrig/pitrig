@@ -69,6 +69,7 @@ class Service final {
   [[nodiscard]] std::span<const ImageInfo> image_catalog() const {
     return {image_catalog_.data(), slot_.status().entry_count};
   }
+  [[nodiscard]] std::uint32_t payload_crc() const { return payload_crc_; }
 
   [[nodiscard]] UpdateError begin_update(const std::size_t package_size) {
     return slot_.begin_update(package_size);
@@ -85,6 +86,7 @@ class Service final {
     std::uint16_t image_count{};
     std::uint16_t format_version{};
     std::uint32_t package_size{};
+    std::uint32_t payload_crc{};
     std::array<ImageAsset, kMaximumImages> images{};
   };
 
@@ -101,6 +103,7 @@ class Service final {
   asset_package::Slot slot_;
   ParsedPackage package_{};
   std::array<ImageInfo, kMaximumImages> image_catalog_{};
+  std::uint32_t payload_crc_{};
 };
 
 using asset_package::update_error_name;

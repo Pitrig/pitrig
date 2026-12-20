@@ -18,6 +18,9 @@ def validate_games_table(games: Any) -> None:
     for game_id, game in games.items():
         if not isinstance(game, dict) or set(game) != {"simhub", "label"}:
             fail(f"SimHub game {game_id} must hold exactly simhub and label")
+    codes = [game["simhub"] for game in games.values()]
+    if len(codes) != len(set(codes)):
+        fail("SimHub games must name each simhub code once")
 
 
 def value_matches(field_type: str, value: Any) -> bool:

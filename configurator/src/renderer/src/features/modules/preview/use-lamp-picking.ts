@@ -3,7 +3,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react
 import { MAXIMUM_LED_PARTS, type HardwareDeviceConfiguration } from '@shared/configuration-schema'
 import { coversWhole, partsFromLamps } from '@shared/led-parts'
 import { lampsOf } from '@shared/led-render'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 import { applyParts } from '../effects/lamp-parts'
 import { announceLamps } from './lamp-notice'
 import { updateEffects } from '../layers/layer-commands'
@@ -11,7 +11,7 @@ import { lampsOfLayer, panelPixelOf, zoneLamps } from '../layers/layer-lamps'
 import { useModulesStore } from '../modules-store'
 import { withPanelPixel } from '../effects/panel-pixels'
 
-export interface LampRun {
+interface LampRun {
   first: number
   last: number
 }
@@ -23,12 +23,12 @@ interface Drag {
   zone: boolean
 }
 
-export interface ShownLamp {
+interface ShownLamp {
   lamp: number
   effect: number
 }
 
-export interface LampPicking {
+interface LampPicking {
   hover: number | null
   shown: ShownLamp | null
   pending: LampRun | null
@@ -51,7 +51,7 @@ function changed(lamps: ReadonlySet<number>, run: LampRun, adding: boolean): Set
   return next
 }
 
-export function topLayerAt(
+function topLayerAt(
   lamp: number,
   order: readonly number[],
   coverage: readonly ReadonlySet<number>[]
@@ -134,7 +134,7 @@ export function useLampPicking({
   const endStroke = useCallback((adding: boolean): void => {
     const lamps = [...painted.current].sort((first, second) => first - second)
     painted.current = new Set()
-    useDeviceStore.getState().endEdit()
+    useDraftStore.getState().endEdit()
     announceLamps(latest.current.device, useModulesStore.getState().picked, lamps, adding)
   }, [])
 
@@ -166,7 +166,7 @@ export function useLampPicking({
       if (state.kind === 'zone') assignZone(run, state.adding)
       else if (state.kind === 'strip') assignLayers(run, state.adding)
       else if (state.kind === 'pixel') {
-        useDeviceStore.getState().beginEdit()
+        useDraftStore.getState().beginEdit()
         paintPixel(lamp, state.adding)
         endStroke(state.adding)
       } else pickTop(lamp)
@@ -188,7 +188,8 @@ export function useLampPicking({
       }
       event.preventDefault()
       if (state.kind === 'pixel') {
-        useDeviceStore.getState().beginEdit()
+        if (painting.current !== null) return
+        useDraftStore.getState().beginEdit()
         painting.current = state.adding
         setStroke(state.adding)
         paintPixel(lamp, state.adding)
@@ -209,6 +210,15 @@ export function useLampPicking({
   )
 
   const onLeave = useCallback((): void => setHover(null), [])
+
+  useEffect(
+    () => () => {
+      if (painting.current === null) return
+      painting.current = null
+      useDraftStore.getState().endEdit()
+    },
+    []
+  )
 
   useEffect(() => {
     if (!drag && stroke === null) return undefined

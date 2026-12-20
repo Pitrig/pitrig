@@ -34,9 +34,9 @@ planning, and read `build-and-ci.md` before the first firmware build of a sessio
 | `.claude/rules/firmware.md` | `firmware/**` | layering constraints, `EXTRA_COMPONENT_DIRS`, startup consequences, boards, the vendored patch stack |
 | `.claude/rules/build-and-ci.md` | `.github/**`, `.vscode/**`, `firmware/**`, `tools/**` | firmware build commands per board and the environment trap, build fragments, what CI runs, the VS Code tasks |
 | `.claude/rules/configurator.md` | `configurator/**` | the three-way split, where a new IPC channel goes, the debug application and branding, draft and stores, live telemetry, save to board, workspaces, templates, pnpm traps |
-| `.claude/rules/dashboard-editor.md` | `configurator/src/renderer/src/features/configuration/**` | the editor's five directories and what stays out of the document |
+| `.claude/rules/dashboard-editor.md` | `configurator/src/renderer/src/features/configuration/**` | the editor's six directories and what stays out of the document |
 | `.claude/rules/codegen.md` | generator sources and outputs | the six generators, their inputs and outputs |
-| `.claude/rules/docs.md` | `docs/**`, root markdown | which document owns what, the anchors and ADR numbers to keep |
+| `.claude/rules/docs.md` | `docs/**`, `.claude/rules/**`, the root README, AGENTS, CLAUDE and CONTRIBUTING | which document owns what, the anchors and ADR numbers to keep |
 
 Before touching configuration code on either side, read
 [docs/device-configuration.md](docs/device-configuration.md),
@@ -46,14 +46,20 @@ Before touching configuration code on either side, read
 ## Checks
 
 ```bash
-cd configurator && pnpm run typecheck && pnpm run lint
-python3 -m tools.codegen.<generator> --check
-python3 tools/check_debug_isolation.py --check
-python3 tools/check_pinned_dependencies.py
+python3 tools/check_all.py
 ```
 
-Generators run from the repository root; the six names are in `.claude/rules/codegen.md`. The
-configurator has no test runner, and no test suites are added (AGENTS.md).
+It runs from the repository root what the release run checks: pinned dependencies, the code rules,
+every generator with `--check`, the debug hooks, the hand copies of the board list, board facts and
+asset format versions, the configurator's typecheck, lint and tests; `--release` adds
+`tools/release.py check`. It also notes, since the last release, the contract files changed, what
+`tools/compatibility_report.py` finds changed in the schema, the catalog and the protocol, and
+`feat` or `fix` commits with no changelog line. `python3 -m tools.codegen` regenerates every output.
+Tests are few: they guard what must survive a release, that the configurator and a board agree on
+what is valid, and plugin calculations a release had to fix; AGENTS.md "Testing" says when one may
+be added and with which tools. They run locally and in the release workflow, not on every push;
+`firmware/tests/` builds the firmware's configuration code, and its dashboard with LVGL, for the
+computer, for the tests in `configurator/tests/`.
 
 ## Configuration is three documents
 

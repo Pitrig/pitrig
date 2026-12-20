@@ -2,13 +2,13 @@ import { Image as ImageIcon } from 'lucide-react'
 
 import { EmptyState, PageSection } from '@/app/workspace/PageShell'
 import { usePreviewAssetStore } from '@/features/configuration/preview/preview-assets'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useConnectionStore } from '@/features/device/connection-store'
 import { MAXIMUM_IMAGE_PACKAGE_SIZE } from '@shared/image-assets'
 import { t } from '@shared/ui-text'
 import { StorageBar, Thumbnail } from './image-page-parts'
 
 export function BoardImagesSection(): React.JSX.Element {
-  const images = useDeviceStore((state) => state.session?.imageAssets)
+  const images = useConnectionStore((state) => state.session?.imageAssets)
   const previews = usePreviewAssetStore((state) => state.images)
   const installed = images?.images ?? []
   return (

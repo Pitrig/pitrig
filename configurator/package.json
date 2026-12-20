@@ -1,6 +1,6 @@
 {
   "name": "@pitrig/configurator",
-  "version": "0.6.0",
+  "version": "0.6.5",
   "productName": "Pitrig",
   "description": "Pitrig dashboard configurator",
   "author": "Illia Lukashchuk <contact.pitrig@gmail.com>",
@@ -13,13 +13,13 @@
   "scripts": {
     "dev": "electron-vite dev",
     "dev:debug": "electron-vite dev --config electron.vite.debug.config.ts --entry out-debug/main/index.js",
-    "preview": "electron-vite preview",
     "build": "pnpm run typecheck && electron-vite build",
     "build:debug": "pnpm run typecheck && electron-vite build --config electron.vite.debug.config.ts",
     "package": "pnpm run build && electron-builder --config electron-builder.yml --publish never",
     "package:debug": "pnpm run build:debug && electron-builder --config electron-builder.debug.yml",
     "typecheck": "tsc -p tsconfig.node.json --noEmit && tsc -p tsconfig.web.json --noEmit && tsc -p tsconfig.debug.json --noEmit",
     "lint": "eslint .",
+    "test": "node --test \"tests/*.test.js\"",
     "postinstall": "install-electron"
   },
   "dependencies": {

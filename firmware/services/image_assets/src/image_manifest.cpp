@@ -75,6 +75,7 @@ bool Service::validate_package(const std::span<const std::uint8_t> storage_bytes
   parsed.image_count = entry_count;
   parsed.format_version = header.format_version;
   parsed.package_size = payload_size;
+  parsed.payload_crc = header.payload_crc;
   for (std::size_t index = 0; index < entry_count; ++index) {
     const auto entry = manifest.subspan(index * kManifestEntrySize, kManifestEntrySize);
     ImageAsset& asset = parsed.images[index];
@@ -92,9 +93,9 @@ bool Service::validate_package(const std::span<const std::uint8_t> storage_bytes
         binary::read_u32_le(entry, kEntryReservedTailOffset) != 0 || asset.width == 0 ||
         asset.height == 0 || asset.width > kMaximumImageDimension ||
         asset.height > kMaximumImageDimension || asset.frame_count > kMaximumSpriteFrames ||
-        (header.format_version < 2 && frames != 0) || offset < kAssetDataOffset ||
-        offset > payload_size || (offset & (kImageAlignment - 1)) != 0 || length == 0 ||
-        length > payload_size - offset) {
+        (header.format_version < 2 && frames != 0) ||
+        !asset_package::entry_in_payload(offset, length, payload_size, kAssetDataOffset,
+                                         kImageAlignment)) {
       return false;
     }
     const std::size_t decoded = asset.decoded_bytes();
@@ -108,11 +109,9 @@ bool Service::validate_package(const std::span<const std::uint8_t> storage_bytes
     if (binary::read_u32_le(entry, kEntryCrcOffset) != binary::crc32(asset.bytes)) {
       return false;
     }
-    for (std::size_t previous = 0; previous < index; ++previous) {
-      if (asset.id == parsed.images[previous].id ||
-          asset_package::entries_overlap(asset, parsed.images[previous])) {
-        return false;
-      }
+    if (!asset_package::distinct_entry(std::span<const ImageAsset>(parsed.images.data(), index),
+                                       asset, &ImageAsset::id)) {
+      return false;
     }
   }
   return true;

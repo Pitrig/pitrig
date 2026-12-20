@@ -19,7 +19,7 @@ export interface MapProjection {
   sectorStarts: readonly number[]
 }
 
-export interface MapFit {
+interface MapFit {
   width: number
   height: number
   margin: number
@@ -50,7 +50,7 @@ const MINIMUM_LINE_WIDTH_PX = 1
 const MINIMUM_FINISH_WIDTH_PX = 2
 const MINIMUM_DIRECTION = 0.001
 
-export function lapUnits(fraction: number): number {
+function lapUnits(fraction: number): number {
   return Math.round(fraction * LAP_UNITS) & LAP_MASK
 }
 
@@ -141,7 +141,7 @@ function between(from: MapPoint, to: MapPoint, share: number): MapPoint {
   return { x: from.x + (to.x - from.x) * share, y: from.y + (to.y - from.y) * share }
 }
 
-export function onTrack(projection: MapProjection, units: number): MapPoint {
+function onTrack(projection: MapProjection, units: number): MapPoint {
   const count = projection.track.length
   if (count === 0) return { x: 0, y: 0 }
   const position = ((units & LAP_MASK) * count) / LAP_UNITS
@@ -151,7 +151,7 @@ export function onTrack(projection: MapProjection, units: number): MapPoint {
   return between(from, to, position - index)
 }
 
-export function onPitLane(projection: MapProjection, units: number): MapPoint | undefined {
+function onPitLane(projection: MapProjection, units: number): MapPoint | undefined {
   const count = projection.pit.length
   if (count < 2) return undefined
   const span = (projection.pitTo - projection.pitFrom) & LAP_MASK

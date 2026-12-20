@@ -2,12 +2,13 @@ import { type ValueSourceConfiguration, type WidgetConfiguration, type WidgetPla
 import { TELEMETRY_CATALOG } from '@shared/telemetry-catalog'
 import { NEW_WIDGET_SIZE, type WidgetSelection, mutateSelectedWidget } from '../dashboard-editor'
 import { TelemetryBindingField } from './telemetry-picker/TelemetryBindingField'
-import { authored } from './authored'
-import { Advanced, Group } from './Group'
+import { unitSymbol } from './telemetry-picker/telemetry-search'
+import { authored } from '@/components/form/authored'
+import { Advanced, Group } from '@/components/form/Group'
 import { t } from '@shared/ui-text'
 import { GROUP_ICONS } from './icons'
-import { PropertyRow } from './PropertyRow'
-import { CheckboxField, NumberField, NumberInput, SelectField } from './fields'
+import { PropertyRow } from '@/components/form/PropertyRow'
+import { CheckboxField, NumberField, NumberInput, SelectField } from '@/components/form/fields'
 
 interface RangedWidget {
   source?: ValueSourceConfiguration
@@ -15,9 +16,22 @@ interface RangedWidget {
   maximum?: number
 }
 
-export function SourceRangeSection<T extends RangedWidget>({ widget, update, children }: { widget: T; update: (mutation: (next: T) => void) => void; children?: React.ReactNode }): React.JSX.Element {
+export function SourceRangeSection<T extends RangedWidget>({
+  widget,
+  update,
+  children
+}: {
+  widget: T
+  update: (mutation: (next: T) => void) => void
+  children?: React.ReactNode
+}): React.JSX.Element {
   return (
-    <Group id="Data" title={t('inspector.sectionEditors.data')} icon={GROUP_ICONS.data} summary={widget.source?.binding || t('inspector.widgetEditors.unbound')}>
+    <Group
+      id="Data"
+      title={t('inspector.sectionEditors.data')}
+      icon={GROUP_ICONS.data}
+      summary={widget.source?.binding || t('inspector.widgetEditors.unbound')}
+    >
       <SourceRangeFields widget={widget} update={update} />
       {children}
     </Group>
@@ -25,23 +39,42 @@ export function SourceRangeSection<T extends RangedWidget>({ widget, update, chi
 }
 
 export function SourceRangeFields<T extends RangedWidget>({ widget, update }: { widget: T; update: (mutation: (next: T) => void) => void }): React.JSX.Element {
-  const binding = TELEMETRY_CATALOG.find(({ name }) => name === widget.source?.binding)
-  const unit = binding?.unit && binding.unit !== 'source' ? ` (${binding.unit})` : ''
   return (
     <>
-      <TelemetryBindingField value={widget.source?.binding ?? ''} onReset={() => update((next) => { delete next.source })} onChange={(value) => update((next) => {
+      <TelemetryBindingField
+        value={widget.source?.binding ?? ''}
+        onReset={() => update((next) => { delete next.source })}
+        onChange={(value) => update((next) => {
         next.source = { ...next.source, binding: value }
-      })} />
-      <SelectField label={t('inspector.conditionsEditor.modifier')} hint={t('inspector.hints.data.modifier')} value={widget.source?.modifiers?.some(({ type }) => type === 'lap_timer') ? 'lap_timer' : 'none'} options={['none', 'lap_timer']} modified={widget.source?.modifiers !== undefined} onReset={() => update((next) => { if (next.source) delete next.source.modifiers })} onChange={(value) => update((next) => {
+      })}
+      />
+      <SelectField
+        label={t('inspector.conditionsEditor.modifier')}
+        hint={t('inspector.hints.data.modifier')}
+        value={widget.source?.modifiers?.some(({ type }) => type === 'lap_timer') ? 'lap_timer' : 'none'}
+        options={['none', 'lap_timer']}
+        modified={widget.source?.modifiers !== undefined}
+        onReset={() => update((next) => { if (next.source) delete next.source.modifiers })}
+        onChange={(value) => update((next) => {
         if (value === 'lap_timer') next.source = { binding: 'session.lap.current_time', modifiers: [{ type: 'lap_timer' }] }
         else if (next.source) delete next.source.modifiers
-      })} />
-      <RangeRow widget={widget} update={update} unit={unit} />
+      })}
+      />
+      <RangeRow widget={widget} update={update} />
     </>
   )
 }
 
-export function RangeRow<T extends RangedWidget>({ widget, update, unit }: { widget: T; update: (mutation: (next: T) => void) => void; unit: string }): React.JSX.Element {
+export function RangeRow<T extends RangedWidget>({
+  widget,
+  update
+}: {
+  widget: T
+  update: (mutation: (next: T) => void) => void
+}): React.JSX.Element {
+  const binding = TELEMETRY_CATALOG.find(({ name }) => name === widget.source?.binding)
+  const symbol = binding ? unitSymbol(binding) : undefined
+  const unit = symbol ? ` (${symbol})` : ''
   return (
     <PropertyRow
       label={t('inspector.sectionEditors.range')}
@@ -53,12 +86,22 @@ export function RangeRow<T extends RangedWidget>({ widget, update, unit }: { wid
       })}
     >
       <div className="grid grid-cols-2 gap-1">
-        <NumberInput title={t('inspector.sectionEditors.minimumUnit', { unit: unit })} value={widget.minimum ?? 0} step="any" onChange={(value) => update((next) => { next.minimum = value })} />
-        <NumberInput title={t('inspector.sectionEditors.maximumUnit', { unit: unit })} value={widget.maximum ?? 1} step="any" onChange={(value) => update((next) => { next.maximum = value })} />
+        <NumberInput
+          title={t('inspector.sectionEditors.minimumUnit', { unit: unit })}
+          value={widget.minimum ?? 0}
+          step="any"
+          onChange={(value) => update((next) => { next.minimum = value })}
+        />
+        <NumberInput
+          title={t('inspector.sectionEditors.maximumUnit', { unit: unit })}
+          value={widget.maximum ?? 1}
+          step="any"
+          onChange={(value) => update((next) => { next.maximum = value })}
+        />
       </div>
       <div className="grid grid-cols-2 gap-1 pt-0.5 text-[10px] text-muted-foreground">
-        <span className="truncate">{t('inspector.sectionEditors.minimumUnit', { unit: unit })}</span>
-        <span className="truncate">{t('inspector.sectionEditors.maximumUnit', { unit: unit })}</span>
+        <span className="break-words">{t('inspector.sectionEditors.minimumUnit', { unit: unit })}</span>
+        <span className="break-words">{t('inspector.sectionEditors.maximumUnit', { unit: unit })}</span>
       </div>
     </PropertyRow>
   )
@@ -77,7 +120,14 @@ export function ContainerEditor<T extends ClippingWidget>({
 }): React.JSX.Element {
   const clips = widget.clip_children !== false
   return (
-    <Group id="Container" title={t('inspector.sectionEditors.container')} icon={GROUP_ICONS.container} hint={summary} summary={count === 0 ? t('inspector.sectionEditors.empty') : t('inspector.sectionEditors.countWidgetS', { count: count })} defaultOpen={count > 0}>
+    <Group
+      id="Container"
+      title={t('inspector.sectionEditors.container')}
+      icon={GROUP_ICONS.container}
+      hint={summary}
+      summary={count === 0 ? t('inspector.sectionEditors.empty') : t('inspector.sectionEditors.countWidgetS', { count: count })}
+      defaultOpen={count > 0}
+    >
       <CheckboxField
         label={t('inspector.sectionEditors.clipContents')}
         hint={t('inspector.hints.container.clip')}
@@ -97,7 +147,17 @@ interface ClippingWidget {
   clip_children?: boolean
 }
 
-export function GeometryEditor({ selection, type, placement, zIndex }: { selection: WidgetSelection; type: WidgetConfiguration['type']; placement?: Required<WidgetPlacement>; zIndex?: number }): React.JSX.Element {
+export function GeometryEditor({
+  selection,
+  type,
+  placement,
+  zIndex
+}: {
+  selection: WidgetSelection
+  type: WidgetConfiguration['type']
+  placement?: Required<WidgetPlacement>
+  zIndex?: number
+}): React.JSX.Element {
   const update = (key: keyof Required<WidgetPlacement>, value: number): void => mutateSelectedWidget(selection, (widget) => {
     widget.placement = { ...widget.placement, [key]: value }
   })

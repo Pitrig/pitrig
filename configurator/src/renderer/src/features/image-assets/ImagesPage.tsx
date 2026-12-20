@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button'
 import { confirmAction } from '@/components/ui/confirm-store'
 import { usePreviewAssetStore } from '@/features/configuration/preview/preview-assets'
 import { useBoardActivityReason } from '@/features/device/board-activity'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useConnectionStore } from '@/features/device/connection-store'
 import { newerDocumentsReason } from '@shared/newer-documents'
 import { t } from '@shared/ui-text'
 import { BoardImagesSection } from './BoardImagesSection'
@@ -14,11 +14,11 @@ import { LibraryImagesSection, type PageMessage } from './LibraryImagesSection'
 import { StagedImagesSection } from './StagedImagesSection'
 
 export function ImagesPage(): React.JSX.Element {
-  const images = useDeviceStore((state) => state.session?.imageAssets)
+  const images = useConnectionStore((state) => state.session?.imageAssets)
   const refreshPreviews = usePreviewAssetStore((state) => state.refresh)
   const [busy, setBusy] = useState(false)
   const busyReason = useBoardActivityReason()
-  const newer = useDeviceStore((state) => newerDocumentsReason(state.session))
+  const newer = useConnectionStore((state) => newerDocumentsReason(state.session))
   const eraseBlocked = busyReason ?? newer
   const [message, setMessage] = useState<PageMessage>()
 

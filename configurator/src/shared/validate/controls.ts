@@ -40,16 +40,17 @@ function targetsOf(configuration: ApplicationConfiguration): Targets {
   return { screens, slots }
 }
 
-function findInputsError(configuration: ApplicationConfiguration): string | undefined {
+function findInputsError(configuration: ApplicationConfiguration, bounded: boolean): string | undefined {
   const label = t('validation.controls.thePcButtons')
   const inputs = configuration.inputs
+  const within = (capacity: number): number => (bounded ? capacity : Number.POSITIVE_INFINITY)
   const listError =
-    badList(inputs?.buttons, MAXIMUM_INPUT_BUTTONS, label, 'buttons') ??
-    badList(inputs?.switch?.positions, MAXIMUM_SWITCH_POSITIONS, label, 'switch.positions')
+    badList(inputs?.buttons, within(MAXIMUM_INPUT_BUTTONS), label, 'buttons') ??
+    badList(inputs?.switch?.positions, within(MAXIMUM_SWITCH_POSITIONS), label, 'switchPositions')
   if (listError) return listError
   for (const [index, button] of arrayOf(inputs?.buttons).entries()) {
     const owner = t('controls.document.buttonNumber', { number: index + 1 })
-    const error = badList(button.sources, MAXIMUM_INPUT_SOURCES, owner, 'sources')
+    const error = badList(button.sources, within(MAXIMUM_INPUT_SOURCES), owner, 'sources')
     if (error) return error
   }
   return undefined
@@ -126,7 +127,7 @@ function findDashboardControlsError(
   if (!controls) return undefined
   const label = t('validation.controls.theDashboardSControls')
   const listError =
-    badList(controls.bindings, MAXIMUM_CONTROL_BINDINGS, label, 'bindings') ??
+    badList(controls.bindings, MAXIMUM_CONTROL_BINDINGS, label, 'actions') ??
     badList(controls.rules, MAXIMUM_CONTROL_RULES, label, 'rules')
   if (listError) return listError
   const rangeError = findBoundError(controls, CONTROL_RANGES, label)
@@ -158,7 +159,11 @@ export function findControlsError(
   configuration: ApplicationConfiguration,
   unknownNames: UnknownNames = 'reject'
 ): string | undefined {
-  return findInputsError(configuration) ?? findDashboardControlsError(configuration, unknownNames)
+  return findInputsError(configuration, false) ?? findDashboardControlsError(configuration, unknownNames)
+}
+
+export function findInputsDraftError(configuration: ApplicationConfiguration): string | undefined {
+  return findInputsError(configuration, true)
 }
 
 export function findBoardKeyDraftError(configuration: ApplicationConfiguration): string | undefined {

@@ -126,9 +126,10 @@ dashboard::render_trigger::Trigger::TaskStorage g_render_trigger_task;
 
 Dashboard& instance() { return g_dashboard; }
 
-bool show_startup_screen(lv_display_t* const display,
+bool show_startup_screen(const display::Handle screen,
                          const configuration::ApplicationConfiguration& configuration) {
   (void)configuration;
+  lv_display_t* const display = display::lvgl_display(screen);
   return g_dashboard.splash.show(display, lv_display_get_layer_top(display));
 }
 
@@ -140,9 +141,10 @@ void dismiss_startup_screen(const configuration::ApplicationConfiguration& confi
   g_dashboard.splash.dismiss(wait_for_minimum ? kMinimumStartupScreenDurationMs : 0);
 }
 
-bool show_panel_check(lv_display_t* const display, const std::uint8_t panel,
+bool show_panel_check(const display::Handle screen, const std::uint8_t panel,
                       const std::uint8_t panel_count, const PanelCheckDone done,
                       const PanelCheckPostpone postpone, void* const context) {
+  lv_display_t* const display = display::lvgl_display(screen);
   if (display == nullptr) {
     return false;
   }
@@ -155,14 +157,13 @@ bool show_panel_check(lv_display_t* const display, const std::uint8_t panel,
        .context = context});
 }
 
-bool create(lv_display_t* const display,
+bool create(const display::Handle screen,
             const configuration::ApplicationConfiguration& configuration,
             module_composition::Modules& modules, Dashboard& dashboard_state,
             const telemetry::ITelemetryRegistry& telemetry_registry,
-            const telemetry::ITelemetryReader& telemetry,
-            const transport::ITransport& telemetry_transport,
-            value_smoothing::Service* const smoothing,
+            const telemetry::ITelemetryReader& telemetry, value_smoothing::Service* const smoothing,
             const track_map::Service* const track_map) {
+  lv_display_t* const display = display::lvgl_display(screen);
   if (display == nullptr) {
     log::error(kTag, "Dashboard display is unavailable");
     return false;
@@ -219,9 +220,8 @@ bool create(lv_display_t* const display,
   }
   display::restart_frame_mode_choice(display);
 
-  (void)telemetry_transport;
 #if PITRIG_DEBUG
-  dashboard::overlays::create(dashboard_state.overlays, display, telemetry_transport);
+  dashboard::overlays::create(dashboard_state.overlays, display);
 #endif
   return initialized;
 }

@@ -14,9 +14,12 @@ namespace Pitrig.SimHub
 {
     internal sealed class SettingsTab
     {
-        private static readonly NumberLimits Margin = new NumberLimits(-10, 10, 0.1, 1);
-        private static readonly NumberLimits MarginLaps = new NumberLimits(0, 5, 0.1, 1);
-        private static readonly NumberLimits AverageLaps = new NumberLimits(1, 10, 1);
+        private static readonly NumberLimits Margin = new NumberLimits(TelemetryCatalog.ParameterFuelMarginMinimum,
+            TelemetryCatalog.ParameterFuelMarginMaximum, 0.1, 1);
+        private static readonly NumberLimits MarginLaps = new NumberLimits(TelemetryCatalog.ParameterFuelMarginLapsMinimum,
+            TelemetryCatalog.ParameterFuelMarginLapsMaximum, 0.1, 1);
+        private static readonly NumberLimits AverageLaps = new NumberLimits(TelemetryCatalog.ParameterAverageLapsMinimum,
+            TelemetryCatalog.ParameterAverageLapsMaximum, 1);
 
         private const int MinimumPort = 1024;
         private const int MaximumPort = 65535;

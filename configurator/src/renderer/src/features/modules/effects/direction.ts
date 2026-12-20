@@ -8,7 +8,7 @@ export const LAYER_DIRECTIONS = [
   'in from the ends'
 ] as const
 
-export type LayerDirection = (typeof LAYER_DIRECTIONS)[number]
+type LayerDirection = (typeof LAYER_DIRECTIONS)[number]
 
 const DIRECTION_LABELS: Record<LayerDirection, string> = {
   'along the run': t('modules.direction.alongTheRun'),

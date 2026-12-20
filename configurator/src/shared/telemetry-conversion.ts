@@ -36,7 +36,6 @@ const RETIRED = [
   'session.virtual_safety_car',
   'session.penalty.message',
   ...WHEELS.flatMap((wheel) => [
-    `tyre.${wheel}.surface_temperature`,
     `tyre.${wheel}.flat_spot`,
     `brake.${wheel}.wear`,
     `brake.${wheel}.abs_active`
@@ -55,6 +54,10 @@ const CONVERSIONS: ReadonlyMap<string, Conversion> = new Map<string, Conversion>
   ['environment.forecast_30', { kind: 'rename', to: 'environment.weather_code_30', words: true }],
   ['engine.redline_reached', { kind: 'threshold', to: 'engine.shift_percent', at: 100 }],
   ['session.lap.invalid', { kind: 'invert', to: 'session.lap.valid' }],
+  ...WHEELS.map((wheel): [string, Conversion] => [
+    `tyre.${wheel}.surface_temperature`,
+    { kind: 'rename', to: `tyre.${wheel}.temperature_surface` }
+  ]),
   ...(['longitudinal', 'lateral', 'vertical'] as const).map(
     (axis): [string, Conversion] => [
       `motion.acceleration_${axis}`,

@@ -6,7 +6,7 @@ namespace Pitrig.SimHub
 {
     internal static class SectorComputations
     {
-        internal const string Lmu = "LMU";
+        internal const string Lmu = TelemetryCatalog.GameLmu;
         private const string Scoring = "DataCorePlugin.GameRawData.PlayerNativeScoring.";
         private const double FinishedLapHoldMs = 6000;
         private const int LastSector = 3;
@@ -87,7 +87,7 @@ namespace Pitrig.SimHub
 
         private static bool HoldingFinishedLap(TelemetryState state)
         {
-            return state.Now - state.LapCompletedAt < FinishedLapHoldMs;
+            return state.Now - state.Laps.CompletedAt < FinishedLapHoldMs;
         }
 
         private static int? Grade(TelemetryState state, int sector, double? seconds, bool? invalid)
@@ -126,18 +126,7 @@ namespace Pitrig.SimHub
 
         internal static double? OwnLast(TelemetryState state, int sector)
         {
-            if (state.GameName == Lmu)
-            {
-                switch (sector)
-                {
-                    case 1:
-                        return Positive(Scored(state, "mLastSector1"));
-                    case 2:
-                        return Positive(Scored(state, "mLastSector2") - Scored(state, "mLastSector1"));
-                    default:
-                        return Positive(Scored(state, "mLastLapTime") - Scored(state, "mLastSector2"));
-                }
-            }
+            if (state.GameName == Lmu) return LmuSector(state, sector, "mLastSector1", "mLastSector2", "mLastLapTime");
             var status = state.Status;
             switch (sector)
             {
@@ -169,20 +158,22 @@ namespace Pitrig.SimHub
             return one == null ? other : other == null ? one : Math.Min(one.Value, other.Value);
         }
 
+        private static double? LmuSector(TelemetryState state, int sector, string first, string second, string lap)
+        {
+            switch (sector)
+            {
+                case 1:
+                    return Positive(Scored(state, first));
+                case 2:
+                    return Positive(Scored(state, second) - Scored(state, first));
+                default:
+                    return Positive(Scored(state, lap) - Scored(state, second));
+            }
+        }
+
         private static double? OwnBest(TelemetryState state, int sector)
         {
-            if (state.GameName == Lmu)
-            {
-                switch (sector)
-                {
-                    case 1:
-                        return Positive(Scored(state, "mBestSector1"));
-                    case 2:
-                        return Positive(Scored(state, "mBestSector2") - Scored(state, "mBestSector1"));
-                    default:
-                        return Positive(Scored(state, "mBestLapTime") - Scored(state, "mBestSector2"));
-                }
-            }
+            if (state.GameName == Lmu) return LmuSector(state, sector, "mBestSector1", "mBestSector2", "mBestLapTime");
             var status = state.Status;
             switch (sector)
             {

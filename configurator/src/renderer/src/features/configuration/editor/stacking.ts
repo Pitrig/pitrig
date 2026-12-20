@@ -2,7 +2,8 @@ import { stackOrder } from '@shared/configuration-access'
 import type { WidgetConfiguration } from '@shared/configuration-schema'
 import { type DeviceConfiguration } from '@shared/device'
 
-import { findWidget, mutateDraftConfiguration, parentOf } from './document'
+import { findWidget, parentOf } from './document'
+import { mutateDraftConfiguration } from '@/features/device/draft/mutate-draft'
 
 export type StackMove = 'front' | 'forward' | 'backward' | 'back'
 

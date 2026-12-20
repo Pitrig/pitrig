@@ -70,7 +70,8 @@ created before them, which read on the panel as the dashboard flashing through
 mid-boot. The cover is deleted in one frame when the dashboard is ready — the
 finished screen is the first thing drawn after it, with nothing dissolving over
 a half-drawn dashboard. It is held for at least two seconds so a fast board does not flash
-it, and a configuration that draws nothing — or one whose composition failed —
+it; a one-shot LVGL timer takes it down when that time is up, so startup finishes and the
+write gate opens without waiting for it. A configuration that draws nothing — or one whose composition failed —
 keeps it instead of showing an empty screen; the first applied document that
 does draw something takes it down without waiting. "Draws something" is **any**
 screen with a widget or a background of its own, not only the first, and it is
@@ -108,7 +109,9 @@ The counter is cleared by the first document a host writes or erases, and by a
 firmware image that commits: a board is out of safe mode when what broke it has
 been changed.
 Because clearing it is what a `SET` does, the ordinary "save to board" is also
-the way out, and the restart that save already performs starts a normal boot.
+the way out, and the restart that ends any save in safe mode
+([Saving to the board](../device-configuration.md#saving-to-the-board)) starts
+a normal boot.
 `RESET` clears it too — a board put back to its factory values must not come up
 in safe mode for a configuration it no longer holds.
 
@@ -144,7 +147,8 @@ first frame is still required: a panel that does not present one is reported
 absent rather than composed onto.
 
 **The task watchdog resets.** `CONFIG_ESP_TASK_WDT_PANIC` is on and the timeout
-is ten seconds. Only tasks that actually feed it are watched:
+is ten seconds. Only tasks that actually feed it are watched; the task table in
+[architecture.md](../architecture.md#scheduling) marks them:
 
 - Each link's read task, whose wait is bounded so an idle link still feeds. The
   handler chain — line assembly, protocol decode, control intake — runs inline
@@ -153,6 +157,9 @@ is ten seconds. Only tasks that actually feed it are watched:
   it has it. It cannot watch the LVGL task directly, because a task can only be
   fed from inside itself and that loop belongs to a vendor component; taking its
   lock is the next best thing, and a wedged LVGL task fails it.
+- The LED frame task and the button task, while they run. Neither is needed to
+  repair a board, but a stall in either is a fault all the same, and it resets
+  the board and counts toward safe mode like any other.
 
 The idle-task checks are deliberately off. Erasing the image partition starves
 idle for seconds at a time, and that is work rather than a fault. The partition
@@ -195,8 +202,13 @@ needs to have produced. A recovery boot never silences at all.
 - `INFO` gains `safe_mode`, `boot_failures`, `reset_reason` and `last_phase`.
   Firmware without them reads as "cannot tell" in the configurator, never as
   "healthy".
-- The configurator suppresses live apply in safe mode, skips the font package
-  and the closing `APPLY` in a save, and always restarts after writing — the
+- `INFO` also carries `boot`, a random identity drawn once per boot. A board
+  that restarts on its own behind a port that stays open (the 4848's CH340) is
+  noticed by the configurator's poll when it changes: it reads the font and
+  image packages again and forgets a restart the board owed.
+- The configurator suppresses live apply in safe mode, skips the font and image
+  packages in a save, and ends it in a restart
+  ([Saving to the board](../device-configuration.md#saving-to-the-board)) — the
   restart is the way out rather than an optimisation.
 - On the Guition 4848S040, whose telemetry runs over the console UART, startup
   log lines now reach the wire. A host already streaming telemetry may see one

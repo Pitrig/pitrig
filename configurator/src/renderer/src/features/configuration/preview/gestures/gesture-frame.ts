@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 
-export interface FrameCommits {
+interface FrameCommits {
   schedule: (commit: () => void) => void
   flush: () => void
   drop: () => void

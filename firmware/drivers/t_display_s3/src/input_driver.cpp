@@ -10,7 +10,7 @@ namespace {
 
 constexpr std::array<gpio_num_t, 2> kKeysTopDown{GPIO_NUM_0, GPIO_NUM_14};
 
-bool start_keys() {
+bool start_keys(void*) {
   std::uint64_t pins{};
   for (const gpio_num_t pin : kKeysTopDown) {
     pins |= 1ULL << pin;
@@ -25,7 +25,7 @@ bool start_keys() {
   return gpio_config(&config) == ESP_OK;
 }
 
-std::uint32_t read_keys(const bool turned) {
+std::uint32_t read_keys(void*, const bool turned) {
   std::uint32_t held{};
   for (std::size_t index = 0; index < kKeysTopDown.size(); ++index) {
     if (gpio_get_level(kKeysTopDown[index]) == 0) {

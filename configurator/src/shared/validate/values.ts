@@ -2,7 +2,7 @@ import { COLOR_FIELD_NAMES, MAXIMUM_REAL_MAGNITUDE, REAL_FIELD_NAMES } from '../
 import { TELEMETRY_CATALOG } from '../telemetry-catalog'
 import { t } from '../ui-text'
 
-export const COLOR_PATTERN = /^#(?:[0-9a-fA-F]{2})?[0-9a-fA-F]{6}$/
+const COLOR_PATTERN = /^#(?:[0-9a-fA-F]{2})?[0-9a-fA-F]{6}$/
 
 export const DEFAULT_TEXT_BINDING = 'vehicle.speed'
 
@@ -13,6 +13,10 @@ const BINDINGS: ReadonlySet<string> = new Set<string>(TELEMETRY_CATALOG.map(({ n
 export type UnknownNames = 'reject' | 'accept'
 
 export type DocumentRules = 'stored' | 'draft'
+
+export function shownId(id: unknown): string {
+  return typeof id === 'string' ? id : JSON.stringify(id)
+}
 
 export function widgetLabel(widget: { id?: string }): string {
   return t('validation.structure.widgetId', { id: widget.id ?? '' })
@@ -35,23 +39,57 @@ export function badBoolean(value: unknown, label: string, key: string): string |
   return t('validation.ledValues.labelSetsKeyToValue', { label, key, value: JSON.stringify(value), join: BOOLEAN_VALUES })
 }
 
+export type ListKind =
+  | 'actions'
+  | 'buttons'
+  | 'colourRules'
+  | 'colourStops'
+  | 'conditions'
+  | 'layers'
+  | 'paletteColours'
+  | 'parts'
+  | 'rules'
+  | 'runs'
+  | 'sources'
+  | 'sprites'
+  | 'steps'
+  | 'switchPositions'
+
+export interface FieldList {
+  field: string
+}
+
+function notAList(kind: ListKind | FieldList, label: string): string {
+  return typeof kind === 'string'
+    ? t(`validation.lists.${kind}.notAList`, { label })
+    : t('validation.lists.field.notAList', { label, key: kind.field })
+}
+
+function tooMany(kind: ListKind | FieldList, label: string, length: number, capacity: number): string {
+  return typeof kind === 'string'
+    ? t(`validation.lists.${kind}.tooMany`, { label, length, capacity })
+    : t('validation.lists.field.tooMany', { label, key: kind.field, length, capacity })
+}
+
+function strayEntry(kind: ListKind | FieldList, label: string, stray: string): string {
+  return typeof kind === 'string'
+    ? t(`validation.lists.${kind}.stray`, { label, stray })
+    : t('validation.lists.field.stray', { label, key: kind.field, stray })
+}
+
 export function badList(
   value: unknown,
   capacity: number,
   label: string,
-  what: string
+  kind: ListKind | FieldList
 ): string | undefined {
   if (value === undefined) return undefined
-  if (!Array.isArray(value)) return t('validation.ledValues.labelMustCarryItsWhat', { label, what })
-  if (value.length > capacity) {
-    return t('validation.ledValues.labelCarriesLengthWhatThe', { label, length: value.length, what, capacity })
-  }
+  if (!Array.isArray(value)) return notAList(kind, label)
+  if (value.length > capacity) return tooMany(kind, label, value.length, capacity)
   const stray = value.findIndex(
     (entry) => typeof entry !== 'object' || entry === null || Array.isArray(entry)
   )
-  return stray < 0
-    ? undefined
-    : t('validation.ledValues.labelCarriesStrayAmongIts', { label, stray: JSON.stringify(value[stray]), what })
+  return stray < 0 ? undefined : strayEntry(kind, label, JSON.stringify(value[stray]))
 }
 
 export function badColors(

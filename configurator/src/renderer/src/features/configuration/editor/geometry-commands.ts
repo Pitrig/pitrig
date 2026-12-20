@@ -1,11 +1,12 @@
 import type { WidgetConfiguration, WidgetPlacement } from '@shared/configuration-schema'
 import { scaleWidgetPixels } from '@shared/layout-transfer'
 
-import { findWidget, mutateDraftConfiguration, widgetArrayOf } from './document'
+import { findWidget, widgetArrayOf } from './document'
+import { mutateDraftConfiguration } from '@/features/device/draft/mutate-draft'
 import { parentOffset, writePlacement } from './document-geometry'
 import { clamp, clampToDisplay } from './placement'
 
-export interface DragFollower {
+interface DragFollower {
   id: string
   placement: Required<WidgetPlacement>
 }

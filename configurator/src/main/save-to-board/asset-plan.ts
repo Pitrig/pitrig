@@ -1,17 +1,24 @@
 import type { ConfigurationDocumentId } from '../../shared/configuration-schema'
 import type { DeviceConfiguration, DeviceSession } from '../../shared/device'
+import { documentFamilyIds } from '../../shared/document-assets'
 import type { ImageDeliveryPlan } from '../../shared/image-library'
 import type { FontAssetService } from '../font-assets/font-asset-service'
 import type { BuiltFontPackage } from '../font-assets/font-package'
 import type { ImageLibraryService } from '../image-library/image-library-service'
 import { plannedFamilies, plannedFontPackage, type FontSources } from './font-delivery'
 import { plannedImages } from './image-delivery'
-import { fitsBoardMemory } from './memory-check'
+import { fitsBoardMemory, type BoardMemory } from './memory-check'
 import type { SaveStep } from './save-results'
 
 export interface AssetPlan {
   families: string[]
+  dashboardFamilies: string[]
   images: ImageDeliveryPlan | undefined
+}
+
+export const NO_ASSETS: SaveStep<AssetPlan> = {
+  ok: true,
+  value: { families: [], dashboardFamilies: [], images: undefined }
 }
 
 export async function planAssets(input: {
@@ -39,7 +46,14 @@ export async function planAssets(input: {
     library: input.library
   })
   if (!images.ok) return images
-  return { ok: true, value: { families: families.value, images: images.value } }
+  return {
+    ok: true,
+    value: {
+      families: families.value,
+      dashboardFamilies: documentFamilyIds(input.configuration),
+      images: images.value
+    }
+  }
 }
 
 export async function packageAssets(input: {
@@ -47,6 +61,7 @@ export async function packageAssets(input: {
   session: DeviceSession
   fontAssets: FontAssetService
   library: ImageLibraryService
+  memory: () => Promise<BoardMemory | undefined>
   report: (message: string) => void
 }): Promise<SaveStep<BuiltFontPackage | undefined>> {
   const fontPackage = await plannedFontPackage({
@@ -58,7 +73,9 @@ export async function packageAssets(input: {
   if (!fontPackage.ok) return fontPackage
   const memory = await fitsBoardMemory({
     session: input.session,
+    memory: await input.memory(),
     fontPackage: fontPackage.value,
+    dashboardFamilies: input.plan.dashboardFamilies,
     images: input.plan.images,
     library: input.library
   })

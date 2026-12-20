@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 
-export interface OpenReport {
+interface OpenReport {
   kind: 'success' | 'error'
   message: string
 }

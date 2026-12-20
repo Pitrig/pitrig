@@ -1,7 +1,7 @@
-import { useDeviceStore } from './device-store'
+import { useDraftStore } from './draft/draft-store'
 
 export function withEditGroup<T>(work: () => T): T {
-  const { beginEdit, endEdit } = useDeviceStore.getState()
+  const { beginEdit, endEdit } = useDraftStore.getState()
   beginEdit()
   try {
     return work()

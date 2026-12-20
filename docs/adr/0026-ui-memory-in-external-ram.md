@@ -4,16 +4,17 @@ Status: Accepted. Changes what bounds the caps of
 [ADR 0013](0013-generated-configuration-contract.md), removes the internal-RAM
 ceiling the font registry of [ADR 0010](0010-uploaded-font-assets.md) ran into,
 and adds a debug-only reply to the control protocol of
-[ADR 0006](0006-simhub-custom-serial-line-protocol.md). The memory findings
-stand; the frame-time figures below are superseded — they were measured under
-the direct-mode buffering
-[ADR 0027](0027-partial-render-buffers-and-unsynchronized-scan-out.md)
-replaced, and with the full debug overlay drawn over the widgets under test,
-which ADR 0027 found inflating every small-display figure. They were also taken
-with the LVGL task sleeping 8 ms rather than the product's 16, a divergence
-[ADR 0028](0028-debug-build-and-debug-application-boundary.md) removed, so they
-must be re-measured before being compared with anything. Current frame costs
-are in [runtime-performance.md](../runtime-performance.md).
+[ADR 0006](0006-simhub-custom-serial-line-protocol.md). The memory findings stand.
+The frame-time figures taken when this ADR was written — the render time per
+changing widget and the rejected alternatives' microsecond readings — are
+superseded: they were measured under the direct-mode buffering
+[ADR 0027](0027-partial-render-buffers-and-unsynchronized-scan-out.md) replaced, with
+the full debug overlay drawn over the widgets under test, and with the LVGL task
+sleeping 8 ms rather than the product's 16, a divergence
+[ADR 0028](0028-debug-build-and-debug-application-boundary.md) removed. The
+round-shape patch, `-O2` and later figures were taken after both. Current
+figures are in [performance-baselines.md](../performance-baselines.md), and the
+cost model in [runtime-performance.md](../runtime-performance.md).
 
 ## Context
 
@@ -115,6 +116,15 @@ JC1060P470C the patch lifts `round-twin-dial` from 40 to about 46 fps, 49 with
 the ring arc's partial repaint, and leaves every other bench screen within
 noise ([performance-baselines.md](../performance-baselines.md)).
 
+The graph painter of ADR 0012 replaced a canvas that held a picture of the plot
+in external RAM: 68 KB for one of the debugger's six graphs on the Guition
+ESP32-4848S040 and 190 KB on the JC1060P470C, where the history takes 2 KB at
+any size. On those six graphs at a 16 ms interval a frame takes 5.1 ms sweeping
+against 29.6 ms scrolling noise and 21.4 ms scrolling smooth traces on the
+Guition ESP32-4848S040, and 3.1, 27.8 and 20.4 ms on the JC1060P470C; the canvas
+took 29.5 and 26.9 ms scrolling whatever the traces held, at 25 and 26.7 fps
+against 29 and 28.7 with the painter.
+
 **A cap is now a decision about frame time, not about memory.** Raising one
 costs drawing time in proportion to how many of the widgets it admits actually
 change, and nothing in internal RAM. That is the question to ask of the next
@@ -145,11 +155,11 @@ were exactly the widgets one screen could reference, so a screen could hold the
 whole pool and the pool could hold no more than a screen; what an author ran out
 of was never the total but the mix — 24 images against 96 texts, whatever the
 dashboard was actually made of. They are now dashboard-wide pools that outsize
-any one screen: text 96 → 160, shape 64 → 96, image 24 → 64, bar 32 → 48, arc
-16 → 24, indicator 8 → 12, graph 4 → 6, slot 8 → 12, together 422 against the
-255 references a screen can address — the uint8 that counts them, and the only
-hard wall left. A payload carries around 370 widgets at the ~350 bytes one
-measures, so the document is the tighter bound of the two.
+any one screen. That first raise took text 96 → 160, shape 64 → 96, image
+24 → 64, bar 32 → 48, arc 16 → 24, indicator 8 → 12, graph 4 → 6, slot 8 → 12,
+together 422 against the 255 references a screen can address — the uint8 that
+counts them, and the only hard wall left. A payload carries around 370 widgets
+at the ~350 bytes one measures, so the document is the tighter bound of the two.
 
 It cost what this ADR predicted it would: external RAM and nothing else.
 `.ext_ram.bss` went from 165,208 to 271,824 bytes and `ApplicationConfiguration`,
@@ -176,6 +186,10 @@ and 4,540 for the deepest `APPLY` of the bench patterns, so its stack is now
 7,680. The command line, the command and the stored record share one
 payload-sized buffer, and fonts, images and firmware upload on one task, which
 left every board 14 KB more internal RAM and about 380 KB more external RAM.
+A fourth raise, in release 0.6.0, took shape from 128 to 240. It came in one
+change with shared layers, tables and field tables, so its RAM cost was not
+measured on its own. The current caps are the `kMaximum*` limits the
+configuration schema generates.
 
 What external RAM is left bounds the fonts and images: at startup a board copies
 every face of its package and decodes every image the dashboard draws into it.
@@ -184,9 +198,29 @@ pass `assetMemoryBytes` in the board profile and more than it holds now: the
 lowest free external RAM with the board's own dashboard, plus the fonts and
 images that dashboard holds, less a margin for the glyph caches and objects of a
 heavier one. On the ESP32-4848S040 that is 2,367 + 400 − about 590 = 2,175 KB;
-the JC1060P470C's lowest was 22.5 MB and its figure is 20 MB; the other boards
-have none yet. Firmware 0.4.1 has about 380 KB less free, so a 4848 still on it
+the JC1060P470C's lowest was 22.5 MB and its figure is 20 MB; the T-Display-S3's
+is below, and the DevKitC-1, with no display, has none. Firmware 0.4.1 has about 380 KB less free, so a 4848 still on it
 keeps a margin of about 200 KB.
+
+Firmware after 0.6.0 reports, once composed, `psram_free` in `@PR:INFO`, and the check
+takes that, plus what the board holds, less 512 KB, before the profile's figure.
+What it holds is the `font_memory` and `image_memory` the same firmware sends,
+the buffers it really allocated, so an asset that failed to allocate at startup
+counts nothing.
+The margin covers the largest gap measured on 2026-12-16: on the JC1060P470C
+the startup peak is 323 KB below `psram_free` and the largest free block 433 KB
+below it after every field is fed; on the T-Display-S3 a heavier dashboard
+takes 57 KB and the largest block is 128 KB below. The image buffer must be one
+block, so the margin keeps the larger gap with about 80 KB to spare. The same
+firmware sends `psram_largest`, and a save that writes the dashboard and would
+end in `@PR:APPLY` restarts the board instead when the images need a larger
+buffer than the board holds and that buffer passes the largest free block:
+`@PR:APPLY` frees the old buffer and needs the new one in one piece, while at
+startup fonts and images are allocated before anything else. A refusal would
+not help, because after a restart the board holds the old buffer again. The
+T-Display-S3's figure, used without `psram_free`, is 5 MB: 5,627 KB lowest
+with the lilygo-lap dashboard, about 290 KB of fonts and images, less the
+margin, rounded down.
 
 What the pools do not buy is a screen filled to 255. Widgets spread across four
 screens are free while three of them are not shown, but every object on the
@@ -195,10 +229,11 @@ still meets the frame long before it meets a cap. The pools decide what an
 author may build; the frame decides what renders at 60 fps, and the two are
 deliberately not the same number.
 
-**`LV_OBJ_STYLE_CACHE` is on for the ESP32-P4 only.** It was rejected on an
-ESP32-S3 reading — 1,854 → 2,016 µs, worse — and that still holds for the S3
-boards, which do not set it. `sdkconfig.defaults.esp32p4` enables it; the ADR
-records the current setting rather than the older blanket rejection.
+**`LV_OBJ_STYLE_CACHE` is on for the ESP32-P4 and the Guition ESP32-4848S040.**
+`sdkconfig.defaults.esp32p4` and `sdkconfig.defaults.guition-esp32-4848s040`
+set it. It stays off for the T-Display-S3, after an ESP32-S3 reading of
+1,854 → 2,016 µs, worse, and for the DevKitC-1, which has no display: the base
+`sdkconfig.defaults` turns it off because LVGL 9.6 turns it on by default.
 
 ## Alternatives measured and rejected
 

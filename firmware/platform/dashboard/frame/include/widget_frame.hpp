@@ -59,6 +59,9 @@ struct Box {
                          bool fill_available_width, const fonts::Registry& fonts, lv_obj_t*& parent,
                          Rect& bounds, Box& box);
 
+[[nodiscard]] bool build_box(const Layout& layout, const Config& config, const char* tag,
+                             const fonts::Registry& fonts, Rect& bounds, Box& box);
+
 [[nodiscard]] bool update(const Layout& layout, const Config& config, const char* tag,
                           std::int32_t content_width, std::int32_t content_height,
                           bool fill_available_width, const fonts::Registry& fonts, Box& box,

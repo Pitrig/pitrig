@@ -14,7 +14,7 @@ import type { ConnectionManager } from '../device-connection'
 import { usbPortKind } from '../../../shared/usb-ports'
 import { t } from '@shared/ui-text'
 
-export interface Match {
+interface Match {
   record: PortRecord
   baudRate: number
   boardId?: string
@@ -116,7 +116,7 @@ const RECONNECT_RETRY_MS = 250
 const RECONNECT_HOLD_MS = 15_000
 const RECONNECT_MAXIMUM_ATTEMPTS = 20
 
-export function delay(milliseconds: number): Promise<void> {
+function delay(milliseconds: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, milliseconds))
 }
 

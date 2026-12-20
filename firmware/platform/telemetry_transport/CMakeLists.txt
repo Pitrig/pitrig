@@ -13,6 +13,7 @@ idf_component_register(
     SRCS ${transport_sources}
     INCLUDE_DIRS "include"
     REQUIRES board_registry configuration_contract pitrig_config transport
-    PRIV_REQUIRES esp_driver_uart ${transport_driver_dependencies})
+             ${transport_driver_dependencies}
+    PRIV_REQUIRES esp_driver_uart logger)
 
 target_compile_options(${COMPONENT_LIB} PRIVATE -std=c++20)

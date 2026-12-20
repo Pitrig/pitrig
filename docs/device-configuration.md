@@ -106,8 +106,7 @@ Presence rules:
 - A missing property inside a present component uses that component's bounded
   firmware default.
 - A missing telemetry transport uses the immutable board default.
-- The default telemetry UART baud rate is `921600` and matches the checked-in
-  complete SimHub profile and the configurator profile generator's fallback.
+- The default telemetry UART baud rate is `921600`.
 - The Guition ESP32-4848S040 is the exception, and it is expressed in documents
   rather than in the default: its telemetry runs over the board's CH340 bridge,
   which does not hold `921600`, so the configurator fills
@@ -269,7 +268,7 @@ logical pixel (ten with `Shift`, resizing with `Cmd`/`Ctrl` and `Alt`),
 `Shift+G`, `S`, `]` and `[` undo, redo, copy, paste, duplicate, wrap in a
 container, unwrap, save to a file, bring to front and send to back (`Alt` with
 a bracket moves one step). `Cmd`/`Ctrl`+`S` saves to a file and never to the
-board, because saving to the board delivers fonts and restarts it. A copied
+board, because saving to the board delivers fonts and images and can restart it. A copied
 widget travels as JSON through the system clipboard, and a pasted fragment is
 validated against the same schema allow-list the device payload uses.
 
@@ -381,9 +380,12 @@ Update board.
 How it ends depends on what it did. A face or an image the board did not have
 becomes usable only after a restart, so installing either ends in `@PR:REBOOT`
 and a reconnect — as does saving onto a board that already owes a restart for a
-font or image package it has accepted, as does writing the protocol document, and as
-does writing anything at all onto a board in safe mode, which is how it leaves
-safe mode.
+font or image package it has accepted, as does writing a dashboard whose images
+need a larger buffer than the board holds and than `psram_largest`, its largest
+free block (a restart allocates that buffer after the fonts and before the
+dashboard, where `@PR:APPLY` would free the old one and look for one block), as
+does writing the protocol document, and as does writing anything at all onto a
+board in safe mode, which is how it leaves safe mode.
 That last one is the whole reason the document is separate: the link is selected
 once at startup, so a transport written without a restart would be a setting
 that is stored and not in force, and the firmware says so by answering
@@ -450,9 +452,11 @@ copy of one this PC lacks, and stops before writing when an image is on neither
 or when installing would remove a picture only the board holds. The board copies
 every face of its package and decodes every image the dashboard draws into
 external RAM at startup, so a save also stops when the fonts and images the
-board would hold pass the `assetMemoryBytes` measured for its board and more
-than it holds now; only the ESP32-4848S040 and the JC1060P470C have a figure so
-far.
+board would hold pass what it can hold and more than it holds now. What it can
+hold is the `psram_free` of `@PR:INFO`, plus the `font_memory` and
+`image_memory` it holds, less 512 KB; a board that sends no `psram_free`, or
+owes a restart, uses the `assetMemoryBytes` measured for its board instead.
+The DevKitC-1 has no figure.
 Firmware checks fonts and images alike before it lets a configuration replace
 the running dashboard.
 
@@ -477,7 +481,7 @@ other:
 | Document | Top-level properties | Maximum payload |
 | --- | --- | --- |
 | `dashboard` | `board`, `dashboard.transition`, `dashboard.smoothing`, `dashboard.controls`, `dashboard.screens` | 196608 bytes |
-| `modules` | `board`, `hardware`, `inputs` | 32768 bytes |
+| `modules` | `board`, `hardware`, `inputs`, `fields`, `labels` | 32768 bytes |
 | `protocol` | `board`, `telemetry_transport` | 1024 bytes |
 
 The shape of every root property is in the generated

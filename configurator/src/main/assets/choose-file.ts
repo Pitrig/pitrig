@@ -3,20 +3,20 @@ import { randomUUID } from 'node:crypto'
 import { basename, extname } from 'node:path'
 import { t } from '@shared/ui-text'
 
-export interface ChosenFile {
+interface ChosenFile {
   id: string
   name: string
   path: string
 }
 
-export interface FileChoice {
+interface FileChoice {
   title: string
   buttonLabel: string
   filters: OpenDialogOptions['filters']
   extensions: readonly string[]
 }
 
-export type FileChoiceOutcome =
+type FileChoiceOutcome =
   | { kind: 'chosen'; file: ChosenFile }
   | { kind: 'cancelled' }
   | { kind: 'wrong_extension' }

@@ -2,9 +2,9 @@ import { Plus } from 'lucide-react'
 
 import type { LedSpriteConfiguration, RgbColor } from '@shared/configuration-schema'
 import { TRANSPARENT_INK, USABLE_PALETTE, paletteOf, transparentInk } from '@shared/led-sprite'
-import { ColorSwatchInput } from '@/features/configuration/inspector/fields'
-import { PropertyRow } from '@/features/configuration/inspector/PropertyRow'
-import { RemoveButton } from '../RemoveButton'
+import { ColorSwatchInput } from '@/components/form/fields'
+import { PropertyRow } from '@/components/form/PropertyRow'
+import { RemoveButton } from '@/components/form/edit-buttons'
 import { t } from '@shared/ui-text'
 import { addInk, removeInk, setInkColor } from './sprite-document'
 

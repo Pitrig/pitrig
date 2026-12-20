@@ -44,7 +44,7 @@ export function conditionHolds(
   }
 }
 
-export function conditionMatches(
+function conditionMatches(
   op: ConditionOperator | undefined,
   value: number | undefined,
   threshold: number

@@ -10,7 +10,6 @@
       "disconnect": "Trennen",
       "disconnecting": "Wird getrennt…",
       "connectedAt": "{displayName} mit {baudRate}",
-      "disconnected": "Gerät getrennt",
       "lookingOn": "Suche an {port} ({attempt} von {total})…",
       "lookingOnPort": "Suche an {port}…",
       "notice": {
@@ -84,7 +83,6 @@
     "infoPage": {
       "info": "Info",
       "board": "Board",
-      "display": "Display",
       "firmware": "Firmware",
       "firmwareSlots": "Firmware-Slots",
       "lastBoot": "Letzter Start",
@@ -92,7 +90,6 @@
       "port": "Port",
       "speed": "Baudrate",
       "name": "Name",
-      "version": "Version",
       "displaySize": "{width} × {height}",
       "singlePartition": "Nur eine Anwendungspartition",
       "firmwareSlotsValue": "{running} läuft · Installation in {target}",
@@ -180,9 +177,6 @@
     "deviceConfigCommands": {
       "theConnectedDeviceChangedDuring": "Das verbundene Board wurde gewechselt, während seine Konfiguration gelesen wurde."
     },
-    "deviceProbe": {
-      "theDeviceConfigurationBoardDoes": "Die Konfiguration auf dem Board nennt ein anderes Board als die verbundene Hardware."
-    },
     "protocolParsers": {
       "theDeviceReturnedMalformedFieldname": "Das Gerät hat fehlerhafte Daten gemeldet: {fieldName}.",
       "theDeviceReturnedMalformedLabel": "Das Gerät hat fehlerhafte Daten gemeldet: {label}.",
@@ -213,11 +207,11 @@
         "invalid_screen": "Ein Bildschirm ist fehlerhaft, die Konfiguration hat mehr Bildschirme, als das Gerät erlaubt, oder zwei Bildschirme haben dieselbe ID.",
         "invalid_dashboard": "Das Dashboard ist fehlerhaft oder nutzt ein Modul, das nicht aktiviert ist.",
         "invalid_widget": "Eine Widget-Eigenschaft ist fehlerhaft oder außerhalb des zulässigen Bereichs, ein Widget liegt ganz außerhalb des Displays, ist zu tief verschachtelt oder nennt eine ID, die schon ein anderes Widget hat.",
-        "invalid_slot": "Ein Slot hat ein Aussehen, das er nicht kennt, wurde in einem Container statt auf einem Bildschirm erstellt oder enthält keine Seite, die per Tippen erreichbar ist.",
+        "invalid_slot": "Ein Slot ist ungültig: Er setzt einen Hintergrund, eine Kontur, einen Titel, Regeln oder eine Tippaktion, was ein Slot nicht nutzt; er liegt in einem Container statt direkt auf einem Bildschirm; ein Wert liegt außerhalb des Bereichs; oder keine seiner Seiten bleibt im Umlauf, durch den ein Tippen schaltet.",
         "invalid_slot_page": "Eine Slot-Seite ist fehlerhaft, oder ihr Auslöser passt nicht zu der Telemetrie, den Regeln und der Dauer, die sie enthält.",
         "unknown_property": "Die Konfiguration enthält eine Eigenschaft, die diese Firmware-Version nicht kennt.",
         "duplicate_property": "Dieselbe Eigenschaft kommt in einem Objekt zweimal vor.",
-        "out_of_range": "Ein Wert in der Konfiguration liegt außerhalb des Bereichs, ist länger als der erlaubte Text oder hat mehr Einträge, als die Eigenschaft aufnehmen kann.",
+        "out_of_range": "Eine Zahl in der Konfiguration liegt außerhalb des zulässigen Bereichs, ein Text ist länger, als das Gerät speichert, oder eine Liste hat mehr Einträge, als das Gerät erlaubt.",
         "unknown_value": "Ein Wert in der Konfiguration nennt keine der Optionen, die die Eigenschaft annimmt.",
         "invalid_control": "Eine Tastenaktion, der Schalter, eine Steuerregel oder der Startbildschirm nennt einen Bildschirm, einen Slot oder eine Seite, die das Dashboard nicht hat, oder enthält ein Ziel, das die Aktion nicht nutzt."
       },
@@ -248,15 +242,18 @@
         "font": "Das Dashboard nutzt eine Schriftfamilie, die das Board nicht hat. „Auf Board speichern“ installiert sie, oder wählen Sie eine Familie, die das Board schon hat. Beachten Sie, dass Widget-Beschriftungen ihre eigene Schriftart haben.",
         "image": "Das Dashboard nutzt ein Bild, das auf dem Gerät nicht installiert ist. Übertragen Sie es, oder wählen Sie eines, das das Gerät schon hat."
       },
-      "uploadKind": {
-        "FONT": "Schriftpaket",
-        "IMAGE": "Bild",
-        "FW": "Firmware-Image"
-      },
       "noReason": "Das Gerät hat die Anfrage ohne Angabe eines Grundes abgelehnt.",
       "noReasonGiven": "kein Grund angegeben",
-      "uploadFailed": "Übertragung fehlgeschlagen ({kind}). {reason}",
-      "uploadFailedRaw": "Übertragung fehlgeschlagen ({kind}): {reason}.",
+      "uploadFailed": {
+        "FONT": "Die Übertragung des Schriftpakets ist fehlgeschlagen. {reason}",
+        "IMAGE": "Die Übertragung des Bildes ist fehlgeschlagen. {reason}",
+        "FW": "Die Übertragung des Firmware-Images ist fehlgeschlagen. {reason}"
+      },
+      "uploadFailedRaw": {
+        "FONT": "Die Übertragung des Schriftpakets ist fehlgeschlagen: {reason}.",
+        "IMAGE": "Die Übertragung des Bildes ist fehlgeschlagen: {reason}.",
+        "FW": "Die Übertragung des Firmware-Images ist fehlgeschlagen: {reason}."
+      },
       "locationScreen": "Bildschirm {number}",
       "locationWidget": "Widget {number}",
       "location": " ({parts})",
@@ -318,7 +315,7 @@
       "theRequestWasCancelled": "Die Anfrage wurde abgebrochen."
     },
     "pitrigProtocol": {
-      "theDeviceConfigurationBoardDoes": "Das Board in der Gerätekonfiguration passt nicht zur verbundenen Hardware."
+      "theDeviceConfigurationBoardDoes": "Die Konfiguration auf dem Board nennt ein anderes Board als die verbundene Hardware."
     },
     "bridgeErrors": {
       "theConfigurationBridgeIsNot": "Die Konfigurationsbrücke ist nicht geladen. Starten Sie den Pitrig-Konfigurator vollständig neu und verbinden Sie das Board erneut.",
@@ -637,7 +634,7 @@
       "bar": {
         "origin": "Die Füllung reicht von diesem Wert bis zum aktuellen statt vom Minimum. So wird ein Bereich mit Vorzeichen und Ursprung null zu einer Anzeige mit dem Nullpunkt in der Mitte.",
         "fill": "Die Farbe des gefüllten Teils. Der Hintergrund des Rahmens darunter ist die Bahn, über die die Füllung läuft.",
-        "gradient": "Legt bis zu drei Farben entlang der ganzen Bahn – die Füllfarbe am Minimum, optional eine Mitte und die Endfarbe. Die Füllung legt den Verlauf beim Wachsen frei, statt ihn zu strecken: Ein halb voller Balken zeigt also die erste Hälfte des Verlaufs.",
+        "gradient": "Legt bis zu drei Farben entlang der ganzen Bahn – die Füllfarbe am Minimum, optional eine Mitte und die Endfarbe. Die Füllung legt den Verlauf beim Wachsen frei, statt ihn zu strecken. Ein halb voller Balken zeigt also die erste Hälfte des Verlaufs.",
         "inverted": "Füllt vom anderen Ende des Balkens aus statt vom Anfang."
       },
       "fill": {
@@ -1082,8 +1079,18 @@
       "clearLabel": "{label} zurücksetzen"
     },
     "valueColorList": {
-      "positionColour": "Farbe {position}",
-      "removeNounPosition": "{noun} {position} entfernen"
+      "step": {
+        "entry": "Stufe {position}",
+        "colour": "Farbe der Stufe {position}",
+        "add": "Stufe hinzufügen",
+        "remove": "Stufe {position} entfernen"
+      },
+      "stop": {
+        "entry": "Punkt {position}",
+        "colour": "Farbe des Punkts {position}",
+        "add": "Punkt hinzufügen",
+        "remove": "Punkt {position} entfernen"
+      }
     },
     "slotControls": {
       "firstPageAfter": "Erste Seite nach",
@@ -1121,8 +1128,7 @@
     "sharedLayer": {
       "showOn": "Auf {screen}",
       "offsetX": "Versatz X",
-      "offsetY": "Versatz Y",
-      "delete": "Diese gemeinsame Ebene und ihre Widgets löschen"
+      "offsetY": "Versatz Y"
     },
     "tableEditor": {
       "rows": "Zeilen",
@@ -1188,7 +1194,7 @@
         "sprite": "Welches Motiv des Geräts diese Ebene zeichnet. Motive entstehen auf dem Tab „Motive“, und ein Profil bringt seine eigenen mit – die Flaggen haben ihre Grafiken dabei; eine Ebene, deren Motiv das Panel nicht enthält, führt zu einem Fehler beim Zusammensetzen statt zu einem leeren Panel.",
         "loop": "Durchläuft die Frames des Motivs im eigenen Takt dieser Ebene, jeweils einen für die unter „Frame-Dauer“ eingestellte Zeit – so bewegt sich eine Grafik, ohne dass Telemetrie sie antreibt. Ausgeschaltet hält die Ebene den einen unten angegebenen Frame.",
         "blend": "Blendet jeden Frame während der „Frame-Dauer“ in den nächsten über, sodass ein Motiv, das pro Frame um eine Leuchte wandert, gleitet statt zu springen. Für Bild-für-Bild-Animationen, die hart wechseln sollen, ausschalten.",
-        "gate": "Wann diese Ebene überhaupt zeichnet. „always“ zeichnet in jedem Frame; „conditions“ zeichnet, solange eine Regel über ihren eigenen beobachteten Wert zutrifft; „telemetry idle“ zeichnet erst nach zwei Sekunden ohne Daten – genau das brauchen eine Leerlauf-Animation und eine Warnung bei Verbindungsverlust.",
+        "gate": "Wann diese Ebene überhaupt zeichnet. „always“ zeichnet in jedem Frame; „conditions“ zeichnet, solange eine Regel über ihren eigenen beobachteten Wert zutrifft; „telemetry_idle“ zeichnet erst nach zwei Sekunden ohne Daten – genau das brauchen eine Leerlauf-Animation und eine Warnung bei Verbindungsverlust.",
         "hold": "Lässt die Ebene noch so lange weiterzeichnen, nachdem ihre Einschaltbedingung nicht mehr erfüllt ist, sodass auch ein kurzes Ereignis wie ein Eingriff der Traktionskontrolle sichtbar aufblitzt.",
         "background": "Füllt die Leuchten dieser Ebene, bevor sie zeichnet, und hält sie gefüllt, während sie blinkt, sodass die Ebenen darunter nie durchscheinen. Schwarz verdeckt sie; eine andere Farbe wird zum Untergrund, auf dem die Ebene zeichnet. Bei „Aus“ scheinen die Ebenen darunter überall dort durch, wo diese Ebene nichts zeichnet – in den Blinkpausen, zwischen den Punkten einer Animation, auf den noch nicht leuchtenden Stufen.",
         "ruleTiming": "„Blinken“ ist die Periode, mit der die ganze Ebene blinkt, solange diese Regel zutrifft – so kann ein Wertebereich blinken, ohne dass eine zweite Ebene darüberliegt; das ersetzt das eigene Blinken der Ebene. „Halten“ hält die Regel so lange aktiv, nachdem sie nicht mehr zutrifft, sodass auch ein kurzer Auslöser einen sichtbaren Farbblitz hinterlässt.",
@@ -1197,9 +1203,9 @@
         "lamps": "Welche Leuchten diese Ebene abdeckt, ab 1 nach der Verdrahtung nummeriert. Trennen Sie Abschnitte mit Kommas; ein absteigend geschriebener Abschnitt wie 30-27 läuft rückwärts, und eine Füllung folgt der Reihenfolge, in der Sie die Abschnitte schreiben. Klicken Sie in der Vorschau auf Leuchten, um sie hinzuzufügen oder zu entfernen, oder ziehen Sie über einen Abschnitt.",
         "spread": "„Als eine Linie“ reiht die Abschnitte aneinander, sodass eine Füllung von einem in den nächsten läuft. „Jeder Abschnitt für sich“ zeichnet den ganzen Effekt gleichzeitig auf jedem Abschnitt, sodass die Flaggen an beiden Enden eines Lenkrads gemeinsam blinken.",
         "hysteresis": "Ist die Einschaltbedingung erfüllt, muss der beobachtete Wert um so viel hinter den Schwellenwert einer Regel zurückfallen, bevor die Ebene wieder ausgeht, sodass eine Drehzahl, die um einen Schaltpunkt pendelt, sie nicht in jedem Frame ein- und ausschalten kann. Bei 0 geht sie sofort aus.",
-        "span": "Wie viele Leuchten die Bewegung umfasst: der Schweif des Kometen, die Lücke beim Theater-Lauflicht, der springende Block, die Funken eines Durchgangs.",
+        "span": "Wie viele Leuchten die Bewegung umfasst: der Schweif bei „comet“, die Lücke zwischen den eingeschalteten Leuchten bei „theater“, der Block bei „bounce“, die Funken eines Durchgangs bei „sparkle“.",
         "scaled": "Bildet den verknüpften Wert über Minimum und Maximum auf die Frames des Motivs ab – der erste Frame beim Minimum, der letzte beim Maximum –, sodass ein als Abfolge gezeichnetes Motiv der Drehzahl folgt. Ausgeschaltet ist der Wert selbst die Frame-Nummer.",
-        "shape": "In welcher Richtung die Ebene ihre Leuchten füllt. Entlang des Abschnitts beginnt die Füllung bei der ersten Leuchte, rückwärts bei der letzten. Von der Mitte nach außen füllt sie gleichzeitig in beide Richtungen – genau das braucht ein zentrierter Drehzahlbalken; von den Enden nach innen ist es umgekehrt, und die Füllung schließt sich zur Mitte hin."
+        "shape": "In welcher Richtung die Ebene ihre Leuchten füllt. Bei „vorwärts“ beginnt die Füllung bei der ersten Leuchte, bei „rückwärts“ bei der letzten. Bei „von der Mitte nach außen“ füllt die Ebene von der Mitte aus gleichzeitig in beide Richtungen – genau das braucht ein zentrierter Drehzahlbalken; bei „von den Enden nach innen“ ist es umgekehrt, und die Füllung schließt sich zur Mitte hin."
       }
     },
     "effectEditor": {
@@ -1226,7 +1232,12 @@
       "layers": "Ebenen",
       "allPaintedAtOnceWhere": "Alle werden gleichzeitig gezeichnet; teilen sich zwei eine Leuchte, gewinnt die zuletzt aufgeleuchtete.",
       "playsThisLayerInThe": "Spielt diese Ebene in der Vorschau oben ab, neben allem, was sonst gerade läuft, bis Sie erneut darauf klicken",
-      "lengthLayerS": "Ebenen: {length}",
+      "layerCount": {
+        "$plural": {
+          "one": "{count} Ebene",
+          "other": "{count} Ebenen"
+        }
+      },
       "stopPreviewingIndex": "Vorschau beenden: {index}",
       "previewIndex": "Vorschau: {index}",
       "moveLayerNumberDownThe": "Ebene {number} im Stapel nach unten verschieben",
@@ -1251,7 +1262,7 @@
     "layerWarnings": {
       "coversNoLamps": "Deckt keine Leuchten ab: Die erste Leuchte der Ebene liegt hinter dem Ende des LED-Streifens.",
       "sameAsLayer": "Identisch mit {name}, daher ist eine der beiden wirkungslos.",
-      "alwaysHiddenUnder": "Nie sichtbar: {name} zeichnet immer über alle Leuchten dieser Ebene.",
+      "alwaysHiddenUnder": "Nie sichtbar: {name} zeichnet immer über alle Leuchten, die diese Ebene abdeckt.",
       "showsThroughBetweenFlashes": "In den Blinkpausen scheinen durch: {names}. Mit „Deckend“ bleibt dort alles dunkel."
     },
     "multiEffectEditor": {
@@ -1317,7 +1328,6 @@
       "pickAPictureToDraw": "Wählen Sie ein Motiv zum Zeichnen oder erstellen Sie ein neues.",
       "lEDs": "LEDs",
       "matrix": "Matrix",
-      "addNoun": "{noun} hinzufügen",
       "boardPublishesNoFreePins": "{board} stellt noch keine freien Pins für LEDs bereit, daher würde die Firmware ein Gerät daran ablehnen.",
       "matrices": "Matrizen",
       "strips": "LED-Streifen",
@@ -1397,7 +1407,12 @@
       "addRun": "Abschnitt hinzufügen",
       "anArrangementHoldsAtMost": "Eine Anordnung hat höchstens {mAXIMUM_LED_SEGMENTS} Abschnitte.",
       "straightLine": "gerade Linie",
-      "lengthRunS": "Abschnitte: {length}",
+      "runCount": {
+        "$plural": {
+          "one": "{count} Abschnitt",
+          "other": "{count} Abschnitte"
+        }
+      },
       "removeRunNumber": "Abschnitt {number} entfernen",
       "runNumber": "Abschnitt {number}",
       "oneLampCannotSplit": "Ein Abschnitt mit einer Leuchte lässt sich nicht teilen."
@@ -1416,7 +1431,12 @@
       "showingOnPanel": "Wird auf Panel gezeigt",
       "showOnPanel": "Auf Panel zeigen",
       "spriteOfSpriteDigitBudget": "{sprite} von {sPRITE_DIGIT_BUDGET} Pixelziffern, mitgeführt im Moduldokument.",
-      "widthHeightFramesFrameS": "{width}×{height} · Frames: {frames}",
+      "sizeAndFrames": {
+        "$plural": {
+          "one": "{width}×{height} · {count} Frame",
+          "other": "{width}×{height} · {count} Frames"
+        }
+      },
       "matchesThePanelWidthBy": "Entspricht dem Panel ({width} × {height})",
       "addsAnotherLayerDrawingThis": "Fügt eine weitere Ebene hinzu, die dieses Motiv zeichnet",
       "addsALayerThatDraws": "Fügt eine Ebene hinzu, die dieses Motiv zeichnet – erst so erscheint es auf dem Panel",
@@ -1449,7 +1469,12 @@
       "playsThisPictureInThe": "Spielt dieses Motiv in der Vorschau oben ab und, solange „Auf Panel zeigen“ an ist, auch auf dem Panel",
       "disc": "Scheibe",
       "chequer": "Schachbrett",
-      "widthHeightFramesFrameS": "{width}×{height} · Frames: {frames} · Ziffern: {sprite}",
+      "sizeFramesDigits": {
+        "$plural": {
+          "one": "{width}×{height} · {count} Frame · Ziffern: {digits}",
+          "other": "{width}×{height} · {count} Frames · Ziffern: {digits}"
+        }
+      },
       "lengthOfMaximumLedSprites": "{length} von {mAXIMUM_LED_SPRITES}",
       "drawsANewPictureAt": "Legt ein neues Motiv in der Größe dieses Panels an",
       "aPanelCarriesMaximumLed": "Ein Panel enthält höchstens {mAXIMUM_LED_SPRITES} Motive",
@@ -1506,9 +1531,7 @@
       "aLayerHoldsAtMost": "Eine Ebene hat höchstens {maximum} Stufen.",
       "positionAlongTheLamps0": "Position entlang der Leuchten, 0 bis 1",
       "valueThisColourSitsAt": "Wert, an dem diese Farbe liegt",
-      "aRampHoldsAtMost": "Eine Farbskala hat höchstens {maximum} Punkte.",
-      "step": "Stufe",
-      "stop": "Punkt"
+      "aRampHoldsAtMost": "Eine Farbskala hat höchstens {maximum} Punkte."
     },
     "previewStatus": {
       "boardRefusedThePreview": "Board hat die Vorschau abgelehnt",
@@ -1703,7 +1726,7 @@
       "pathIsNotAReadable": "„{path}“ ist kein lesbares Bild.",
       "nameDecodedToAnUnexpected": "„{name}“ hat nach dem Dekodieren eine unerwartete Größe.",
       "nameCouldNotBeResized": "„{name}“ konnte nicht auf {width} × {height} skaliert werden.",
-      "theImagePackageIsPackagesize": "Das Bildpaket hat {packageSize} Byte; das Gerät speichert höchstens {mAXIMUM_IMAGE_PACKAGE_SIZE}.",
+      "theImagePackageIsPackagesize": "Das Bildpaket hat {packageSize} Byte; das Gerät speichert höchstens {maximum} Byte.",
       "anImagePackageNeedsAt": "Ein Bildpaket braucht mindestens ein Bild.",
       "theImageManifestDoesNot": "Das Manifest des Bildpakets passt nicht vor die Pixeldaten.",
       "nameIsNotAValid": "„{name}“ ist kein gültiger Bildname: Kleinbuchstaben, Ziffern, Bindestrich und Unterstrich, höchstens 31 Zeichen.",
@@ -1803,7 +1826,8 @@
       "fontsWithoutImages": "Die Schriftarten wurden installiert, die Bilder aber nicht: {error} Führen Sie „Auf Board speichern“ erneut aus, bevor das Board neu startet, sonst startet es ohne seine Bilder."
     },
     "memoryCheck": {
-      "tooLarge": "Die Schriftarten dieses Dashboards brauchen {fonts} KB und seine Bilder {images} KB Arbeitsspeicher, das Board hat dafür nur {available} KB. Verwenden Sie weniger Schriftarten oder kleinere Bilder."
+      "tooLarge": "Die Schriftarten dieses Dashboards brauchen {fonts} KB und seine Bilder {images} KB Arbeitsspeicher, das Board hat dafür nur {available} KB. Verwenden Sie weniger Schriftarten oder kleinere Bilder.",
+      "tooLargeBoardFonts": "Die Schriftarten, die ein früheres Dashboard auf dem Board hinterlassen hat, brauchen {fonts} KB und die Bilder dieses Dashboards {images} KB Arbeitsspeicher, das Board hat dafür nur {available} KB. Verwenden Sie weniger oder kleinere Bilder."
     }
   },
   "common": {
@@ -1972,7 +1996,7 @@
       "unknownError": "Unbekannter Fehler beim Firmware-Update.",
       "theConnectedDeviceChangedWhile": "Das verbundene Gerät wurde gewechselt, während das Image vorbereitet wurde.",
       "firmwareInstalledIntoTargetRestart": "Die Firmware wurde in {target} installiert. Starten Sie das Gerät neu, um sie auszuführen.",
-      "theInactiveSlot": "den inaktiven Slot",
+      "firmwareInstalledIntoInactiveSlot": "Die Firmware wurde in den inaktiven Slot installiert. Starten Sie das Gerät neu, um sie auszuführen.",
       "nameIsNotAPitrigFirmware": "{name} ist kein Pitrig-Firmware-Image. Wählen Sie das Pitrig-Image für dieses Board.",
       "nameIsTheFirmwareImageFor": "{name} ist das Firmware-Image für das Board {imageBoard}, nicht für dieses Board {board}. Wenn Sie es hier installieren, verliert das Board die Verbindung. Wählen Sie das Image für das Board {board}."
     },
@@ -2201,7 +2225,6 @@
       "dashboards": "Dashboards",
       "noDashboards": "Keine Dashboards",
       "saveToTemplates": "Vorlage speichern",
-      "showEverySize": "Alle Größen anzeigen",
       "starter": "Starter",
       "use": "Verwenden",
       "replaceEverythingYouHaveOpen": "Alles Geöffnete durch diese Vorlage ersetzen",
@@ -2244,7 +2267,6 @@
       }
     },
     "saveToTemplates": {
-      "keepThisDashboardOrThe": "Dieses Dashboard oder das ausgewählte Widget in der Vorlagenbibliothek ablegen",
       "descriptionOptional": "Beschreibung (optional)",
       "aNameNeedsAtLeast": "Ein Name braucht mindestens einen Buchstaben oder eine Ziffer.",
       "rPMGauge": "RPM-Anzeige",
@@ -2289,7 +2311,18 @@
       "theTemplateIsUnreadable": "Die Vorlage ist nicht lesbar.",
       "aTemplateNameNeedsAt": "Ein Vorlagenname braucht mindestens einen Buchstaben oder eine Ziffer.",
       "thatCannotBeSavedAs": "Das kann nicht als Vorlage gespeichert werden.",
-      "theLibraryHoldsAtMost": "Die Bibliothek fasst höchstens {mAXIMUM_USER_TEMPLATES} gespeicherte Vorlagen vom Typ {kind}.",
+      "dashboardLimit": {
+        "$plural": {
+          "one": "Die Bibliothek fasst höchstens {count} gespeichertes Dashboard.",
+          "other": "Die Bibliothek fasst höchstens {count} gespeicherte Dashboards."
+        }
+      },
+      "widgetLimit": {
+        "$plural": {
+          "one": "Die Bibliothek fasst höchstens {count} gespeichertes Widget.",
+          "other": "Die Bibliothek fasst höchstens {count} gespeicherte Widgets."
+        }
+      },
       "failedToWriteTheTemplate": "Die Vorlage konnte nicht geschrieben werden.",
       "aStarterTemplateCannotBe": "Eine Starter-Vorlage kann nicht gelöscht werden.",
       "failedToDeleteTheTemplate": "Die Vorlage konnte nicht gelöscht werden.",
@@ -2391,8 +2424,16 @@
       "save": "Speichern…",
       "saveTheConfigurationToA": "Konfiguration in einer Datei speichern (Cmd/Ctrl+S)",
       "thisSetupHasAnError": "Dieses Setup hat einen Fehler: {error}",
-      "documentNearlyFull": "{label}: {percent} % belegt.",
-      "documentTooBig": "{label}: zu groß für das Board ({percent} % seines Platzes). Entfernen Sie etwas, bevor Sie speichern.",
+      "nearlyFull": {
+        "dashboard": "Die Dashboard-Konfiguration ist zu {percent} % belegt.",
+        "modules": "Die Modulkonfiguration ist zu {percent} % belegt.",
+        "protocol": "Die Protokollkonfiguration ist zu {percent} % belegt."
+      },
+      "tooBig": {
+        "dashboard": "Die Dashboard-Konfiguration ist zu groß für das Board: {percent} % seines Platzes. Entfernen Sie etwas, bevor Sie speichern.",
+        "modules": "Die Modulkonfiguration ist zu groß für das Board: {percent} % seines Platzes. Entfernen Sie etwas, bevor Sie speichern.",
+        "protocol": "Die Protokollkonfiguration ist zu groß für das Board: {percent} % seines Platzes. Entfernen Sie etwas, bevor Sie speichern."
+      },
       "setupForAnotherBoard": "Dieses Setup ist für {draftBoard}, das verbundene Board ist aber {board}. Konvertieren Sie es, um es hier zu nutzen.",
       "fitToTheNewDisplay": "An das neue Display anpassen",
       "keepProportionsCentre": "Proportionen beibehalten, zentrieren",
@@ -2753,7 +2794,8 @@
     "layerTabs": {
       "sharedLayers": "Gemeinsame Ebenen",
       "editLayer": "{name} bearbeiten: Widgets, die auf mehreren Bildschirmen erscheinen",
-      "addSharedLayer": "Gemeinsame Ebene hinzufügen"
+      "addSharedLayer": "Gemeinsame Ebene hinzufügen",
+      "deleteSharedLayer": "{name} und ihre Widgets löschen"
     },
     "layerMenu": {
       "moveToScreen": "Auf den Bildschirm {screen} verschieben",
@@ -2823,7 +2865,7 @@
       "ownerIsWiderThanAPanel": "{owner} ist breiter, als ein Panel sein kann: Ein Motiv für eine Matrix ist höchstens {side} breit.",
       "ownerOnAStripIsOneRow": "{owner} liegt auf einem LED-Streifen und ist daher nur eine Leuchte hoch.",
       "labelCarriesASpriteWith": "{label} enthält ein Sprite ohne ID.",
-      "labelCarriesTwoSpritesNamed": "{label} enthält zwei Sprites namens {id}.",
+      "labelCarriesTwoSpritesNamed": "{label} enthält zwei Sprites namens „{id}“.",
       "ownerNamesNoPaletteColours": "{owner} nennt keine Palettenfarben.",
       "ownerCarriesLengthPixelDigits": "Pixelziffern in {owner}: {length}; die Geometrie verlangt {expected}.",
       "ownerCarriesDigitWhichIs": "{owner} enthält {digit}; das ist keine hexadezimale Pixelziffer.",
@@ -2836,18 +2878,15 @@
       "labelIsRotatedByRotation": "{label} ist um {rotation_deg}° gedreht; nur 0, 90, 180 und 270 sind Vierteldrehungen.",
       "labelDrivesLampsLampsOne": "{label} steuert zu viele Leuchten an: {lamps}; ein Gerät steuert höchstens {mAXIMUM_LEDS_PER_OUTPUT} an.",
       "theConfigurationDrivesTotalLamps": "Die Konfiguration steuert zu viele Leuchten an: {total}; ein Board steuert höchstens {mAXIMUM_LEDS_TOTAL} an.",
-      "spriteId": "Sprite {id}",
-      "paletteColours": "Palettenfarben",
+      "spriteId": "Sprite „{id}“",
       "layerId": "Ebene „{id}“",
       "deviceId": "Gerät „{id}“",
       "labelNamesPinPinBut": "{label} nennt Pin {pin}, aber dieses Board stellt noch keine freien Pins für LEDs bereit.",
       "labelNamesPinPinThis": "{label} nennt Pin {pin}; dieses Board bietet {join}.",
-      "twoDevicesShareTheId": "Zwei Geräte haben dieselbe ID {id}; geben Sie jedem eine eigene."
+      "twoDevicesShareTheId": "Zwei Geräte haben dieselbe ID „{id}“; geben Sie jedem eine eigene."
     },
     "ledValues": {
-      "labelMustCarryItsWhat": "Bei {label} müssen die {what} als Liste angegeben sein.",
-      "labelCarriesLengthWhatThe": "{what} in {label}: {length}; das Gerät fasst {capacity}.",
-      "labelDrawsASpriteNamed": "{label} zeichnet ein Sprite namens {sprite}, das dieses Gerät nicht enthält.",
+      "labelDrawsASpriteNamed": "{label} zeichnet ein Sprite namens „{sprite}“, das dieses Gerät nicht enthält.",
       "labelNamesFrameSpriteFrame": "{label} nennt Frame {sprite_frame}, das Sprite enthält aber nur {frames}.",
       "labelNamesPanelPixelsWhich": "{label} nennt Panel-Pixel, die nur eine Matrix hat.",
       "labelCarriesLengthMaskDigits": "Maskenziffern in {label}: {length}; ein Panel mit {width} × {height} braucht {expected}.",
@@ -2856,18 +2895,15 @@
       "labelCarriesASourceModifier": "{label} enthält einen Quellmodifikator, den eine LED-Ebene nicht anwenden kann.",
       "labelIsATypeLayer": "{label} ist eine Ebene vom Typ „{type}“, die eine Matrix statt eines LED-Streifens braucht.",
       "labelIsATypeLayer2": "{label} ist eine Ebene vom Typ „{type}“ und liest keine Telemetrie, die Quelle bliebe also ungelesen.",
-      "labelIsATypeLayer3": "{label} ist eine Ebene vom Typ „{type}“ und braucht Telemetrie, die sie abbilden kann.",
+      "labelIsATypeLayer3": "{label} ist eine Ebene vom Typ „{type}“, die einen Telemetriewert zeigt: Wählen Sie ein Telemetriefeld als Quelle.",
       "labelNeedsAWatchedSource": "{label} braucht eine beobachtete Quelle, wenn Einschaltbedingung oder Farbregeln sie nutzen, und darf sonst keine haben.",
       "labelSetsKeyToValue": "{label} setzt „{key}“ auf {value}; das Gerät kennt {join}.",
-      "labelCarriesStrayAmongIts": "{what} von {label}: {stray} ist kein gültiger Eintrag.",
       "labelSetsKeyToSomething": "{label} setzt „{key}“ auf einen Wert, der keine Zahl ist.",
       "labelIsAGradientWhich": "{label} ist eine Ebene vom Typ „gradient“ und braucht mindestens zwei Farbpunkte.",
       "labelIsAStepsLayer": "{label} ist eine Ebene vom Typ „steps“ und braucht mindestens eine Stufe.",
       "labelIsAGaugeWith": "{label} ist eine Ebene vom Typ „gauge“ mit nur einem Farbpunkt; geben Sie keinen oder mindestens zwei an.",
       "labelIsATextLayer": "{label} ist eine Ebene vom Typ „text“ ohne Text und ohne Quelle zum Darstellen.",
       "labelSelectsNoPixelsAt": "{label} wählt überhaupt keine Pixel aus.",
-      "colourStops": "Farbpunkte",
-      "colourRules": "Farbregeln",
       "labelSetsKeyToValueWhole": "{label} setzt „{key}“ auf {value}; das Gerät liest den Wert als ganze Zahl.",
       "labelHasStepNumberBelow": "Bei {label} liegt Stufe {number} unter der vorherigen; die Schwellenwerte müssen steigen.",
       "colourRuleOfLabelCompares": "Farbregel {number} von {label} vergleicht mit einem Wert, der keine Zahl ist.",
@@ -2891,7 +2927,8 @@
       "pathMustBeAnArray": "„{path}“ muss ein Array von Widgets sein.",
       "hereMustBeAnObject": "„{here}“ muss ein Objekt sein.",
       "hereTypeMustBeOne": "„{here}.type“ muss einer dieser Werte sein: {join}.",
-      "hereIsBytesBytesThe": "„{here}“ ist {bytes} Byte groß; das Gerät speichert höchstens {capacity}."
+      "hereIsBytesBytesThe": "„{here}“ ist {bytes} Byte lang; das Gerät speichert höchstens {capacity} Byte.",
+      "labelSetsKeyToValueNotText": "{label} setzt „{key}“ auf {value}; das Gerät nimmt hier nur Text an."
     },
     "structure": {
       "dashboardScreensMustBeAn": "„dashboard.screens“ muss ein Array von Bildschirmen sein.",
@@ -2905,29 +2942,28 @@
       "aContainer": "Ein Container",
       "containersAreNestedDepthDeep": "Container sind {depth}-fach verschachtelt; das Gerät erlaubt höchstens {maximum}-fach.",
       "widgetIdSitsEntirelyOff": "Widget „{id}“ liegt vollständig außerhalb des Displays.",
-      "twoWidgetsShareTheId": "Zwei Widgets haben dieselbe ID {id}; in einem Dashboard darf jede ID nur einmal vorkommen.",
-      "twoScreensShareTheId": "Zwei Bildschirme haben dieselbe ID {id}; ein Tippziel nennt einen Bildschirm über seine ID.",
+      "twoWidgetsShareTheId": "Zwei Widgets haben dieselbe ID „{id}“; in einem Dashboard darf jede ID nur einmal vorkommen.",
+      "twoScreensShareTheId": "Zwei Bildschirme haben dieselbe ID „{id}“; ein Tippziel nennt einen Bildschirm über seine ID.",
       "widgetId": "Widget „{id}“",
       "theFirstScreenLeavesTheLoop": "Das Board startet auf dem ersten Bildschirm, daher muss er in der Wischfolge bleiben."
     },
     "transforms": {
       "whatOfLabelIsA": "{what} von {label} ist eine Zeitumwandlung ohne Format; das Gerät braucht eines dieser Formate: „duration_ms“, „compact_duration_ms“, „clock_ms“, „compact_clock_ms“, „split_ms“, „hours_minutes_ms“, „minutes_ms“, „seconds_ms“, „lap_ms“, „signed_duration_ms“ oder „signed_digits_ms“.",
-      "whatOfLabelTimesBinding": "{what} von {label} formatiert „{binding}“ als Zeit, das Gerät führt das Feld aber als {type}; {_ms} ist {counted} ganze Zahl von Millisekunden.",
       "whatOfLabelPutsA": "{what} von {label} wendet eine Zahlenumwandlung auf „{binding}“ an; das Feld ist wahr oder falsch und hat nichts zu skalieren.",
       "whatOfLabelAsksFor": "{what} von {label} verlangt zu viele Kommastellen: {decimals}; das Gerät schreibt höchstens {mAXIMUM_TRANSFORM_DECIMALS}.",
       "whatOfLabelScalesBinding": "{what} von {label} skaliert „{binding}“ mit einem Faktor, der keine endliche Zahl ist.",
-      "aSigned": "eine vorzeichenbehaftete",
-      "anUnsigned": "eine vorzeichenlose",
       "significantOutOfRange": "{what} von {label} behält {significant} Ziffern; das Gerät behält 0 bis 9.",
       "unitIsNotAUnitsField": "{what} von {label} folgt „{unit}“, und das ist kein Einheitenfeld.",
-      "unitDoesNotFit": "{what} von {label} folgt „{unit}“: Das kann nur ein Zahlenformat eines Felds in dieser Einheit, und „{binding}“ ist keines."
+      "unitDoesNotFit": "{what} von {label} folgt „{unit}“: Das kann nur ein Zahlenformat eines Felds in dieser Einheit, und „{binding}“ ist keines.",
+      "timesSigned": "{what} von {label} zeigt „{binding}“ als „{format}“; dafür braucht es eine ganze Zahl von Millisekunden mit Vorzeichen, dieses Telemetriefeld hat aber den Typ {type}.",
+      "timesUnsigned": "{what} von {label} zeigt „{binding}“ als „{format}“; dafür braucht es eine ganze Zahl von Millisekunden, die nie negativ ist, dieses Telemetriefeld hat aber den Typ {type}."
     },
     "labels": {
       "tooManySets": "Das Dokument hat {length} Wortsätze für codierte Felder; das Board speichert höchstens {count}.",
       "badLabelSet": "Die Wörter für „{field}“ können nicht auf das Board: Das Feld muss ganze Zahlen senden, es hat einen Satz, und der Satz hat höchstens {count} verschiedene Codes mit je einem Wort von höchstens 15 Byte."
     },
     "transport": {
-      "telemetryTransportIdIsId": "„telemetry_transport.id“ ist {id}; das Gerät kennt {join}.",
+      "telemetryTransportIdIsId": "„telemetry_transport.id“ ist „{id}“; das Gerät kennt {join}.",
       "thisBoardHasNoNative": "Dieses Board hat keinen nativen USB-Port; die Telemetrie muss über seinen UART laufen.",
       "thisBoardHasNoUart": "Dieses Board hat keinen UART für Telemetrie; es kommuniziert über seinen nativen USB-Port.",
       "theUartRunsAtBaudrate": "Der UART läuft mit {baudRate} Bit pro Sekunde; das Gerät akzeptiert {mINIMUM_BAUD_RATE} bis {mAXIMUM_BAUD_RATE}.",
@@ -2951,7 +2987,7 @@
       "labelIsASlotWith2": "{label} ist ein Slot ohne Seiten.",
       "labelHasLengthPagesThe": "{label} hat zu viele Seiten: {length}; das Gerät fasst {mAXIMUM_SLOT_PAGES}.",
       "labelHasNoPageIn": "{label} hat keine Seite, die immer im Umlauf ist, daher würde nach einem Ereignis nichts wieder eine Seite einblenden.",
-      "whereStaysUpForDuration": "{where} bleibt {duration} ms eingeblendet; das Gerät erlaubt höchstens {mAXIMUM_HOLD_MS}.",
+      "whereStaysUpForDuration": "{where} bleibt {duration} ms eingeblendet; das Gerät blendet eine Seite höchstens {maximum} ms ein.",
       "whereHasNoTriggerSo": "{where} hat keinen Auslöser, daher würden Telemetrie, Regeln und Dauer nie gelesen.",
       "whereLoopsWhileNeedsRules": "{where} bleibt nur im Umlauf, solange eine Regel gilt, und braucht daher Telemetrie, mindestens eine Regel und keine Dauer.",
       "whereLoopsWhileOutOfLoop": "{where} verlässt den Umlauf per Regel und muss daher im Umlauf sein und darf keinen Auslöser haben.",
@@ -2999,14 +3035,19 @@
       "labelHasSegmentNumberOutside": "Bei {label} liegt Segment {number} außerhalb von 0 bis 1; ein Schwellenwert ist ein Anteil des Bereichs, kein Rohwert.",
       "labelSetsPathToValue": "{label} setzt „{path}“ auf {value}; eine Farbe hat die Form „#RRGGBB“.",
       "theFollowSpeed": "Die Folgegeschwindigkeit",
-      "labelZoomsOutBackwards": "{label} zoomt heraus, aber seine volle Geschwindigkeit liegt nicht über der Startgeschwindigkeit."
+      "labelZoomsOutBackwards": "{label} zoomt heraus, aber seine volle Geschwindigkeit liegt nicht über der Startgeschwindigkeit.",
+      "whatOfLabelReadsNameNotText": "{what} von {label} liest „{name}“, aber das ist kein Textfeld; eine Tabellenzeile liest ein gepacktes Textfeld."
     },
     "configuration": {
       "theConfigurationCouldNotBe": "Die Konfiguration konnte nicht gelesen werden{detail}.",
       "configurationMustBeAJson": "Die Konfiguration muss ein JSON-Objekt sein.",
       "configurationMustTargetASupported": "Die Konfiguration muss für ein unterstütztes Board bestimmt sein.",
       "theValueAtPathIs": "Der Wert „{path}“ ist {value}; das Board akzeptiert −{maximum} bis {maximum}.",
-      "documentExceedsDeviceLimit": "Die Konfiguration „{document}“ überschreitet das Gerätelimit von {limit} Byte."
+      "exceedsDeviceLimit": {
+        "dashboard": "Die Dashboard-Konfiguration überschreitet das Gerätelimit von {limit} Byte.",
+        "modules": "Die Modulkonfiguration überschreitet das Gerätelimit von {limit} Byte.",
+        "protocol": "Die Protokollkonfiguration überschreitet das Gerätelimit von {limit} Byte."
+      }
     },
     "controls": {
       "thePcButtons": "Die PC-Tastenbelegung",
@@ -3034,12 +3075,89 @@
       "mustBeAnArray": "„dashboard.shared_layers“ muss ein Array gemeinsamer Ebenen sein.",
       "tooMany": "Ein Dashboard hat höchstens {maximum} gemeinsame Ebenen; dieses hat {length}.",
       "needsId": "Gemeinsame Ebene {number} braucht einen Namen.",
-      "duplicateId": "Zwei gemeinsame Ebenen haben denselben Namen {id}.",
-      "idIsScreen": "Die gemeinsame Ebene {id} trägt den Namen eines Bildschirms. Gib ihr einen anderen Namen.",
+      "duplicateId": "Zwei gemeinsame Ebenen haben denselben Namen „{id}“.",
+      "idIsScreen": "Die gemeinsame Ebene „{id}“ trägt den Namen eines Bildschirms. Geben Sie ihr einen anderen Namen.",
       "noScreens": "Die gemeinsame Ebene {id} wird auf keinem Bildschirm gezeigt.",
       "unknownScreen": "Die gemeinsame Ebene {id} nennt den Bildschirm „{screen}“, den dieses Dashboard nicht hat.",
       "screenTwice": "Die gemeinsame Ebene {id} nennt den Bildschirm „{screen}“ zweimal.",
       "offsetOffDisplay": "Auf dem Bildschirm „{screen}“ verlässt die gemeinsame Ebene {id} das Display. Verwende eine ganze Zahl kleiner als das Display."
+    },
+    "lists": {
+      "actions": {
+        "notAList": "{label}: Die Aktionen müssen eine Liste sein.",
+        "stray": "{label}: {stray} unter den Aktionen ist keine Aktion.",
+        "tooMany": "{label}: zu viele Aktionen ({length}); das Gerät fasst höchstens {capacity}."
+      },
+      "buttons": {
+        "notAList": "{label}: Die Tasten müssen eine Liste sein.",
+        "stray": "{label}: {stray} unter den Tasten ist keine Taste.",
+        "tooMany": "{label}: zu viele Tasten ({length}); das Gerät fasst höchstens {capacity}."
+      },
+      "colourRules": {
+        "notAList": "{label}: Die Farbregeln müssen eine Liste sein.",
+        "stray": "{label}: {stray} unter den Farbregeln ist keine Farbregel.",
+        "tooMany": "{label}: zu viele Farbregeln ({length}); das Gerät fasst höchstens {capacity}."
+      },
+      "colourStops": {
+        "notAList": "{label}: Die Farbpunkte müssen eine Liste sein.",
+        "stray": "{label}: {stray} unter den Farbpunkten ist kein Farbpunkt.",
+        "tooMany": "{label}: zu viele Farbpunkte ({length}); das Gerät fasst höchstens {capacity}."
+      },
+      "conditions": {
+        "notAList": "{label}: Die Bedingungen müssen eine Liste sein.",
+        "stray": "{label}: {stray} unter den Bedingungen ist keine Bedingung.",
+        "tooMany": "{label}: zu viele Bedingungen ({length}); das Gerät fasst höchstens {capacity}."
+      },
+      "layers": {
+        "notAList": "{label}: Die Ebenen müssen eine Liste sein.",
+        "stray": "{label}: {stray} unter den Ebenen ist keine Ebene.",
+        "tooMany": "{label}: zu viele Ebenen ({length}); das Gerät fasst höchstens {capacity}."
+      },
+      "paletteColours": {
+        "notAList": "{label}: Die Palettenfarben müssen eine Liste sein.",
+        "stray": "{label}: {stray} unter den Palettenfarben ist keine Palettenfarbe.",
+        "tooMany": "{label}: zu viele Palettenfarben ({length}); das Gerät fasst höchstens {capacity}."
+      },
+      "parts": {
+        "notAList": "{label}: Die Abschnitte müssen eine Liste sein.",
+        "stray": "{label}: {stray} unter den Abschnitten ist kein Abschnitt.",
+        "tooMany": "{label}: zu viele Abschnitte ({length}); das Gerät fasst höchstens {capacity}."
+      },
+      "rules": {
+        "notAList": "{label}: Die Regeln müssen eine Liste sein.",
+        "stray": "{label}: {stray} unter den Regeln ist keine Regel.",
+        "tooMany": "{label}: zu viele Regeln ({length}); das Gerät fasst höchstens {capacity}."
+      },
+      "runs": {
+        "notAList": "{label}: Die Abschnitte müssen eine Liste sein.",
+        "stray": "{label}: {stray} unter den Abschnitten ist kein Abschnitt.",
+        "tooMany": "{label}: zu viele Abschnitte ({length}); das Gerät fasst höchstens {capacity}."
+      },
+      "sources": {
+        "notAList": "{label}: Die Quellen müssen eine Liste sein.",
+        "stray": "{label}: {stray} unter den Quellen ist keine Quelle.",
+        "tooMany": "{label}: zu viele Quellen ({length}); das Gerät fasst höchstens {capacity}."
+      },
+      "sprites": {
+        "notAList": "{label}: Die Sprites müssen eine Liste sein.",
+        "stray": "{label}: {stray} unter den Sprites ist kein Sprite.",
+        "tooMany": "{label}: zu viele Sprites ({length}); das Gerät fasst höchstens {capacity}."
+      },
+      "steps": {
+        "notAList": "{label}: Die Stufen müssen eine Liste sein.",
+        "stray": "{label}: {stray} unter den Stufen ist keine Stufe.",
+        "tooMany": "{label}: zu viele Stufen ({length}); das Gerät fasst höchstens {capacity}."
+      },
+      "switchPositions": {
+        "notAList": "{label}: Die Schalterpositionen müssen eine Liste sein.",
+        "stray": "{label}: {stray} unter den Schalterpositionen ist keine Schalterposition.",
+        "tooMany": "{label}: zu viele Schalterpositionen ({length}); das Gerät fasst höchstens {capacity}."
+      },
+      "field": {
+        "notAList": "{label}: „{key}“ muss eine Liste sein.",
+        "stray": "{label}: {stray} in „{key}“ ist kein gültiger Eintrag.",
+        "tooMany": "{label}: zu viele Einträge in „{key}“ ({length}); das Gerät fasst höchstens {capacity}."
+      }
     }
   },
   "misc": {
@@ -3236,7 +3354,8 @@
       "system": "System ({language})",
       "machineTranslated": "Diese Übersetzung wurde mit Hilfe von KI erstellt. Wenn Sie einen Fehler sehen, schreiben Sie uns: Die Kontaktdaten stehen unten.",
       "restartToApply": "Die neue Sprache gilt nach einem Neustart von Pitrig.",
-      "restartNow": "Jetzt neu starten"
+      "restartNow": "Jetzt neu starten",
+      "unloaded": "Der Text in {language} konnte nicht geladen werden, daher zeigt Pitrig Englisch. Installieren Sie Pitrig neu, um das zu beheben, oder wählen Sie eine andere Sprache."
     }
   },
   "contact": {
@@ -3433,7 +3552,6 @@
       "website": "Website",
       "guides": "Anleitungen",
       "sourceCode": "Quellcode",
-      "reportProblem": "Problem melden",
       "contact": "KONTAKT",
       "contactText": "Eine Frage, ein Board, das nicht startet, oder eine Idee – Ihre Nachricht geht direkt an den Entwickler.",
       "contactForm": "Kontaktformular",
@@ -3462,6 +3580,11 @@
       "ledsBrighter": "LEDs heller",
       "ledsDimmer": "LEDs dunkler",
       "ledsToggle": "LEDs ein/aus"
+    },
+    "report": {
+      "includePlugin": "Plugin, SimHub und PC",
+      "includeCar": "Auto und Strecke",
+      "includeMessages": "Letzte Plugin-Nachrichten"
     }
   },
   "templateSettings": {
@@ -3599,5 +3722,56 @@
       "title": "Der Entwurf konnte nicht gesichert werden",
       "detail": "Speichern Sie ihn in eine Datei, bevor Sie das Fenster schließen."
     }
+  },
+  "report": {
+    "title": "Problem melden",
+    "intro": "Beschreiben Sie, was schiefgelaufen ist, und senden Sie es an den Entwickler. Sie können auch auf Discord schreiben oder ein Issue auf GitHub eröffnen.",
+    "discord": "Discord",
+    "github": "GitHub Issues",
+    "privacy": "Was eine Meldung enthält und wie lange sie gespeichert wird",
+    "reason": "Worum geht es",
+    "reasons": {
+      "connection": "Board-Verbindung",
+      "dashboard": "Dashboard",
+      "gameData": "Spieldaten",
+      "update": "Update oder Installation",
+      "configurator": "Konfigurator",
+      "plugin": "SimHub-Plugin",
+      "modules": "Tasten, Leuchten und Module",
+      "idea": "Eine Idee",
+      "other": "Etwas anderes"
+    },
+    "game": "Spiel",
+    "noGame": "Betrifft kein Spiel",
+    "otherGame": "Anderes Spiel",
+    "description": "Was ist passiert",
+    "descriptionHint": "Was Sie getan haben, was Sie erwartet haben und was Sie stattdessen gesehen haben.",
+    "steps": "Schritte zum Wiederholen (optional)",
+    "stepsHint": "Ein Schritt pro Zeile.",
+    "contact": "Kontakt (optional)",
+    "contactHint": "Eine E-Mail-Adresse oder ein Discord-Name, wenn Sie eine Antwort möchten.",
+    "include": "Mit der Meldung senden",
+    "includeBoard": "Board und Verbindung",
+    "showSent": "Gesendete Daten anzeigen",
+    "hideSent": "Gesendete Daten ausblenden",
+    "send": "Senden",
+    "sending": "Wird gesendet…",
+    "copy": "Meldung kopieren",
+    "copied": "Kopiert",
+    "copyFailed": "Die Meldung konnte nicht kopiert werden. Versuchen Sie es erneut.",
+    "cancel": "Abbrechen",
+    "close": "Schließen",
+    "sent": "Meldung {code} wurde gesendet. Vielen Dank! Nennen Sie diese Nummer, wenn Sie auf Discord oder GitHub darüber schreiben.",
+    "failed": "Die Meldung konnte nicht gesendet werden. Ihr Text bleibt erhalten: Versuchen Sie es später erneut, oder kopieren Sie die Meldung und posten Sie sie auf Discord oder GitHub.",
+    "rateLimited": "Aus diesem Netzwerk kamen in der letzten Stunde zu viele Meldungen. Versuchen Sie es später erneut, oder kopieren Sie die Meldung.",
+    "tooLarge": "Die Meldung ist zu groß. Schalten Sie das Fensterbild oder die Konfiguration aus und versuchen Sie es erneut.",
+    "notOfficial": "Dieser Build von Pitrig sendet keine Meldungen. Kopieren Sie die Meldung und posten Sie sie auf Discord oder GitHub."
+  },
+  "reportDialog": {
+    "includeApp": "Konfigurator und PC",
+    "includeConfiguration": "Die geöffnete Konfiguration",
+    "includeErrors": "Letzte Fehler und Warnungen",
+    "includePicture": "Bild des Konfigurator-Fensters",
+    "noBoard": "Kein Board verbunden."
   }
 }

@@ -4,6 +4,6 @@ idf_component_register(
   INCLUDE_DIRS "include"
   REQUIRES app_update asset_control asset_package binary binary_session
            configuration_contract esp_partition
-  PRIV_REQUIRES boot_guard esp_app_format performance pitrig_config)
+  PRIV_REQUIRES boot_guard esp_app_format)
 
 target_compile_options(${COMPONENT_LIB} PRIVATE -std=c++20)

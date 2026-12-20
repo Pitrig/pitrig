@@ -39,12 +39,13 @@ consumed and the result finite, and it is at most 31 characters. `0x` forms,
 `inf` and `nan` are rejected — the grammar is checked before the conversion, so
 whatever the C library would otherwise accept does not reach the slot.
 
-The SimHub plugin of ADR 0035 writes the lines, each field at its catalog rate
-class: 60 Hz for fast, 20 Hz for normal, 5 Hz for slow, and changes-only for
-stable values. A generic SimHub mapping manifest beside the canonical catalog
-names the SimHub property, the game's raw property, or the plugin computation
-behind each field. A board's UART runs at 921600 baud unless its `protocol`
-document says otherwise.
+The SimHub plugin of ADR 0035 writes the lines. It reads each field at its
+catalog rate class (60 Hz for fast, 20 Hz for normal, 5 Hz for slow, every
+100 ms for changes), sends a value only when it differs from the one it last
+sent, and repeats every sent value once a second, spread across it. A generic
+SimHub mapping manifest beside the canonical catalog names the SimHub property,
+the game's raw property, or the plugin computation behind each field. A
+board's UART runs at 921600 baud unless its `protocol` document says otherwise.
 
 Keep parser storage fixed. A telemetry value has 64 bytes including its null
 terminator, and a complete line has a 127-byte bound

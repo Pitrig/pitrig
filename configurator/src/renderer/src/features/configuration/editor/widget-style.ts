@@ -1,5 +1,6 @@
 import type { WidgetConfiguration } from '@shared/configuration-schema'
-import { findWidget, mutateDraftConfiguration } from './document'
+import { findWidget } from './document'
+import { mutateDraftConfiguration } from '@/features/device/draft/mutate-draft'
 
 type WidgetType = WidgetConfiguration['type']
 type Bag = Record<string, unknown>

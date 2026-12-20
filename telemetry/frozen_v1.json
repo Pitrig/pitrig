@@ -1,0 +1,7 @@
+{
+ "boards_up_to": "0.5.1",
+ "sha256": {
+  "simhub_generic_mappings_v1.json": "080f23949eb50b19cc931faf5244937625dfb41e035093d71220496f25f9602c",
+  "telemetry_catalog_v1.json": "e77edd838d2f2b9a47110424d94b5358a8ab44d5969681a0c08d52eb00800750"
+ }
+}

@@ -7,7 +7,7 @@ import { containerAt, covers, intersects, type Follower, type Placement, type Pr
 import type { SnapField, SnapPreferences } from './snapping'
 import { snapMode, type CanvasContext } from './canvas-gesture-context'
 import { unseenLayers } from '../canvas-layer-state'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 
 export function preferences(
   context: CanvasContext,
@@ -49,7 +49,7 @@ export function snapField(
   }
 }
 
-export function unlockedVisible(context: CanvasContext, id: string): boolean {
+function unlockedVisible(context: CanvasContext, id: string): boolean {
   return !context.locked[id] && !context.hidden[id]
 }
 
@@ -72,7 +72,7 @@ export function moveFollowers(
 }
 
 export function excludedFrom(movedId: string, followers: readonly Follower[]): Set<string> {
-  const widget = findWidget(useDeviceStore.getState().draft, movedId)?.widget
+  const widget = findWidget(useDraftStore.getState().draft, movedId)?.widget
   const excluded = new Set(
     (widget ? descendantsOf(widget) : [])
       .map((entry) => entry.id)
@@ -142,7 +142,7 @@ export function resizeSubjects(
   context: CanvasContext,
   ids: readonly string[]
 ): ScaleSubject[] {
-  const draft = useDeviceStore.getState().draft
+  const draft = useDraftStore.getState().draft
   return outermostOf(draft, ids.filter((id) => unlockedVisible(context, id)))
     .map((id) => {
       const location = findWidget(draft, id)

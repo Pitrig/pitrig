@@ -3,7 +3,7 @@ import { Puzzle } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import { EmptyState, PageSection } from '@/app/workspace/PageShell'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useConnectionStore } from '@/features/device/connection-store'
 import { BoardChoice } from '@/features/configuration/preview/BoardPicker'
 import { boardName } from '@/features/configuration/board-labels'
 import {
@@ -14,12 +14,12 @@ import { BOARD_PROFILES, type PitrigBoardId } from '@shared/device'
 import { t } from '@shared/ui-text'
 
 export function NoConfiguration(): React.JSX.Element {
-  const session = useDeviceStore((state) => state.session)
-  const offlineBoard = useDeviceStore((state) => state.offlineBoard)
-  const setOfflineBoard = useDeviceStore((state) => state.setOfflineBoard)
+  const session = useConnectionStore((state) => state.session)
+  const offlineBoard = useConnectionStore((state) => state.offlineBoard)
+  const setOfflineBoard = useConnectionStore((state) => state.setOfflineBoard)
   const [message, setMessage] = useState<string>()
   const board = session?.info.boardId ?? offlineBoard ?? ''
-  const pins = board ? (BOARD_PROFILES[board as PitrigBoardId]?.led.pins ?? []) : []
+  const pins = board ? (BOARD_PROFILES[board]?.led.pins ?? []) : []
 
   return (
     <PageSection
@@ -37,7 +37,7 @@ export function NoConfiguration(): React.JSX.Element {
             </p>
           ) : (
             <BoardChoice
-              value={board as PitrigBoardId | ''}
+              value={board}
               onChange={(next) => {
                 setOfflineBoard(next || undefined)
                 setMessage(undefined)

@@ -1,5 +1,7 @@
 # ADR 0008: Instance-Owned Module State
 
+Status: Accepted.
+
 ## Context
 
 Modules need mutable runtime state and Event Bus subscriptions. Namespace-global
@@ -22,6 +24,16 @@ Platform composition provides module instances to the adapters that consume
 them, either a dedicated widget or a pre-bound value-pipeline callback. Module
 instances use fixed object storage and do not require dynamic allocation.
 
+A module that runs its own task creates it once, on its first start, with
+`xTaskCreateStaticPinnedToCore` over a stack, a control block and fixed-size
+stores it allocates then and never frees, so a board that never uses the module
+pays nothing and a restart allocates nothing unless the LED frames must grow
+(ADR 0030). `stop()` parks the task rather than deleting it: the task takes one
+notification per `start()`, runs while the module is started, leaves the
+watchdog and gives a semaphore `stop()` waits on, then sleeps until the next
+`start()`. A start that cannot get its memory or its task fails, and the apply
+that asked for it is refused.
+
 Apply the same ownership rule to dashboard views: timers, LVGL objects, cached
 presentation values, and transport observers belong to the view instance and
 are released by its lifecycle API.
@@ -34,3 +46,5 @@ are released by its lifecycle API.
 - Platform adapters no longer depend on hidden namespace-global module state.
 - The application must keep module instances alive for as long as their
   adapters and Event Bus subscriptions can access them.
+- A module's task memory stays allocated from its first start until the board
+  restarts.

@@ -1,16 +1,14 @@
 import { layersOf, screensOf } from '@shared/configuration-access'
 import { type DeviceConfiguration } from '@shared/device'
 import {
-  deleteSharedLayer,
   renameSharedLayer,
   setLayerOffset,
   showLayerOnScreen,
   useDashboardEditorStore
 } from '../dashboard-editor'
-import { Group } from './Group'
+import { Group } from '@/components/form/Group'
 import { GROUP_ICONS } from './icons'
-import { CheckboxField, IdField, NumberField } from './fields'
-import { Button } from '@/components/ui/button'
+import { CheckboxField, IdField, NumberField } from '@/components/form/fields'
 import { t } from '@shared/ui-text'
 
 export function SharedLayerEditor({
@@ -68,9 +66,6 @@ export function SharedLayerEditor({
           </div>
         )
       })}
-      <Button variant="outline" className="w-full" onClick={() => deleteSharedLayer(index)}>
-        {t('inspector.sharedLayer.delete')}
-      </Button>
     </Group>
   )
 }

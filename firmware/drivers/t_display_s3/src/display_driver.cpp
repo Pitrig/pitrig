@@ -1,3 +1,4 @@
+#include "display_driver_configuration.hpp"
 #include "driver/gpio.h"
 #include "esp_err.h"
 #include "esp_lcd_panel_io.h"
@@ -21,13 +22,17 @@ struct Hardware {
   esp_lcd_i80_bus_handle_t bus;
   esp_lcd_panel_io_handle_t io;
   esp_lcd_panel_handle_t panel;
+  FramePresenter presenter;
 };
 
-Hardware hardware;
-FramePresenter presenter;
+Hardware panel_hardware;
 
-void release() {
-  presenter.stop();
+[[nodiscard]] Hardware& hardware_of(void* const context) {
+  return *static_cast<Hardware*>(context);
+}
+
+void release_hardware(Hardware& hardware) {
+  hardware.presenter.stop();
   if (hardware.panel != nullptr) {
     (void)esp_lcd_panel_del(hardware.panel);
     hardware.panel = nullptr;
@@ -56,7 +61,7 @@ void release() {
          gpio_set_level(kBacklightPin, 0) == ESP_OK && gpio_set_level(kReadPin, 1) == ESP_OK;
 }
 
-driver::Configuration initialize_panel(const bool turned) {
+driver::Configuration initialize_panel(Hardware& hardware, const bool turned) {
   const esp_lcd_i80_bus_config_t bus_config = {
       .dc_gpio_num = kDataCommandPin,
       .wr_gpio_num = kWriteClockPin,
@@ -79,7 +84,7 @@ driver::Configuration initialize_panel(const bool turned) {
   };
   if (esp_lcd_new_i80_bus(&bus_config, &hardware.bus) != ESP_OK) {
     ESP_LOGE(kTag, "i80 bus is unavailable");
-    release();
+    release_hardware(hardware);
     return {};
   }
 
@@ -109,7 +114,7 @@ driver::Configuration initialize_panel(const bool turned) {
   };
   if (esp_lcd_new_panel_io_i80(hardware.bus, &io_config, &hardware.io) != ESP_OK) {
     ESP_LOGE(kTag, "i80 panel IO is unavailable");
-    release();
+    release_hardware(hardware);
     return {};
   }
 
@@ -123,7 +128,7 @@ driver::Configuration initialize_panel(const bool turned) {
   };
   if (esp_lcd_new_panel_st7789(hardware.io, &panel_config, &hardware.panel) != ESP_OK) {
     ESP_LOGE(kTag, "ST7789 panel is unavailable");
-    release();
+    release_hardware(hardware);
     return {};
   }
   if (esp_lcd_panel_reset(hardware.panel) != ESP_OK ||
@@ -131,13 +136,13 @@ driver::Configuration initialize_panel(const bool turned) {
       esp_lcd_panel_invert_color(hardware.panel, true) != ESP_OK ||
       esp_lcd_panel_disp_on_off(hardware.panel, true) != ESP_OK) {
     ESP_LOGE(kTag, "ST7789 panel did not come up");
-    release();
+    release_hardware(hardware);
     return {};
   }
 
-  if (!presenter.start(hardware.io, turned)) {
+  if (!hardware.presenter.start(hardware.io, turned)) {
     ESP_LOGE(kTag, "No memory for the frame");
-    release();
+    release_hardware(hardware);
     return {};
   }
 
@@ -158,7 +163,6 @@ driver::Configuration initialize_panel(const bool turned) {
       .bounce_buffers = false,
       .avoid_tearing = false,
       .direct_mode = false,
-      .full_refresh = false,
       .full_strips = false,
   };
 }
@@ -167,26 +171,31 @@ driver::Configuration initialize_panel(const bool turned) {
 
 namespace {
 
-driver::Configuration initialize(std::uint8_t, const bool turned) {
+void release(void* const context) { release_hardware(hardware_of(context)); }
+
+driver::Configuration initialize(void* const context, std::uint8_t, const bool turned) {
   ESP_LOGI(kTag, "Initializing ST7789 display driver");
   if (!enable_display_power()) {
     ESP_LOGE(kTag, "Display power pins are unavailable");
     return {};
   }
-  return initialize_panel(turned);
+  return initialize_panel(hardware_of(context), turned);
 }
 
-void on_display_ready() {
+void on_display_ready(void*) {
   if (gpio_set_level(kBacklightPin, 1) != ESP_OK) {
     ESP_LOGW(kTag, "Backlight did not turn on");
   }
   ESP_LOGI(kTag, "Display driver ready");
 }
 
-void present(const driver::FrameStrip& strip) { presenter.present(strip); }
+void present(void* const context, const driver::FrameStrip& strip) {
+  hardware_of(context).presenter.present(strip);
+}
 
 const driver::Driver kDriver{
     .name = "t_display_s3",
+    .context = &panel_hardware,
     .initialize = initialize,
     .release = release,
     .on_display_ready = on_display_ready,

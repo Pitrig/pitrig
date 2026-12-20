@@ -28,7 +28,7 @@ import type { ImageLibrarySnapshot } from '../shared/image-library'
 import type { SaveProgress } from '../shared/save-to-board'
 import type { SerialTrafficLog } from '../shared/serial-traffic'
 
-export interface AppServiceBroadcasts {
+interface AppServiceBroadcasts {
   onDeviceState: (state: DeviceState) => void
   onBoardUpdateProgress: (progress: BoardUpdateProgress) => void
   onFirstInstallProgress: (progress: FirstInstallProgress) => void

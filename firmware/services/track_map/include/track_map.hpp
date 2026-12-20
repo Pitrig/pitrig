@@ -4,11 +4,11 @@
 #include <atomic>
 #include <cstddef>
 #include <cstdint>
-#include <mutex>
 #include <span>
 #include <string_view>
 
 #include "event_bus.hpp"
+#include "static_mutex.hpp"
 #include "telemetry_registry.hpp"
 #include "telemetry_state.hpp"
 #include "telemetry_types.hpp"
@@ -127,7 +127,7 @@ class Service final {
   std::array<telemetry::Handle, kCarFields> car_handles_{};
   events::Subscription subscription_{};
   Storage* storage_{};
-  mutable std::mutex mutex_;
+  mutable sync::StaticMutex mutex_;
   std::atomic<std::uint32_t> generation_{0};
   std::atomic<bool> ordered_{false};
 };

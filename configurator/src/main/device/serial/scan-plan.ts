@@ -2,12 +2,12 @@ import { AUTOMATIC_BAUD_RATES, DEFAULT_BAUD_RATE } from '../../../shared/device'
 import { usbPortKind, type UsbPortKind } from '../../../shared/usb-ports'
 import type { PortRecord } from './port-registry'
 
-export interface ScanTry {
+interface ScanTry {
   record: PortRecord
   baudRate: number
 }
 
-export interface ScanPlan {
+interface ScanPlan {
   ports: PortRecord[]
   tries: ScanTry[]
 }

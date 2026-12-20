@@ -6,9 +6,9 @@ import {
   type LedSpriteConfiguration
 } from '@shared/configuration-schema'
 import { paletteOf, spriteDigits, spriteGeometry } from '@shared/led-sprite'
-import { Group } from '@/features/configuration/inspector/Group'
-import { Hint } from '@/features/configuration/inspector/fields'
-import { RemoveButton } from '../RemoveButton'
+import { Group } from '@/components/form/Group'
+import { Hint } from '@/components/form/fields'
+import { RemoveButton } from '@/components/form/edit-buttons'
 import { t } from '@shared/ui-text'
 import { chequerSprite, diagonalSprite, discSprite } from './matrix-art'
 import { drawnOf } from '../modules-document'
@@ -137,7 +137,7 @@ export function SpriteList({
               >
                 {sprite.id}
                 <span className="ml-2 text-[10px] text-muted-foreground">
-                  {t('modules.spriteList.widthHeightFramesFrameS', { width: width, height: height, frames: frames, sprite: spriteDigits(sprite) })}
+                  {t('modules.spriteList.sizeFramesDigits', { width, height, count: frames, digits: spriteDigits(sprite) })}
                 </span>
               </button>
               {used.has(sprite.id) ? (

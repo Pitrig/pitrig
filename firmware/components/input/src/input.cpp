@@ -2,7 +2,9 @@
 
 #include <cstdint>
 
+#include "display.hpp"
 #include "esp_lvgl_port.h"
+#include "input_driver_configuration.hpp"
 #include "lvgl.h"
 
 namespace {
@@ -26,21 +28,21 @@ void turn(esp_lcd_touch_handle_t touch) {
 
 namespace pitrig::input {
 
-lv_indev_t* initialize(const driver::Driver& selected_driver, lv_display_t* const display,
-                       const bool turned) {
+bool initialize(const driver::Driver& selected_driver, const display::Handle screen,
+                const bool turned) {
   if (selected_driver.initialize == nullptr) {
-    return nullptr;
+    return false;
   }
-  const driver::Configuration hardware = selected_driver.initialize();
+  const driver::Configuration hardware = selected_driver.initialize(selected_driver.context);
   if (hardware.touch == nullptr) {
-    return nullptr;
+    return false;
   }
   if (turned) {
     turn(hardware.touch);
   }
 
   lvgl_port_touch_cfg_t touch_configuration = {};
-  touch_configuration.disp = display;
+  touch_configuration.disp = display::lvgl_display(screen);
   touch_configuration.handle = hardware.touch;
 
   lv_indev_t* const pointer = lvgl_port_add_touch(&touch_configuration);
@@ -49,7 +51,7 @@ lv_indev_t* initialize(const driver::Driver& selected_driver, lv_display_t* cons
     lv_indev_set_gesture_min_distance(pointer, kGestureMinimumDistancePx);
     lvgl_port_unlock();
   }
-  return pointer;
+  return pointer != nullptr;
 }
 
 }

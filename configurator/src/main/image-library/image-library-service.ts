@@ -162,10 +162,11 @@ export class ImageLibraryService {
     }
   }
 
-  async recordInstalled(images: readonly PackageImage[], size: number): Promise<void> {
+  async recordInstalled(images: readonly PackageImage[], size: number, crc: number): Promise<void> {
     await this.exclusive(async () => {
       const record: InstalledPackageRecord = {
         size,
+        crc,
         installedAt: Date.now(),
         images: [...images]
           .sort((left, right) => (left.name < right.name ? -1 : 1))

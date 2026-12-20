@@ -19,13 +19,13 @@ import { TELEMETRY_CATALOG } from '@shared/telemetry-catalog'
 import { t } from '@shared/ui-text'
 import { absolutePlacements } from '@/features/configuration/dashboard-editor'
 
-export interface BlockPage {
+interface BlockPage {
   number: number
   inLoop: boolean
   caption?: string
 }
 
-export interface BlockFrame {
+interface BlockFrame {
   x: number
   y: number
   width: number

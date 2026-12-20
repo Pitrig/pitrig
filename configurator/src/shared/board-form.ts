@@ -1,5 +1,6 @@
 import type { ConfigurationDocumentId } from './configuration-schema'
 import {
+  IMPLIED_FIELDS,
   TELEMETRY_CATALOG,
   TELEMETRY_QUANTITIES,
   type TelemetryCatalogEntry
@@ -8,7 +9,7 @@ import {
 type Rename = (value: string) => string
 type JsonObject = Record<string, unknown>
 
-export interface BoardFieldEntry {
+interface BoardFieldEntry {
   wire: string
   type: TelemetryCatalogEntry['type']
   derived?: 'bit' | 'column'
@@ -27,11 +28,6 @@ const QUANTITY_OF_FIELD: ReadonlyMap<string, (typeof TELEMETRY_QUANTITIES)[strin
   Object.values(TELEMETRY_QUANTITIES).map((quantity) => [quantity.field, quantity])
 )
 
-const TRACK_MAP_FIELDS = TELEMETRY_CATALOG.filter(
-  (entry) => 'system' in entry && entry.name.startsWith('track.map.')
-).map((entry) => entry.name)
-const CONTROL_FIELDS = ['input.buttons', 'input.switch', 'session.time_elapsed']
-const LAP_TIMER_FIELD = 'session.lap.current_time'
 const DERIVED_KEYS = ['fields', 'units'] as const
 
 function isObject(value: unknown): value is JsonObject {
@@ -147,10 +143,10 @@ export function toBoardDocument(json: string, document: ConfigurationDocumentId)
   for (const key of DERIVED_KEYS) delete holder[key]
   walk(document === 'modules' ? holder.hardware : holder, toWire, uses)
   renameLabelSets(holder, toWire, uses.names)
-  if (uses.trackMap) TRACK_MAP_FIELDS.forEach((name) => uses.names.add(name))
-  if (uses.lapTimer) uses.names.add(LAP_TIMER_FIELD)
+  if (uses.trackMap) IMPLIED_FIELDS.track_map.forEach((name) => uses.names.add(name))
+  if (uses.lapTimer) IMPLIED_FIELDS.lap_timer.forEach((name) => uses.names.add(name))
   if (document === 'dashboard' && isObject(holder.controls)) {
-    CONTROL_FIELDS.forEach((name) => uses.names.add(name))
+    IMPLIED_FIELDS.controls.forEach((name) => uses.names.add(name))
   }
   const table = entriesFor(uses.names).map(entryFor).sort(byWire)
   if (table.length > 0) holder.fields = table
@@ -159,7 +155,7 @@ export function toBoardDocument(json: string, document: ConfigurationDocumentId)
   return JSON.stringify(value)
 }
 
-export function boardFormNames(holder: JsonObject): ReadonlyMap<string, string> | undefined {
+function boardFormNames(holder: JsonObject): ReadonlyMap<string, string> | undefined {
   if (!Array.isArray(holder.fields)) return undefined
   const names = new Map<string, string>()
   for (const field of holder.fields) {

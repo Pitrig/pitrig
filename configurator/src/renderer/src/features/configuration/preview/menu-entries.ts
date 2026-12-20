@@ -10,7 +10,7 @@ import { copyStyle, hasCopiedStyle, pasteStyle } from '../editor/widget-style'
 import { createWidget, defaultToolBox } from './widget-creation'
 import { outermostOf } from './selection-tree'
 import { surfaceMoveEntries } from './layer-menu-entries'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 import { withEditGroup } from '@/features/device/edit-group'
 import { t } from '@shared/ui-text'
 
@@ -47,7 +47,7 @@ export function widgetMenuEntries(
   options: { onRename?: () => void } = {}
 ): MenuEntry[] {
   const editor = useDashboardEditorStore.getState()
-  const configuration = useDeviceStore.getState().draft
+  const configuration = useDraftStore.getState().draft
   const ids = editor.selectedIds.includes(widgetId) ? editor.selectedIds : [widgetId]
   const widget = findWidget(configuration, widgetId)?.widget
   const container = widget !== undefined && isContainer(widget)
@@ -186,7 +186,7 @@ export function screenMenuEntries(
 ): MenuEntry[] {
   const editor = useDashboardEditorStore.getState()
   const snap = useSnapStore.getState()
-  const configuration = useDeviceStore.getState().draft
+  const configuration = useDraftStore.getState().draft
   const widgets = useTemplatesStore.getState().library?.widgets ?? []
   const point = at ?? { x: display.width / 2, y: display.height / 2 }
   return [

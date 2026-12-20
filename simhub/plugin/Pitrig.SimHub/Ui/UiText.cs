@@ -15,6 +15,8 @@ namespace Pitrig.SimHub
 
         private static readonly string Language = Resolve();
 
+        public static string LanguageCode => Language;
+
         private static string Resolve()
         {
             var chosen = Chosen();

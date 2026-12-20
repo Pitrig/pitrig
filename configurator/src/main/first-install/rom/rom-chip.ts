@@ -5,7 +5,7 @@ import type { RomSession } from './rom-session'
 const SECURE_BOOT = 1 << 0
 const SECURE_DOWNLOAD = 1 << 2
 
-export interface SecurityState {
+interface SecurityState {
   chipId: number
   secured: boolean
 }

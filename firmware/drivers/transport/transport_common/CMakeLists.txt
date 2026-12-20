@@ -1,4 +1,4 @@
-idf_component_register(SRCS "src/transport_instrumentation.cpp"
+idf_component_register(SRCS "src/read_task.cpp"
                        INCLUDE_DIRS "include"
                        REQUIRES esp_system freertos instrumentation transport
                        PRIV_REQUIRES log performance pitrig_config)

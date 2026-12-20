@@ -1,0 +1,51 @@
+{
+  "format": "pitrig-dashboard-template",
+  "format_version": 1,
+  "name": "Test: Guition ESP32-4848S040 with an LED strip and UART speed",
+  "description": "Test data for configurator/tests: a board whose only link is UART, at a speed of its own.",
+  "configuration": {
+    "board": "guition_esp32_4848s040",
+    "hardware": [
+      {
+        "type": "rgb_strip",
+        "id": "rev",
+        "pin": 40,
+        "count": 8,
+        "current_limit_ma": 800,
+        "effects": [
+          {
+            "type": "steps",
+            "id": "shift",
+            "source": { "binding": "engine.rpm_percent" },
+            "minimum": 20,
+            "maximum": 95,
+            "steps": [
+              { "threshold": 0, "color": "#00C853" },
+              { "threshold": 0.95, "color": "#D50000" }
+            ]
+          }
+        ]
+      }
+    ],
+    "telemetry_transport": {
+      "uart": { "baud_rate": 230400 }
+    },
+    "dashboard": {
+      "screens": [
+        {
+          "id": "main",
+          "background_color": "#101010",
+          "widgets": [
+            {
+              "type": "text",
+              "id": "speed",
+              "placement": { "x": 40, "y": 160, "width": 400, "height": 160 },
+              "sources": [{ "binding": "vehicle.speed" }],
+              "value": { "font": { "family": "roboto_bold", "size_px": 120 }, "color": "#FFFFFF", "alignment": "center" }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

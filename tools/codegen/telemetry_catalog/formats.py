@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from ..common import csharp_literal
 from .errors import fail
 
 BOUNDS = ("below", "up_to")
@@ -63,7 +64,7 @@ def steps(value: str | list[dict[str, Any]]) -> list[tuple[float, bool, str]]:
 
 def csharp_steps(value: str | list[dict[str, Any]]) -> str:
     entries = [
-        f'new FormatStep({limit!r}, {"true" if inclusive else "false"}, "{text}")'
+        f'new FormatStep({limit!r}, {"true" if inclusive else "false"}, {csharp_literal(text)})'
         for limit, inclusive, text in steps(value)
     ]
     return "null" if not entries else "new[] { " + ", ".join(entries) + " }"

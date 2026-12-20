@@ -21,38 +21,46 @@ paths:
   `ContextMenu` with its entries in `menu-entries.ts`, shared with the layer list.
 - `inspector/` is the property panel: the shell dispatches by widget type into
   `widget-editors`, over shared `section-editors`, `styling-editors` and the
-  form primitives in `fields.tsx`. Layout is a folding `Group` with a summary of
-  what it holds and a `PropertyRow` with a dot for a value that differs from the
-  device default (`authored.ts` — deliberately not "the key is present", since
-  every repeated row is created carrying its defaults). Every explanation is an
-  `InfoHint` beside a name; the texts are the `inspector.hints.*` keys in
-  `i18n/en.json`, never prose between fields. Colours use `ColorPicker`, not
+  form primitives in `components/form/fields.tsx`. Layout is a folding `Group`
+  with a summary of what it holds and a `PropertyRow` with a dot for a value
+  that differs from the device default (`authored.ts` — deliberately not "the
+  key is present", since every repeated row is created carrying its defaults).
+  `PropertyRow`, `authored.ts`, `InfoHint`, `CONTROL`, the add and remove
+  buttons, the fields, `Group` and `ColorPicker` (with `color/`) live in
+  `components/form/`, because Modules, Controls and Protocol use them too. They
+  read `beginEdit`, `endEdit`, the palette and the folds from the form
+  environment (`app/FormEnvironmentProvider.tsx`), and ESLint keeps
+  `components/` from importing features. Every explanation is an `InfoHint`
+  beside a name; the texts are the `inspector.hints.*` keys in `i18n/en.json`,
+  never prose between fields. Colours use `ColorPicker`, not
   `<input type="color">`, so the dashboard's existing colours are reachable
   inside the picker. With nothing selected it shows the dashboard's settings and
   `ScreenChangesSection`: the screen rules and the idle return home of
   `dashboard.controls`. The gauge, indicator, table and track-map editors are in
-  `widgets/`, the telemetry picker in `telemetry-picker/`, the colour picker in
-  `color/` and a slot's pages in `slots/`.
+  `widgets/`, the telemetry picker in `telemetry-picker/` and a slot's pages in
+  `slots/`.
 - `editor/` is the document layer: view state and the active tool in
   `store.ts`, panel sizes and group folds in `panel-store.ts`, snapping
-  preferences in `snap-store.ts`, access and mutation in `document.ts`, and one
-  module per command family (`widgets`, `screens`, `slots`, `controls`,
-  `clipboard`, `naming`, `palette`, and the arrange family: `alignment`,
+  preferences in `snap-store.ts`, access and mutation in `document.ts` (the
+  draft write itself, `mutateDraftConfiguration`, lives in
+  `features/device/draft/mutate-draft.ts`), and one module per command family
+  (`widgets`, `screens`, `slots`, `controls`, `shared-layers`, `clipboard`,
+  `naming`, `palette`, and the arrange family: `alignment`,
   `geometry-commands`, `grouping`, `placement`, `reparent`, `stacking`).
-  `dashboard-editor.ts` re-exports the commands as one surface; the stores and
-  the geometry helpers are not in it, so `panel-store`, `snap-store`,
-  `placement`, `geometry-commands` and `insert-template` are imported from their
-  own modules.
+  `dashboard-editor.ts` re-exports the commands, the editor store (`store.ts`),
+  the document reads and the placement math of `document-geometry.ts` as one
+  surface; `panel-store`, `snap-store`, `placement`, `geometry-commands` and
+  `insert-template` are not in it and are imported from their own modules.
 - `settings/` is the template-settings authoring: the inspector section, the
   canvas banner and the cards, over `editor/template-settings*.ts`. A choice is
   edited by showing it on the canvas; `template-settings-focus.ts` keeps the base
   document aside, records the diff (`shared/template-settings.ts`) into the
   choice and gives each choice its own undo history. Whatever replaces the
   document clears it through `resetEditorState`.
-- `layers/` holds the layer list's parts under `LayersPanel.tsx`; `configs/`
-  holds the Configs page's parts under `ConfigsPage.tsx` — the recent list
-  (files and the library's copies in one list), the board line with `Load from
-  board`, the size notes and the feedback note. The setup card (board, file
+- `layers/` holds the layer list's parts under `LayersPanel.tsx`.
+- `configs/` holds the Configs page's parts under `ConfigsPage.tsx` — the recent
+  list (files and the library's copies in one list), the board line with `Load
+  from board`, the size notes and the feedback note. The setup card (board, file
   actions, converting to the connected board) stays inline in the page; the
   factory reset is on Firmware, and per-document tools and raw JSON are the
   debugger's.

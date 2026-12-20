@@ -14,6 +14,7 @@ import {
   AssetServiceBase,
   failure,
   success,
+  uploadErrorCode,
   type AssetKind,
   type SourceRecord
 } from '../assets/asset-service-base'
@@ -128,10 +129,11 @@ export class FirmwareUpdateService extends AssetServiceBase {
         stage: 'completed',
         completed: packageBytes.byteLength,
         total: packageBytes.byteLength,
-        message: t('firmware.firmwareUpdateService.firmwareInstalledIntoTargetRestart', {
-          target:
-            deviceSession.firmware?.target ?? t('firmware.firmwareUpdateService.theInactiveSlot')
-        })
+        message: deviceSession.firmware?.target
+          ? t('firmware.firmwareUpdateService.firmwareInstalledIntoTargetRestart', {
+              target: deviceSession.firmware.target
+            })
+          : t('firmware.firmwareUpdateService.firmwareInstalledIntoInactiveSlot')
       })
       return success(undefined)
     } catch (error) {
@@ -143,7 +145,7 @@ export class FirmwareUpdateService extends AssetServiceBase {
       }
       onProgress({ stage: 'error', completed: 0, total: 0, message })
       if (error instanceof PackageTooLargeError) return failure('package_too_large', message)
-      return failure(stage === 'reading' ? 'source_unreadable' : 'device_error', message)
+      return failure(stage === 'reading' ? 'source_unreadable' : uploadErrorCode(error), message)
     } finally {
       this.release(operation)
     }

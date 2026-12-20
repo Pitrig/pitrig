@@ -64,19 +64,23 @@ first time the configurator connects to it.
 
 ## What it can show
 
-- **Widgets** — text, arcs, bars, indicator strips, graphs, images and shaped
-  containers, composed freely on the screen.
-- **330 telemetry fields** from SimHub: RPM, speed, gear, deltas, fuel, tyres,
+- **Widgets** — text, arcs, bars, indicator strips, graphs, images, tables, a
+  track map and shaped containers, composed freely on the screen.
+- **334 telemetry fields** from SimHub: RPM, speed, gear, deltas, fuel, tyres,
   flags, session state and the rest of the catalogue, with damage, weather,
-  electronics, energy and penalties read per game for ACC, AC, iRacing and LMU.
+  electronics, energy and penalties read per game for ACC, AC, iRacing and LMU,
+  and the fields AC EVO sends.
 - **Conditional styling** — colour ramps, gradients, visibility and blink driven
   by the values themselves, so a readout goes red on its own.
 - **Multiple screens** with swipe navigation on the touch boards, and slots that
   switch what an area shows.
+- **PC buttons** — a button on the wheel, a button box or the keyboard, read by
+  SimHub, changes screens and pages, dims the display or turns the LEDs off, and
+  a game event can bring a screen forward.
 - **Addressable LEDs** — WS2812B and SK6812 strips and matrices, with layered
   effects and artwork drawn in the configurator.
-- **Lap timer** and value smoothing, which keeps needles moving between packets
-  when SimHub Free caps the feed at 10 Hz.
+- **Lap timer** and value smoothing, which keeps needles moving between
+  telemetry packets.
 - **Your own fonts and images**, packed for the board when you save, and shared
   with a dashboard as one file that opens on another PC as it was.
 

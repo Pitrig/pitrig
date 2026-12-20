@@ -3,6 +3,26 @@
 namespace pitrig::configuration::json {
 namespace {
 
+static_assert(kTimeFormatNames.size() ==
+              static_cast<std::size_t>(transformers::time_transform::Format::lap_ms) + 1);
+
+[[nodiscard]] constexpr bool same_format(const TimeFormat schema,
+                                         const transformers::time_transform::Format firmware) {
+  return static_cast<int>(schema) == static_cast<int>(firmware);
+}
+
+static_assert(same_format(TimeFormat::duration_ms, transformers::time_transform::Format::duration_ms) &&
+              same_format(TimeFormat::signed_duration_ms, transformers::time_transform::Format::signed_duration_ms) &&
+              same_format(TimeFormat::clock_ms, transformers::time_transform::Format::clock_ms) &&
+              same_format(TimeFormat::compact_duration_ms, transformers::time_transform::Format::compact_duration_ms) &&
+              same_format(TimeFormat::compact_clock_ms, transformers::time_transform::Format::compact_clock_ms) &&
+              same_format(TimeFormat::signed_digits_ms, transformers::time_transform::Format::signed_digits_ms) &&
+              same_format(TimeFormat::split_ms, transformers::time_transform::Format::split_ms) &&
+              same_format(TimeFormat::hours_minutes_ms, transformers::time_transform::Format::hours_minutes_ms) &&
+              same_format(TimeFormat::minutes_ms, transformers::time_transform::Format::minutes_ms) &&
+              same_format(TimeFormat::seconds_ms, transformers::time_transform::Format::seconds_ms) &&
+              same_format(TimeFormat::lap_ms, transformers::time_transform::Format::lap_ms));
+
 [[nodiscard]] bool parse_color_ramp(const cJSON* const object, WidgetFrame& config,
                                     ValidationFailure& failure) {
   constexpr std::string_view kName = "widget.color_ramp";
@@ -77,32 +97,11 @@ namespace {
   if (!cJSON_IsString(format) || format->valuestring == nullptr) {
     return reject(failure, ValidationError::malformed, kName, "format");
   }
-  const std::string_view value{format->valuestring};
-  if (value == "duration_ms") {
-    transform.time.format = transformers::time_transform::Format::duration_ms;
-  } else if (value == "clock_ms") {
-    transform.time.format = transformers::time_transform::Format::clock_ms;
-  } else if (value == "signed_duration_ms") {
-    transform.time.format = transformers::time_transform::Format::signed_duration_ms;
-  } else if (value == "compact_duration_ms") {
-    transform.time.format = transformers::time_transform::Format::compact_duration_ms;
-  } else if (value == "compact_clock_ms") {
-    transform.time.format = transformers::time_transform::Format::compact_clock_ms;
-  } else if (value == "signed_digits_ms") {
-    transform.time.format = transformers::time_transform::Format::signed_digits_ms;
-  } else if (value == "split_ms") {
-    transform.time.format = transformers::time_transform::Format::split_ms;
-  } else if (value == "hours_minutes_ms") {
-    transform.time.format = transformers::time_transform::Format::hours_minutes_ms;
-  } else if (value == "minutes_ms") {
-    transform.time.format = transformers::time_transform::Format::minutes_ms;
-  } else if (value == "seconds_ms") {
-    transform.time.format = transformers::time_transform::Format::seconds_ms;
-  } else if (value == "lap_ms") {
-    transform.time.format = transformers::time_transform::Format::lap_ms;
-  } else {
+  TimeFormat value{};
+  if (!time_format_from_name(format->valuestring, value)) {
     return reject(failure, ValidationError::unknown_value, kName, "format");
   }
+  transform.time.format = static_cast<transformers::time_transform::Format>(value);
   return true;
 }
 

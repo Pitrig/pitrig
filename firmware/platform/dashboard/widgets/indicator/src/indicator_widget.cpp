@@ -17,7 +17,7 @@ constexpr char kTag[] = "indicator_widget";
   return area.x1 <= clip.x2 && area.x2 >= clip.x1 && area.y1 <= clip.y2 && area.y2 >= clip.y1;
 }
 
-[[nodiscard]] bool lamp_lit(const State& state, const std::uint32_t mask, const bool blink_visible,
+[[nodiscard]] bool lamp_lit(const std::uint32_t mask, const bool blink_visible,
                             const std::size_t index) {
   return (mask & (1U << index)) != 0 && blink_visible;
 }
@@ -45,7 +45,7 @@ void draw_lamps(lv_event_t* const event) {
     rect.radius = state->lamp_radius;
   }
   for (std::size_t index = 0; index < state->segment_count; ++index) {
-    const bool lit = lamp_lit(*state, state->drawn_mask, state->drawn_blink_visible, index);
+    const bool lit = lamp_lit(state->drawn_mask, state->drawn_blink_visible, index);
     if (!lit && !state->has_off_color) {
       continue;
     }
@@ -77,10 +77,9 @@ void draw_lamps(lv_event_t* const event) {
 
 bool Collection::build(State& state, const Layout& layout, const Config& config,
                        const frame::ValueBinding& binding, const fonts::Registry& fonts) {
-  lv_obj_t* parent{};
   Rect bounds{};
   frame::Box box{};
-  if (!frame::build(layout, config.frame, kTag, 0, 0, false, fonts, parent, bounds, box)) {
+  if (!frame::build_box(layout, config.frame, kTag, fonts, bounds, box)) {
     return false;
   }
   state.container = box.container;
@@ -183,8 +182,7 @@ void Collection::render_state(State& state) {
   lv_area_t content{};
   lv_obj_get_content_coords(state.container, &content);
   for (std::size_t index = 0; index < state.segment_count; ++index) {
-    if (lamp_lit(state, mask, blink_visible, index) ==
-        lamp_lit(state, drawn_mask, drawn_visible, index)) {
+    if (lamp_lit(mask, blink_visible, index) == lamp_lit(drawn_mask, drawn_visible, index)) {
       continue;
     }
     const lv_area_t area = state.arc_shape ? geometry::lamp_arc_area(state, index, content)

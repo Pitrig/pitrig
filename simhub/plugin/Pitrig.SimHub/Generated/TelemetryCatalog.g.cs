@@ -169,6 +169,10 @@ namespace Pitrig.SimHub
         TrackMapCarsByPosition,
         TrackMapOutline,
         TurboPressure,
+        TyreCarcassTemperatureFrontLeft,
+        TyreCarcassTemperatureFrontRight,
+        TyreCarcassTemperatureRearLeft,
+        TyreCarcassTemperatureRearRight,
         TyreCompound,
         TyreFrontCompound,
         TyrePressureAverageFrontLeft,
@@ -196,6 +200,10 @@ namespace Pitrig.SimHub
         TyreTemperatureGradeRearRight,
         TyreTemperatureRearLeft,
         TyreTemperatureRearRight,
+        TyreTemperatureSurfaceFrontLeft,
+        TyreTemperatureSurfaceFrontRight,
+        TyreTemperatureSurfaceRearLeft,
+        TyreTemperatureSurfaceRearRight,
         TyreTemperatureWorkingFrontLeft,
         TyreTemperatureWorkingFrontRight,
         TyreTemperatureWorkingRearLeft,
@@ -407,6 +415,40 @@ namespace Pitrig.SimHub
 
         public const int LinkFieldTablesSchema = 29;
 
+        public const int LinkHeaderBytes = 7;
+
+        public const int LinkSequenceOffset = 3;
+
+        public const int LinkRequestIntervalMs = 1000;
+
+        public const int LinkSilenceMs = 3000;
+
+        public const string GameAcc = "AssettoCorsaCompetizione";
+
+        public const string GameAc = "AssettoCorsa";
+
+        public const string GameAcevo = "AssettoCorsaEVO";
+
+        public const string GameIracing = "IRacing";
+
+        public const string GameLmu = "LMU";
+
+        public const string GameRrre = "RRRE";
+
+        public const string GameAms2 = "Automobilista2";
+
+        public static readonly System.Collections.Generic.Dictionary<string, string> GameLabels =
+            new System.Collections.Generic.Dictionary<string, string>(System.StringComparer.Ordinal)
+        {
+            { "AssettoCorsaCompetizione", "ACC" },
+            { "AssettoCorsa", "AC" },
+            { "AssettoCorsaEVO", "AC EVO" },
+            { "IRacing", "iRacing" },
+            { "LMU", "LMU" },
+            { "RRRE", "RaceRoom" },
+            { "Automobilista2", "AMS2" },
+        };
+
         public const int FastHertz = 60;
 
         public const int NormalHertz = 20;
@@ -415,25 +457,75 @@ namespace Pitrig.SimHub
 
         public const double ParameterFuelMargin = 0.0;
 
+        public const double ParameterFuelMarginMinimum = -10.0;
+
+        public const double ParameterFuelMarginMaximum = 10.0;
+
         public const double ParameterFuelMarginLaps = 0.0;
+
+        public const double ParameterFuelMarginLapsMinimum = 0.0;
+
+        public const double ParameterFuelMarginLapsMaximum = 5.0;
 
         public const double ParameterAverageLaps = 2.0;
 
+        public const double ParameterAverageLapsMinimum = 1.0;
+
+        public const double ParameterAverageLapsMaximum = 10.0;
+
         public const double ParameterDryTyreFrom = 70.0;
+
+        public const double ParameterDryTyreFromMinimum = 0.0;
+
+        public const double ParameterDryTyreFromMaximum = 150.0;
 
         public const double ParameterDryTyreTo = 100.0;
 
+        public const double ParameterDryTyreToMinimum = 0.0;
+
+        public const double ParameterDryTyreToMaximum = 150.0;
+
         public const double ParameterWetTyreFrom = 40.0;
+
+        public const double ParameterWetTyreFromMinimum = 0.0;
+
+        public const double ParameterWetTyreFromMaximum = 150.0;
 
         public const double ParameterWetTyreTo = 70.0;
 
+        public const double ParameterWetTyreToMinimum = 0.0;
+
+        public const double ParameterWetTyreToMaximum = 150.0;
+
         public const double ParameterFrontBrakeFrom = 300.0;
+
+        public const double ParameterFrontBrakeFromMinimum = 0.0;
+
+        public const double ParameterFrontBrakeFromMaximum = 1200.0;
 
         public const double ParameterFrontBrakeTo = 600.0;
 
+        public const double ParameterFrontBrakeToMinimum = 0.0;
+
+        public const double ParameterFrontBrakeToMaximum = 1200.0;
+
         public const double ParameterRearBrakeFrom = 300.0;
 
+        public const double ParameterRearBrakeFromMinimum = 0.0;
+
+        public const double ParameterRearBrakeFromMaximum = 1200.0;
+
         public const double ParameterRearBrakeTo = 600.0;
+
+        public const double ParameterRearBrakeToMinimum = 0.0;
+
+        public const double ParameterRearBrakeToMaximum = 1200.0;
+
+        public static readonly string[] ImpliedLapTimer = { "session.lap.current_time" };
+
+        public static readonly string[] ImpliedControls = { "session.time_elapsed", "input.buttons", "input.switch" };
+
+        public static readonly string[] ImpliedTrackMap = { "track.map.outline", "track.map.cars_1", "track.map.cars_2", "track.map.cars_3", "track.map.cars_4", "track.map.cars_by_position" };
 
         public static readonly System.Collections.Generic.Dictionary<string, double> KilopascalUnits =
             new System.Collections.Generic.Dictionary<string, double> { { "Psi", 6.894757293168 }, { "Bar", 100.0 }, { "Kpa", 1.0 } };
@@ -744,10 +836,14 @@ namespace Pitrig.SimHub
             new TelemetryField("43", "tyre.front_right.temperature_outer", "DataCorePlugin.GameData.NewData.TyreTemperatureFrontRightOuter", "DataCorePlugin.GameData.TyreTemperatureFrontRightOuter", FieldComputation.None, FieldConversion.Number, "0.###", 1.0, null, FieldComparison.AtOrBelow, 0.0, FieldRate.Slow, new[] { new GameSource("AssettoCorsaEVO", "DataCorePlugin.GameRawData.Graphics.tyre_rf.tyre_temperature_right", 1.0, null, null, -1, false) }, "DataCorePlugin.GameData.NewData.TemperatureUnit", CelsiusUnits, CelsiusOffsets, null, FieldBoards.V2, null, new[] { new ProviderSource("LovelyPlugin.TeamLINQ.Tyres.TempFROuter", 1.0, false, null, null, null) }),
             new TelemetryField("44", "tyre.rear_left.temperature_outer", "DataCorePlugin.GameData.NewData.TyreTemperatureRearLeftOuter", "DataCorePlugin.GameData.TyreTemperatureRearLeftOuter", FieldComputation.None, FieldConversion.Number, "0.###", 1.0, null, FieldComparison.AtOrBelow, 0.0, FieldRate.Slow, new[] { new GameSource("AssettoCorsaEVO", "DataCorePlugin.GameRawData.Graphics.tyre_lr.tyre_temperature_left", 1.0, null, null, -1, false) }, "DataCorePlugin.GameData.NewData.TemperatureUnit", CelsiusUnits, CelsiusOffsets, null, FieldBoards.V2, null, new[] { new ProviderSource("LovelyPlugin.TeamLINQ.Tyres.TempRLOuter", 1.0, false, null, null, null) }),
             new TelemetryField("45", "tyre.rear_right.temperature_outer", "DataCorePlugin.GameData.NewData.TyreTemperatureRearRightOuter", "DataCorePlugin.GameData.TyreTemperatureRearRightOuter", FieldComputation.None, FieldConversion.Number, "0.###", 1.0, null, FieldComparison.AtOrBelow, 0.0, FieldRate.Slow, new[] { new GameSource("AssettoCorsaEVO", "DataCorePlugin.GameRawData.Graphics.tyre_rr.tyre_temperature_right", 1.0, null, null, -1, false) }, "DataCorePlugin.GameData.NewData.TemperatureUnit", CelsiusUnits, CelsiusOffsets, null, FieldBoards.V2, null, new[] { new ProviderSource("LovelyPlugin.TeamLINQ.Tyres.TempRROuter", 1.0, false, null, null, null) }),
-            new TelemetryField("46", "tyre.front_left.carcass_temperature", null, null, FieldComputation.None, FieldConversion.Number, "0.###", 1.0, null, FieldComparison.None, 0.0, FieldRate.Slow, new[] { new GameSource("AssettoCorsaCompetizione", "DataCorePlugin.GameRawData.Physics.TyreCoreTemperature01", 1.0, null, null, -1, false), new GameSource("AssettoCorsa", "DataCorePlugin.GameRawData.Physics.TyreCoreTemperature01", 1.0, null, null, -1, false) }, null, null, null, null, FieldBoards.Both, "tyre.front_left.carcass_temperature", null),
-            new TelemetryField("47", "tyre.front_right.carcass_temperature", null, null, FieldComputation.None, FieldConversion.Number, "0.###", 1.0, null, FieldComparison.None, 0.0, FieldRate.Slow, new[] { new GameSource("AssettoCorsaCompetizione", "DataCorePlugin.GameRawData.Physics.TyreCoreTemperature02", 1.0, null, null, -1, false), new GameSource("AssettoCorsa", "DataCorePlugin.GameRawData.Physics.TyreCoreTemperature02", 1.0, null, null, -1, false) }, null, null, null, null, FieldBoards.Both, "tyre.front_right.carcass_temperature", null),
-            new TelemetryField("48", "tyre.rear_left.carcass_temperature", null, null, FieldComputation.None, FieldConversion.Number, "0.###", 1.0, null, FieldComparison.None, 0.0, FieldRate.Slow, new[] { new GameSource("AssettoCorsaCompetizione", "DataCorePlugin.GameRawData.Physics.TyreCoreTemperature03", 1.0, null, null, -1, false), new GameSource("AssettoCorsa", "DataCorePlugin.GameRawData.Physics.TyreCoreTemperature03", 1.0, null, null, -1, false) }, null, null, null, null, FieldBoards.Both, "tyre.rear_left.carcass_temperature", null),
-            new TelemetryField("49", "tyre.rear_right.carcass_temperature", null, null, FieldComputation.None, FieldConversion.Number, "0.###", 1.0, null, FieldComparison.None, 0.0, FieldRate.Slow, new[] { new GameSource("AssettoCorsaCompetizione", "DataCorePlugin.GameRawData.Physics.TyreCoreTemperature04", 1.0, null, null, -1, false), new GameSource("AssettoCorsa", "DataCorePlugin.GameRawData.Physics.TyreCoreTemperature04", 1.0, null, null, -1, false) }, null, null, null, null, FieldBoards.Both, "tyre.rear_right.carcass_temperature", null),
+            new TelemetryField("Ja", "tyre.front_left.temperature_surface", null, null, FieldComputation.TyreTemperatureSurfaceFrontLeft, FieldConversion.Number, "0.###", 1.0, null, FieldComparison.AtOrBelow, 0.0, FieldRate.Slow, null, "DataCorePlugin.GameData.NewData.TemperatureUnit", CelsiusUnits, CelsiusOffsets, null, FieldBoards.V2, null, null),
+            new TelemetryField("Jb", "tyre.front_right.temperature_surface", null, null, FieldComputation.TyreTemperatureSurfaceFrontRight, FieldConversion.Number, "0.###", 1.0, null, FieldComparison.AtOrBelow, 0.0, FieldRate.Slow, null, "DataCorePlugin.GameData.NewData.TemperatureUnit", CelsiusUnits, CelsiusOffsets, null, FieldBoards.V2, null, null),
+            new TelemetryField("Jc", "tyre.rear_left.temperature_surface", null, null, FieldComputation.TyreTemperatureSurfaceRearLeft, FieldConversion.Number, "0.###", 1.0, null, FieldComparison.AtOrBelow, 0.0, FieldRate.Slow, null, "DataCorePlugin.GameData.NewData.TemperatureUnit", CelsiusUnits, CelsiusOffsets, null, FieldBoards.V2, null, null),
+            new TelemetryField("Jd", "tyre.rear_right.temperature_surface", null, null, FieldComputation.TyreTemperatureSurfaceRearRight, FieldConversion.Number, "0.###", 1.0, null, FieldComparison.AtOrBelow, 0.0, FieldRate.Slow, null, "DataCorePlugin.GameData.NewData.TemperatureUnit", CelsiusUnits, CelsiusOffsets, null, FieldBoards.V2, null, null),
+            new TelemetryField("46", "tyre.front_left.carcass_temperature", null, null, FieldComputation.TyreCarcassTemperatureFrontLeft, FieldConversion.Number, "0.###", 1.0, null, FieldComparison.None, 0.0, FieldRate.Slow, null, null, null, null, null, FieldBoards.V2, null, null),
+            new TelemetryField("47", "tyre.front_right.carcass_temperature", null, null, FieldComputation.TyreCarcassTemperatureFrontRight, FieldConversion.Number, "0.###", 1.0, null, FieldComparison.None, 0.0, FieldRate.Slow, null, null, null, null, null, FieldBoards.V2, null, null),
+            new TelemetryField("48", "tyre.rear_left.carcass_temperature", null, null, FieldComputation.TyreCarcassTemperatureRearLeft, FieldConversion.Number, "0.###", 1.0, null, FieldComparison.None, 0.0, FieldRate.Slow, null, null, null, null, null, FieldBoards.V2, null, null),
+            new TelemetryField("49", "tyre.rear_right.carcass_temperature", null, null, FieldComputation.TyreCarcassTemperatureRearRight, FieldConversion.Number, "0.###", 1.0, null, FieldComparison.None, 0.0, FieldRate.Slow, null, null, null, null, null, FieldBoards.V2, null, null),
             new TelemetryField("4e", "tyre.front_left.wear", "DataCorePlugin.GameData.NewData.TyreWearFrontLeft", "DataCorePlugin.GameData.TyreWearFrontLeft", FieldComputation.None, FieldConversion.Number, "0.###", 1.0, null, FieldComparison.AtOrBelow, 0.0, FieldRate.Slow, null, null, null, null, null, FieldBoards.Both, "tyre.front_left.wear", new[] { new ProviderSource("LovelyPlugin.TeamLINQ.Tyres.WearFL", 1.0, false, null, null, null) }),
             new TelemetryField("4f", "tyre.front_right.wear", "DataCorePlugin.GameData.NewData.TyreWearFrontRight", "DataCorePlugin.GameData.TyreWearFrontRight", FieldComputation.None, FieldConversion.Number, "0.###", 1.0, null, FieldComparison.AtOrBelow, 0.0, FieldRate.Slow, null, null, null, null, null, FieldBoards.Both, "tyre.front_right.wear", new[] { new ProviderSource("LovelyPlugin.TeamLINQ.Tyres.WearFR", 1.0, false, null, null, null) }),
             new TelemetryField("4g", "tyre.rear_left.wear", "DataCorePlugin.GameData.NewData.TyreWearRearLeft", "DataCorePlugin.GameData.TyreWearRearLeft", FieldComputation.None, FieldConversion.Number, "0.###", 1.0, null, FieldComparison.AtOrBelow, 0.0, FieldRate.Slow, null, null, null, null, null, FieldBoards.Both, "tyre.rear_left.wear", new[] { new ProviderSource("LovelyPlugin.TeamLINQ.Tyres.WearRL", 1.0, false, null, null, null) }),
@@ -899,6 +995,10 @@ namespace Pitrig.SimHub
             new TelemetryField("43", "tyre.front_right.temperature_outer", "DataCorePlugin.GameData.NewData.TyreTemperatureFrontRightOuter", "DataCorePlugin.GameData.TyreTemperatureFrontRightOuter", FieldComputation.None, FieldConversion.Number, "0.###", 1.0, null, FieldComparison.AtOrBelow, 0.0, FieldRate.Slow, new[] { new GameSource("AssettoCorsaEVO", "DataCorePlugin.GameRawData.Graphics.tyre_rf.tyre_temperature_right", 1.0, null, null, -1, false) }, null, null, null, null, FieldBoards.V1, "tyre.front_right.temperature_outer", null),
             new TelemetryField("44", "tyre.rear_left.temperature_outer", "DataCorePlugin.GameData.NewData.TyreTemperatureRearLeftOuter", "DataCorePlugin.GameData.TyreTemperatureRearLeftOuter", FieldComputation.None, FieldConversion.Number, "0.###", 1.0, null, FieldComparison.AtOrBelow, 0.0, FieldRate.Slow, new[] { new GameSource("AssettoCorsaEVO", "DataCorePlugin.GameRawData.Graphics.tyre_lr.tyre_temperature_left", 1.0, null, null, -1, false) }, null, null, null, null, FieldBoards.V1, "tyre.rear_left.temperature_outer", null),
             new TelemetryField("45", "tyre.rear_right.temperature_outer", "DataCorePlugin.GameData.NewData.TyreTemperatureRearRightOuter", "DataCorePlugin.GameData.TyreTemperatureRearRightOuter", FieldComputation.None, FieldConversion.Number, "0.###", 1.0, null, FieldComparison.AtOrBelow, 0.0, FieldRate.Slow, new[] { new GameSource("AssettoCorsaEVO", "DataCorePlugin.GameRawData.Graphics.tyre_rr.tyre_temperature_right", 1.0, null, null, -1, false) }, null, null, null, null, FieldBoards.V1, "tyre.rear_right.temperature_outer", null),
+            new TelemetryField("46", "tyre.front_left.carcass_temperature", null, null, FieldComputation.None, FieldConversion.Number, "0.###", 1.0, null, FieldComparison.None, 0.0, FieldRate.Slow, new[] { new GameSource("AssettoCorsaCompetizione", "DataCorePlugin.GameRawData.Physics.TyreCoreTemperature01", 1.0, null, null, -1, false), new GameSource("AssettoCorsa", "DataCorePlugin.GameRawData.Physics.TyreCoreTemperature01", 1.0, null, null, -1, false) }, null, null, null, null, FieldBoards.V1, "tyre.front_left.carcass_temperature", null),
+            new TelemetryField("47", "tyre.front_right.carcass_temperature", null, null, FieldComputation.None, FieldConversion.Number, "0.###", 1.0, null, FieldComparison.None, 0.0, FieldRate.Slow, new[] { new GameSource("AssettoCorsaCompetizione", "DataCorePlugin.GameRawData.Physics.TyreCoreTemperature02", 1.0, null, null, -1, false), new GameSource("AssettoCorsa", "DataCorePlugin.GameRawData.Physics.TyreCoreTemperature02", 1.0, null, null, -1, false) }, null, null, null, null, FieldBoards.V1, "tyre.front_right.carcass_temperature", null),
+            new TelemetryField("48", "tyre.rear_left.carcass_temperature", null, null, FieldComputation.None, FieldConversion.Number, "0.###", 1.0, null, FieldComparison.None, 0.0, FieldRate.Slow, new[] { new GameSource("AssettoCorsaCompetizione", "DataCorePlugin.GameRawData.Physics.TyreCoreTemperature03", 1.0, null, null, -1, false), new GameSource("AssettoCorsa", "DataCorePlugin.GameRawData.Physics.TyreCoreTemperature03", 1.0, null, null, -1, false) }, null, null, null, null, FieldBoards.V1, "tyre.rear_left.carcass_temperature", null),
+            new TelemetryField("49", "tyre.rear_right.carcass_temperature", null, null, FieldComputation.None, FieldConversion.Number, "0.###", 1.0, null, FieldComparison.None, 0.0, FieldRate.Slow, new[] { new GameSource("AssettoCorsaCompetizione", "DataCorePlugin.GameRawData.Physics.TyreCoreTemperature04", 1.0, null, null, -1, false), new GameSource("AssettoCorsa", "DataCorePlugin.GameRawData.Physics.TyreCoreTemperature04", 1.0, null, null, -1, false) }, null, null, null, null, FieldBoards.V1, "tyre.rear_right.carcass_temperature", null),
             new TelemetryField("4a", "tyre.front_left.surface_temperature", null, null, FieldComputation.None, FieldConversion.Number, "0.###", 1.0, null, FieldComparison.None, 0.0, FieldRate.Slow, null, null, null, null, null, FieldBoards.V1, "tyre.front_left.surface_temperature", null),
             new TelemetryField("4b", "tyre.front_right.surface_temperature", null, null, FieldComputation.None, FieldConversion.Number, "0.###", 1.0, null, FieldComparison.None, 0.0, FieldRate.Slow, null, null, null, null, null, FieldBoards.V1, "tyre.front_right.surface_temperature", null),
             new TelemetryField("4c", "tyre.rear_left.surface_temperature", null, null, FieldComputation.None, FieldConversion.Number, "0.###", 1.0, null, FieldComparison.None, 0.0, FieldRate.Slow, null, null, null, null, null, FieldBoards.V1, "tyre.rear_left.surface_temperature", null),

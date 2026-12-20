@@ -140,9 +140,11 @@ running and the one it would fall back to, and neither is erasable on request.
 - The application image grew by about 18 KiB, which is what `app_update` and the
   new service cost. At 0.95 MiB in a 2.5 MiB slot, every board keeps well over
   half of its slot free.
-- `pitrig_cfg` at 512 KiB still holds several stored configurations, but fewer
-  than the 1 MiB ADR 0009 sized for. Three documents come to 66 KiB, so the
-  headroom is now measured in a handful of them rather than in dozens.
+- `pitrig_cfg` at 512 KiB was cut while the three documents came to 66 KiB.
+  Since the `modules` bound of ADR 0030 they come to 225 KiB, so it holds one
+  configuration at its bounds: and replacing the dashboard at its bound needs
+  417 KiB while NVS keeps the old copy, so a second configuration that size
+  would not fit.
 - The upload frame at 4 KiB cuts an upload's round trips by four. Measured on
   the T-Display-S3 build, sharing one buffer instead of three returns 8 208
   bytes of internal RAM, so the widening costs 1 008 bytes net rather than
@@ -151,8 +153,8 @@ running and the one it would fall back to, and neither is erasable on request.
   secure boot, flash encryption, anti-rollback — will need
   `CONFIG_PARTITION_TABLE_OFFSET` moved past `0x8000` first.
 - A rollback to older firmware finds a configuration written by the newer one.
-  Records of an unknown schema are already treated as unsupported and fall back
-  to another slot or to the factory configuration, so the board comes up on the
+  Records of an unknown schema are already treated as unsupported and those
+  documents start from the factory configuration, so the board comes up on the
   factory dashboard and names the reason in its boot log. The two slots share one
   `pitrig_cfg` (ADR 0009); giving each its own would have avoided this and was
   rejected because it makes the common case worse — a configuration saved before

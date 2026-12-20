@@ -31,7 +31,7 @@ export interface Composition {
   order: readonly number[]
 }
 
-export function newLayerState(): LayerState {
+function newLayerState(): LayerState {
   return { holding: false, startedMs: 0, holdUntilMs: 0, rules: newRuleState() }
 }
 
@@ -75,7 +75,7 @@ function gateMatches(
   }
 }
 
-export function gateHolds(
+function gateHolds(
   effect: LedEffect,
   watched: number | undefined,
   state: LayerState,

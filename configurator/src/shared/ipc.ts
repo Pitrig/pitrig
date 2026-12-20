@@ -1,5 +1,6 @@
 import type { AssetResult } from './asset-upload'
 import type { DraftKeeperApi } from './draft-keeper'
+import type { ProblemReportApi } from './problem-report'
 import type { UsageSetRequest, UsageSettings } from './usage'
 import type { UiLanguageSetRequest, UiLanguageSettings } from './ui-language'
 import type { ImageSourceSelection } from './image-assets'
@@ -11,6 +12,7 @@ import type {
 } from './image-library'
 import type {
   DashboardFileResult,
+  DashboardShareInspectRequest,
   DashboardShareRequest,
   DashboardShareSaveValue,
   DashboardShareSummary,
@@ -20,9 +22,7 @@ import type {
   ConnectDeviceRequest,
   DeviceConfigurationApplyResult,
   DeviceConfigurationRequest,
-  DeviceConfigurationResetRequest,
   DeviceConfigurationResetResult,
-  DeviceConfigurationSaveResult,
   DeviceResult,
   DeviceState,
   SerialPortSummary
@@ -151,13 +151,8 @@ export interface PitrigApi {
   applyDeviceConfiguration: (
     request: DeviceConfigurationRequest
   ) => Promise<DeviceResult<DeviceConfigurationApplyResult>>
-  saveDeviceConfiguration: (
-    request: DeviceConfigurationRequest
-  ) => Promise<DeviceResult<DeviceConfigurationSaveResult>>
   saveToBoard: (request: SaveToBoardRequest) => Promise<SaveToBoardResult>
-  resetDeviceConfiguration: (
-    request?: DeviceConfigurationResetRequest
-  ) => Promise<DeviceResult<DeviceConfigurationResetResult>>
+  resetDeviceConfiguration: () => Promise<DeviceResult<DeviceConfigurationResetResult>>
   rebootDevice: () => Promise<DeviceResult<DeviceState>>
   setDisplayPanel: (request: DeviceDisplayPanelRequest) => Promise<DeviceResult<DeviceState>>
   setDisplayRotation: (request: DeviceDisplayRotationRequest) => Promise<DeviceResult<DeviceState>>
@@ -205,9 +200,9 @@ export interface PitrigApi {
   ) => Promise<AssetResult<ImageLibraryEntry[]>>
   removeLibraryImage: (request: ImageLibraryIdRequest) => Promise<AssetResult<boolean>>
   onImageLibraryChanged: (listener: (snapshot: ImageLibrarySnapshot) => void) => () => void
-  inspectDashboardShare: (request: {
-    json: string
-  }) => Promise<DashboardFileResult<DashboardShareSummary>>
+  inspectDashboardShare: (
+    request: DashboardShareInspectRequest
+  ) => Promise<DashboardFileResult<DashboardShareSummary>>
   saveDashboardShare: (
     request: DashboardShareRequest
   ) => Promise<DashboardFileResult<DashboardShareSaveValue>>
@@ -218,6 +213,7 @@ export interface PitrigApi {
   onDeviceStateChanged: (listener: (state: DeviceState) => void) => () => void
   telemetryBridge: TelemetryBridgeApi
   draftKeeper: DraftKeeperApi
+  problemReport: ProblemReportApi
 }
 
 export interface TelemetryBridgeApi {

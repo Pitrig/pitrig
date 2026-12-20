@@ -27,13 +27,13 @@ namespace Pitrig.SimHub
             sectorStarts.Clear();
         }
 
-        public void Observe(string car, double fraction, double[] position, bool pitLane, bool inBox, int? sector,
+        public void Observe(string car, double fraction, double x, double z, bool pitLane, bool inBox, int? sector,
             double? speedKmh)
         {
             if (double.IsNaN(fraction) || car == null) return;
             fraction = TrackOutline.Wrap(fraction);
             var moving = speedKmh == null || speedKmh >= MinimumSpeedKmh;
-            if (position != null && pitLane && moving && !inBox) Add(fraction, position);
+            if (!double.IsNaN(x) && pitLane && moving && !inBox) Add(fraction, x, z);
             if (cars.TryGetValue(car, out var last) && Neighbouring(last.Fraction, fraction) && sector.HasValue &&
                 last.Sector.HasValue && sector == last.Sector + 1)
             {
@@ -78,16 +78,16 @@ namespace Pitrig.SimHub
             return list;
         }
 
-        private void Add(double fraction, double[] position)
+        private void Add(double fraction, double x, double z)
         {
             var index = (int)(fraction * BinCount) % BinCount;
             var bin = pit[index] ?? (pit[index] = new Bin());
             if (bin.Count >= SettledSamples)
             {
                 var settled = bin.Median();
-                if (Math.Abs(settled[0] - position[0]) + Math.Abs(settled[1] - position[1]) > OutlierMeters) return;
+                if (Math.Abs(settled[0] - x) + Math.Abs(settled[1] - z) > OutlierMeters) return;
             }
-            bin.Add(position[0], position[1]);
+            bin.Add(x, z);
         }
 
         private List<double[]> Samples(int first, int length)

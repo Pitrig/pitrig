@@ -1,7 +1,7 @@
 import type { LedEffect, RgbColor } from '@shared/configuration-schema'
 import { LED_EFFECT_READS_VALUE } from '@shared/led-render'
 
-export type EffectType = NonNullable<LedEffect['type']>
+type EffectType = NonNullable<LedEffect['type']>
 
 const RANGED_BINDING = 'engine.rpm_percent'
 const RANGE_MINIMUM = 0

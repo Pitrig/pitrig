@@ -20,7 +20,7 @@ function textOf(control: SimulatorControl, value: number): string {
   return String(Number(value.toFixed(DECIMALS)))
 }
 
-export function simulationPayload(
+function simulationPayload(
   controls: readonly SimulatorControl[],
   values: Readonly<Record<string, number>>,
   sweeping: string | null,
@@ -35,7 +35,7 @@ export function simulationPayload(
     .join('')
 }
 
-export function clearingPayload(controls: readonly SimulatorControl[]): string {
+function clearingPayload(controls: readonly SimulatorControl[]): string {
   return controls
     .flatMap((control) => {
       const wire = entryOf(control.binding)?.wireId

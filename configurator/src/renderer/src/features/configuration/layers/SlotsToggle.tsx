@@ -1,11 +1,11 @@
 import { GalleryHorizontal } from 'lucide-react'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 import { useLayerOpenStore } from './layer-open-store'
 import { slotsOf, useActiveSurface } from './slots-of-surface'
 import { t } from '@shared/ui-text'
 
 export function SlotsToggle({ labelClass }: { labelClass: string }): React.JSX.Element {
-  const draft = useDeviceStore((state) => state.draft)
+  const draft = useDraftStore((state) => state.draft)
   const count = slotsOf(useActiveSurface(draft)).length
   const slotsOnly = useLayerOpenStore((state) => state.slotsOnly)
   const setSlotsOnly = useLayerOpenStore((state) => state.setSlotsOnly)

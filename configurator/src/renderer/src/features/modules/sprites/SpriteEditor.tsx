@@ -16,10 +16,11 @@ import {
   spriteDigits,
   spriteGeometry
 } from '@shared/led-sprite'
-import { Group } from '@/features/configuration/inspector/Group'
-import { IdField, NumberInput } from '@/features/configuration/inspector/fields'
-import { PropertyRow } from '@/features/configuration/inspector/PropertyRow'
+import { Group } from '@/components/form/Group'
+import { IdField, NumberInput } from '@/components/form/fields'
+import { PropertyRow } from '@/components/form/PropertyRow'
 import { t } from '@shared/ui-text'
+import { trimToBytes } from '@shared/value-format'
 import { drawnOf, mutateEffects } from '../modules-document'
 import { playingSprite, useModulesStore } from '../modules-store'
 import { SpriteCanvas } from './SpriteCanvas'
@@ -30,8 +31,7 @@ import {
   fillFrame,
   renameSprite,
   resizeSprite,
-  spritesOf,
-  trimToBytes
+  spritesOf
 } from './sprite-document'
 import { Select } from '@/components/ui/select'
 
@@ -100,7 +100,7 @@ export function SpriteEditor({
       id="LedSpriteEditor"
       title={sprite.id || t('modules.effectEditor.picture')}
       icon={Brush}
-      summary={t('modules.spriteEditor.widthHeightFramesFrameS', { width: width, height: height, frames: frames })}
+      summary={t('modules.spriteEditor.sizeAndFrames', { width, height, count: frames })}
       defaultOpen
     >
       <IdField

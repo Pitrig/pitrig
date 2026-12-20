@@ -1,0 +1,74 @@
+{
+  "format": "pitrig-dashboard-template",
+  "format_version": 1,
+  "name": "Test: Guition JC1060P470C with LEDs on native USB",
+  "description": "Test data for configurator/tests: a board with no UART, its link named as native USB.",
+  "configuration": {
+    "board": "guition_jc1060p470c",
+    "hardware": [
+      {
+        "type": "rgb_strip",
+        "id": "rev",
+        "pin": 32,
+        "count": 16,
+        "brightness": 120,
+        "current_limit_ma": 1500,
+        "effects": [
+          {
+            "type": "steps",
+            "id": "shift",
+            "source": { "binding": "engine.rpm_percent" },
+            "minimum": 50,
+            "maximum": 100,
+            "steps": [
+              { "threshold": 0, "color": "#00C853" },
+              { "threshold": 0.92, "color": "#D50000" }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "rgb_matrix",
+        "id": "panel",
+        "pin": 33,
+        "chip": "sk6812_rgbw",
+        "width": 16,
+        "height": 16,
+        "origin": "top_left",
+        "rotation_deg": 180,
+        "effects": [
+          {
+            "type": "text",
+            "id": "gear",
+            "font": "regular_6x8",
+            "source": { "binding": "transmission.gear_number" }
+          }
+        ]
+      }
+    ],
+    "inputs": {
+      "buttons": [{ "name": "Lights", "sources": [{ "id": "JoystickPlugin.Wheel_B05" }] }]
+    },
+    "telemetry_transport": { "id": "native_usb_cdc" },
+    "dashboard": {
+      "screens": [
+        {
+          "id": "main",
+          "background_color": "#000000",
+          "widgets": [
+            {
+              "type": "text",
+              "id": "speed",
+              "placement": { "x": 312, "y": 200, "width": 400, "height": 200 },
+              "sources": [{ "binding": "vehicle.speed" }],
+              "value": { "font": { "family": "roboto_bold", "size_px": 160 }, "color": "#FFFFFF", "alignment": "center" }
+            }
+          ]
+        }
+      ],
+      "controls": {
+        "bindings": [{ "button": 1, "action": "leds_toggle" }]
+      }
+    }
+  }
+}

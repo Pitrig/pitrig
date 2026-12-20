@@ -4,154 +4,196 @@ namespace Pitrig.SimHub
 {
     internal static partial class UiText
     {
-        public static string AboutContact => Pick(0);
-        public static string AboutContactForm => Pick(1);
-        public static string AboutContactText => Pick(2);
-        public static string AboutDiscord => Pick(3);
-        public static string AboutGuides => Pick(4);
-        public static string AboutIntro => Pick(5);
-        public static string AboutLicense => Pick(6);
-        public static string AboutLicenseText => Pick(7);
-        public static string AboutLinks => Pick(8);
-        public static string AboutReadLicense => Pick(9);
-        public static string AboutReportProblem => Pick(10);
-        public static string AboutSourceCode => Pick(11);
-        public static string AboutStatistics => Pick(12);
-        public static string AboutStatisticsText => Pick(13);
-        public static string AboutTechnical => Pick(14);
-        public static string AboutTechnicalText(object cost, object errors, object packets, object rate) => Fill(Pick(15), "cost", cost, "errors", errors, "packets", packets, "rate", rate);
-        public static string AboutTitle => Pick(16);
-        public static string AboutUpdates => Pick(17);
-        public static string AboutUpdatesText => Pick(18);
-        public static string AboutVersion(object version) => Fill(Pick(19), "version", version);
-        public static string AboutWebsite => Pick(20);
-        public static string ActionsDismissPage(object block) => Fill(Pick(21), "block", block);
-        public static string ActionsDisplayBrighter => Pick(22);
-        public static string ActionsDisplayDimmer => Pick(23);
-        public static string ActionsHoldPage(object block, object page) => Fill(Pick(24), "block", block, "page", page);
-        public static string ActionsHoldScreen(object screen) => Fill(Pick(25), "screen", screen);
-        public static string ActionsHomeScreen => Pick(26);
-        public static string ActionsLedsBrighter => Pick(27);
-        public static string ActionsLedsDimmer => Pick(28);
-        public static string ActionsLedsToggle => Pick(29);
-        public static string ActionsNextPage(object block) => Fill(Pick(30), "block", block);
-        public static string ActionsNextScreen => Pick(31);
-        public static string ActionsPreviousPage(object block) => Fill(Pick(32), "block", block);
-        public static string ActionsPreviousScreen => Pick(33);
-        public static string ActionsShowPage(object block, object page) => Fill(Pick(34), "block", block, "page", page);
-        public static string ActionsShowScreen(object screen) => Fill(Pick(35), "screen", screen);
-        public static string ButtonsButton(object number) => Fill(Pick(36), "number", number);
-        public static string ButtonsChange => Pick(37);
-        public static string ButtonsDoesNothing(object button) => Fill(Pick(38), "button", button);
-        public static string ButtonsExperts => Pick(39);
-        public static string ButtonsExpertsText => Pick(40);
-        public static string ButtonsNoAction => Pick(41);
-        public static string ButtonsNoPosition => Pick(42);
-        public static string ButtonsNone => Pick(43);
-        public static string ButtonsPosition(object position) => Fill(Pick(44), "position", position);
-        public static string ButtonsPressAny => Pick(45);
-        public static string ButtonsRotary => Pick(46);
-        public static string ButtonsSwitchPosition(object position) => Fill(Pick(47), "position", position);
-        public static string ButtonsTest => Pick(48);
-        public static string ButtonsTurns(object block) => Fill(Pick(49), "block", block);
-        public static string ButtonsYours => Pick(50);
-        public static string PartsGetConfigurator => Pick(51);
-        public static string PartsOpenConfigurator => Pick(52);
-        public static string SettingsAdvanced => Pick(53);
-        public static string SettingsAverageLaps => Pick(54);
-        public static string SettingsAverages => Pick(55);
-        public static string SettingsAveragesHint => Pick(56);
-        public static string SettingsDataSource => Pick(57);
-        public static string SettingsDryTyres => Pick(58);
-        public static string SettingsFrontBrakes => Pick(59);
-        public static string SettingsFuel => Pick(60);
-        public static string SettingsFuelHint => Pick(61);
-        public static string SettingsFuelLapsHint => Pick(62);
-        public static string SettingsFuelMargin => Pick(63);
-        public static string SettingsFuelMarginLaps => Pick(64);
-        public static string SettingsGuideHint => Pick(65);
-        public static string SettingsLimits(object maximum, object minimum) => Fill(Pick(66), "maximum", maximum, "minimum", minimum);
-        public static string SettingsListenPort => Pick(67);
-        public static string SettingsListenPortHint => Pick(68);
-        public static string SettingsLovely => Pick(69);
-        public static string SettingsLovelyDisabled => Pick(70);
-        public static string SettingsLovelyEmpty => Pick(71);
-        public static string SettingsLovelyHint => Pick(72);
-        public static string SettingsLovelyIdleLovely => Pick(73);
-        public static string SettingsLovelyIdlePitrig => Pick(74);
-        public static string SettingsLovelyInstall => Pick(75);
-        public static string SettingsLovelyMissing => Pick(76);
-        public static string SettingsLovelyPrimary => Pick(77);
-        public static string SettingsLovelyPrimaryLovely => Pick(78);
-        public static string SettingsLovelyPrimaryPitrig => Pick(79);
-        public static string SettingsLovelyWorkingLovely => Pick(80);
-        public static string SettingsLovelyWorkingPitrig => Pick(81);
-        public static string SettingsRearBrakes => Pick(82);
-        public static string SettingsRestore(object value) => Fill(Pick(83), "value", value);
-        public static string SettingsTemperatures => Pick(84);
-        public static string SettingsTemperaturesHint => Pick(85);
-        public static string SettingsThisMachine(object addresses) => Fill(Pick(86), "addresses", addresses);
-        public static string SettingsWetTyres => Pick(87);
-        public static string SettingsWindowProblem => Pick(88);
-        public static string ShiftsF1RevLights => Pick(89);
-        public static string ShiftsIracingCar => Pick(90);
-        public static string ShiftsIracingGear => Pick(91);
-        public static string ShiftsMaximumRpm => Pick(92);
-        public static string ShiftsNoGame => Pick(93);
-        public static string ShiftsNoShiftData => Pick(94);
-        public static string ShiftsRaceroomUpshift => Pick(95);
-        public static string ShiftsSimhubCarSettings => Pick(96);
-        public static string StatusAfterTheGame => Pick(97);
-        public static string StatusBoards => Pick(98);
-        public static string StatusCannotReach => Pick(99);
-        public static string StatusChangePort => Pick(100);
-        public static string StatusConfigurator => Pick(101);
-        public static string StatusConnected => Pick(102);
-        public static string StatusConnectedFirmware(object firmware) => Fill(Pick(103), "firmware", firmware);
-        public static string StatusConnecting => Pick(104);
-        public static string StatusCurrentCar => Pick(105);
-        public static string StatusFirmwareOld(object expected, object firmware) => Fill(Pick(106), "expected", expected, "firmware", firmware);
-        public static string StatusFirmwareOldHint => Pick(107);
-        public static string StatusInConfigurator => Pick(108);
-        public static string StatusLeavesPortsAlone => Pick(109);
-        public static string StatusNewRelease(object version) => Fill(Pick(110), "version", version);
-        public static string StatusNewReleaseHint => Pick(111);
-        public static string StatusNoBoard => Pick(112);
-        public static string StatusNoBoardHint => Pick(113);
-        public static string StatusNotConnected => Pick(114);
-        public static string StatusNotListening => Pick(115);
-        public static string StatusNotListeningFor(object error) => Fill(Pick(116), "error", error);
-        public static string StatusNothingToSend => Pick(117);
-        public static string StatusNothingToSendTo(object host) => Fill(Pick(118), "host", host);
-        public static string StatusOpenToChange => Pick(119);
-        public static string StatusPlaying(object game, object speed, object values) => Fill(Pick(120), "game", game, "speed", speed, "values", values);
-        public static string StatusPortBusy => Pick(121);
-        public static string StatusPortUsed(object port) => Fill(Pick(122), "port", port);
-        public static string StatusPortUsedHint => Pick(123);
-        public static string StatusReady => Pick(124);
-        public static string StatusRestartSimHub(object version) => Fill(Pick(125), "version", version);
-        public static string StatusRestartSimHubHint => Pick(126);
-        public static string StatusRetryIn(object seconds) => Fill(Pick(127), "seconds", seconds);
-        public static string StatusSafeMode => Pick(128);
-        public static string StatusSendTelemetry => Pick(129);
-        public static string StatusSending(object count) => Fill(Pick(130), "count", count);
-        public static string StatusSendingTo(object count, object host) => Fill(Pick(131), "count", count, "host", host);
-        public static string StatusSettingsOld => Pick(132);
-        public static string StatusSettingsOldHint => Pick(133);
-        public static string StatusShiftPoints => Pick(134);
-        public static string StatusSilent(object port) => Fill(Pick(135), "port", port);
-        public static string StatusSwitchOffHint => Pick(136);
-        public static string StatusSwitchedOff => Pick(137);
-        public static string StatusTelemetry => Pick(138);
-        public static string StatusTryNow => Pick(139);
-        public static string StatusTrying => Pick(140);
-        public static string StatusUnplug => Pick(141);
-        public static string StatusUpdateEverything => Pick(142);
-        public static string StatusUpdates => Pick(143);
-        public static string TabsAbout => Pick(144);
-        public static string TabsButtons => Pick(145);
-        public static string TabsSettings => Pick(146);
-        public static string TabsStatus => Pick(147);
+        public static string ReportCancel => Pick(0);
+        public static string ReportClose => Pick(1);
+        public static string ReportContact => Pick(2);
+        public static string ReportContactHint => Pick(3);
+        public static string ReportCopied => Pick(4);
+        public static string ReportCopy => Pick(5);
+        public static string ReportCopyFailed => Pick(6);
+        public static string ReportDescription => Pick(7);
+        public static string ReportDescriptionHint => Pick(8);
+        public static string ReportDiscord => Pick(9);
+        public static string ReportFailed => Pick(10);
+        public static string ReportGame => Pick(11);
+        public static string ReportGithub => Pick(12);
+        public static string ReportHideSent => Pick(13);
+        public static string ReportInclude => Pick(14);
+        public static string ReportIncludeBoard => Pick(15);
+        public static string ReportIntro => Pick(16);
+        public static string ReportNoGame => Pick(17);
+        public static string ReportNotOfficial => Pick(18);
+        public static string ReportOtherGame => Pick(19);
+        public static string ReportPrivacy => Pick(20);
+        public static string ReportRateLimited => Pick(21);
+        public static string ReportReason => Pick(22);
+        public static string ReportReasonsConfigurator => Pick(23);
+        public static string ReportReasonsConnection => Pick(24);
+        public static string ReportReasonsDashboard => Pick(25);
+        public static string ReportReasonsGameData => Pick(26);
+        public static string ReportReasonsIdea => Pick(27);
+        public static string ReportReasonsModules => Pick(28);
+        public static string ReportReasonsOther => Pick(29);
+        public static string ReportReasonsPlugin => Pick(30);
+        public static string ReportReasonsUpdate => Pick(31);
+        public static string ReportSend => Pick(32);
+        public static string ReportSending => Pick(33);
+        public static string ReportSent(object code) => Fill(Pick(34), "code", code);
+        public static string ReportShowSent => Pick(35);
+        public static string ReportSteps => Pick(36);
+        public static string ReportStepsHint => Pick(37);
+        public static string ReportTitle => Pick(38);
+        public static string ReportTooLarge => Pick(39);
+        public static string AboutContact => Pick(40);
+        public static string AboutContactForm => Pick(41);
+        public static string AboutContactText => Pick(42);
+        public static string AboutDiscord => Pick(43);
+        public static string AboutGuides => Pick(44);
+        public static string AboutIntro => Pick(45);
+        public static string AboutLicense => Pick(46);
+        public static string AboutLicenseText => Pick(47);
+        public static string AboutLinks => Pick(48);
+        public static string AboutReadLicense => Pick(49);
+        public static string AboutSourceCode => Pick(50);
+        public static string AboutStatistics => Pick(51);
+        public static string AboutStatisticsText => Pick(52);
+        public static string AboutTechnical => Pick(53);
+        public static string AboutTechnicalText(object cost, object errors, object packets, object rate) => Fill(Pick(54), "cost", cost, "errors", errors, "packets", packets, "rate", rate);
+        public static string AboutTitle => Pick(55);
+        public static string AboutUpdates => Pick(56);
+        public static string AboutUpdatesText => Pick(57);
+        public static string AboutVersion(object version) => Fill(Pick(58), "version", version);
+        public static string AboutWebsite => Pick(59);
+        public static string ActionsDismissPage(object block) => Fill(Pick(60), "block", block);
+        public static string ActionsDisplayBrighter => Pick(61);
+        public static string ActionsDisplayDimmer => Pick(62);
+        public static string ActionsHoldPage(object block, object page) => Fill(Pick(63), "block", block, "page", page);
+        public static string ActionsHoldScreen(object screen) => Fill(Pick(64), "screen", screen);
+        public static string ActionsHomeScreen => Pick(65);
+        public static string ActionsLedsBrighter => Pick(66);
+        public static string ActionsLedsDimmer => Pick(67);
+        public static string ActionsLedsToggle => Pick(68);
+        public static string ActionsNextPage(object block) => Fill(Pick(69), "block", block);
+        public static string ActionsNextScreen => Pick(70);
+        public static string ActionsPreviousPage(object block) => Fill(Pick(71), "block", block);
+        public static string ActionsPreviousScreen => Pick(72);
+        public static string ActionsShowPage(object block, object page) => Fill(Pick(73), "block", block, "page", page);
+        public static string ActionsShowScreen(object screen) => Fill(Pick(74), "screen", screen);
+        public static string ButtonsButton(object number) => Fill(Pick(75), "number", number);
+        public static string ButtonsChange => Pick(76);
+        public static string ButtonsDoesNothing(object button) => Fill(Pick(77), "button", button);
+        public static string ButtonsExperts => Pick(78);
+        public static string ButtonsExpertsText => Pick(79);
+        public static string ButtonsNoAction => Pick(80);
+        public static string ButtonsNoPosition => Pick(81);
+        public static string ButtonsNone => Pick(82);
+        public static string ButtonsPosition(object position) => Fill(Pick(83), "position", position);
+        public static string ButtonsPressAny => Pick(84);
+        public static string ButtonsRotary => Pick(85);
+        public static string ButtonsSwitchPosition(object position) => Fill(Pick(86), "position", position);
+        public static string ButtonsTest => Pick(87);
+        public static string ButtonsTurns(object block) => Fill(Pick(88), "block", block);
+        public static string ButtonsYours => Pick(89);
+        public static string PartsGetConfigurator => Pick(90);
+        public static string PartsOpenConfigurator => Pick(91);
+        public static string ReportIncludeCar => Pick(92);
+        public static string ReportIncludeMessages => Pick(93);
+        public static string ReportIncludePlugin => Pick(94);
+        public static string SettingsAdvanced => Pick(95);
+        public static string SettingsAverageLaps => Pick(96);
+        public static string SettingsAverages => Pick(97);
+        public static string SettingsAveragesHint => Pick(98);
+        public static string SettingsDataSource => Pick(99);
+        public static string SettingsDryTyres => Pick(100);
+        public static string SettingsFrontBrakes => Pick(101);
+        public static string SettingsFuel => Pick(102);
+        public static string SettingsFuelHint => Pick(103);
+        public static string SettingsFuelLapsHint => Pick(104);
+        public static string SettingsFuelMargin => Pick(105);
+        public static string SettingsFuelMarginLaps => Pick(106);
+        public static string SettingsGuideHint => Pick(107);
+        public static string SettingsLimits(object maximum, object minimum) => Fill(Pick(108), "maximum", maximum, "minimum", minimum);
+        public static string SettingsListenPort => Pick(109);
+        public static string SettingsListenPortHint => Pick(110);
+        public static string SettingsLovely => Pick(111);
+        public static string SettingsLovelyDisabled => Pick(112);
+        public static string SettingsLovelyEmpty => Pick(113);
+        public static string SettingsLovelyHint => Pick(114);
+        public static string SettingsLovelyIdleLovely => Pick(115);
+        public static string SettingsLovelyIdlePitrig => Pick(116);
+        public static string SettingsLovelyInstall => Pick(117);
+        public static string SettingsLovelyMissing => Pick(118);
+        public static string SettingsLovelyPrimary => Pick(119);
+        public static string SettingsLovelyPrimaryLovely => Pick(120);
+        public static string SettingsLovelyPrimaryPitrig => Pick(121);
+        public static string SettingsLovelyWorkingLovely => Pick(122);
+        public static string SettingsLovelyWorkingPitrig => Pick(123);
+        public static string SettingsRearBrakes => Pick(124);
+        public static string SettingsRestore(object value) => Fill(Pick(125), "value", value);
+        public static string SettingsTemperatures => Pick(126);
+        public static string SettingsTemperaturesHint => Pick(127);
+        public static string SettingsThisMachine(object addresses) => Fill(Pick(128), "addresses", addresses);
+        public static string SettingsWetTyres => Pick(129);
+        public static string SettingsWindowProblem => Pick(130);
+        public static string ShiftsF1RevLights => Pick(131);
+        public static string ShiftsIracingCar => Pick(132);
+        public static string ShiftsIracingGear => Pick(133);
+        public static string ShiftsMaximumRpm => Pick(134);
+        public static string ShiftsNoGame => Pick(135);
+        public static string ShiftsNoShiftData => Pick(136);
+        public static string ShiftsRaceroomUpshift => Pick(137);
+        public static string ShiftsSimhubCarSettings => Pick(138);
+        public static string StatusAfterTheGame => Pick(139);
+        public static string StatusBoards => Pick(140);
+        public static string StatusCannotReach => Pick(141);
+        public static string StatusChangePort => Pick(142);
+        public static string StatusConfigurator => Pick(143);
+        public static string StatusConnected => Pick(144);
+        public static string StatusConnectedFirmware(object firmware) => Fill(Pick(145), "firmware", firmware);
+        public static string StatusConnecting => Pick(146);
+        public static string StatusCurrentCar => Pick(147);
+        public static string StatusFirmwareOld(object expected, object firmware) => Fill(Pick(148), "expected", expected, "firmware", firmware);
+        public static string StatusFirmwareOldHint => Pick(149);
+        public static string StatusInConfigurator => Pick(150);
+        public static string StatusLeavesPortsAlone => Pick(151);
+        public static string StatusNewRelease(object version) => Fill(Pick(152), "version", version);
+        public static string StatusNewReleaseHint => Pick(153);
+        public static string StatusNoBoard => Pick(154);
+        public static string StatusNoBoardHint => Pick(155);
+        public static string StatusNotConnected => Pick(156);
+        public static string StatusNotListening => Pick(157);
+        public static string StatusNotListeningFor(object error) => Fill(Pick(158), "error", error);
+        public static string StatusNothingToSend => Pick(159);
+        public static string StatusNothingToSendTo(object host) => Fill(Pick(160), "host", host);
+        public static string StatusOpenToChange => Pick(161);
+        public static string StatusPlaying(object game, object speed, object values) => Fill(Pick(162), "game", game, "speed", speed, "values", values);
+        public static string StatusPortBusy => Pick(163);
+        public static string StatusPortUsed(object port) => Fill(Pick(164), "port", port);
+        public static string StatusPortUsedHint => Pick(165);
+        public static string StatusReady => Pick(166);
+        public static string StatusRestartSimHub(object version) => Fill(Pick(167), "version", version);
+        public static string StatusRestartSimHubHint => Pick(168);
+        public static string StatusRetryIn(object seconds) => Fill(Pick(169), "seconds", seconds);
+        public static string StatusSafeMode => Pick(170);
+        public static string StatusSendTelemetry => Pick(171);
+        public static string StatusSending(object count) => Fill(Pick(172), "count", count);
+        public static string StatusSendingTo(object count, object host) => Fill(Pick(173), "count", count, "host", host);
+        public static string StatusSettingsOld => Pick(174);
+        public static string StatusSettingsOldHint => Pick(175);
+        public static string StatusShiftPoints => Pick(176);
+        public static string StatusSilent(object port) => Fill(Pick(177), "port", port);
+        public static string StatusSwitchOffHint => Pick(178);
+        public static string StatusSwitchedOff => Pick(179);
+        public static string StatusTelemetry => Pick(180);
+        public static string StatusTryNow => Pick(181);
+        public static string StatusTrying => Pick(182);
+        public static string StatusUnplug => Pick(183);
+        public static string StatusUpdateEverything => Pick(184);
+        public static string StatusUpdates => Pick(185);
+        public static string TabsAbout => Pick(186);
+        public static string TabsButtons => Pick(187);
+        public static string TabsSettings => Pick(188);
+        public static string TabsStatus => Pick(189);
 
         private static bool IsLanguage(string code)
         {
@@ -190,6 +232,46 @@ namespace Pitrig.SimHub
 
         private static readonly string[] En =
         {
+            "Cancel",
+            "Close",
+            "How to reach you (optional)",
+            "An email address or a Discord name, if you want an answer.",
+            "Copied",
+            "Copy report",
+            "The report could not be copied. Try again.",
+            "What happened",
+            "What you did, what you expected and what you saw instead.",
+            "Discord",
+            "The report could not be sent. Your text is kept: try again later, or copy the report and post it on Discord or GitHub.",
+            "Game",
+            "GitHub Issues",
+            "Hide what is sent",
+            "Send with the report",
+            "Board and connection",
+            "Describe what went wrong and send it to the developer. You can also write on Discord or open an issue on GitHub.",
+            "Not about a game",
+            "This build of Pitrig does not send reports. Copy the report and post it on Discord or GitHub.",
+            "Another game",
+            "What a report holds and how long it is kept",
+            "Too many reports came from this network in the last hour. Try again later, or copy the report.",
+            "What is it about",
+            "Configurator",
+            "Board connection",
+            "Dashboard",
+            "Game data",
+            "An idea",
+            "Buttons, lights and modules",
+            "Something else",
+            "SimHub plugin",
+            "Update or installation",
+            "Send",
+            "Sending…",
+            "Report {code} is sent. Thank you! Give this number if you write about it on Discord or GitHub.",
+            "Show what is sent",
+            "How to make it happen again (optional)",
+            "The steps, one per line.",
+            "Report a problem",
+            "The report is too large. Turn off the picture or the configuration and try again.",
             "CONTACT",
             "Contact form",
             "A question, a board that will not start or an idea goes straight to the developer.",
@@ -200,7 +282,6 @@ namespace Pitrig.SimHub
             "The plugin is open source under the Apache License 2.0.",
             "LINKS",
             "Read the license",
-            "Report a problem",
             "Source code",
             "STATISTICS",
             "Pitrig sends anonymous usage statistics: a random install number, whether Pitrig was used on this computer before, the plugin and SimHub versions, the board model and the game that runs. No names or files. The switch is on the Info page of the Pitrig configurator.",
@@ -243,6 +324,9 @@ namespace Pitrig.SimHub
             "YOUR BUTTONS",
             "Get the configurator",
             "Open Pitrig configurator",
+            "Car and track",
+            "Recent plugin messages",
+            "Plugin, SimHub and PC",
             "ADVANCED",
             "Laps in the averages",
             "AVERAGES",
@@ -342,6 +426,46 @@ namespace Pitrig.SimHub
 
         private static readonly string[] De =
         {
+            "Abbrechen",
+            "Schließen",
+            "Kontakt (optional)",
+            "Eine E-Mail-Adresse oder ein Discord-Name, wenn Sie eine Antwort möchten.",
+            "Kopiert",
+            "Meldung kopieren",
+            "Die Meldung konnte nicht kopiert werden. Versuchen Sie es erneut.",
+            "Was ist passiert",
+            "Was Sie getan haben, was Sie erwartet haben und was Sie stattdessen gesehen haben.",
+            "Discord",
+            "Die Meldung konnte nicht gesendet werden. Ihr Text bleibt erhalten: Versuchen Sie es später erneut, oder kopieren Sie die Meldung und posten Sie sie auf Discord oder GitHub.",
+            "Spiel",
+            "GitHub Issues",
+            "Gesendete Daten ausblenden",
+            "Mit der Meldung senden",
+            "Board und Verbindung",
+            "Beschreiben Sie, was schiefgelaufen ist, und senden Sie es an den Entwickler. Sie können auch auf Discord schreiben oder ein Issue auf GitHub eröffnen.",
+            "Betrifft kein Spiel",
+            "Dieser Build von Pitrig sendet keine Meldungen. Kopieren Sie die Meldung und posten Sie sie auf Discord oder GitHub.",
+            "Anderes Spiel",
+            "Was eine Meldung enthält und wie lange sie gespeichert wird",
+            "Aus diesem Netzwerk kamen in der letzten Stunde zu viele Meldungen. Versuchen Sie es später erneut, oder kopieren Sie die Meldung.",
+            "Worum geht es",
+            "Konfigurator",
+            "Board-Verbindung",
+            "Dashboard",
+            "Spieldaten",
+            "Eine Idee",
+            "Tasten, Leuchten und Module",
+            "Etwas anderes",
+            "SimHub-Plugin",
+            "Update oder Installation",
+            "Senden",
+            "Wird gesendet…",
+            "Meldung {code} wurde gesendet. Vielen Dank! Nennen Sie diese Nummer, wenn Sie auf Discord oder GitHub darüber schreiben.",
+            "Gesendete Daten anzeigen",
+            "Schritte zum Wiederholen (optional)",
+            "Ein Schritt pro Zeile.",
+            "Problem melden",
+            "Die Meldung ist zu groß. Schalten Sie das Fensterbild oder die Konfiguration aus und versuchen Sie es erneut.",
             "KONTAKT",
             "Kontaktformular",
             "Eine Frage, ein Board, das nicht startet, oder eine Idee – Ihre Nachricht geht direkt an den Entwickler.",
@@ -352,7 +476,6 @@ namespace Pitrig.SimHub
             "Das Plugin ist Open Source unter der Apache License 2.0.",
             "LINKS",
             "Lizenz lesen",
-            "Problem melden",
             "Quellcode",
             "STATISTIK",
             "Pitrig sendet eine anonyme Nutzungsstatistik: eine zufällige Installationsnummer, ob Pitrig auf diesem Computer schon genutzt wurde, die Versionen von Plugin und SimHub, das Board-Modell und das laufende Spiel. Keine Namen oder Dateien. Der Schalter ist auf der Seite „Info“ des Pitrig-Konfigurators.",
@@ -395,6 +518,9 @@ namespace Pitrig.SimHub
             "DEINE TASTEN",
             "Konfigurator herunterladen",
             "Pitrig-Konfigurator öffnen",
+            "Auto und Strecke",
+            "Letzte Plugin-Nachrichten",
+            "Plugin, SimHub und PC",
             "ERWEITERT",
             "Runden im Durchschnitt",
             "DURCHSCHNITTSWERTE",
@@ -494,6 +620,46 @@ namespace Pitrig.SimHub
 
         private static readonly string[] Es =
         {
+            "Cancelar",
+            "Cerrar",
+            "Cómo contactarte (opcional)",
+            "Una dirección de correo o un nombre de Discord, si quieres una respuesta.",
+            "Copiado",
+            "Copiar informe",
+            "No se pudo copiar el informe. Inténtalo de nuevo.",
+            "Qué pasó",
+            "Qué hiciste, qué esperabas y qué viste en su lugar.",
+            "Discord",
+            "No se pudo enviar el informe. Tu texto se conserva: inténtalo más tarde, o copia el informe y publícalo en Discord o GitHub.",
+            "Juego",
+            "GitHub Issues",
+            "Ocultar lo que se envía",
+            "Enviar con el informe",
+            "Placa y conexión",
+            "Describe qué salió mal y envíalo al desarrollador. También puedes escribir en Discord o abrir un issue en GitHub.",
+            "No es sobre un juego",
+            "Esta compilación de Pitrig no envía informes. Copia el informe y publícalo en Discord o GitHub.",
+            "Otro juego",
+            "Qué contiene un informe y cuánto tiempo se guarda",
+            "Llegaron demasiados informes desde esta red en la última hora. Inténtalo más tarde, o copia el informe.",
+            "Tema",
+            "Configurador",
+            "Conexión con la placa",
+            "Dashboard",
+            "Datos del juego",
+            "Una idea",
+            "Botones, luces y módulos",
+            "Otra cosa",
+            "Plugin de SimHub",
+            "Actualización o instalación",
+            "Enviar",
+            "Enviando…",
+            "Se envió el informe {code}. ¡Gracias! Indica este número si escribes sobre ello en Discord o GitHub.",
+            "Mostrar lo que se envía",
+            "Cómo repetirlo (opcional)",
+            "Los pasos, uno por línea.",
+            "Informar de un problema",
+            "El informe es demasiado grande. Desactiva la captura o la configuración e inténtalo de nuevo.",
             "CONTACTO",
             "Formulario de contacto",
             "Una pregunta, una placa que no arranca o una idea llegan directamente al desarrollador.",
@@ -504,7 +670,6 @@ namespace Pitrig.SimHub
             "El plugin es de código abierto con la licencia Apache License 2.0.",
             "ENLACES",
             "Leer la licencia",
-            "Informar de un problema",
             "Código fuente",
             "ESTADÍSTICAS",
             "Pitrig envía estadísticas de uso anónimas: un número de instalación aleatorio, si Pitrig ya se había usado antes en este PC, las versiones del plugin y de SimHub, el modelo de placa y el juego en ejecución. Ni nombres ni archivos. El interruptor está en la página «Info» del configurador de Pitrig.",
@@ -547,6 +712,9 @@ namespace Pitrig.SimHub
             "TUS BOTONES",
             "Obtener el configurador",
             "Abrir el configurador de Pitrig",
+            "Auto y circuito",
+            "Mensajes recientes del plugin",
+            "Plugin, SimHub y PC",
             "AVANZADO",
             "Vueltas del promedio",
             "PROMEDIOS",
@@ -646,6 +814,46 @@ namespace Pitrig.SimHub
 
         private static readonly string[] Ko =
         {
+            "취소",
+            "닫기",
+            "연락처(선택)",
+            "답변을 원하시면 이메일 주소나 Discord 이름을 적어 주십시오.",
+            "복사됨",
+            "보고 내용 복사",
+            "보고 내용을 복사하지 못했습니다. 다시 시도하십시오.",
+            "발생한 일",
+            "무엇을 했는지, 무엇을 기대했는지, 대신 무엇이 보였는지 적어 주십시오.",
+            "Discord",
+            "보고를 보내지 못했습니다. 입력한 내용은 그대로 있습니다. 나중에 다시 시도하거나 보고 내용을 복사하여 Discord나 GitHub에 올려 주십시오.",
+            "게임",
+            "GitHub Issues",
+            "보낼 내용 숨기기",
+            "보고에 포함",
+            "보드 및 연결",
+            "무엇이 잘못되었는지 설명하여 개발자에게 보내 주십시오. Discord에 글을 쓰거나 GitHub Issues에 이슈를 열 수도 있습니다.",
+            "게임과 무관",
+            "이 Pitrig 빌드는 보고를 보내지 않습니다. 보고 내용을 복사하여 Discord나 GitHub에 올려 주십시오.",
+            "다른 게임",
+            "보고에 담기는 내용과 보관 기간",
+            "지난 한 시간 동안 이 네트워크에서 너무 많은 보고가 왔습니다. 나중에 다시 시도하거나 보고 내용을 복사하십시오.",
+            "주제",
+            "Configurator",
+            "보드 연결",
+            "대시보드",
+            "게임 데이터",
+            "아이디어",
+            "버튼, LED 및 모듈",
+            "기타",
+            "SimHub 플러그인",
+            "업데이트 또는 설치",
+            "보내기",
+            "보내는 중…",
+            "보고를 보냈습니다. 번호: {code}. 감사합니다! Discord나 GitHub에 글을 쓸 때 이 번호를 알려 주십시오.",
+            "보낼 내용 보기",
+            "재현 방법(선택)",
+            "한 줄에 한 단계씩 적어 주십시오.",
+            "문제 보고",
+            "보고가 너무 큽니다. 창 캡처나 구성을 끄고 다시 시도하십시오.",
             "문의",
             "문의 양식",
             "질문, 시작되지 않는 보드, 아이디어는 개발자에게 바로 전달됩니다.",
@@ -656,7 +864,6 @@ namespace Pitrig.SimHub
             "이 플러그인은 Apache License 2.0에 따른 오픈 소스입니다.",
             "링크",
             "라이선스 읽기",
-            "문제 보고",
             "소스 코드",
             "통계",
             "Pitrig는 익명 사용 통계를 보냅니다: 무작위 설치 번호, 이 컴퓨터에서 Pitrig를 사용한 적이 있는지, 플러그인과 SimHub 버전, 보드 모델, 실행 중인 게임. 이름이나 파일은 보내지 않습니다. 스위치는 Pitrig Configurator의 “정보” 페이지에 있습니다.",
@@ -699,6 +906,9 @@ namespace Pitrig.SimHub
             "내 버튼",
             "Configurator 받기",
             "Pitrig Configurator 열기",
+            "자동차 및 트랙",
+            "최근 플러그인 메시지",
+            "플러그인, SimHub 및 PC",
             "고급",
             "평균에 쓰는 랩 수",
             "평균",
@@ -798,6 +1008,46 @@ namespace Pitrig.SimHub
 
         private static readonly string[] Pl =
         {
+            "Anuluj",
+            "Zamknij",
+            "Kontakt (opcjonalnie)",
+            "Adres e-mail lub nazwa na Discordzie, jeśli oczekujesz odpowiedzi.",
+            "Skopiowano",
+            "Kopiuj zgłoszenie",
+            "Nie udało się skopiować zgłoszenia. Spróbuj ponownie.",
+            "Co się stało",
+            "Wykonane działanie, oczekiwany wynik i to, co pojawiło się zamiast niego.",
+            "Discord",
+            "Nie udało się wysłać zgłoszenia. Tekst został zachowany: spróbuj później albo skopiuj zgłoszenie i opublikuj je na Discordzie lub GitHubie.",
+            "Gra",
+            "GitHub Issues",
+            "Ukryj, co zostanie wysłane",
+            "Dołącz do zgłoszenia",
+            "Płytka i połączenie",
+            "Opisz, co poszło nie tak, i wyślij to twórcy. Możesz też napisać na Discordzie albo otworzyć zgłoszenie w GitHub Issues.",
+            "Nie dotyczy gry",
+            "Ta wersja Pitrig nie wysyła zgłoszeń. Skopiuj zgłoszenie i opublikuj je na Discordzie lub GitHubie.",
+            "Inna gra",
+            "Co zawiera zgłoszenie i jak długo jest przechowywane",
+            "Z tej sieci wysłano w ostatniej godzinie zbyt wiele zgłoszeń. Spróbuj później albo skopiuj zgłoszenie.",
+            "Czego dotyczy",
+            "Konfigurator",
+            "Połączenie z płytką",
+            "Dashboard",
+            "Dane z gry",
+            "Pomysł",
+            "Przyciski, lampki i moduły",
+            "Coś innego",
+            "Wtyczka SimHub",
+            "Aktualizacja lub instalacja",
+            "Wyślij",
+            "Wysyłanie…",
+            "Zgłoszenie {code} zostało wysłane. Dziękujemy! Podaj ten numer, jeśli piszesz o tym na Discordzie lub GitHubie.",
+            "Pokaż, co zostanie wysłane",
+            "Jak to powtórzyć (opcjonalnie)",
+            "Kroki, po jednym w wierszu.",
+            "Zgłoś problem",
+            "Zgłoszenie jest za duże. Wyłącz zrzut okna lub konfigurację i spróbuj ponownie.",
             "KONTAKT",
             "Formularz kontaktowy",
             "Pytanie, płytka, która się nie uruchamia, albo pomysł trafia prosto do twórcy.",
@@ -808,7 +1058,6 @@ namespace Pitrig.SimHub
             "Wtyczka ma otwarty kod na licencji Apache License 2.0.",
             "LINKI",
             "Przeczytaj licencję",
-            "Zgłoś problem",
             "Kod źródłowy",
             "STATYSTYKI",
             "Pitrig wysyła anonimowe statystyki użycia: losowy numer instalacji, czy Pitrig był już używany na tym komputerze, wersje wtyczki i SimHub, model płytki oraz uruchomioną grę. Bez nazw i plików. Przełącznik jest na stronie „Informacje” konfiguratora Pitrig.",
@@ -851,6 +1100,9 @@ namespace Pitrig.SimHub
             "TWOJE PRZYCISKI",
             "Pobierz konfigurator",
             "Otwórz konfigurator Pitrig",
+            "Samochód i tor",
+            "Ostatnie komunikaty wtyczki",
+            "Wtyczka, SimHub i komputer",
             "ZAAWANSOWANE",
             "Okrążenia w średniej",
             "ŚREDNIE",
@@ -950,6 +1202,46 @@ namespace Pitrig.SimHub
 
         private static readonly string[] Uk =
         {
+            "Скасувати",
+            "Закрити",
+            "Як з вами зв’язатися (необов’язково)",
+            "Адреса email або ім’я в Discord, якщо ви хочете відповідь.",
+            "Скопійовано",
+            "Скопіювати звіт",
+            "Не вдалося скопіювати звіт. Спробуйте ще раз.",
+            "Що сталося",
+            "Що ви зробили, що очікували і що побачили натомість.",
+            "Discord",
+            "Не вдалося надіслати звіт. Ваш текст збережено: спробуйте пізніше або скопіюйте звіт і опублікуйте його в Discord чи на GitHub.",
+            "Гра",
+            "GitHub Issues",
+            "Сховати, що буде надіслано",
+            "Надіслати разом зі звітом",
+            "Плата і з’єднання",
+            "Опишіть, що пішло не так, і надішліть це розробнику. Також можна написати в Discord або створити звернення на GitHub.",
+            "Не стосується гри",
+            "Ця збірка Pitrig не надсилає звітів. Скопіюйте звіт і опублікуйте його в Discord чи на GitHub.",
+            "Інша гра",
+            "Що містить звіт і скільки він зберігається",
+            "З цієї мережі за останню годину надійшло забагато звітів. Спробуйте пізніше або скопіюйте звіт.",
+            "Про що це",
+            "Конфігуратор",
+            "З’єднання з платою",
+            "Дашборд",
+            "Дані гри",
+            "Ідея",
+            "Кнопки, світлодіоди й модулі",
+            "Інше",
+            "Плагін SimHub",
+            "Оновлення або встановлення",
+            "Надіслати",
+            "Надсилання…",
+            "Звіт {code} надіслано. Дякуємо! Назвіть цей номер, якщо пишете про це в Discord або на GitHub.",
+            "Показати, що буде надіслано",
+            "Як це повторити (необов’язково)",
+            "Кроки, по одному в рядку.",
+            "Повідомити про проблему",
+            "Звіт завеликий. Вимкніть знімок вікна або конфігурацію і спробуйте ще раз.",
             "КОНТАКТИ",
             "Форма зворотного зв’язку",
             "Запитання, плата, що не запускається, чи ідея — усе це надходить безпосередньо розробникові.",
@@ -960,7 +1252,6 @@ namespace Pitrig.SimHub
             "Плагін має відкритий код за ліцензією Apache License 2.0.",
             "ПОСИЛАННЯ",
             "Прочитати ліцензію",
-            "Повідомити про проблему",
             "Вихідний код",
             "СТАТИСТИКА",
             "Pitrig надсилає анонімну статистику використання: випадковий номер встановлення, чи використовувався Pitrig на цьому комп’ютері раніше, версії плагіна й SimHub, модель плати та запущену гру. Без імен і файлів. Перемикач — на сторінці «Інформація» конфігуратора Pitrig.",
@@ -1003,6 +1294,9 @@ namespace Pitrig.SimHub
             "ВАШІ КНОПКИ",
             "Отримати конфігуратор",
             "Відкрити конфігуратор Pitrig",
+            "Автомобіль і траса",
+            "Останні повідомлення плагіна",
+            "Плагін, SimHub і комп’ютер",
             "ДОДАТКОВО",
             "Кіл у середньому",
             "СЕРЕДНІ ЗНАЧЕННЯ",

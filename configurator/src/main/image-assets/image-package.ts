@@ -22,7 +22,7 @@ import { t } from '@shared/ui-text'
 const HEADER_SIZE = 32
 const MANIFEST_ENTRY_SIZE = 64
 
-export const COMPRESSION_NONE = 0
+const COMPRESSION_NONE = 0
 export const COMPRESSION_DEFLATE = 1
 
 const FORMAT_CODES: Record<ImageColorFormat, number> = {
@@ -33,7 +33,7 @@ const FORMAT_CODES: Record<ImageColorFormat, number> = {
 
 const deflateRawAsync = promisify(deflateRaw)
 
-export interface ImageSource {
+interface ImageSource {
   name: string
   paths: string[]
   format: ImageColorFormat
@@ -128,6 +128,12 @@ export async function packageImage(image: ConvertedImage): Promise<PackageImage>
   }
 }
 
+const PAYLOAD_CRC_OFFSET = 24
+
+export function imagePackageCrc(bytes: Buffer): number {
+  return bytes.readUInt32LE(PAYLOAD_CRC_OFFSET)
+}
+
 export function buildImagePackage(images: readonly PackageImage[]): Buffer {
   validateImages(images)
   const ordered = [...images].sort((left, right) => (left.name < right.name ? -1 : 1))
@@ -156,7 +162,7 @@ export function buildImagePackage(images: readonly PackageImage[]): Buffer {
   const packageSize = Math.max(offset, IMAGE_PACKAGE_DATA_OFFSET)
   if (packageSize > MAXIMUM_IMAGE_PACKAGE_SIZE) {
     throw new Error(
-      t('images.imagePackage.theImagePackageIsPackagesize', { packageSize: packageSize, mAXIMUM_IMAGE_PACKAGE_SIZE: MAXIMUM_IMAGE_PACKAGE_SIZE })
+      t('images.imagePackage.theImagePackageIsPackagesize', { packageSize: packageSize, maximum: MAXIMUM_IMAGE_PACKAGE_SIZE })
     )
   }
   const buffer = Buffer.alloc(packageSize)
@@ -171,7 +177,7 @@ export function buildImagePackage(images: readonly PackageImage[]): Buffer {
   buffer.writeUInt16LE(0, 14)
   buffer.writeUInt32LE(packageSize, 16)
   buffer.writeUInt32LE(crc32(buffer.subarray(HEADER_SIZE, HEADER_SIZE + manifest.byteLength)), 20)
-  buffer.writeUInt32LE(crc32(buffer.subarray(IMAGE_PACKAGE_DATA_OFFSET, packageSize)), 24)
+  buffer.writeUInt32LE(crc32(buffer.subarray(IMAGE_PACKAGE_DATA_OFFSET, packageSize)), PAYLOAD_CRC_OFFSET)
   buffer.writeUInt32LE(crc32(buffer.subarray(0, 28)), 28)
   return buffer
 }

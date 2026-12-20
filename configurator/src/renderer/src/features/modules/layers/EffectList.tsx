@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { ChevronDown, ChevronRight, Layers } from 'lucide-react'
 
 import type { HardwareDeviceConfiguration } from '@shared/configuration-schema'
-import { Group } from '@/features/configuration/inspector/Group'
+import { Group } from '@/components/form/Group'
 import { t } from '@shared/ui-text'
 import { CopyLayersMenu } from './CopyLayersMenu'
 import { EffectRow } from './EffectRow'
@@ -122,7 +122,7 @@ export function EffectList({
       title={t('modules.effectList.layers')}
       icon={Layers}
       hint={t('modules.hints.effect.stack')}
-      summary={t('modules.effectList.lengthLayerS', { length: effects.length })}
+      summary={t('modules.effectList.layerCount', { count: effects.length })}
       defaultOpen
     >
       <p className="pb-1 text-[10px] text-muted-foreground">

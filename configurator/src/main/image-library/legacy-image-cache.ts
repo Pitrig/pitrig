@@ -11,7 +11,7 @@ import {
 const MANIFEST_FILE = 'formats.json'
 const PNG_EXTENSION = '.png'
 
-export interface LegacyImage {
+interface LegacyImage {
   name: string
   format?: ImageColorFormat
   frameCount: number

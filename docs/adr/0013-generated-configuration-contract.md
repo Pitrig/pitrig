@@ -41,9 +41,11 @@ key tables; and the mechanical property reference in
 than shape: helpers over the generated storage, the private `ValidationContext`
 that validates a document against immutable hardware, and semantic validation.
 
-Put the schema version inside the document instead of leaving it implicit in the
-firmware build, and raise it whenever the shape changes. A record of an
-unsupported version is not migrated; startup falls back as ADR 0009 specifies.
+Put the schema version inside the stored record instead of leaving it implicit
+in the firmware build. Raise it for a breaking change to public properties; a
+compatible bounded extension keeps the number and is recorded in an ADR. The
+firmware does not migrate a record of another version: that document starts
+from the board's factory values (ADR 0009), and the configurator converts it.
 
 Discriminate widgets by an explicit `type` tag inside one heterogeneous
 `widgets` array, replacing structural encoding. Give every widget and screen a

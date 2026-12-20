@@ -9,7 +9,7 @@ import {
 } from '@/features/configuration/editor/template-settings'
 import { dashboardForSave } from '@/features/configuration/editor/template-settings-focus'
 import { clearNotice, showNotice } from '@/features/notices/notice-store'
-import { useDeviceStore } from '../device-store'
+import { useDraftStore } from './draft-store'
 import { watchDraftChanges } from './draft-replaced'
 import { restoreKeptDraft } from './restore-kept-draft'
 import { hasUnsavedWork } from './unsaved-work'
@@ -33,7 +33,7 @@ function currentWork(): Work | undefined {
   const configuration = dashboardForSave()
   if (!configuration) return undefined
   const { options } = useTemplateSettingsStore.getState()
-  return { configuration, fileName: useDeviceStore.getState().draftFileName, options }
+  return { configuration, fileName: useDraftStore.getState().draftFileName, options }
 }
 
 function workToKeep(): Work | undefined {
@@ -102,7 +102,7 @@ export function flushKeptDraft(): void {
 }
 
 function startKeeping(): () => void {
-  const stopStore = useDeviceStore.subscribe((state, previous) => {
+  const stopStore = useDraftStore.subscribe((state, previous) => {
     if (
       state.draft === previous.draft &&
       state.savedDraft === previous.savedDraft &&

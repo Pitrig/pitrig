@@ -54,10 +54,7 @@ async function holds(path: string, asset: ReleaseAsset): Promise<boolean> {
   try {
     const bytes = await readFile(path)
     if (bytes.byteLength !== asset.size) return false
-    return (
-      asset.sha256 === undefined ||
-      createHash('sha256').update(bytes).digest('hex') === asset.sha256
-    )
+    return createHash('sha256').update(bytes).digest('hex') === asset.sha256
   } catch {
     return false
   }

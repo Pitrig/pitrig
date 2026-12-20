@@ -11,8 +11,8 @@ export interface PortChoice {
   rates: readonly number[]
 }
 
-export type PortAnswer = { kind: 'use'; portId: string } | { kind: 'refresh' } | { kind: 'skip' }
-export type BoardAnswer = 'update' | 'other'
+type PortAnswer = { kind: 'use'; portId: string } | { kind: 'refresh' } | { kind: 'skip' }
+type BoardAnswer = 'update' | 'other'
 
 export type UpdateAllQuestion =
   | {

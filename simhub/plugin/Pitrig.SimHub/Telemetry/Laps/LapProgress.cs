@@ -60,7 +60,7 @@ namespace Pitrig.SimHub
             Position = at;
             Timer = timer;
             Progress = laps + (BeforeStart ? at - 1 : at);
-            TimerTrusted = !state.LapTimerStale && !BeforeStart && !lap1Untrusted;
+            TimerTrusted = !state.Laps.TimerStale && !BeforeStart && !lap1Untrusted;
         }
 
         private void Restart(bool grid, bool started)

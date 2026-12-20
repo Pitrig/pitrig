@@ -1,6 +1,7 @@
 #include "usb_serial_jtag_transport.hpp"
 
 #include <algorithm>
+#include <array>
 #include <span>
 
 #include "driver/usb_serial_jtag.h"
@@ -9,6 +10,9 @@
 #include "soc/soc.h"
 #include "soc/usb_serial_jtag_reg.h"
 #include "transport_watchdog.hpp"
+#if PITRIG_DEBUG
+#include "usb_serial_jtag_rx_drops.h"
+#endif
 
 namespace pitrig::transport {
 namespace {
@@ -44,20 +48,18 @@ bool UsbSerialJtagTransport::start(const DataHandler handler, void* const contex
   }
   ignore_host_reset();
 
-  instrumentation_.reset();
+#if PITRIG_DEBUG
+  instrumentation::begin();
+#endif
   handler_.bind(handler, context);
   started_ = true;
-  task_ = xTaskCreateStaticPinnedToCore(&UsbSerialJtagTransport::task_entry, "usb_jtag_rx",
-                                        task_stack_.size(), this, kTaskPriority, task_stack_.data(),
-                                        &task_state_, PITRIG_COMMUNICATION_CORE);
-  if (task_ == nullptr) {
+  if (!read_task_.start<&UsbSerialJtagTransport::process>("usb_jtag_rx", *this)) {
     started_ = false;
     ESP_ERROR_CHECK_WITHOUT_ABORT(usb_serial_jtag_driver_uninstall());
     handler_.release();
     release_write_mutex();
     return false;
   }
-  register_read_task(task_);
   ESP_LOGI(kTag, "USB-Serial-JTAG transport started");
   return true;
 }
@@ -74,7 +76,7 @@ void UsbSerialJtagTransport::stop() {
   }
 
   started_ = false;
-  delete_read_task(task_);
+  read_task_.stop();
   ESP_ERROR_CHECK_WITHOUT_ABORT(usb_serial_jtag_driver_uninstall());
   handler_.release();
   release_write_mutex();
@@ -109,14 +111,9 @@ void UsbSerialJtagTransport::release_write_mutex() {
   }
 }
 
-void UsbSerialJtagTransport::task_entry(void* const context) {
-  static_cast<UsbSerialJtagTransport*>(context)->process();
-}
-
 void UsbSerialJtagTransport::process() {
-  std::array<std::uint8_t, kChunkSize> data{};
+  std::array<std::uint8_t, kReadChunkSize> data{};
   FloodBreak flood{};
-  watch_current_task();
   while (true) {
     const int received = usb_serial_jtag_read_bytes(data.data(), data.size(), kWatchdogFeedTicks);
     feed_watchdog();
@@ -125,20 +122,14 @@ void UsbSerialJtagTransport::process() {
       continue;
     }
 
-    instrumentation_.record_read(static_cast<std::size_t>(received));
+#if PITRIG_DEBUG
+    instrumentation::record_read(static_cast<std::size_t>(received));
+    instrumentation::record_dropped(usb_serial_jtag_rx_dropped_bytes());
+#endif
     handler_.dispatch(
-        std::span<const std::uint8_t>(data.data(), static_cast<std::size_t>(received)),
-        instrumentation_);
+        std::span<const std::uint8_t>(data.data(), static_cast<std::size_t>(received)));
     flood.after(static_cast<std::size_t>(received) == data.size());
   }
 }
-
-#if PITRIG_DEBUG
-Diagnostics UsbSerialJtagTransport::diagnostics() const {
-  Diagnostics diagnostics{};
-  instrumentation_.fill(diagnostics);
-  return diagnostics;
-}
-#endif
 
 }

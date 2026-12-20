@@ -5,8 +5,8 @@ Status: Accepted. Fills the `hardware` section
 question [ADR 0002](0002-display-driver-boundary.md) left open about authoring
 for a display-less board, and relocates the resolver
 [ADR 0017](0017-conditional-widget-styling.md) said a second consumer would
-reuse. The Decision below states the current rules; the amendments record how
-the schema moved from 21 to 24 to reach them.
+reuse. The Decision below states the current rules; the amendments record, one
+schema at a time, how they were reached.
 
 ## Context
 
@@ -155,20 +155,23 @@ until a host attaches.
 **One task, sixty frames a second.** The module owns a FreeRTOS task that
 repaints every output on a fixed tick and feeds the watchdog, so none of its
 work runs on a transport read task, where blocking would stall telemetry for
-every widget as well. It subscribes to no event at all: the `telemetry_idle`
-gate reads the arrival timestamp the telemetry state service keeps (ADR 0005).
+every widget as well. Its one event is the LED control event, through which
+buttons dim or switch off the outputs; the handler only stores the two values.
+The `telemetry_idle` gate reads the arrival timestamp the telemetry state
+service keeps (ADR 0005).
 A dropped frame is dropped, not caught up: `xTaskDelayUntil` returns at once for every deadline
 already past, so a task starved for a tenth of a second clocked out six chains
 back to back and lamps lit at random; the loop re-seeds its cadence when it
 finds itself late, and the RMT channel takes a raised interrupt priority.
 
-**A `modules` apply restarts the LED outputs only.** Applying that document no
+**A `modules` apply leaves the dashboard alone.** Applying that document no
 longer falls through to the full recompose, which destroys and rebuilds the
 dashboard; live apply fires on a 250 ms debounce while a slider is dragged, so
-the screen would have strobed. It restarts `rgb_leds` and nothing else, which is
-sound because `modules` owns only `hardware`. A `dashboard` apply restarts the
-lap timer on the same principle, and only when the document starts or stops
-using it.
+the screen would have strobed. It restarts `rgb_leds`, and the controls only
+when their bindings changed, which is sound because `modules` owns only
+`hardware`, `inputs` and the `fields` and `labels` it reads. A `dashboard` apply
+restarts the lap timer on the same principle, and only when the document starts
+or stops using it.
 
 ## Consequences
 
@@ -186,7 +189,10 @@ using it.
 - The frame buffers are sized by the configured devices and allocated when the
   module starts: working and shadow colour bytes prefer external RAM, the wire
   bytes are internal DMA-capable, and a board that drives no LEDs allocates
-  nothing.
+  nothing. They only grow: a restart that needs no more reuses them, and they
+  are not freed when the module stops. The frame task, its 6 KB internal stack
+  and the layer stores sized for four devices are made on the first start and
+  kept (ADR 0008).
 - The preview in the configurator is a second implementation of the painters,
   kept in step by mirroring the firmware's painting code line for line; there
   is no automated lamp-for-lamp comparison. Playing a picture or a layer goes

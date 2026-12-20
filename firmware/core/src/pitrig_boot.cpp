@@ -190,7 +190,7 @@ void open_asset_storage(Application& application) {
 
 void start_panel_check(Application& application, const board_registry::BoardDefinition& board,
                        const configuration::PanelChoice panel, const bool touch) {
-  if (!panel.check || application.display == nullptr || board.display == nullptr) {
+  if (!panel.check || !application.display.valid() || board.display == nullptr) {
     return;
   }
   if (!touch) {

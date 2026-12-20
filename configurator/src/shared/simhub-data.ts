@@ -2,7 +2,7 @@
 
 export const SIMHUB_BAUD_RATE = 921600
 
-export const SIMHUB_LINK = {"magic":"PT","version":2,"port":45455,"sourcePort":45456,"maximumPayload":1200,"keyframeIntervalMs":1000,"fieldTablesSchema":29} as const
+export const SIMHUB_LINK = {"magic":"PT","version":2,"port":45455,"sourcePort":45456,"maximumPayload":1200,"keyframeIntervalMs":1000,"fieldTablesSchema":29,"headerBytes":7,"sequenceOffset":3,"requestIntervalMs":1000,"silenceMs":3000} as const
 
 export const SIMHUB_PROPERTIES: Readonly<Record<string, string>> = {
   "vehicle.speed": "DataCorePlugin.GameData.NewData.SpeedKmh",
@@ -100,10 +100,6 @@ export const SIMHUB_PROPERTIES: Readonly<Record<string, string>> = {
   "tyre.front_right.temperature_outer": "DataCorePlugin.GameData.NewData.TyreTemperatureFrontRightOuter",
   "tyre.rear_left.temperature_outer": "DataCorePlugin.GameData.NewData.TyreTemperatureRearLeftOuter",
   "tyre.rear_right.temperature_outer": "DataCorePlugin.GameData.NewData.TyreTemperatureRearRightOuter",
-  "tyre.front_left.carcass_temperature": "DataCorePlugin.GameRawData.Physics.TyreCoreTemperature01",
-  "tyre.front_right.carcass_temperature": "DataCorePlugin.GameRawData.Physics.TyreCoreTemperature02",
-  "tyre.rear_left.carcass_temperature": "DataCorePlugin.GameRawData.Physics.TyreCoreTemperature03",
-  "tyre.rear_right.carcass_temperature": "DataCorePlugin.GameRawData.Physics.TyreCoreTemperature04",
   "tyre.front_left.wear": "DataCorePlugin.GameData.NewData.TyreWearFrontLeft",
   "tyre.front_right.wear": "DataCorePlugin.GameData.NewData.TyreWearFrontRight",
   "tyre.rear_left.wear": "DataCorePlugin.GameData.NewData.TyreWearRearLeft",

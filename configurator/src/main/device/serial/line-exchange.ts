@@ -4,7 +4,7 @@ import type { SerialPort } from 'serialport'
 
 import { t } from '@shared/ui-text'
 
-export interface LineOutcome<T> {
+interface LineOutcome<T> {
   value?: T
   error?: Error
 }
@@ -15,7 +15,7 @@ export interface LineSend {
   arm: () => void
 }
 
-export interface LineExchangeOptions<T> {
+interface LineExchangeOptions<T> {
   timeoutMs: number
   bufferLimit: number
   consume: (lines: readonly string[]) => LineOutcome<T> | undefined
@@ -58,9 +58,8 @@ export function exchangeLines<T>(
       if (text.length === 0) return
       options.onReceive?.(text)
       if (!armed) return
-      buffer = (buffer + text).slice(-options.bufferLimit)
-      const lines = buffer.replaceAll('\r', '').split('\n')
-      buffer = lines.pop() ?? ''
+      const lines = (buffer + text).replaceAll('\r', '').split('\n')
+      buffer = (lines.pop() ?? '').slice(-options.bufferLimit)
       const outcome = options.consume(lines)
       if (outcome) settle(outcome)
     }

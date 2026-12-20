@@ -19,7 +19,7 @@ import { DeviceService } from '../device/device-service'
 import { SaveToBoardService } from '../save-to-board/save-to-board-service'
 import { backUpBoard, type BoardBackup } from './board-backup'
 import { FirmwareUpdateService } from './firmware-update-service'
-import { t } from '@shared/ui-text'
+import { joinList, t } from '@shared/ui-text'
 
 interface Restored {
   documents: ConfigurationDocumentId[]
@@ -169,7 +169,7 @@ export class BoardUpdateService {
     this.report(
       'restore',
       t('firmware.boardUpdate.puttingBack', {
-        documents: documents.map((document) => t(`documents.labelLower.${document}`)).join(' and ')
+        documents: joinList(documents.map((document) => t(`documents.labelLower.${document}`)))
       })
     )
     const saved = await this.saveToBoard.save(

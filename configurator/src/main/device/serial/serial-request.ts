@@ -179,7 +179,7 @@ function onFreshLine(request: string): string {
   return `\n${request.replace(/^\n+/, '')}`
 }
 
-function errorToken(line: string): string | undefined {
+export function errorToken(line: string): string | undefined {
   return line.startsWith(DEVICE_ERROR_PREFIX)
     ? line.slice(DEVICE_ERROR_PREFIX.length).trim()
     : undefined
@@ -191,7 +191,7 @@ function namespaceOf(text: string): string | undefined {
   return UPLOAD_NAMESPACES.includes(head) ? head : undefined
 }
 
-function answers(request: string, token: string): boolean {
+export function answers(request: string, token: string): boolean {
   const body = request.trim()
   const asked = body.startsWith(CONTROL_PREFIX)
     ? namespaceOf(body.slice(CONTROL_PREFIX.length))

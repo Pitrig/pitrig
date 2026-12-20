@@ -142,7 +142,8 @@ The host starts a session with the complete package size:
 ```
 
 Firmware validates the size and erases as much of the font partition as the
-announced package needs, in a dedicated static FreeRTOS task. When ready for
+announced package needs, in the static `asset_upload` worker task that every
+upload kind shares. When ready for
 binary data, it replies:
 
 ```text

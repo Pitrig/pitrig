@@ -1,42 +1,41 @@
-import { Plus, Trash2 } from 'lucide-react'
+import { AddButton, RemoveButton } from '@/components/form/edit-buttons'
 import { ConditionsEditor } from './ConditionsEditor'
 import { SlotPagesEditor } from './slots/SlotPagesEditor'
 import { SlotHomeField } from './slots/slot-controls'
 import { pagesOf, widgetsOf } from '@shared/configuration-access'
 import { fieldBounds } from '@shared/validate/ranges'
-import { type ImageWidgetConfiguration, MAXIMUM_TEXT_SOURCES, SHAPE_KIND_VALUES, type ShapeWidgetConfiguration, type SlotWidgetConfiguration, TEXT_ALIGNMENT_VALUES, type TextWidgetConfiguration } from '@shared/configuration-schema'
+import {
+  type ImageWidgetConfiguration,
+  MAXIMUM_TEXT_SOURCES,
+  SHAPE_KIND_VALUES,
+  type ShapeWidgetConfiguration,
+  type SlotWidgetConfiguration,
+  TEXT_ALIGNMENT_VALUES,
+  type TextWidgetConfiguration
+} from '@shared/configuration-schema'
 import { DEFAULT_IMAGE_FRAME_MS, DEFAULT_WIDGET_FONT_SIZE_PX, type WidgetSelection, mutateSelectedWidget } from '../dashboard-editor'
 import { SourceEditor } from './SourceEditor'
 import { TelemetryBindingField } from './telemetry-picker/TelemetryBindingField'
-import { authored } from './authored'
-import { Group } from './Group'
+import { authored } from '@/components/form/authored'
+import { Group } from '@/components/form/Group'
 import { t } from '@shared/ui-text'
 import { GROUP_ICONS } from './icons'
-import { CheckboxField, ColorField, Hint, NumberField, OptionalColorField, SelectField, TextField } from './fields'
+import { CheckboxField, ColorField, Hint, NumberField, OptionalColorField, SelectField, TextField } from '@/components/form/fields'
 import { FontEditor } from './font-fields'
 import { ContainerEditor } from './section-editors'
 import { BoxEditor, TitleEditor } from './styling-editors'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useConnectionStore } from '@/features/device/connection-store'
 import { useImageLibraryStore } from '@/features/image-assets/image-library-store'
 
-export function AddButton({ label, onClick }: { label: string; onClick: () => void }): React.JSX.Element {
-  return (
-    <button type="button" className="flex h-7 w-full items-center justify-center gap-1 rounded-md border text-foreground hover:bg-muted" onClick={onClick}>
-      <Plus aria-hidden className="size-3" />
-      {label}
-    </button>
-  )
-}
-
-export function RemoveButton({ label, disabled, onClick }: { label: string; disabled?: boolean; onClick: () => void }): React.JSX.Element {
-  return (
-    <button type="button" aria-label={label} title={label} disabled={disabled} className="flex-none rounded-md border p-1.5 text-muted-foreground hover:text-foreground disabled:opacity-40" onClick={onClick}>
-      <Trash2 aria-hidden className="size-3" />
-    </button>
-  )
-}
-
-function FramePlayback({ frames, widget, update }: { frames: number; widget: ImageWidgetConfiguration; update: (mutation: (next: ImageWidgetConfiguration) => void) => void }): React.JSX.Element {
+function FramePlayback({
+  frames,
+  widget,
+  update
+}: {
+  frames: number
+  widget: ImageWidgetConfiguration
+  update: (mutation: (next: ImageWidgetConfiguration) => void) => void
+}): React.JSX.Element {
   const playing = widget.sprite_loop ?? false
   return (
     <>
@@ -60,9 +59,26 @@ function FramePlayback({ frames, widget, update }: { frames: number; widget: Ima
         })}
       />
       {playing ? (
-        <NumberField label={t('modules.effectEditor.frameHolds')} suffix="ms" value={widget.speed_ms ?? DEFAULT_IMAGE_FRAME_MS} {...fieldBounds('image', 'speed_ms')} modified={authored(widget.speed_ms, DEFAULT_IMAGE_FRAME_MS)} onReset={() => update((next) => { delete next.speed_ms })} onChange={(value) => update((next) => { next.speed_ms = value })} />
+        <NumberField
+          label={t('modules.effectEditor.frameHolds')}
+          suffix="ms"
+          value={widget.speed_ms ?? DEFAULT_IMAGE_FRAME_MS}
+          {...fieldBounds('image', 'speed_ms')}
+          modified={authored(widget.speed_ms, DEFAULT_IMAGE_FRAME_MS)}
+          onReset={() => update((next) => { delete next.speed_ms })}
+          onChange={(value) => update((next) => { next.speed_ms = value })}
+        />
       ) : (
-        <NumberField label={t('modules.effectEditor.frame')} hint={t('inspector.hints.image.frame')} value={widget.sprite_frame ?? 0} min={0} max={frames - 1} modified={authored(widget.sprite_frame, 0)} onReset={() => update((next) => { delete next.sprite_frame })} onChange={(value) => update((next) => { next.sprite_frame = Math.min(frames - 1, Math.max(0, Math.round(value))) })} />
+        <NumberField
+          label={t('modules.effectEditor.frame')}
+          hint={t('inspector.hints.image.frame')}
+          value={widget.sprite_frame ?? 0}
+          min={0}
+          max={frames - 1}
+          modified={authored(widget.sprite_frame, 0)}
+          onReset={() => update((next) => { delete next.sprite_frame })}
+          onChange={(value) => update((next) => { next.sprite_frame = Math.min(frames - 1, Math.max(0, Math.round(value))) })}
+        />
       )}
     </>
   )
@@ -70,7 +86,7 @@ function FramePlayback({ frames, widget, update }: { frames: number; widget: Ima
 
 export function ImageEditor({ selection, widget }: { selection: WidgetSelection; widget: ImageWidgetConfiguration }): React.JSX.Element {
   const update = (mutation: (next: ImageWidgetConfiguration) => void): void => mutateSelectedWidget(selection, (next) => mutation(next as ImageWidgetConfiguration))
-  const session = useDeviceStore((state) => state.session)
+  const session = useConnectionStore((state) => state.session)
   const library = useImageLibraryStore((state) => state.snapshot.entries)
   const installed = session?.imageAssets?.images ?? []
   const inLibrary = library.find(({ id }) => id === widget.image)
@@ -85,7 +101,16 @@ export function ImageEditor({ selection, widget }: { selection: WidgetSelection;
   return (
     <>
       <Group id="Image" title={t('canvas.toolPalette.image')} icon={GROUP_ICONS.image} summary={widget.image || t('inspector.widgetEditors.unassigned')}>
-        <SelectField label={t('inspector.widgetEditors.bitmap')} hint={t('inspector.hints.image.image')} block value={widget.image ?? ''} options={choices} modified={authored(widget.image, '')} onReset={() => update((next) => { delete next.image })} onChange={(value) => update((next) => { if (value) next.image = value; else delete next.image })} />
+        <SelectField
+          label={t('inspector.widgetEditors.bitmap')}
+          hint={t('inspector.hints.image.image')}
+          block
+          value={widget.image ?? ''}
+          options={choices}
+          modified={authored(widget.image, '')}
+          onReset={() => update((next) => { delete next.image })}
+          onChange={(value) => update((next) => { if (value) next.image = value; else delete next.image })}
+        />
         {names.length === 0 ? <Hint>{t('inspector.widgetEditors.addImagesFirst')}</Hint> : null}
         {widget.image && !inLibrary && !onBoard ? <Hint>{t('inspector.widgetEditors.imageIsNowhere', { image })}</Hint> : null}
         {widget.image && inLibrary && !onBoard && session ? <Hint>{t('inspector.widgetEditors.imageNotOnBoardYet', { image })}</Hint> : null}
@@ -93,13 +118,19 @@ export function ImageEditor({ selection, widget }: { selection: WidgetSelection;
         {known ? <p className="text-muted-foreground">{`${known.width} × ${known.height} · ${known.format}${sheet ? ` · ${t('inspector.widgetEditors.countFrames', { count: frames })}` : ''}`}</p> : null}
         {sheet ? (
           <>
-            <TelemetryBindingField label={t('inspector.widgetEditors.frameFrom')} hint={t('inspector.hints.image.frameSource')} value={frameBinding} onReset={() => update((next) => { delete next.sprite_frame_source })} onChange={(value) => update((next) => {
+            <TelemetryBindingField
+              label={t('inspector.widgetEditors.frameFrom')}
+              hint={t('inspector.hints.image.frameSource')}
+              value={frameBinding}
+              onReset={() => update((next) => { delete next.sprite_frame_source })}
+              onChange={(value) => update((next) => {
               if (!value) { delete next.sprite_frame_source; return }
               next.sprite_frame_source = { ...next.sprite_frame_source, binding: value }
               delete next.sprite_frame
               delete next.sprite_loop
               delete next.speed_ms
-            })} />
+            })}
+            />
             {frameBinding ? null : <FramePlayback frames={frames} widget={widget} update={update} />}
           </>
         ) : null}
@@ -114,7 +145,12 @@ export function ImageEditor({ selection, widget }: { selection: WidgetSelection;
             })} />
           </div>
         ) : null}
-        <OptionalColorField label={t('inspector.widgetEditors.recolor')} hint={t('inspector.hints.image.recolor')} value={widget.recolor} onChange={(value) => update((next) => { if (value) next.recolor = value; else { delete next.recolor; delete next.recolor_opa } })} />
+        <OptionalColorField
+          label={t('inspector.widgetEditors.recolor')}
+          hint={t('inspector.hints.image.recolor')}
+          value={widget.recolor}
+          onChange={(value) => update((next) => { if (value) next.recolor = value; else { delete next.recolor; delete next.recolor_opa } })}
+        />
         {widget.recolor ? <NumberField label={t('inspector.widgetEditors.strength')} hint={t('inspector.hints.image.strength')} value={widget.recolor_opa ?? 255} min={0} max={255} modified={authored(widget.recolor_opa, 255)} onReset={() => update((next) => { delete next.recolor_opa })} onChange={(value) => update((next) => { next.recolor_opa = Math.min(255, Math.max(0, Math.round(value))) })} /> : null}
       </Group>
       <TitleEditor widget={widget} update={update} />
@@ -131,7 +167,15 @@ export function ShapeEditor({ selection, widget }: { selection: WidgetSelection;
     <>
       {/* eslint-disable-next-line no-restricted-syntax */}
       <Group id="Shape" title={t('inspector.indicatorEditor.shape')} icon={GROUP_ICONS.shape} summary={widget.kind ?? 'rectangle'}>
-        <SelectField label={t('inspector.widgetEditors.kind')} hint={t('inspector.hints.shape.kind')} value={widget.kind ?? 'rectangle'} options={SHAPE_KIND_VALUES} modified={authored(widget.kind, 'rectangle')} onReset={() => update((next) => { delete next.kind })} onChange={(value) => update((next) => { next.kind = value })} />
+        <SelectField
+          label={t('inspector.widgetEditors.kind')}
+          hint={t('inspector.hints.shape.kind')}
+          value={widget.kind ?? 'rectangle'}
+          options={SHAPE_KIND_VALUES}
+          modified={authored(widget.kind, 'rectangle')}
+          onReset={() => update((next) => { delete next.kind })}
+          onChange={(value) => update((next) => { next.kind = value })}
+        />
       </Group>
       <TitleEditor widget={widget} update={update} />
       <BoxEditor widget={widget} update={update} />
@@ -201,16 +245,46 @@ export function TextEditor({ selection, widget }: { selection: WidgetSelection; 
         ) : null}
       </Group>
       <Group id="Value" title={t('inspector.conditionsEditor.value')} icon={GROUP_ICONS.value}>
-        <FontEditor font={widget.value?.font} defaultSizePx={DEFAULT_WIDGET_FONT_SIZE_PX} onChange={(font) => update((next) => { next.value = { ...next.value, font } })} />
-        <ColorField label={t('inspector.stylingEditors.color')} value={widget.value?.color ?? '#E8E8E8'} modified={authored(widget.value?.color, '#E8E8E8')} onReset={() => update((next) => { if (next.value) delete next.value.color })} onChange={(value) => update((next) => { next.value = { ...next.value, color: value } })} />
-        <SelectField label={t('inspector.widgetEditors.alignment')} hint={t('inspector.hints.text.alignment')} value={widget.value?.alignment ?? 'center'} options={TEXT_ALIGNMENT_VALUES} modified={authored(widget.value?.alignment, 'center')} onReset={() => update((next) => { if (next.value) delete next.value.alignment })} onChange={(value) => update((next) => { next.value = { ...next.value, alignment: value } })} />
-        <TextField label={t('inspector.widgetEditors.fallback')} hint={t('inspector.hints.text.fallback')} value={widget.value?.unavailable_text ?? ''} modified={authored(widget.value?.unavailable_text, '')} onReset={() => update((next) => { if (next.value) delete next.value.unavailable_text })} onChange={(value) => update((next) => { next.value = { ...next.value, unavailable_text: value } })} />
-        <OptionalColorField label={t('inspector.widgetEditors.fallbackColour')} hint={t('inspector.hints.text.fallbackColour')} value={widget.value?.unavailable_color} onChange={(value) => update((next) => {
+        <FontEditor
+          font={widget.value?.font}
+          defaultSizePx={DEFAULT_WIDGET_FONT_SIZE_PX}
+          onChange={(font) => update((next) => { next.value = { ...next.value, font } })}
+        />
+        <ColorField
+          label={t('inspector.stylingEditors.color')}
+          value={widget.value?.color ?? '#E8E8E8'}
+          modified={authored(widget.value?.color, '#E8E8E8')}
+          onReset={() => update((next) => { if (next.value) delete next.value.color })}
+          onChange={(value) => update((next) => { next.value = { ...next.value, color: value } })}
+        />
+        <SelectField
+          label={t('inspector.widgetEditors.alignment')}
+          hint={t('inspector.hints.text.alignment')}
+          value={widget.value?.alignment ?? 'center'}
+          options={TEXT_ALIGNMENT_VALUES}
+          modified={authored(widget.value?.alignment, 'center')}
+          onReset={() => update((next) => { if (next.value) delete next.value.alignment })}
+          onChange={(value) => update((next) => { next.value = { ...next.value, alignment: value } })}
+        />
+        <TextField
+          label={t('inspector.widgetEditors.fallback')}
+          hint={t('inspector.hints.text.fallback')}
+          value={widget.value?.unavailable_text ?? ''}
+          modified={authored(widget.value?.unavailable_text, '')}
+          onReset={() => update((next) => { if (next.value) delete next.value.unavailable_text })}
+          onChange={(value) => update((next) => { next.value = { ...next.value, unavailable_text: value } })}
+        />
+        <OptionalColorField
+          label={t('inspector.widgetEditors.fallbackColour')}
+          hint={t('inspector.hints.text.fallbackColour')}
+          value={widget.value?.unavailable_color}
+          onChange={(value) => update((next) => {
           const style = { ...next.value }
           if (value) style.unavailable_color = value
           else delete style.unavailable_color
           next.value = style
-        })} />
+        })}
+        />
       </Group>
       <TitleEditor widget={widget} update={update} />
       <BoxEditor widget={widget} update={update} />

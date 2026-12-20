@@ -151,6 +151,7 @@ export const SAMPLE_WHEELS: Readonly<Record<string, Readonly<Record<string, Whee
     temperature_inner: [88, 90, 84, 85],
     temperature_middle: [85, 87, 82, 83],
     temperature_outer: [80, 82, 78, 79],
+    temperature_surface: [84, 86, 81, 82],
     carcass_temperature: [78, 79, 75, 76],
     temperature_grade: [0.5, 0.5, 0.5, 0.5],
     wear: [8, 9, 10, 10],

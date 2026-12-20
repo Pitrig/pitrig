@@ -10,8 +10,8 @@ endif()
 
 idf_component_register(SRCS ${debug_sources}
                        INCLUDE_DIRS ${debug_includes}
-                       REQUIRES dashboard transport
-                       PRIV_REQUIRES esp_lvgl_port logger lvgl__lvgl
+                       REQUIRES dashboard
+                       PRIV_REQUIRES esp_lvgl_port instrumentation logger lvgl__lvgl
                                      performance pitrig_config)
 
 if(debug_sources)

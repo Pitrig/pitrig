@@ -26,7 +26,6 @@ export const DEVICE_DISCONNECT_CHANNEL = 'device:disconnect' as const
 export const DEVICE_REBOOT_CHANNEL = 'device:reboot' as const
 export const DEVICE_CONFIGURATION_READ_CHANNEL = 'device:configuration:read' as const
 export const DEVICE_CONFIGURATION_APPLY_CHANNEL = 'device:configuration:apply' as const
-export const DEVICE_CONFIGURATION_SAVE_CHANNEL = 'device:configuration:save' as const
 export const DEVICE_CONFIGURATION_RESET_CHANNEL = 'device:configuration:reset' as const
 export const DEVICE_STATE_CHANGED_CHANNEL = 'device:state-changed' as const
 
@@ -86,6 +85,8 @@ export interface DeviceConnection {
   displayName: string
   baudRate: number
   usb?: UsbPortKind
+  vendorId?: string
+  productId?: string
 }
 
 export type PitrigBoardId = BoardId
@@ -99,7 +100,7 @@ export interface DisplayDescriptor {
   configurable: false
 }
 
-export interface LedDescriptor {
+interface LedDescriptor {
   outputs: number
   pins: readonly number[]
 }
@@ -117,6 +118,7 @@ export interface BoardProfile {
 export const BOARD_PROFILES: Record<PitrigBoardId, BoardProfile> = {
   t_display_s3: {
     display: { width: 320, height: 170, configurable: false },
+    assetMemoryBytes: 5 * 1_024 * 1_024,
     transports: { uart: true, nativeUsbCdc: true },
     led: { outputs: 4, pins: [1, 2, 10, 11, 12, 13, 16, 17, 18, 21] },
     keys: 2
@@ -206,6 +208,11 @@ export interface DeviceInfo {
   storageAvailable: boolean
   health?: DeviceHealth
   keyCount?: number
+  psramFree?: number
+  psramLargest?: number
+  fontMemory?: number
+  imageMemory?: number
+  bootId?: string
 }
 
 export interface FontAssetDeviceInfo {
@@ -268,10 +275,6 @@ export interface DeviceConfigurationSaveResult {
   configuration: DeviceConfiguration
   documents: ConfigurationDocumentId[]
   rebootRequired: boolean
-}
-
-export interface DeviceConfigurationResetRequest {
-  document?: ConfigurationDocumentId
 }
 
 export interface DeviceConfigurationResetResult {

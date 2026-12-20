@@ -10,7 +10,6 @@
       "disconnect": "Desconectar",
       "disconnecting": "Desconectando…",
       "connectedAt": "{displayName} a {baudRate}",
-      "disconnected": "Dispositivo desconectado",
       "lookingOn": "Buscando en {port} ({attempt} de {total})…",
       "lookingOnPort": "Buscando en {port}…",
       "notice": {
@@ -85,7 +84,6 @@
     "infoPage": {
       "info": "Info",
       "board": "Placa",
-      "display": "Pantalla",
       "firmware": "Firmware",
       "firmwareSlots": "Ranuras de firmware",
       "lastBoot": "Último arranque",
@@ -93,7 +91,6 @@
       "port": "Puerto",
       "speed": "Velocidad",
       "name": "Nombre",
-      "version": "Versión",
       "displaySize": "{width} × {height}",
       "singlePartition": "Partición de aplicación única",
       "firmwareSlotsValue": "{running} en ejecución · se instala en {target}",
@@ -181,9 +178,6 @@
     "deviceConfigCommands": {
       "theConnectedDeviceChangedDuring": "La placa conectada cambió mientras se leía su configuración."
     },
-    "deviceProbe": {
-      "theDeviceConfigurationBoardDoes": "La configuración de la placa indica una placa distinta del hardware conectado."
-    },
     "protocolParsers": {
       "theDeviceReturnedMalformedFieldname": "El dispositivo devolvió datos con formato incorrecto: {fieldName}.",
       "theDeviceReturnedMalformedLabel": "El dispositivo devolvió datos con formato incorrecto: {label}.",
@@ -214,11 +208,11 @@
         "invalid_screen": "Una pantalla tiene un formato incorrecto, la configuración tiene más pantallas de las que permite el dispositivo o dos pantallas comparten un ID.",
         "invalid_dashboard": "El dashboard tiene un formato incorrecto o usa un módulo que no está activado.",
         "invalid_widget": "Un widget tiene una propiedad con formato incorrecto o fuera de rango, queda totalmente fuera de la pantalla, está anidado a demasiada profundidad o usa un ID que ya tiene otro widget.",
-        "invalid_slot": "Un slot lleva un aspecto que no admite, se creó dentro de un contenedor en lugar de en una pantalla o no tiene ninguna página a la que pueda llegar el toque.",
+        "invalid_slot": "Un slot no es válido: define un fondo, un borde, un título, reglas o una acción de toque, que un slot no usa; está dentro de un contenedor en lugar de directamente sobre una pantalla; un valor está fuera de rango; o ninguna de sus páginas queda en el ciclo que recorre un toque.",
         "invalid_slot_page": "Una página de slot tiene un formato incorrecto, o su disparador no concuerda con la telemetría, las reglas y la duración que lleva.",
         "unknown_property": "La configuración contiene una propiedad que esta versión del firmware no conoce.",
         "duplicate_property": "La misma propiedad aparece dos veces en un mismo objeto.",
-        "out_of_range": "Un valor de la configuración está fuera de rango, es un texto más largo de lo permitido o tiene más entradas de las que admite la propiedad.",
+        "out_of_range": "Un número de la configuración está fuera de su rango permitido, un texto es más largo de lo que guarda el dispositivo o una lista tiene más entradas de las que admite el dispositivo.",
         "unknown_value": "Un valor de la configuración no corresponde a ninguna de las opciones que acepta la propiedad.",
         "invalid_control": "Una acción de botón, el selector, una regla de control o la pantalla de inicio indica una pantalla, un slot o una página que el dashboard no tiene, o lleva un destino que su acción no usa."
       },
@@ -249,15 +243,18 @@
         "font": "El dashboard usa una familia de fuentes que la placa no tiene. «Guardar en la placa» la instala, o elige una familia que la placa ya tenga. Recuerda que los rótulos de los widgets llevan su propia fuente.",
         "image": "El dashboard usa una imagen que no está instalada en el dispositivo. Envíala o elige una que el dispositivo ya tenga."
       },
-      "uploadKind": {
-        "FONT": "el paquete de fuentes",
-        "IMAGE": "la imagen",
-        "FW": "la imagen de firmware"
-      },
       "noReason": "El dispositivo rechazó la solicitud sin dar ningún motivo.",
       "noReasonGiven": "sin motivo indicado",
-      "uploadFailed": "No se pudo enviar {kind}. {reason}",
-      "uploadFailedRaw": "No se pudo enviar {kind}: {reason}.",
+      "uploadFailed": {
+        "FONT": "No se pudo enviar el paquete de fuentes. {reason}",
+        "IMAGE": "No se pudo enviar la imagen. {reason}",
+        "FW": "No se pudo enviar la imagen de firmware. {reason}"
+      },
+      "uploadFailedRaw": {
+        "FONT": "No se pudo enviar el paquete de fuentes: {reason}.",
+        "IMAGE": "No se pudo enviar la imagen: {reason}.",
+        "FW": "No se pudo enviar la imagen de firmware: {reason}."
+      },
       "locationScreen": "pantalla {number}",
       "locationWidget": "widget {number}",
       "location": " ({parts})",
@@ -319,7 +316,7 @@
       "theRequestWasCancelled": "Se canceló la solicitud."
     },
     "pitrigProtocol": {
-      "theDeviceConfigurationBoardDoes": "La placa indicada en la configuración del dispositivo no coincide con el hardware conectado."
+      "theDeviceConfigurationBoardDoes": "La configuración de la placa indica una placa distinta del hardware conectado."
     },
     "bridgeErrors": {
       "theConfigurationBridgeIsNot": "El puente de configuración no está cargado. Reinicia Pitrig Configurator por completo y vuelve a conectar la placa.",
@@ -602,7 +599,7 @@
         "gap": "Cuánto espacio libre deja el corte a cada lado del rótulo."
       },
       "box": {
-        "fillCorners": "Cómo se unen el fondo y el relleno de un valor con las esquinas redondeadas. Con rounded siguen la misma curva; con square quedan rectos y se recortan en el contorno del recuadro, así que una barra mantiene recto su borde delantero mientras sus extremos siguen el redondeo.",
+        "fillCorners": "Cómo se unen el fondo y el relleno de un valor con las esquinas redondeadas. Con «rounded» siguen la misma curva; con «square» quedan rectos y se recortan en el contorno del recuadro, así que una barra mantiene recto su borde delantero mientras sus extremos siguen el redondeo.",
         "background": "El relleno detrás del widget. Si no se define, no se dibuja nada y se ve el fondo de la pantalla.",
         "gradient": "El extremo lejano del relleno del fondo. Si no se define, el fondo se pinta liso.",
         "axis": "La dirección en la que avanza el degradado del fondo.",
@@ -1090,8 +1087,18 @@
       "clearLabel": "Borrar {label}"
     },
     "valueColorList": {
-      "positionColour": "Color de {position}",
-      "removeNounPosition": "Quitar {noun} {position}"
+      "step": {
+        "entry": "Paso {position}",
+        "colour": "Color del paso {position}",
+        "add": "Añadir paso",
+        "remove": "Quitar paso {position}"
+      },
+      "stop": {
+        "entry": "Punto {position}",
+        "colour": "Color del punto {position}",
+        "add": "Añadir punto",
+        "remove": "Quitar punto {position}"
+      }
     },
     "slotControls": {
       "firstPageAfter": "Primera página tras",
@@ -1131,8 +1138,7 @@
     "sharedLayer": {
       "showOn": "En {screen}",
       "offsetX": "Desplazamiento X",
-      "offsetY": "Desplazamiento Y",
-      "delete": "Eliminar esta capa compartida y sus widgets"
+      "offsetY": "Desplazamiento Y"
     },
     "tableEditor": {
       "rows": "Filas",
@@ -1198,7 +1204,7 @@
         "sprite": "Qué dibujo del dispositivo muestra esta capa. Los dibujos se crean en la pestaña «Dibujos», y un perfil trae los suyos (las banderas llevan consigo sus dibujos); una capa cuyo dibujo no está en el panel es un error de composición, no un panel en blanco.",
         "loop": "Recorre los fotogramas del dibujo con el reloj propio de esta capa, uno por cada intervalo de «Duración de fotograma»; así los dibujos se mueven sin que los controle la telemetría. Si se deja desactivado, la capa mantiene fijo el fotograma indicado abajo.",
         "blend": "Funde cada fotograma con el siguiente durante la «Duración de fotograma»; así un dibujo que avanza una luz por fotograma se desliza en vez de saltar. Desactívalo para animaciones fotograma a fotograma que deban cambiar de golpe.",
-        "gate": "Cuándo pinta esta capa. always pinta en cada fotograma; conditions pinta mientras se cumple una regla sobre su propio valor vigilado; telemetry idle pinta solo tras dos segundos de silencio, que es lo que necesitan tanto una animación de reposo como un aviso de conexión perdida.",
+        "gate": "Cuándo pinta esta capa. Con «always» pinta en cada fotograma; con «conditions», mientras se cumple una regla sobre su propio valor vigilado; con «telemetry_idle», solo tras dos segundos de silencio, que es lo que necesitan tanto una animación de reposo como un aviso de conexión perdida.",
         "hold": "Mantiene la capa pintando durante este tiempo después de que su condición de activación deje de cumplirse, para que un evento momentáneo, como el control de tracción, siga produciendo un destello visible.",
         "background": "Rellena las luces de esta capa antes de que dibuje y las mantiene rellenas mientras parpadea, para que nunca se vean a través de ella las capas de debajo. El negro las oculta; otro color pasa a ser el fondo sobre el que dibuja la capa. Si está desactivado, se ven las capas de debajo allí donde esta capa no dibuja nada: entre parpadeos, entre los puntos de una animación, en los pasos aún no encendidos.",
         "ruleTiming": "«Parpadeo» es el periodo con el que parpadea toda la capa mientras se cumple esta regla, para que una franja de valores pueda parpadear sin otra capa encima; sustituye al parpadeo propio de la capa. «Retención» mantiene la regla aplicada durante ese tiempo después de que deje de coincidir, para que un disparo momentáneo siga dejando un destello de color visible.",
@@ -1207,9 +1213,9 @@
         "lamps": "Qué luces cubre esta capa, numeradas desde 1 en el orden del cableado. Separa los tramos con comas; un tramo escrito de mayor a menor, como 30-27, va al revés, y el orden en que los escribes es el que sigue el relleno. Haz clic en las luces del mapa para añadirlas o quitarlas, o arrastra sobre un tramo.",
         "spread": "«Como una línea» coloca las partes una tras otra, así que un relleno pasa de una a la siguiente. «Cada parte por separado» pinta el efecto completo en todas las partes a la vez, así que las banderas de los dos extremos de un volante parpadean como una sola.",
         "hysteresis": "Cuando la condición de activación ya se cumple, el valor vigilado tiene que retroceder esta cantidad más allá del umbral de una regla antes de que la capa se desactive, para que unas revoluciones que rondan el punto de cambio no la enciendan y apaguen en cada fotograma. 0 la desactiva al instante.",
-        "span": "Cuántas luces abarca el movimiento: la cola en comet, el hueco en theater, el bloque que rebota en bounce, los destellos de una pasada en sparkle.",
+        "span": "Cuántas luces abarca el movimiento: la cola en «comet», el hueco entre las luces encendidas en «theater», el bloque en «bounce» y los destellos de una pasada en «sparkle».",
         "scaled": "Asigna el valor vinculado a los fotogramas del dibujo mediante «Mínimo» y «Máximo»: el primer fotograma en el mínimo y el último en el máximo, para que un dibujo hecho como secuencia siga las revoluciones. Si está desactivado, el valor es directamente el número de fotograma.",
-        "shape": "En qué sentido rellena la capa las luces que cubre. A lo largo del tramo empieza en la primera luz; al revés, en la última. Desde el centro pinta hacia ambos lados a la vez, que es lo que pide una barra de revoluciones centrada; desde los extremos hace lo contrario y se cierra hacia el centro."
+        "shape": "En qué sentido rellena la capa las luces que cubre. Con «hacia delante» empieza en la primera luz; con «hacia atrás», en la última. Con «del centro hacia fuera» pinta hacia ambos lados a la vez desde el centro, que es lo que pide una barra de revoluciones centrada; con «de los extremos hacia dentro» hace lo contrario y converge en el centro."
       }
     },
     "effectEditor": {
@@ -1236,7 +1242,13 @@
       "layers": "Capas",
       "allPaintedAtOnceWhere": "Todas se pintan a la vez; si dos comparten una luz, se la queda la que se encendió la última.",
       "playsThisLayerInThe": "Reproduce esta capa en la vista previa de arriba, junto con lo que ya se esté reproduciendo, hasta que se vuelva a pulsar",
-      "lengthLayerS": "Capas: {length}",
+      "layerCount": {
+        "$plural": {
+          "one": "{count} capa",
+          "many": "{count} de capas",
+          "other": "{count} capas"
+        }
+      },
       "stopPreviewingIndex": "Detener la vista previa de {index}",
       "previewIndex": "Vista previa de {index}",
       "moveLayerNumberDownThe": "Bajar la capa {number} en la pila",
@@ -1261,7 +1273,7 @@
     "layerWarnings": {
       "coversNoLamps": "No cubre ninguna luz: su primera luz está más allá del final de la tira.",
       "sameAsLayer": "Igual que {name}, así que una de las dos no hace nada.",
-      "alwaysHiddenUnder": "Nunca se ve: {name} siempre pinta encima de todas las luces que cubre.",
+      "alwaysHiddenUnder": "Nunca se ve: {name} siempre pinta encima de todas las luces que cubre esta capa.",
       "showsThroughBetweenFlashes": "Entre destellos se ven las capas de debajo: {names}. Si marcas «Cubre», quedan a oscuras."
     },
     "multiEffectEditor": {
@@ -1327,7 +1339,6 @@
       "pickAPictureToDraw": "Elige un dibujo para editarlo o crea uno nuevo.",
       "lEDs": "LED",
       "matrix": "Matriz",
-      "addNoun": "Añadir {noun}",
       "boardPublishesNoFreePins": "La placa {board} aún no ofrece pines libres para LED, así que el firmware rechazaría cualquier dispositivo en ella.",
       "matrices": "Matrices",
       "strips": "Tiras",
@@ -1407,7 +1418,13 @@
       "addRun": "Añadir tramo",
       "anArrangementHoldsAtMost": "Una disposición admite como máximo {mAXIMUM_LED_SEGMENTS} tramos.",
       "straightLine": "línea recta",
-      "lengthRunS": "Tramos: {length}",
+      "runCount": {
+        "$plural": {
+          "one": "{count} tramo",
+          "many": "{count} de tramos",
+          "other": "{count} tramos"
+        }
+      },
       "removeRunNumber": "Quitar el tramo {number}",
       "runNumber": "Tramo {number}",
       "oneLampCannotSplit": "Un tramo de una sola luz no se puede dividir."
@@ -1426,7 +1443,13 @@
       "showingOnPanel": "Mostrando en el panel",
       "showOnPanel": "Mostrar en el panel",
       "spriteOfSpriteDigitBudget": "{sprite} de {sPRITE_DIGIT_BUDGET} dígitos de píxel, incluidos en el documento de módulos.",
-      "widthHeightFramesFrameS": "{width}×{height} · fotogramas: {frames}",
+      "sizeAndFrames": {
+        "$plural": {
+          "one": "{width}×{height} · {count} fotograma",
+          "many": "{width}×{height} · {count} de fotogramas",
+          "other": "{width}×{height} · {count} fotogramas"
+        }
+      },
       "matchesThePanelWidthBy": "Igual que el panel: {width} por {height}",
       "addsAnotherLayerDrawingThis": "Añade otra capa que muestra este dibujo",
       "addsALayerThatDraws": "Añade una capa que muestra este dibujo, que es lo que lo lleva al panel",
@@ -1459,7 +1482,13 @@
       "playsThisPictureInThe": "Reproduce este dibujo en la vista previa de arriba y también en el panel mientras «Mostrar en el panel» esté activado",
       "disc": "Disco",
       "chequer": "Cuadros",
-      "widthHeightFramesFrameS": "{width}×{height} · fotogramas: {frames} · dígitos: {sprite}",
+      "sizeFramesDigits": {
+        "$plural": {
+          "one": "{width}×{height} · {count} fotograma · dígitos: {digits}",
+          "many": "{width}×{height} · {count} de fotogramas · dígitos: {digits}",
+          "other": "{width}×{height} · {count} fotogramas · dígitos: {digits}"
+        }
+      },
       "lengthOfMaximumLedSprites": "{length} de {mAXIMUM_LED_SPRITES}",
       "drawsANewPictureAt": "Crea un dibujo nuevo del tamaño de este panel",
       "aPanelCarriesMaximumLed": "Un panel admite como máximo {mAXIMUM_LED_SPRITES} dibujos",
@@ -1516,9 +1545,7 @@
       "aLayerHoldsAtMost": "Una capa admite como máximo {maximum} pasos.",
       "positionAlongTheLamps0": "Posición a lo largo de las luces, de 0 a 1",
       "valueThisColourSitsAt": "Valor en el que se sitúa este color",
-      "aRampHoldsAtMost": "Una escala de colores admite como máximo {maximum} puntos.",
-      "step": "paso",
-      "stop": "punto"
+      "aRampHoldsAtMost": "Una escala de colores admite como máximo {maximum} puntos."
     },
     "previewStatus": {
       "boardRefusedThePreview": "La placa rechazó la vista previa",
@@ -1713,7 +1740,7 @@
       "pathIsNotAReadable": "«{path}» no es una imagen legible.",
       "nameDecodedToAnUnexpected": "«{name}» se decodificó con un tamaño inesperado.",
       "nameCouldNotBeResized": "No se pudo redimensionar «{name}» a {width} × {height}.",
-      "theImagePackageIsPackagesize": "El paquete de imágenes ocupa {packageSize} bytes; el dispositivo guarda como máximo {mAXIMUM_IMAGE_PACKAGE_SIZE}.",
+      "theImagePackageIsPackagesize": "El paquete de imágenes ocupa {packageSize} bytes; el dispositivo guarda como máximo {maximum} bytes.",
       "anImagePackageNeedsAt": "Un paquete de imágenes necesita al menos una imagen.",
       "theImageManifestDoesNot": "El manifiesto de imágenes no cabe antes de los datos de píxeles.",
       "nameIsNotAValid": "«{name}» no es un nombre de imagen válido: letras minúsculas, dígitos, guion y guion bajo, hasta 31 caracteres.",
@@ -1816,7 +1843,8 @@
       "fontsWithoutImages": "Las fuentes se instalaron, pero las imágenes no: {error} Vuelve a guardar en la placa antes de que se reinicie, o arrancará sin sus imágenes."
     },
     "memoryCheck": {
-      "tooLarge": "Las fuentes de este dashboard necesitan {fonts} KB y sus imágenes {images} KB de la memoria RAM de la placa, que solo tiene {available} KB para ellas. Usa menos fuentes o imágenes más pequeñas."
+      "tooLarge": "Las fuentes de este dashboard necesitan {fonts} KB y sus imágenes {images} KB de la memoria RAM de la placa, que solo tiene {available} KB para ellas. Usa menos fuentes o imágenes más pequeñas.",
+      "tooLargeBoardFonts": "Las fuentes que un dashboard anterior dejó en la placa necesitan {fonts} KB y las imágenes de este dashboard {images} KB de la memoria RAM de la placa, que solo tiene {available} KB para ellas. Usa menos imágenes o más pequeñas."
     }
   },
   "common": {
@@ -1985,7 +2013,7 @@
       "unknownError": "Error desconocido al actualizar el firmware.",
       "theConnectedDeviceChangedWhile": "El dispositivo conectado cambió mientras se preparaba la imagen.",
       "firmwareInstalledIntoTargetRestart": "Firmware instalado en {target}. Reinicia el dispositivo para ejecutarlo.",
-      "theInactiveSlot": "la ranura inactiva",
+      "firmwareInstalledIntoInactiveSlot": "Firmware instalado en la ranura inactiva. Reinicia el dispositivo para ejecutarlo.",
       "nameIsNotAPitrigFirmware": "{name} no es una imagen de firmware de Pitrig. Elige la imagen de Pitrig para esta placa.",
       "nameIsTheFirmwareImageFor": "{name} es la imagen de firmware para la placa {imageBoard}, no para esta placa {board}. Instalada aquí, dejaría la placa sin conexión. Elige la imagen para la placa {board}."
     },
@@ -2215,7 +2243,6 @@
       "dashboards": "Dashboards",
       "noDashboards": "No hay dashboards",
       "saveToTemplates": "Guardar plantilla",
-      "showEverySize": "Mostrar todos los tamaños",
       "starter": "Inicial",
       "use": "Usar",
       "replaceEverythingYouHaveOpen": "Reemplazar todo lo que tienes abierto por esta plantilla",
@@ -2259,7 +2286,6 @@
       }
     },
     "saveToTemplates": {
-      "keepThisDashboardOrThe": "Guardar este dashboard, o el widget seleccionado, en la biblioteca de plantillas",
       "descriptionOptional": "Descripción (opcional)",
       "aNameNeedsAtLeast": "Un nombre necesita al menos una letra o un dígito.",
       "rPMGauge": "Indicador de RPM",
@@ -2306,7 +2332,20 @@
       "theTemplateIsUnreadable": "La plantilla no se puede leer.",
       "aTemplateNameNeedsAt": "El nombre de una plantilla necesita al menos una letra o un dígito.",
       "thatCannotBeSavedAs": "Eso no se puede guardar como plantilla.",
-      "theLibraryHoldsAtMost": "La biblioteca admite como máximo {mAXIMUM_USER_TEMPLATES} {kind}s guardados.",
+      "dashboardLimit": {
+        "$plural": {
+          "one": "La biblioteca admite como máximo {count} dashboard guardado.",
+          "many": "La biblioteca admite como máximo {count} de dashboards guardados.",
+          "other": "La biblioteca admite como máximo {count} dashboards guardados."
+        }
+      },
+      "widgetLimit": {
+        "$plural": {
+          "one": "La biblioteca admite como máximo {count} widget guardado.",
+          "many": "La biblioteca admite como máximo {count} de widgets guardados.",
+          "other": "La biblioteca admite como máximo {count} widgets guardados."
+        }
+      },
       "failedToWriteTheTemplate": "No se pudo escribir la plantilla.",
       "aStarterTemplateCannotBe": "Una plantilla inicial no se puede eliminar.",
       "failedToDeleteTheTemplate": "No se pudo eliminar la plantilla.",
@@ -2408,8 +2447,16 @@
       "save": "Guardar…",
       "saveTheConfigurationToA": "Guardar la configuración en un archivo (Cmd/Ctrl+S)",
       "thisSetupHasAnError": "Esta configuración tiene un error: {error}",
-      "documentNearlyFull": "{label}: ocupa el {percent}% de su espacio.",
-      "documentTooBig": "{label}: demasiado grande para la placa ({percent}% de su espacio). Quita algo antes de guardar.",
+      "nearlyFull": {
+        "dashboard": "La configuración del dashboard ocupa el {percent}% de su espacio.",
+        "modules": "La configuración de los módulos ocupa el {percent}% de su espacio.",
+        "protocol": "La configuración del protocolo ocupa el {percent}% de su espacio."
+      },
+      "tooBig": {
+        "dashboard": "La configuración del dashboard es demasiado grande para la placa: ocupa el {percent}% de su espacio. Quita algo antes de guardar.",
+        "modules": "La configuración de los módulos es demasiado grande para la placa: ocupa el {percent}% de su espacio. Quita algo antes de guardar.",
+        "protocol": "La configuración del protocolo es demasiado grande para la placa: ocupa el {percent}% de su espacio. Quita algo antes de guardar."
+      },
       "setupForAnotherBoard": "Esta configuración es para {draftBoard}, pero la placa conectada es {board}. Conviértela para usarla aquí.",
       "fitToTheNewDisplay": "Ajustar a la nueva pantalla",
       "keepProportionsCentre": "Mantener proporciones y centrar",
@@ -2779,7 +2826,8 @@
     "layerTabs": {
       "sharedLayers": "Capas compartidas",
       "editLayer": "Editar {name}: widgets que se dibujan en varias pantallas",
-      "addSharedLayer": "Añadir una capa compartida"
+      "addSharedLayer": "Añadir una capa compartida",
+      "deleteSharedLayer": "Eliminar {name} y sus widgets"
     },
     "layerMenu": {
       "moveToScreen": "Mover a la pantalla {screen}",
@@ -2849,7 +2897,7 @@
       "ownerIsWiderThanAPanel": "{owner} supera el ancho que puede tener un panel: un dibujo de matriz mide como máximo {side} de ancho.",
       "ownerOnAStripIsOneRow": "{owner} está en una tira, así que tiene una sola fila de luces de alto.",
       "labelCarriesASpriteWith": "{label} tiene un sprite sin ID.",
-      "labelCarriesTwoSpritesNamed": "{label} tiene dos sprites llamados {id}.",
+      "labelCarriesTwoSpritesNamed": "{label} tiene dos sprites llamados «{id}».",
       "ownerNamesNoPaletteColours": "{owner} no indica ningún color de la paleta.",
       "ownerCarriesLengthPixelDigits": "Número de dígitos de píxel en {owner}: {length}; su geometría necesita {expected}.",
       "ownerCarriesDigitWhichIs": "{owner} contiene {digit}, que no es un dígito de píxel hexadecimal.",
@@ -2862,18 +2910,15 @@
       "labelIsRotatedByRotation": "{label} tiene un giro de {rotation_deg}°; solo 0, 90, 180 y 270 son cuartos de giro.",
       "labelDrivesLampsLampsOne": "{label} controla {lamps} luces; un dispositivo admite como máximo {mAXIMUM_LEDS_PER_OUTPUT}.",
       "theConfigurationDrivesTotalLamps": "La configuración controla {total} luces; una placa admite como máximo {mAXIMUM_LEDS_TOTAL}.",
-      "spriteId": "Sprite {id}",
-      "paletteColours": "colores de la paleta",
+      "spriteId": "Sprite «{id}»",
       "layerId": "Capa «{id}»",
       "deviceId": "Dispositivo «{id}»",
       "labelNamesPinPinBut": "{label} indica el pin {pin}, pero esta placa todavía no ofrece pines libres para LED.",
       "labelNamesPinPinThis": "{label} indica el pin {pin}; esta placa ofrece {join}.",
-      "twoDevicesShareTheId": "Dos dispositivos comparten el ID {id}; dale a cada uno el suyo."
+      "twoDevicesShareTheId": "Dos dispositivos comparten el ID «{id}»; dale a cada uno su propio ID."
     },
     "ledValues": {
-      "labelMustCarryItsWhat": "{label} debe llevar sus {what} como lista.",
-      "labelCarriesLengthWhatThe": "{label} lleva {length} {what}; el dispositivo admite {capacity}.",
-      "labelDrawsASpriteNamed": "{label} dibuja un sprite llamado {sprite}, que este dispositivo no tiene.",
+      "labelDrawsASpriteNamed": "{label} dibuja un sprite llamado «{sprite}», que este dispositivo no tiene.",
       "labelNamesFrameSpriteFrame": "{label} indica el fotograma {sprite_frame}, pero el sprite tiene {frames}.",
       "labelNamesPanelPixelsWhich": "{label} indica píxeles de panel, que solo tiene una matriz.",
       "labelCarriesLengthMaskDigits": "Número de dígitos de máscara en {label}: {length}; un panel de {width} por {height} necesita {expected}.",
@@ -2882,18 +2927,15 @@
       "labelCarriesASourceModifier": "{label} lleva un modificador de origen, que una capa LED no puede aplicar.",
       "labelIsATypeLayer": "{label} es una capa {type}, que necesita una matriz y no una tira LED.",
       "labelIsATypeLayer2": "{label} es una capa {type} y no lee telemetría, así que su origen quedaría sin leer.",
-      "labelIsATypeLayer3": "{label} es una capa {type} y necesita telemetría que representar.",
+      "labelIsATypeLayer3": "{label} es una capa {type}, que muestra un valor de telemetría: elige un campo de telemetría como su origen.",
       "labelNeedsAWatchedSource": "{label} necesita un origen vigilado para su condición de activación y sus reglas de color, y en otro caso no debe tener ninguno.",
       "labelSetsKeyToValue": "{label} asigna {value} a «{key}»; el dispositivo conoce {join}.",
-      "labelCarriesStrayAmongIts": "{label} lleva entre sus {what} un elemento que no es de ese tipo: {stray}.",
       "labelSetsKeyToSomething": "{label} asigna a «{key}» algo que no es un número.",
       "labelIsAGradientWhich": "{label} es una capa gradient, que necesita al menos dos puntos de color.",
       "labelIsAStepsLayer": "{label} es una capa steps, que necesita al menos un paso.",
       "labelIsAGaugeWith": "{label} es una capa gauge con un solo punto de color; no le pongas ninguno, o pon dos o más.",
       "labelIsATextLayer": "{label} es una capa de texto sin texto ni origen que mostrar.",
       "labelSelectsNoPixelsAt": "{label} no selecciona ningún píxel.",
-      "colourStops": "puntos de color",
-      "colourRules": "reglas de color",
       "labelSetsKeyToValueWhole": "{label} asigna {value} a «{key}»; el dispositivo lo lee como número entero.",
       "labelHasStepNumberBelow": "{label} tiene el paso {number} por debajo del anterior; los umbrales van en aumento.",
       "colourRuleOfLabelCompares": "La regla de color {number} de {label} compara con algo que no es un número.",
@@ -2917,7 +2959,8 @@
       "pathMustBeAnArray": "«{path}» debe ser una lista de widgets.",
       "hereMustBeAnObject": "«{here}» debe ser un objeto.",
       "hereTypeMustBeOne": "«{here}.type» debe ser uno de estos: {join}.",
-      "hereIsBytesBytesThe": "«{here}» ocupa {bytes} bytes; el dispositivo guarda como máximo {capacity}."
+      "hereIsBytesBytesThe": "«{here}» ocupa {bytes} bytes; el dispositivo guarda como máximo {capacity} bytes.",
+      "labelSetsKeyToValueNotText": "{label} asigna {value} a «{key}»; el dispositivo solo acepta texto ahí."
     },
     "structure": {
       "dashboardScreensMustBeAn": "«dashboard.screens» debe ser una lista de pantallas.",
@@ -2931,29 +2974,28 @@
       "aContainer": "Un contenedor",
       "containersAreNestedDepthDeep": "Hay contenedores anidados a {depth} niveles de profundidad; el dispositivo admite {maximum}.",
       "widgetIdSitsEntirelyOff": "El widget «{id}» queda totalmente fuera de la pantalla.",
-      "twoWidgetsShareTheId": "Dos widgets comparten el ID {id}; un dashboard solo puede tener uno de cada ID.",
-      "twoScreensShareTheId": "Dos pantallas comparten el ID {id}; un elemento táctil nombra una pantalla por su ID.",
+      "twoWidgetsShareTheId": "Dos widgets comparten el ID «{id}»; un dashboard solo puede tener uno de cada ID.",
+      "twoScreensShareTheId": "Dos pantallas comparten el ID «{id}»; un elemento táctil nombra una pantalla por su ID.",
       "widgetId": "Widget «{id}»",
       "theFirstScreenLeavesTheLoop": "La placa arranca en la primera pantalla, así que tiene que quedarse en el orden de deslizamiento."
     },
     "transforms": {
       "whatOfLabelIsA": "{what} de {label} es una conversión de tiempo sin formato; el dispositivo necesita uno de estos: «duration_ms», «compact_duration_ms», «clock_ms», «compact_clock_ms», «split_ms», «hours_minutes_ms», «minutes_ms», «seconds_ms», «lap_ms», «signed_duration_ms» o «signed_digits_ms».",
-      "whatOfLabelTimesBinding": "{what} de {label} trata como tiempo «{binding}», que el dispositivo lleva como {type}; un {_ms} es un número entero de milisegundos {counted}.",
       "whatOfLabelPutsA": "{what} de {label} aplica una conversión numérica a «{binding}», que es verdadero o falso y no tiene nada que escalar.",
       "whatOfLabelAsksFor": "{what} de {label} pide {decimals} decimales; el dispositivo escribe como máximo {mAXIMUM_TRANSFORM_DECIMALS}.",
       "whatOfLabelScalesBinding": "{what} de {label} escala «{binding}» por algo que no es un número finito.",
-      "aSigned": "con signo",
-      "anUnsigned": "sin signo",
       "significantOutOfRange": "{what} de {label} conserva {significant} cifras; el dispositivo conserva de 0 a 9.",
       "unitIsNotAUnitsField": "{what} de {label} sigue «{unit}», que no es un campo de unidades.",
-      "unitDoesNotFit": "{what} de {label} sigue «{unit}»: solo puede hacerlo un formato numérico de un campo en esa unidad, y «{binding}» no lo es."
+      "unitDoesNotFit": "{what} de {label} sigue «{unit}»: solo puede hacerlo un formato numérico de un campo en esa unidad, y «{binding}» no lo es.",
+      "timesSigned": "{what} de {label} muestra «{binding}» como «{format}», que necesita un número entero de milisegundos con signo, pero este campo de telemetría es de tipo {type}.",
+      "timesUnsigned": "{what} de {label} muestra «{binding}» como «{format}», que necesita un número entero de milisegundos que nunca sea negativo, pero este campo de telemetría es de tipo {type}."
     },
     "labels": {
       "tooManySets": "El documento tiene {length} conjuntos de palabras para campos codificados; la placa guarda como máximo {count}.",
       "badLabelSet": "Las palabras de «{field}» no pueden ir a la placa: el campo debe enviar números enteros, tiene un conjunto, y el conjunto tiene como máximo {count} códigos distintos con una palabra de hasta 15 bytes cada uno."
     },
     "transport": {
-      "telemetryTransportIdIsId": "«telemetry_transport.id» es {id}; el dispositivo conoce {join}.",
+      "telemetryTransportIdIsId": "«telemetry_transport.id» es «{id}»; el dispositivo conoce {join}.",
       "thisBoardHasNoNative": "Esta placa no tiene puerto USB nativo; la telemetría tiene que ir por su UART.",
       "thisBoardHasNoUart": "Esta placa no tiene UART para la telemetría; se comunica por su puerto USB nativo.",
       "theUartRunsAtBaudrate": "El UART funciona a {baudRate} bits por segundo; el dispositivo acepta de {mINIMUM_BAUD_RATE} a {mAXIMUM_BAUD_RATE}.",
@@ -2977,7 +3019,7 @@
       "labelIsASlotWith2": "{label} es un slot sin páginas.",
       "labelHasLengthPagesThe": "{label} tiene {length} páginas; el dispositivo admite {mAXIMUM_SLOT_PAGES}.",
       "labelHasNoPageIn": "{label} no tiene ninguna página siempre en el ciclo, así que nada volvería a mostrar una después de un evento.",
-      "whereStaysUpForDuration": "{where} se queda visible {duration} ms; el dispositivo mantiene una página visible {mAXIMUM_HOLD_MS} como máximo.",
+      "whereStaysUpForDuration": "{where} se queda visible {duration} ms; el dispositivo mantiene una página visible {maximum} ms como máximo.",
       "whereHasNoTriggerSo": "{where} no tiene disparador, así que su telemetría, sus reglas y su duración nunca se leerían.",
       "whereLoopsWhileNeedsRules": "{where} queda en el ciclo solo mientras se cumpla una regla, así que necesita telemetría, al menos una regla y ninguna duración.",
       "whereLoopsWhileOutOfLoop": "{where} sale del ciclo por una regla, así que debe estar en el ciclo y no tener disparador.",
@@ -3025,14 +3067,19 @@
       "labelHasSegmentNumberOutside": "{label} tiene el segmento {number} fuera de 0 a 1; un umbral es una fracción del rango, no un valor en bruto.",
       "labelSetsPathToValue": "{label} asigna {value} a «{path}»; un color se escribe «#RRGGBB».",
       "theFollowSpeed": "La velocidad de seguimiento",
-      "labelZoomsOutBackwards": "{label} aleja la vista, pero su velocidad máxima no supera la de inicio."
+      "labelZoomsOutBackwards": "{label} aleja la vista, pero su velocidad máxima no supera la de inicio.",
+      "whatOfLabelReadsNameNotText": "{what} de {label} lee «{name}», que no es un campo de texto; una fila de tabla lee un campo de texto empaquetado."
     },
     "configuration": {
       "theConfigurationCouldNotBe": "No se pudo leer la configuración{detail}.",
       "configurationMustBeAJson": "La configuración debe ser un objeto JSON.",
       "configurationMustTargetASupported": "La configuración debe ser para una placa compatible.",
       "theValueAtPathIs": "El valor de «{path}» es {value}; la placa acepta de −{maximum} a {maximum}.",
-      "documentExceedsDeviceLimit": "La configuración «{document}» supera el límite de {limit} bytes del dispositivo."
+      "exceedsDeviceLimit": {
+        "dashboard": "La configuración del dashboard supera el límite de {limit} bytes del dispositivo.",
+        "modules": "La configuración de los módulos supera el límite de {limit} bytes del dispositivo.",
+        "protocol": "La configuración del protocolo supera el límite de {limit} bytes del dispositivo."
+      }
     },
     "controls": {
       "thePcButtons": "Los botones del PC",
@@ -3060,12 +3107,89 @@
       "mustBeAnArray": "«dashboard.shared_layers» debe ser una lista de capas compartidas.",
       "tooMany": "Un dashboard tiene como máximo {maximum} capas compartidas; este tiene {length}.",
       "needsId": "La capa compartida {number} necesita un nombre.",
-      "duplicateId": "Dos capas compartidas tienen el mismo nombre {id}.",
-      "idIsScreen": "La capa compartida {id} tiene el nombre de una pantalla. Dale otro nombre.",
+      "duplicateId": "Dos capas compartidas tienen el mismo nombre «{id}».",
+      "idIsScreen": "La capa compartida «{id}» tiene el nombre de una pantalla. Dale otro nombre.",
       "noScreens": "La capa compartida {id} no se muestra en ninguna pantalla.",
       "unknownScreen": "La capa compartida {id} nombra la pantalla «{screen}», que este dashboard no tiene.",
       "screenTwice": "La capa compartida {id} nombra la pantalla «{screen}» dos veces.",
       "offsetOffDisplay": "En la pantalla «{screen}» la capa compartida {id} sale de la pantalla física. Usa un número entero menor que la pantalla."
+    },
+    "lists": {
+      "actions": {
+        "notAList": "{label}: las acciones deben ser una lista.",
+        "stray": "{label}: {stray} entre las acciones no es una acción.",
+        "tooMany": "{label}: demasiadas acciones ({length}); el dispositivo admite como máximo {capacity}."
+      },
+      "buttons": {
+        "notAList": "{label}: los botones deben ser una lista.",
+        "stray": "{label}: {stray} entre los botones no es un botón.",
+        "tooMany": "{label}: demasiados botones ({length}); el dispositivo admite como máximo {capacity}."
+      },
+      "colourRules": {
+        "notAList": "{label}: las reglas de color deben ser una lista.",
+        "stray": "{label}: {stray} entre las reglas de color no es una regla de color.",
+        "tooMany": "{label}: demasiadas reglas de color ({length}); el dispositivo admite como máximo {capacity}."
+      },
+      "colourStops": {
+        "notAList": "{label}: los puntos de color deben ser una lista.",
+        "stray": "{label}: {stray} entre los puntos de color no es un punto de color.",
+        "tooMany": "{label}: demasiados puntos de color ({length}); el dispositivo admite como máximo {capacity}."
+      },
+      "conditions": {
+        "notAList": "{label}: las condiciones deben ser una lista.",
+        "stray": "{label}: {stray} entre las condiciones no es una condición.",
+        "tooMany": "{label}: demasiadas condiciones ({length}); el dispositivo admite como máximo {capacity}."
+      },
+      "layers": {
+        "notAList": "{label}: las capas deben ser una lista.",
+        "stray": "{label}: {stray} entre las capas no es una capa.",
+        "tooMany": "{label}: demasiadas capas ({length}); el dispositivo admite como máximo {capacity}."
+      },
+      "paletteColours": {
+        "notAList": "{label}: los colores de la paleta deben ser una lista.",
+        "stray": "{label}: {stray} entre los colores de la paleta no es un color de la paleta.",
+        "tooMany": "{label}: demasiados colores de la paleta ({length}); el dispositivo admite como máximo {capacity}."
+      },
+      "parts": {
+        "notAList": "{label}: las partes deben ser una lista.",
+        "stray": "{label}: {stray} entre las partes no es una parte.",
+        "tooMany": "{label}: demasiadas partes ({length}); el dispositivo admite como máximo {capacity}."
+      },
+      "rules": {
+        "notAList": "{label}: las reglas deben ser una lista.",
+        "stray": "{label}: {stray} entre las reglas no es una regla.",
+        "tooMany": "{label}: demasiadas reglas ({length}); el dispositivo admite como máximo {capacity}."
+      },
+      "runs": {
+        "notAList": "{label}: los tramos deben ser una lista.",
+        "stray": "{label}: {stray} entre los tramos no es un tramo.",
+        "tooMany": "{label}: demasiados tramos ({length}); el dispositivo admite como máximo {capacity}."
+      },
+      "sources": {
+        "notAList": "{label}: los orígenes deben ser una lista.",
+        "stray": "{label}: {stray} entre los orígenes no es un origen.",
+        "tooMany": "{label}: demasiados orígenes ({length}); el dispositivo admite como máximo {capacity}."
+      },
+      "sprites": {
+        "notAList": "{label}: los sprites deben ser una lista.",
+        "stray": "{label}: {stray} entre los sprites no es un sprite.",
+        "tooMany": "{label}: demasiados sprites ({length}); el dispositivo admite como máximo {capacity}."
+      },
+      "steps": {
+        "notAList": "{label}: los pasos deben ser una lista.",
+        "stray": "{label}: {stray} entre los pasos no es un paso.",
+        "tooMany": "{label}: demasiados pasos ({length}); el dispositivo admite como máximo {capacity}."
+      },
+      "switchPositions": {
+        "notAList": "{label}: las posiciones del selector deben ser una lista.",
+        "stray": "{label}: {stray} entre las posiciones del selector no es una posición del selector.",
+        "tooMany": "{label}: demasiadas posiciones del selector ({length}); el dispositivo admite como máximo {capacity}."
+      },
+      "field": {
+        "notAList": "{label}: «{key}» debe ser una lista.",
+        "stray": "{label}: {stray} en «{key}» no es una entrada válida.",
+        "tooMany": "{label}: demasiadas entradas en «{key}» ({length}); el dispositivo admite como máximo {capacity}."
+      }
     }
   },
   "misc": {
@@ -3263,7 +3387,8 @@
       "system": "Sistema ({language})",
       "machineTranslated": "Esta traducción se hizo con ayuda de IA. Si ves un error, escríbenos: los datos de contacto están más abajo.",
       "restartToApply": "El nuevo idioma se aplica cuando Pitrig se reinicia.",
-      "restartNow": "Reiniciar ahora"
+      "restartNow": "Reiniciar ahora",
+      "unloaded": "No se pudo cargar el texto en {language}, así que Pitrig muestra inglés. Reinstala Pitrig para repararlo o elige otro idioma."
     }
   },
   "contact": {
@@ -3460,7 +3585,6 @@
       "website": "Sitio web",
       "guides": "Guías",
       "sourceCode": "Código fuente",
-      "reportProblem": "Informar de un problema",
       "contact": "CONTACTO",
       "contactText": "Una pregunta, una placa que no arranca o una idea llegan directamente al desarrollador.",
       "contactForm": "Formulario de contacto",
@@ -3489,6 +3613,11 @@
       "ledsBrighter": "LED más brillantes",
       "ledsDimmer": "LED más tenues",
       "ledsToggle": "Encender/apagar LED"
+    },
+    "report": {
+      "includePlugin": "Plugin, SimHub y PC",
+      "includeCar": "Auto y circuito",
+      "includeMessages": "Mensajes recientes del plugin"
     }
   },
   "templateSettings": {
@@ -3626,5 +3755,56 @@
       "title": "No se pudo conservar el borrador",
       "detail": "Guárdalo en un archivo antes de cerrar la ventana."
     }
+  },
+  "report": {
+    "title": "Informar de un problema",
+    "intro": "Describe qué salió mal y envíalo al desarrollador. También puedes escribir en Discord o abrir un issue en GitHub.",
+    "discord": "Discord",
+    "github": "GitHub Issues",
+    "privacy": "Qué contiene un informe y cuánto tiempo se guarda",
+    "reason": "Tema",
+    "reasons": {
+      "connection": "Conexión con la placa",
+      "dashboard": "Dashboard",
+      "gameData": "Datos del juego",
+      "update": "Actualización o instalación",
+      "configurator": "Configurador",
+      "plugin": "Plugin de SimHub",
+      "modules": "Botones, luces y módulos",
+      "idea": "Una idea",
+      "other": "Otra cosa"
+    },
+    "game": "Juego",
+    "noGame": "No es sobre un juego",
+    "otherGame": "Otro juego",
+    "description": "Qué pasó",
+    "descriptionHint": "Qué hiciste, qué esperabas y qué viste en su lugar.",
+    "steps": "Cómo repetirlo (opcional)",
+    "stepsHint": "Los pasos, uno por línea.",
+    "contact": "Cómo contactarte (opcional)",
+    "contactHint": "Una dirección de correo o un nombre de Discord, si quieres una respuesta.",
+    "include": "Enviar con el informe",
+    "includeBoard": "Placa y conexión",
+    "showSent": "Mostrar lo que se envía",
+    "hideSent": "Ocultar lo que se envía",
+    "send": "Enviar",
+    "sending": "Enviando…",
+    "copy": "Copiar informe",
+    "copied": "Copiado",
+    "copyFailed": "No se pudo copiar el informe. Inténtalo de nuevo.",
+    "cancel": "Cancelar",
+    "close": "Cerrar",
+    "sent": "Se envió el informe {code}. ¡Gracias! Indica este número si escribes sobre ello en Discord o GitHub.",
+    "failed": "No se pudo enviar el informe. Tu texto se conserva: inténtalo más tarde, o copia el informe y publícalo en Discord o GitHub.",
+    "rateLimited": "Llegaron demasiados informes desde esta red en la última hora. Inténtalo más tarde, o copia el informe.",
+    "tooLarge": "El informe es demasiado grande. Desactiva la captura o la configuración e inténtalo de nuevo.",
+    "notOfficial": "Esta compilación de Pitrig no envía informes. Copia el informe y publícalo en Discord o GitHub."
+  },
+  "reportDialog": {
+    "includeApp": "Configurador y PC",
+    "includeConfiguration": "La configuración abierta",
+    "includeErrors": "Errores y avisos recientes",
+    "includePicture": "Captura de la ventana del configurador",
+    "noBoard": "No hay ninguna placa conectada."
   }
 }

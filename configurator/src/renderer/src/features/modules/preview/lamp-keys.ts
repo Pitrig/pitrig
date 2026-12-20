@@ -1,4 +1,4 @@
-export interface LampPlace {
+interface LampPlace {
   lamp: number
   left: number
   top: number

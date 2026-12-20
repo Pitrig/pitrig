@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react'
 
-import { useDeviceStore } from '@/features/device/device-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 
-export interface GestureEdit {
+interface GestureEdit {
   startEdit: () => void
   finishEdit: () => void
 }
@@ -10,7 +10,7 @@ export interface GestureEdit {
 function closeEdit(editing: { current: boolean }): void {
   if (!editing.current) return
   editing.current = false
-  useDeviceStore.getState().endEdit()
+  useDraftStore.getState().endEdit()
 }
 
 export function useGestureEdit(abort: () => boolean): GestureEdit {
@@ -23,7 +23,7 @@ export function useGestureEdit(abort: () => boolean): GestureEdit {
   const startEdit = (): void => {
     if (editing.current) return
     editing.current = true
-    useDeviceStore.getState().beginEdit()
+    useDraftStore.getState().beginEdit()
   }
 
   const finishEdit = (): void => closeEdit(editing)

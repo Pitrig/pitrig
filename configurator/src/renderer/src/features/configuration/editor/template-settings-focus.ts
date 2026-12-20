@@ -8,7 +8,7 @@ import {
   setFirstPage,
   withFirstPages
 } from '@shared/template-settings'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 import { updateChoice } from './template-settings-edits'
 import { focusKey, useTemplateSettingsStore, type ChoiceFocus } from './template-settings'
 
@@ -20,13 +20,11 @@ function show(
   history: { past: DeviceConfiguration[]; future: DeviceConfiguration[] }
 ): void {
   applying = true
-  useDeviceStore.setState({
+  useDraftStore.getState().restoreHistory({
     draft,
-    hasLocalDraft: true,
     past: history.past,
     future: history.future,
-    editDepth: 0,
-    editRecorded: false
+    local: true
   })
   applying = false
 }
@@ -44,7 +42,7 @@ function currentChoicePatches(): TemplatePatch[] {
 export function recordNow(): void {
   scheduled = false
   const { focus, base } = useTemplateSettingsStore.getState()
-  const draft = useDeviceStore.getState().draft
+  const draft = useDraftStore.getState().draft
   if (!focus || !base || !draft) return
   const kept = currentChoicePatches().filter((patch) => patch.first_loop_page !== undefined)
   const diff = diffAgainstBase(withFirstPages(base, kept), draft)
@@ -67,7 +65,7 @@ export function focusChoice(next: ChoiceFocus | undefined): void {
   recordNow()
   const settings = useTemplateSettingsStore.getState()
   if (focusKey(settings.focus) === focusKey(next)) return
-  const device = useDeviceStore.getState()
+  const device = useDraftStore.getState()
   const base = settings.focus ? settings.base : device.draft
   if (!base) return
   const histories = {
@@ -99,7 +97,7 @@ export function setStartPage(slot: string, page: number | undefined): void {
 export function dashboardForSave(): DeviceConfiguration | undefined {
   recordNow()
   const { focus, base } = useTemplateSettingsStore.getState()
-  return focus ? base : useDeviceStore.getState().draft
+  return focus ? base : useDraftStore.getState().draft
 }
 
 function schedule(): void {
@@ -108,7 +106,7 @@ function schedule(): void {
   requestAnimationFrame(recordNow)
 }
 
-useDeviceStore.subscribe((state, previous) => {
+useDraftStore.subscribe((state, previous) => {
   if (applying || state.draft === previous.draft) return
   if (useTemplateSettingsStore.getState().focus) schedule()
 })

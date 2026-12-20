@@ -79,6 +79,8 @@ firmware/
 ├── platform/      Platform-specific support
 ├── utils/         Generic utilities
 ├── main/          ESP-IDF application entry point
+├── debug/         Diagnostics compiled only into debug builds
+├── tests/         The configuration code built for the computer, for the tests
 ├── cmake/         Build helpers that apply the pinned vendor patches
 └── patches/       Version-pinned patches to managed components
 ```
@@ -94,16 +96,22 @@ What each directory holds:
   `pitrig_boot.cpp` (the configuration-memory reservation, the stored-document
   load and its report, and opening the asset storages) and `module_manager`
   (compile-time descriptors with function pointers and explicit contexts; no
-  allocation, no name lookup). It reaches no LVGL header:
-  the dashboard is opaque to it through `dashboard_composition::instance()`.
-- `interfaces/` — `display` and `input` in one component, `transport` in its own.
+  allocation, no name lookup). It reaches no LVGL header and no `esp_lcd` header:
+  the dashboard is opaque to it through `dashboard_composition::instance()`, the
+  display through `display::Handle`.
+- `interfaces/` — `display_driver`, `input_driver`, `led_driver` and `transport`, one
+  component each, so a user takes only the ESP-IDF parts its contract needs. The
+  `esp_lcd` types live in `display_driver_configuration.hpp` and
+  `input_driver_configuration.hpp`, which only drivers and the components read.
 - `components/` — `display`, `input`, `keys`, `led`. They depend on interfaces, never on
   a concrete driver and never on a service, so `led` knows nothing of the
-  configuration contract and the module translates for it.
+  configuration contract and the module translates for it. `input` takes the
+  display's handle from `display`.
 - `drivers/` — `t_display_s3`, `guition_esp32_4848s040`, `guition_jc1060p470c`,
   `touch/gt911`, `transport/uart`, `transport/usb_cdc` (the whole native USB
   device: a composite CDC serial port and an HID gamepad, ADR 0029),
-  `transport/usb_serial_jtag` (an opt-in P4 fallback link, ADR 0029),
+  `transport/usb_serial_jtag` (an opt-in P4 fallback link, ADR 0029) with
+  `transport/esp_driver_usb_serial_jtag` (ESP-IDF's driver under it, patched for that link),
   `transport/transport_common` (the read counters every link shares and the
   console-port log silencing) and `led/ws2812_rmt`, which drives one RMT
   transmit channel per output — why four outputs is the ceiling on both chips.
@@ -120,7 +128,7 @@ What each directory holds:
   resolver, a service so that a module may depend on it (ADR 0030) — and
   `value_smoothing`, the per-field followers of ADR 0033.
 - `platform/` — `board_registry`, `communication`, `dashboard` (LVGL `widgets`
-  over a shared `frame`, plus `conditions`, `fonts`, `images`, `layout`,
+  over a shared `frame`, plus `fonts`, `images`, `layout`,
   `navigation`, `slots`, `value_text`, `memory` — the allocator that puts every
   LVGL allocation in external RAM — `utilities` and the embedded boot-splash
   `assets`), `dashboard_composition`, `display_color` — a driver's measured
@@ -128,7 +136,8 @@ What each directory holds:
   `module_composition`, `nvs_config_storage`, `partition_asset_storage`,
   `telemetry_transport`, `external_memory`.
 - `utils/` — `binary`, `pitrig_config` (the Kconfig surface and the `PITRIG_*`
-  feature aliases, here because every layer reads it), `transformers/number_transform`,
+  feature aliases, here because every layer reads it), `static_mutex` (the static
+  FreeRTOS mutex services and modules lock with), `transformers/number_transform`,
   `transformers/text_writer`, `transformers/time_transform`.
 - `debug/` — `performance`, `diagnostics_command`, `overlays`, `instrumentation`;
   each registers empty `SRCS` and `INCLUDE_DIRS` unless `CONFIG_PITRIG_DEBUG`,
@@ -148,32 +157,41 @@ platform composition ----> core/module_manager
 platform composition ----> modules
 platform composition ----> components
 platform composition ----> services
+platform composition ----> interfaces   (driver descriptors, links, LED outputs)
 board registry -----------> drivers
 transport composition ----> transport drivers
 modules ------------------> services and components
-modules ------------------> interfaces   (rgb_leds: the LED chip type only)
+modules ------------------> interfaces   (rgb_leds: the LED chip type only, through led)
 components ---------------> interfaces <--------------- drivers
-components / drivers -----> services   (diagnostics instrumentation only)
 services -----------------> interfaces (transport-facing control services)
+
+core, services, platform,
+modules, components, drivers -----> debug   (empty unless CONFIG_PITRIG_DEBUG)
+debug ----------------------------> services and platform/dashboard
 ```
 
 Dependencies must not point from interfaces or components to a concrete hardware driver.
 
-The last two edges are narrow and deliberate. The display component and the
-transport drivers depend on `debug/instrumentation` so they can report frame and
-transport instrumentation; that component lives in `firmware/debug/` and
-registers with no sources and no include directories unless
-`CONFIG_PITRIG_DEBUG`, so the dependency compiles away entirely (ADR 0028). The
-control services that answer over the serial link — configuration control, the
-shared asset upload engine, and the font and image asset controls over it —
-depend on the `transport` interface because they answer over it; they depend on
-no concrete driver. The debug-only performance
-overlay reads transport counters and so gives the dashboard the same interface
-edge.
+The platform edge to interfaces is the board registry's driver descriptors, the
+links the communication and telemetry transport compositions drive through
+`ITransport`, the LED outputs the module composition opens, and the colour
+profile `display_color` reads from the display driver. The control services that
+answer over the serial link — configuration control and the shared asset upload
+engine — depend on the `transport` interface because they answer over it; they
+depend on no concrete driver.
 
-Logging follows the layer boundary: drivers log through ESP-IDF's `ESP_LOGx`
-directly, and everything above the driver layer goes through the logger service
-(ADR 0001), whose backend is selected at compile time.
+The debug edges are narrow and deliberate. Every `debug/` component registers
+with no sources and no include directories unless `CONFIG_PITRIG_DEBUG`, so
+these dependencies compile away entirely (ADR 0028): the display component and
+the transport drivers report frame and transport counters through
+`debug/instrumentation`, the core, the control services, the dashboard and the
+modules record into `debug/performance`, configuration control answers `DIAG`
+through `debug/diagnostics_command`, and the dashboard composition lays
+`debug/overlays` over its screens.
+
+Logging follows the layer boundary: drivers and components log through
+ESP-IDF's `ESP_LOGx` directly, and everything above them goes through the
+logger service (ADR 0001), whose backend is selected at compile time.
 
 ---
 
@@ -226,8 +244,9 @@ boot guard → configuration → link + control protocol → display → assets 
 composition → complete
 ```
 
-The names are the `boot_guard::Phase` enum, and are what `INFO` reports as
-`last_phase`. The serial link comes up before the display and before anything
+`INFO` reports the last phase a boot reached as `last_phase`, one of the
+`boot_guard::Phase` values `none`, `configuration`, `link`, `display`, `assets`,
+`composition` and `complete`. The serial link comes up before the display and before anything
 is composed, so everything a board can be repaired with sits ahead of everything
 a board can be broken by; only the configuration stays ahead of it, because the
 `protocol` document chooses the port, the pins and the baud rate. Starting a link
@@ -239,21 +258,27 @@ is contained on the boot after it: `boot_guard` counts crashes and watchdog rese
 memory, and three in a row put the next boot on the recovery surface — the
 transport, the `@PR:` control protocol and firmware upload, nothing else — until
 a host writes or erases a document. The task watchdog resets rather than prints
-and watches only the tasks that feed it: each link's read task and the render
-trigger, which takes the LVGL lock every round.
+and watches only the tasks that feed it, marked in the task table under
+[Scheduling](#scheduling).
 
 A board whose display is sold with more than one panel picks it before the
 configuration loads, because the colour profile belongs to the panel. With no
 panel confirmed, the board lays a screen check over the dashboard after
 composition and restarts into the next panel until one is held or ten tries
-end, waiting while a host writes or uploads (ADR 0048). A second board record
-turns the picture 180°; the display and touch drivers apply it as they start.
+end, waiting while a host writes or uploads (ADR 0048, panel variants). A second
+board record turns the picture 180°; the display and touch drivers apply it as
+they start.
 
 The bounded Module Manager stores compile-time descriptors with function
 pointers and explicit contexts; a module composition registers the available
 implementations, configuration selects which are enabled, and a separate
 dashboard composition owns the LVGL views and binds them to module and
 telemetry readers. The manager performs no allocation or name-based lookup.
+The core hands the module composition what the modules use once, as
+`module_composition::Services`, and holds no rule about any one module: an
+apply calls `apply_modules`, or `before_dashboard` and `after_dashboard` around
+the dashboard's rebuild, and those decide what restarts;
+`dashboard_composition::rebinds_all` decides whether the dashboard rebuilds.
 
 ---
 
@@ -261,13 +286,16 @@ telemetry readers. The manager performs no allocation or name-based lookup.
 
 Components expose reusable hardware capabilities to the core and modules.
 
-Three exist:
+Four exist:
 
 - Display
 - Touch Input
+- Keys
 - LED
 
-Buttons and encoders are still owed. The LED component owns the lamp buffer, the
+Encoders are still owed. The LED driver owns the bytes it sends, one
+buffer per open output that it sizes and places for its channel. The LED component
+owns the lamp buffer, the
 colour order each chip family reads, the gamma table, the brightness scaling and
 the current clamp, the mapping from a matrix cell to its place in the chain, and
 the four compiled bitmap faces a matrix draws text with. Gamma and brightness are
@@ -309,6 +337,9 @@ the telemetry state service keeps. `controls` samples `input.buttons`,
 into screen and page commands through `controls::DashboardTarget`, which the
 dashboard composition drains on an LVGL timer, into backlight steps and into
 `LedControl` events ([ADR 0038](adr/0038-pc-buttons-drive-the-board.md)).
+A module task is created on the module's first start and kept: a restart parks
+and wakes it rather than deleting it and allocates nothing unless the LED
+frames must grow ([ADR 0008](adr/0008-instance-owned-module-state.md)).
 
 Modules communicate through platform services rather than directly with each other whenever possible.
 
@@ -326,8 +357,9 @@ configuration and LVGL presentation state.
 
 The dashboard composes up to four screens, whose shape widgets may hold widgets
 of their own: a container is one LVGL object, so the widgets inside it are placed
-relative to its box — and drawn even where they overhang it, which costs an
-explicit overflow flag and a measured extra draw size. A slot widget is an area
+relative to its box and clipped to it, unless `clip_children: false` draws them
+where they overhang it, which costs an explicit overflow flag and a measured
+extra draw size. A slot widget is an area
 that switches what it shows: it draws nothing, holds pages of widgets sharing its
 box, and shows one of them — cycled by a tap, or raised over that loop for a
 bounded time by a telemetry trigger
@@ -337,8 +369,8 @@ the tap targets that navigate all live in one navigation controller
 the composition makes only the authored tap targets clickable, so no widget type
 knows about input. The dashboard uses no LVGL theme: every object it creates
 sets what it draws explicitly, so the build selects no theme and compiles only
-the five LVGL classes the widgets are made of (`lv_obj`, `lv_label`,
-`lv_image`, `lv_line`, `lv_arc`). Stateful modifiers, including Lap
+the six LVGL classes the dashboard creates (`lv_obj`, `lv_label`, `lv_image`,
+`lv_arc`, `lv_canvas` for the track map and `lv_line` for the panel check). Stateful modifiers, including Lap
 Timer, are implemented by modules and hidden behind the pipeline callback. Pure
 transforms live under `utils/transformers` and do not depend on dashboard or LVGL.
 Widgets do not know protocol identifiers or telemetry field names and do not
@@ -381,54 +413,27 @@ Services must remain focused and must not contain hardware-specific application 
 
 The font asset service owns the bounded, platform-independent single-package
 lifecycle. Its ESP partition adapter lives under `platform/`, while dashboard
-code owns the LVGL-specific runtime font registry. This keeps raw flash access
-and UI-framework integration out of the service. See
-[Font asset storage](font-assets.md) for the persisted format and update rules.
-The separate font asset control service owns the bounded serial upload session
-and delegates erase, write, validation, and commit operations to the asset
-service from a static worker task. The configuration router only switches the
-shared transport between normal line routing and the active binary session.
+code owns the LVGL-specific runtime font registry, so raw flash access and
+UI-framework integration stay out of the service. Images follow the same shape
+with their own package format and LVGL image descriptors; the configurator
+converts them to the layout the display draws, so the device holds no decoder.
+The two kinds share the `asset_storage` contract, the
+`platform/partition_asset_storage` adapter, the package header in
+`services/asset_package` and one `binary_session` claim, so the router never
+branches on what a font or an image is and a second concurrent upload is
+refused instead of raced.
 
-Uploaded images follow the same shape with a different package format: an image
-asset service over its own partition and dashboard code owning the LVGL image
-descriptors. The two kinds share the `asset_storage` contract, the
-`platform/partition_asset_storage` adapter, and one `binary_session` claim: each
-kind registers a command prefix and two callbacks, so the router never branches
-on what a font or an image is, and a second concurrent upload is refused instead
-of raced.
-
-They also share the upload engine itself. A package arrives the same way
-whatever it contains — the same `SCF1` framing, the same stop-and-wait sequence
-and CRC, the same inactivity timeout, the same worker task and claim — so that
-state machine lives once in `services/asset_control`. A kind supplies only its
-protocol tag (`FONT`, `IMAGE`, `FW`), its task identity, and two things the
-engine cannot know: how to drive its service, and what its `INFO` reply says
-about an installed package. Those arrive as plain data — a `Traits` value and an
-`Operations` table of function pointers — rather than as a template, so the
-binary carries one copy of the machine and `font_asset_control` and
-`image_asset_control` are ~90 lines each.
-
-Firmware is the third kind on that engine. `services/firmware_update` receives
-an uploaded application image into the inactive OTA slot, streaming it through
-`esp_ota_write` rather than through `asset_storage` — nothing maps a firmware
-image, so the storage contract under the other two has nothing to offer it. It
-is also one component rather than a service and a wrapper over it: fonts and
-images split that way because the dashboard reads faces and bitmaps, and nothing
-reads a firmware image at runtime. See
-[Firmware updates over serial](ota.md) and
-[ADR 0022](adr/0022-over-the-air-firmware-updates.md).
-
-The package format under that engine is shared the same way. Both kinds write
-the same 32-byte header and commit it identically — payload first, header last,
-read back what was stored, reboot before the new package is used — so
-`services/asset_package` owns that header, its validation and the update status
-and error types. Each kind keeps only what genuinely differs: its magic and
-version, its manifest entry decoder, and its catalog. A font face describes
-itself and a bitmap does not, which is why an image entry carries geometry and a
-font entry does not. Images are
-converted by the configurator to the layout and size the display draws; the
-device holds no decoder. See [Image asset storage](image-assets.md) and
-[ADR 0018](adr/0018-uploaded-image-assets.md).
+Fonts, images and firmware also share one upload engine, `services/asset_control`,
+and its one worker task, the `asset_control::Worker` the communication
+composition owns. A kind gives it plain data — a protocol tag, a `Traits` value
+and an `Operations` table of function pointers — rather than a template, so the
+binary carries one copy of the state machine. `services/firmware_update` streams
+its image into the inactive OTA slot through `esp_ota_write` rather than through
+`asset_storage`, since nothing maps a firmware image at runtime. The protocol
+and the formats are in [Font asset storage](font-assets.md);
+[Image asset storage](image-assets.md), [Firmware updates over serial](ota.md),
+[ADR 0018](adr/0018-uploaded-image-assets.md) and
+[ADR 0022](adr/0022-over-the-air-firmware-updates.md) give what differs per kind.
 
 The desktop configurator edits dashboard widgets in the logical display
 coordinate space: the canvas and the inspector both mutate one sparse draft, editor state such as the screen being edited is not a
@@ -449,12 +454,9 @@ JC1060P470C driver drives its pin low for the time before dimming starts, since
 LEDC takes the pin over the GPIO matrix. Keeping the ESP32-P4 MIPI-DSI display
 interrupts cache-safe during flash writes is a build measure rather than driver
 code: `CONFIG_LCD_DSI_ISR_CACHE_SAFE` in the P4 defaults, plus the first of the
-version-pinned `esp_lvgl_port` patches under `firmware/patches/` — a stack of
-ten, one concern each, that `firmware/cmake/` applies in order — so the port's
-flush callback honours it. One further pinned patch keeps LVGL 9.6.0's PPA
-backend from handing the accelerator fills too small to outrun the processor.
-A second, applied on every board, makes the software renderer draw circles,
-rings and arcs faster without changing a pixel (ADR 0026). The board's
+version-pinned `esp_lvgl_port` patches so the port's flush callback honours it.
+The vendored patch stack, LVGL's and ESP-IDF's included, is listed in
+[`.claude/rules/firmware.md`](../.claude/rules/firmware.md#vendored-patches). The board's
 own defaults keep its High-Speed USB port in slave/IRQ mode rather than DMA:
 ESP32-P4 rev 1.x can hand the TinyUSB DWC2
 driver an invalid EP0 setup-packet DMA address, and enumeration fails.
@@ -469,7 +471,9 @@ What exists:
   device, which on a board that has one enumerates as a composite CDC serial
   port plus an HID gamepad
 
-Drivers implement interfaces used by components.
+Drivers implement interfaces used by components. A display or input driver
+descriptor carries a context, the driver's one static state, which each of its
+callbacks receives, as module descriptors do.
 
 Drivers should not contain application logic.
 
@@ -497,21 +501,20 @@ The communication protocol should be isolated from business logic.
 Changing the transport should not require rewriting modules.
 
 The communication composition owns the configuration control endpoint, the
-font and image asset control endpoints and the binary-session claim they share,
-the line/binary router, and the concrete telemetry protocol. A dedicated
+firmware update, font and image asset control endpoints with the binary-session
+claim and the one `asset_control::Worker` they share, the line/binary router, and the concrete telemetry protocol. A dedicated
 platform composition owns and configures the concrete transport adapters
 supported by the selected board. The core receives only `ITransport` and uses
 no UART, USB CDC, ESP-IDF UART type, SimHub identifier, or protocol class; it
 owns the transport composition by value, so its translation units compile
-against those adapters' headers without naming anything in them.
+against those adapters' headers without naming anything in them. The
+composition holds one slot for the transports the build compiles and fills it
+at startup from the board's `uart_supported` and `native_usb_cdc_supported` and
+the configured link; what the core asks of the link later, such as silencing
+logs at the end of startup, goes through `ITransport`.
 
-Possible transports include:
-
-- USB Serial
-- WebSocket
-- BLE
-- Wi-Fi
-- Future protocols
+The transports are USB CDC, UART and the P4's opt-in USB-Serial-JTAG link;
+wireless links are [not planned](roadmap.md#not-planned).
 
 Each link's router owns line assembly for both line-oriented concerns: it
 splits the byte stream once, hands `@PR:` lines to configuration control and
@@ -576,13 +579,14 @@ protocol, which names the document it acts on. The rules are in
 
 The firmware distributes information through an event-driven architecture whenever appropriate.
 
-Examples:
-
-- telemetry updates
-- button presses
-- encoder rotation
-- page changes
-- connection state
+Two events exist: `kTelemetryUpdatedEvent`, which the telemetry provider publishes
+on the read task for each value that changes, and `kLedControlEvent`, which `controls`
+publishes to scale or blank the LED outputs. Touch and the board's own keys
+stay off the bus: touch reaches the dashboard as LVGL events, and `controls`
+reads the keys itself ([ADR 0019](adr/0019-input-interface-and-touch.md)). The
+PC's buttons arrive as the `input.buttons` and `input.switch` telemetry fields,
+which `controls` polls; what either kind of press does is under
+[Modules](#modules).
 
 The event system reduces coupling between modules.
 
@@ -600,14 +604,62 @@ Each subsystem owns the mechanism appropriate to its work:
 A central scheduler requires a separate architectural decision if a future
 cross-subsystem timing requirement cannot be represented by these mechanisms.
 
-On the dual-core targets the two halves of the firmware are pinned apart:
-communication — the transport read tasks, the configuration-control and
-asset-upload tasks, and the render trigger they wake — runs on
-`PITRIG_COMMUNICATION_CORE`, and the LVGL task alone on `PITRIG_RENDER_CORE`
-(both in `pitrig_features.hpp`). Parsing a telemetry chunk, validating a
-192 KB document, or a live apply therefore never time-slices with a frame, and
-because the render trigger has the lower priority on its core, a received chunk
-is parsed to the end before the single pass it triggers.
+Every board has two cores. The LVGL task runs on `PITRIG_RENDER_CORE` (1) and
+everything that serves the link on `PITRIG_COMMUNICATION_CORE` (0), both in
+`pitrig_features.hpp`, so parsing a telemetry chunk, validating a 192 KB
+document or a live apply never time-slices with a frame. These are all the
+tasks Pitrig creates or configures; ESP-IDF's own (`main`, which returns when
+startup ends, `esp_timer`, `ipc`, idle) are left out. On one core the higher
+priority runs first.
+
+| Task | Created by | Core | Priority | Stack | Memory | Task watchdog |
+| --- | --- | --- | --- | --- | --- | --- |
+| `usb_cdc_rx`, `uart_rx` or `usb_jtag_rx` | the link's read task (`transport_common`) | 0 | 5 | 4 KB | static | yes |
+| `TinyUSB` | `esp_tinyusb`, for `transport/usb_cdc` | 0 | 5 | 4 KB | heap | no |
+| `configuration_control` | `services/configuration_control` | 0 | 4 | 7.5 KB | static | no |
+| `asset_upload` | `services/asset_control` | 0 | 4 | 4 KB | static | no |
+| `render_trigger` | the dashboard, display boards only | 0 | 4 | 3 KB | static | yes |
+| `rgb_leds` | `modules/rgb_leds` on its first start, then kept | 0 | 3 | 6 KB | internal heap, once | while it runs |
+| `controls` | `modules/controls` on its first start, then kept | 0 | 3 | 3 KB | internal heap, once | while it runs |
+| `graphSample` | the first graph widget, then kept | 0 | 2 | 3 KB | static | no |
+| `taskLVGL` | `esp_lvgl_port`, started by `components/display` | 1 | 4 | 10 KB | internal heap | no |
+| `lvglFlush` | port patch `flush-worker`, on the first flush of a DSI or RGB panel the port flushes | 0 | 5 | 3 KB | heap | no |
+| `lvglRecon` | port patch `dsi-full-strips`, a DSI panel in strip mode | 0 | 5 | 3 KB | heap | no |
+| `lvglSched` | port patch `burst-scheduled-frames`, only with `CONFIG_PITRIG_DISPLAY_VSYNC_LOCK` | 0 | 6 | 2 KB | heap | no |
+| `performance` | `debug/performance`, debug builds only | 1 | 1 | 2 KB | static | no |
+
+The task watchdog (`CONFIG_ESP_TASK_WDT_PANIC`, 10 s) watches only the tasks
+that feed it, marked above (ADR 0025). The render trigger feeds it only after it
+takes the LVGL lock, which is how a wedged LVGL task is caught. `@PR:DIAG` on a
+debug build reports the free stack of every task above except `TinyUSB`,
+`lvglFlush`, `lvglRecon` and `lvglSched`.
+
+The code relies on these rules; a change that breaks one needs a new design,
+not only a new priority:
+
+- On core 0 the read task (5) runs a received chunk to the end before the
+  render trigger (4) starts the single pass it requested. While the
+  configuration-control task parses or applies a document, `rgb_leds`,
+  `controls` and `graphSample` wait: LED frames and graph samples stop for that
+  time.
+- A value-smoothing follower is a seqlock with one writer at a time: `sample()`
+  on the read task, or the re-arm on the configuration-control task, which
+  clears `armed` before it writes. Both run on core 0 and the control task has
+  the lower priority, so it never runs while the read task is inside
+  `sample()`.
+- Event-bus handlers run on the publishing task (telemetry on the read task,
+  the LED control event on `controls`), after the bus lock is released.
+  `unsubscribe` waits until no handler of that subscription runs, so a module
+  may release what its handler reads as soon as it returns. A handler therefore
+  never unsubscribes, and nothing unsubscribes while it holds the LVGL lock or
+  any lock a handler takes.
+- Lock order: the LVGL lock before the graph sampler's lock; `graphSample`
+  never takes the LVGL lock. The event bus, telemetry state, lap timer and
+  track map locks come last and are held for a copy; the configuration
+  service's board record and settings locks also cover their NVS write. None of
+  them takes another lock, and all are static FreeRTOS mutexes.
+- The read task never takes the LVGL lock, but it can wait a moment for the lap
+  timer's and the track map's locks, which the LVGL task also takes for a copy.
 
 Dashboard rendering combines the three so a telemetry change is not delayed by
 a widget timer period. The dashboard composition subscribes to telemetry update
@@ -618,7 +670,7 @@ immediately. The periodic widget timers run at `LV_DEF_REFR_PERIOD` (4 ms) and
 are the clock for everything a telemetry burst does not drive — free-running
 module sources, blinking, a held styling rule; the trigger adds no polling and
 makes no LVGL call outside the LVGL lock, and the task that committed the
-telemetry never waits on the UI. Those timers and the slot controller skip
+telemetry never waits for the LVGL lock. Those timers and the slot controller skip
 instances whose screen is neither the active one nor the one animating out, and
 are woken once when a screen is shown so it catches up on the next pass; graph
 widgets are exempt, because the render is what drains their sampler's ring.
@@ -631,6 +683,13 @@ being woken. Waking anyway would only place the trigger task in the lock queue
 ahead of the next frame. The display component owns that state because it owns
 the LVGL lifecycle; rendering pace stays a property of the display, not of the
 telemetry rate.
+
+What the dashboard must know about how frames reach the panel it reads from
+`display::composition()`: whether damage is copied as whole rows, whether every
+frame is already tear-free, and whether frames start from the telemetry burst
+instead of the render trigger's wake. The display component derives them from
+the `driver::Configuration` the board's driver returned, and the last one also
+from the port's vsync-lock option, so no widget reads a board's Kconfig.
 
 Long-running work must execute in dedicated tasks.
 
@@ -669,10 +728,19 @@ The following rules should always be respected.
 - Prefer composition over inheritance.
 - Prefer explicit dependencies.
 - Avoid global mutable state. What remains is deliberate and enumerated: the
-  dashboard instance `g_dashboard` with the render trigger's task storage, the
-  graph sampler's one task and mutex, the guard that installs LVGL's glyph
-  allocator once, TinyUSB's `active_transport` (its callbacks carry no context),
-  the ws2812 RMT channel table, and `boot_guard`'s RTC record, which has to
-  outlive the reset it counts.
+  root `static Application application` in `pitrig.cpp`; the dashboard instance
+  `g_dashboard` with the render trigger's task storage and `g_control_target`,
+  the controls' command queue; the graph sampler's task, stack and mutex; the
+  display component's `state` and `active_state`; each display driver's
+  `panel_hardware` and the JC1060P470C's MIPI PHY and DSI bus handles
+  (`panel.c`); the GT911 address candidates the probe completes; the USB serial
+  number written from the MAC and the string table that points at it; TinyUSB's
+  `active_transport` (its callbacks carry no context); the ws2812 RMT channel
+  table; the guards that install LVGL's glyph allocator and cJSON's hooks once;
+  and `boot_guard`'s RTC record with its spinlock, the boot outcome and the
+  stability timer — the record has to outlive the reset it counts. `debug/`
+  is outside this rule: it compiles only into debug builds. The link transports
+  are not among them: the core's transport composition holds the one the board
+  selected.
 - Keep components small and focused.
 - Avoid introducing new abstractions unless they solve a demonstrated problem.

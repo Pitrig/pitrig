@@ -15,6 +15,7 @@
 #include "esp_lvgl_port.h"
 #include "logger.hpp"
 #include "lvgl.h"
+#include "module_composition.hpp"
 #include "widget_frame.hpp"
 namespace pitrig::dashboard_composition {
 namespace {
@@ -95,6 +96,31 @@ template <typename Changed>
   return failure;
 }
 
+[[nodiscard]] bool shared_fields_unchanged(const configuration::DashboardConfiguration& previous,
+                                           const configuration::DashboardConfiguration& candidate) {
+  for (std::size_t index = 0; index < candidate.field_count; ++index) {
+    const configuration::TelemetryFieldEntry& field = candidate.fields[index];
+    for (std::size_t earlier = 0; earlier < previous.field_count; ++earlier) {
+      const configuration::TelemetryFieldEntry& known = previous.fields[earlier];
+      if (configuration::text_view(known.wire) == configuration::text_view(field.wire) &&
+          !configuration::same_telemetry_field(known, field)) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+
+}
+
+bool rebinds_all(const configuration::ApplicationConfiguration& previous,
+                 const configuration::ApplicationConfiguration& candidate) {
+  return module_composition::lap_timer_used(previous) !=
+             module_composition::lap_timer_used(candidate) ||
+         previous.dashboard.smoothing != candidate.dashboard.smoothing ||
+         !shared_fields_unchanged(previous.dashboard, candidate.dashboard) ||
+         !configuration::same_label_sets(previous.dashboard, candidate.dashboard) ||
+         !configuration::same_unit_sets(previous.dashboard, candidate.dashboard);
 }
 
 bool apply_incremental(const configuration::ApplicationConfiguration& previous,

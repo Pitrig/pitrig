@@ -4,7 +4,7 @@ import type { SerialPort } from 'serialport'
 
 import type { SerialTrafficReporter } from './serial-traffic-reporter'
 
-export interface ActivePortEvents {
+interface ActivePortEvents {
   onClose: () => void
   onError: (error: Error) => void
 }

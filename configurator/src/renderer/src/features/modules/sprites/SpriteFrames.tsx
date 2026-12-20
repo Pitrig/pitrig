@@ -2,8 +2,8 @@ import { ChevronLeft, ChevronRight, Copy, Pause, Play, Plus } from 'lucide-react
 
 import type { LedSpriteConfiguration } from '@shared/configuration-schema'
 import { frameOf, inkAt, inkColor, maxFramesFor, spriteGeometry } from '@shared/led-sprite'
-import { PropertyRow } from '@/features/configuration/inspector/PropertyRow'
-import { RemoveButton } from '../RemoveButton'
+import { PropertyRow } from '@/components/form/PropertyRow'
+import { RemoveButton } from '@/components/form/edit-buttons'
 import { t } from '@shared/ui-text'
 import { addFrame, dropFrame, reorderFrame } from './sprite-document'
 

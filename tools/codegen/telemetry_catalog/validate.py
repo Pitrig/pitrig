@@ -3,9 +3,9 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from . import SCHEMA_SOURCE
+from . import RELEASED_SCHEMAS_SOURCE
 from .constants import (
-    CANONICAL_NAME_CAPACITY,
+    FIELD_NAME_PATTERN,
     CATEGORY_LABELS,
     PARAMETER_PATTERN,
     UNAVAILABLE_OPERATORS,
@@ -17,6 +17,7 @@ from .constants import (
 from .errors import fail
 from .formats import validate_format
 from .game_sources import validate_game_sources
+from .labels import schema_limit
 
 
 def report_key_mismatch(label: str, expected: set[str], actual: set[str]) -> None:
@@ -160,9 +161,16 @@ def validate_link(link: dict[str, Any], frozen: bool) -> None:
         fail("telemetry link keyframe interval must be between 100 and 10000 ms")
     if frozen:
         return
-    schema = json.loads(SCHEMA_SOURCE.read_text(encoding="utf-8"))["schema_version"]
-    if not 1 <= link["field_tables_schema"] <= schema:
-        fail("telemetry link field_tables_schema must name a released configuration schema")
+    if link["sequence_offset"] != len(link["magic"]) + 1 or link["header_bytes"] != link["sequence_offset"] + 4:
+        fail("telemetry link header is the magic, the version byte and a four-byte sequence")
+    if not 100 <= link["request_interval_ms"] <= link["silence_ms"] // 2:
+        fail("telemetry link silence must last at least two request intervals")
+    released = json.loads(RELEASED_SCHEMAS_SOURCE.read_text(encoding="utf-8"))
+    if str(link["field_tables_schema"]) not in released:
+        fail(
+            "telemetry link field_tables_schema must name a configuration schema a release has "
+            f"shipped, as {RELEASED_SCHEMAS_SOURCE.name} lists them"
+        )
 
 
 def validate_field(field: dict[str, str]) -> None:
@@ -178,11 +186,11 @@ def validate_field(field: dict[str, str]) -> None:
     missing = required - field.keys()
     if missing:
         fail(f"field is missing properties {sorted(missing)}: {field}")
-    if len(field["name"].encode("utf-8")) >= CANONICAL_NAME_CAPACITY:
-        fail(
-            "canonical field name exceeds "
-            f"{CANONICAL_NAME_CAPACITY - 1} bytes: {field['name']}"
-        )
+    capacity = schema_limit("kValueBindingCapacity", "host_value")
+    if len(field["name"].encode("utf-8")) >= capacity:
+        fail(f"canonical field name exceeds {capacity - 1} bytes: {field['name']}")
+    if not FIELD_NAME_PATTERN.fullmatch(field["name"]):
+        fail(f"canonical field name may hold only a-z, 0-9, _ and .: {field['name']}")
     if field["type"] not in VALID_TYPES:
         fail(f"invalid type for {field['name']}: {field['type']}")
     if field["rate"] not in VALID_RATES:

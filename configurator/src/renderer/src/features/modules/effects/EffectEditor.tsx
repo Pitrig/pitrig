@@ -6,12 +6,11 @@ import {
   type LedEffect
 } from '@shared/configuration-schema'
 import { LED_EFFECT_READS_VALUE, LED_EFFECT_USES_RANGE, lampsOf } from '@shared/led-render'
-import { TELEMETRY_CATALOG } from '@shared/telemetry-catalog'
 import { fieldBounds } from '@shared/validate/ranges'
 import { SlidersHorizontal } from 'lucide-react'
 
-import { authored } from '@/features/configuration/inspector/authored'
-import { Group } from '@/features/configuration/inspector/Group'
+import { authored } from '@/components/form/authored'
+import { Group } from '@/components/form/Group'
 import { TelemetryBindingField } from '@/features/configuration/inspector/telemetry-picker/TelemetryBindingField'
 import { RangeRow } from '@/features/configuration/inspector/section-editors'
 import {
@@ -20,7 +19,7 @@ import {
   NumberField,
   SelectField,
   TextField
-} from '@/features/configuration/inspector/fields'
+} from '@/components/form/fields'
 import {
   applyDirection,
   directionLabel,
@@ -118,16 +117,7 @@ export function EffectEditor({
           />
         ) : null}
         {LED_EFFECT_USES_RANGE.has(type) ? (
-          <RangeRow
-            widget={effect}
-            update={update}
-            unit={(() => {
-              const binding = TELEMETRY_CATALOG.find(
-                ({ name }) => name === effect.source?.binding
-              )
-              return binding?.unit && binding.unit !== 'source' ? ` (${binding.unit})` : ''
-            })()}
-          />
+          <RangeRow widget={effect} update={update} />
         ) : null}
         {type === 'solid' || type === 'animation' || type === 'gauge' || type === 'text' ? (
           <ColorField

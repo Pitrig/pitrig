@@ -1,5 +1,4 @@
 import { type SerialTrafficLog } from '../../shared/serial-traffic'
-import { controlCommandRefusal, type ControlCommandValue } from '../../shared/control-command'
 import type {
   DeviceActivity,
   DeviceConnection,
@@ -107,7 +106,7 @@ export class DeviceService {
     json: string,
     documents?: ConfigurationDocumentId[]
   ): Promise<DeviceResult<DeviceConfigurationApplyResult>> {
-    return applyDeviceConfiguration(this.connection, this.owner, json, documents)
+    return applyDeviceConfiguration(this.owner, json, documents)
   }
 
   async validateConfiguration(
@@ -130,16 +129,13 @@ export class DeviceService {
     return resetDeviceConfiguration(this.connection, this.owner, document)
   }
 
-  async sendControlCommand(
-    command: string,
+  async sendCommandLine(
+    line: string,
     options: { poll?: boolean } = {}
-  ): Promise<DeviceResult<ControlCommandValue>> {
-    const refusal = controlCommandRefusal(command)
-    if (refusal) return failure({ code: 'invalid_request', message: refusal })
-    const send = async ({ port, traffic }: OpenedDevice): Promise<DeviceResult<ControlCommandValue>> =>
-      success({ lines: await sendControlCommand(port, command.trim(), sentTraffic(traffic)) })
-    if (!options.poll) return this.owner.command(send)
-    return (await this.owner.poll(send)) ?? success({ lines: [] })
+  ): Promise<DeviceResult<string[]> | undefined> {
+    const send = async ({ port, traffic }: OpenedDevice): Promise<DeviceResult<string[]>> =>
+      success(await sendControlCommand(port, line, sentTraffic(traffic)))
+    return options.poll ? this.owner.poll(send) : this.owner.command(send)
   }
 
   writeTelemetry(text: string | Uint8Array, onWritten?: (error?: Error) => void): boolean {

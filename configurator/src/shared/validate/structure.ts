@@ -102,7 +102,7 @@ export function findScreenError(
   const screenIds = screens.map((screen) => screen?.id)
   const duplicateScreen = firstDuplicate(screenIds)
   if (duplicateScreen !== undefined) {
-    return t('validation.structure.twoScreensShareTheId', { id: JSON.stringify(duplicateScreen) })
+    return t('validation.structure.twoScreensShareTheId', { id: duplicateScreen })
   }
   const display = boardDisplay(configuration)
   const layerError = findSharedLayerError(configuration.dashboard?.shared_layers, screenIds, display)
@@ -206,7 +206,7 @@ export function findScreenError(
   const duplicateWidget = firstDuplicate(widgetIds)
   if (duplicateWidget !== undefined) {
     site.widgetId = duplicateWidget
-    return t('validation.structure.twoWidgetsShareTheId', { id: JSON.stringify(duplicateWidget) })
+    return t('validation.structure.twoWidgetsShareTheId', { id: duplicateWidget })
   }
 
   for (const [type, count] of pool) {

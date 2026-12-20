@@ -28,7 +28,7 @@ Mirror the display boundary exactly, because input has the same shape: a
 board-specific initialization that produces a handle, and a framework component
 that adapts the handle to LVGL.
 
-`interfaces/input` is a new contract component holding a POD driver descriptor —
+`interfaces/input_driver` is a new contract component holding a POD driver descriptor —
 a stable name and an initialization callback returning a configuration that
 carries the `esp_lcd_touch` handle. Exposing that handle in the contract is
 deliberate and is the same trade the display interface already makes: the
@@ -100,9 +100,11 @@ and drive the dashboard as logical buttons (ADR 0038).
   descriptor.
 - The `esp_lcd_touch_gt911` dependency enters both dependency locks, and the
   ESP32-P4 lock is regenerated separately from the ESP32-S3 one.
-- Input cannot be observed by modules, because it is not on the event bus. A
-  module that needs to react to input would require a decision about how input
-  crosses that boundary.
+- Touch and the board's own keys cannot be observed through the event bus,
+  because they are not on it. A module that reacts to them reads them
+  directly, as `controls` reads the board's keys; the PC's buttons are
+  telemetry, which `controls` polls
+  ([ADR 0038](0038-pc-buttons-drive-the-board.md)).
 - Widgets are built refusing clicks. Amended by ADR 0020: a widget that carries
   a navigation action has that undone for it — by the composition, walking the
   same reference tables the z-order pass walks, so no widget type learns about

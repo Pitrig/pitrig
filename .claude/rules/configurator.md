@@ -20,11 +20,12 @@ through the chip's ROM loader, its client under `rom/`, ADR 0045), the
 `telemetry-bridge/` relay, the `updates/` channel
 (ADR 0037, registered by the product entry point only, like the bridge), the
 `usage/` reporter (ADR 0040, product entry point only, off in development), the
+`problem-report/` sender and in-memory error list (ADR 0053, product entry point only), the
 `ipc/` registrations, config files, the dashboard `templates/` library, the
 `configs/` folder and recent-files list),
 `preload/`, `renderer/src/` (React + Zustand + Tailwind 4, organized by feature:
 `configuration`, `controls`, `dashboard-files`, `device`, `firmware-update`, `font-library`,
-`image-assets`, `modules`, `protocol`, `telemetry`, `templates`, `updates`). `shared/` is everything both
+`image-assets`, `modules`, `problem-report`, `protocol`, `telemetry`, `templates`, `updates`). `shared/` is everything both
 processes run, not only types: the validators, the layout transfer, LED
 rendering, `t()` and the generated contracts.
 `src/shared/ipc.ts` declares the `PitrigApi` surface and `APP_GET_INFO_CHANNEL`
@@ -35,9 +36,11 @@ beside its request and result types, into `PitrigApi`, into the registration
 that owns the area — `main/ipc/register-ipc-handlers.ts` for the device and the
 save, `register-library-handlers.ts` for files, configurations, templates and
 dashboard files, `register-asset-handlers.ts` for fonts, images, the image
-library, firmware and the first install,
-`main/telemetry-bridge/register-telemetry-bridge.ts` for the bridge — and the
-preload bridge.
+library, firmware and the first install; a feature folder with its own
+`register-*.ts` for the bridge (`telemetry-bridge/`), app and plugin updates
+(`updates/`), usage statistics (`usage/`), the interface language
+(`ui-language/`), the kept draft (`draft-keeper/`) and problem reports
+(`problem-report/`) — and the preload bridge.
 
 `src/debug/` is a second Electron application from the same package
 (`pnpm run dev:debug`, `electron.vite.debug.config.ts` → `out-debug/`): the
@@ -49,6 +52,10 @@ dependency runs **one way**: `src/debug/**` may import anything; `src/main`,
 `src/preload`, `src/renderer` and `src/shared` may not import `src/debug`, which
 an ESLint `no-restricted-imports` rule enforces (ADR 0028). `pnpm run typecheck`
 covers three projects: node, the product renderer and the debug renderer.
+`pnpm test` runs `tests/`, which loads the previous release's `src/main` and
+`src/shared` from its git tag beside this code, and builds both releases'
+firmware configuration code with CMake through
+`firmware/tests/configuration_reader` (AGENTS.md, Testing).
 
 Both applications are branded from `src/main/branding.ts`: the icon
 `resources/icon.png`, rendered from `assets/branding/` at the repository root,
@@ -68,12 +75,12 @@ documents at the edges: `shared/configuration-documents.ts` holds `documentOf` /
 `mergeDocument` / `documentsDiffering`, and more than the protocol, the save
 orchestrator, live apply and the Configs page see three —
 `features/device/draft/draft-state.ts`, `save/board-sync-store.ts`,
-`device-store.ts`, `features/modules/preview/use-board-preview.ts`,
+`draft/draft-store.ts`, `features/modules/preview/use-board-preview.ts`,
 `features/templates/DashboardSection.tsx` and `shared/configuration-validate.ts`
 each work a document at a time, and `app/workspace/WorkspaceRail.tsx` marks the
 rail from the same answer. The draft owns its board identity and works fully
 disconnected; "Load from board" replaces it, undoably, and which board
-is authored while nothing is plugged in is `offlineBoard` in the device store.
+is authored while nothing is plugged in is `offlineBoard` in the connection store.
 Modules is authored the same way — the same `createConfiguration` /
 `openConfigurationFile`, the same `BoardPicker` — and on a board that publishes
 no free LED pins the Add button is disabled with the reason beside it.
@@ -85,7 +92,7 @@ the draft parses, which documents differ from what the board **stores** and
 during a drag), `save/save-to-board-store.ts` (a save that outlives the button
 and the remount a restart causes), `save/live-apply-store.ts`,
 `save/board-sync-store.ts` (the divergence question that gates live apply) and
-`document-status.tsx` (the chip the Protocol page and the Modules preview draw). The store keeps
+`document-status.tsx` (the chip the Protocol page and the Modules preview draw). The draft store keeps
 `activeConfiguration` (stored) apart from
 `runningConfiguration` (shown); a live `@PR:APPLY` moves the second and a save
 moves both. The main process polls `@PR:INFO` every five seconds while the link
@@ -105,25 +112,24 @@ name marks a document as written by a newer Pitrig.
 
 ## Live telemetry
 
-`main/telemetry-bridge/` puts the configurator in the middle of the link
-(ADR 0034): the SimHub plugin's stream, forwarded to the board **before**
-anything is parsed, and decoded in passing. `plugin-listener.ts` binds the UDP
-port — `127.0.0.1` while the SimHub host resolves inside `127.*` and `0.0.0.0`
+`main/telemetry-bridge/` puts the configurator in the middle of the link (ADR
+0034): the SimHub plugin's stream, forwarded to the board **before** anything is
+parsed, and decoded in passing. `plugin-listener.ts` binds the UDP port —
+`127.0.0.1` while the SimHub host resolves inside `127.*` and `0.0.0.0`
 otherwise, the panel offering no network option to ask with — and validates the
 seven-byte header, dropping reordered datagrams by the sequence and resyncing on
-a restarted sender; a datagram carries whole lines, so
-what it hands on can be written to the board as it stands. The relay yields
-while `LinkOwner` gives the link to a turn and drops what arrives meanwhile, and
-the plugin's once-a-second repeat is what repairs the gap; it drops the plugin's
-datagrams too while the Modules simulator drives the board through
-`telemetry-bridge:simulate` (`features/modules/preview/board-simulation.ts`). `telemetry-tap.ts`
-decodes into three fixed arrays indexed by catalog slot and keeps the **source
-string** for every field, not only the text ones, so the preview shows what the
-board shows. The magic, the version, the
-ports and the payload bound come from the generated `SIMHUB_LINK`, so the plugin
-in `simhub/plugin/` and this side cannot disagree about those; the header
-length, the sequence's offset inside it and the subscribe interval are written
-out on both sides and stay in step by hand.
+a restarted sender; a datagram carries whole lines, so what it hands on can be
+written to the board as it stands. The relay yields while `LinkOwner` gives the
+link to a turn and drops what arrives meanwhile, and the plugin's once-a-second
+repeat is what repairs the gap; it drops the plugin's datagrams too while the
+Modules simulator drives the board through `telemetry-bridge:simulate`
+(`features/modules/preview/board-simulation.ts`). `telemetry-tap.ts` decodes
+into three fixed arrays indexed by catalog slot and keeps the **source string**
+for every field, not only the text ones, so the preview shows what the board
+shows. The magic, the version, the ports, the payload bound, the header length,
+the sequence's offset inside it, the request interval and the silence that ends
+a link come from the generated `SIMHUB_LINK`, so the plugin in `simhub/plugin/`
+and this side cannot disagree about those.
 
 Every build carries the bridge (ADR 0035): `registerTelemetryBridge` starts it
 with the application, dialing the plugin on loopback, and the product entry
@@ -144,7 +150,7 @@ it whether the Controls page (`features/controls/`) wants the plugin's
 
 In the renderer the table lives outside React in
 `features/telemetry/live-telemetry.ts`; a snapshot bumps a revision at most once
-per animation frame (and a slower one at 10 Hz for the 330-row catalog table),
+per animation frame (and a slower one at 10 Hz for the 334-row catalog table),
 so nothing re-renders while the bridge is stopped. `PreviewCanvas` reads live
 values per frame and the lamp preview (`features/modules/preview/LedPreview.tsx` over
 `preview-values.ts`) with it, while the catalog table in
@@ -163,19 +169,18 @@ exactly the images the dashboard draws from the image library and skips it when
 `planImageDelivery` in `shared/image-library.ts` finds the board holding them —
 the same function draft-state uses to enable the button and hold live apply
 back. Assets are checked whenever the dashboard is in scope, not only when its
-document changed, so a board that lost a face or an image gets it back. It
-restarts the board only when a package was actually installed, when the board
-already owed a restart, when the `protocol` document was written
-(`reboot_required=1`), or when a write takes the board out of safe mode;
-otherwise it closes with `@PR:APPLY` per written document. That list is stated
-once, in `docs/device-configuration.md` under "Saving to the board" — change it
-there too. An unresolvable family stops the save and asks for a file, an image
+document changed, so a board that lost a face or an image gets it back. When
+the save restarts the board instead of closing with `@PR:APPLY` is stated once,
+in `docs/device-configuration.md` under "Saving to the board"; the image buffer
+reason is `imageBufferNeedsRestart` in `memory-check.ts`. Change that section
+with the code. An unresolvable family stops the save and asks for a file, an image
 on neither this PC nor the board stops it with the names, as does one the save
 could install only by dropping a picture just the board holds, and live apply is
 suppressed while the board lacks a family or an image, because firmware rejects
 the document whole. A save also stops in `memory-check.ts` when the faces and
-decoded images the board would hold pass the board profile's `assetMemoryBytes`
-and more than it holds now. `family` **is** the library id — bundled, Google or
+decoded images the board would hold pass the board's `psram_free` plus what it
+holds less a margin (the profile's `assetMemoryBytes` without one) and more than
+it holds now. `family` **is** the library id — bundled, Google or
 imported — and a weight is its own entry and one of the eight slots; an image id
 is an image-library id the same way.
 
@@ -231,12 +236,17 @@ section's Open adds a received one through `templates:import`.
 ## Interface text
 
 Text lives in `i18n/en.json` with `uk.json`, `ko.json`, `pl.json`, `de.json` and
-`es.json` beside it (ADR 0031); the keys under `simhub.` are the SimHub plugin's. The generator fails while a locale lacks a key, so a new English
+`es.json` beside it (ADR 0031); the keys under `simhub.` are the SimHub plugin's, and those under `report.` both apps'. The generator fails while a locale lacks a key, so a new English
 message carries its five translations in the same change, in the terms and
-style of `i18n/glossary.md`; a reworded one needs them updated by hand, since
-nothing detects it. The language is fixed for a run:
-`main/ui-language/startup-language.ts` is the first import of `main/index.ts`
-and must stay ahead of every module that calls `t()`. The Info page's Language
+style of `i18n/glossary.md`. `i18n/sources/<locale>.json` records the English
+text each translation was made from, so `tools/check_translations.py` fails on a
+reworded message until its translations are updated and
+`--accept <locale> --keys <key>...` records the keys translated again. The language is fixed for a run:
+`main/bootstrap.ts` is the first import of both entry points: it names the
+application (which moves `userData`), sets the menu and the crash reporter, and
+takes the product's single-instance lock. `main/ui-language/startup-language.ts`
+comes right after it in `main/index.ts` and must stay ahead of every module that
+calls `t()`. The Info page's Language
 section writes `language.json` in userData and relaunches the packaged
 application; in development it only saves, so restart `pnpm run dev` to see it.
 

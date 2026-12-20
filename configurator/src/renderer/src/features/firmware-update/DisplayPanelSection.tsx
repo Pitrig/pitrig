@@ -1,5 +1,5 @@
 import type { SelectOption } from '@/components/ui/select'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useConnectionStore } from '@/features/device/connection-store'
 import { setDisplayPanel } from '@/features/configuration/configuration-actions'
 import { BOARD_PROFILES } from '@shared/device'
 import type { DisplayPanel } from '@shared/display-panel'
@@ -15,7 +15,7 @@ function panelLabel(panel: DisplayPanel): string {
 }
 
 export function DisplayPanelSection({ blocked }: { blocked: boolean }): React.JSX.Element | null {
-  const session = useDeviceStore((state) => state.session)
+  const session = useConnectionStore((state) => state.session)
 
   const panels = session ? BOARD_PROFILES[session.info.boardId].displayPanels : undefined
   const current = session?.displayPanel

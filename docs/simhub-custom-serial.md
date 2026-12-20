@@ -7,8 +7,9 @@ on it keeps the plugin out.
 
 A board's UART runs at 921600 baud unless its `telemetry_transport.uart.baud_rate`
 says otherwise; a Guition ESP32-4848S040 carries `460800`, because its bridge does
-not hold `921600`. The plugin sends each field at its catalog rate: `fast` at
-60 Hz, `normal` at 20 Hz, `slow` at 5 Hz, and `changes` when the value changes.
+not hold `921600`. The plugin reads each field at its catalog rate (`fast` at
+60 Hz, `normal` at 20 Hz, `slow` at 5 Hz, `changes` every 100 ms), sends a value
+only when it changed, and repeats every value once a second.
 The SimHub property or plugin computation behind each field is in
 `telemetry/simhub_generic_mappings.json`; an unsupported property sends an
 empty value, which marks only that field unavailable.
@@ -117,6 +118,6 @@ now its only link. Flashing and the ESP console still use the USB-Serial-JTAG
 port; only a build with the USB-Serial-JTAG fallback option carries the link
 there ([ADR 0029](adr/0029-single-link-and-composite-usb-gamepad.md)).
 
-Only one upload may own the binary stream at a time; a `BEGIN`, `INFO` or
-`CLEAR` for either asset kind that finds it claimed — by startup, which is still
-reading the partitions, or by an upload not yet torn down — is answered `busy`.
+Only one upload (font, image or firmware) may own the binary stream at a time;
+when an upload is refused as `busy` is stated in
+[Control commands](control-protocol.md#control-commands).

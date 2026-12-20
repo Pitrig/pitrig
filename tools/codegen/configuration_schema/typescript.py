@@ -3,20 +3,19 @@ from __future__ import annotations
 from typing import Any
 
 from . import BANNER
+from .errors import fail
 from .model import (
-    bounded_fields,
     child_types,
     json_key,
     object_keys,
-    range_roots,
     screaming,
     serialized_fields,
     struct_order,
     text_fields,
     widget_variants,
 )
-from .scalars import SCALAR_RANGES
 from .typescript_documents import generate_typescript_documents, ts_field_type
+from .typescript_fields import generate_typescript_fields
 
 
 def generate_typescript(document: dict[str, Any]) -> str:
@@ -41,35 +40,7 @@ def generate_typescript(document: dict[str, Any]) -> str:
         )
         lines.append("")
 
-    lines.extend(
-        [
-            "export interface FieldRange {",
-            "  readonly key: string",
-            "  readonly minimum: number",
-            "  readonly maximum: number",
-            "  readonly zeroMeansOff?: boolean",
-            "}",
-            "",
-            "export const FIELD_RANGES: Record<string, readonly FieldRange[]> = {",
-        ]
-    )
-    for name in range_roots(document):
-        body = document["structs"][name]
-        key = body.get("widget_type") or name
-        rendered = []
-        for entry in bounded_fields(document, name, expand_flatten=True):
-            low, high = SCALAR_RANGES[entry["kind"]]
-            if entry["minimum"] is not None:
-                low = entry["minimum"][1]
-            if entry["maximum"] is not None:
-                high = entry["maximum"][1]
-            parts = [f"key: '{entry['path']}'", f"minimum: {low}", f"maximum: {high}"]
-            if entry["zero_means_off"]:
-                parts.append("zeroMeansOff: true")
-            rendered.append("{ " + ", ".join(parts) + " }")
-        lines.append(f"  {key}: [{', '.join(rendered)}],")
-    lines.append("}")
-    lines.append("")
+    lines.extend(generate_typescript_fields(document))
 
     error_names = [entry["name"] for entry in document["validation_errors"]]
     lines.append(
@@ -95,10 +66,12 @@ def generate_typescript(document: dict[str, Any]) -> str:
             ]
         )
     if "TimeTransformConfig" in externals:
+        if "TimeFormat" not in document["enums"]:
+            fail("TimeTransformConfig needs the TimeFormat enumeration")
         lines.extend(
             [
                 "export interface TimeTransform {",
-                "  format?: 'duration_ms' | 'signed_duration_ms' | 'clock_ms' | 'compact_duration_ms' | 'compact_clock_ms' | 'signed_digits_ms' | 'split_ms' | 'hours_minutes_ms' | 'minutes_ms' | 'seconds_ms' | 'lap_ms'",
+                "  format?: TimeFormat",
                 "}",
                 "",
             ]

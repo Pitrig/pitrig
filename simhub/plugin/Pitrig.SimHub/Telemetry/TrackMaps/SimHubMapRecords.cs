@@ -99,7 +99,7 @@ namespace Pitrig.SimHub
             var samples = new List<Sample>();
             foreach (var item in points)
             {
-                var sample = Sample.Of(item as Dictionary<string, object>, samples.Count, track);
+                var sample = Sample.Of(item as Dictionary<string, object>, samples.Count);
                 if (sample != null) samples.Add(sample);
             }
             if (samples.Count < MinimumPoints) return null;
@@ -160,7 +160,7 @@ namespace Pitrig.SimHub
                 return new[] { Fraction, X, Y };
             }
 
-            public static Sample Of(Dictionary<string, object> point, int index, TrackIdentity track)
+            public static Sample Of(Dictionary<string, object> point, int index)
             {
                 if (point == null || !point.TryGetValue("p", out var fraction) ||
                     !point.TryGetValue("Value", out var value) || !(value is IList position) || position.Count < 3)
@@ -171,12 +171,11 @@ namespace Pitrig.SimHub
                 var x = Computed.Number(position[0]);
                 var z = Computed.Number(position[2]);
                 if (p == null || x == null || z == null) return null;
-                var mapped = track.MapPoint(x.Value, z.Value);
                 return new Sample
                 {
                     Fraction = TrackOutline.Wrap(p.Value),
-                    X = mapped[0],
-                    Y = mapped[1],
+                    X = x.Value,
+                    Y = z.Value,
                     Sector = point.TryGetValue("CurrentSector", out var sector) ? Computed.Number(sector) is double s
                         ? (int?)(int)s
                         : null : null,

@@ -18,7 +18,7 @@ bool on_shown_layer(const lv_obj_t* object, const lv_obj_t* const top) {
   while (object != nullptr) {
     const lv_obj_t* const parent = lv_obj_get_parent(object);
     if (parent == top) {
-      return !lv_obj_has_flag(object, LV_OBJ_FLAG_HIDDEN);
+      return !lv_obj_is_hidden(object);
     }
     object = parent;
   }

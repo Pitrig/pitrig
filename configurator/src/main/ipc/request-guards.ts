@@ -27,7 +27,6 @@ import { type BoardUpdateRequest, type FirmwareUploadRequest } from '@shared/fir
 import type {
   ConnectDeviceRequest,
   DeviceConfigurationRequest,
-  DeviceConfigurationResetRequest,
   DeviceResult
 } from '@shared/device'
 import type { ConfigurationFileSaveRequest } from '@shared/configuration-files'
@@ -61,15 +60,6 @@ export function isConnectRequest(value: unknown): value is ConnectDeviceRequest 
     request.baudRate >= 9_600 &&
     request.baudRate <= 2_000_000
   )
-}
-
-export function isConfigurationResetRequest(
-  value: unknown
-): value is DeviceConfigurationResetRequest | undefined {
-  if (value === undefined || value === null) return true
-  if (typeof value !== 'object') return false
-  const request = value as Partial<DeviceConfigurationResetRequest>
-  return request.document === undefined || isConfigurationDocumentId(request.document)
 }
 
 export function isJsonDocumentRequest(
@@ -202,7 +192,7 @@ export function isBoardUpdateRequest(value: unknown): value is BoardUpdateReques
   return sourceId === undefined || isFirmwareUploadRequest({ sourceId })
 }
 
-export function isFirmwareUploadRequest(value: unknown): value is FirmwareUploadRequest {
+function isFirmwareUploadRequest(value: unknown): value is FirmwareUploadRequest {
   if (!value || typeof value !== 'object') return false
   const request = value as Partial<FirmwareUploadRequest>
   return (

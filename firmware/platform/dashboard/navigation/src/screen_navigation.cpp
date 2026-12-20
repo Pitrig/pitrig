@@ -2,9 +2,9 @@
 
 #include <cstdint>
 
+#include "display.hpp"
 #include "esp_lvgl_port.h"
 #include "lvgl.h"
-#include "pitrig_features.hpp"
 #include "screen_loop.hpp"
 
 namespace pitrig::dashboard::navigation {
@@ -106,11 +106,11 @@ void Controller::show_layers(const std::size_t index) const {
     const LayerView& view = layers_[layer];
     const bool shown = index < view.x.size() && ((view.screens >> index) & 1U) != 0;
     if (!shown) {
-      lv_obj_add_flag(view.root, LV_OBJ_FLAG_HIDDEN);
+      lv_obj_set_hidden(view.root, true);
       continue;
     }
     lv_obj_set_pos(view.root, view.x[index], view.y[index]);
-    lv_obj_remove_flag(view.root, LV_OBJ_FLAG_HIDDEN);
+    lv_obj_set_hidden(view.root, false);
   }
 }
 
@@ -166,7 +166,7 @@ void Controller::on_action(lv_event_t* const event) {
 }
 
 void Controller::begin_tear_free() {
-  if (display_ == nullptr || PITRIG_DISPLAY_RENDER_TEAR_FREE != 0) {
+  if (display_ == nullptr || display::composition(display_).tear_free) {
     return;
   }
   if (lvgl_port_disp_set_tear_free(display_, true) == ESP_OK) {
@@ -175,7 +175,7 @@ void Controller::begin_tear_free() {
 }
 
 void Controller::end_tear_free() {
-  if (display_ != nullptr && PITRIG_DISPLAY_RENDER_TEAR_FREE == 0) {
+  if (display_ != nullptr && !display::composition(display_).tear_free) {
     (void)lvgl_port_disp_set_tear_free(display_, false);
   }
   sync_phase_ = SyncPhase::idle;

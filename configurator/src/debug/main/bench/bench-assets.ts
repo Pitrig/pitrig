@@ -18,7 +18,7 @@ export interface BenchAssetServices {
   imageAssets: ImageAssetService
 }
 
-export interface BenchAssetsReady {
+interface BenchAssetsReady {
   family?: string
   image?: BenchImageAsset
   notes: string[]

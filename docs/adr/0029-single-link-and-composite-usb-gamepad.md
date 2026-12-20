@@ -47,7 +47,9 @@ and starts the `usb_serial_jtag` transport instead. The JTAG host is looked for 
 the end of the wait, because after a cold power-on Windows may find it late. The two transports share one storage slot, because the P4 has
 almost no internal RAM to spare, the option moves the ring buffer's ISR
 functions to flash for the same reason, and the choice holds until the next
-restart. On that port ESP logs go quiet at the end of startup, as on a UART
+restart. ESP-IDF's driver drops a received packet when its ring buffer is
+full, so with the option a patch to it leaves the packet in the controller and
+the host waits, and counts any byte still dropped. On that port ESP logs go quiet at the end of startup, as on a UART
 board. SimHub's Arduino scan opens a free port with DTR and RTS raised, which
 leaves the board waiting in the ROM download mode; the controller's bit that
 refuses a chip reset from the serial channel, which the build sets, does not stop

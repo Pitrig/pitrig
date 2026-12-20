@@ -13,6 +13,7 @@ namespace Pitrig.SimHub
 
         private readonly TrackRecorder recorder = new TrackRecorder();
         private TrackIdentity track;
+        private TrackIdentity seen;
         private TrackOutline outline;
         private PitLane pit;
         private string[] pieces = TrackOutlineEncoder.Pieces(null);
@@ -50,9 +51,9 @@ namespace Pitrig.SimHub
 
         public void Update(TelemetryState state)
         {
-            var current = TrackIdentity.Of(state.GameName, state.Status);
-            if (current == null) return;
-            if (track == null || current.Key != track.Key) Switch(current, state.Now);
+            seen = TrackIdentity.Of(state.GameName, state.Status, seen);
+            if (seen == null) return;
+            if (track == null || seen.Key != track.Key) Switch(seen, state.Now);
             Adopt();
             Observe(state.Status);
             if (state.Now - refinedAt < RefineIntervalMs) return;
@@ -98,16 +99,26 @@ namespace Pitrig.SimHub
             foreach (var car in status.Opponents ?? Enumerable.Empty<Opponent>())
             {
                 if (car.IsPlayer || !car.IsConnected || !car.TrackPositionPercent.HasValue) continue;
-                recorder.Observe(car.Id, car.TrackPositionPercent.Value, Position(car.Coordinates),
+                recorder.Observe(car.Id, car.TrackPositionPercent.Value, X(car.Coordinates), Z(car.Coordinates),
                     car.IsCarInPitLane, car.IsCarInPit, car.CurrentSector, car.Speed);
             }
-            recorder.Observe(PlayerKey, status.TrackPositionPercent, Position(status.CarCoordinates),
+            recorder.Observe(PlayerKey, status.TrackPositionPercent, X(status.CarCoordinates), Z(status.CarCoordinates),
                 status.IsInPitLane > 0, status.IsInPit > 0, status.CurrentSectorIndex, status.SpeedKmh);
         }
 
-        private double[] Position(double[] world)
+        private static double X(double[] world)
         {
-            return world != null && world.Length >= 3 ? track.MapPoint(world[0], world[2]) : null;
+            return Located(world) ? world[0] : double.NaN;
+        }
+
+        private static double Z(double[] world)
+        {
+            return Located(world) ? world[2] : double.NaN;
+        }
+
+        private static bool Located(double[] world)
+        {
+            return world != null && world.Length >= 3;
         }
 
         private void Refine(TelemetryState state)

@@ -4,9 +4,9 @@ namespace Pitrig.SimHub
 {
     internal static class WeatherComputations
     {
-        private const string Acc = "AssettoCorsaCompetizione";
-        private const string Iracing = "IRacing";
-        private const string Lmu = "LMU";
+        private const string Acc = TelemetryCatalog.GameAcc;
+        private const string Iracing = TelemetryCatalog.GameIracing;
+        private const string Lmu = TelemetryCatalog.GameLmu;
         private const string AccRain = "DataCorePlugin.GameRawData.Graphics.rainIntensity";
         private const string AccRainIn10 = "DataCorePlugin.GameRawData.Graphics.rainIntensityIn10min";
         private const string AccRainIn30 = "DataCorePlugin.GameRawData.Graphics.rainIntensityIn30min";

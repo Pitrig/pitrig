@@ -1,6 +1,6 @@
 import type { FirstInstallErrorCode } from '../../shared/first-install'
 
-export type FailureDetails = Readonly<Record<string, string | number>>
+type FailureDetails = Readonly<Record<string, string | number>>
 
 export class InstallFailure extends Error {
   constructor(

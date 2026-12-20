@@ -3,10 +3,10 @@ import { WIDGET_ID_CAPACITY, type WidgetConfiguration } from '@shared/configurat
 import { ActionEditor } from './ActionEditor'
 import { nameProblem } from './widget-name-problem'
 import { completePlacement, mutateSelectedWidget, renameWidget, selectedWidget, useDashboardEditorStore } from '../dashboard-editor'
-import { Hint } from './fields'
+import { Hint } from '@/components/form/fields'
 import { t } from '@shared/ui-text'
 import { WIDGET_ICONS } from './icons'
-import { InfoHint } from './InfoHint'
+import { InfoHint } from '@/components/form/InfoHint'
 import { DashboardSection, ScreenEditor } from './document-sections'
 import { ScreenChangesSection } from './ScreenChangesSection'
 import { TemplateSettingsSection } from '../settings/TemplateSettingsSection'
@@ -18,10 +18,10 @@ import { ImageEditor, ShapeEditor, SlotEditor, TextEditor } from './widget-edito
 import { TableEditor } from './widgets/table-editor'
 import { TrackMapEditor } from './widgets/track-map-editor'
 import { Card } from '@/components/ui/card'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 
 export function WidgetInspector(): React.JSX.Element {
-  const configuration = useDeviceStore((state) => state.draft)
+  const configuration = useDraftStore((state) => state.draft)
   const selection = useDashboardEditorStore((state) => state.selection)
   const activeScreenIndex = useDashboardEditorStore((state) => state.activeScreenIndex)
   const editingLayer = useDashboardEditorStore((state) => state.activeLayerIndex !== undefined)

@@ -3,8 +3,7 @@
 #include <cstdint>
 #include <span>
 
-struct _lv_display_t;
-using lv_display_t = _lv_display_t;
+#include "display_handle.hpp"
 
 namespace pitrig::configuration {
 struct ApplicationConfiguration;
@@ -22,9 +21,6 @@ struct Modules;
 namespace pitrig::telemetry {
 class ITelemetryReader;
 class ITelemetryRegistry;
-}
-namespace pitrig::transport {
-class ITransport;
 }
 namespace pitrig::events {
 class EventBus;
@@ -49,7 +45,7 @@ struct Dashboard;
 [[nodiscard]] Dashboard& instance();
 
 [[nodiscard]] bool show_startup_screen(
-    lv_display_t* display, const configuration::ApplicationConfiguration& configuration);
+    display::Handle screen, const configuration::ApplicationConfiguration& configuration);
 
 void dismiss_startup_screen(const configuration::ApplicationConfiguration& configuration,
                             bool wait_for_minimum);
@@ -57,7 +53,7 @@ void dismiss_startup_screen(const configuration::ApplicationConfiguration& confi
 using PanelCheckDone = void (*)(bool confirmed, std::uint8_t panel, void* context);
 using PanelCheckPostpone = bool (*)(void* context);
 
-[[nodiscard]] bool show_panel_check(lv_display_t* display, std::uint8_t panel,
+[[nodiscard]] bool show_panel_check(display::Handle screen, std::uint8_t panel,
                                     std::uint8_t panel_count, PanelCheckDone done,
                                     PanelCheckPostpone postpone, void* context);
 
@@ -83,17 +79,18 @@ using PanelCheckPostpone = bool (*)(void* context);
 
 [[nodiscard]] bool start_render_trigger(Dashboard& dashboard, events::EventBus& event_bus);
 
-[[nodiscard]] bool create(lv_display_t* display,
+[[nodiscard]] bool create(display::Handle screen,
                           const configuration::ApplicationConfiguration& configuration,
                           module_composition::Modules& modules, Dashboard& dashboard,
                           const telemetry::ITelemetryRegistry& telemetry_registry,
                           const telemetry::ITelemetryReader& telemetry,
-                          const transport::ITransport& telemetry_transport,
-                          value_smoothing::Service* smoothing,
-                          const track_map::Service* track_map);
+                          value_smoothing::Service* smoothing, const track_map::Service* track_map);
 
 [[nodiscard]] bool fonts_available(const configuration::ApplicationConfiguration& configuration,
                                    const Dashboard& dashboard);
+
+[[nodiscard]] bool rebinds_all(const configuration::ApplicationConfiguration& previous,
+                               const configuration::ApplicationConfiguration& candidate);
 
 [[nodiscard]] bool apply_incremental(const configuration::ApplicationConfiguration& previous,
                                      const configuration::ApplicationConfiguration& next,

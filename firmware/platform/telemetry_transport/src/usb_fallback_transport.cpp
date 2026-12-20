@@ -1,8 +1,8 @@
 #include "usb_fallback_transport.hpp"
 
-#include "esp_log.h"
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
+#include "logger.hpp"
 
 namespace pitrig::transport {
 namespace {
@@ -33,7 +33,7 @@ bool UsbFallbackTransport::start(const DataHandler handler, void* const context)
     return true;
   }
   if (port_.emplace<UsbSerialJtagTransport>().start(handler, context)) {
-    ESP_LOGI(kTag, "No host on native USB; the link runs on the USB-Serial-JTAG port");
+    log::info(kTag, "No host on native USB; the link runs on the USB-Serial-JTAG port");
     return true;
   }
   port_.emplace<std::monostate>();
@@ -59,17 +59,5 @@ ITransport* UsbFallbackTransport::active() {
   }
   return std::get_if<UsbSerialJtagTransport>(&port_);
 }
-
-#if PITRIG_DEBUG
-Diagnostics UsbFallbackTransport::diagnostics() const {
-  if (const UsbCdcTransport* const native = std::get_if<UsbCdcTransport>(&port_)) {
-    return native->diagnostics();
-  }
-  if (const UsbSerialJtagTransport* const fallback = std::get_if<UsbSerialJtagTransport>(&port_)) {
-    return fallback->diagnostics();
-  }
-  return {};
-}
-#endif
 
 }

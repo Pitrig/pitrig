@@ -1,9 +1,9 @@
 #pragma once
 
 #include <cstdint>
-#include <mutex>
 
 #include "event_bus.hpp"
+#include "static_mutex.hpp"
 #include "telemetry_state.hpp"
 #include "telemetry_types.hpp"
 
@@ -50,7 +50,7 @@ class LapTimer {
   void update(std::uint32_t lap_time_ms);
 
   State state_{};
-  std::mutex state_mutex_;
+  sync::StaticMutex state_mutex_;
   const telemetry::ITelemetryReader* telemetry_reader_{};
   telemetry::Handle telemetry_handle_{};
   events::EventBus* event_bus_{};

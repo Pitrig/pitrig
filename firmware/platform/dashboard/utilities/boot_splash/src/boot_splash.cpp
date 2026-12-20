@@ -5,8 +5,6 @@
 
 #include "display.hpp"
 #include "esp_lvgl_port.h"
-#include "freertos/FreeRTOS.h"
-#include "freertos/task.h"
 #include "lvgl.h"
 
 namespace pitrig::dashboard::boot_splash {
@@ -76,6 +74,10 @@ const lv_image_dsc_t* find_asset(const lv_display_t* const display) {
 }
 
 void Splash::release() {
+  if (release_timer_ != nullptr) {
+    lv_timer_delete(release_timer_);
+    release_timer_ = nullptr;
+  }
   glow_.detach();
   if (container_ != nullptr) {
     lv_obj_delete(container_);
@@ -142,28 +144,32 @@ bool Splash::show(lv_display_t* const display, lv_obj_t* const layer) {
   return true;
 }
 
-bool Splash::claim() {
-  if (!lvgl_port_lock(0)) {
+void Splash::release_when_due(lv_timer_t* const timer) {
+  Splash* const splash = static_cast<Splash*>(lv_timer_get_user_data(timer));
+  splash->release_timer_ = nullptr;
+  splash->release();
+}
+
+bool Splash::schedule_release(const std::uint32_t delay_ms) {
+  release_timer_ = lv_timer_create(&Splash::release_when_due, delay_ms, this);
+  if (release_timer_ == nullptr) {
     return false;
   }
-  const bool claimed = container_ != nullptr && !dismissing_;
-  dismissing_ = dismissing_ || claimed;
-  lvgl_port_unlock();
-  return claimed;
+  lv_timer_set_repeat_count(release_timer_, 1);
+  return true;
 }
 
 void Splash::dismiss(const std::uint32_t minimum_visible_ms) {
-  if (!claim()) {
-    return;
-  }
-  const std::uint32_t visible_ms = lv_tick_elaps(shown_tick_);
-  if (visible_ms < minimum_visible_ms) {
-    vTaskDelay(pdMS_TO_TICKS(minimum_visible_ms - visible_ms) + 1);
-  }
   if (!lvgl_port_lock(0)) {
     return;
   }
-  release();
+  if (container_ != nullptr && (!dismissing_ || minimum_visible_ms == 0)) {
+    dismissing_ = true;
+    const std::uint32_t visible_ms = lv_tick_elaps(shown_tick_);
+    if (visible_ms >= minimum_visible_ms || !schedule_release(minimum_visible_ms - visible_ms)) {
+      release();
+    }
+  }
   lvgl_port_unlock();
 }
 

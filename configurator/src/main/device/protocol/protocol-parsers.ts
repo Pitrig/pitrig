@@ -54,7 +54,7 @@ export function isBooleanField(value: string | undefined): boolean {
   return value === '0' || value === '1'
 }
 
-export interface AssetStatusLimits {
+interface AssetStatusLimits {
   prefix: string
   label: string
   countField: string
@@ -62,7 +62,7 @@ export interface AssetStatusLimits {
   minimumFormatVersion?: number
 }
 
-export interface AssetStatus {
+interface AssetStatus {
   storageAvailable: boolean
   packageAvailable: boolean
   rebootRequired: boolean
@@ -109,6 +109,8 @@ export function parseAssetStatus(line: string, limits: AssetStatusLimits): Asset
   }
 }
 
+const BOOT_ID = /^[0-9a-f]{8}$/
+
 export function parseDeviceInfo(line: string): DeviceInfo {
   const fields = parseFields(line, `${CONTROL_PREFIX}OK:INFO:`, t('device.protocolParsers.infoData'))
   const board = fields.get('board') as PitrigBoardId | undefined
@@ -137,6 +139,11 @@ export function parseDeviceInfo(line: string): DeviceInfo {
   }
   const health = parseDeviceHealth(fields)
   const keyCount = Number(fields.get('keys'))
+  const psramFree = byteCount(fields, 'psram_free')
+  const psramLargest = byteCount(fields, 'psram_largest')
+  const fontMemory = byteCount(fields, 'font_memory')
+  const imageMemory = byteCount(fields, 'image_memory')
+  const bootId = fields.get('boot')
   return {
     boardId: board,
     firmwareVersion,
@@ -145,8 +152,20 @@ export function parseDeviceInfo(line: string): DeviceInfo {
     documents,
     storageAvailable: fields.get('storage') === '1',
     ...(health ? { health } : {}),
-    ...(fields.has('keys') && Number.isInteger(keyCount) && keyCount >= 0 ? { keyCount } : {})
+    ...(fields.has('keys') && Number.isInteger(keyCount) && keyCount >= 0 ? { keyCount } : {}),
+    ...(psramFree !== undefined ? { psramFree } : {}),
+    ...(psramLargest !== undefined ? { psramLargest } : {}),
+    ...(fontMemory !== undefined ? { fontMemory } : {}),
+    ...(imageMemory !== undefined ? { imageMemory } : {}),
+    ...(bootId !== undefined && BOOT_ID.test(bootId) ? { bootId } : {})
   }
+}
+
+function byteCount(fields: ReadonlyMap<string, string>, key: string): number | undefined {
+  const value = fields.get(key)
+  if (value === undefined) return undefined
+  const count = Number(value)
+  return value !== '' && Number.isSafeInteger(count) && count >= 0 ? count : undefined
 }
 
 const RESET_CAUSES: readonly DeviceResetCause[] = [

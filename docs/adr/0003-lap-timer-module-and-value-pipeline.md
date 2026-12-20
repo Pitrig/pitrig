@@ -22,7 +22,8 @@ and stale-telemetry handling in the `modules/lap_timer` module.
 
 Use a fixed one-second stale-telemetry timeout. Activate the module when a
 `lap_timer` value modifier is present; do not expose a separate root Lap Timer
-configuration section or a dedicated Lap Timer widget.
+configuration section. A dedicated Lap Timer widget is no longer ruled out,
+since ADR 0015 makes a widget type a descriptor, but none exists.
 
 When telemetry resumes after the timeout, synchronize from the received value
 without adding the stale interval to the displayed lap time. The bound value

@@ -9,7 +9,7 @@ import {
 import type { PreviewValues } from '../values/preview-values'
 import { SAMPLE_TRACK_CARS, SAMPLE_TRACK_OUTLINE } from './track-map-sample'
 
-export interface TrackMapData {
+interface TrackMapData {
   outline: TrackOutline | undefined
   cars: readonly TrackMapCar[]
 }

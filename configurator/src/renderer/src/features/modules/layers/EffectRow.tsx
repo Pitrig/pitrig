@@ -1,7 +1,7 @@
 import { ArrowDown, ArrowUp, Copy, GripVertical, Pause, Play, TriangleAlert } from 'lucide-react'
 
 import type { HardwareDeviceConfiguration, LedEffect } from '@shared/configuration-schema'
-import { RemoveButton } from '../RemoveButton'
+import { RemoveButton } from '@/components/form/edit-buttons'
 import { t } from '@shared/ui-text'
 import { layerName } from './layer-name'
 import { runLabel } from './layer-lamps'
@@ -11,7 +11,7 @@ import { LayerThumb } from './LayerThumb'
 
 const ICON_BUTTON = 'flex size-7 items-center justify-center rounded text-muted-foreground hover:bg-white/5 disabled:opacity-30'
 
-export interface EffectRowProps {
+interface EffectRowProps {
   device: HardwareDeviceConfiguration
   effect: LedEffect
   index: number

@@ -35,7 +35,6 @@ constexpr std::uint16_t kUsbConfigurationLength = TUD_CONFIG_DESC_LEN + TUD_CDC_
 
 #if CFG_TUD_HID
 const std::uint8_t kGamepadReport[] = {TUD_HID_REPORT_DESC_GAMEPAD()};
-const std::uint16_t kGamepadReportLength = sizeof(kGamepadReport);
 #endif
 
 const tusb_desc_device_t kDevice{

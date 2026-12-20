@@ -13,7 +13,7 @@
 #include "communication_composition.hpp"
 #include "configuration_service.hpp"
 #include "dashboard_composition.hpp"
-#include "display.hpp"
+#include "display_handle.hpp"
 #include "esp_timer.h"
 #include "event_bus.hpp"
 #include "external_memory_buffer.hpp"
@@ -42,6 +42,14 @@ constexpr char kTag[] = "pitrig";
 bool display_turned(Application& application) {
   return application.services.configuration.rotation().value_or(
              configuration::DisplayRotation::upright) == configuration::DisplayRotation::turned;
+}
+
+std::uint8_t display_percent(void* const context) {
+  return static_cast<Application*>(context)->communication.display_brightness();
+}
+
+void store_display_percent(const std::uint8_t percent, void* const context) {
+  static_cast<Application*>(context)->communication.request_brightness(percent);
 }
 
 bool send_key_buttons(const std::uint32_t held, void* const context) {
@@ -73,13 +81,12 @@ bool initialize_display(Application& application, const board_registry::BoardDef
   application.display =
       display::initialize(*board.display, panel, turned,
                           application.services.configuration.settings().display_brightness);
-  if (application.display == nullptr) {
+  if (!application.display.valid()) {
     log::error(kTag, "Display did not come up; running without a dashboard");
     return false;
   }
   const bool has_touch = board.input != nullptr && board.input->initialize != nullptr;
-  const bool touch =
-      has_touch && input::initialize(*board.input, application.display, turned) != nullptr;
+  const bool touch = has_touch && input::initialize(*board.input, application.display, turned);
   if (has_touch && !touch) {
     log::warn(kTag, "Touch input unavailable; running without a pointer");
   }
@@ -91,7 +98,7 @@ bool initialize_display(Application& application, const board_registry::BoardDef
 
 void load_uploaded_assets(Application& application,
                           const configuration::ApplicationConfiguration& configuration) {
-  if (application.display == nullptr) {
+  if (!application.display.valid()) {
     return;
   }
   const std::size_t face_bytes = application.services.font_assets.face_bytes_total();
@@ -129,23 +136,28 @@ bool compose(Application& application, const board_registry::BoardDefinition& bo
       !application.services.track_map.start()) {
     log::error(kTag, "Track map storage is unavailable");
   }
-  controls::DashboardTarget* const dashboard =
-      application.display != nullptr ? dashboard_composition::control_target() : nullptr;
-  if (!module_composition::start(application.modules, application.services.event_bus,
-                                 application.services.telemetry_registry,
-                                 application.services.telemetry_state, board.led,
-                                 application.services.configuration, dashboard,
-                                 &application.keys, configuration)) {
+  const module_composition::Services services{
+      .event_bus = &application.services.event_bus,
+      .registry = &application.services.telemetry_registry,
+      .reader = &application.services.telemetry_state,
+      .led_driver = board.led,
+      .settings = {.display_percent = &display_percent,
+                   .store_display_percent = &store_display_percent,
+                   .context = &application},
+      .dashboard =
+          application.display.valid() ? dashboard_composition::control_target() : nullptr,
+      .keys = &application.keys,
+  };
+  if (!module_composition::start(application.modules, services, configuration)) {
     log::error(kTag, "One or more configured modules failed to start");
   }
-  if (application.display == nullptr) {
+  if (!application.display.valid()) {
     return false;
   }
   const bool composed = dashboard_composition::create(
       application.display, configuration, application.modules, dashboard_composition::instance(),
       application.services.telemetry_registry, application.services.telemetry_state,
-      primary_transport(application), start_value_smoothing(application, configuration),
-      track_map_service(application));
+      start_value_smoothing(application, configuration), track_map_service(application));
   if (!composed) {
     log::error(kTag, "Dashboard composition is incomplete");
   }
@@ -278,8 +290,9 @@ void run() {
     dashboard_composition::dismiss_startup_screen(configuration, true);
   }
   boot::start_panel_check(application, board, panel, touch);
+  hold_asset_memory(application);
   application.communication.mark_composed();
-  application.platform.telemetry_transport.silence_logs();
+  application.telemetry_transport->silence_logs();
   boot_guard::arm_stability_window();
 }
 

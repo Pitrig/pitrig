@@ -17,7 +17,7 @@ import type { HardwareDeviceConfiguration, LedEffect, RgbColor } from './configu
 const DEFAULT_BRIGHTNESS = 128
 const FULL_BRIGHTNESS = 255
 
-export interface PaintInput {
+interface PaintInput {
   value?: number
   elapsedMs: number
   gates: readonly boolean[]

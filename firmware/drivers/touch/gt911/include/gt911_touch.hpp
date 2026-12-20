@@ -3,7 +3,7 @@
 #include <cstdint>
 
 #include "driver/gpio.h"
-#include "input_driver.hpp"
+#include "input_driver_configuration.hpp"
 
 namespace pitrig::input::drivers::gt911 {
 

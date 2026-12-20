@@ -2,7 +2,7 @@ import { app, nativeImage } from 'electron'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
-export interface BenchSpriteSheet {
+interface BenchSpriteSheet {
   paths: string[]
   edge: number
 }

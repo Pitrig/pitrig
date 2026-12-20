@@ -34,7 +34,11 @@ class ConfigurationControl {
   void stop();
 
   void mark_composed();
+  void hold_asset_memory(std::size_t font_bytes, std::size_t image_bytes);
   [[nodiscard]] bool wrote_within(std::uint32_t ms) const;
+
+  void request_brightness(std::uint8_t percent);
+  [[nodiscard]] std::uint8_t display_brightness() const;
 
   void consume(std::span<const std::uint8_t> line, transport::ITransport& reply);
 
@@ -53,14 +57,25 @@ class ConfigurationControl {
   static constexpr UBaseType_t kTaskPriority = 4;
   static constexpr EventBits_t kComposedBit = 1U << 0U;
   static constexpr std::uint32_t kCompositionWaitMs = 10'000;
+  static constexpr std::uint16_t kNoBrightness = 0x100;
 
   static void task_entry(void* context);
   static bool write_text(transport::ITransport& link, const char* text);
   void process();
+  void store_brightness();
   void handle(std::span<const std::uint8_t> line);
   void answer_while_busy(std::span<const std::uint8_t> line, transport::ITransport& reply);
   void send_info();
+  [[nodiscard]] int append_boot_fields(int written, bool safe_mode);
   void send_diagnostics();
+  void handle_get(std::span<const std::uint8_t> argument);
+  void handle_stored(std::span<const std::uint8_t> argument);
+  void handle_apply(std::span<const std::uint8_t> argument);
+  void handle_validate(std::span<const std::uint8_t> argument);
+  void handle_set(std::span<const std::uint8_t> argument);
+  void handle_reset_all();
+  void handle_reset(std::span<const std::uint8_t> argument);
+  void handle_reboot();
   void handle_panel(std::span<const std::uint8_t> argument);
   void handle_rotation(std::span<const std::uint8_t> argument);
   [[nodiscard]] bool await_composition();
@@ -92,6 +107,9 @@ class ConfigurationControl {
   std::atomic<RequestState> request_state_{RequestState::idle};
   std::atomic<TickType_t> last_write_{};
   std::atomic<bool> written_{};
+  std::atomic<std::uint16_t> requested_brightness_{kNoBrightness};
+  std::atomic<std::size_t> font_memory_{};
+  std::atomic<std::size_t> image_memory_{};
 };
 
 }

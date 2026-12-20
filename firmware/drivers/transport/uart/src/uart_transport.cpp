@@ -1,5 +1,6 @@
 #include "uart_transport.hpp"
 
+#include <array>
 #include <span>
 
 #include "esp_err.h"
@@ -63,24 +64,21 @@ bool UartTransport::start(const DataHandler handler, void* const context) {
     return false;
   }
 
-  instrumentation_.reset();
 #if PITRIG_DEBUG
-  fifo_overflows_.store(0, std::memory_order_relaxed);
-  buffer_full_events_.store(0, std::memory_order_relaxed);
+  instrumentation::begin();
 #endif
   handler_.bind(handler, context);
   started_ = true;
-  task_ = xTaskCreateStaticPinnedToCore(&UartTransport::task_entry, "uart_rx", task_stack_.size(),
-                                        this, kTaskPriority, task_stack_.data(), &task_state_,
-                                        PITRIG_COMMUNICATION_CORE);
-  if (task_ == nullptr) {
+  if (!read_task_.start<&UartTransport::process>("uart_rx", *this)) {
     started_ = false;
     uart_driver_delete(configuration_.port);
     event_queue_ = nullptr;
     handler_.release();
     return false;
   }
-  register_read_task(task_);
+#if PITRIG_DEBUG
+  instrumentation::watch_buffer(&instrumentation::uart_buffered_bytes, &configuration_.port);
+#endif
   return true;
 }
 
@@ -96,7 +94,7 @@ void UartTransport::stop() {
   }
 
   started_ = false;
-  delete_read_task(task_);
+  read_task_.stop();
   ESP_ERROR_CHECK_WITHOUT_ABORT(uart_driver_delete(configuration_.port));
   event_queue_ = nullptr;
   handler_.release();
@@ -112,14 +110,9 @@ bool UartTransport::write(const std::span<const std::uint8_t> data) {
          static_cast<int>(data.size());
 }
 
-void UartTransport::task_entry(void* const context) {
-  static_cast<UartTransport*>(context)->process();
-}
-
 void UartTransport::process() {
-  std::array<std::uint8_t, kChunkSize> data{};
+  std::array<std::uint8_t, kReadChunkSize> data{};
   uart_event_t event{};
-  watch_current_task();
   while (true) {
     const bool has_event = xQueueReceive(event_queue_, &event, kWatchdogFeedTicks) == pdTRUE;
     feed_watchdog();
@@ -128,15 +121,10 @@ void UartTransport::process() {
     }
 
     if (event.type == UART_FIFO_OVF || event.type == UART_BUFFER_FULL) {
-      if (event.type == UART_FIFO_OVF) {
 #if PITRIG_DEBUG
-        fifo_overflows_.fetch_add(1, std::memory_order_relaxed);
+      instrumentation::record_overflow(event.type == UART_FIFO_OVF ? Overflow::fifo
+                                                                   : Overflow::buffer);
 #endif
-      } else {
-#if PITRIG_DEBUG
-        buffer_full_events_.fetch_add(1, std::memory_order_relaxed);
-#endif
-      }
       uart_flush_input(configuration_.port);
       xQueueReset(event_queue_);
       continue;
@@ -152,27 +140,13 @@ void UartTransport::process() {
         break;
       }
 
-      instrumentation_.record_read(static_cast<std::size_t>(received));
+#if PITRIG_DEBUG
+      instrumentation::record_read(static_cast<std::size_t>(received));
+#endif
       handler_.dispatch(
-          std::span<const std::uint8_t>(data.data(), static_cast<std::size_t>(received)),
-          instrumentation_);
+          std::span<const std::uint8_t>(data.data(), static_cast<std::size_t>(received)));
     }
   }
 }
-
-#if PITRIG_DEBUG
-Diagnostics UartTransport::diagnostics() const {
-  Diagnostics diagnostics{};
-  instrumentation_.fill(diagnostics);
-  std::size_t buffered_bytes = 0;
-  if (started_) {
-    ESP_ERROR_CHECK_WITHOUT_ABORT(uart_get_buffered_data_len(configuration_.port, &buffered_bytes));
-  }
-  diagnostics.fifo_overflows = fifo_overflows_.load(std::memory_order_relaxed);
-  diagnostics.buffer_full_events = buffer_full_events_.load(std::memory_order_relaxed);
-  diagnostics.buffered_bytes = static_cast<std::uint32_t>(buffered_bytes);
-  return diagnostics;
-}
-#endif
 
 }

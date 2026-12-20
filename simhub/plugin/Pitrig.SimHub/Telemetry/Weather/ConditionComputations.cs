@@ -1,12 +1,11 @@
 using System;
 using System.Globalization;
-using GameReaderCommon;
 
 namespace Pitrig.SimHub
 {
     internal static class ConditionComputations
     {
-        private const string Acc = "AssettoCorsaCompetizione";
+        private const string Acc = TelemetryCatalog.GameAcc;
         private const double AccRepairMsPerDamage = 284;
         private const int AccBodyworkZone = 4;
         private const string AccGrip = "DataCorePlugin.GameRawData.Graphics.trackGripStatus";
@@ -54,9 +53,9 @@ namespace Pitrig.SimHub
             {
                 case Acc:
                     return Named(Raw(state, AccGrip), AccConditions, 0) ?? "N/A";
-                case "IRacing":
+                case TelemetryCatalog.GameIracing:
                     return Named(Raw(state, IracingWetness), IracingConditions, 1) ?? "---";
-                case "LMU":
+                case TelemetryCatalog.GameLmu:
                     return Wetness((Raw(state, LmuWetness) ?? 0) * 100);
                 default:
                     return null;

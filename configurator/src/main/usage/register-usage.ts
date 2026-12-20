@@ -19,7 +19,7 @@ const LAUNCH_INTERVAL_MS = 6 * 60 * 60 * 1000
 const BRIDGE_POLL_MS = 10 * 60 * 1000
 const FIRST_REPORT_DELAY_MS = 15_000
 
-export interface UsageTracker {
+interface UsageTracker {
   observeDevice: (state: DeviceState) => void
   observeSave: (progress: SaveProgress) => void
   start: (bridge: TelemetryBridgeService, starters: LoadStarters) => void

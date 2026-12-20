@@ -9,6 +9,8 @@ from .errors import fail
 from .model import bound
 from .scalars import SCALAR_CPP, SCALAR_RANGES
 
+PIXEL_KINDS = ("int16", "int32", "uint16")
+
 
 def load_schema() -> dict[str, Any]:
     if not SOURCE.exists():
@@ -90,6 +92,12 @@ def validate_schema(document: dict[str, Any]) -> None:
                     fail(f"{struct_name}.{name}: '{edge}' names unknown limit '{bound}'")
             if field.get("zero_means_off") and field.get("minimum") in (None, 0):
                 fail(f"{struct_name}.{name}: 'zero_means_off' needs a minimum above zero")
+            if field.get("pixel") not in (None, "x", "y", "length"):
+                fail(f"{struct_name}.{name}: 'pixel' is x, y or length")
+            if ("pixel" in field or "pixel_at_least_one" in field) and kind not in PIXEL_KINDS:
+                fail(f"{struct_name}.{name}: 'pixel' needs an int16, int32 or uint16 kind")
+            if "pixel_at_least_one" in field and "pixel" not in field:
+                fail(f"{struct_name}.{name}: 'pixel_at_least_one' needs 'pixel'")
 
     for name, body in enums.items():
         values = body.get("json_values")

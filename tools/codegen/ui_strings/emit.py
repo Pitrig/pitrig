@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import json
+
 from . import BANNER
 from .catalog import Message, flatten
 
@@ -53,3 +55,8 @@ def catalog_ts(locale: str, messages: dict[str, Message]) -> str:
     lines += [f"  {quote(key)}: {quote(text)}," for key, text in rows.items()]
     lines += ["}", ""]
     return "\n".join(lines)
+
+
+def catalog_json(locale: str, messages: dict[str, Message]) -> str:
+    document = {"$generated": BANNER, "language": locale, "strings": flatten(messages)}
+    return json.dumps(document, ensure_ascii=False, indent=1) + "\n"

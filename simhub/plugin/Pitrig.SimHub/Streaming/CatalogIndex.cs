@@ -7,6 +7,7 @@ namespace Pitrig.SimHub
     internal static class CatalogIndex
     {
         private const string Everything = "*";
+        private const string UnknownField = "unknown telemetry field ";
 
         private static readonly int[] All = Served(FieldBoards.V2);
 
@@ -43,9 +44,18 @@ namespace Pitrig.SimHub
             var indices = new SortedSet<int>();
             foreach (var key in keys)
             {
-                if (key != null && map.TryGetValue(key.Trim(), out var index)) indices.Add(index);
+                var name = key?.Trim();
+                if (string.IsNullOrEmpty(name)) continue;
+                if (map.TryGetValue(name, out var index)) indices.Add(index);
+                else WarnUnknown(name);
             }
             return indices.ToArray();
+        }
+
+        private static void WarnUnknown(string name)
+        {
+            var message = UnknownField + name;
+            if (PluginLog.FirstTime(message)) PluginLog.Warn(message + " is not in this plugin's catalog and is not sent");
         }
 
         private static bool Serves(TelemetryField field, FieldBoards board)

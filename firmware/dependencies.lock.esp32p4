@@ -155,6 +155,6 @@ direct_dependencies:
 - espressif/tinyusb
 - idf
 - lvgl/lvgl
-manifest_hash: 66342167c009b406673bd609a1ba2655cb89130a414bdc407eb6b6f43e5f756c
+manifest_hash: 486e9127f54ac476e791a77b0668199370adf740a7a3308122211acf58f9cff9
 target: esp32p4
 version: 3.0.0

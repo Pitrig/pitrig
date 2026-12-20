@@ -5,7 +5,7 @@ import { EmptyState, PageSection } from '@/app/workspace/PageShell'
 import { useWorkspaceStore } from '@/app/workspace/workspace-store'
 import { useDashboardEditorStore } from '@/features/configuration/dashboard-editor'
 import { usePreviewAssetStore } from '@/features/configuration/preview/preview-assets'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 import { useImageLibraryStore } from '@/features/image-assets/image-library-store'
 import { screensOf, widgetsOf } from '@shared/configuration-access'
 import type { WidgetTemplateSummary } from '@shared/templates'
@@ -26,7 +26,7 @@ export function WidgetSection({
 }): React.JSX.Element {
   const widgets = useTemplatesStore((state) => state.library ?? NO_TEMPLATES).widgets
   const setError = useTemplatesStore((state) => state.setError)
-  const hasLocalDraft = useDeviceStore((state) => state.hasLocalDraft)
+  const hasLocalDraft = useDraftStore((state) => state.hasLocalDraft)
   const beginInsert = useDashboardEditorStore((state) => state.beginInsert)
   const setDashboardView = useWorkspaceStore((state) => state.setDashboardView)
 

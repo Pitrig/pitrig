@@ -1,5 +1,6 @@
 import type { DeviceConfiguration } from '@shared/device'
-import { mutateDraftConfiguration, tidyControls } from '@/features/configuration/dashboard-editor'
+import { tidyControls } from '@/features/configuration/dashboard-editor'
+import { mutateDraftConfiguration } from '@/features/device/draft/mutate-draft'
 import { keyOf, type ActionTarget } from './action-targets'
 import { applyOption, attachIn, detachIn, takeOverIn, type Problem } from './assign-operations'
 import type { Chip } from './assign-model'

@@ -75,7 +75,7 @@ function formatSignedDigits(milliseconds: number): string {
 
 const SIGNED_TIME_FORMATS: ReadonlySet<string> = new Set(['signed_duration_ms', 'signed_digits_ms'])
 
-export function isSignedTimeFormat(format: string | undefined): boolean {
+function isSignedTimeFormat(format: string | undefined): boolean {
   return format !== undefined && SIGNED_TIME_FORMATS.has(format)
 }
 
@@ -171,6 +171,17 @@ const encoder = new TextEncoder()
 
 export function textBytes(text: string): number {
   return encoder.encode(text).byteLength
+}
+
+export function trimToBytes(text: string, bytes: number): string {
+  let used = 0
+  let end = 0
+  for (const character of text) {
+    used += textBytes(character)
+    if (used > bytes) break
+    end += character.length
+  }
+  return text.slice(0, end)
 }
 
 export function withAffixes(transform: ValueTransform | undefined, body: string): string {

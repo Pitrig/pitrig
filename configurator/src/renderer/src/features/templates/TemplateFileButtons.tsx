@@ -2,7 +2,7 @@ import { FolderOpen, Share2 } from 'lucide-react'
 import { useState } from 'react'
 
 import { Button } from '@/components/ui/button'
-import { kilobytes } from '@shared/byte-size'
+import { sharedFileNotice } from '@/features/dashboard-files/share-notice'
 import type { TemplateKind } from '@shared/templates'
 import { t } from '@shared/ui-text'
 import { useTemplatesStore } from './templates-store'
@@ -33,18 +33,7 @@ export function ShareTemplateButton({
         return
       }
       if (!result.value.saved) return
-      const missing = [...(result.value.missingImages ?? []), ...(result.value.missingFonts ?? [])]
-      onNotice(
-        [
-          t('share.dialog.saved', {
-            fileName: result.value.fileName ?? '',
-            size: kilobytes(result.value.bytes ?? 0)
-          }),
-          missing.length > 0 ? t('share.dialog.savedWithout', { names: missing.join(', ') }) : ''
-        ]
-          .join(' ')
-          .trim()
-      )
+      onNotice(sharedFileNotice(result.value))
     } catch (error) {
       setError(error instanceof Error ? error.message : t('share.errors.notSaved'))
     } finally {

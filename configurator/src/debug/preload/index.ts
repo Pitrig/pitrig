@@ -13,13 +13,20 @@ import {
   type BenchSample,
   type BenchStatus
 } from '../shared/bench'
-import { CONTROL_COMMAND_CHANNEL, SERIAL_TRAFFIC_CHANNEL } from '../shared/debug-channels'
+import {
+  CONTROL_COMMAND_CHANNEL,
+  DEBUG_DOCUMENT_RESET_CHANNEL,
+  DEBUG_DOCUMENT_SAVE_CHANNEL,
+  SERIAL_TRAFFIC_CHANNEL
+} from '../shared/debug-channels'
 import type { PitrigDebugApi } from '../shared/debug-ipc'
-import type { ControlCommandRequest } from '../../shared/control-command'
+import type { ControlCommandRequest } from '../shared/control-command'
 import type { SerialTrafficLog } from '../../shared/serial-traffic'
 
 const debugApi: PitrigDebugApi = {
   ...productApi,
+  saveDeviceDocuments: (request) => ipcRenderer.invoke(DEBUG_DOCUMENT_SAVE_CHANNEL, request),
+  resetDeviceDocument: (request) => ipcRenderer.invoke(DEBUG_DOCUMENT_RESET_CHANNEL, request),
   sendControlCommand: (request: ControlCommandRequest) =>
     ipcRenderer.invoke(CONTROL_COMMAND_CHANNEL, request),
   getBenchStatus: () => ipcRenderer.invoke(BENCH_GET_STATUS_CHANNEL),

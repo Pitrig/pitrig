@@ -20,6 +20,7 @@ import {
   type UpdateStatus
 } from '../shared/app-updates'
 import { draftKeeperApi } from './draft-keeper-api'
+import { problemReportApi } from './problem-report-api'
 import { USAGE_GET_CHANNEL, USAGE_SET_CHANNEL } from '../shared/usage'
 import {
   UI_LANGUAGE_GET_CHANNEL,
@@ -62,7 +63,6 @@ import {
   DEVICE_CONFIGURATION_READ_CHANNEL,
   DEVICE_CONFIGURATION_RESET_CHANNEL,
   DEVICE_CONFIGURATION_APPLY_CHANNEL,
-  DEVICE_CONFIGURATION_SAVE_CHANNEL,
   DEVICE_DISCONNECT_CHANNEL,
   DEVICE_GET_STATE_CHANNEL,
   DEVICE_LIST_PORTS_CHANNEL,
@@ -174,11 +174,8 @@ export const productApi: PitrigApi = {
   readDeviceConfiguration: () => ipcRenderer.invoke(DEVICE_CONFIGURATION_READ_CHANNEL),
   applyDeviceConfiguration: (request) =>
     ipcRenderer.invoke(DEVICE_CONFIGURATION_APPLY_CHANNEL, request),
-  saveDeviceConfiguration: (request) =>
-    ipcRenderer.invoke(DEVICE_CONFIGURATION_SAVE_CHANNEL, request),
   saveToBoard: (request) => ipcRenderer.invoke(SAVE_TO_BOARD_CHANNEL, request),
-  resetDeviceConfiguration: (request) =>
-    ipcRenderer.invoke(DEVICE_CONFIGURATION_RESET_CHANNEL, request),
+  resetDeviceConfiguration: () => ipcRenderer.invoke(DEVICE_CONFIGURATION_RESET_CHANNEL),
   rebootDevice: () => ipcRenderer.invoke(DEVICE_REBOOT_CHANNEL),
   setDisplayPanel: (request) => ipcRenderer.invoke(DEVICE_DISPLAY_PANEL_SET_CHANNEL, request),
   setDisplayRotation: (request) => ipcRenderer.invoke(DEVICE_DISPLAY_ROTATION_SET_CHANNEL, request),
@@ -262,5 +259,6 @@ export const productApi: PitrigApi = {
     return () => ipcRenderer.removeListener(DEVICE_STATE_CHANGED_CHANNEL, handler)
   },
   telemetryBridge: telemetryBridgeApi,
-  draftKeeper: draftKeeperApi
+  draftKeeper: draftKeeperApi,
+  problemReport: problemReportApi
 }

@@ -39,6 +39,7 @@ export interface InstalledImageRecord {
 
 export interface InstalledPackageRecord {
   size: number
+  crc?: number
   images: InstalledImageRecord[]
   installedAt: number
 }
@@ -59,7 +60,7 @@ export interface ImageLibraryIdRequest {
 
 export const EMPTY_IMAGE_LIBRARY: ImageLibrarySnapshot = { entries: [], installed: [], unreadable: 0 }
 
-export type ImageDeliveryBlocker =
+type ImageDeliveryBlocker =
   | 'no_storage'
   | 'unavailable'
   | 'board_only'
@@ -120,6 +121,7 @@ export function planImageDelivery(input: {
   if (hashes) {
     return { ...plan, install: !needed.every((id) => hashes.get(id) === byId.get(id)?.sha256) }
   }
+  if (board.payloadCrc !== undefined) return { ...plan, install: true }
   return { ...plan, install: board.packageSize !== packageSize }
 }
 
@@ -129,9 +131,10 @@ export function boardImageHashes(
 ): Map<string, string> | undefined {
   if (!board?.packageAvailable || board.rebootRequired) return undefined
   const reported = boardSignature(board.images)
-  const matches = installed.filter(
+  const listed = installed.filter(
     (record) => record.size === board.packageSize && recordSignature(record) === reported
   )
+  const matches = recordsOfPayload(listed, board.payloadCrc)
   const first = matches[0]
   if (!first) return undefined
   const hashes = new Map(first.images.map((image) => [image.id, image.sha256]))
@@ -139,6 +142,15 @@ export function boardImageHashes(
     record.images.every((image) => hashes.get(image.id) === image.sha256)
   )
   return consistent ? hashes : undefined
+}
+
+function recordsOfPayload(
+  records: readonly InstalledPackageRecord[],
+  payloadCrc: number | undefined
+): readonly InstalledPackageRecord[] {
+  if (payloadCrc === undefined) return records
+  const signed = records.filter((record) => record.crc === payloadCrc)
+  return signed.length > 0 ? signed : records.filter((record) => record.crc === undefined)
 }
 
 export function sameGeometry(

@@ -18,12 +18,12 @@ lv_obj_t* create_layer_root(lv_display_t* const display, const std::size_t posit
     return nullptr;
   }
   lv_obj_remove_style_all(root);
-  lv_obj_remove_flag(root, LV_OBJ_FLAG_CLICKABLE);
-  lv_obj_remove_flag(root, LV_OBJ_FLAG_SCROLLABLE);
-  lv_obj_remove_flag(root, LV_OBJ_FLAG_SCROLL_CHAIN);
-  lv_obj_remove_flag(root, LV_OBJ_FLAG_GESTURE_BUBBLE);
-  lv_obj_add_flag(root, LV_OBJ_FLAG_OVERFLOW_VISIBLE);
-  lv_obj_add_flag(root, LV_OBJ_FLAG_HIDDEN);
+  lv_obj_set_clickable(root, false);
+  lv_obj_set_scrollable(root, false);
+  lv_obj_set_scroll_chain(root, false);
+  lv_obj_set_gesture_bubble(root, false);
+  lv_obj_set_overflow_visible(root, true);
+  lv_obj_set_hidden(root, true);
   lv_obj_set_size(root, lv_display_get_horizontal_resolution(display),
                   lv_display_get_vertical_resolution(display));
   lv_obj_move_to_index(root, static_cast<std::int32_t>(position));

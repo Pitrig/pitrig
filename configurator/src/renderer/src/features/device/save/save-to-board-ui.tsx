@@ -4,7 +4,7 @@ import { cn } from '@/lib/utils'
 import { useNoticeStore } from '@/features/notices/notice-store'
 import { UnresolvedFontsDialog } from '@/features/font-library/UnresolvedFontsDialog'
 import { updateBoardFromRelease } from '@/features/updates/update-store'
-import { useDeviceStore } from '../device-store'
+import { useConnectionStore } from '../connection-store'
 import { useDraftState } from '../draft/draft-state'
 import { saveDraftToBoard, useSaveToBoardStore } from './save-to-board-store'
 import { releaseDropsLink } from '@shared/app-updates'
@@ -64,7 +64,7 @@ export function SaveToBoardButton({
 export function FirmwareBehindGate(): React.JSX.Element | null {
   const message = useSaveToBoardStore((state) => state.firmwareBehind)
   const dismiss = useSaveToBoardStore((state) => state.dismissFirmwareBehind)
-  const selfUpdating = useDeviceStore(
+  const selfUpdating = useConnectionStore(
     (state) =>
       state.session?.firmware?.storageAvailable === true &&
       !releaseDropsLink(state.session, state.connection)

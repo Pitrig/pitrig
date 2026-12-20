@@ -12,6 +12,10 @@ export const MAXIMUM_DASHBOARD_FILE_SIZE = 32 * 1024 * 1024
 
 export type SharedFontSource = 'builtin' | 'google' | 'embedded' | 'missing'
 
+export interface DashboardShareInspectRequest {
+  json: string
+}
+
 export interface DashboardShareRequest {
   json: string
   name: string
@@ -32,7 +36,7 @@ export interface DashboardShareSaveValue {
   missingFonts?: string[]
 }
 
-export interface RenamedAsset {
+interface RenamedAsset {
   from: string
   to: string
 }

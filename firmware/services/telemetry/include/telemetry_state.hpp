@@ -3,9 +3,9 @@
 #include <atomic>
 #include <cstddef>
 #include <cstdint>
-#include <mutex>
 #include <span>
 
+#include "static_mutex.hpp"
 #include "telemetry_types.hpp"
 
 namespace pitrig::telemetry {
@@ -48,7 +48,7 @@ class TelemetryStateService final : public ITelemetryReader {
   void rewrite(StateSlot& slot, bool assigned, const SlotAssignment& assignment);
   [[nodiscard]] TelemetryRead read_slot(Handle handle, SlotAssignment& assignment) const;
 
-  std::mutex mutex_;
+  sync::StaticMutex mutex_;
   std::span<StateSlot> slots_{};
   std::uint64_t revision_{};
   std::atomic<std::int64_t> last_arrival_us_{0};

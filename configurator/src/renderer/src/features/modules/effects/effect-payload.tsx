@@ -36,7 +36,7 @@ export function EffectPayload({
     return (
       <Subsection title={t('modules.effectPayload.thresholds')}>
         <ValueColorList
-          noun={t('modules.effectPayload.step')}
+          kind="step"
           valueTitle={t('modules.effectPayload.lightsAtThisFractionOf')}
           entries={steps.map((step) => ({
             value: step.threshold ?? 0,
@@ -65,7 +65,7 @@ export function EffectPayload({
   return (
     <Subsection title={t('modules.effectPayload.colourRamp')}>
       <ValueColorList
-        noun={t('modules.effectPayload.stop')}
+        kind="stop"
         valueTitle={
           type === 'gradient'
             ? t('modules.effectPayload.positionAlongTheLamps0')

@@ -9,7 +9,7 @@ leave the swipe loop. Amended by
 controller now also switches the display into its tear-free rendering mode for
 the duration of every transition and back one refresh after the new screen
 settles, so the frame-rate trade the amendment below describes still holds but
-the drawing underneath it changed. Extended by [ADR 0048](0048-shared-layers.md): a shared layer
+the drawing underneath it changed. Extended by [ADR 0048, shared layers](0048-shared-layers.md): a shared layer
 on the display's top layer is shown, hidden or moved when a screen is shown.
 
 ## Context
@@ -32,7 +32,9 @@ swipe.
 
 ## Decision
 
-Raise the screen count to four and navigate between them by horizontal swipe.
+Raise the screen count to four and navigate between them by horizontal swipe,
+by a widget's tap, and by the buttons, keys and screen rules of
+[ADR 0038](0038-pc-buttons-drive-the-board.md).
 
 Four is a navigation bound, not a memory one. A screen costs its reference table
 because the widgets live in the dashboard pool, and the per-type caps stay
@@ -47,14 +49,15 @@ of them correct without a second mechanism. Teardown loads screen zero before
 deleting the screens it owns, because LVGL will not delete the screen that is
 loaded.
 
-Navigation is behaviour of the composition, and a screen carries one
-navigation property, `in_loop`. The order is the order the screens are authored
-in, movement wraps at both ends, and the gesture is the same on every screen. A
+Navigation is behaviour of the composition, and a screen carries one navigation
+property, `in_loop`. The order is the order the screens are authored in,
+movement wraps at both ends, and the gesture is the same on every screen. A
 screen with `in_loop: false` is passed by: swipes and next or previous screen
-skip it, a swipe on it does nothing, and only a screen rule, a `goto_screen` tap
-or the return home shows it, which is what keeps an idle screen out of reach
-mid-race. The first screen and the home screen stay in the loop, so the board
-always starts and returns somewhere a swipe can leave.
+skip it, a swipe on it does nothing, and only a screen rule, a `goto_screen`
+tap, a show or hold screen button or the return home shows it, which is what
+keeps an idle screen out of reach mid-race. The first screen and the home screen
+stay in the loop, so the board always starts and returns somewhere a swipe can
+leave.
 
 The transition is LVGL's own animated screen load, which does not delete the
 screen it leaves. Screens outlive navigation; only a configuration replacement
@@ -83,9 +86,9 @@ overflow the ring and come back with a hole in its history.
 The widget state, bindings and LVGL objects all persist, so a screen returns
 showing current values rather than being rebuilt.
 
-A board without a digitizer has no way to reach a second screen. That is stated
-here rather than solved: it is the direct consequence of ADR 0019, and it is
-resolved by adding button input, not by adding an escape hatch to this decision.
+A board without a digitizer reaches its other screens through PC buttons, its
+own keys and screen rules (ADR 0038), not through an escape hatch in this
+decision.
 
 ## Amendment: authored navigation
 
@@ -103,8 +106,9 @@ So a widget may carry one **action**: `next_screen`, `previous_screen`, or
 The claim this replaces read "navigation is behaviour of the composition, not a
 property in the document". What stays true is narrower and is what the original
 decision was actually protecting: **the order of the screens, the swipe, and the
-transition remain unauthored.** There is still nothing to configure about how a
-dashboard moves; what is authored is only which objects also move it.
+transition remain unauthored.** What this amendment authors is only which
+objects also move the dashboard; which buttons and rules move it is
+`dashboard.controls` (ADR 0038).
 
 `goto_screen` names its target by the screen's `id`, not by its position. Ids
 exist for exactly this — ADR 0013 kept them so that "selection, history, and any
@@ -165,12 +169,14 @@ what lets the configurator's live preview show the change without a rebuild.
 
 ## Consequences
 
-- A dashboard may hold up to four screens, and the driver swipes between them.
+- A dashboard may hold up to four screens, and the driver swipes, taps or
+  presses a button to move between them.
 - Adding a screen costs a reference table; the widget budget is unchanged and
   still shared across every screen.
-- Where a dashboard moves is still not authorable — order and gesture are fixed.
-  Which objects move it is authorable, as one property per widget, and whether
-  the move animates is authorable, as one property for the dashboard.
+- The order of the screens and the swipe are fixed. Which objects move the
+  dashboard is authorable, as one property per widget; which buttons, keys and
+  rules move it, in `dashboard.controls`; whether the move animates, as one
+  property for the dashboard; and whether a screen is in the loop, per screen.
 - A dashboard dense enough to stutter mid-swipe has an answer that costs nothing
   at rest: `transition: none` removes the frames that draw two screens at once
   without touching what either screen holds.
@@ -179,9 +185,9 @@ what lets the configurator's live preview show the change without a rebuild.
 - A tap target costs a binding and makes one object clickable; 32 of them is the
   dashboard-wide bound, and going past it is rejected as `invalid_widget` at
   `action`.
-- On the T-Display-S3 a document with more than one screen validates, applies,
-  and shows only its first screen. Nothing warns about this on the device; the
-  configurator is the place to say it.
+- On the T-Display-S3, which has no touch, only its two keys, PC buttons and
+  screen rules move between screens; with none of them authored it shows only
+  its first screen.
 - The single function ADR 0014 named is still the only place that decides what an
   LVGL screen is, and screen zero still behaves exactly as it did.
 - Hidden screens cost memory and nothing else — no draw time and no value

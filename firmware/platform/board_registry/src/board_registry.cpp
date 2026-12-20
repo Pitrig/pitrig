@@ -1,6 +1,7 @@
 #include "board_registry.hpp"
 
 #include "sdkconfig.h"
+#include "soc/soc_caps.h"
 #include "ws2812_rmt.hpp"
 #if CONFIG_PITRIG_FACTORY_BOARD_GUITION_JC1060P470C
 #include "guition_jc1060p470c_display_driver.hpp"
@@ -53,6 +54,7 @@ const BoardDefinition& factory_board() {
               .led = {.pins = {1, 2, 40, 41, 42}, .pin_count = 5},
               .uart_tx_pin = 43,
               .uart_rx_pin = 44,
+              .uart_port_count = SOC_UART_HP_NUM,
               .uart_supported = true,
               .native_usb_cdc_supported = false,
               .default_transport = configuration::TelemetryTransportId::uart,
@@ -79,6 +81,7 @@ const BoardDefinition& factory_board() {
                       .pin_count = 16},
               .uart_tx_pin = 43,
               .uart_rx_pin = 44,
+              .uart_port_count = SOC_UART_HP_NUM,
               .uart_supported = true,
               .native_usb_cdc_supported = true,
               .default_transport = configuration::TelemetryTransportId::native_usb_cdc,
@@ -103,6 +106,7 @@ const BoardDefinition& factory_board() {
               .led = {.pins = {1, 2, 10, 11, 12, 13, 16, 17, 18, 21}, .pin_count = 10},
               .uart_tx_pin = 43,
               .uart_rx_pin = 44,
+              .uart_port_count = SOC_UART_HP_NUM,
               .uart_supported = true,
               .native_usb_cdc_supported = true,
               .default_transport = configuration::TelemetryTransportId::native_usb_cdc,

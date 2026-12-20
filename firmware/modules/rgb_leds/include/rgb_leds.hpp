@@ -43,16 +43,22 @@ class RgbLeds final {
   static void task_entry(void* context);
   static void on_led_control(const events::Event& event, void* context);
 
+  [[nodiscard]] bool reserve_stores();
   [[nodiscard]] bool reserve_frames(const configuration::ApplicationConfiguration& configuration);
   void release_frames();
+  [[nodiscard]] bool reserve_task();
+  [[nodiscard]] bool settle();
   void teardown();
 
   void run();
+  void paint_frames();
   void render(std::uint64_t now_us);
   void refresh();
   void settle_transmissions();
   [[nodiscard]] bool any_refreshing() const;
   [[nodiscard]] bool paint_output(std::size_t output, std::uint64_t now_us);
+  void paint_effect(std::size_t output, std::uint8_t index, std::uint64_t now_us);
+  [[nodiscard]] bool flush_output(std::size_t output);
   [[nodiscard]] conditions::Watched watched_value(const EffectBinding& binding) const;
   [[nodiscard]] bool gate_holds(std::size_t output, std::size_t effect,
                                 const conditions::Watched& watched, std::uint64_t now_us);
@@ -77,16 +83,17 @@ class RgbLeds final {
   std::uint8_t* working_{};
   std::uint8_t* shadow_{};
   std::uint8_t* residual_{};
-  std::uint8_t* wire_{};
   std::size_t working_bytes_{};
-  std::size_t wire_bytes_{};
+  std::size_t working_capacity_{};
 
   events::EventBus* event_bus_{};
   events::Subscription control_subscription_{};
   std::atomic<std::uint8_t> scale_percent_{100};
   std::atomic<bool> lit_{true};
   std::atomic<bool> running_{};
-  std::atomic<bool> finished_{true};
+  bool awake_{};
+  void* task_memory_{};
+  void* parked_{};
   void* task_{};
 };
 

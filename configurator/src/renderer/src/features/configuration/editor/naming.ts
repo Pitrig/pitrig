@@ -1,9 +1,10 @@
 import { allWidgetsOf, layersOf, screensOf } from '@shared/configuration-access'
 import { WIDGET_ID_CAPACITY } from '@shared/configuration-schema'
-import { findWidget, mutateDraftConfiguration } from './document'
+import { findWidget } from './document'
+import { mutateDraftConfiguration } from '@/features/device/draft/mutate-draft'
 import { ensureScreen, renameScreenInLayers } from './screens'
 import { useDashboardEditorStore } from './store'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 
 export function renameWidget(id: string, name: string): boolean {
   const trimmed = usableId(name, id)
@@ -20,7 +21,7 @@ export function renameWidget(id: string, name: string): boolean {
 
 export function renameScreen(index: number, name: string): boolean {
   const trimmed = name.trim()
-  const configuration = useDeviceStore.getState().draft
+  const configuration = useDraftStore.getState().draft
   const screens = screensOf(configuration)
   const current = screens[index]?.id
   if (!configuration || !screens[index] || trimmed.length === 0 || trimmed === current) return false
@@ -41,7 +42,7 @@ export function renameScreen(index: number, name: string): boolean {
 
 function usableId(name: string, current: string): string | undefined {
   const trimmed = name.trim()
-  const configuration = useDeviceStore.getState().draft
+  const configuration = useDraftStore.getState().draft
   if (!configuration || trimmed.length === 0 || trimmed === current) return undefined
   if (new TextEncoder().encode(trimmed).byteLength >= WIDGET_ID_CAPACITY) return undefined
   const taken = allWidgetsOf(configuration).map((widget) => widget.id)

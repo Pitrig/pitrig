@@ -6,6 +6,7 @@
 #include <string_view>
 
 #include "dashboard_fonts.hpp"
+#include "display.hpp"
 #include "lvgl.h"
 #include "number_transform.hpp"
 #include "pitrig_features.hpp"
@@ -119,9 +120,7 @@ bool Collection::build(State& state, const Layout& layout, const Config& config,
   state.value_height = value_height;
   state.text_width = 0;
   state.offset_y = has_title ? title_height / 4 : 0;
-#if PITRIG_DISPLAY_RENDER_FULL_STRIPS
-  state.full_width = true;
-#endif
+  state.full_width = display::composition(lv_obj_get_display(state.container)).whole_rows;
   const lv_event_code_t draw_phase =
       box.background_fill != nullptr ? LV_EVENT_DRAW_POST_END : LV_EVENT_DRAW_MAIN_END;
   lv_obj_add_event_cb(state.container, &drawing::draw_value, draw_phase, &state);

@@ -3,16 +3,16 @@ import type { LayerDrive } from '@shared/led-compose'
 import { LED_EFFECT_READS_VALUE } from '@shared/led-render'
 import { TELEMETRY_CATALOG } from '@shared/telemetry-catalog'
 import { labelText } from '@shared/value-labels'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 import { layerName } from '../layers/layer-name'
 
-export const GEARS: readonly string[] = ['R', 'N', '1', '2', '3', '4', '5', '6', '7', '8', '9']
+const GEARS: readonly string[] = ['R', 'N', '1', '2', '3', '4', '5', '6', '7', '8', '9']
 
 const GEAR_BINDING = 'transmission.gear_number'
 const SWEEP_MS = 4000
 const SHOWN_NAMES = 2
 
-export type SimulatorKind = 'toggle' | 'slider' | 'gear'
+type SimulatorKind = 'toggle' | 'slider' | 'gear'
 
 export interface SimulatorControl {
   binding: string
@@ -110,7 +110,7 @@ export function simulatorControls(device: HardwareDeviceConfiguration): Simulato
   })
 }
 
-export function sweepValue(control: SimulatorControl, nowMs: number): number {
+function sweepValue(control: SimulatorControl, nowMs: number): number {
   const phase = (nowMs % SWEEP_MS) / SWEEP_MS
   return control.minimum + (control.maximum - control.minimum) * (1 - Math.abs(2 * phase - 1))
 }
@@ -157,7 +157,7 @@ export function simulatedDrives(
     if (control?.kind === 'gear' && value !== undefined) {
       const code = gearIndex(value) - 1
       const shown = { available: true, type: 'int32' as const, number: code }
-      const valueText = labelText(useDeviceStore.getState().draft?.labels, binding, shown) ?? String(code)
+      const valueText = labelText(useDraftStore.getState().draft?.labels, binding, shown) ?? String(code)
       return { watched, value: code, valueText }
     }
     return { watched, value }

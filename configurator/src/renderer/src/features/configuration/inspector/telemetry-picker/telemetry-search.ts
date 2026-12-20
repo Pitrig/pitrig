@@ -5,7 +5,7 @@ export interface CatalogGroup {
   entries: TelemetryCatalogEntry[]
 }
 
-export type CatalogCategory = TelemetryCatalogEntry['category']
+type CatalogCategory = TelemetryCatalogEntry['category']
 
 export interface CatalogFilter {
   category?: CatalogCategory

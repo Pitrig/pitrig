@@ -32,6 +32,7 @@ introduces it.
 | caption | підпис | podpis | 캡션 | Beschriftung | rótulo |
 | rule / condition / threshold | правило / умова / поріг | reguła / warunek / próg | 규칙 / 조건 / 임계값 | Regel / Bedingung / Schwellenwert | regla / condición / umbral |
 | ramp / stop | колірна шкала / точка | skala kolorów / punkt | 색상 램프 / 지점 | Farbskala / Punkt | escala de colores / punto |
+| gradient (a fill whose colour changes along its length) | градієнт | gradient | 그라데이션 | Verlauf | degradado |
 | lamp (one LED) | лампа | lampka | 램프 | Leuchte | luz |
 | LED strip (hardware) | світлодіодна стрічка | taśma LED | LED 스트립 | LED-Streifen | tira LED |
 | strip (the on-screen row of lamps) | стрічка | rząd lampek | 스트립 | Leuchtenreihe | fila de luces |
@@ -54,6 +55,8 @@ introduces it.
 | board button (a key on the board itself) | кнопка на платі | przycisk na płytce | 보드의 버튼 | Taste am Board | botón de la placa |
 | PC | комп’ютер | komputer | PC | PC | PC |
 | invalid | недійсний | nieprawidłowy | 잘못된 | ungültig | no válido |
+| report (a problem report) / Report a problem | звіт / Повідомити про проблему | zgłoszenie / Zgłoś problem | 보고 / 문제 보고 | Meldung / Problem melden | informe / Informar de un problema |
+| picture of the window (in a report) | знімок вікна | zrzut okna | 창 캡처 | Fensterbild | captura de la ventana |
 | lap / gear | коло / передача | okrążenie / bieg | 랩 / 기어 | Runde / Gang | vuelta / marcha |
 | frame (of an animation) | кадр | klatka | 프레임 | Frame (der) | fotograma |
 | fill / no fill (of a box) | заповнення / без заповнення | wypełnienie / bez wypełnienia | 채우기 있음 / 채우기 없음 | Füllung / ohne Füllung | relleno / sin relleno |

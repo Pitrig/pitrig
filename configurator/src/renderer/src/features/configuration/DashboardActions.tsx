@@ -3,7 +3,7 @@ import { restartBoard } from '@/features/configuration/configuration-actions'
 import { MoreMenu, type MoreEntry } from '@/features/configuration/MoreMenu'
 import { ShareDashboardDialog } from '@/features/dashboard-files/ShareDashboardDialog'
 import { useBoardActivityReason } from '@/features/device/board-activity'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 import { useDraftState } from '@/features/device/draft/draft-state'
 import { LiveApplyIndicator } from '@/features/device/save/LiveApplyIndicator'
 import { SaveToBoardButton } from '@/features/device/save/save-to-board-ui'
@@ -17,7 +17,7 @@ const SHORTCUT = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘S' : 'Ctrl+S'
 
 export function DashboardActions({ canvas }: { canvas: boolean }): React.JSX.Element {
   const [dialog, setDialog] = useState<'template' | 'share'>()
-  const hasLocalDraft = useDeviceStore((state) => state.hasLocalDraft)
+  const hasLocalDraft = useDraftStore((state) => state.hasLocalDraft)
   const { stored } = useDraftState()
   const restart = useRestartEntry()
 
@@ -47,8 +47,10 @@ export function DashboardActions({ canvas }: { canvas: boolean }): React.JSX.Ele
 
   return (
     <>
-      <LiveApplyIndicator />
-      <StateBadge />
+      <div className="flex min-w-0 grow basis-[20.5rem] items-center justify-end gap-2">
+        <LiveApplyIndicator />
+        <StateBadge />
+      </div>
       <MoreMenu entries={entries} />
       <SaveToBoardButton />
       {dialog === 'template' ? <SaveToTemplatesDialog onClose={() => setDialog(undefined)} /> : null}
@@ -58,24 +60,26 @@ export function DashboardActions({ canvas }: { canvas: boolean }): React.JSX.Ele
 }
 
 function StateBadge(): React.JSX.Element {
-  const rebootRequired = useDeviceStore((state) => state.rebootRequired)
+  const rebootRequired = useDraftStore((state) => state.rebootRequired)
   const { dirtyDocuments } = useDraftState()
   const dirty = dirtyDocuments.includes('dashboard')
   return (
-    <span className="flex w-36 flex-none justify-end">
+    <span className="flex min-w-0 justify-end">
       {rebootRequired ? (
         <Badge
           className="max-w-full truncate border-amber-500/40 bg-amber-500/15 text-amber-300"
           variant="outline"
+          title={t('dashboard.configsPage.restartRequired')}
         >
-          {t('dashboard.configsPage.restartRequired')}
+          <span className="truncate">{t('dashboard.configsPage.restartRequired')}</span>
         </Badge>
       ) : dirty ? (
         <Badge
           className="max-w-full truncate border-sky-500/40 bg-sky-500/15 text-sky-300"
           variant="outline"
+          title={t('dashboard.configsPage.modified')}
         >
-          {t('dashboard.configsPage.modified')}
+          <span className="truncate">{t('dashboard.configsPage.modified')}</span>
         </Badge>
       ) : null}
     </span>

@@ -15,7 +15,7 @@ export interface PortOpening {
   pending: () => SerialPort | undefined
 }
 
-export interface OpenedPort<T> {
+interface OpenedPort<T> {
   port: SerialPort
   traffic: SerialTrafficReporter
   value: T

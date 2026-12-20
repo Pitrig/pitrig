@@ -44,7 +44,7 @@ bool store(IConfigurationStorage& storage, const DisplayRotation rotation) {
 }
 
 std::optional<DisplayRotation> ConfigurationService::rotation() const {
-  const std::lock_guard<std::mutex> guard(board_record_lock_);
+  const std::lock_guard guard(board_record_lock_);
   if (storage_ == nullptr || !status_.storage_available) {
     return std::nullopt;
   }
@@ -52,7 +52,7 @@ std::optional<DisplayRotation> ConfigurationService::rotation() const {
 }
 
 bool ConfigurationService::choose_rotation(const DisplayRotation rotation) {
-  const std::lock_guard<std::mutex> guard(board_record_lock_);
+  const std::lock_guard guard(board_record_lock_);
   return storage_ != nullptr && status_.storage_available &&
          display_rotation::store(*storage_, rotation);
 }

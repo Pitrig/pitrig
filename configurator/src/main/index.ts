@@ -1,20 +1,13 @@
-import { app, BrowserWindow, crashReporter } from 'electron'
+import './bootstrap'
+import './problem-report/watch-console'
+import './ui-language/startup-language'
+
+import { app, BrowserWindow } from 'electron'
 import { join } from 'node:path'
 
-import { STARTUP_UI_LANGUAGE } from './ui-language/startup-language'
-
-applyBranding()
-applyApplicationMenu()
-crashReporter.start({ uploadToServer: false })
-
-if (!app.requestSingleInstanceLock()) {
-  app.exit(0)
-}
-
-import { applyApplicationMenu } from './app-menu'
 import { createAppServices, disposeAppServices, type AppServices } from './app-services'
 import { createAppWindow, isDevelopment } from './app-window'
-import { applyBranding, applyDockIcon } from './branding'
+import { applyDockIcon } from './branding'
 import {
   broadcastDeviceState,
   broadcastBoardUpdateProgress,
@@ -25,6 +18,7 @@ import {
 } from './ipc/broadcast'
 import { registerIpcHandlers } from './ipc/register-ipc-handlers'
 import { registerDraftKeeper } from './draft-keeper/register-draft-keeper'
+import { registerProblemReport } from './problem-report/register-problem-report'
 import { registerTelemetryBridge } from './telemetry-bridge/register-telemetry-bridge'
 import { registerUiLanguage } from './ui-language/register-ui-language'
 import { offerUpdateEverything, registerUpdates } from './updates/register-updates'
@@ -52,6 +46,7 @@ const services: AppServices = createAppServices({
   }
 })
 registerDraftKeeper()
+registerProblemReport(services.deviceService)
 registerUiLanguage(() => services.deviceService.whenIdle())
 const telemetryBridge = registerTelemetryBridge(services.deviceService)
 const updates = registerUpdates(services.deviceService, services.firmwareUpdateService)
@@ -61,8 +56,7 @@ let quitAfterDeviceCleanup = false
 function createWindow(): void {
   createAppWindow({
     preload: join(__dirname, '../preload/index.cjs'),
-    renderer: '../renderer/index.html',
-    uiLanguage: STARTUP_UI_LANGUAGE
+    renderer: '../renderer/index.html'
   })
 }
 

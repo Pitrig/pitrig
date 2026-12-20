@@ -6,12 +6,12 @@ import { Button } from '@/components/ui/button'
 import { useUpdateStore } from '@/features/updates/update-store'
 import { useCopy } from '@/lib/use-copy'
 import { useAppInfo } from './app-info'
-import { useDeviceStore } from './device-store'
+import { useConnectionStore } from './connection-store'
 import { supportRows, supportText } from './support-details'
 
 export function SupportDetails(): React.JSX.Element {
-  const session = useDeviceStore((state) => state.session)
-  const connection = useDeviceStore((state) => state.connection)
+  const session = useConnectionStore((state) => state.session)
+  const connection = useConnectionStore((state) => state.connection)
   const simhub = useUpdateStore((state) => state.status?.simhub)
   const appInfo = useAppInfo()
   const { copied, copy } = useCopy()

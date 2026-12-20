@@ -12,7 +12,7 @@ import rally4 from './bundled/rally-4.pitrigdash?asset'
 import retroCluster from './bundled/retro-cluster.json'
 import roundDial480 from './bundled/round-dial-480.json'
 
-export interface BundledVariant {
+interface BundledVariant {
   family: string
   label: Exclude<UiStringKey, keyof UiStringParameters>
 }

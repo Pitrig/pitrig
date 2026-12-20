@@ -6,7 +6,7 @@ namespace Pitrig.SimHub
 {
     internal static class SessionComputations
     {
-        private const string Iracing = "IRacing";
+        private const string Iracing = TelemetryCatalog.GameIracing;
         private const string IracingTimeLimited = "DataCorePlugin.GameRawData.CurrentSessionInfo.IsLimitedTime";
         private const double Unknown = 0;
         private const double Practice = 1;
@@ -19,7 +19,7 @@ namespace Pitrig.SimHub
         private const string Reverse = "R";
         private const string SharedType = "Session.Type";
 
-        private static readonly string[] GameCodes = { "AssettoCorsaCompetizione", Iracing, "LMU", "AssettoCorsa", "AssettoCorsaEVO" };
+        private static readonly string[] GameCodes = { TelemetryCatalog.GameAcc, Iracing, TelemetryCatalog.GameLmu, TelemetryCatalog.GameAc, TelemetryCatalog.GameAcevo };
 
         private static readonly string[] PracticeWords = { "PRACTICE", "TEST", "HOT", "TIME ATTACK" };
 

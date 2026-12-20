@@ -1,0 +1,94 @@
+{
+  "format": "pitrig-dashboard-template",
+  "format_version": 1,
+  "name": "Test: ESP32-S3 DevKitC-1 with four LED outputs",
+  "description": "Test data for configurator/tests: a board with no display, four LED outputs, PC buttons and UART.",
+  "configuration": {
+    "board": "esp32s3_devkit",
+    "hardware": [
+      {
+        "type": "rgb_strip",
+        "id": "rev",
+        "pin": 4,
+        "count": 16,
+        "brightness": 200,
+        "effects": [
+          {
+            "type": "gradient",
+            "id": "glow",
+            "mirrored": true,
+            "stops": [
+              { "at": 0, "color": "#00C853" },
+              { "at": 1, "color": "#D50000" }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "rgb_strip",
+        "id": "flags",
+        "pin": 5,
+        "count": 8,
+        "effects": [
+          {
+            "type": "animation",
+            "id": "scan",
+            "animation": "scan",
+            "speed_ms": 800,
+            "color": "#2962FF",
+            "background_color": "#000000"
+          }
+        ]
+      },
+      {
+        "type": "rgb_matrix",
+        "id": "gear",
+        "pin": 6,
+        "width": 16,
+        "height": 8,
+        "origin": "top_right",
+        "effects": [
+          {
+            "type": "text",
+            "id": "gear_text",
+            "font": "regular_4x6",
+            "source": { "binding": "transmission.gear_number" }
+          }
+        ]
+      },
+      {
+        "type": "rgb_strip",
+        "id": "fuel",
+        "pin": 7,
+        "count": 10,
+        "effects": [
+          {
+            "type": "gauge",
+            "id": "fuel_left",
+            "source": { "binding": "vehicle.fuel.percent" },
+            "minimum": 5,
+            "maximum": 95,
+            "inverted": true,
+            "color": "#FFD600"
+          }
+        ]
+      }
+    ],
+    "inputs": {
+      "buttons": [
+        { "name": "Pit limiter", "sources": [{ "id": "JoystickPlugin.Box_B01" }] },
+        { "name": "Lights", "sources": [{ "id": "JoystickPlugin.Box_B02" }, { "id": "JoystickPlugin.Box_B03" }] }
+      ]
+    },
+    "labels": [
+      {
+        "field": "transmission.gear_number",
+        "labels": [{ "code": 0, "text": "-" }]
+      }
+    ],
+    "telemetry_transport": {
+      "id": "uart",
+      "uart": { "port": 1, "baud_rate": 460800 }
+    }
+  }
+}

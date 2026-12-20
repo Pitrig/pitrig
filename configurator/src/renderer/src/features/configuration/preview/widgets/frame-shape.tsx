@@ -8,7 +8,7 @@ import type { FramedWidgetConfiguration } from '@shared/configuration-access'
 import { backgroundRect, cornerRadii, gradientPaint, squareFill } from '../preview-geometry-paint'
 import { normalizeColor } from '../values/preview-values'
 
-export function GradientDefinition({
+function GradientDefinition({
   id,
   from,
   to,

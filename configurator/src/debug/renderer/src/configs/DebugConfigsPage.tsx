@@ -3,7 +3,8 @@ import { t } from '@shared/ui-text'
 
 import { Button } from '@/components/ui/button'
 import { PageShell } from '@/app/workspace/PageShell'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useConnectionStore } from '@/features/device/connection-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 import { writeEventLog } from '@/lib/event-log'
 import { useDebugConfigsStore } from './debug-configs-store'
 import { documentJson } from '@shared/configuration-documents'
@@ -15,8 +16,8 @@ import {
 type Action = 'read' | 'apply' | 'save' | 'reset'
 
 export function DebugConfigsPage(): React.JSX.Element {
-  const connected = useDeviceStore((state) => state.status === 'connected')
-  const active = useDeviceStore((state) => state.activeConfiguration)
+  const connected = useConnectionStore((state) => state.status === 'connected')
+  const active = useDraftStore((state) => state.activeConfiguration)
   const document = useDebugConfigsStore((state) => state.document)
   const edited = useDebugConfigsStore((state) => state.edited)
   const selectDocument = useDebugConfigsStore((state) => state.selectDocument)
@@ -46,7 +47,7 @@ export function DebugConfigsPage(): React.JSX.Element {
         setNote(result.ok ? 'Read from the board.' : result.error.message)
         if (result.ok) clearEdited()
       } else if (action === 'reset') {
-        const result = await window.pitrig.resetDeviceConfiguration({ document })
+        const result = await window.pitrig.resetDeviceDocument({ document })
         if (!result.ok) setNote(result.error.message)
         else {
           clearEdited()
@@ -63,7 +64,7 @@ export function DebugConfigsPage(): React.JSX.Element {
           const result = await window.pitrig.applyDeviceConfiguration(request)
           setNote(result.ok ? appliedNote(document, result.value.documents) : result.error.message)
         } else {
-          const result = await window.pitrig.saveDeviceConfiguration(request)
+          const result = await window.pitrig.saveDeviceDocuments(request)
           setNote(result.ok ? `Saved ${document}.` : result.error.message)
           if (result.ok) clearEdited()
         }

@@ -87,6 +87,10 @@ void Composition::mark_composed() {
   binary_claim_.open();
 }
 
+void Composition::hold_asset_memory(const std::size_t font_bytes, const std::size_t image_bytes) {
+  configuration_control_.hold_asset_memory(font_bytes, image_bytes);
+}
+
 void Composition::stop() {
   if (started_ && link_.transport != nullptr) {
     link_.transport->stop();
@@ -123,6 +127,14 @@ void Composition::receive_telemetry_line(const std::span<const std::uint8_t> lin
 void Composition::receive_transport_data(const std::span<const std::uint8_t> data,
                                          void* const context) {
   static_cast<Link*>(context)->router.consume(data);
+}
+
+void Composition::request_brightness(const std::uint8_t percent) {
+  configuration_control_.request_brightness(percent);
+}
+
+std::uint8_t Composition::display_brightness() const {
+  return configuration_control_.display_brightness();
 }
 
 bool Composition::host_busy() const {

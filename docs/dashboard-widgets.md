@@ -18,20 +18,20 @@ carries a stable `id`. A screen's `id` is what a `goto_screen` action names, so
 it is worth setting to something the dashboard means rather than leaving as the
 generated default. A screen with `in_loop: false` stays out of the order swipes
 and next or previous screen move through: a swipe on it does nothing, and only a
-screen rule, a `goto_screen` tap or the return home shows it, which keeps an idle
-screen out of reach mid-race. While a screen rule shows it, screen buttons choose the
+screen rule, a `goto_screen` tap, a show or hold screen button or the return home shows it,
+which keeps an idle screen out of reach mid-race. While a screen rule shows it, screen buttons choose the
 screen underneath, which appears when the rule ends. The first screen and the home screen stay in.
 
 `dashboard.shared_layers` holds up to four widget trees that several screens
-draw (ADR 0048). A layer names its screens in `screens`, each with an optional
-`x` and `y` offset, and carries a `widgets` array like a screen's, with at most
-64 at its top level. The board composes it once and draws it above the
-widgets of every screen it names, never below them. Its widgets count once
-against the pools and the payload, and a slot on it is one slot, so its page
-and its control bindings are the same on every screen. A layer's id is never a
-screen's, and taps and screen rules name screens only. While screens slide the
-layer stays still, and a layer that another screen shows elsewhere or not at
-all jumps or disappears when the move starts.
+draw (ADR 0048, shared layers). A layer names its screens in `screens`, each
+with an optional `x` and `y` offset, and carries a `widgets` array like a
+screen's, with at most 64 at its top level. The board composes it once and draws
+it above the widgets of every screen it names, never below them. Its widgets
+count once against the pools and the payload, and a slot on it is one slot, so
+its page and its control bindings are the same on every screen. A layer's id is
+never a screen's, and taps and screen rules name screens only. While screens
+slide the layer stays still, and a layer that another screen shows elsewhere or
+not at all jumps or disappears when the move starts.
 
 `dashboard.transition` says how a move between screens is drawn, and applies to
 every move whether a swipe or a tap asked for it. `slide` is the default and is
@@ -253,10 +253,10 @@ colors, alignment, background, caption placement, and unavailable text.
 Until a value arrives, a widget renders a zero through each source's own
 transform, so a plain value reads `0` and a time value keeps its format with
 every field zeroed, such as `00:00.000`. A gauge does the same with the number
-rather than with the text: a bar, arc, indicator or graph trace with no value
-draws value 0 clamped into its `range`, so one whose range starts above zero
-rests at its low end and a centred bar rests at its origin rather than at the
-range minimum. Once the first telemetry line has
+rather than with the text: a bar, arc or graph trace with no value draws value
+0 clamped into its `range`, so one whose range starts above zero rests at its
+low end and a centred bar rests at its origin rather than at the range minimum.
+An indicator with no value lights no lamp. Once the first telemetry line has
 reached the board, a widget still without a value shows its `unavailable_text`
 instead when it has one: before the feed starts nothing is missing yet, after
 it a value the game does not send is. `unavailable_color` paints that text, or
@@ -384,7 +384,9 @@ as an integer, or as a float to three decimals with trailing zeros dropped.
 Optional `prefix` and `suffix` strings belong to the transform rather than to
 one of its types, so they apply to an untransformed value too; each is limited to 15 UTF-8 bytes, and a value
 long enough to crowd them out keeps its own text. Incompatible binding,
-modifier, and transform types are rejected before the dashboard is created.
+modifier, and transform types are rejected before the dashboard is created. A
+key of the other transform type — `format` on a `number`; `decimals`, `scale`,
+`offset`, `absolute` or `significant` on a `time` — is accepted and ignored.
 
 ## Widgets that map one source
 
@@ -650,8 +652,10 @@ widget displays, which is what makes a shift indicator possible:
 
 The first rule whose comparison holds describes the widget, and whatever it
 leaves unset stays as authored — rules do not accumulate, so order is the
-priority. `op` is `above`, `at_or_above`, `below`, `at_or_below`, `equal`, or
-`not_equal`, compared against `value`, or `unavailable`, which holds while the
+priority. `op` is `above`, `at_or_above`, `below`, `at_or_below`, `equal` or
+`not_equal`, compared against `value`; `bit_set`, which holds while bit
+number `value` of the field is 1, counted from 1 (see the PC buttons above); or
+`unavailable`, which holds while the
 watched field has no value and ignores `value` — the one rule that applies
 without one, so an icon or a word can hide while a game does not send its field. A rule may set `color`,
 `background_color`, `border_color`, `title_color`, `hidden`, and `blink_ms`; up

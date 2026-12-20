@@ -19,6 +19,10 @@ enum class TaskMetric : std::uint8_t {
   configuration_control,
   asset_upload,
   sampler,
+  render_trigger,
+  graph_sampler,
+  rgb_leds,
+  controls,
   count,
 };
 
@@ -28,6 +32,10 @@ struct TaskStackStats {
   std::uint32_t configuration_free_bytes{};
   std::uint32_t asset_upload_free_bytes{};
   std::uint32_t sampler_free_bytes{};
+  std::uint32_t render_trigger_free_bytes{};
+  std::uint32_t graph_sampler_free_bytes{};
+  std::uint32_t rgb_leds_free_bytes{};
+  std::uint32_t controls_free_bytes{};
 };
 
 struct PerformanceStats {

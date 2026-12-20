@@ -6,9 +6,9 @@ import { TRANSPARENT_INK, USABLE_PALETTE } from '@shared/led-sprite'
 
 export type DeviceView = 'wiring' | 'pictures' | 'layers'
 
-export type PickMode = 'toggle' | 'range'
+type PickMode = 'toggle' | 'range'
 
-export interface LampZone {
+interface LampZone {
   output: number
   parts?: LedPart[]
   touched: boolean

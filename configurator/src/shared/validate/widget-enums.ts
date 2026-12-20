@@ -10,6 +10,7 @@ import {
   SHAPE_KIND_VALUES,
   SLOT_TRIGGER_VALUES,
   TEXT_ALIGNMENT_VALUES,
+  TRACK_MAP_VIEW_VALUES,
   VALUE_MODIFIER_TYPE_VALUES,
   VALUE_TRANSFORM_TYPE_VALUES,
   WIDGET_ACTION_TYPE_VALUES,
@@ -105,7 +106,10 @@ function typeChecks(widget: WidgetConfiguration, label: string): Check[] {
     case 'slot':
       return [badBoolean(widget.clip_children, label, 'clip_children'), ...pageChecks(widget, label)]
     case 'track_map':
-      return [badBoolean(widget.fit_rotation, label, 'fit_rotation')]
+      return [
+        badBoolean(widget.fit_rotation, label, 'fit_rotation'),
+        badEnum(widget.view, TRACK_MAP_VIEW_VALUES, label, 'view')
+      ]
     default:
       return []
   }

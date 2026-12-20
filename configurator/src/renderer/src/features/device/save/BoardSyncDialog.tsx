@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button'
 import { ModalDialog } from '@/components/ui/modal-dialog'
 import { readConfigurationFromBoard } from '@/features/configuration/configuration-actions'
 import { useBoardSyncStore } from './board-sync-store'
-import { useDeviceStore } from '../device-store'
+import { useConnectionStore } from '../connection-store'
 import { useDraftState } from '../draft/draft-state'
 import { saveDraftToBoard, useSaveToBoardStore } from './save-to-board-store'
 
@@ -22,7 +22,7 @@ export function BoardSyncDialog(): React.JSX.Element | null {
   const question = useBoardSyncStore((state) => state.question)
   const defer = useBoardSyncStore((state) => state.defer)
   const resolve = useBoardSyncStore((state) => state.resolve)
-  const boardId = useDeviceStore((state) => state.session?.info.boardId)
+  const boardId = useConnectionStore((state) => state.session?.info.boardId)
   const saving = useSaveToBoardStore((state) => state.running)
   const { liveApplyBlockedReason, saveBlockedReason } = useDraftState()
   const [attempt, setAttempt] = useState<Attempt>(NO_ATTEMPT)

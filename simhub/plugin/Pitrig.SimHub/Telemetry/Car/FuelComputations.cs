@@ -101,13 +101,13 @@ namespace Pitrig.SimHub
 
         private static double? LapSeconds(TelemetryState state)
         {
-            return state.CleanLapSeconds ?? Computed.Seconds(state.Status.BestLapTime);
+            return state.Laps.CleanLapSeconds ?? Computed.Seconds(state.Status.BestLapTime);
         }
 
         private static double Capacity(TelemetryState state)
         {
             StatusDataBase status = state.Status;
-            return state.GameName == "IRacing" ? status.CarSettings_MaxFUEL : status.MaxFuel;
+            return state.GameName == TelemetryCatalog.GameIracing ? status.CarSettings_MaxFUEL : status.MaxFuel;
         }
     }
 }

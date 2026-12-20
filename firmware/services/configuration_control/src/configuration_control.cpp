@@ -3,6 +3,7 @@
 #include <algorithm>
 
 #include "control_protocol_generated.hpp"
+#include "logger.hpp"
 #include "pitrig_features.hpp"
 #include "transport.hpp"
 #if PITRIG_DEBUG
@@ -51,6 +52,12 @@ void ConfigurationControl::mark_composed() {
   if (composed_ != nullptr) {
     (void)xEventGroupSetBits(composed_, kComposedBit);
   }
+}
+
+void ConfigurationControl::hold_asset_memory(const std::size_t font_bytes,
+                                             const std::size_t image_bytes) {
+  font_memory_.store(font_bytes, std::memory_order_relaxed);
+  image_memory_.store(image_bytes, std::memory_order_relaxed);
 }
 
 bool ConfigurationControl::await_composition() {
@@ -142,6 +149,7 @@ void ConfigurationControl::answer_while_busy(const std::span<const std::uint8_t>
     (void)write_text(reply, PITRIG_CONTROL_PREFIX "ERR:busy\n");
     return;
   }
+  store_brightness();
   (void)write_text(reply, PITRIG_CONTROL_PREFIX "OK:REBOOTING\n");
   if (reboot_handler_ != nullptr) {
     reboot_handler_(reboot_context_);
@@ -152,14 +160,42 @@ void ConfigurationControl::task_entry(void* const context) {
   static_cast<ConfigurationControl*>(context)->process();
 }
 
+void ConfigurationControl::request_brightness(const std::uint8_t percent) {
+  requested_brightness_.store(percent, std::memory_order_release);
+  if (task_ != nullptr) {
+    xTaskNotifyGive(task_);
+  }
+}
+
+std::uint8_t ConfigurationControl::display_brightness() const {
+  const std::uint16_t requested = requested_brightness_.load(std::memory_order_acquire);
+  if (requested != kNoBrightness) {
+    return static_cast<std::uint8_t>(requested);
+  }
+  return service_ == nullptr ? kMaximumDisplayBrightness : service_->settings().display_brightness;
+}
+
+void ConfigurationControl::store_brightness() {
+  const std::uint16_t requested =
+      requested_brightness_.exchange(kNoBrightness, std::memory_order_acq_rel);
+  if (requested == kNoBrightness || service_ == nullptr) {
+    return;
+  }
+  if (!service_->save_settings({.display_brightness = static_cast<std::uint8_t>(requested)})) {
+    log::warn("configuration", "Display brightness could not be stored");
+  }
+}
+
 void ConfigurationControl::process() {
   while (true) {
     (void)ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
+    store_brightness();
     if (request_state_.load(std::memory_order_acquire) != RequestState::ready) {
       continue;
     }
     handle(std::span<const std::uint8_t>(io_buffer_.data(), request_size_));
     request_state_.store(RequestState::idle, std::memory_order_release);
+    store_brightness();
   }
 }
 

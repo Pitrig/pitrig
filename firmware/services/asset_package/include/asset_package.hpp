@@ -80,6 +80,26 @@ template <typename Asset>
   return lhs_begin < rhs_begin + rhs.bytes.size() && rhs_begin < lhs_begin + lhs.bytes.size();
 }
 
+[[nodiscard]] constexpr bool entry_in_payload(const std::uint32_t offset,
+                                              const std::uint32_t length,
+                                              const std::uint32_t payload_size,
+                                              const std::size_t data_offset,
+                                              const std::size_t alignment) {
+  return offset >= data_offset && offset <= payload_size && (offset & (alignment - 1)) == 0 &&
+         length != 0 && length <= payload_size - offset;
+}
+
+template <typename Asset, typename Id>
+[[nodiscard]] bool distinct_entry(const std::span<const Asset> earlier, const Asset& asset,
+                                  Id Asset::*const id) {
+  for (const Asset& other : earlier) {
+    if (asset.*id == other.*id || entries_overlap(asset, other)) {
+      return false;
+    }
+  }
+  return true;
+}
+
 struct SlotOperations {
   void* kind{};
   bool (*validate)(void* kind, std::span<const std::uint8_t> storage_bytes,

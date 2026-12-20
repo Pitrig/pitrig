@@ -5,7 +5,8 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { EmptyState, PageSection } from '@/app/workspace/PageShell'
 import { useEditorPanelStore } from '@/features/configuration/editor/panel-store'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useConnectionStore } from '@/features/device/connection-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 import { boardName, displaySize } from '@/features/configuration/board-labels'
 import type { DashboardTemplateSummary } from '@shared/templates'
 import { CreditLink } from './CreditLink'
@@ -31,10 +32,10 @@ export function DashboardSection({
   onNotice: (notice: string) => void
   onDelete: (entry: DashboardTemplateSummary) => void
 }): React.JSX.Element {
-  const session = useDeviceStore((state) => state.session)
-  const draft = useDeviceStore((state) => state.draft)
-  const offlineBoard = useDeviceStore((state) => state.offlineBoard)
-  const hasLocalDraft = useDeviceStore((state) => state.hasLocalDraft)
+  const session = useConnectionStore((state) => state.session)
+  const draft = useDraftStore((state) => state.draft)
+  const offlineBoard = useConnectionStore((state) => state.offlineBoard)
+  const hasLocalDraft = useDraftStore((state) => state.hasLocalDraft)
   const templates = useTemplatesStore((state) => state.library ?? NO_TEMPLATES).dashboards
   const sort = useEditorPanelStore((state) => state.templateSort)
   const board = useEditorPanelStore((state) => state.templateBoard)

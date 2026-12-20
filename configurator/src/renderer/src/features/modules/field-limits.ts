@@ -1,6 +1,6 @@
 import { FIELD_RANGES } from '@shared/configuration-schema'
 
-export interface FieldLimits {
+interface FieldLimits {
   min?: number
   max?: number
   allowZero?: boolean

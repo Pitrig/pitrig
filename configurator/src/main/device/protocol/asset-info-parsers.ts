@@ -50,11 +50,16 @@ export function parseImageAssetInfo(line: string): ImageAssetState {
   if (status.entries !== undefined && images.length !== status.count) {
     throw new DeviceServiceError('not_pitrig', t('device.assetInfoParsers.theDeviceReturnedMalformedImage'))
   }
+  const payloadCrc = parsePayloadCrc(
+    status.crc,
+    t('device.assetInfoParsers.theDeviceReturnedMalformedImage')
+  )
   return {
     storageAvailable: status.storageAvailable,
     packageAvailable: status.packageAvailable,
     formatVersion: status.formatVersion,
     packageSize: status.packageSize,
+    ...(payloadCrc === undefined ? {} : { payloadCrc }),
     images,
     rebootRequired: status.rebootRequired
   }
@@ -97,7 +102,10 @@ export function parseFontAssetInfo(line: string): FontAssetDeviceInfo {
   if (status.entries !== undefined && families.length !== status.count) {
     throw new DeviceServiceError('not_pitrig', t('device.assetInfoParsers.theDeviceReturnedMalformedFont'))
   }
-  const payloadCrc = parsePayloadCrc(status.crc)
+  const payloadCrc = parsePayloadCrc(
+    status.crc,
+    t('device.assetInfoParsers.theDeviceReturnedMalformedFont')
+  )
   return {
     storageAvailable: status.storageAvailable,
     packageAvailable: status.packageAvailable,
@@ -110,11 +118,11 @@ export function parseFontAssetInfo(line: string): FontAssetDeviceInfo {
   }
 }
 
-function parsePayloadCrc(value: string | undefined): number | undefined {
+function parsePayloadCrc(value: string | undefined, malformed: string): number | undefined {
   if (value === undefined) return undefined
   const crc = Number(value)
   if (!Number.isSafeInteger(crc) || crc < 0 || crc > 0xffff_ffff) {
-    throw new DeviceServiceError('not_pitrig', t('device.assetInfoParsers.theDeviceReturnedMalformedFont'))
+    throw new DeviceServiceError('not_pitrig', malformed)
   }
   return crc
 }

@@ -5,7 +5,7 @@ idf_component_register(
        "src/asset_worker.cpp"
   INCLUDE_DIRS "include"
   PRIV_INCLUDE_DIRS "src"
-  REQUIRES binary_session freertos performance pitrig_config transport
-  PRIV_REQUIRES binary control_protocol)
+  REQUIRES binary_session freertos transport
+  PRIV_REQUIRES binary control_protocol performance pitrig_config)
 
 target_compile_options(${COMPONENT_LIB} PRIVATE -std=c++20)

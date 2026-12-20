@@ -15,8 +15,8 @@ import {
   wholeRun
 } from '@shared/led-parts'
 import { drawnSize, isMatrix, lampsOf, segmentBoundsOf, shapeOf } from '@shared/led-render'
-import { CONTROL, Hint } from '@/features/configuration/inspector/fields'
-import { AddButton } from '@/features/configuration/inspector/widget-editors'
+import { CONTROL, Hint } from '@/components/form/fields'
+import { AddButton } from '@/components/form/edit-buttons'
 import { addProfile, profileFits } from '../modules-document'
 import { useModulesStore } from '../modules-store'
 import { area } from './profile-types'

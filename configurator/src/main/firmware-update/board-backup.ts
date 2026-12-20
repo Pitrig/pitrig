@@ -15,7 +15,7 @@ export interface BoardBackup {
   documents: ConfigurationDocumentId[]
 }
 
-export type BackupOutcome =
+type BackupOutcome =
   | { ok: true; value: BoardBackup | undefined }
   | { ok: false; message: string }
 

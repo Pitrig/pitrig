@@ -5,7 +5,8 @@ import {
   MAXIMUM_INDICATOR_SEGMENTS,
   MAXIMUM_TEXT_SOURCES,
   MAXIMUM_WIDGET_CONDITIONS,
-  type WidgetConfiguration
+  type WidgetConfiguration,
+  WIDGET_DEFAULTS
 } from '../configuration-schema'
 import { arrayOf, isTextWidget } from '../configuration-access'
 import { deviceFloat } from '../contract-number'
@@ -96,7 +97,7 @@ function findSourceError(
       const error = badBinding(widget.source.binding, '', label, t('validation.widgetValues.theFollowSpeed'), unknownNames)
       if (error) return error
     }
-    if ((widget.zoom_out_percent ?? 0) > 0 && (widget.zoom_out_to ?? 300) <= (widget.zoom_out_from ?? 100)) {
+    if ((widget.zoom_out_percent ?? 0) > 0 && (widget.zoom_out_to ?? WIDGET_DEFAULTS.track_map.zoom_out_to) <= (widget.zoom_out_from ?? WIDGET_DEFAULTS.track_map.zoom_out_from)) {
       return t('validation.widgetValues.labelZoomsOutBackwards', { label })
     }
   }

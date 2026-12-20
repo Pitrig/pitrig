@@ -5,7 +5,7 @@ import { ModalDialog } from '@/components/ui/modal-dialog'
 import { BoardUpdateSteps } from '@/features/firmware-update/BoardUpdateSteps'
 import { useBoardUpdateStore } from '@/features/firmware-update/board-update-store'
 import { useDraftState } from '@/features/device/draft/draft-state'
-import { useDeviceStore } from '@/features/device/device-store'
+import { useConnectionStore } from '@/features/device/connection-store'
 import { useBridgeStore } from '@/features/telemetry/bridge-store'
 import { t } from '@shared/ui-text'
 import { UpdateAllQuestion } from './UpdateAllQuestion'
@@ -76,7 +76,7 @@ function OpenDialog(): React.JSX.Element {
   const running = useUpdateAllStore((state) => state.running)
   const started = useUpdateAllStore((state) => state.started)
   const playing = useBridgeStore((state) => state.status.plugin?.playing === true)
-  const connected = useDeviceStore((state) => state.session !== undefined)
+  const connected = useConnectionStore((state) => state.session !== undefined)
   const { dirtyDocuments } = useDraftState()
   return (
     <ModalDialog

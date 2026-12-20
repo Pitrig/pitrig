@@ -7,7 +7,8 @@ import {
   selectedWidget,
   useDashboardEditorStore
 } from '@/features/configuration/dashboard-editor'
-import { formatConfiguration, useDeviceStore } from '@/features/device/device-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
+import { formatConfiguration } from '@/features/device/draft/draft-text'
 import { useTemplateSettingsStore, settingsForSave } from '@/features/configuration/editor/template-settings'
 import { dashboardForSave } from '@/features/configuration/editor/template-settings-focus'
 import { describeProblem } from '@/features/configuration/settings/settings-text'
@@ -28,7 +29,7 @@ import { t } from '@shared/ui-text'
 import { confirmAction } from '@/components/ui/confirm-store'
 
 export function SaveToTemplatesDialog({ onClose }: { onClose: () => void }): React.JSX.Element {
-  const draft = useDeviceStore((state) => state.draft)
+  const draft = useDraftStore((state) => state.draft)
   const selection = useDashboardEditorStore((state) => state.selection)
   const refresh = useTemplatesStore((state) => state.refresh)
   const forget = useTemplatesStore((state) => state.forget)

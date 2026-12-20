@@ -21,6 +21,7 @@ const EMPTY_STATUS: BenchStatus = {
     bytesPerSecond: 0,
     signalCount: BENCH_SIGNAL_IDS.length,
     droppedTicks: 0,
+    heldTicks: 0,
     writeErrors: 0,
     elapsedMs: 0
   },

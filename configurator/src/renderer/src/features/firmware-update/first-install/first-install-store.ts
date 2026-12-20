@@ -64,7 +64,7 @@ export function returnToChoice(): void {
   useFirstInstallStore.setState({ phase: 'choose', message: undefined, confirmed: undefined })
 }
 
-export async function refreshInstallPorts(): Promise<void> {
+async function refreshInstallPorts(): Promise<void> {
   const listed = await window.pitrig.listSerialPorts().catch(() => undefined)
   if (!listed?.ok) return
   const ports = usbPorts(listed.value)

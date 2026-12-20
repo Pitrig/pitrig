@@ -1,7 +1,7 @@
 import { Badge } from '@/components/ui/badge'
 import { t } from '@shared/ui-text'
 import type { ConfigurationDocumentId } from '@shared/configuration-schema'
-import { useDeviceStore } from './device-store'
+import { useConnectionStore } from './connection-store'
 import { useDraftState } from './draft/draft-state'
 
 export function DocumentStatusChip({
@@ -9,7 +9,7 @@ export function DocumentStatusChip({
 }: {
   document: ConfigurationDocumentId
 }): React.JSX.Element | null {
-  const session = useDeviceStore((state) => state.session)
+  const session = useConnectionStore((state) => state.session)
   const { connected, dirtyDocuments, unappliedDocuments } = useDraftState()
   if (!connected) return null
   const label = t(`documents.label.${document}`)

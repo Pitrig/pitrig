@@ -28,9 +28,9 @@ composed it again.
 ## Decision
 
 Separate the persisted configuration from the active runtime configuration.
-Persistence keeps the two-slot NVS strategy from ADR 0009 unchanged: magic,
-record and schema versions, size, generation, CRC32, write-and-verify the
-inactive slot before selecting it.
+Persistence keeps the record format of ADR 0009 unchanged: magic, record and
+schema versions, size, generation, CRC32, one record per document since ADR
+0024, read back and verified after each write.
 
 Hold the runtime configuration as two bounded documents: the active one every
 consumer reads, and the scratch one a replacement is parsed and validated into.
