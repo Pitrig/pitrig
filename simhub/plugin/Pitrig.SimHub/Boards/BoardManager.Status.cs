@@ -30,6 +30,31 @@ namespace Pitrig.SimHub
             }
         }
 
+        public string UnfedReason()
+        {
+            if (!running || link.HeldPorts().Count > 0) return null;
+            var known = new HashSet<string>(knownPorts().Select(port => port.Name), StringComparer.OrdinalIgnoreCase);
+            var plugged = present;
+            var kindOf = kinds;
+            lock (gate)
+            {
+                if (sessions.Any(session => session.State == BoardState.Streaming)) return null;
+                if (sessions.Any(session => session.State == BoardState.SafeMode)) return "safe_mode";
+                if (busy.Count > 0) return "busy";
+                if (silentView.Count > 0) return "silent";
+                if (sessions.Any(session => !unknownView.Any(item => string.Equals(item.Port, session.PortName, StringComparison.OrdinalIgnoreCase))))
+                    return null;
+            }
+            if (plugged.Any(port => known.Contains(port) || IsKind(kindOf, port, PortKind.Native))) return "lost";
+            if (plugged.Any(port => IsKind(kindOf, port, PortKind.Bridge))) return "unknown_port";
+            return known.Count > 0 ? "unplugged" : "none";
+        }
+
+        private static bool IsKind(Dictionary<string, PortKind> kinds, string port, PortKind kind)
+        {
+            return kinds.TryGetValue(port, out var found) && found == kind;
+        }
+
         public void TryNow(string port)
         {
             tryNow.Enqueue(port);
@@ -40,9 +65,8 @@ namespace Pitrig.SimHub
         {
             silentTries.TryGetValue(port, out var tries);
             silentTries[port] = tries += 1;
-            var remembered = knownPorts().Any(known => string.Equals(known.Name, port, StringComparison.OrdinalIgnoreCase));
             kinds.TryGetValue(port, out var kind);
-            var again = remembered || ports.HasAnswered(port) || (kind == PortKind.Native && tries < NativeSilentTries);
+            var again = IsRemembered(port) || ports.HasAnswered(port) || (kind == PortKind.Native && tries < NativeSilentTries);
             return again ? SilentRetryMs : double.PositiveInfinity;
         }
 
@@ -89,7 +113,7 @@ namespace Pitrig.SimHub
             var released = new List<string>();
             lock (gate)
             {
-                foreach (var session in sessions)
+                foreach (var session in sessions.Where(item => !checking.Contains(item.PortName)))
                 {
                     boards.Add(string.Format(CultureInfo.InvariantCulture, "{0}@{1}:{2}", session.PortName,
                         session.BaudRate, session.Board));

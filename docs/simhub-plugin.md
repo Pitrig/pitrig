@@ -30,9 +30,20 @@ The plugin lists the COM ports from the registry once a second and opens a
 `303A:4001` port — a board on native USB — by itself, after waiting two seconds
 from SimHub's start so that a running configurator can claim its board first. A
 port behind a USB-UART bridge (`1A86:7523`, `1A86:55D4`, `10C4:EA60`) is opened
-only once the configurator has handed it back as a Pitrig board; the plugin
-remembers it with its baud rate. A port that does not answer `@PR:INFO` gets a
-red row on the Status tab with a Try now button. A remembered port, or one that
+by itself only when the plugin remembers it: the configurator has handed it back
+as a Pitrig board, or it answered a check. The plugin keeps its baud rate too.
+
+A board moved to another USB socket gets a new port name. When the plugin
+remembers a bridge port, each of those is absent or silent and the configurator
+holds no port, all for 30 s, it checks each unknown bridge port, one at a time: it opens it at the last remembered bridge's baud rate and asks for up to
+16 s. A port that answers is remembered. One that does not is kept as foreign in
+the settings and left alone until it is unplugged while SimHub runs. A busy port
+is tried again after 30 s, one whose link drops at most three times. Status lists
+every unknown bridge port with a Check port button, and the configurator is not
+told about a port under a check.
+
+Any other port that does not answer `@PR:INFO` gets a red row on the Status tab
+with a Try now button. A remembered port, or one that
 answered since SimHub started, is tried again every 30 s. A `303A:4001` port
 that never answered gets two more tries 30 s apart, then waits for Try now or a
 new plug-in, because another maker's board can carry the same USB id. A

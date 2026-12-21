@@ -149,13 +149,19 @@ namespace Pitrig.SimHub
             Release(desired.Holds);
             if (desired.Wiring != null) foreach (var port in desired.Holds) inputs.Map(port, desired.Wiring);
             foreach (var release in link.TakeReleases()) Learn(release);
-            while (tryNow.TryDequeue(out var port)) retryAt.Remove(port);
+            while (tryNow.TryDequeue(out var port))
+            {
+                retryAt.Remove(port);
+                Check(port);
+            }
+            LearnChecked();
             Reap(now);
             if (now >= nextScan)
             {
                 Scan();
                 nextScan = now + ScanIntervalMs;
             }
+            FindMoved(desired.Holds, now);
             if (now >= startAt) Open(desired.Holds, now);
             Measure(now);
             PublishSilent();
@@ -211,6 +217,7 @@ namespace Pitrig.SimHub
                 var port = session.PortName;
                 Remember(session);
                 PluginTrace.Event(port, $"session ended {session.State} {session.Problem}");
+                if (EndCheck(session, now)) continue;
                 switch (session.State)
                 {
                     case BoardState.Silent:
@@ -244,6 +251,7 @@ namespace Pitrig.SimHub
             }
             if (!names.SetEquals(present)) kinds = BoardPorts.Kinds(names);
             present = names;
+            ForgetAbsent();
         }
 
         private void Open(HashSet<string> holds, double now)
@@ -260,13 +268,14 @@ namespace Pitrig.SimHub
                 }
                 var remembered = known.FirstOrDefault(port => string.Equals(port.Name, name, StringComparison.OrdinalIgnoreCase));
                 kinds.TryGetValue(name, out var kind);
-                if (kind != PortKind.Native && remembered == null) continue;
-                var baudRate = remembered != null && remembered.BaudRate > 0 ? remembered.BaudRate : NativeBaudRate;
+                if (kind != PortKind.Native && remembered == null && !checking.Contains(name)) continue;
+                var baudRate = remembered != null && remembered.BaudRate > 0 ? remembered.BaudRate : DefaultBaudRate(known, kind);
                 handedFields.TryGetValue(name, out var fields);
                 handedFields.Remove(name);
                 lastFields.TryGetValue(name, out var previous);
                 PluginTrace.Event(name, $"opening at {baudRate} baud, {kind}");
                 var session = new BoardSession(name, baudRate, fields, previous, values, inputs, ports);
+                if (checking.Contains(name)) session.IdentifyAttempts = CheckAttempts;
                 lock (gate) sessions.Add(session);
                 session.Start();
             }

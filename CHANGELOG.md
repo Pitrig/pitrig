@@ -22,6 +22,17 @@ board** does that for you, and nothing is erased. A partition table change needs
 a cable flash and erases the configuration, fonts and images. The first line of
 a release says when either applies.
 
+## Unreleased
+
+**Added**
+
+- **SimHub plugin.** The anonymous usage statistics say why no board gets data while a game runs, such as a busy port.
+- **SimHub plugin.** Status lists a USB port that may hold a Guition ESP32-4848S040, with a button that checks it.
+
+**Fixed**
+
+- **SimHub plugin.** A Guition ESP32-4848S040 moved to another USB port is found again without opening the configurator.
+
 ## 0.6.5 — 2026-12-20 — firmware 0.6.5
 
 Boards need no update, but the configurator changes that say "with this firmware" need it. The new tyre surface temperature needs this SimHub plugin, an older one leaves it empty, and configurator 0.6.0 does not open a dashboard that shows it or save to a board that holds one. The tyre carcass temperature in Le Mans Ultimate needs this plugin too, an older one leaves it empty.

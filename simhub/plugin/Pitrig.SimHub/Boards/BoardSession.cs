@@ -23,7 +23,6 @@ namespace Pitrig.SimHub
         private const int PollMs = 5;
         private const int IdleMs = 250;
         private const int ReplyTimeoutMs = 1500;
-        private const int IdentifyAttempts = 3;
         private const int IdentifyPauseMs = 500;
         private const int BusyRetryMs = 20;
         private const int StopTimeoutMs = 2000;
@@ -73,6 +72,8 @@ namespace Pitrig.SimHub
         public string PortName { get; }
 
         public int BaudRate { get; }
+
+        public int IdentifyAttempts { get; set; } = 3;
 
         public string Board { get; private set; } = string.Empty;
 

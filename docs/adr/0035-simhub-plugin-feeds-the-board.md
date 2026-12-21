@@ -27,8 +27,11 @@ USB speed whatever baud rate is asked for.
 **The plugin owns the board while SimHub runs.** It reads the COM ports from the
 registry — `SERIALCOMM` for what is present, `Enum\USB` for the USB identity —
 and opens a `303A:4001` port on its own; a port behind a USB-UART bridge only
-once the configurator has handed it back as a Pitrig board, so an Arduino on a
-CH340 is never opened. It identifies the board with `@PR:INFO`, reads
+once the configurator has handed it back as a Pitrig board, because opening the port of an
+Arduino on a CH340 can restart it. Windows names such a port by its USB socket, so a moved
+board has a new name: when no remembered bridge port has been there and answering for 30
+seconds, the plugin checks each unknown one, and it remembers one that does not answer
+as foreign until it is unplugged while SimHub runs. The Status tab can check any unknown bridge port on request. It identifies the board with `@PR:INFO`, reads
 `@PR:GET:dashboard` and `@PR:GET:modules`, and streams the fields those
 documents read — the wire ids of their field tables
 ([ADR 0051](0051-field-table-in-the-configuration.md)), or, for a board whose

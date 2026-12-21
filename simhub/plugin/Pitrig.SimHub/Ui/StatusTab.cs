@@ -77,10 +77,12 @@ namespace Pitrig.SimHub
             var held = hub.Link.HeldPorts();
             var silent = hub.Boards.SilentPorts().Where(item =>
                 !busy.Concat(held).Any(port => Same(port, item.Port))).ToList();
+            var unknown = hub.Boards.UnknownPorts();
             var lines = new List<StatusLine>();
             foreach (var board in described)
             {
                 var waiting = board.State == BoardState.Connecting || board.State == BoardState.Silent;
+                if (waiting && unknown.Any(item => Same(item.Port, board.Port))) continue;
                 if (waiting && (silent.Any(item => Same(item.Port, board.Port)) || busy.Any(port => Same(port, board.Port)))) continue;
                 lines.Add(Describe(board, hub.RunningGame));
                 var update = updateLines.Board(hub, board);
@@ -91,8 +93,8 @@ namespace Pitrig.SimHub
                 new StatusLine(port, Tone.Elsewhere, port, UiText.StatusInConfigurator)));
             lines.AddRange(busy.Select(port => new StatusLine(port, Tone.Problem, port, UiText.StatusPortBusy)));
             lines.AddRange(silent.Select(item => Silent(hub, item)));
-            if (lines.Count > 0) return lines;
-            lines.Add(new StatusLine("none", Tone.Idle, UiText.StatusNoBoard, UiText.StatusNoBoardHint));
+            if (lines.Count == 0) lines.Add(new StatusLine("none", Tone.Idle, UiText.StatusNoBoard, UiText.StatusNoBoardHint));
+            lines.AddRange(unknown.Select(item => Unknown(hub, item)));
             return lines;
         }
 
@@ -107,6 +109,14 @@ namespace Pitrig.SimHub
                 : item.RetrySeconds < 0 ? UiText.StatusUnplug
                 : UiText.StatusRetryIn(item.RetrySeconds);
             return new StatusLine(item.Port, Tone.Problem, UiText.StatusSilent(item.Port), detail, UiText.StatusTryNow,
+                () => hub.Boards.TryNow(item.Port));
+        }
+
+        private static StatusLine Unknown(PluginHub hub, UnknownPort item)
+        {
+            if (item.Checking) return new StatusLine(item.Port, Tone.Waiting, UiText.StatusUnknownPort(item.Port), UiText.StatusTrying);
+            var detail = item.Occupied ? UiText.StatusUnknownPortBusy : item.Foreign ? UiText.StatusForeignPort : UiText.StatusUnknownPortHint;
+            return new StatusLine(item.Port, Tone.Idle, UiText.StatusUnknownPort(item.Port), detail, UiText.StatusCheckPort,
                 () => hub.Boards.TryNow(item.Port));
         }
 

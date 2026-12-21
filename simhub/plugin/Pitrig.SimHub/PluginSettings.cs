@@ -34,6 +34,8 @@ namespace Pitrig.SimHub
 
         public List<KnownPort> KnownPorts { get; set; } = new List<KnownPort>();
 
+        public List<string> ForeignPorts { get; set; } = new List<string>();
+
         public PluginSettings Copy()
         {
             return new PluginSettings
@@ -52,7 +54,8 @@ namespace Pitrig.SimHub
                 FrontBrakeTo = FrontBrakeTo,
                 RearBrakeFrom = RearBrakeFrom,
                 RearBrakeTo = RearBrakeTo,
-                KnownPorts = KnownPorts
+                KnownPorts = KnownPorts,
+                ForeignPorts = ForeignPorts
             };
         }
     }
