@@ -16,6 +16,7 @@ namespace pitrig::rgb_leds {
 namespace {
 
 constexpr std::uint32_t kStopWaitMs = 1000;
+constexpr std::uint32_t kExtinguishWaitMs = 300;
 
 struct TaskMemory {
   StaticTask_t task;
@@ -78,6 +79,19 @@ void RgbLeds::stop() {
     awake_ = false;
   }
   teardown();
+}
+
+void RgbLeds::extinguish() {
+  extinguished_.store(true);
+  if (!running_.load()) {
+    return;
+  }
+  const auto parked = static_cast<SemaphoreHandle_t>(parked_);
+  if (xSemaphoreTake(parked, pdMS_TO_TICKS(kExtinguishWaitMs)) != pdTRUE) {
+    log::warn(kLedTag, "Lamps did not go dark in time");
+    return;
+  }
+  (void)xSemaphoreGive(parked);
 }
 
 void RgbLeds::task_entry(void* const context) { static_cast<RgbLeds*>(context)->run(); }

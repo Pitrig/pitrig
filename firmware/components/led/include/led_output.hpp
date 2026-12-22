@@ -80,10 +80,9 @@ class Output final {
 
   [[nodiscard]] bool flush(const Trim& trim);
   [[nodiscard]] bool finish(std::uint32_t timeout_ms) const;
-
- private:
   void darken();
 
+ private:
   [[nodiscard]] std::uint8_t quantize(std::size_t channel, std::uint16_t level, bool dither);
 
   const driver::Driver* driver_{};

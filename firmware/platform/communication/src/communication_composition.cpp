@@ -3,11 +3,8 @@
 #include <array>
 
 #include "configuration_service.hpp"
-#include "esp_system.h"
 #include "firmware_update_service.hpp"
 #include "font_asset_service.hpp"
-#include "freertos/FreeRTOS.h"
-#include "freertos/task.h"
 #include "logger.hpp"
 #include "telemetry_provider.hpp"
 #include "transport.hpp"
@@ -27,8 +24,9 @@ bool Composition::start(configuration::ConfigurationService& configuration,
                         firmware_update::Service& firmware_update,
                         font_assets::Service& font_assets, image_assets::Service& image_assets,
                         telemetry::TelemetryProvider& telemetry, transport::ITransport& transport,
+                        const configuration::RebootHandler reboot_handler,
                         const configuration::ConfigurationControl::ApplyHandler apply_handler,
-                        void* const apply_context, const std::span<std::uint8_t> control_io_buffer,
+                        void* const handler_context, const std::span<std::uint8_t> control_io_buffer,
                         const std::span<std::uint8_t> busy_line_buffer,
                         const std::span<std::uint8_t> upload_frame_buffer,
                         const std::span<char> upload_reply_buffer, const Surface surface) {
@@ -43,8 +41,8 @@ bool Composition::start(configuration::ConfigurationService& configuration,
   }
   upload_frame_ = upload_frame_buffer.first(asset_control::kMaximumFrameSize);
   const bool full = surface == Surface::full;
-  if (!configuration_control_.initialize(configuration, &reboot, nullptr, apply_handler,
-                                         apply_context, control_io_buffer)) {
+  if (!configuration_control_.initialize(configuration, reboot_handler, handler_context,
+                                         apply_handler, handler_context, control_io_buffer)) {
     log::error(kTag, "Failed to start configuration control task");
     return false;
   }
@@ -140,11 +138,6 @@ std::uint8_t Composition::display_brightness() const {
 bool Composition::host_busy() const {
   constexpr std::uint32_t kHostQuietMs = 15'000;
   return binary_claim_.claimed() || configuration_control_.wrote_within(kHostQuietMs);
-}
-
-void Composition::reboot(void*) {
-  vTaskDelay(pdMS_TO_TICKS(100));
-  esp_restart();
 }
 
 }

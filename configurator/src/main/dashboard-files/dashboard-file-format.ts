@@ -19,7 +19,6 @@ import {
   MAXIMUM_TEMPLATE_NAME,
   TEMPLATE_FORMAT
 } from '../../shared/templates'
-import { faceProblem } from '../font-library/font-library-files'
 import {
   damaged,
   isRecord,
@@ -264,7 +263,6 @@ async function decodeFonts(
       if (!name) throw damaged()
       spend(budget, MAXIMUM_FACE_SIZE)
       const bytes = new Uint8Array(await container.blob(entry.blob, MAXIMUM_FACE_SIZE))
-      if (faceProblem(bytes)) throw damaged()
       fonts.push({ id: entry.id, source: 'embedded', name, bytes })
     }
   }

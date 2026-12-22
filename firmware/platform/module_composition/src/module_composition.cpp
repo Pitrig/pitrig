@@ -189,4 +189,8 @@ bool after_dashboard(Modules& modules, const configuration::ApplicationConfigura
   return restart(modules, Module::controls, candidate);
 }
 
+void prepare_restart(Modules& modules) {
+  modules.rgb_leds.extinguish();
+}
+
 }

@@ -35,9 +35,7 @@ std::uint32_t Controls::board_buttons() const {
 }
 
 void Controls::follow_buttons(const std::uint64_t now_us) {
-  const std::int64_t arrival = reader_->last_arrival_us();
-  const bool stale =
-      arrival <= 0 || now_us - static_cast<std::uint64_t>(arrival) > kStaleInputUs;
+  const bool stale = telemetry::silent_longer_than(*reader_, kStaleInputUs, now_us);
   const std::uint32_t buttons =
       ((stale ? 0U : read_unsigned(plan_->buttons)) | board_buttons()) & kButtonMask;
   const std::uint32_t pressed = buttons & ~state_->held;

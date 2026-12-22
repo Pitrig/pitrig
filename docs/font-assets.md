@@ -82,18 +82,26 @@ Each entry is exactly 48 bytes.
 
 Family identifiers contain 1 to 31 lowercase ASCII letters, digits, `_`, or
 `-`, and must be unique within a package. Each asset must be a TTF or OTF face:
-firmware checks the sfnt signature (`0x00010000`, `OTTO`, `true`, or `ttcf`)
-and a minimum length, because a face is parsed lazily while rendering and a
-malformed one must be rejected at commit rather than inside a frame.
+firmware checks a minimum length and the sfnt signature (`0x00010000`, `OTTO`,
+`true`, or `ttcf`), and at commit also that every table of the table directory
+(of the first font in a `ttcf`) lies inside the face, because a face is parsed
+lazily while rendering and a cut-off one must be rejected at commit rather than
+inside a frame. A package already stored is read without the table check, so a
+board that holds a cut-off face from firmware 0.6.5 or older keeps its
+dashboard, and the risk of reading past that face, until that font is replaced.
+Bytes inside a table are not checked. The configurator applies the full rule in
+`faceProblem` when it takes a face into its library and before it builds a
+package. A `.pitrigdash` file with a cut-off face opens, with that font listed
+as missing, and a file that is shared leaves such a face out and names it.
 
 ## Validation and resolution
 
 Firmware validates package structure, identifier syntax, size limits,
-uniqueness, non-overlap, the sfnt signature, and every CRC before committing the
-header. A configuration resolves against installed families: a family that is
-not installed is a composition error and is never replaced with another font,
-while any pixel size of an installed family resolves without an upload or a
-restart.
+uniqueness, non-overlap, the sfnt signature and table directory, and every CRC
+before committing the header. A configuration resolves against installed
+families: a family that is not installed is a composition error and is never
+replaced with another font, while any pixel size of an installed family resolves
+without an upload or a restart.
 
 ## Serial upload protocol
 

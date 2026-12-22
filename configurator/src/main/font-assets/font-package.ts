@@ -7,12 +7,11 @@ import {
 import { FONT_PACKAGE_DATA_OFFSET } from '../../shared/font-library'
 import { t } from '@shared/ui-text'
 import { PackageTooLargeError } from '../assets/asset-service-base'
+import { faceProblem } from '../font-library/font-library-files'
 
 const HEADER_SIZE = 32
 const MANIFEST_ENTRY_SIZE = 48
 const FORMAT_VERSION = 3
-const MINIMUM_FACE_SIZE = 128
-const SFNT_SIGNATURES = [0x00010000, 0x4f54544f, 0x74727565, 0x74746366] as const
 
 export interface FontFamilyAsset {
   family: string
@@ -86,7 +85,7 @@ function validateAssets(assets: FontFamilyAsset[]): void {
     if (!FONT_FAMILY_PATTERN.test(asset.family)) {
       throw new Error(t('fonts.fontPackage.invalidFontFamilyFamily', { family: asset.family }))
     }
-    if (asset.bytes.byteLength < MINIMUM_FACE_SIZE || !isFontFace(asset.bytes)) {
+    if (faceProblem(asset.bytes)) {
       throw new Error(t('fonts.fontPackage.familyIsNotATtf', { family: asset.family }))
     }
     if (families.has(asset.family)) {
@@ -94,11 +93,6 @@ function validateAssets(assets: FontFamilyAsset[]): void {
     }
     families.add(asset.family)
   }
-}
-
-function isFontFace(bytes: Uint8Array): boolean {
-  const signature = new DataView(bytes.buffer, bytes.byteOffset, 4).getUint32(0, false)
-  return SFNT_SIGNATURES.some((candidate) => candidate === signature)
 }
 
 function align4(value: number): number {

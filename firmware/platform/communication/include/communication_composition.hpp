@@ -53,8 +53,9 @@ class Composition final {
                            font_assets::Service& font_assets, image_assets::Service& image_assets,
                            telemetry::TelemetryProvider& telemetry,
                            transport::ITransport& transport,
+                           configuration::RebootHandler reboot_handler,
                            configuration::ConfigurationControl::ApplyHandler apply_handler,
-                           void* apply_context, std::span<std::uint8_t> control_io_buffer,
+                           void* handler_context, std::span<std::uint8_t> control_io_buffer,
                            std::span<std::uint8_t> busy_line_buffer,
                            std::span<std::uint8_t> upload_frame_buffer,
                            std::span<char> upload_reply_buffer, Surface surface);
@@ -81,7 +82,6 @@ class Composition final {
   static void submit_update(const telemetry::TelemetryUpdate& update, void* context);
   static void receive_telemetry_line(std::span<const std::uint8_t> line, void* context);
   static void receive_transport_data(std::span<const std::uint8_t> data, void* context);
-  static void reboot(void* context);
 
   configuration::ConfigurationControl configuration_control_;
   firmware_update::FirmwareUpdateControl firmware_update_control_;

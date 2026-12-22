@@ -15,6 +15,7 @@
   "configurator/src/main/firmware-update/",
   "configurator/src/main/first-install/release-archive.ts",
   "configurator/src/main/font-assets/",
+  "configurator/src/main/font-library/font-library-files.ts",
   "configurator/src/main/image-assets/",
   "configurator/src/main/save-to-board/",
   "configurator/src/main/telemetry-bridge/",

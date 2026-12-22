@@ -9,6 +9,7 @@ import { MAXIMUM_FACE_SIZE, type FontLibraryEntry } from '../../shared/font-libr
 import { MAXIMUM_IMAGES } from '../../shared/image-assets'
 import type { AssetIds } from '../../shared/template-assets'
 import { MAXIMUM_TEMPLATE_NAME } from '../../shared/templates'
+import { faceProblem } from '../font-library/font-library-files'
 import type { AssetLibraries } from './dashboard-asset-import'
 import { MAXIMUM_DECODED_BYTES, type FileFont, type FileImage } from './dashboard-file-format'
 
@@ -110,7 +111,7 @@ async function fileFont(
   if (source === 'builtin') return { id, source, ...(reference ?? {}) }
   if (source === 'google' && reference) return { id, source, ...reference }
   const bytes = await libraries.fonts.readFace(id)
-  if (!bytes) return undefined
+  if (!bytes || faceProblem(bytes)) return undefined
   const name = entry.name.trim().slice(0, MAXIMUM_TEMPLATE_NAME).trim() || id
   return { id, source: 'embedded', name, bytes }
 }

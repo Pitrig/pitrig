@@ -18,6 +18,17 @@ class ITelemetryReader {
   [[nodiscard]] virtual std::int64_t last_arrival_us() const = 0;
 };
 
+[[nodiscard]] inline bool silent_longer_than(const ITelemetryReader& reader,
+                                             const std::uint64_t limit_us,
+                                             const std::uint64_t now_us) {
+  const std::int64_t arrival = reader.last_arrival_us();
+  if (arrival <= 0) {
+    return true;
+  }
+  const auto last = static_cast<std::uint64_t>(arrival);
+  return now_us > last && now_us - last > limit_us;
+}
+
 struct StateSlot {
   std::atomic<std::uint32_t> sequence{0};
   Value value{};

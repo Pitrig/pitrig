@@ -2,6 +2,7 @@ idf_component_register(
   SRCS "src/pitrig.cpp"
        "src/pitrig_boot.cpp"
        "src/apply_configuration.cpp"
+       "src/reboot.cpp"
   INCLUDE_DIRS "include"
   PRIV_INCLUDE_DIRS "src"
   PRIV_REQUIRES board_registry boot_guard communication configuration

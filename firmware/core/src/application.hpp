@@ -83,6 +83,8 @@ struct ConfigurationBuffers {
 
 void hold_asset_memory(Application& application);
 
+void reboot(void* context);
+
 configuration::ValidationFailure apply_configuration(configuration::ConfigurationDocument document,
                                                      std::span<const std::uint8_t> payload,
                                                      void* context);

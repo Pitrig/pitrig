@@ -81,6 +81,9 @@ void RgbLeds::run() {
       (void)esp_task_wdt_add(nullptr);
       paint_frames();
       settle_transmissions();
+      if (extinguished_.load()) {
+        darken_outputs();
+      }
       (void)esp_task_wdt_delete(nullptr);
     }
     (void)xSemaphoreGive(static_cast<SemaphoreHandle_t>(parked_));
@@ -89,7 +92,7 @@ void RgbLeds::run() {
 
 void RgbLeds::paint_frames() {
   TickType_t wake = xTaskGetTickCount();
-  while (running_.load()) {
+  while (running_.load() && !extinguished_.load()) {
     render(static_cast<std::uint64_t>(esp_timer_get_time()));
     const std::uint32_t passes = any_refreshing() ? kRefreshesPerFrame : 1;
     for (std::uint32_t pass = 1; pass < passes; ++pass) {
@@ -128,6 +131,12 @@ void RgbLeds::settle_transmissions() {
     if (in_flight_[index]) {
       in_flight_[index] = !outputs_[index].finish(led::kTransmitTimeoutMs);
     }
+  }
+}
+
+void RgbLeds::darken_outputs() {
+  for (std::size_t index = 0; index < output_count_; ++index) {
+    outputs_[index].darken();
   }
 }
 
@@ -215,7 +224,10 @@ bool RgbLeds::flush_output(const std::size_t output) {
   if (outputs_[output].changed() || brightness != flushed_brightness_[output]) {
     quiet_frames_[output] = 0;
   } else if (quiet_frames_[output] > kDitherTailFrames) {
-    return false;
+    if (++quiet_frames_[output] <= kDitherTailFrames + kResendFrames) {
+      return false;
+    }
+    quiet_frames_[output] = kDitherTailFrames;
   }
   flushed_brightness_[output] = brightness;
   const bool moving = quiet_frames_[output] < kDitherTailFrames;

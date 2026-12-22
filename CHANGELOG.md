@@ -24,6 +24,8 @@ a release says when either applies.
 
 ## Unreleased
 
+With this firmware a display board refuses a damaged font file. Configurator 0.6.5 and older do not name the font, and the board then has no fonts until a good set is saved; this configurator names it.
+
 **Added**
 
 - **SimHub plugin.** The anonymous usage statistics say why no board gets data while a game runs, such as a busy port.
@@ -50,6 +52,10 @@ a release says when either applies.
 - **SimHub plugin.** A button released while the game changes no longer stays pressed.
 - **SimHub plugin.** Status shows a port that cannot be opened, and a board moved to another port is then found.
 - **SimHub plugin.** A port the configurator holds no longer shows as used by another program.
+- **All boards.** A held button is no longer released for a moment while data keeps coming.
+- **All boards.** A lamp strip that lost power or caught a glitch shows the right picture again within a second.
+- **All boards.** Lamps go dark when the board restarts on request.
+- **Display boards.** A failed touch reading no longer restarts the board.
 - **Display boards.** A dashboard sent after one that failed to start is shown whole.
 - **Display boards.** Rules, captions and sprites follow the running lap timer.
 - **Display boards.** Graphs, track maps and captions without a background take the colour behind them, also on shared layers.
@@ -57,6 +63,8 @@ a release says when either applies.
 - **Display boards.** A rule colour keeps the background gradient, and a removed gradient disappears.
 - **Display boards.** A sprite shows its chosen frame while its value is unavailable.
 - **Display boards.** With predicted smoothing, a value that stops shows its true reading.
+- **Configurator, Display boards.** A damaged font file is refused when it is added or saved.
+- **Configurator.** A shared dashboard with a damaged font opens and lists the font as missing.
 - **Configurator.** A board reconnects after its link speed is changed.
 - **Configurator.** Installing Pitrig finds a board with another link speed, and asks before erasing when nothing answers.
 - **Configurator.** An installation no longer hangs when the cable is pulled.

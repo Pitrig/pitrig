@@ -37,12 +37,10 @@ bool RgbLeds::gate_holds(const std::size_t output, const std::size_t index,
   switch (effect.gate) {
     case configuration::LedGate::always:
       break;
-    case configuration::LedGate::telemetry_idle: {
-      const auto last = static_cast<std::uint64_t>(reader_->last_arrival_us());
-      matched = last == 0 ||
-                (now_us > last && now_us - last > configuration::kTelemetryIdleMs * 1000ULL);
+    case configuration::LedGate::telemetry_idle:
+      matched = telemetry::silent_longer_than(
+          *reader_, configuration::kTelemetryIdleMs * 1000ULL, now_us);
       break;
-    }
     case configuration::LedGate::conditions: {
       matched = false;
       const double margin = state.holding ? effect.hysteresis : 0.0;

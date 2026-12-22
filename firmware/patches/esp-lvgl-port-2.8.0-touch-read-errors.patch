@@ -1,0 +1,72 @@
+diff --git a/firmware/managed_components/espressif__esp_lvgl_port/src/lvgl9/esp_lvgl_port_touch.c b/firmware/managed_components/espressif__esp_lvgl_port/src/lvgl9/esp_lvgl_port_touch.c
+--- a/firmware/managed_components/espressif__esp_lvgl_port/src/lvgl9/esp_lvgl_port_touch.c
++++ b/firmware/managed_components/espressif__esp_lvgl_port/src/lvgl9/esp_lvgl_port_touch.c
+@@ -14,6 +14,8 @@
+ 
+ static const char *TAG = "LVGL";
+ 
++#define LVGL_PORT_TOUCH_ERROR_LOG_US (5 * 1000 * 1000)
++
+ /*******************************************************************************
+ * Types definitions
+ *******************************************************************************/
+@@ -25,6 +27,8 @@
+         float x;
+         float y;
+     } scale;                            /* Touch scale */
++    uint32_t failed_reads;
++    int64_t error_logged_us;
+ } lvgl_port_touch_ctx_t;
+ 
+ /*******************************************************************************
+@@ -55,6 +59,8 @@
+     touch_ctx->handle = touch_cfg->handle;
+     touch_ctx->scale.x = (touch_cfg->scale.x ? touch_cfg->scale.x : 1);
+     touch_ctx->scale.y = (touch_cfg->scale.y ? touch_cfg->scale.y : 1);
++    touch_ctx->failed_reads = 0;
++    touch_ctx->error_logged_us = 0;
+ 
+     if (touch_ctx->handle->config.int_gpio_num != GPIO_NUM_NC) {
+         /* Register touch interrupt callback */
+@@ -113,6 +119,22 @@
+ * Private functions
+ *******************************************************************************/
+ 
++static void lvgl_port_touch_read_failed(lvgl_port_touch_ctx_t *touch_ctx, esp_err_t error)
++{
++    portENTER_CRITICAL(&touch_ctx->handle->data.lock);
++    touch_ctx->handle->data.points = 0;
++    portEXIT_CRITICAL(&touch_ctx->handle->data.lock);
++
++    const int64_t now_us = esp_timer_get_time();
++    touch_ctx->failed_reads++;
++    if (touch_ctx->error_logged_us != 0 && now_us - touch_ctx->error_logged_us < LVGL_PORT_TOUCH_ERROR_LOG_US) {
++        return;
++    }
++    touch_ctx->error_logged_us = now_us;
++    ESP_LOGW(TAG, "Touch read failed: %s, %lu since start", esp_err_to_name(error),
++             (unsigned long)touch_ctx->failed_reads);
++}
++
+ static void lvgl_port_touchpad_read(lv_indev_t *indev_drv, lv_indev_data_t *data)
+ {
+     assert(indev_drv);
+@@ -124,10 +146,16 @@
+     esp_lcd_touch_point_data_t touch_data[CONFIG_ESP_LCD_TOUCH_MAX_POINTS] = {0};
+ 
+     /* Read data from touch controller into memory */
+-    ESP_ERROR_CHECK(esp_lcd_touch_read_data(touch_ctx->handle));
++    esp_err_t error = esp_lcd_touch_read_data(touch_ctx->handle);
+ 
+     /* Read data from touch controller */
+-    ESP_ERROR_CHECK(esp_lcd_touch_get_data(touch_ctx->handle, touch_data, &touch_cnt, CONFIG_ESP_LCD_TOUCH_MAX_POINTS));
++    if (error == ESP_OK) {
++        error = esp_lcd_touch_get_data(touch_ctx->handle, touch_data, &touch_cnt, CONFIG_ESP_LCD_TOUCH_MAX_POINTS);
++    }
++    if (error != ESP_OK) {
++        touch_cnt = 0;
++        lvgl_port_touch_read_failed(touch_ctx, error);
++    }
+ 
+ #if (CONFIG_ESP_LCD_TOUCH_MAX_POINTS > 1 && CONFIG_LV_USE_GESTURE_RECOGNITION)
+     // Number of touch points which need to be constantly updated inside gesture recognizers

@@ -17,7 +17,14 @@ export const FACE_EXTENSION = '.ttf'
 
 const LEGACY_FONT_LIBRARY_FORMAT = 'simcore-font-library'
 
-const SFNT_SIGNATURES = [0x00010000, 0x4f54544f, 0x74727565, 0x74746366] as const
+const SFNT_SIGNATURES = [0x00010000, 0x4f54544f, 0x74727565] as const
+const SFNT_COLLECTION = 0x74746366
+const COLLECTION_FIRST_FONT_OFFSET = 12
+const TABLE_DIRECTORY_HEADER_SIZE = 12
+const TABLE_COUNT_OFFSET = 4
+const TABLE_RECORD_SIZE = 16
+const TABLE_DATA_OFFSET = 8
+const TABLE_LENGTH_OFFSET = 12
 
 export interface StoredEntry {
   id: string
@@ -55,10 +62,27 @@ export function faceSizeProblem(byteLength: number): string | undefined {
 export function faceProblem(bytes: Uint8Array): string | undefined {
   const size = faceSizeProblem(bytes.byteLength)
   if (size) return size
-  const signature = new DataView(bytes.buffer, bytes.byteOffset, 4).getUint32(0, false)
-  return SFNT_SIGNATURES.some((candidate) => candidate === signature)
-    ? undefined
-    : t('fonts.fontLibraryFiles.thatFileIsNotA')
+  const face = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+  const signature = face.getUint32(0)
+  const valid =
+    signature === SFNT_COLLECTION
+      ? tablesWithinFace(face, face.getUint32(COLLECTION_FIRST_FONT_OFFSET))
+      : SFNT_SIGNATURES.some((candidate) => candidate === signature) && tablesWithinFace(face, 0)
+  return valid ? undefined : t('fonts.fontLibraryFiles.thatFileIsNotA')
+}
+
+function tablesWithinFace(face: DataView, directory: number): boolean {
+  const records = directory + TABLE_DIRECTORY_HEADER_SIZE
+  if (records > face.byteLength) return false
+  const tableCount = face.getUint16(directory + TABLE_COUNT_OFFSET)
+  if (records + tableCount * TABLE_RECORD_SIZE > face.byteLength) return false
+  for (let index = 0; index < tableCount; index += 1) {
+    const record = records + index * TABLE_RECORD_SIZE
+    const end =
+      face.getUint32(record + TABLE_DATA_OFFSET) + face.getUint32(record + TABLE_LENGTH_OFFSET)
+    if (end > face.byteLength) return false
+  }
+  return true
 }
 
 export function displayName(family: string, variant: FontVariant): string {

@@ -186,7 +186,7 @@ bool start_communication(Application& application, const ConfigurationBuffers& b
           application.services.configuration, application.services.firmware_update,
           application.services.font_assets, application.services.image_assets,
           application.services.telemetry_provider, *application.telemetry_transport,
-          recovery ? nullptr : &apply_configuration, &application, buffers.control_io,
+          &reboot, recovery ? nullptr : &apply_configuration, &application, buffers.control_io,
           buffers.busy_line, buffers.upload_frame, buffers.upload_reply,
           recovery ? communication::Composition::Surface::recovery
                    : communication::Composition::Surface::full)) {

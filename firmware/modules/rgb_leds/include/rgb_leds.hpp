@@ -36,6 +36,7 @@ class RgbLeds final {
                            const led::driver::Driver& driver,
                            const configuration::ApplicationConfiguration& configuration);
   void stop();
+  void extinguish();
 
   [[nodiscard]] bool running() const { return running_.load(); }
 
@@ -55,6 +56,7 @@ class RgbLeds final {
   void render(std::uint64_t now_us);
   void refresh();
   void settle_transmissions();
+  void darken_outputs();
   [[nodiscard]] bool any_refreshing() const;
   [[nodiscard]] bool paint_output(std::size_t output, std::uint64_t now_us);
   void paint_effect(std::size_t output, std::uint8_t index, std::uint64_t now_us);
@@ -91,6 +93,7 @@ class RgbLeds final {
   std::atomic<std::uint8_t> scale_percent_{100};
   std::atomic<bool> lit_{true};
   std::atomic<bool> running_{};
+  std::atomic<bool> extinguished_{};
   bool awake_{};
   void* task_memory_{};
   void* parked_{};

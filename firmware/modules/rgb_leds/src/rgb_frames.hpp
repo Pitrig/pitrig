@@ -29,6 +29,7 @@ inline constexpr std::uint32_t kFramePeriodMs = 16;
 inline constexpr std::uint32_t kRefreshesPerFrame = 4;
 inline constexpr std::size_t kRefreshedWireBytes = 300;
 inline constexpr std::uint8_t kDitherTailFrames = 30;
+inline constexpr std::uint8_t kResendFrames = 60;
 inline constexpr std::uint32_t kTaskStackBytes = 6144;
 inline constexpr UBaseType_t kTaskPriority = 3;
 
