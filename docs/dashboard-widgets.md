@@ -482,7 +482,8 @@ the table cannot state.
   an uploaded asset rather than from the contract, and a frame past the sheet is
   a composition error, except while `sprite_loop` plays it. An `alpha8` asset
   carries coverage and no colour, so there `recolor` *is* the colour: omitted it
-  draws white, and `recolor_opa` does not apply.
+  draws white, and `recolor_opa` does not apply. The alpha of `recolor`, or of a
+  rule's `color`, fades the whole picture; only `recolor_opa` weakens the tint.
 - `track_map` binds nothing: the SimHub plugin sends the outline and every
   car's place on the lap ([ADR 0043](adr/0043-track-map.md)). The track is
   fitted inside the inner box less a margin of half the widest of the line,
@@ -713,7 +714,9 @@ what makes a half-filled bar round off its leading edge in the middle of the
 track. `square` leaves them square and clips the widget to its own outline
 instead, so the fill runs straight where it stops and still follows the rounding
 where it meets the ends of the box. Only the corners are clipped, and only while
-the radius is non-zero, so a square box pays nothing for the property.
+the radius is non-zero, so a square box pays nothing for the property. With
+`square` a container also clips the widgets inside it to that outline, whatever
+`clip_children` says, and draws its border over them.
 
 ## Colour ramps and gradients
 

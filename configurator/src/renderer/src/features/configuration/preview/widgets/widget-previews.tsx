@@ -1,10 +1,8 @@
 import { cssColor } from '@shared/color-alpha'
-import { type ShapeWidgetConfiguration } from '@shared/configuration-schema'
 import { transformedBody } from '@shared/value-format'
 import { useFontFaceStore } from '@/features/font-library/font-face-store'
 import { completePlacement } from '../../dashboard-editor'
 import { laidOver } from '../preview-geometry-paint'
-import { WidgetFrameShape } from './frame-shape'
 import { DEFAULT_TEXT_COLOR } from '../preview-theme'
 import type { FramedWidgetConfiguration } from '@shared/configuration-access'
 import { DEFAULT_CAPTION_FONT_SIZE_PX, type PreviewStyle, type PreviewValues, captionGeometry, fontMetrics, resolvedFont } from '../values/preview-values'
@@ -13,12 +11,14 @@ export function CaptionPreview({
   configuration,
   values,
   style,
-  behind
+  behind,
+  clipId
 }: {
   configuration: FramedWidgetConfiguration
   values: PreviewValues
   style: PreviewStyle
   behind: string
+  clipId: string
 }): React.JSX.Element | null {
   const loadedFamilies = useFontFaceStore((state) => state.loaded)
   const placement = completePlacement(configuration.placement)
@@ -51,6 +51,7 @@ export function CaptionPreview({
           width={geometry.gap.width}
           height={geometry.gap.height}
           fill={maskFill}
+          clipPath={`url(#${clipId})`}
         />
       ) : null}
       <text
@@ -77,29 +78,4 @@ function captionText(
   if (binding === undefined) return authored
   const body = transformedBody(undefined, values.read(binding))
   return body === undefined || body.length === 0 ? authored : body
-}
-
-export function ShapePreview({
-  configuration,
-  style
-}: {
-  configuration: ShapeWidgetConfiguration
-  style: PreviewStyle
-}): React.JSX.Element | null {
-  const placement = completePlacement(configuration.placement)
-  if (!placement) return null
-  const radius =
-    configuration.kind === 'ellipse'
-      ? Math.min(placement.width, placement.height) / 2
-      : undefined
-  return (
-    <g>
-      <WidgetFrameShape
-        placement={placement}
-        configuration={configuration}
-        style={style}
-        radius={radius}
-      />
-    </g>
-  )
 }

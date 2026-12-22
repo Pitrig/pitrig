@@ -64,8 +64,7 @@ export function TablePreview({ configuration, values, style }: { configuration: 
   const pitch = height + (configuration.row_gap_px ?? DEFAULT_ROW_GAP)
   const columns = arrayOf(configuration.columns)
   return (
-    <g>
-      <WidgetFrameShape placement={placement} configuration={configuration} style={style} />
+    <WidgetFrameShape placement={placement} configuration={configuration} style={style}>
       {arrayOf(configuration.rows).map((row, index) => {
         const text = rowText(values, row.binding, index)
         if (!text) return null
@@ -94,6 +93,6 @@ export function TablePreview({ configuration, values, style }: { configuration: 
           </g>
         )
       })}
-    </g>
+    </WidgetFrameShape>
   )
 }

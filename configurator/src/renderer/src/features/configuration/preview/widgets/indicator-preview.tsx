@@ -56,8 +56,7 @@ export function IndicatorPreview({
       radius
     )
     return (
-      <g>
-        <WidgetFrameShape placement={placement} configuration={configuration} style={style} />
+      <WidgetFrameShape placement={placement} configuration={configuration} style={style}>
         <clipPath id={clipId}>
           <rect x={placement.x} y={placement.y} width={placement.width} height={placement.height} />
         </clipPath>
@@ -78,7 +77,7 @@ export function IndicatorPreview({
             )
           })}
         </g>
-      </g>
+      </WidgetFrameShape>
     )
   }
 
@@ -88,8 +87,7 @@ export function IndicatorPreview({
   if (length <= 0) return null
 
   return (
-    <g>
-      <WidgetFrameShape placement={placement} configuration={configuration} style={style} />
+    <WidgetFrameShape placement={placement} configuration={configuration} style={style}>
       {segments.map((_, index) => {
         const color = lampColor(index)
         if (!color) return null
@@ -109,6 +107,6 @@ export function IndicatorPreview({
           />
         )
       })}
-    </g>
+    </WidgetFrameShape>
   )
 }

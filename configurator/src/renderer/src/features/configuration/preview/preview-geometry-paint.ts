@@ -1,5 +1,6 @@
 import { colorAlpha, cssColor, isSetColor, opaqueColor } from '@shared/color-alpha'
 import { blendColor } from '@shared/color-ramp'
+import { type FramedWidgetConfiguration, widgetsOf } from '@shared/configuration-access'
 import type { FillCorners, RgbColor, WidgetInsets } from '@shared/configuration-schema'
 import type { Placement } from './canvas-geometry'
 
@@ -10,6 +11,42 @@ export function squareFill(configuration: {
   return (
     configuration.fill_corners === 'square' && (configuration.border?.radius_px ?? 0) !== 0
   )
+}
+
+function isEllipse(configuration: FramedWidgetConfiguration): boolean {
+  return configuration.type === 'shape' && configuration.kind === 'ellipse'
+}
+
+function drawsOnItself(configuration: FramedWidgetConfiguration): boolean {
+  return configuration.type === 'text' || configuration.type === 'indicator'
+}
+
+export function cutsAtOutline(configuration: FramedWidgetConfiguration): boolean {
+  if (!squareFill(configuration)) return false
+  if ((configuration.background_inset_px ?? 0) > 0) return true
+  return configuration.type === 'shape'
+    ? widgetsOf(configuration).length > 0
+    : !drawsOnItself(configuration)
+}
+
+export function bordersContent(configuration: FramedWidgetConfiguration): boolean {
+  const insetFill = (configuration.background_inset_px ?? 0) > 0
+  return squareFill(configuration) && !(insetFill && drawsOnItself(configuration))
+}
+
+export function outlineRadius(
+  configuration: FramedWidgetConfiguration,
+  { width, height }: Placement
+): number {
+  return isEllipse(configuration)
+    ? Math.min(width, height) / 2
+    : (configuration.border?.radius_px ?? 0)
+}
+
+export function fillRadius(configuration: FramedWidgetConfiguration, placement: Placement): number {
+  return cutsAtOutline(configuration) && !isEllipse(configuration)
+    ? 0
+    : outlineRadius(configuration, placement)
 }
 
 export function contentArea(

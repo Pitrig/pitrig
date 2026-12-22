@@ -56,8 +56,7 @@ export function TextWidgetPreview({
   const labelTop = valueY + titleDrop
 
   return (
-    <g>
-      <WidgetFrameShape placement={placement} configuration={configuration} style={style} />
+    <WidgetFrameShape placement={placement} configuration={configuration} style={style}>
       <text
         className="whitespace-pre"
         x={valueX}
@@ -69,7 +68,7 @@ export function TextWidgetPreview({
       >
         {previewValue}
       </text>
-    </g>
+    </WidgetFrameShape>
   )
 }
 

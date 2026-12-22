@@ -240,8 +240,7 @@ export function TrackMapPreview({
   const drawsMap = inner.width >= MINIMUM_MAP_SIDE_PX && inner.height >= MINIMUM_MAP_SIDE_PX
   const background = laidOver(style.backgroundColor, behind)
   return (
-    <g>
-      <WidgetFrameShape placement={placement} configuration={configuration} style={style} />
+    <WidgetFrameShape placement={placement} configuration={configuration} style={style}>
       {drawsMap && (
         <>
           <clipPath id={clipId}>
@@ -255,6 +254,6 @@ export function TrackMapPreview({
           </g>
         </>
       )}
-    </g>
+    </WidgetFrameShape>
   )
 }

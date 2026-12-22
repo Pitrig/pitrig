@@ -86,7 +86,8 @@ With this firmware a display board refuses a damaged font file. Configurator 0.6
 - **Configurator.** A shared template carries the images and fonts of its settings and pages, and names what did not fit.
 - **Configurator.** Tables scale when a dashboard moves to another screen size.
 - **Configurator.** A fully transparent colour stays transparent instead of falling back to the default.
-- **Configurator.** The preview shows gradients and see-through backgrounds as the board does.
+- **Configurator.** The preview shows gradients, see-through backgrounds and tinted pictures as the board does.
+- **Configurator.** The preview draws a container's caption over its widgets, and a border with square fill corners over the content, as the board does.
 - **Configurator.** The lamp preview follows the same rules as the board.
 - **Configurator.** Live changes reach the board again after it refused one.
 - **Configurator.** Templates with non-Latin names no longer replace each other.

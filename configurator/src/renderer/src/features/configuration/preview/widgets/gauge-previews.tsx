@@ -52,8 +52,7 @@ export function BarPreview({
   const maximumEnd = fromAxisStart ? { x: inner.x + inner.width, y: inner.y + inner.height } : { x: inner.x, y: inner.y }
 
   return (
-    <g>
-      <WidgetFrameShape placement={placement} configuration={configuration} style={style} />
+    <WidgetFrameShape placement={placement} configuration={configuration} style={style}>
       {fillPaint.definition ? (
         <TrackGradientDefinition
           id={fillGradientId}
@@ -73,7 +72,7 @@ export function BarPreview({
           fill={fillPaint.paint}
         />
       ) : null}
-    </g>
+    </WidgetFrameShape>
   )
 }
 
@@ -143,8 +142,7 @@ export function ArcPreview({
   const gradient = !needle && rampEnd !== undefined && fillColor === authoredFill
 
   return (
-    <g>
-      <WidgetFrameShape placement={placement} configuration={configuration} style={style} />
+    <WidgetFrameShape placement={placement} configuration={configuration} style={style}>
       <clipPath id={clipId}>
         <rect x={placement.x} y={placement.y} width={placement.width} height={placement.height} />
       </clipPath>
@@ -180,7 +178,7 @@ export function ArcPreview({
           />
         ) : null}
       </g>
-    </g>
+    </WidgetFrameShape>
   )
 }
 
@@ -214,8 +212,7 @@ export function GraphPreview({
   ]
 
   return (
-    <g>
-      <WidgetFrameShape placement={placement} configuration={configuration} style={style} />
+    <WidgetFrameShape placement={placement} configuration={configuration} style={style}>
       <rect
         x={plot.x}
         y={content.y + corner}
@@ -238,6 +235,6 @@ export function GraphPreview({
           />
         )
       })}
-    </g>
+    </WidgetFrameShape>
   )
 }

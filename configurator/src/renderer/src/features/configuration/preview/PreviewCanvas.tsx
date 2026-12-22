@@ -1,13 +1,12 @@
-import { useCallback, useState } from 'react'
+import { useCallback } from 'react'
 import { type DeviceConfiguration, type DisplayDescriptor } from '@shared/device'
 import { GridOverlay } from './CanvasOverlays'
 import { DragBadge } from './gestures/DragBadge'
 import { CanvasContextMenu } from './ContextMenu'
 import { WidgetLayers } from './widgets/WidgetLayers'
 import { useDashboardEditorStore } from '../dashboard-editor'
-import { logicalPoint } from './canvas-geometry'
-import { useOpenedSlot } from './canvas-layer-state'
 import { useCanvasContext } from './use-canvas-context'
+import { useCanvasMenu } from './use-canvas-menu'
 import { useCanvasGestures } from './gestures/use-canvas-gestures'
 import { useCanvasInsert } from './gestures/use-canvas-insert'
 import { useCanvasPress } from './gestures/use-canvas-press'
@@ -16,7 +15,7 @@ import { useScreenScale } from './use-screen-scale'
 import { openContainer } from './gestures/gesture-pick'
 import { isPrimaryPress } from './platform-keys'
 import { CanvasFeedback } from './CanvasFeedback'
-import { CanvasWidgetLayer } from './CanvasWidgetLayer'
+import { CanvasWidgetLayers } from './CanvasWidgetLayer'
 import { ContainerHints, InsertGhost } from './CanvasDecorations'
 import { t } from '@shared/ui-text'
 
@@ -28,17 +27,10 @@ export function Widgets({
   display: DisplayDescriptor
 }): React.JSX.Element {
   const { context, surface } = useCanvasContext(configuration, display)
-  const { svgRef, layers, slotPage, values, view, drillIn, selection, selectedIds } = context
-  const { select, activeTool, snap } = context
+  const { svgRef, layers, values, view, drillIn, selection, activeTool, snap } = context
   const pendingInsert = useDashboardEditorStore((state) => state.pendingInsert)
   const cancelInsert = useDashboardEditorStore((state) => state.cancelInsert)
-  const [menu, setMenu] = useState<{
-    x: number
-    y: number
-    widgetId?: string
-    at?: { x: number; y: number }
-  }>()
-  const { isolated, opened } = useOpenedSlot(configuration, drillIn, slotPage)
+  const { menu, openMenu, closeMenu } = useCanvasMenu(context)
   const { spaceHeld } = useCanvasView(svgRef, display)
   const screenScale = useScreenScale(svgRef, view)
   const { insertAt, fittedInsert, placePendingInsert, updateGhost } = useCanvasInsert(
@@ -48,21 +40,6 @@ export function Widgets({
   )
   const gestures = useCanvasGestures(context, spaceHeld, placePendingInsert, updateGhost)
   const press = useCanvasPress(context, gestures)
-
-  const openMenu = useCallback(
-    (event: React.MouseEvent, widgetId?: string): void => {
-      event.preventDefault()
-      event.stopPropagation()
-      if (widgetId && !selectedIds.includes(widgetId)) select({ type: 'widget', id: widgetId })
-      setMenu({
-        x: event.clientX,
-        y: event.clientY,
-        widgetId,
-        at: logicalPoint(svgRef.current, event.clientX, event.clientY)
-      })
-    },
-    [select, selectedIds, svgRef]
-  )
 
   const gestureIdle = useCallback(
     (event: React.PointerEvent): boolean =>
@@ -105,24 +82,7 @@ export function Widgets({
         zoom={view.zoom}
         dragging={Boolean(gestures.interaction || gestures.draw)}
       />
-      {layers.map((layer, layerIndex) => {
-        const id = layer.configuration.id
-        if (id && context.hidden[id]) return null
-        return (
-          <CanvasWidgetLayer
-            key={id ?? layer.configurationOrder}
-            layer={layer}
-            layerIndex={layerIndex}
-            values={values}
-            behind={layer.behind}
-            dimmed={isolated !== undefined && id !== isolated && !opened.has(id ?? '')}
-            gestureIdle={gestureIdle}
-            pressAt={press.pressAt}
-            openMenu={openMenu}
-            beginMove={press.beginMove}
-          />
-        )
-      })}
+      <CanvasWidgetLayers context={context} press={press} gestureIdle={gestureIdle} openMenu={openMenu} />
       <WidgetLayers layers={surface.overlay} values={values} />
       <CanvasFeedback
         context={context}
@@ -143,7 +103,7 @@ export function Widgets({
         widgetId={menu.widgetId}
         display={display}
         at={menu.at}
-        onClose={() => setMenu(undefined)}
+        onClose={closeMenu}
       />
     ) : null}
     </>

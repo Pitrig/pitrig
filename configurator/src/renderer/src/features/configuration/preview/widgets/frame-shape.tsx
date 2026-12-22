@@ -3,14 +3,17 @@ import { useId } from 'react'
 import { type GradientDirection } from '@shared/configuration-schema'
 import { type ResolvedStyle } from '@shared/widget-style'
 import { type Placement, markupId } from '../canvas-geometry'
+import type { PaintStep } from '../preview-layers'
 import { DEFAULT_BORDER_COLOR } from '../preview-theme'
 import type { FramedWidgetConfiguration } from '@shared/configuration-access'
 import {
   backgroundRect,
+  bordersContent,
   cornerRadii,
+  fillRadius,
   gradientPaint,
-  paintedColor,
-  squareFill
+  outlineRadius,
+  paintedColor
 } from '../preview-geometry-paint'
 
 function GradientDefinition({
@@ -65,25 +68,43 @@ export function WidgetFrameShape({
   placement,
   configuration,
   style,
-  radius
+  part,
+  children
 }: {
   placement: Placement
   configuration: FramedWidgetConfiguration
   style: ResolvedStyle
-  radius?: number
+  part?: PaintStep['part']
+  children?: React.ReactNode
 }): React.JSX.Element {
   const gradientId = markupId(useId())
   const borderWidth = configuration.border?.width_px ?? 0
-  const corner = radius ?? configuration.border?.radius_px ?? 0
-  const fillCorner = squareFill(configuration) ? 0 : corner
-  const background = paintedColor(style.backgroundColor)
+  const borderPart = bordersContent(configuration) ? 'over' : 'under'
+  const background = part === 'over' ? undefined : paintedColor(style.backgroundColor)
   const box = backgroundRect(
     placement,
     borderWidth,
-    fillCorner,
+    fillRadius(configuration, placement),
     configuration.background_inset_px ?? 0
   )
   const fill = gradientPaint(gradientId, background ?? 'none', configuration.background_grad_color)
+  const border =
+    borderWidth > 0 && (part ?? borderPart) === borderPart ? (
+      <rect
+        x={placement.x + borderWidth / 2}
+        y={placement.y + borderWidth / 2}
+        width={placement.width - borderWidth}
+        height={placement.height - borderWidth}
+        {...cornerRadii(
+          outlineRadius(configuration, placement) - borderWidth / 2,
+          placement.width - borderWidth,
+          placement.height - borderWidth
+        )}
+        fill="none"
+        stroke={cssColor(style.borderColor ?? DEFAULT_BORDER_COLOR)}
+        strokeWidth={borderWidth}
+      />
+    ) : null
   return (
     <>
       {background && fill.definition ? (
@@ -101,22 +122,9 @@ export function WidgetFrameShape({
           fill={fill.paint}
         />
       ) : null}
-      {borderWidth > 0 ? (
-        <rect
-          x={placement.x + borderWidth / 2}
-          y={placement.y + borderWidth / 2}
-          width={placement.width - borderWidth}
-          height={placement.height - borderWidth}
-          {...cornerRadii(
-            Math.max(0, corner - borderWidth / 2),
-            placement.width - borderWidth,
-            placement.height - borderWidth
-          )}
-          fill="none"
-          stroke={cssColor(style.borderColor ?? DEFAULT_BORDER_COLOR)}
-          strokeWidth={borderWidth}
-        />
-      ) : null}
+      {borderPart === 'under' ? border : null}
+      {children}
+      {borderPart === 'over' ? border : null}
     </>
   )
 }
