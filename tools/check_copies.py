@@ -41,6 +41,8 @@ CONSTANTS = [
      r"const MAXIMUM_SIGNIFICANT_DIGITS = (\d+)"),
 ]
 TIME_FORMATS = "firmware/utils/transformers/time_transform/include/time_transform.hpp"
+BUG_REPORT = ".github/ISSUE_TEMPLATE/bug_report.yml"
+NO_BOARD = "Not board specific"
 LINKS = {"uart": "uart", "native_usb": "native_usb_cdc"}
 INDICATOR_EDITOR = "configurator/src/renderer/src/features/configuration/inspector/widgets/indicator-editor.tsx"
 PREVIEW_THEME = "configurator/src/renderer/src/features/configuration/preview/preview-theme.ts"
@@ -67,6 +69,9 @@ def board_lists(boards: list[Board], problems: list[str]) -> None:
     kconfig = set(re.findall(r"^config (PITRIG_FACTORY_BOARD_\w+)$", read("firmware/utils/pitrig_config/Kconfig"), re.M))
     differs("Kconfig factory boards", sorted(kconfig), sorted(f"PITRIG_FACTORY_BOARD_{id.upper()}" for id in ids), problems)
     notes = dict(re.findall(r'\("([^"]+)", "([^"]+)"\)', read("tools/release_notes.py")))
+    form = one(r"label: Board\n\s+options:\n((?:\s+- .+\n)+)", read(BUG_REPORT), BUG_REPORT)
+    named = re.findall(r"- (.+)", form)
+    differs(f"boards in {BUG_REPORT} against tools/release_notes.py", named, [*notes.values(), NO_BOARD], problems)
     scopes = dict(re.findall(r"^  '([^']+)': '(\w+)'", read("configurator/electron.vite.changelog.ts"), re.M))
     install = {match[0]: match[1:] for match in re.findall(r"^  (\w+): \{\n    chip: '(\w+)',\n    release: '([^']+)',\n    link: '(\w+)'", read("configurator/src/shared/first-install.ts"), re.M)}
     tasks = read(".vscode/tasks.json")

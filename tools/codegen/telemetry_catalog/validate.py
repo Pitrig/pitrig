@@ -33,9 +33,6 @@ def validate_simhub_mapping(
 ) -> None:
     if "property" in mapping and "computed" in mapping:
         fail(f"SimHub mapping must define either a property or a computed name: {field['name']}")
-    for key in ("expression", "javascript"):
-        if key in mapping:
-            fail(f"SimHub mapping holds no formula, the plugin computes it: {field['name']}")
     validate_game_sources(field, mapping, games)
     conversion = mapping.get("conversion", "number")
     if conversion not in VALID_SIMHUB_CONVERSIONS:

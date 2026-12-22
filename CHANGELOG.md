@@ -29,6 +29,7 @@ a release says when either applies.
 - **SimHub plugin.** The anonymous usage statistics say why no board gets data while a game runs, such as a busy port.
 - **SimHub plugin.** Status lists a USB port that may hold a Guition ESP32-4848S040, with a button that checks it.
 - **Configurator.** Closing Pitrig while it works on a board asks first.
+- **Configurator.** The installer and the firmware archives carry the licences of the third-party code in them.
 
 **Changed**
 
@@ -82,6 +83,8 @@ a release says when either applies.
 - **Configurator.** Shortcuts work with a Cyrillic keyboard layout.
 - **Configurator.** Widgets keep their place inside a container when both are dragged.
 - **Configurator.** The preview shows repeated spaces.
+- **Development.** The release check stops on changed firmware under an old version and on a changelog the build cannot read.
+- **Development.** The generators stop on an unknown key in the configuration schema and the SimHub mappings.
 
 ## 0.6.5 — 2026-12-20 — firmware 0.6.5
 

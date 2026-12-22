@@ -13,6 +13,10 @@ asarUnpack:
 extraResources:
   - from: src/main/font-library/bundled/OFL.txt
     to: licenses/fonts.txt
+  - from: ../LICENSE
+    to: licenses/pitrig.txt
+  - from: out/notices/third-party.txt
+    to: licenses/third-party.txt
 publish:
   provider: github
   owner: Pitrig

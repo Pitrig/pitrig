@@ -10,6 +10,7 @@ from .labels import validate_labels
 from .constants import UNSIGNED_UNAVAILABLE, VALID_RATES, WHEEL_LABELS
 from .errors import fail
 from .game_sources import validate_games_table
+from .mapping_keys import validate_mapping_keys
 from .validate import (
     report_key_mismatch,
     validate_field,
@@ -93,6 +94,7 @@ def load_simhub_mappings(
     document: dict[str, Any], fields: list[dict[str, str]], source: Path = SIMHUB_MAPPINGS_SOURCE
 ) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
     mappings = json.loads(source.read_text(encoding="utf-8"))
+    validate_mapping_keys(mappings)
     scalar_names = {field["name"] for field in document["fields"] if "derived" not in field}
     family_names = {family["name"] for family in document["wheel_families"]}
     if set(mappings["fields"]) != scalar_names:
