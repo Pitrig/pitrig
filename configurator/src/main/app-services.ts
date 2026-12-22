@@ -7,6 +7,7 @@ import { ConfigurationFileService } from './configuration-files/configuration-fi
 import { DashboardFileService } from './dashboard-files/dashboard-file-service'
 import { DeviceService } from './device/device-service'
 import { StoredDocumentConversion } from './device/stored-conversion'
+import { ToldRefusals } from './device/told-refusals'
 import { FirstInstallService } from './first-install/first-install-service'
 import { BoardUpdateService } from './firmware-update/board-update-service'
 import { FirmwareUpdateService } from './firmware-update/firmware-update-service'
@@ -70,7 +71,8 @@ export function createAppServices(broadcasts: AppServiceBroadcasts): AppServices
     device: () => deviceService,
     images: () => imageLibraryService,
     configs: configLibraryService,
-    onFailed: (message) => broadcasts.onConversionFailed?.(message)
+    told: new ToldRefusals(join(userData, 'told-refusals.json')),
+    onFailed: broadcasts.onConversionFailed
   })
   const deviceService = new DeviceService((state) => {
     broadcasts.onDeviceState(state)

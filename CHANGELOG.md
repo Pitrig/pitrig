@@ -71,7 +71,7 @@ With this firmware a display board refuses a damaged font file. Configurator 0.6
 - **Configurator.** Installing Pitrig finds a board with another link speed, and asks before erasing when nothing answers.
 - **Configurator.** An installation no longer hangs when the cable is pulled.
 - **Configurator.** The SimHub link starts by itself once its port is free.
-- **Configurator.** A setup from an earlier release that cannot be converted is reported, with the name of its copy.
+- **Configurator.** A setup from an earlier release is converted part by part, and a part that cannot be converted is reported once, with the reason.
 - **Configurator.** The SimHub plugin installs when the administrator question is answered late, or SimHub's folder has non-English letters.
 - **Configurator.** Adding several fonts at once no longer fails.
 - **Configurator.** An indicator without room for its lamps is reported before saving, with what to change.

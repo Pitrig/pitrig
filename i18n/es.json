@@ -1954,9 +1954,11 @@
       }
     },
     "storedConversion": {
-      "failed": "No se pudo convertir la configuración que una versión anterior de Pitrig guardó en esta placa. El original está en «Configuraciones» como «{backup}». Motivo: {reason}",
+      "partly": "La configuración que una versión anterior de Pitrig guardó en esta placa solo se convirtió en parte. Sin convertir: {documents}. El original está en «Configuraciones» como «{backup}». Motivo: {reason}",
+      "failed": "No se pudo convertir la configuración que una versión anterior de Pitrig guardó en esta placa. Sin convertir: {documents}. El original está en «Configuraciones» como «{backup}». Motivo: {reason}",
       "notShown": "La configuración que una versión anterior de Pitrig guardó en esta placa se convirtió, pero la placa todavía no la muestra. El original está en «Configuraciones» como «{backup}». Motivo: {reason}",
-      "copyFailed": "La configuración que una versión anterior de Pitrig guardó en esta placa no se convirtió, porque no se pudo guardar su copia en «Configuraciones». Motivo: {reason}"
+      "copyFailed": "La configuración que una versión anterior de Pitrig guardó en esta placa no se convirtió, porque no se pudo guardar su copia en «Configuraciones». Motivo: {reason}",
+      "withoutCopy": "No se pudo convertir por completo la configuración que una versión anterior de Pitrig guardó en esta placa. Sin convertir: {documents}. Esta parte no tiene copia en «Configuraciones» y sigue en la placa hasta que se guarde una configuración nueva. Motivo: {reason}"
     },
     "firstInstall": {
       "open": "Instalar Pitrig…",

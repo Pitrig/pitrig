@@ -868,6 +868,8 @@ export type UiStringKey =
   | 'firmware.storedConversion.copyFailed'
   | 'firmware.storedConversion.failed'
   | 'firmware.storedConversion.notShown'
+  | 'firmware.storedConversion.partly'
+  | 'firmware.storedConversion.withoutCopy'
   | 'fonts.catalog.weightCount'
   | 'fonts.catalogSection.addFromGoogleFonts'
   | 'fonts.catalogSection.addedNameToTheLibrary'
@@ -2940,8 +2942,10 @@ export interface UiStringParameters {
   'firmware.firstInstall.writeFailed': { offset: string | number }
   'firmware.firstInstall.writing': { name: string | number }
   'firmware.storedConversion.copyFailed': { reason: string | number }
-  'firmware.storedConversion.failed': { backup: string | number, reason: string | number }
+  'firmware.storedConversion.failed': { backup: string | number, documents: string | number, reason: string | number }
   'firmware.storedConversion.notShown': { backup: string | number, reason: string | number }
+  'firmware.storedConversion.partly': { backup: string | number, documents: string | number, reason: string | number }
+  'firmware.storedConversion.withoutCopy': { documents: string | number, reason: string | number }
   'fonts.catalog.weightCount': { count: number }
   'fonts.catalogSection.addedNameToTheLibrary': { name: string | number }
   'fonts.fontAssetService.atMostMaximumFontFamilies': { mAXIMUM_FONT_FAMILIES: string | number }

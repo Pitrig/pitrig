@@ -1951,9 +1951,11 @@
       }
     },
     "storedConversion": {
-      "failed": "The setup that an earlier Pitrig stored on this board could not be converted. The original is in Configs as “{backup}”. Reason: {reason}",
+      "partly": "The setup that an earlier Pitrig stored on this board was converted only in part. Not converted: {documents}. The original is in Configs as “{backup}”. Reason: {reason}",
+      "failed": "The setup that an earlier Pitrig stored on this board could not be converted. Not converted: {documents}. The original is in Configs as “{backup}”. Reason: {reason}",
       "notShown": "The setup that an earlier Pitrig stored on this board was converted, but the board does not show it yet. The original is in Configs as “{backup}”. Reason: {reason}",
-      "copyFailed": "The setup that an earlier Pitrig stored on this board was not converted, because its copy could not be saved in Configs. Reason: {reason}"
+      "copyFailed": "The setup that an earlier Pitrig stored on this board was not converted, because its copy could not be saved in Configs. Reason: {reason}",
+      "withoutCopy": "The setup that an earlier Pitrig stored on this board could not be converted completely. Not converted: {documents}. This part has no copy in Configs and stays on the board until you save a new setup. Reason: {reason}"
     },
     "firstInstall": {
       "open": "Install Pitrig…",

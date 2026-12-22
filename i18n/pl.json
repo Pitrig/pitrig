@@ -1971,9 +1971,11 @@
       }
     },
     "storedConversion": {
-      "failed": "Nie udało się przekonwertować konfiguracji, którą na tej płytce zapisała wcześniejsza wersja Pitrig. Oryginał jest na stronie Konfiguracje jako „{backup}”. Przyczyna: {reason}",
+      "partly": "Konfiguracja, którą na tej płytce zapisała wcześniejsza wersja Pitrig, została przekonwertowana tylko częściowo. Nie przekonwertowano: {documents}. Oryginał jest na stronie Konfiguracje jako „{backup}”. Przyczyna: {reason}",
+      "failed": "Nie udało się przekonwertować konfiguracji, którą na tej płytce zapisała wcześniejsza wersja Pitrig. Nie przekonwertowano: {documents}. Oryginał jest na stronie Konfiguracje jako „{backup}”. Przyczyna: {reason}",
       "notShown": "Konfiguracja, którą na tej płytce zapisała wcześniejsza wersja Pitrig, została przekonwertowana, ale płytka jeszcze jej nie pokazuje. Oryginał jest na stronie Konfiguracje jako „{backup}”. Przyczyna: {reason}",
-      "copyFailed": "Konfiguracja, którą na tej płytce zapisała wcześniejsza wersja Pitrig, nie została przekonwertowana, bo nie udało się zapisać jej kopii na stronie Konfiguracje. Przyczyna: {reason}"
+      "copyFailed": "Konfiguracja, którą na tej płytce zapisała wcześniejsza wersja Pitrig, nie została przekonwertowana, bo nie udało się zapisać jej kopii na stronie Konfiguracje. Przyczyna: {reason}",
+      "withoutCopy": "Konfiguracji, którą na tej płytce zapisała wcześniejsza wersja Pitrig, nie udało się przekonwertować w całości. Nie przekonwertowano: {documents}. Ta część nie ma kopii na stronie Konfiguracje i pozostaje na płytce do czasu zapisania nowej konfiguracji. Przyczyna: {reason}"
     },
     "firstInstall": {
       "open": "Zainstaluj Pitrig…",

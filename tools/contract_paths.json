@@ -7,6 +7,7 @@
   "configurator/src/main/device/device-heartbeat.ts",
   "configurator/src/main/device/device-probe.ts",
   "configurator/src/main/device/device-service.ts",
+  "configurator/src/main/device/old-documents.ts",
   "configurator/src/main/device/protocol/",
   "configurator/src/main/device/serial/serial-request.ts",
   "configurator/src/main/device/stored-conversion.ts",

@@ -1937,9 +1937,11 @@
       }
     },
     "storedConversion": {
-      "failed": "Das Setup, das ein früheres Pitrig auf diesem Board gespeichert hat, konnte nicht konvertiert werden. Das Original liegt unter „Setups“ als „{backup}“. Grund: {reason}",
+      "partly": "Das Setup, das ein früheres Pitrig auf diesem Board gespeichert hat, wurde nur teilweise konvertiert. Nicht konvertiert: {documents}. Das Original liegt unter „Setups“ als „{backup}“. Grund: {reason}",
+      "failed": "Das Setup, das ein früheres Pitrig auf diesem Board gespeichert hat, konnte nicht konvertiert werden. Nicht konvertiert: {documents}. Das Original liegt unter „Setups“ als „{backup}“. Grund: {reason}",
       "notShown": "Das Setup, das ein früheres Pitrig auf diesem Board gespeichert hat, wurde konvertiert, aber das Board zeigt es noch nicht an. Das Original liegt unter „Setups“ als „{backup}“. Grund: {reason}",
-      "copyFailed": "Das Setup, das ein früheres Pitrig auf diesem Board gespeichert hat, wurde nicht konvertiert, weil seine Kopie nicht unter „Setups“ abgelegt werden konnte. Grund: {reason}"
+      "copyFailed": "Das Setup, das ein früheres Pitrig auf diesem Board gespeichert hat, wurde nicht konvertiert, weil seine Kopie nicht unter „Setups“ abgelegt werden konnte. Grund: {reason}",
+      "withoutCopy": "Das Setup, das ein früheres Pitrig auf diesem Board gespeichert hat, konnte nicht vollständig konvertiert werden. Nicht konvertiert: {documents}. Dieser Teil hat keine Kopie unter „Setups“ und bleibt auf dem Board, bis ein neues Setup gespeichert wird. Grund: {reason}"
     },
     "firstInstall": {
       "open": "Pitrig installieren…",

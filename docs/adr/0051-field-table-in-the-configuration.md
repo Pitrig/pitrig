@@ -44,9 +44,10 @@ board, and `smooth: false` keeps one text source on the value as received.
 **The schema is exact.** A document of an earlier schema, or one in the name
 form, is refused and kept: the board starts its factory dashboard and erases
 nothing. `@PR:STORED:<doc>` reads such a record back, and the configurator
-converts it when it connects, after saving the original text in Configs. Update
-board saves the original text as well before it restores the converted
-documents.
+converts it when it connects, after saving the original text in Configs. A
+document it cannot convert stays as it is and is named once, and the other ones
+are still converted. Update board saves the original text as well before it
+restores the converted documents.
 
 **Conversion goes by name, so it can run on every open.** A field whose meaning
 changed got a new name or was retired, and the configurator converts the old

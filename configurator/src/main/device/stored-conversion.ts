@@ -1,25 +1,23 @@
-import { documentOf, mergeDocument } from '../../shared/configuration-documents'
-import {
-  CONFIGURATION_SCHEMA_VERSION,
-  type ConfigurationDocumentId
-} from '../../shared/configuration-schema'
+import type { ConfigurationDocumentId } from '../../shared/configuration-schema'
 import type {
-  DeviceConfiguration,
+  DeviceConfigurationSaveResult,
   DeviceError,
   DeviceErrorCode,
+  DeviceResult,
   DeviceSession,
   DeviceState
 } from '../../shared/device'
-import { t } from '@shared/ui-text'
+import { joinList, t } from '@shared/ui-text'
 import type { ConfigLibraryService } from '../configs/config-library-service'
 import { backupName } from '../firmware-update/board-backup'
 import type { ImageLibraryService } from '../image-library/image-library-service'
 import { plannedImages } from '../save-to-board/image-delivery'
 import { boardMemory, imageBufferNeedsRestart } from '../save-to-board/memory-check'
-import { parseDeviceConfigurationJson } from './protocol/configuration-json'
+import { failure } from './device-errors'
 import type { DeviceService } from './device-service'
+import { convertedFrom, refusedDocuments, type Converted, type RefusedDocument } from './old-documents'
+import type { ToldRefusals } from './told-refusals'
 
-const CONVERTED_DOCUMENTS: readonly ConfigurationDocumentId[] = ['protocol', 'modules', 'dashboard']
 const PASSING_ERRORS: readonly DeviceErrorCode[] = [
   'busy',
   'board_busy',
@@ -31,106 +29,138 @@ const PASSING_ERRORS: readonly DeviceErrorCode[] = [
 ]
 
 interface Outcome {
-  settled: boolean
   message?: string
+  told: string[]
 }
 
-interface Converted {
-  configuration: DeviceConfiguration
-  documents: ConfigurationDocumentId[]
-  original: string
+interface Copy {
+  name?: string
+  failed?: string
+}
+
+interface Written {
+  saved: ConfigurationDocumentId[]
+  refused: RefusedDocument[]
+  notShown?: string
 }
 
 interface ConversionServices {
   device: () => DeviceService
   images: () => ImageLibraryService
   configs: ConfigLibraryService
-  onFailed: (message: string) => void
+  told: ToldRefusals
+  onFailed: ((message: string) => void) | undefined
 }
 
-const SETTLED: Outcome = { settled: true }
+const SILENT: Outcome = { told: [] }
 
 export class StoredDocumentConversion {
-  private readonly settled = new Set<string>()
-  private readonly attempted = new Set<string>()
-  private readonly copies = new Map<string, string>()
+  private attempted = false
   private running = false
 
   constructor(private readonly services: ConversionServices) {}
 
   observe(state: DeviceState): void {
     if (state.status !== 'connected') {
-      this.attempted.clear()
+      this.attempted = false
       return
     }
-    const session = state.session
-    if (state.activity || !session || this.running) return
-    if (refusedDocuments(session).length === 0) return
-    const key = `${session.info.boardId}:${JSON.stringify(session.info.documents)}`
-    if (this.settled.has(key) || this.attempted.has(key)) return
-    this.attempted.add(key)
+    if (this.attempted || this.running || state.activity || !state.session) return
+    if (refusedDocuments(state.session).length === 0) return
+    this.attempted = true
     this.running = true
     setTimeout(() => {
-      void this.run(key).finally(() => {
+      void this.run().finally(() => {
         this.running = false
         this.observe(this.services.device().getState())
       })
     }, 0)
   }
 
-  private async run(key: string): Promise<void> {
+  private async run(): Promise<void> {
     const device = this.services.device()
     const outcome = await device.operation(
       'save',
-      () => this.convert(device, key),
+      () => this.convert(device),
       () => undefined
     )
     if (!outcome) {
-      this.attempted.delete(key)
+      this.attempted = false
       return
     }
-    if (outcome.settled) this.settled.add(key)
-    if (outcome.message !== undefined) this.services.onFailed(outcome.message)
+    const { onFailed, told } = this.services
+    if (outcome.message === undefined || !onFailed) return
+    onFailed(outcome.message)
+    await told.record(outcome.told)
   }
 
-  private async convert(device: DeviceService, key: string): Promise<Outcome> {
+  private async convert(device: DeviceService): Promise<Outcome> {
     const session = device.getState().session
-    if (!session) return { settled: false }
+    if (!session) return SILENT
     const documents = refusedDocuments(session)
     const stored = await device.documents.stored(documents)
-    if (!stored.ok) return { settled: !passing(stored.error) }
-    const converted = convertedFrom(session, documents, stored.value)
-    if (!converted) return SETTLED
-    const copy = await this.keepOriginal(session, converted, key)
-    if (!copy.ok) {
-      return { settled: false, message: t('firmware.storedConversion.copyFailed', { reason: copy.reason }) }
+    if (!stored.ok) return SILENT
+    const converted = convertedFrom(session.info.boardId, documents, stored.value)
+    const { told } = this.services
+    if (converted.ready.length === 0 && (await told.untold(converted.refused)).length === 0) {
+      return SILENT
     }
-    const restart = await this.needsRestart(device, session, converted).catch(() => false)
-    const json = JSON.stringify(converted.configuration)
-    const saved = await device.saveConfiguration(json, converted.documents)
-    if (!saved.ok) {
-      return { settled: !passing(saved.error), ...told(device, 'failed', copy.name, saved.error) }
+    const copy = await this.keepOriginal(session, converted)
+    if (copy.failed !== undefined && converted.ready.length > 0) {
+      return { message: t('firmware.storedConversion.copyFailed', { reason: copy.failed }), told: [] }
     }
-    const shown = restart || saved.value.rebootRequired
-      ? await device.rebootAndReconnect()
-      : await device.applyConfiguration(json, converted.documents)
-    return shown.ok ? SETTLED : { settled: true, ...told(device, 'notShown', copy.name, shown.error) }
+    const written = await this.write(device, session, converted)
+    if (!linked(device)) return SILENT
+    const refused = await told.untold([...converted.refused, ...written.refused])
+    return {
+      message: messageAbout(copy.name, refused, written),
+      told: refused.filter(({ passing }) => !passing).map(({ text }) => text)
+    }
   }
 
   private async keepOriginal(
     session: DeviceSession,
-    converted: Converted,
-    key: string
-  ): Promise<{ ok: true; name: string } | { ok: false; reason: string }> {
-    const kept = this.copies.get(key)
-    if (kept !== undefined) return { ok: true, name: kept }
-    const saved = await this.services.configs.save(
-      { name: backupName(session), json: converted.original },
-      true
-    )
-    if (!saved.ok) return { ok: false, reason: saved.error.message }
-    this.copies.set(key, saved.value.name)
-    return { ok: true, name: saved.value.name }
+    { original, ready, refused }: Converted
+  ): Promise<Copy> {
+    const { configs } = this.services
+    const copied = [...ready, ...refused.filter(({ copyable }) => copyable)]
+    if (copied.length === 0) return {}
+    const kept = await configs.nameHolding(copied.map(({ text }) => text)).catch(() => undefined)
+    if (kept !== undefined) return { name: kept }
+    const saved = await configs.save({ name: backupName(session), json: original }, true)
+    return saved.ok ? { name: saved.value.name } : { failed: saved.error.message }
+  }
+
+  private async write(
+    device: DeviceService,
+    session: DeviceSession,
+    converted: Converted
+  ): Promise<Written> {
+    const imagesNeedRestart = await this.needsRestart(device, session, converted).catch(() => false)
+    const json = JSON.stringify(converted.configuration)
+    const saved: ConfigurationDocumentId[] = []
+    const refused: RefusedDocument[] = []
+    let restart = false
+    let broken: DeviceError | undefined
+    for (const old of converted.ready) {
+      const result: DeviceResult<DeviceConfigurationSaveResult> = broken
+        ? failure(broken)
+        : await device.saveConfiguration(json, [old.document])
+      if (result.ok) {
+        saved.push(old.document)
+        restart ||= result.value.rebootRequired || (old.document === 'dashboard' && imagesNeedRestart)
+        continue
+      }
+      const passing = PASSING_ERRORS.includes(result.error.code)
+      if (passing) broken = result.error
+      refused.push({ ...old, reason: result.error.message, passing, copyable: true })
+    }
+    if (saved.length === 0 || !linked(device)) return { saved, refused }
+    const shown = restart
+      ? await device.rebootAndReconnect()
+      : await device.applyConfiguration(json, saved)
+    if (restart && shown.ok) this.attempted = true
+    return shown.ok ? { saved, refused } : { saved, refused, notShown: shown.error.message }
   }
 
   private async needsRestart(
@@ -138,7 +168,7 @@ export class StoredDocumentConversion {
     session: DeviceSession,
     converted: Converted
   ): Promise<boolean> {
-    if (!converted.documents.includes('dashboard')) return false
+    if (!converted.ready.some(({ document }) => document === 'dashboard')) return false
     const library = this.services.images()
     const plan = await plannedImages({
       configuration: converted.configuration,
@@ -155,60 +185,38 @@ export class StoredDocumentConversion {
   }
 }
 
-function passing(error: DeviceError): boolean {
-  return PASSING_ERRORS.includes(error.code)
+function linked(device: DeviceService): boolean {
+  return device.getState().status === 'connected'
 }
 
-function told(
-  device: DeviceService,
-  text: 'failed' | 'notShown',
-  backup: string,
-  error: DeviceError
-): { message?: string } {
-  if (device.getState().status !== 'connected') return {}
-  return { message: t(`firmware.storedConversion.${text}`, { backup, reason: error.message }) }
-}
-
-function holdsTable(json: string): boolean {
-  try {
-    const value = JSON.parse(json) as { fields?: unknown; dashboard?: { fields?: unknown } }
-    return value.fields !== undefined || value.dashboard?.fields !== undefined
-  } catch {
-    return true
+function messageAbout(
+  backup: string | undefined,
+  refused: readonly RefusedDocument[],
+  { saved, notShown }: Written
+): string | undefined {
+  const messages: string[] = []
+  const copied = backup === undefined ? [] : refused.filter(({ copyable }) => copyable)
+  const uncopied = refused.filter((entry) => !copied.includes(entry))
+  if (backup !== undefined && copied.length > 0) {
+    const values = { backup, ...namesAndReasons(copied) }
+    messages.push(
+      saved.length > 0
+        ? t('firmware.storedConversion.partly', values)
+        : t('firmware.storedConversion.failed', values)
+    )
   }
-}
-
-function refusedDocuments(session: DeviceSession): ConfigurationDocumentId[] {
-  if (session.info.schemaVersion !== CONFIGURATION_SCHEMA_VERSION) return []
-  if (session.newerDocuments.length > 0) return []
-  return CONVERTED_DOCUMENTS.filter((document) => {
-    const outcome = session.info.documents[document].outcome
-    return outcome === 'rejected' || outcome === 'unsupported_schema'
-  })
-}
-
-function convertedFrom(
-  session: DeviceSession,
-  documents: readonly ConfigurationDocumentId[],
-  stored: Partial<Record<ConfigurationDocumentId, { schema: number; json: string }>>
-): Converted | undefined {
-  let configuration: DeviceConfiguration = session.configuration
-  const original: Record<string, unknown> = { board: session.info.boardId }
-  const written: ConfigurationDocumentId[] = []
-  for (const document of documents) {
-    const record = stored[document]
-    if (!record || record.schema > CONFIGURATION_SCHEMA_VERSION || holdsTable(record.json)) continue
-    let parsed: DeviceConfiguration
-    try {
-      parsed = parseDeviceConfigurationJson(record.json, 'stored')
-    } catch {
-      continue
-    }
-    if (parsed.board !== session.info.boardId) continue
-    configuration = mergeDocument(configuration, document, documentOf(parsed, document))
-    Object.assign(original, JSON.parse(record.json) as object)
-    written.push(document)
+  if (uncopied.length > 0) {
+    messages.push(t('firmware.storedConversion.withoutCopy', namesAndReasons(uncopied)))
   }
-  if (written.length === 0) return undefined
-  return { configuration, documents: written, original: JSON.stringify(original) }
+  if (backup !== undefined && notShown !== undefined) {
+    messages.push(t('firmware.storedConversion.notShown', { backup, reason: notShown }))
+  }
+  return messages.length > 0 ? messages.join('\n\n') : undefined
+}
+
+function namesAndReasons(refused: readonly RefusedDocument[]): { documents: string; reason: string } {
+  return {
+    documents: joinList(refused.map(({ document }) => t(`documents.labelLower.${document}`))),
+    reason: [...new Set(refused.map((entry) => entry.reason))].join(' ')
+  }
 }
