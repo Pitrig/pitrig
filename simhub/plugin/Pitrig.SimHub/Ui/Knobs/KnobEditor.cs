@@ -54,7 +54,7 @@ namespace Pitrig.SimHub
             offer = PageParts.Stack(Line(Action(UiText.KnobsGiveKeys, () => offerHint.Text = Told(engine.GiveKeys(game)))), offerHint);
             shifter = Line(Arrow(Lower, -1), scale, Arrow(Higher, 1));
             details = PageParts.Stack(
-                Heading(UiText.KnobsKeys), Line(less.Content, more.Content), keysHint, take, offer,
+                Heading(UiText.KnobsKeys), offer, Line(less.Content, more.Content), keysHint, take,
                 Heading(UiText.KnobsScale), shifter, scaleHint);
             Content = AdaptivePanel.Columns(
                 PageParts.Stack(Heading(UiText.KnobsChanges), choices, Actions()),
@@ -79,10 +79,11 @@ namespace Pitrig.SimHub
             if (view.Setting == null) return;
             less.Show(view.Keys?.Down ?? 0);
             more.Show(view.Keys?.Up ?? 0);
-            keysHint.Text = view.HasKeys && view.KeysFromGame ? UiText.KnobsKeysFromGame : UiText.KnobsKeysHint;
-            var readable = game.Bindings != null && game.Bindings.Knows(view.Setting.Id);
-            take.Visibility = Shown(readable && view.HasKeys && !view.KeysFromGame);
-            Offer(readable && !view.HasKeys);
+            var lacking = game.Bindings != null && game.Bindings.Knows(view.Setting.Id) &&
+                          !KnobKeys.Complete(view.GameKeys ?? view.Keys);
+            keysHint.Text = view.KeysInGame ? UiText.KnobsKeysFromGame : lacking ? UiText.KnobsOwnKeysHint : UiText.KnobsKeysHint;
+            take.Visibility = Shown(view.KeysUnknown && KnobKeys.Complete(view.GameKeys));
+            Offer(lacking);
             shifter.Visibility = Shown(view.First != null);
             scaleHint.Visibility = Shown(view.Setting.Measured);
             scale.Text = KnobLook.Text(view.Setting, view.ValueAt(1)) + " – " +

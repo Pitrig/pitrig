@@ -3608,6 +3608,7 @@
       "takeKeys": "Tomar las teclas del juego",
       "giveKeys": "Asignar teclas en el juego",
       "giveKeysHint": "Escribe teclas libres (F13–F24) en los ajustes del juego y guarda una copia del archivo anterior. Una tecla con Ctrl, Shift o Alt se sustituye.",
+      "ownKeysHint": "O elige aquí dos teclas y asigna las mismas en el juego.",
       "given": {
         "done": "Listo. El juego conoce las teclas.",
         "gameRuns": "Cierra el juego y pulsa de nuevo.",
@@ -3623,6 +3624,7 @@
       "states": {
         "unset": "Elige qué cambia",
         "noKeys": "Necesita dos teclas",
+        "unknownKeys": "El juego no conoce estas teclas",
         "missing": "Este coche no lo tiene",
         "turning": "Cambiando…",
         "away": "Esperando la ventana del juego",

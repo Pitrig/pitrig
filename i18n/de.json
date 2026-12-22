@@ -3575,6 +3575,7 @@
       "takeKeys": "Tasten aus dem Spiel übernehmen",
       "giveKeys": "Tasten im Spiel zuweisen",
       "giveKeysHint": "Schreibt freie Tasten (F13–F24) in die Einstellungen des Spiels und behält eine Kopie der alten Datei. Eine Taste mit Ctrl, Shift oder Alt wird ersetzt.",
+      "ownKeysHint": "Oder wählen Sie hier zwei Tasten und weisen Sie dieselben im Spiel zu.",
       "given": {
         "done": "Fertig. Das Spiel kennt die Tasten.",
         "gameRuns": "Schließen Sie das Spiel und klicken Sie erneut.",
@@ -3590,6 +3591,7 @@
       "states": {
         "unset": "Wählen Sie, was er ändert",
         "noKeys": "Braucht zwei Tasten",
+        "unknownKeys": "Das Spiel kennt diese Tasten nicht",
         "missing": "Dieses Auto hat das nicht",
         "turning": "Wird geändert…",
         "away": "Wartet auf das Spielfenster",

@@ -64,6 +64,11 @@ namespace Pitrig.SimHub
             return one?.Up == other?.Up && one?.Down == other?.Down;
         }
 
+        public static bool SamePair(KnobKeys one, KnobKeys other)
+        {
+            return Same(one, other) || Same(one, other?.Reversed());
+        }
+
         public KnobKeys Reversed()
         {
             return new KnobKeys { Up = Down, Down = Up };

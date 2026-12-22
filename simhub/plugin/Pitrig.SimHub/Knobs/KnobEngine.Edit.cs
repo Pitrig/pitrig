@@ -17,6 +17,7 @@ namespace Pitrig.SimHub
                     Enabled = settings.Enabled,
                     FromKnobs = settings.FromKnobs,
                     RunningGame = runningGame,
+                    GameOpen = openGames.Contains(game.Id),
                     Learning = learning?.Knob,
                     Found = learning?.Positions.Count ?? 0,
                     Relative = learning != null && learning.Relative,
@@ -113,15 +114,23 @@ namespace Pitrig.SimHub
 
         public KeysGiven GiveKeys(KnobGame game)
         {
-            string[] lacking;
-            lock (gate)
-            {
-                lacking = Assigned(game).Where(pair => pair.Value != null && !KnobKeys.Complete(KeysOf(game, pair.Value)))
-                    .Select(pair => pair.Value.Id).ToArray();
-            }
-            var given = game.Bindings.Give(lacking, game.Processes);
-            LoadKeys(game);
+            string[] wanted;
+            lock (gate) wanted = Assigned(game).Where(pair => pair.Value != null).Select(pair => pair.Value.Id).ToArray();
+            var given = game.Bindings.Give(wanted, game.Processes);
+            var found = given == KeysGiven.Done || given == KeysGiven.NoFreeKeys ? game.Bindings.Read() : null;
+            if (found != null) Change(() => TakeGiven(game, wanted, found));
             return given;
+        }
+
+        private void TakeGiven(KnobGame game, string[] wanted, Dictionary<string, KnobKeys> found)
+        {
+            gameKeys[game.Id] = found;
+            var own = Own(game).Keys;
+            foreach (var setting in wanted.Where(own.ContainsKey))
+            {
+                if (!found.TryGetValue(setting, out var keys) || !KnobKeys.Complete(keys)) continue;
+                if (!KnobKeys.SamePair(own[setting], keys)) own.Remove(setting);
+            }
         }
 
         private static double Shifted(double first, CarSetting setting, int steps)
@@ -166,7 +175,7 @@ namespace Pitrig.SimHub
             var own = Own(game);
             view.First = setting.Measured ? (double?)null : ScaleOf(own, setting).First;
             view.Keys = KeysOf(game, setting);
-            view.KeysFromGame = !KnobKeys.Complete(OwnKeys(own, setting));
+            view.GameKeys = GameKeysOf(game, setting);
             channels.FirstOrDefault(item => item.Knob == knob && item.Setting == setting)?.Describe(view);
             return view;
         }
@@ -204,9 +213,14 @@ namespace Pitrig.SimHub
             var own = Own(game);
             var chosen = OwnKeys(own, setting);
             if (KnobKeys.Complete(chosen)) return chosen;
-            var found = gameKeys.TryGetValue(game.Id, out var all) && all.TryGetValue(setting.Id, out var keys) ? keys : null;
+            var found = GameKeysOf(game, setting);
             if (!KnobKeys.Complete(found)) return chosen ?? found;
             return own.Reversed.Contains(setting.Id) ? found.Reversed() : found;
+        }
+
+        private KnobKeys GameKeysOf(KnobGame game, CarSetting setting)
+        {
+            return gameKeys.TryGetValue(game.Id, out var all) && all.TryGetValue(setting.Id, out var keys) ? keys : null;
         }
 
         private static KnobKeys OwnKeys(GameKnobs own, CarSetting setting)

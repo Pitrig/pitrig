@@ -136,137 +136,139 @@ namespace Pitrig.SimHub
         public static string KnobsOff => Pick(129);
         public static string KnobsOn => Pick(130);
         public static string KnobsOtherGame => Pick(131);
-        public static string KnobsPressKey => Pick(132);
-        public static string KnobsRelative => Pick(133);
-        public static string KnobsRemove => Pick(134);
-        public static string KnobsReverse => Pick(135);
-        public static string KnobsScale => Pick(136);
-        public static string KnobsScaleHint => Pick(137);
-        public static string KnobsStatesAway => Pick(138);
-        public static string KnobsStatesDifferent => Pick(139);
-        public static string KnobsStatesLimit => Pick(140);
-        public static string KnobsStatesMissing => Pick(141);
-        public static string KnobsStatesNoKeys => Pick(142);
-        public static string KnobsStatesReady => Pick(143);
-        public static string KnobsStatesSet => Pick(144);
-        public static string KnobsStatesStuck => Pick(145);
-        public static string KnobsStatesTurnOnce => Pick(146);
-        public static string KnobsStatesTurning => Pick(147);
-        public static string KnobsStatesUnset => Pick(148);
-        public static string KnobsStatesWaiting => Pick(149);
-        public static string KnobsTakeKeys => Pick(150);
-        public static string KnobsTaken => Pick(151);
-        public static string KnobsTeach => Pick(152);
-        public static string KnobsTeachHint => Pick(153);
-        public static string KnobsTitle => Pick(154);
-        public static string KnobsTurnIt => Pick(155);
-        public static string KnobsUnset => Pick(156);
-        public static string PartsGetConfigurator => Pick(157);
-        public static string PartsOpenConfigurator => Pick(158);
-        public static string ReportIncludeCar => Pick(159);
-        public static string ReportIncludeMessages => Pick(160);
-        public static string ReportIncludePlugin => Pick(161);
-        public static string SettingsAdvanced => Pick(162);
-        public static string SettingsAverageLaps => Pick(163);
-        public static string SettingsAverages => Pick(164);
-        public static string SettingsAveragesHint => Pick(165);
-        public static string SettingsDataSource => Pick(166);
-        public static string SettingsDryTyres => Pick(167);
-        public static string SettingsFrontBrakes => Pick(168);
-        public static string SettingsFuel => Pick(169);
-        public static string SettingsFuelHint => Pick(170);
-        public static string SettingsFuelLapsHint => Pick(171);
-        public static string SettingsFuelMargin => Pick(172);
-        public static string SettingsFuelMarginLaps => Pick(173);
-        public static string SettingsGuideHint => Pick(174);
-        public static string SettingsLimits(object maximum, object minimum) => Fill(Pick(175), "maximum", maximum, "minimum", minimum);
-        public static string SettingsListenPort => Pick(176);
-        public static string SettingsListenPortHint => Pick(177);
-        public static string SettingsLovely => Pick(178);
-        public static string SettingsLovelyDisabled => Pick(179);
-        public static string SettingsLovelyEmpty => Pick(180);
-        public static string SettingsLovelyHint => Pick(181);
-        public static string SettingsLovelyIdleLovely => Pick(182);
-        public static string SettingsLovelyIdlePitrig => Pick(183);
-        public static string SettingsLovelyInstall => Pick(184);
-        public static string SettingsLovelyMissing => Pick(185);
-        public static string SettingsLovelyPrimary => Pick(186);
-        public static string SettingsLovelyPrimaryLovely => Pick(187);
-        public static string SettingsLovelyPrimaryPitrig => Pick(188);
-        public static string SettingsLovelyWorkingLovely => Pick(189);
-        public static string SettingsLovelyWorkingPitrig => Pick(190);
-        public static string SettingsRearBrakes => Pick(191);
-        public static string SettingsRestore(object value) => Fill(Pick(192), "value", value);
-        public static string SettingsTemperatures => Pick(193);
-        public static string SettingsTemperaturesHint => Pick(194);
-        public static string SettingsThisMachine(object addresses) => Fill(Pick(195), "addresses", addresses);
-        public static string SettingsWetTyres => Pick(196);
-        public static string SettingsWindowProblem => Pick(197);
-        public static string ShiftsF1RevLights => Pick(198);
-        public static string ShiftsIracingCar => Pick(199);
-        public static string ShiftsIracingGear => Pick(200);
-        public static string ShiftsMaximumRpm => Pick(201);
-        public static string ShiftsNoGame => Pick(202);
-        public static string ShiftsNoShiftData => Pick(203);
-        public static string ShiftsRaceroomUpshift => Pick(204);
-        public static string ShiftsSimhubCarSettings => Pick(205);
-        public static string StatusAfterTheGame => Pick(206);
-        public static string StatusBoards => Pick(207);
-        public static string StatusCannotReach => Pick(208);
-        public static string StatusChangePort => Pick(209);
-        public static string StatusCheckPort => Pick(210);
-        public static string StatusConfigurator => Pick(211);
-        public static string StatusConnected => Pick(212);
-        public static string StatusConnectedFirmware(object firmware) => Fill(Pick(213), "firmware", firmware);
-        public static string StatusConnecting => Pick(214);
-        public static string StatusCurrentCar => Pick(215);
-        public static string StatusFirmwareOld(object expected, object firmware) => Fill(Pick(216), "expected", expected, "firmware", firmware);
-        public static string StatusFirmwareOldHint => Pick(217);
-        public static string StatusForeignPort => Pick(218);
-        public static string StatusInConfigurator => Pick(219);
-        public static string StatusLeavesPortsAlone => Pick(220);
-        public static string StatusNewRelease(object version) => Fill(Pick(221), "version", version);
-        public static string StatusNewReleaseHint => Pick(222);
-        public static string StatusNoBoard => Pick(223);
-        public static string StatusNoBoardHint => Pick(224);
-        public static string StatusNotConnected => Pick(225);
-        public static string StatusNotListening => Pick(226);
-        public static string StatusNotListeningFor(object error) => Fill(Pick(227), "error", error);
-        public static string StatusNothingToSend => Pick(228);
-        public static string StatusNothingToSendTo(object host) => Fill(Pick(229), "host", host);
-        public static string StatusOpenToChange => Pick(230);
-        public static string StatusPlaying(object game, object speed, object values) => Fill(Pick(231), "game", game, "speed", speed, "values", values);
-        public static string StatusPortBusy => Pick(232);
-        public static string StatusPortUsed(object port) => Fill(Pick(233), "port", port);
-        public static string StatusPortUsedHint => Pick(234);
-        public static string StatusReady => Pick(235);
-        public static string StatusRestartSimHub(object version) => Fill(Pick(236), "version", version);
-        public static string StatusRestartSimHubHint => Pick(237);
-        public static string StatusRetryIn(object seconds) => Fill(Pick(238), "seconds", seconds);
-        public static string StatusSafeMode => Pick(239);
-        public static string StatusSendTelemetry => Pick(240);
-        public static string StatusSending(object count) => Fill(Pick(241), "count", count);
-        public static string StatusSendingTo(object count, object host) => Fill(Pick(242), "count", count, "host", host);
-        public static string StatusSettingsOld => Pick(243);
-        public static string StatusSettingsOldHint => Pick(244);
-        public static string StatusShiftPoints => Pick(245);
-        public static string StatusSilent(object port) => Fill(Pick(246), "port", port);
-        public static string StatusSwitchOffHint => Pick(247);
-        public static string StatusSwitchedOff => Pick(248);
-        public static string StatusTelemetry => Pick(249);
-        public static string StatusTryNow => Pick(250);
-        public static string StatusTrying => Pick(251);
-        public static string StatusUnknownPort(object port) => Fill(Pick(252), "port", port);
-        public static string StatusUnknownPortBusy => Pick(253);
-        public static string StatusUnknownPortHint => Pick(254);
-        public static string StatusUnplug => Pick(255);
-        public static string StatusUpdateEverything => Pick(256);
-        public static string StatusUpdates => Pick(257);
-        public static string TabsAbout => Pick(258);
-        public static string TabsButtons => Pick(259);
-        public static string TabsKnobs => Pick(260);
-        public static string TabsSettings => Pick(261);
-        public static string TabsStatus => Pick(262);
+        public static string KnobsOwnKeysHint => Pick(132);
+        public static string KnobsPressKey => Pick(133);
+        public static string KnobsRelative => Pick(134);
+        public static string KnobsRemove => Pick(135);
+        public static string KnobsReverse => Pick(136);
+        public static string KnobsScale => Pick(137);
+        public static string KnobsScaleHint => Pick(138);
+        public static string KnobsStatesAway => Pick(139);
+        public static string KnobsStatesDifferent => Pick(140);
+        public static string KnobsStatesLimit => Pick(141);
+        public static string KnobsStatesMissing => Pick(142);
+        public static string KnobsStatesNoKeys => Pick(143);
+        public static string KnobsStatesReady => Pick(144);
+        public static string KnobsStatesSet => Pick(145);
+        public static string KnobsStatesStuck => Pick(146);
+        public static string KnobsStatesTurnOnce => Pick(147);
+        public static string KnobsStatesTurning => Pick(148);
+        public static string KnobsStatesUnknownKeys => Pick(149);
+        public static string KnobsStatesUnset => Pick(150);
+        public static string KnobsStatesWaiting => Pick(151);
+        public static string KnobsTakeKeys => Pick(152);
+        public static string KnobsTaken => Pick(153);
+        public static string KnobsTeach => Pick(154);
+        public static string KnobsTeachHint => Pick(155);
+        public static string KnobsTitle => Pick(156);
+        public static string KnobsTurnIt => Pick(157);
+        public static string KnobsUnset => Pick(158);
+        public static string PartsGetConfigurator => Pick(159);
+        public static string PartsOpenConfigurator => Pick(160);
+        public static string ReportIncludeCar => Pick(161);
+        public static string ReportIncludeMessages => Pick(162);
+        public static string ReportIncludePlugin => Pick(163);
+        public static string SettingsAdvanced => Pick(164);
+        public static string SettingsAverageLaps => Pick(165);
+        public static string SettingsAverages => Pick(166);
+        public static string SettingsAveragesHint => Pick(167);
+        public static string SettingsDataSource => Pick(168);
+        public static string SettingsDryTyres => Pick(169);
+        public static string SettingsFrontBrakes => Pick(170);
+        public static string SettingsFuel => Pick(171);
+        public static string SettingsFuelHint => Pick(172);
+        public static string SettingsFuelLapsHint => Pick(173);
+        public static string SettingsFuelMargin => Pick(174);
+        public static string SettingsFuelMarginLaps => Pick(175);
+        public static string SettingsGuideHint => Pick(176);
+        public static string SettingsLimits(object maximum, object minimum) => Fill(Pick(177), "maximum", maximum, "minimum", minimum);
+        public static string SettingsListenPort => Pick(178);
+        public static string SettingsListenPortHint => Pick(179);
+        public static string SettingsLovely => Pick(180);
+        public static string SettingsLovelyDisabled => Pick(181);
+        public static string SettingsLovelyEmpty => Pick(182);
+        public static string SettingsLovelyHint => Pick(183);
+        public static string SettingsLovelyIdleLovely => Pick(184);
+        public static string SettingsLovelyIdlePitrig => Pick(185);
+        public static string SettingsLovelyInstall => Pick(186);
+        public static string SettingsLovelyMissing => Pick(187);
+        public static string SettingsLovelyPrimary => Pick(188);
+        public static string SettingsLovelyPrimaryLovely => Pick(189);
+        public static string SettingsLovelyPrimaryPitrig => Pick(190);
+        public static string SettingsLovelyWorkingLovely => Pick(191);
+        public static string SettingsLovelyWorkingPitrig => Pick(192);
+        public static string SettingsRearBrakes => Pick(193);
+        public static string SettingsRestore(object value) => Fill(Pick(194), "value", value);
+        public static string SettingsTemperatures => Pick(195);
+        public static string SettingsTemperaturesHint => Pick(196);
+        public static string SettingsThisMachine(object addresses) => Fill(Pick(197), "addresses", addresses);
+        public static string SettingsWetTyres => Pick(198);
+        public static string SettingsWindowProblem => Pick(199);
+        public static string ShiftsF1RevLights => Pick(200);
+        public static string ShiftsIracingCar => Pick(201);
+        public static string ShiftsIracingGear => Pick(202);
+        public static string ShiftsMaximumRpm => Pick(203);
+        public static string ShiftsNoGame => Pick(204);
+        public static string ShiftsNoShiftData => Pick(205);
+        public static string ShiftsRaceroomUpshift => Pick(206);
+        public static string ShiftsSimhubCarSettings => Pick(207);
+        public static string StatusAfterTheGame => Pick(208);
+        public static string StatusBoards => Pick(209);
+        public static string StatusCannotReach => Pick(210);
+        public static string StatusChangePort => Pick(211);
+        public static string StatusCheckPort => Pick(212);
+        public static string StatusConfigurator => Pick(213);
+        public static string StatusConnected => Pick(214);
+        public static string StatusConnectedFirmware(object firmware) => Fill(Pick(215), "firmware", firmware);
+        public static string StatusConnecting => Pick(216);
+        public static string StatusCurrentCar => Pick(217);
+        public static string StatusFirmwareOld(object expected, object firmware) => Fill(Pick(218), "expected", expected, "firmware", firmware);
+        public static string StatusFirmwareOldHint => Pick(219);
+        public static string StatusForeignPort => Pick(220);
+        public static string StatusInConfigurator => Pick(221);
+        public static string StatusLeavesPortsAlone => Pick(222);
+        public static string StatusNewRelease(object version) => Fill(Pick(223), "version", version);
+        public static string StatusNewReleaseHint => Pick(224);
+        public static string StatusNoBoard => Pick(225);
+        public static string StatusNoBoardHint => Pick(226);
+        public static string StatusNotConnected => Pick(227);
+        public static string StatusNotListening => Pick(228);
+        public static string StatusNotListeningFor(object error) => Fill(Pick(229), "error", error);
+        public static string StatusNothingToSend => Pick(230);
+        public static string StatusNothingToSendTo(object host) => Fill(Pick(231), "host", host);
+        public static string StatusOpenToChange => Pick(232);
+        public static string StatusPlaying(object game, object speed, object values) => Fill(Pick(233), "game", game, "speed", speed, "values", values);
+        public static string StatusPortBusy => Pick(234);
+        public static string StatusPortUsed(object port) => Fill(Pick(235), "port", port);
+        public static string StatusPortUsedHint => Pick(236);
+        public static string StatusReady => Pick(237);
+        public static string StatusRestartSimHub(object version) => Fill(Pick(238), "version", version);
+        public static string StatusRestartSimHubHint => Pick(239);
+        public static string StatusRetryIn(object seconds) => Fill(Pick(240), "seconds", seconds);
+        public static string StatusSafeMode => Pick(241);
+        public static string StatusSendTelemetry => Pick(242);
+        public static string StatusSending(object count) => Fill(Pick(243), "count", count);
+        public static string StatusSendingTo(object count, object host) => Fill(Pick(244), "count", count, "host", host);
+        public static string StatusSettingsOld => Pick(245);
+        public static string StatusSettingsOldHint => Pick(246);
+        public static string StatusShiftPoints => Pick(247);
+        public static string StatusSilent(object port) => Fill(Pick(248), "port", port);
+        public static string StatusSwitchOffHint => Pick(249);
+        public static string StatusSwitchedOff => Pick(250);
+        public static string StatusTelemetry => Pick(251);
+        public static string StatusTryNow => Pick(252);
+        public static string StatusTrying => Pick(253);
+        public static string StatusUnknownPort(object port) => Fill(Pick(254), "port", port);
+        public static string StatusUnknownPortBusy => Pick(255);
+        public static string StatusUnknownPortHint => Pick(256);
+        public static string StatusUnplug => Pick(257);
+        public static string StatusUpdateEverything => Pick(258);
+        public static string StatusUpdates => Pick(259);
+        public static string TabsAbout => Pick(260);
+        public static string TabsButtons => Pick(261);
+        public static string TabsKnobs => Pick(262);
+        public static string TabsSettings => Pick(263);
+        public static string TabsStatus => Pick(264);
 
         private static bool IsLanguage(string code)
         {
@@ -437,6 +439,7 @@ namespace Pitrig.SimHub
             "Off. The plugin presses no keys.",
             "The car takes the exact position of each knob.",
             "SimHub shows a game that this page does not know.",
+            "Or choose two keys here and set the same ones in the game.",
             "Click here, then press a key. Esc keeps the old one.",
             "This knob sends only two signals. Give it 12 positions in the software of your wheel.",
             "Remove",
@@ -453,6 +456,7 @@ namespace Pitrig.SimHub
             "The game does not react to the keys",
             "Turn it once",
             "Changing…",
+            "The game does not know these keys",
             "Choose what it changes",
             "Waiting for the car",
             "Take the keys from the game",
@@ -704,6 +708,7 @@ namespace Pitrig.SimHub
             "Aus. Das Plugin drückt keine Tasten.",
             "Das Auto übernimmt die genaue Position jedes Drehreglers.",
             "SimHub zeigt ein Spiel, das diese Seite nicht kennt.",
+            "Oder wählen Sie hier zwei Tasten und weisen Sie dieselben im Spiel zu.",
             "Hier klicken, dann eine Taste drücken. Esc behält die alte.",
             "Dieser Drehregler sendet nur zwei Signale. Geben Sie ihm in der Software des Lenkrads 12 Positionen.",
             "Entfernen",
@@ -720,6 +725,7 @@ namespace Pitrig.SimHub
             "Das Spiel reagiert nicht auf die Tasten",
             "Einmal drehen",
             "Wird geändert…",
+            "Das Spiel kennt diese Tasten nicht",
             "Wählen Sie, was er ändert",
             "Wartet auf das Auto",
             "Tasten aus dem Spiel übernehmen",
@@ -971,6 +977,7 @@ namespace Pitrig.SimHub
             "Desactivado. El plugin no pulsa ninguna tecla.",
             "El coche toma la posición exacta de cada mando.",
             "SimHub muestra un juego que esta página no conoce.",
+            "O elige aquí dos teclas y asigna las mismas en el juego.",
             "Haz clic aquí y pulsa una tecla. Esc deja la anterior.",
             "Este mando solo envía dos señales. Dale 12 posiciones en el programa del volante.",
             "Quitar",
@@ -987,6 +994,7 @@ namespace Pitrig.SimHub
             "El juego no reacciona a las teclas",
             "Gíralo una vez",
             "Cambiando…",
+            "El juego no conoce estas teclas",
             "Elige qué cambia",
             "Esperando el coche",
             "Tomar las teclas del juego",
@@ -1238,6 +1246,7 @@ namespace Pitrig.SimHub
             "꺼짐. 플러그인이 키를 누르지 않습니다.",
             "차량이 각 노브의 정확한 위치를 따릅니다.",
             "SimHub에 표시된 게임은 이 페이지가 모르는 게임입니다.",
+            "또는 여기에서 키 두 개를 고르고 게임에서도 같은 키를 지정하십시오.",
             "여기를 클릭한 뒤 키를 누르십시오. Esc는 이전 키를 유지합니다.",
             "이 노브는 신호를 두 개만 보냅니다. 휠 소프트웨어에서 12개 위치로 설정하십시오.",
             "제거",
@@ -1254,6 +1263,7 @@ namespace Pitrig.SimHub
             "게임이 키에 반응하지 않음",
             "한 번 돌리십시오",
             "변경 중…",
+            "게임이 모르는 키입니다",
             "바꿀 항목을 선택하십시오",
             "차량 대기 중",
             "게임의 키 사용",
@@ -1505,6 +1515,7 @@ namespace Pitrig.SimHub
             "Wyłączone. Wtyczka nie naciska żadnych klawiszy.",
             "Auto przyjmuje dokładną pozycję każdego pokrętła.",
             "SimHub pokazuje grę, której ta strona nie zna.",
+            "Albo wybierz tu dwa klawisze i przypisz te same w grze.",
             "Kliknij tutaj i naciśnij klawisz. Esc zostawia stary.",
             "To pokrętło wysyła tylko dwa sygnały. Włącz dla niego 12 pozycji w programie kierownicy.",
             "Usuń",
@@ -1521,6 +1532,7 @@ namespace Pitrig.SimHub
             "Gra nie reaguje na klawisze",
             "Obróć je raz",
             "Zmiana…",
+            "Gra nie zna tych klawiszy",
             "Wybierz, co ma zmieniać",
             "Oczekiwanie na auto",
             "Weź klawisze z gry",
@@ -1772,6 +1784,7 @@ namespace Pitrig.SimHub
             "Вимкнено. Плагін не натискає жодної клавіші.",
             "Авто бере точне положення кожної крутилки.",
             "SimHub показує гру, якої ця сторінка не знає.",
+            "Або виберіть дві клавіші тут і призначте ці самі в грі.",
             "Клацніть тут і натисніть клавішу. Esc залишає стару.",
             "Ця крутилка дає лише два сигнали. Увімкніть для неї 12 положень у програмі керма.",
             "Вилучити",
@@ -1788,6 +1801,7 @@ namespace Pitrig.SimHub
             "Гра не реагує на клавіші",
             "Поверніть її один раз",
             "Зміна…",
+            "Гра не знає цих клавіш",
             "Виберіть, що вона змінює",
             "Очікування авто",
             "Взяти клавіші з гри",

@@ -12,10 +12,12 @@ namespace Pitrig.SimHub
 
         public string Text { get; }
 
-        public static KnobState Of(KnobView view, bool inCar)
+        public static KnobState Of(KnobView view, KnobPanelView panel)
         {
+            var inCar = panel.InCar;
             if (view.Setting == null) return new KnobState(Tone.Idle, UiText.KnobsStatesUnset);
             if (!view.HasKeys) return new KnobState(Tone.Waiting, UiText.KnobsStatesNoKeys);
+            if (view.KeysUnknown && !inCar && !panel.GameOpen) return new KnobState(Tone.Waiting, UiText.KnobsStatesUnknownKeys);
             if (inCar && view.Level == null) return new KnobState(Tone.Idle, UiText.KnobsStatesMissing);
             switch (view.Phase)
             {
@@ -31,7 +33,7 @@ namespace Pitrig.SimHub
                     return new KnobState(Tone.Elsewhere, UiText.KnobsStatesLimit);
                 case KnobPhase.Stuck:
                 case KnobPhase.WrongWay:
-                    return new KnobState(Tone.Problem, UiText.KnobsStatesStuck);
+                    return new KnobState(Tone.Problem, view.KeysUnknown ? UiText.KnobsStatesUnknownKeys : UiText.KnobsStatesStuck);
                 default:
                     return Resting(view, inCar);
             }

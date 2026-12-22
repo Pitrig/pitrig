@@ -3597,6 +3597,7 @@
       "takeKeys": "Take the keys from the game",
       "giveKeys": "Set keys in the game",
       "giveKeysHint": "Writes free keys (F13–F24) into the settings of the game and keeps a copy of the old file. A key with Ctrl, Shift or Alt is replaced.",
+      "ownKeysHint": "Or choose two keys here and set the same ones in the game.",
       "given": {
         "done": "Done. The game knows the keys.",
         "gameRuns": "Close the game, then press again.",
@@ -3612,6 +3613,7 @@
       "states": {
         "unset": "Choose what it changes",
         "noKeys": "Needs two keys",
+        "unknownKeys": "The game does not know these keys",
         "missing": "This car does not have it",
         "turning": "Changing…",
         "away": "Waiting for the game window",

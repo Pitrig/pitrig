@@ -3641,6 +3641,7 @@
       "takeKeys": "Weź klawisze z gry",
       "giveKeys": "Przypisz klawisze w grze",
       "giveKeysHint": "Zapisuje wolne klawisze (F13–F24) w ustawieniach gry i zachowuje kopię starego pliku. Klawisz z Ctrl, Shift lub Alt zostanie zastąpiony.",
+      "ownKeysHint": "Albo wybierz tu dwa klawisze i przypisz te same w grze.",
       "given": {
         "done": "Gotowe. Gra zna te klawisze.",
         "gameRuns": "Zamknij grę i naciśnij ponownie.",
@@ -3656,6 +3657,7 @@
       "states": {
         "unset": "Wybierz, co ma zmieniać",
         "noKeys": "Potrzebne dwa klawisze",
+        "unknownKeys": "Gra nie zna tych klawiszy",
         "missing": "To auto tego nie ma",
         "turning": "Zmiana…",
         "away": "Oczekiwanie na okno gry",

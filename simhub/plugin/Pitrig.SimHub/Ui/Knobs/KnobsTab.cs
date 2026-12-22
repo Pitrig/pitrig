@@ -148,7 +148,7 @@ namespace Pitrig.SimHub
 
         private void Show(KnobCard card, KnobView knob, KnobPanelView panel)
         {
-            var status = KnobState.Of(knob, panel.InCar);
+            var status = KnobState.Of(knob, panel);
             card.Show(KnobFace.Of(knob), KnobLook.Of(knob.Setting).Name, status.Tone, status.Text,
                 knob.Id == chosen && panel.Learning == null);
         }

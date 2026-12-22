@@ -26,9 +26,13 @@ namespace Pitrig.SimHub
 
         public KnobKeys Keys { get; set; }
 
-        public bool KeysFromGame { get; set; }
+        public KnobKeys GameKeys { get; set; }
 
         public bool HasKeys => KnobKeys.Complete(Keys);
+
+        public bool KeysInGame => HasKeys && KnobKeys.SamePair(Keys, GameKeys);
+
+        public bool KeysUnknown => HasKeys && GameKeys != null && !KeysInGame;
 
         public double? ValueAt(int position)
         {
@@ -60,6 +64,8 @@ namespace Pitrig.SimHub
         public bool FromKnobs { get; set; }
 
         public string RunningGame { get; set; }
+
+        public bool GameOpen { get; set; }
 
         public bool Supported => RunningGame == null || KnobGames.Of(RunningGame) != null;
 

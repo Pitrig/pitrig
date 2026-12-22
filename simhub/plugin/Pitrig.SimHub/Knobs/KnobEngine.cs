@@ -16,6 +16,7 @@ namespace Pitrig.SimHub
         private readonly HashSet<Knob> heard = new HashSet<Knob>();
         private readonly Dictionary<string, Dictionary<string, KnobKeys>> gameKeys =
             new Dictionary<string, Dictionary<string, KnobKeys>>();
+        private readonly HashSet<string> openGames = new HashSet<string>();
         private volatile KnobChannel[] channels = new KnobChannel[0];
         private volatile GameWindow gameWindow;
         private volatile KnobLearning learning;
@@ -68,14 +69,24 @@ namespace Pitrig.SimHub
             Later(() =>
             {
                 var found = game.Bindings.Read();
-                if (found == null) return;
+                if (found != null) KeepKeys(game, found);
+                var open = game.IsOpen();
                 lock (gate)
                 {
-                    if (gameKeys.TryGetValue(game.Id, out var known) && Same(known, found)) return;
-                    gameKeys[game.Id] = found;
-                    if (game.Id == runningGame) Rebuild();
+                    if (open) openGames.Add(game.Id);
+                    else openGames.Remove(game.Id);
                 }
             });
+        }
+
+        private void KeepKeys(KnobGame game, Dictionary<string, KnobKeys> found)
+        {
+            lock (gate)
+            {
+                if (gameKeys.TryGetValue(game.Id, out var known) && Same(known, found)) return;
+                gameKeys[game.Id] = found;
+                if (game.Id == runningGame) Rebuild();
+            }
         }
 
         private void Read(GameData data)

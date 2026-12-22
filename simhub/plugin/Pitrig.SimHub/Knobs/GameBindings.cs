@@ -105,7 +105,7 @@ namespace Pitrig.SimHub
             File.Replace(draft, path, File.Exists(path + BackupSuffix) ? null : path + BackupSuffix);
         }
 
-        private static bool Runs(string process)
+        internal static bool Runs(string process)
         {
             var running = Process.GetProcessesByName(process);
             foreach (var item in running) item.Dispose();

@@ -26,6 +26,11 @@ namespace Pitrig.SimHub
 
         public GameBindings Bindings { get; set; }
 
+        public bool IsOpen()
+        {
+            return Processes.Any(GameBindings.Runs);
+        }
+
         public CarSetting Find(string setting)
         {
             return Settings.FirstOrDefault(item => item.Id == setting);

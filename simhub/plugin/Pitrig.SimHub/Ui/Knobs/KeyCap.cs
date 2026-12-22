@@ -75,6 +75,7 @@ namespace Pitrig.SimHub
             if (arguments.IsRepeat) return;
             var pressed = arguments.Key == Key.System ? arguments.SystemKey : arguments.Key;
             if (pressed == Key.ImeProcessed) pressed = arguments.ImeProcessedKey;
+            if (pressed == Key.Clear) pressed = Key.NumPad5;
             if (IsModifier(pressed)) return;
             var virtualKey = pressed == Key.Escape ? 0 : KeyInterop.VirtualKeyFromKey(pressed);
             Listen(false);
