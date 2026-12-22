@@ -86,6 +86,7 @@ void RgbLeds::extinguish() {
   if (!running_.load()) {
     return;
   }
+  vTaskPrioritySet(static_cast<TaskHandle_t>(task_), uxTaskPriorityGet(nullptr));
   const auto parked = static_cast<SemaphoreHandle_t>(parked_);
   if (xSemaphoreTake(parked, pdMS_TO_TICKS(kExtinguishWaitMs)) != pdTRUE) {
     log::warn(kLedTag, "Lamps did not go dark in time");

@@ -170,7 +170,9 @@ void Service::sample(Follower& follower, const std::optional<double> numeric,
           },
           now_us);
       follower.period_us = blend_period(follower.period_us, gap_us);
-      follower.velocity_per_us = (value - follower.to) / static_cast<float>(gap_us);
+      follower.velocity_per_us =
+          (value - follower.to) /
+          static_cast<float>(std::max<std::int64_t>(gap_us, follower.period_us));
     } else {
       follower.from = value;
       follower.period_us = 0;

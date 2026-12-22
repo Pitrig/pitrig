@@ -12,7 +12,6 @@
 #include "dashboard_composition.hpp"
 #include "display_color.hpp"
 #include "display_driver.hpp"
-#include "esp_system.h"
 #include "font_asset_service.hpp"
 #include "image_asset_service.hpp"
 #include "logger.hpp"
@@ -72,7 +71,7 @@ void finish_panel_check(const bool confirmed, const std::uint8_t panel, void* co
               static_cast<unsigned>(panel));
     return;
   }
-  esp_restart();
+  reboot(context);
 }
 
 bool host_busy(void* const context) {

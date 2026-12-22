@@ -641,7 +641,8 @@ not only a new priority:
   render trigger (4) starts the single pass it requested. While the
   configuration-control task parses or applies a document, `rgb_leds`,
   `controls` and `graphSample` wait: LED frames and graph samples stop for that
-  time.
+  time. Only a restart does not wait: it raises `rgb_leds` to its own priority,
+  so the lamps are dark before the board resets.
 - A value-smoothing follower is a seqlock with one writer at a time: `sample()`
   on the read task, or the re-arm on the configuration-control task, which
   clears `armed` before it writes. Both run on core 0 and the control task has

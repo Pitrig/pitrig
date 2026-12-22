@@ -100,6 +100,10 @@ void vTaskDelete(const TaskHandle_t task) {
 
 TaskHandle_t xTaskGetCurrentTaskHandle(void) { return current_task; }
 
+UBaseType_t uxTaskPriorityGet(TaskHandle_t) { return 0; }
+
+void vTaskPrioritySet(TaskHandle_t, UBaseType_t) {}
+
 BaseType_t xTaskNotifyGive(const TaskHandle_t task) {
   {
     const std::lock_guard<std::mutex> lock(task->mutex);
