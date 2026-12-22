@@ -117,6 +117,16 @@ namespace Pitrig.SimHub
             PluginTrace.Event(TraceSource, input + (down ? " down" : " up"));
         }
 
+        public void ReleaseAll()
+        {
+            lock (gate)
+            {
+                pressed.Clear();
+                actions = 0;
+                Report(null, false);
+            }
+        }
+
         public void Map(string board, InputMapping mapping)
         {
             lock (gate)

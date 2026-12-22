@@ -7,7 +7,7 @@ namespace Pitrig.SimHub
     internal static class RaceComputations
     {
         private const int LeaderPosition = 1;
-        private const string RaceSession = "race";
+
         public static int? ClassPosition(TelemetryState state)
         {
             var place = RacePlaces.PlaceIn(RacePlaces.Classmates(state.Status?.Opponents, state.Player), state.Player);
@@ -56,15 +56,10 @@ namespace Pitrig.SimHub
         private static double? Gap(TelemetryState state, Opponent opponent)
         {
             if (opponent == null) return null;
-            var gap = Racing(state.Status)
+            var gap = SessionComputations.Racing(state)
                 ? opponent.GaptoPlayer
                 : Computed.Seconds(state.Player.BestLapTime) - Computed.Seconds(opponent.BestLapTime);
             return gap == null ? (double?)null : Math.Abs(gap.Value);
-        }
-
-        private static bool Racing(StatusDataBase status)
-        {
-            return status.SessionTypeName?.IndexOf(RaceSession, StringComparison.OrdinalIgnoreCase) >= 0;
         }
     }
 }

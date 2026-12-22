@@ -10,12 +10,12 @@ namespace Pitrig.SimHub
         private const int AccBodyworkZone = 4;
         private const string AccGrip = "DataCorePlugin.GameRawData.Graphics.trackGripStatus";
         private const string IracingWetness = "DataCorePlugin.GameRawData.Telemetry.TrackWetness";
-        private const string LmuWetness = "DataCorePlugin.GameRawData.Data.mAvgPathWetness";
         private const string IracingRepair = "DataCorePlugin.GameRawData.Telemetry.PitRepairLeft";
         private const string IracingOptionalRepair = "DataCorePlugin.GameRawData.Telemetry.PitOptRepairLeft";
 
         private static readonly string[] AccConditions = { "GRN", "FST", "OPT", "GRS", "DMP", "WET", "FLD" };
         private static readonly string[] IracingConditions = { "DRY", "GRS", "DMP", "LIT", "MOD", "VER", "EXT" };
+        private static readonly string[] LmuConditions = { "DRY", "GRS", "DMP", "WET", "EXT", "FLD" };
 
         private static readonly string[] SharedZones =
         {
@@ -56,7 +56,7 @@ namespace Pitrig.SimHub
                 case TelemetryCatalog.GameIracing:
                     return Named(Raw(state, IracingWetness), IracingConditions, 1) ?? "---";
                 case TelemetryCatalog.GameLmu:
-                    return Wetness((Raw(state, LmuWetness) ?? 0) * 100);
+                    return LmuConditions[WeatherComputations.LmuWetnessStep(state)];
                 default:
                     return null;
             }
@@ -91,15 +91,6 @@ namespace Pitrig.SimHub
             if (value == null || value != Math.Floor(value.Value)) return null;
             var index = (int)value.Value - first;
             return index >= 0 && index < names.Length ? names[index] : null;
-        }
-
-        private static string Wetness(double percent)
-        {
-            if (percent > 79) return "FLD";
-            if (percent > 59) return "EXT";
-            if (percent > 39) return "WET";
-            if (percent > 12) return "DMP";
-            return percent > 4 ? "GRS" : "DRY";
         }
 
         private static double? Raw(TelemetryState state, string property)

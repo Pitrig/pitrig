@@ -42,8 +42,10 @@ is tried again after 30 s, one whose link drops at most three times. Status list
 every unknown bridge port with a Check port button, and the configurator is not
 told about a port under a check.
 
-Any other port that does not answer `@PR:INFO` gets a red row on the Status tab
-with a Try now button. A remembered port, or one that
+Any other port that does not answer `@PR:INFO`, or that fails three times in a
+row before an answer, gets a red row on the Status tab with a Try now button.
+A failed port is tried every 30 s from then on; until then, and after a session
+that had an answer, it is opened again after a second. A remembered port, or one that
 answered since SimHub started, is tried again every 30 s. A `303A:4001` port
 that never answered gets two more tries 30 s apart, then waits for Try now or a
 new plug-in, because another maker's board can carry the same USB id. A
@@ -195,7 +197,7 @@ Brake pad and disc life are ACC's and AC EVO's thickness against new parts, 29 m
 and 32 mm, so 0 % is worn through; neither game reports a worn limit, AC EVO
 reports metres, and both read 0 until the car is live.
 The plugin's tyre,
-pressure and brake averages take a sample every three seconds outside the pits,
+pressure and brake averages take a sample every three seconds outside the pits, leave out a reading of 0,
 keep as many as the chosen laps hold at the best lap over three seconds, and start
 again each session; without TeamLINQ, LMU's whole-tyre temperature is the inner layer's mean.
 The surface temperature is the mean of the tread's three surface readings in LMU, AC and AC EVO;
@@ -206,11 +208,18 @@ tyre wear. Tyre pressure, tyre wear, brake temperature and the fuel level and
 percentage read as missing while the game reports 0, which it does at a session
 start.
 The laps left count the lap in progress: in a race over laps the lap limit less the laps done,
-iRacing's own count there. In a timed race, once another car has led for a second and has done two
-laps, its finish is its laps at its last line plus the laps its best lap needs for the time then
-left — the faster of SimHub's best lap and its own lap timed between two of its lines — and the
-player's finish is the next line after it, by the whole laps between the two cars taken at each of
-the player's lines. Otherwise the laps come from the time left and the best lap, else the last
+iRacing's own count there. In a race, once another car has led for a second and has done two
+laps, its finish is the lap limit or, in a timed race, its laps at its last line plus the laps its
+best lap needs for the time then left — the faster of SimHub's best lap and its own lap timed
+between two of its lines. The player's finish is the next line after it, the smaller of two counts
+and never below the lap in progress: the leader's finish less the whole laps between the two cars,
+and the laps the player's best lap allows until then, which leave out the laps the leader will
+still gain. Both are taken at each of the player's lines, the second also when the leader's finish
+or a best lap changes; in the player's first two laps, and while the player's best lap is more than 5 % slower than the
+all-time best, the all-time best counts instead;
+without one, the first two laps use the first count alone. It can read one
+lap low when the player crosses the line close to the leader's finish. Otherwise the laps of a
+timed session come from the time left and the best lap, else the last
 clean lap — clear of the pit lane, valid and timed from its start — else the all-time best, with
 one lap more in a race unless the player leads, as the leader can cross the line up to a lap after
 the clock. In a race's first two laps the all-time best comes first, as the start makes the first
@@ -286,7 +295,9 @@ of `key=value`.
 | `does` | `<n>:<text>`, one action of button n; one line each |
 | `turns` | the name of the block the switch turns |
 
-`hold`, `release`, `inputs` and `wiring` count only from `127.0.0.1`. A port
+`hold`, `release`, `inputs` and `wiring` count only from `127.0.0.1`. While the
+configurator on this machine holds a port, a request from any other machine is
+ignored. A port
 missing from the latest request is free again, and so is every port after three
 seconds of silence. A held port uses the request's wiring in place of the one
 its board stores until it is handed back and read again.

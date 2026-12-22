@@ -89,6 +89,8 @@ namespace Pitrig.SimHub
 
         public int[] Fields => stream.Indices;
 
+        public bool Answered { get; private set; }
+
         public bool Finished => !thread.IsAlive;
 
         private int[] Handed => catalog == FieldBoards.V2 ? handedFields : null;
@@ -131,6 +133,7 @@ namespace Pitrig.SimHub
                     return;
                 }
                 Board = info.Board;
+                Answered = true;
                 ports.Answered(PortName);
                 Firmware = info.Firmware;
                 UnreadSettings = info.UnreadSettings;

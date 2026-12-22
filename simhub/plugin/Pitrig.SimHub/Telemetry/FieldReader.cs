@@ -10,7 +10,7 @@ namespace Pitrig.SimHub
     {
         public static readonly CultureInfo Culture = CultureInfo.InvariantCulture;
 
-        private const int ValueCapacity = 63;
+        internal const int ValueCapacity = 63;
         private const double SecondsPerMinute = 60;
 
         public static string Read(TelemetryState state, TelemetryField field)

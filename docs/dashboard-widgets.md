@@ -514,7 +514,8 @@ the table cannot state.
   redraws the whole map once per `refresh_ms`: on the JC1060P470C a 460 px map
   cost 12 to 13 ms a frame at 25 ms and about 6 ms at 50 ms, so a follow map
   wants 50. `position_color` writes each car's overall position in its dot in
-  `position_font`, only while the plugin reports `track.map.cars_by_position`.
+  `position_font`, only while the plugin reports `track.map.cars_by_position`: no numbers
+  while a car is left out ahead of another, such as one in its garage.
 
 - `table` draws up to twelve rows, each a packed text field whose cells are
   separated by `|` ([ADR 0050](adr/0050-table-widget.md)), in up to eight

@@ -23,6 +23,7 @@ namespace Pitrig.SimHub
         private double refinedAt = double.NegativeInfinity;
         private double carsAt = double.NaN;
         private string[] cars = new string[TrackCars.FieldCount];
+        private bool carsByPosition;
 
         public static bool Covers(FieldComputation computation)
         {
@@ -43,7 +44,6 @@ namespace Pitrig.SimHub
         public object Value(TelemetryState state, FieldComputation computation)
         {
             if (state.Status == null || track == null) return null;
-            if (computation == FieldComputation.TrackMapCarsByPosition) return true;
             if (computation != FieldComputation.TrackMapOutline) return CarField(state, computation);
             cursor = (cursor + 1) % pieces.Length;
             return pieces[cursor];
@@ -158,15 +158,17 @@ namespace Pitrig.SimHub
             cursor = 0;
         }
 
-        private string CarField(TelemetryState state, FieldComputation computation)
+        private object CarField(TelemetryState state, FieldComputation computation)
         {
             if (!state.Now.Equals(carsAt))
             {
-                cars = TrackCars.Fields(state);
+                cars = TrackCars.Fields(state, out carsByPosition);
                 carsAt = state.Now;
             }
             switch (computation)
             {
+                case FieldComputation.TrackMapCarsByPosition:
+                    return carsByPosition;
                 case FieldComputation.TrackMapCars1:
                     return cars[0];
                 case FieldComputation.TrackMapCars2:

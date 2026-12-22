@@ -18,6 +18,7 @@ namespace Pitrig.SimHub
         private const int NativeBaudRate = 921600;
         private const int SilentRetryMs = 30000;
         private const int NativeSilentTries = 3;
+        private const int LostTries = 3;
 
         private readonly FieldValues values;
         private readonly ConfiguratorLink link;
@@ -32,6 +33,7 @@ namespace Pitrig.SimHub
         private readonly Dictionary<string, ByteRate> samples = new Dictionary<string, ByteRate>(StringComparer.OrdinalIgnoreCase);
         private readonly PortMemory ports = new PortMemory();
         private readonly Dictionary<string, int> silentTries = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        private readonly Dictionary<string, int> lostTries = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         private readonly ConcurrentQueue<string> tryNow = new ConcurrentQueue<string>();
         private List<SilentStatus> silentView = new List<SilentStatus>();
         private readonly HashSet<string> busy = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
@@ -178,7 +180,11 @@ namespace Pitrig.SimHub
                 session.Stop();
                 PluginLog.Info(session.PortName + " handed to the configurator");
             }
-            lock (gate) sessions.RemoveAll(held.Contains);
+            lock (gate)
+            {
+                sessions.RemoveAll(held.Contains);
+                busy.ExceptWith(holds);
+            }
         }
 
         private void Learn(LinkRelease release)
@@ -186,13 +192,15 @@ namespace Pitrig.SimHub
             remember(new KnownPort { Name = release.Port, BaudRate = release.BaudRate });
             retryAt.Remove(release.Port);
             silentTries.Remove(release.Port);
+            lostTries.Remove(release.Port);
             lock (gate)
             {
                 busy.Remove(release.Port);
                 if (sessions.Any(session => string.Equals(session.PortName, release.Port, StringComparison.OrdinalIgnoreCase)))
                     return;
             }
-            if (release.Fields != null) handedFields[release.Port] = release.Fields;
+            if (release.Fields?.Length > 0) handedFields[release.Port] = release.Fields;
+            else handedFields.Remove(release.Port);
             PluginLog.Info(release.Port + " handed back by the configurator");
             PluginTrace.Event(release.Port, $"handed back at {release.BaudRate} baud with " +
                                             (release.Fields == null ? "no fields" : release.Fields.Length + " fields"));
@@ -218,6 +226,7 @@ namespace Pitrig.SimHub
                 Remember(session);
                 PluginTrace.Event(port, $"session ended {session.State} {session.Problem}");
                 if (EndCheck(session, now)) continue;
+                if (session.State != BoardState.Lost || session.Answered) lostTries.Remove(port);
                 switch (session.State)
                 {
                     case BoardState.Silent:
@@ -231,7 +240,7 @@ namespace Pitrig.SimHub
                         break;
                     case BoardState.Lost:
                         lock (gate) busy.Remove(port);
-                        retryAt[port] = now + LostRetryMs;
+                        retryAt[port] = now + (session.Answered ? LostRetryMs : LostDelay(port));
                         PluginLog.Info(port + " lost: " + session.Problem);
                         break;
                 }
@@ -246,6 +255,7 @@ namespace Pitrig.SimHub
                 inputs.Forget(gone);
                 ports.Gone(gone);
                 silentTries.Remove(gone);
+                lostTries.Remove(gone);
                 retryAt.Remove(gone);
                 lock (gate) busy.Remove(gone);
             }

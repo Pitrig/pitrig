@@ -148,7 +148,7 @@ namespace Pitrig.SimHub
 
         private void TrackRace(bool newSession)
         {
-            var race = SessionComputations.Kind(this) == SessionComputations.Race;
+            var race = SessionComputations.Racing(this);
             var timed = SessionComputations.TimedSession(this);
             Clock.Observe(Status.SessionTimeLeft);
             Progress.Update(this, race, newSession);

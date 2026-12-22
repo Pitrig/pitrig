@@ -11,6 +11,10 @@ namespace Pitrig.SimHub.Tests
         public static IEnumerable<Scenario> All => new[]
         {
             new Scenario("in a timed race laps left follow the leader, then read 1 and 0 (0.6.0)", FollowTheLeader),
+            new Scenario("in a timed race laps left leave out the laps the leader will still gain on you (0.6.6)",
+                () => FasterLeader(3600, 0)),
+            new Scenario("in a race over laps laps left leave out the laps the leader gains on you (0.6.6)",
+                () => FasterLeader(0, 20)),
             new Scenario("laps left hold through a lap and fuel to finish does not jump at the line (0.6.0)", NoFlicker),
             new Scenario("in the second lap of a timed race laps left come from the all-time best (0.6.0)", SlowStartLap),
             new Scenario("at a rolling start laps left do not jump between the green flag and the line (0.4.0)",
@@ -35,6 +39,18 @@ namespace Pitrig.SimHub.Tests
             Check.Near(race.Value(FieldComputation.LapsRemaining), 1, 0, "laps left once the leader finishes");
             race.RunUntil(player.SecondsAt(player.Finish.Value) + 10);
             Check.Near(race.Value(FieldComputation.LapsRemaining), 0, 0, "laps left once you finish");
+        }
+
+        private static void FasterLeader(double seconds, int laps)
+        {
+            var player = new Car("player", 118, player: true);
+            var race = new Race(new[] { new Car("leader", 107), player }, seconds, laps);
+            for (var lap = 3; lap < player.Finish; lap++)
+            {
+                race.RunTo(player, lap + 0.5);
+                Check.Near(race.Value(FieldComputation.LapsRemaining), player.Finish.Value - lap, 0,
+                    "laps left halfway round lap " + (lap + 1));
+            }
         }
 
         private static void NoFlicker()

@@ -81,7 +81,8 @@ namespace Pitrig.SimHub
             var lines = new List<StatusLine>();
             foreach (var board in described)
             {
-                var waiting = board.State == BoardState.Connecting || board.State == BoardState.Silent;
+                var waiting = board.State == BoardState.Connecting || board.State == BoardState.Silent ||
+                              board.State == BoardState.Lost;
                 if (waiting && unknown.Any(item => Same(item.Port, board.Port))) continue;
                 if (waiting && (silent.Any(item => Same(item.Port, board.Port)) || busy.Any(port => Same(port, board.Port)))) continue;
                 lines.Add(Describe(board, hub.RunningGame));

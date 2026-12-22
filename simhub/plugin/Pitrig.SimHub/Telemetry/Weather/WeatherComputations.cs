@@ -24,6 +24,7 @@ namespace Pitrig.SimHub
         private const double DayEnd = 21 * 3600;
 
         private const int RainSteps = 5;
+        private const int CloudSteps = 4;
         private const int ClearDay = 0;
         private const int ClearNight = 1;
         private const int Drizzle = 2;
@@ -72,7 +73,7 @@ namespace Pitrig.SimHub
                 case Iracing:
                     return IracingLevel(Raw(state, IracingWetness));
                 case Lmu:
-                    return WetnessLevel((Raw(state, LmuWetness) ?? 0) * 100);
+                    return Math.Min(Optimum + LmuWetnessStep(state), Flooded);
                 default:
                     return null;
             }
@@ -101,29 +102,29 @@ namespace Pitrig.SimHub
 
         private static double? Sky(double? skies, bool day)
         {
-            switch ((int?)skies)
-            {
-                case 0:
-                    return day ? ClearDay : ClearNight;
-                case 1:
-                    return day ? OvercastDay : OvercastNight;
-                case 2:
-                    return Cloudy;
-                case 3:
-                    return HeavyCloud;
-                default:
-                    return null;
-            }
+            return skies >= 0 && skies < CloudSteps ? Clouds((int)skies.Value, day) : null;
         }
 
         private static double? LmuSky(double? rain, double? cloud, bool day)
         {
             if (rain == null) return null;
             if (rain > 0) return Drizzle + Math.Min((int)(rain.Value * RainSteps), RainSteps - 1);
-            if (cloud == null || cloud < 0.25) return day ? ClearDay : ClearNight;
-            if (cloud < 0.5) return Cloudy;
-            if (cloud < 0.75) return HeavyCloud;
-            return day ? OvercastDay : OvercastNight;
+            return Clouds((int)Math.Min(Math.Max(cloud ?? 0, 0) * CloudSteps, CloudSteps - 1), day);
+        }
+
+        private static double? Clouds(int step, bool day)
+        {
+            switch (step)
+            {
+                case 0:
+                    return day ? ClearDay : ClearNight;
+                case 1:
+                    return day ? Cloudy : OvercastNight;
+                case 2:
+                    return day ? OvercastDay : OvercastNight;
+                default:
+                    return HeavyCloud;
+            }
         }
 
         private static double? IracingLevel(double? wetness)
@@ -147,12 +148,14 @@ namespace Pitrig.SimHub
             }
         }
 
-        private static double WetnessLevel(double percent)
+        public static int LmuWetnessStep(TelemetryState state)
         {
-            if (percent > 59) return Flooded;
-            if (percent > 39) return Wet;
-            if (percent > 12) return Damp;
-            return percent > 4 ? Greasy : Optimum;
+            var percent = (Raw(state, LmuWetness) ?? 0) * 100;
+            if (percent > 79) return 5;
+            if (percent > 59) return 4;
+            if (percent > 39) return 3;
+            if (percent > 12) return 2;
+            return percent > 4 ? 1 : 0;
         }
 
         private static bool Daylight(double? seconds)

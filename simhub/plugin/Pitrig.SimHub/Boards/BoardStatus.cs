@@ -25,6 +25,8 @@ namespace Pitrig.SimHub
 
         public bool Trying { get; set; }
 
+        public bool Failed { get; set; }
+
         public double RetryAt { get; set; }
 
         public int RetrySeconds { get; set; }

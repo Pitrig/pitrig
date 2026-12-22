@@ -90,7 +90,7 @@ namespace Pitrig.SimHub
             for (var channel = 0; channel < Readings.Length; channel += 1)
             {
                 var value = Readings[channel](state);
-                if (value == null) continue;
+                if (!(value > 0)) continue;
                 var list = samples[channel];
                 list.Add(value.Value);
                 if (list.Count > maximum) list.RemoveRange(0, list.Count - maximum);

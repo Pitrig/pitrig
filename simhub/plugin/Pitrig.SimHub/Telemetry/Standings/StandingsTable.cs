@@ -32,7 +32,7 @@ namespace Pitrig.SimHub
             TimeSpan best)
         {
             var described = Describe(car, Place, indices);
-            return Join(described.Position, described.Class, described.ClassIndex ?? 1, described.Name,
+            return Join(TableNameColumn, described.Position, described.Class, described.ClassIndex ?? 1, described.Name,
                 TableGap(car, above, leader, racing), LapText(car.LastLapTime), LapText(car.BestLapTime),
                 car.IsPlayer ? 1 : 0, LastState(car, best), BestState(car, best));
         }

@@ -83,8 +83,10 @@ and `key=value` lines naming the fields it wants — the running documents' and
 the draft's bindings, or every field while the catalog table is open or the
 board holds a document from a newer Pitrig — and, on
 loopback, the ports it holds (ADR 0035). The plugin streams those fields to
-whatever address the request came from and forgets it after three seconds of
-silence. The address is knowledge the authoring side already
+the address of the latest request and forgets it after three seconds of
+silence. It has one subscriber, so while the configurator on its own machine
+holds a board it ignores requests from any other machine: a remote preview must
+not take telemetry from a board in use. The address is knowledge the authoring side already
 has and the sim rig does not, so a rig on a second machine is configured where
 someone is already sitting, and the plugin needs nothing typed into it. Naming
 a non-loopback machine is itself the explicit choice to listen beyond
@@ -97,7 +99,8 @@ nothing.
 
 **Every build carries it.** The bridge starts with the application and dials
 the plugin on this machine; the Protocol page can name another machine for a
-preview, and a board is handed over only on loopback. The plugin answers with a
+preview, which stays empty while the configurator there holds a board, and a
+board is handed over only on loopback. The plugin answers with a
 status datagram — its version, the boards it feeds, the ports it has let go and
 the request it acknowledges — whose `@PT:` line the relay never forwards, since
 a payload with a line starting with `@` is not telemetry.

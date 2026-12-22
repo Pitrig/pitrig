@@ -53,8 +53,6 @@ namespace Pitrig.SimHub
 
         public long PacketsSent => Interlocked.Read(ref packetsSent);
 
-        public long LinesSent { get; private set; }
-
         public long SendErrors => Interlocked.Read(ref sendErrors);
 
         public bool IsOpen => socket != null;
@@ -179,7 +177,6 @@ namespace Pitrig.SimHub
             if (required > TelemetryCatalog.LinkMaximumPayload) return;
             if (length + required > TelemetryCatalog.LinkMaximumPayload) Flush();
             length += Encoding.UTF8.GetBytes(line, 0, line.Length, datagram, HeaderBytes + length);
-            LinesSent += 1;
         }
 
         private void Flush()

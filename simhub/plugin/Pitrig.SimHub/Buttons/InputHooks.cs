@@ -37,6 +37,7 @@ namespace Pitrig.SimHub
             manager.InputPressed -= Pressed;
             manager.InputReleased -= Released;
             manager = null;
+            inputs.ReleaseAll();
         }
 
         private bool Pressed(string input)

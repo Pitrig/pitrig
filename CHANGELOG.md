@@ -32,6 +32,16 @@ a release says when either applies.
 **Fixed**
 
 - **SimHub plugin.** A Guition ESP32-4848S040 moved to another USB port is found again without opening the configurator.
+- **SimHub plugin.** Laps left and fuel to finish no longer read too high when the leader will lap you.
+- **SimHub plugin.** Tyre and brake averages leave out missing readings.
+- **SimHub plugin.** Weather icons match the cloud cover in iRacing and LMU.
+- **SimHub plugin.** The track map shows no position numbers while a car ahead is in the garage, instead of wrong ones.
+- **SimHub plugin.** A long driver name no longer cuts off the last columns of a row.
+- **SimHub plugin.** A board handed back by the configurator always gets its telemetry.
+- **SimHub plugin.** A preview on another computer no longer interrupts telemetry to a connected board.
+- **SimHub plugin.** A button released while the game changes no longer stays pressed.
+- **SimHub plugin.** Status shows a port that cannot be opened, and a board moved to another port is then found.
+- **SimHub plugin.** A port the configurator holds no longer shows as used by another program.
 
 ## 0.6.5 — 2026-12-20 — firmware 0.6.5
 

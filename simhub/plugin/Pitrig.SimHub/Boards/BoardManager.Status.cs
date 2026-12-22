@@ -23,6 +23,7 @@ namespace Pitrig.SimHub
                 {
                     Port = item.Port,
                     Trying = item.Trying,
+                    Failed = item.Failed,
                     RetrySeconds = double.IsPositiveInfinity(item.RetryAt)
                         ? -1
                         : (int)Math.Max(1, Math.Ceiling((item.RetryAt - now) / 1000))
@@ -41,7 +42,7 @@ namespace Pitrig.SimHub
                 if (sessions.Any(session => session.State == BoardState.Streaming)) return null;
                 if (sessions.Any(session => session.State == BoardState.SafeMode)) return "safe_mode";
                 if (busy.Count > 0) return "busy";
-                if (silentView.Count > 0) return "silent";
+                if (silentView.Count > 0) return silentView.Any(item => !item.Failed) ? "silent" : "lost";
                 if (sessions.Any(session => !unknownView.Any(item => string.Equals(item.Port, session.PortName, StringComparison.OrdinalIgnoreCase))))
                     return null;
             }
@@ -63,11 +64,23 @@ namespace Pitrig.SimHub
 
         private double SilentDelay(string port)
         {
-            silentTries.TryGetValue(port, out var tries);
-            silentTries[port] = tries += 1;
+            var tries = Count(silentTries, port);
             kinds.TryGetValue(port, out var kind);
             var again = IsRemembered(port) || ports.HasAnswered(port) || (kind == PortKind.Native && tries < NativeSilentTries);
             return again ? SilentRetryMs : double.PositiveInfinity;
+        }
+
+        private double LostDelay(string port)
+        {
+            if (Count(lostTries, port) < LostTries) return LostRetryMs;
+            if (!silentTries.ContainsKey(port)) silentTries[port] = 0;
+            return SilentRetryMs;
+        }
+
+        private static int Count(Dictionary<string, int> tries, string port)
+        {
+            tries.TryGetValue(port, out var count);
+            return tries[port] = count + 1;
         }
 
         private void PublishSilent()
@@ -84,7 +97,7 @@ namespace Pitrig.SimHub
                         continue;
                     }
                     if (!present.Contains(port) || !retryAt.TryGetValue(port, out var at)) at = 0;
-                    view.Add(new SilentStatus { Port = port, Trying = session != null, RetryAt = at });
+                    view.Add(new SilentStatus { Port = port, Trying = session != null, Failed = lostTries.ContainsKey(port), RetryAt = at });
                 }
                 silentView = view;
             }

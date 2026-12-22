@@ -11,7 +11,7 @@ namespace Pitrig.SimHub
         private const double Unknown = 0;
         private const double Practice = 1;
         private const double Qualifying = 2;
-        internal const double Race = 3;
+        private const double Race = 3;
         private const double WarmUp = 4;
         private const double LaunchSpeedKmh = 10;
         private const int UnlimitedLaps = 1000;
@@ -42,6 +42,11 @@ namespace Pitrig.SimHub
             if (type.Contains("QUALIF") || type.Contains("SUPERPOLE")) return Qualifying;
             if (type.Contains("WARM")) return WarmUp;
             return PracticeWords.Any(type.Contains) ? Practice : Unknown;
+        }
+
+        public static bool Racing(TelemetryState state)
+        {
+            return Kind(state) == Race;
         }
 
         public static bool? TimedSession(TelemetryState state)
@@ -80,7 +85,7 @@ namespace Pitrig.SimHub
         {
             var status = state.Status;
             if (status == null) return null;
-            var waiting = Kind(state) == Race && status.CompletedLaps == 0 && status.IsInPitLane <= 0 && status.IsInPit <= 0 &&
+            var waiting = Racing(state) && status.CompletedLaps == 0 && status.IsInPitLane <= 0 && status.IsInPit <= 0 &&
                           status.SpeedKmh <= LaunchSpeedKmh && status.Clutch > LaunchClutchPercent &&
                           status.Rpms > 0 && status.Gear != Reverse;
             return waiting ? 1 : 0;
