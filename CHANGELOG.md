@@ -64,6 +64,7 @@ With this firmware a display board refuses a damaged font file. Configurator 0.6
 - **Display boards.** Car numbers on the track map leave no traces.
 - **Display boards.** A rule colour keeps the background gradient, and a removed gradient disappears.
 - **Display boards.** A rule that recolours the background of a graph or track map recolours its plot too.
+- **Display boards.** A rule tints a picture also when its colour is the widget's border colour.
 - **Display boards.** An arc gradient with a see-through colour fades out instead of turning white.
 - **Display boards.** A sprite shows its chosen frame while its value is unavailable.
 - **Display boards.** With predicted smoothing, a value that stops shows its true reading, and readings close together no longer make it jump.

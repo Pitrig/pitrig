@@ -118,9 +118,7 @@ bool Collection::build(State& state, const Layout& layout, const Config& config,
   lv_image_set_src(state.image, &state.descriptor);
   const bool recolored = config.recolor != configuration::kTransparentColor;
   const bool alpha_only = state.descriptor.header.cf == LV_COLOR_FORMAT_A8;
-  state.authored_color =
-      recolored ? config.recolor
-                : (alpha_only ? images.alpha_only_color() : config.frame.border.color);
+  state.authored_color = alpha_only && !recolored ? images.alpha_only_color() : config.recolor;
   constexpr auto kOpaqueCover = static_cast<std::uint8_t>(LV_OPA_COVER);
   state.authored_opa =
       alpha_only ? kOpaqueCover : static_cast<std::uint8_t>(recolored ? config.recolor_opa : 0);
