@@ -36,7 +36,7 @@ With this firmware a display board refuses a damaged font file. Configurator 0.6
 **Changed**
 
 - **Configurator.** Widget, slot page, screen and lamp rules show comparisons in words, such as "at or above".
-- **Configurator.** New, duplicated and pasted widgets appear on top of the others.
+- **Configurator.** New, duplicated and pasted widgets, and widgets moved to a layer, appear on top of the others.
 - **Configurator.** Electron is updated with security fixes.
 
 **Fixed**
@@ -75,6 +75,8 @@ With this firmware a display board refuses a damaged font file. Configurator 0.6
 - **Configurator.** The SimHub plugin installs when the administrator question is answered late, or SimHub's folder has non-English letters.
 - **Configurator.** Adding several fonts at once no longer fails.
 - **Configurator.** An indicator without room for its lamps is reported before saving, with what to change.
+- **Configurator.** A rule on a yes/no or flag field always shows its comparison.
+- **Configurator.** The lists of the screen change rules are no longer cut in longer languages.
 - **Configurator.** Lamp count, matrix size and picture size apply on Enter, so typing no longer cuts layers and drawings.
 - **Configurator.** The Install Pitrig window opens from every page and stays open when you change the page.
 - **Configurator.** A shared template carries the images and fonts of its settings and pages, and names what did not fit.
@@ -92,7 +94,7 @@ With this firmware a display board refuses a damaged font file. Configurator 0.6
 - **Configurator.** A name or size being typed is kept when you click another widget.
 - **Configurator.** Undo returns to a screen that exists.
 - **Configurator.** Shortcuts work with a Cyrillic keyboard layout.
-- **Configurator.** Widgets keep their place inside a container when both are dragged.
+- **Configurator.** Widgets keep their place inside a container when both are dragged, and the container snaps by its own edges.
 - **Configurator.** The preview shows repeated spaces.
 - **Development.** The release check stops on changed firmware under an old version and on a changelog the build cannot read.
 - **Development.** The generators stop on an unknown key in the configuration schema and the SimHub mappings.

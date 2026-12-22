@@ -2,7 +2,7 @@ import { Plus, Trash2 } from 'lucide-react'
 import type { FramedWidgetConfiguration } from '@shared/configuration-access'
 import { MAXIMUM_WIDGET_CONDITIONS, type WidgetCondition } from '@shared/configuration-schema'
 import { TELEMETRY_CATALOG, type TelemetryCatalogEntry } from '@shared/telemetry-catalog'
-import { BOOLEAN_OPERATORS, MAXIMUM_BLINK_MS, MAXIMUM_HOLD_MS, MINIMUM_BLINK_MS } from '@shared/widget-conditions'
+import { defaultRule, fitRule, MAXIMUM_BLINK_MS, MAXIMUM_HOLD_MS, MINIMUM_BLINK_MS } from '@shared/widget-conditions'
 import { TelemetryBindingField } from './telemetry-picker/TelemetryBindingField'
 import { ConditionOperatorInput } from '@/components/form/ConditionOperatorInput'
 import { authored } from '@/components/form/authored'
@@ -20,6 +20,14 @@ function shownUnit(field: TelemetryCatalogEntry | undefined): string | undefined
   return field?.unit && field.unit !== 'source' ? field.unit : undefined
 }
 
+function watch(
+  widget: FramedWidgetConfiguration,
+  source: NonNullable<FramedWidgetConfiguration['condition_source']> & { binding: string }
+): void {
+  widget.condition_source = source
+  if (widget.conditions) widget.conditions = widget.conditions.map((rule) => fitRule(rule, source.binding))
+}
+
 function WatchedField({ watched, update }: {
   watched: string
   update: Update
@@ -29,17 +37,8 @@ function WatchedField({ watched, update }: {
       delete next.condition_source
       delete next.conditions
     })} onChange={(value) => update((next) => {
-      if (!value) {
-        delete next.condition_source
-        return
-      }
-      next.condition_source = { ...next.condition_source, binding: value }
-      const selected = TELEMETRY_CATALOG.find(({ name }) => name === value)
-      if (selected?.type !== 'boolean') return
-      for (const rule of next.conditions ?? []) {
-        if (!BOOLEAN_OPERATORS.includes(rule.op ?? 'at_or_above')) rule.op = 'equal'
-        rule.value = (rule.value ?? 0) >= 1 ? 1 : 0
-      }
+      if (value) watch(next, { ...next.condition_source, binding: value })
+      else delete next.condition_source
     })} />
   )
 }
@@ -65,10 +64,10 @@ function WatchedModifier({ widget, update }: {
       onChange={(value) =>
         update((next) => {
           if (value === 'lap_timer') {
-            next.condition_source = {
+            watch(next, {
               binding: 'session.lap.current_time',
               modifiers: [{ type: 'lap_timer' }]
-            }
+            })
           } else if (next.condition_source) {
             delete next.condition_source.modifiers
           }
@@ -84,16 +83,14 @@ function RuleComparison({ rule, field, change }: {
   change: ChangeRule
 }): React.JSX.Element {
   const unit = shownUnit(field)
+  const fresh = defaultRule(field?.name, 0)
   return (
     <PropertyRow
       block
       label={t('inspector.conditionsEditor.when')}
       hint={t('inspector.hints.conditions.rule')}
-      modified={authored(rule.op, 'at_or_above') || authored(rule.value, 0)}
-      onReset={() => change((next) => {
-        delete next.op
-        delete next.value
-      })}
+      modified={authored(rule.op, fresh.op) || authored(rule.value, fresh.value)}
+      onReset={() => change((next) => { Object.assign(next, fresh) })}
     >
       <div className="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-1.5">
         <ConditionOperatorInput value={rule.op} binding={field?.name} onChange={(value) => change((next) => { next.op = value })} />
@@ -216,7 +213,6 @@ export function ConditionsEditor({ widget, update }: {
 }): React.JSX.Element {
   const watched = widget.condition_source?.binding ?? ''
   const field = TELEMETRY_CATALOG.find(({ name }) => name === watched)
-  const boolean = field?.type === 'boolean'
   const rules = widget.conditions ?? []
   const styled = Boolean(watched) || rules.length > 0 || (widget.color_ramp?.stops?.length ?? 0) > 0
   const changeRule = (index: number, mutation: (rule: WidgetCondition) => void): void => update((next) => {
@@ -256,7 +252,7 @@ export function ConditionsEditor({ widget, update }: {
               type="button"
               className="flex h-7 w-full items-center justify-center gap-1 rounded-md border text-foreground hover:bg-muted"
               onClick={() => update((next) => {
-              next.conditions = [...(next.conditions ?? []), boolean ? { op: 'equal', value: 1 } : { op: 'at_or_above', value: 0 }]
+              next.conditions = [...(next.conditions ?? []), defaultRule(watched, 0)]
             })}
             >
               <Plus aria-hidden className="size-3" />

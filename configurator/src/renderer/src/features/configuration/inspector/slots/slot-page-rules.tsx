@@ -1,11 +1,13 @@
 import { Plus, Trash2 } from 'lucide-react'
 import { MAXIMUM_WIDGET_CONDITIONS, type SlotPageConfiguration } from '@shared/configuration-schema'
 import { t } from '@shared/ui-text'
+import { defaultRule, fitRule } from '@shared/widget-conditions'
 import { ConditionOperatorInput } from '@/components/form/ConditionOperatorInput'
 import { TelemetryBindingField } from '../telemetry-picker/TelemetryBindingField'
 import { authored } from '@/components/form/authored'
 import { PropertyRow } from '@/components/form/PropertyRow'
 import { CheckboxField, NumberInput } from '@/components/form/fields'
+import { startRules } from './slot-page-edits'
 
 type PageChange = (mutation: (next: SlotPageConfiguration) => void) => void
 
@@ -16,6 +18,7 @@ export function SlotPageRules({
   page: SlotPageConfiguration
   change: PageChange
 }): React.JSX.Element {
+  const fresh = defaultRule(page.source?.binding, 0)
   return (
     <>
       {(page.conditions ?? []).map((rule, index) => (
@@ -23,14 +26,11 @@ export function SlotPageRules({
           key={index}
           block
           label={t('inspector.conditionsEditor.ruleNumber', { number: index + 1 })}
-          modified={authored(rule.op, 'at_or_above') || authored(rule.value, 0)}
+          modified={authored(rule.op, fresh.op) || authored(rule.value, fresh.value)}
           onReset={() =>
             change((next) => {
               const rules = next.conditions ?? []
-              const reset = { ...rules[index] }
-              delete reset.op
-              delete reset.value
-              rules[index] = reset
+              rules[index] = { ...rules[index], ...fresh }
               next.conditions = rules
             })
           }
@@ -85,7 +85,7 @@ export function SlotPageRules({
             change((next) => {
               next.conditions = [
                 ...(next.conditions ?? []),
-                { op: 'at_or_above', value: 1 }
+                defaultRule(next.source?.binding, 1)
               ]
             })
           }
@@ -127,7 +127,7 @@ export function LoopWhileFields({
               return
             }
             next.loop_while = true
-            if (!next.conditions?.length) next.conditions = [{ op: 'at_or_above', value: 1 }]
+            startRules(next)
           })
         }
       />
@@ -155,8 +155,12 @@ export function SlotSourceField({
       onReset={() => change((next) => { delete next.source })}
       onChange={(binding) =>
         change((next) => {
-          if (!binding) delete next.source
-          else next.source = { ...next.source, binding }
+          if (!binding) {
+            delete next.source
+            return
+          }
+          next.source = { ...next.source, binding }
+          if (next.conditions) next.conditions = next.conditions.map((rule) => fitRule(rule, binding))
         })
       }
     />

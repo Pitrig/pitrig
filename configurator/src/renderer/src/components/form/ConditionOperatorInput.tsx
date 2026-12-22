@@ -19,10 +19,12 @@ export function ConditionOperatorInput({ value, binding, onChange }: {
   binding: string | undefined
   onChange: (value: ConditionOperator) => void
 }): React.JSX.Element {
+  const shown = value ?? 'at_or_above'
+  const offered = operatorsFor(binding)
   return (
     <SelectInput
-      value={value ?? 'at_or_above'}
-      options={operatorsFor(binding)}
+      value={shown}
+      options={offered.includes(shown) ? offered : [shown, ...offered]}
       labelOf={(operator) => t(OPERATOR_LABELS[operator])}
       onChange={onChange}
     />

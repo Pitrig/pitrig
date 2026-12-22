@@ -5,6 +5,7 @@ import {
 } from '@shared/configuration-schema'
 import { TELEMETRY_CATALOG } from '@shared/telemetry-catalog'
 import { fieldBounds } from '@shared/validate/ranges'
+import { defaultRule } from '@shared/widget-conditions'
 import { authored } from '@/components/form/authored'
 import { TelemetryBindingField } from '@/features/configuration/inspector/telemetry-picker/TelemetryBindingField'
 import {
@@ -22,6 +23,8 @@ import {
   DEFAULT_WATCHED_BINDING,
   releaseWatchedBinding
 } from './watched-source'
+
+const DEFAULT_THRESHOLD = 1
 
 type Update = (mutation: (next: LedEffect) => void) => void
 
@@ -56,7 +59,10 @@ function GateConditions({ effect, update }: { effect: LedEffect; update: Update 
         <AddButton
           label={t('modules.effectGate.addRule')}
           onClick={() => update((next) => {
-            next.conditions = [...(next.conditions ?? []), { op: 'at_or_above', value: 1 }]
+            next.conditions = [
+              ...(next.conditions ?? []),
+              defaultRule(next.condition_source?.binding, DEFAULT_THRESHOLD)
+            ]
           })}
         />
       ) : null}
@@ -109,7 +115,7 @@ export function EffectGate({
               applyWatchedBinding(next, DEFAULT_WATCHED_BINDING)
             }
             if ((next.conditions ?? []).length === 0) {
-              next.conditions = [{ op: 'at_or_above', value: 1 }]
+              next.conditions = [defaultRule(next.condition_source?.binding, DEFAULT_THRESHOLD)]
             }
           })}
         />

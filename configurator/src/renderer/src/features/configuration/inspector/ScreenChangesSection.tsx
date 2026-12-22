@@ -8,7 +8,7 @@ import {
 } from '@shared/configuration-schema'
 import { arrayOf } from '@shared/configuration-access'
 import type { DeviceConfiguration } from '@shared/device'
-import { operatorsFor } from '@shared/widget-conditions'
+import { fitRule } from '@shared/widget-conditions'
 import { t } from '@shared/ui-text'
 import { Select } from '@/components/ui/select'
 import {
@@ -56,9 +56,7 @@ function RuleComparison({ rule, index }: { rule: ControlRule; index: number }): 
         onChange={(value) =>
           changeRule(index, (next) => {
             next.source = { binding: value }
-            if (!operatorsFor(value).includes(next.conditions?.[0]?.op ?? 'at_or_above')) {
-              next.conditions = [{ op: operatorsFor(value)[0] ?? 'equal', value: 1 }]
-            }
+            next.conditions = (next.conditions ?? [{}]).map((condition) => fitRule(condition, value))
           })
         }
       />
@@ -109,7 +107,7 @@ function RuleCard({
           onClick={() => removeRule(index)}
         />
       </div>
-      <PropertyRow label={t('inspector.screenChanges.when')} hint={t('inspector.hints.screenChanges.trigger')}>
+      <PropertyRow block label={t('inspector.screenChanges.when')} hint={t('inspector.hints.screenChanges.trigger')}>
         <Select
           className={CONTROL}
           value={rule.trigger ?? 'conditions'}
@@ -147,7 +145,11 @@ export function ScreenChangesSection({
       {rules.length < MAXIMUM_CONTROL_RULES && screens.length > 0 ? (
         <AddButton label={t('inspector.screenChanges.addRule')} onClick={() => addRule(configuration)} />
       ) : null}
-      <PropertyRow label={t('inspector.screenChanges.homeScreen')} hint={t('inspector.hints.screenChanges.homeScreen')}>
+      <PropertyRow
+        block
+        label={t('inspector.screenChanges.homeScreen')}
+        hint={t('inspector.hints.screenChanges.homeScreen')}
+      >
         <Select
           className={CONTROL}
           value={controls.home_screen ?? ''}

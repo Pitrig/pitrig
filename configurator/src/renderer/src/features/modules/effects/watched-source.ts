@@ -1,28 +1,16 @@
 import type { LedEffect } from '@shared/configuration-schema'
-import { TELEMETRY_CATALOG } from '@shared/telemetry-catalog'
-import { BOOLEAN_OPERATORS } from '@shared/widget-conditions'
+import { fitRule } from '@shared/widget-conditions'
 
 export const DEFAULT_WATCHED_BINDING = 'engine.rpm_percent'
 
 export function applyWatchedBinding(effect: LedEffect, binding: string): void {
-  if (binding) effect.condition_source = { ...effect.condition_source, binding }
-  else delete effect.condition_source
-  const selected = TELEMETRY_CATALOG.find(({ name }) => name === binding)
-  if (selected?.type !== 'boolean') return
-  if (effect.conditions) {
-    effect.conditions = effect.conditions.map((rule) => ({
-      ...rule,
-      op: BOOLEAN_OPERATORS.includes(rule.op ?? 'at_or_above') ? rule.op : 'equal',
-      value: (rule.value ?? 0) >= 1 ? 1 : 0
-    }))
+  if (!binding) {
+    delete effect.condition_source
+    return
   }
-  if (effect.color_rules) {
-    effect.color_rules = effect.color_rules.map((rule) => ({
-      ...rule,
-      op: BOOLEAN_OPERATORS.includes(rule.op ?? 'at_or_above') ? rule.op : 'equal',
-      value: (rule.value ?? 0) >= 1 ? 1 : 0
-    }))
-  }
+  effect.condition_source = { ...effect.condition_source, binding }
+  if (effect.conditions) effect.conditions = effect.conditions.map((rule) => fitRule(rule, binding))
+  if (effect.color_rules) effect.color_rules = effect.color_rules.map((rule) => fitRule(rule, binding))
 }
 
 export function releaseWatchedBinding(effect: LedEffect): void {

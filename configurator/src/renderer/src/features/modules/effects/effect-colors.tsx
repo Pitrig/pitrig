@@ -5,6 +5,7 @@ import {
 } from '@shared/configuration-schema'
 import { TELEMETRY_CATALOG, type TelemetryCatalogEntry } from '@shared/telemetry-catalog'
 import {
+  defaultRule,
   MAXIMUM_BLINK_MS,
   MAXIMUM_HOLD_MS,
   MINIMUM_BLINK_MS
@@ -174,7 +175,10 @@ export function EffectColors({
               }
               next.color_rules = [
                 ...(next.color_rules ?? []),
-                { op: 'at_or_above', value: DEFAULT_THRESHOLD, color: DEFAULT_RULE_COLOR }
+                {
+                  ...defaultRule(next.condition_source?.binding, DEFAULT_THRESHOLD),
+                  color: DEFAULT_RULE_COLOR
+                }
               ]
             })
           }

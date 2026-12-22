@@ -8,6 +8,7 @@ import { absolutePlacement, completePlacement } from './document-geometry'
 import { insertionRefusal } from './capacity'
 import { visibleSlotPage } from '../preview/canvas-geometry'
 import { ensureSurface } from './shared-layers'
+import { pushOnTop } from './stacking'
 import { forgetSlotsIn } from './references'
 import { useDashboardEditorStore, type WidgetSelection } from './store'
 import {
@@ -119,10 +120,7 @@ export function insertWidget(
   if (insertionRefusal(configuration, widget)) return undefined
   const inserted = freshWidgetIds(structuredClone(widget))
   if (box) inserted.placement = intoContainer(widget.placement, box)
-  const top = Math.max(0, ...widgets.map(({ z_index }) => z_index ?? 0))
-  if (top > 0) inserted.z_index = top
-  else delete inserted.z_index
-  widgets.push(inserted)
+  pushOnTop(widgets, inserted)
   return { type: 'widget', id: inserted.id }
 }
 

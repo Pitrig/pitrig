@@ -1,9 +1,18 @@
 import { descendantsOf } from '@shared/configuration-access'
-import { findWidget } from '../../dashboard-editor'
+import { findWidget, parentContainerId } from '../../dashboard-editor'
+import { ancestorsOf } from '../../editor/document'
 import { outermostOf } from '../../editor/selection-tree'
 import type { ScaleSubject } from '../../editor/geometry-commands'
 import { contentArea } from '../preview-geometry-paint'
-import { containerAt, covers, intersects, type Follower, type Placement, type PreviewLayer } from '../canvas-geometry'
+import {
+  containerAt,
+  covers,
+  intersects,
+  type Follower,
+  type Interaction,
+  type Placement,
+  type PreviewLayer
+} from '../canvas-geometry'
 import type { SnapField, SnapPreferences } from './snapping'
 import { snapMode, type CanvasContext } from './canvas-gesture-context'
 import { unseenLayers } from '../canvas-layer-state'
@@ -69,6 +78,25 @@ export function moveFollowers(
     .map((id) => ({ id, placement: context.placements.get(id) }))
     .filter((entry): entry is Follower => entry.placement !== undefined)
     .sort((first, second) => depth(first.id) - depth(second.id))
+}
+
+interface MoveLead extends Follower {
+  level: string | undefined
+  followers: Follower[]
+}
+
+export function moveLead({ target, placement, level, followers }: Interaction): MoveLead {
+  const pressed = { id: target.type === 'widget' ? target.id : '', placement }
+  const draft = useDraftStore.getState().draft
+  const location = findWidget(draft, pressed.id)
+  const around = new Set((location ? ancestorsOf(draft, location) : []).map(({ id }) => id))
+  const container = followers.find(({ id }) => around.has(id))
+  if (!container) return { ...pressed, level, followers }
+  return {
+    ...container,
+    level: parentContainerId(draft, { type: 'widget', id: container.id }),
+    followers: [pressed, ...followers.filter((follower) => follower !== container)]
+  }
 }
 
 export function excludedFrom(movedId: string, followers: readonly Follower[]): Set<string> {

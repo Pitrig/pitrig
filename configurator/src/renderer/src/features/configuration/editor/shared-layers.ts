@@ -10,6 +10,8 @@ import { mutateDraftConfiguration } from '@/features/device/draft/mutate-draft'
 import { capacityOf } from './capacity'
 import { forgetSlotsIn } from './references'
 import { ensureScreen } from './screens'
+import { copyOrderOf } from './selection-tree'
+import { pushOnTop } from './stacking'
 import { useDashboardEditorStore } from './store'
 import { useDraftStore } from '@/features/device/draft/draft-store'
 
@@ -133,6 +135,7 @@ export function moveWidgetsToSurface(ids: readonly string[], layerIndex: number 
     const to: WidgetSurface | undefined = layerIndex === undefined ? screen : layer
     if (!to) return false
     const cap = surfaceCapacity(configuration, to)
+    const order = copyOrderOf(configuration, ids)
     let moved = false
     for (const source of from) {
       const shared = layerIndex === undefined ? source : to
@@ -140,18 +143,19 @@ export function moveWidgetsToSurface(ids: readonly string[], layerIndex: number 
         (candidate) => candidate.screen === screen?.id
       )
       const sign = layerIndex === undefined ? 1 : -1
-      const kept = widgetsOf(source).filter((widget) => {
-        if (!widget.id || !ids.includes(widget.id)) return true
-        if (widgetsOf(to).length >= cap) return true
+      const leaving = order
+        .flatMap((id) => widgetsOf(source).filter((widget) => widget.id === id))
+        .slice(0, Math.max(0, cap - widgetsOf(to).length))
+      if (leaving.length === 0) continue
+      for (const widget of leaving) {
         if (widget.placement) {
           widget.placement.x = (widget.placement.x ?? 0) + sign * (entry?.x ?? 0)
           widget.placement.y = (widget.placement.y ?? 0) + sign * (entry?.y ?? 0)
         }
-        ;(to.widgets ??= []).push(widget)
-        moved = true
-        return false
-      })
-      source.widgets = kept
+        pushOnTop((to.widgets ??= []), widget)
+      }
+      source.widgets = widgetsOf(source).filter((widget) => !leaving.includes(widget))
+      moved = true
     }
     return moved
   })
