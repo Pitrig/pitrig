@@ -29,6 +29,10 @@ a release says when either applies.
 - **SimHub plugin.** The anonymous usage statistics say why no board gets data while a game runs, such as a busy port.
 - **SimHub plugin.** Status lists a USB port that may hold a Guition ESP32-4848S040, with a button that checks it.
 
+**Changed**
+
+- **Configurator.** Electron is updated with security fixes.
+
 **Fixed**
 
 - **SimHub plugin.** A Guition ESP32-4848S040 moved to another USB port is found again without opening the configurator.
