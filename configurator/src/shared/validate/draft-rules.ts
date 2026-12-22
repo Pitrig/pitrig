@@ -19,6 +19,7 @@ import { findFieldShapeError } from './field-shapes'
 import { findFontBudgetError } from './fonts'
 import { labelOfDevice, labelOfEffect } from './hardware'
 import { findTransportDraftError } from './transport'
+import { findUnsetColorError } from './unset-colors'
 import { findRealError, widgetLabel } from './values'
 import type { ProblemSite } from './structure'
 import { countLapTimers, findLapTimerSourceError } from './widget-rules'
@@ -162,6 +163,7 @@ export function findDraftError(
     findFieldShapeError(configuration, site) ??
     findDashboardDraftError(configuration, site) ??
     findHardwareDraftError(configuration) ??
+    findUnsetColorError(configuration, site) ??
     findTransportDraftError(configuration) ??
     findBoardKeyDraftError(configuration) ??
     findFontBudgetError(documentFonts(configuration)) ??

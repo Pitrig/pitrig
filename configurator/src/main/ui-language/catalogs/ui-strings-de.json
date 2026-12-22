@@ -2177,6 +2177,7 @@
   "share.dialog.saveTitle": "Dashboard teilen",
   "share.dialog.saveWidgetTitle": "Widget teilen",
   "share.dialog.saved": "{fileName} gespeichert, {size}.",
+  "share.dialog.savedLeftOut": "Nicht in der Datei: {names}. Eine Datei fasst höchstens {fonts} Schriftfamilien und {images} Bilder, und ihre Größe ist begrenzt.",
   "share.dialog.savedWithout": "Nicht enthalten, weil dieser PC sie nicht hat: {names}.",
   "share.dialog.saving": "Wird gespeichert…",
   "share.errors.description": "Eine Beschreibung hat höchstens {maximum} Zeichen.",

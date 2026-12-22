@@ -10,6 +10,7 @@ import {
   type WidgetAction,
   type WidgetConfiguration
 } from '../configuration-schema'
+import { isSetColor } from '../color-alpha'
 import { arrayOf, isTextWidget, pagesOf } from '../configuration-access'
 import { widgetSources } from '../telemetry-bindings'
 import { MAXIMUM_HOLD_MS } from '../widget-conditions'
@@ -92,8 +93,8 @@ export function findSlotError(
   unknownNames: UnknownNames = 'reject'
 ): string | undefined {
   const painted =
-    widget.background_color !== undefined ||
-    widget.background_grad_color !== undefined ||
+    isSetColor(widget.background_color) ||
+    isSetColor(widget.background_grad_color) ||
     (widget.border?.width_px ?? 0) > 0 ||
     (widget.border?.radius_px ?? 0) > 0 ||
     Boolean(widget.title?.text) ||

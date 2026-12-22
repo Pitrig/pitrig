@@ -8,6 +8,7 @@ import {
   type WidgetConfiguration,
   WIDGET_DEFAULTS
 } from '../configuration-schema'
+import { isSetColor } from '../color-alpha'
 import { arrayOf, isTextWidget } from '../configuration-access'
 import { deviceFloat } from '../contract-number'
 import { IMAGE_ID_PATTERN } from '../image-assets'
@@ -188,7 +189,7 @@ function findRealError(widget: WidgetConfiguration, label: string): string | und
 
 function findFillGradientError(widget: WidgetConfiguration, label: string): string | undefined {
   if (widget.type !== 'bar' && widget.type !== 'arc') return undefined
-  if (widget.fill_grad_mid_color !== undefined && widget.fill_grad_color === undefined) {
+  if (isSetColor(widget.fill_grad_mid_color) && widget.fill_grad_color === undefined) {
     return t('validation.widgetValues.labelSetsAMiddleGradient', { label: label })
   }
   return undefined

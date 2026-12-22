@@ -1,11 +1,12 @@
 import type {
-  ConditionOperator,
   HardwareDeviceConfiguration,
   LedEffect,
   RgbColor
 } from './configuration-schema'
-import { conditionHolds, newRuleState, type LedRuleState } from './led-colors'
+import { deviceFloat } from './contract-number'
+import { newRuleState, type LedRuleState } from './led-colors'
 import { paintOutput } from './led-paint'
+import { ruleMatches } from './widget-style'
 
 export interface LayerState {
   holding: boolean
@@ -16,6 +17,7 @@ export interface LayerState {
 
 export interface LayerDrive {
   watched?: number
+  present?: boolean
   value?: number
   valueText?: string
 }
@@ -35,29 +37,9 @@ function newLayerState(): LayerState {
   return { holding: false, startedMs: 0, holdUntilMs: 0, rules: newRuleState() }
 }
 
-function holdsWithin(
-  op: ConditionOperator | undefined,
-  value: number,
-  threshold: number,
-  margin: number
-): boolean {
-  switch (op ?? 'at_or_above') {
-    case 'above':
-      return value > threshold - margin
-    case 'at_or_above':
-      return value >= threshold - margin
-    case 'below':
-      return value < threshold + margin
-    case 'at_or_below':
-      return value <= threshold + margin
-    default:
-      return conditionHolds(op, value, threshold)
-  }
-}
-
 function gateMatches(
   effect: LedEffect,
-  watched: number | undefined,
+  drive: LayerDrive | undefined,
   idle: boolean,
   margin: number
 ): boolean {
@@ -68,21 +50,19 @@ function gateMatches(
       return idle
     default:
       return (effect.conditions ?? []).some((rule) =>
-        rule.op === 'unavailable'
-          ? watched === undefined
-          : watched !== undefined && holdsWithin(rule.op, watched, rule.value ?? 0, margin)
+        ruleMatches(rule, drive?.watched, drive?.present, margin)
       )
   }
 }
 
 function gateHolds(
   effect: LedEffect,
-  watched: number | undefined,
+  drive: LayerDrive | undefined,
   state: LayerState,
   nowMs: number,
   idle: boolean
 ): boolean {
-  if (gateMatches(effect, watched, idle, state.holding ? (effect.hysteresis ?? 0) : 0)) {
+  if (gateMatches(effect, drive, idle, state.holding ? deviceFloat(effect.hysteresis ?? 0) : 0)) {
     if (!state.holding) {
       state.holding = true
       state.startedMs = nowMs
@@ -120,7 +100,7 @@ export function composeOutput(
   const active: number[] = []
   for (const [index, effect] of effects.entries()) {
     const state = states[index] as LayerState
-    if (gateHolds(effect, input.drives[index]?.watched, state, input.nowMs, input.idle)) {
+    if (gateHolds(effect, input.drives[index], state, input.nowMs, input.idle)) {
       active.push(index)
     }
   }
@@ -131,6 +111,7 @@ export function composeOutput(
       elapsedMs: input.nowMs,
       gates: order.map(() => true),
       watched: order.map((index) => input.drives[index]?.watched),
+      present: order.map((index) => input.drives[index]?.present),
       values: order.map((index) => input.drives[index]?.value),
       valueText: order.map((index) => input.drives[index]?.valueText),
       states: order.map((index) => (states[index] as LayerState).rules),

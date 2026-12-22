@@ -93,6 +93,13 @@ export function isContainer(bytes: Uint8Array): boolean {
   )
 }
 
+export function carriedAssetIds(bytes: Buffer): { images: unknown[]; fonts: unknown[] } {
+  const { images, fonts } = openContainer(bytes).header
+  const idsOf = (list: unknown): unknown[] =>
+    Array.isArray(list) ? list.filter(isRecord).map((entry) => entry.id) : []
+  return { images: idsOf(images), fonts: idsOf(fonts) }
+}
+
 export interface OpenedContainer {
   header: Record<string, unknown>
   blob: (index: unknown, maximumSize: number) => Promise<Buffer>

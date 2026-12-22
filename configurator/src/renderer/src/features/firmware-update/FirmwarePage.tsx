@@ -7,7 +7,6 @@ import { FactoryResetSection } from './FactoryResetSection'
 import { FileInstall } from './FileInstall'
 import { FirmwareStatus, UpdateOutcome, UpdateProgressCard } from './FirmwareStatus'
 import { useBoardUpdateStore } from './board-update-store'
-import { FirstInstallDialog } from './first-install/FirstInstallDialog'
 import { openFirstInstall } from './first-install/first-install-store'
 import { t } from '@shared/ui-text'
 
@@ -40,7 +39,6 @@ export function FirmwarePage(): React.JSX.Element {
           <UpdateOutcome />
         </section>
       )}
-      <FirstInstallDialog />
     </PageShell>
   )
 }

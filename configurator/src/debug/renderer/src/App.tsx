@@ -11,6 +11,7 @@ import { DeviceConnection } from '@/features/device/DeviceConnection'
 import { SafeModeBanner } from '@/features/device/banners/SafeModeBanner'
 import { useAppInfo } from '@/features/device/app-info'
 import { FirmwarePage } from '@/features/firmware-update/FirmwarePage'
+import { FirstInstallDialog } from '@/features/firmware-update/first-install/FirstInstallDialog'
 
 type DebugTab = 'debug' | 'firmware' | 'configs'
 
@@ -44,6 +45,8 @@ export function App(): React.JSX.Element {
         <SubTabs label="Debugger pages" tabs={TABS} value={tab} onChange={setTab} />
         <DebugPage key={tab} tab={tab} />
       </main>
+
+      <FirstInstallDialog />
 
       <footer className="flex min-w-0 items-center justify-between gap-4 border-t px-5 text-xs text-muted-foreground">
         <span className="min-w-0 truncate">{deviceStatusText ?? 'Debugger ready'}</span>

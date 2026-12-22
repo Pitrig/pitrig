@@ -132,6 +132,19 @@ function* duplicateCases(bases) {
   }
 }
 
+function* lampRuleCases(bases, color) {
+  for (const base of [...bases].sort(bySize)) {
+    const configuration = structuredClone(base.configuration)
+    const effect = (configuration.hardware ?? []).flatMap((device) => device.effects ?? [])[0]
+    if (!effect) continue
+    effect.condition_source ??= { binding: 'engine.rpm' }
+    effect.color_rules = [{ op: 'above', value: 1, color }]
+    const rule = 'lamp colour rule that sets no colour'
+    yield { name: `${base.name} ${rule}`, rule, board: configuration.board, configuration }
+    return
+  }
+}
+
 export function* handCases(bases, profiles) {
   const leftovers = [
     ['no interior across', (widget) => padding(widget, 'horizontal', 0)],
@@ -152,6 +165,17 @@ export function* handCases(bases, profiles) {
     ['half as wide as the graph', (widget) => (widget.line_width_px = Math.floor(widget.placement.width / 2))]
   ]
   yield* widgetCases(bases, 'graph line', (widget) => widget.type === 'graph' && sized(widget), plot)
+  const unset = '#00FFFFFF'
+  const gradient = [
+    ['an unset end', (widget) => Object.assign(widget, { fill_grad_mid_color: '#FF0000', fill_grad_color: unset })],
+    ['an unset middle and no end', (widget) => {
+      widget.fill_grad_mid_color = unset
+      delete widget.fill_grad_color
+    }]
+  ]
+  yield* widgetCases(bases, 'bar gradient with', (widget) => widget.type === 'bar' && sized(widget), gradient)
+  yield* widgetCases(bases, 'arc gradient with', (widget) => widget.type === 'arc' && sized(widget), gradient)
+  yield* lampRuleCases(bases, unset)
   yield* transportCases(bases, profiles)
   yield* referenceCases(bases)
   yield* duplicateCases(bases)

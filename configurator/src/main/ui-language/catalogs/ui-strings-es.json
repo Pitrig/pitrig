@@ -2204,6 +2204,7 @@
   "share.dialog.saveTitle": "Compartir dashboard",
   "share.dialog.saveWidgetTitle": "Compartir widget",
   "share.dialog.saved": "Se guardó {fileName}, {size}.",
+  "share.dialog.savedLeftOut": "El archivo no incluye: {names}. Un archivo admite hasta {fonts} familias de fuentes y {images} imágenes, y su tamaño es limitado.",
   "share.dialog.savedWithout": "Se guarda sin {names}, que este PC no tiene.",
   "share.dialog.saving": "Guardando…",
   "share.errors.description": "Una descripción tiene como máximo {maximum} caracteres.",

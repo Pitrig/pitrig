@@ -3425,6 +3425,7 @@
       "defaultName": "My dashboard",
       "intro": "One file with the dashboard, its images and the fonts another PC may not have. Opening it replaces the dashboard there; LED and connection settings stay as they are.",
       "saved": "Saved {fileName}, {size}.",
+      "savedLeftOut": "The file goes without: {names}. A file holds up to {fonts} font families and {images} images, and its size is limited.",
       "savedWithout": "It goes without {names}, which this PC does not have."
     },
     "summary": {

@@ -3437,6 +3437,7 @@
       "defaultName": "Mi dashboard",
       "intro": "Un solo archivo con el dashboard, sus imágenes y las fuentes que quizá no tenga otro PC. Al abrirlo se reemplaza el dashboard de ese PC; los ajustes de LED y de conexión no cambian.",
       "saved": "Se guardó {fileName}, {size}.",
+      "savedLeftOut": "El archivo no incluye: {names}. Un archivo admite hasta {fonts} familias de fuentes y {images} imágenes, y su tamaño es limitado.",
       "savedWithout": "Se guarda sin {names}, que este PC no tiene."
     },
     "summary": {

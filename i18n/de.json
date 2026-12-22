@@ -3404,6 +3404,7 @@
       "defaultName": "Mein Dashboard",
       "intro": "Eine Datei mit dem Dashboard, seinen Bildern und den Schriftarten, die ein anderer PC vielleicht nicht hat. Beim Öffnen ersetzt sie dort das Dashboard; LED- und Verbindungseinstellungen bleiben, wie sie sind.",
       "saved": "{fileName} gespeichert, {size}.",
+      "savedLeftOut": "Nicht in der Datei: {names}. Eine Datei fasst höchstens {fonts} Schriftfamilien und {images} Bilder, und ihre Größe ist begrenzt.",
       "savedWithout": "Nicht enthalten, weil dieser PC sie nicht hat: {names}."
     },
     "summary": {

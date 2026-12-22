@@ -10,6 +10,15 @@ function focusablesOf(panel: HTMLElement | null): HTMLElement[] {
   return [...panel.querySelectorAll<HTMLElement>(FOCUSABLE)]
 }
 
+const openPanels = new Set<HTMLElement>()
+
+function isTopPanel(panel: HTMLElement | null): boolean {
+  if (!panel) return false
+  return [...openPanels].every(
+    (other) => !(panel.compareDocumentPosition(other) & Node.DOCUMENT_POSITION_FOLLOWING)
+  )
+}
+
 export function ModalDialog({
   label,
   className,
@@ -32,10 +41,13 @@ export function ModalDialog({
 
   useEffect(() => {
     const restore = document.activeElement
+    const opened = panel.current
+    if (opened) openPanels.add(opened)
     const initial =
       panel.current?.querySelector<HTMLElement>('[data-autofocus]') ?? focusablesOf(panel.current)[0]
     initial?.focus()
     const onKeyDown = (event: KeyboardEvent): void => {
+      if (!isTopPanel(opened)) return
       if (event.key === 'Escape') {
         if (!behaviour.current.dismissible) return
         event.preventDefault()
@@ -60,6 +72,7 @@ export function ModalDialog({
     }
     window.addEventListener('keydown', onKeyDown, true)
     return () => {
+      if (opened) openPanels.delete(opened)
       window.removeEventListener('keydown', onKeyDown, true)
       if (restore instanceof HTMLElement) restore.focus()
     }

@@ -2150,6 +2150,7 @@
   "share.dialog.saveTitle": "대시보드 공유",
   "share.dialog.saveWidgetTitle": "위젯 공유",
   "share.dialog.saved": "{fileName} 파일을 저장했습니다({size}).",
+  "share.dialog.savedLeftOut": "파일에 포함되지 않은 항목: {names}. 파일에는 글꼴 패밀리 {fonts}개와 이미지 {images}개까지 담을 수 있으며 크기에도 제한이 있습니다.",
   "share.dialog.savedWithout": "이 PC에 없어서 포함되지 않은 항목: {names}.",
   "share.dialog.saving": "저장 중…",
   "share.errors.description": "설명은 최대 {maximum}자입니다.",

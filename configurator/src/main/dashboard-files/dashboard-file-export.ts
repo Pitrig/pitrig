@@ -1,10 +1,16 @@
-import type { DashboardShareSummary, SharedFontSource } from '../../shared/dashboard-files'
+import {
+  MAXIMUM_DASHBOARD_FILE_FONTS,
+  type DashboardShareSummary,
+  type SharedFontSource
+} from '../../shared/dashboard-files'
 import { documentFamilyIds, documentImageIds } from '../../shared/document-assets'
 import type { DeviceConfiguration } from '../../shared/device'
-import type { FontLibraryEntry } from '../../shared/font-library'
+import { MAXIMUM_FACE_SIZE, type FontLibraryEntry } from '../../shared/font-library'
+import { MAXIMUM_IMAGES } from '../../shared/image-assets'
+import type { AssetIds } from '../../shared/template-assets'
 import { MAXIMUM_TEMPLATE_NAME } from '../../shared/templates'
 import type { AssetLibraries } from './dashboard-asset-import'
-import type { FileFont, FileImage } from './dashboard-file-format'
+import { MAXIMUM_DECODED_BYTES, type FileFont, type FileImage } from './dashboard-file-format'
 
 const HEADER_ALLOWANCE = 2048
 const FONT_RATIO = 0.6
@@ -35,30 +41,60 @@ export async function summarizeShare(
   }
 }
 
+export interface GatheredShare {
+  images: FileImage[]
+  fonts: FileFont[]
+  leftOut: AssetIds
+}
+
 export async function gatherShare(
-  dashboard: DeviceConfiguration,
+  tiers: readonly AssetIds[],
   libraries: AssetLibraries
-): Promise<{ images: FileImage[]; fonts: FileFont[] }> {
-  const images: FileImage[] = []
-  for (const id of documentImageIds(dashboard)) {
-    const planes = await libraries.images.readPlanes(id)
-    if (!planes) continue
-    images.push({
-      id,
-      width: planes.width,
-      height: planes.height,
-      frameCount: planes.frameCount,
-      format: planes.format,
-      planes: planes.bytes
-    })
-  }
+): Promise<GatheredShare> {
   const faces = await fontEntries(libraries)
+  const images: FileImage[] = []
   const fonts: FileFont[] = []
-  for (const id of documentFamilyIds(dashboard)) {
-    const font = await fileFont(id, faces.get(id), libraries)
-    if (font) fonts.push(font)
+  const leftOut: AssetIds = { images: [], fonts: [] }
+  const seen = { images: new Set<string>(), fonts: new Set<string>() }
+  let decoded = 0
+  for (const [tier, wanted] of tiers.entries()) {
+    const hasRoom = (count: number, maximum: number, size: number): boolean =>
+      tier === 0 || (count < maximum && decoded + size <= MAXIMUM_DECODED_BYTES)
+    for (const id of wanted.images.filter((entry) => !seen.images.has(entry))) {
+      seen.images.add(id)
+      const image = await fileImage(id, libraries)
+      if (!image) continue
+      const size = image.planes.byteLength
+      if (hasRoom(images.length, MAXIMUM_IMAGES, size)) {
+        images.push(image)
+        decoded += size
+      } else leftOut.images.push(id)
+    }
+    for (const id of wanted.fonts.filter((entry) => !seen.fonts.has(entry))) {
+      seen.fonts.add(id)
+      const font = await fileFont(id, faces.get(id), libraries)
+      if (!font) continue
+      const size = font.source === 'embedded' ? MAXIMUM_FACE_SIZE : 0
+      if (hasRoom(fonts.length, MAXIMUM_DASHBOARD_FILE_FONTS, size)) {
+        fonts.push(font)
+        decoded += size
+      } else leftOut.fonts.push(id)
+    }
   }
-  return { images, fonts }
+  return { images, fonts, leftOut }
+}
+
+async function fileImage(id: string, libraries: AssetLibraries): Promise<FileImage | undefined> {
+  const planes = await libraries.images.readPlanes(id)
+  if (!planes) return undefined
+  return {
+    id,
+    width: planes.width,
+    height: planes.height,
+    frameCount: planes.frameCount,
+    format: planes.format,
+    planes: planes.bytes
+  }
 }
 
 async function fileFont(

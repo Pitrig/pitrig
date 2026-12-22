@@ -1,10 +1,11 @@
+import { arrayOf } from './configuration-access'
 import {
   PIXEL_FIELDS,
   type PixelField,
   type WidgetConfiguration,
-  type WidgetPlacement,
-  type WidgetType
+  type WidgetPlacement
 } from './configuration-schema'
+import { fontPlacesOf } from './document-fonts'
 import { MAXIMUM_FONT_SIZE_PX } from './font-assets'
 import { fieldBounds } from './validate/ranges'
 import type { Scale } from './layout-transfer'
@@ -15,19 +16,16 @@ const KIND_BOUNDS: Record<PixelField['kind'], { min: number; max: number }> = {
   uint16: { min: 0, max: 65535 }
 }
 
+interface Bounds {
+  min: number
+  max: number
+}
+
 interface ScaledField extends PixelField {
-  minimum?: number
-  maximum?: number
+  bounds: Bounds
 }
 
-const FONT_SIZE = { kind: 'uint16', minimum: 1, maximum: MAXIMUM_FONT_SIZE_PX } as const
-
-const FONT_PIXEL_FIELDS: Partial<Record<WidgetType, readonly ScaledField[]>> = {
-  text: [{ path: 'value.font.size_px', ...FONT_SIZE }],
-  track_map: [{ path: 'position_font.size_px', ...FONT_SIZE }]
-}
-
-const FRAME_FONT_FIELD: ScaledField = { path: 'title.font.size_px', ...FONT_SIZE }
+const FONT_SIZE = { kind: 'uint16', bounds: { min: 1, max: MAXIMUM_FONT_SIZE_PX } } as const
 
 export function scaleAxis(
   placement: WidgetPlacement,
@@ -56,12 +54,25 @@ export function scaleWidgetFields(
   scale: Scale,
   clamped?: (field: PixelField, from: number, to: number) => void
 ): void {
-  const fields: readonly ScaledField[] = [
-    ...(PIXEL_FIELDS[widget.type] ?? []),
-    FRAME_FONT_FIELD,
-    ...(FONT_PIXEL_FIELDS[widget.type] ?? [])
-  ]
-  for (const field of fields) scaleField(widget, field, scale, clamped)
+  const fonts = fontPlacesOf(widget).map(({ path }) => ({ path: `${path}.size_px`, ...FONT_SIZE }))
+  for (const field of [...pixelFieldsOf(widget), ...fonts]) {
+    scaleField(widget, field, scale, clamped)
+  }
+}
+
+function pixelFieldsOf(widget: WidgetConfiguration): ScaledField[] {
+  return (PIXEL_FIELDS[widget.type] ?? []).flatMap((field) => {
+    const { list } = field
+    const own = { ...field, bounds: boundsOf(field.owner ?? widget.type, field) }
+    if (list === undefined) return [own]
+    const entries = (widget as unknown as Record<string, unknown[] | undefined>)[list]
+    return arrayOf(entries).map((_, index) => ({ ...own, path: `${list}.${index}.${field.path}` }))
+  })
+}
+
+function scalesUnset(widget: WidgetConfiguration, path: string): boolean {
+  if (widget.type === 'indicator' && path === 'thickness_px') return widget.shape === 'arc'
+  return path !== 'title.gap_padding_px'
 }
 
 function scaleField(
@@ -72,22 +83,23 @@ function scaleField(
 ): void {
   const leaf = leafOwner(widget, field.path)
   if (!leaf) return
-  const value = leaf.owner[leaf.key]
+  const stored = leaf.owner[leaf.key]
+  const value = stored ?? (scalesUnset(widget, field.path) ? field.default : undefined)
   if (typeof value !== 'number' || !Number.isFinite(value)) return
   const scaled = Math.round(value * (field.axis ? scale[field.axis] : scale.min))
   const floored = field.floorWhenPositive && value > 0 ? Math.max(1, scaled) : scaled
-  const bounds = resolveBounds(widget.type, field)
-  const next = clampInteger(floored, bounds.min, bounds.max)
+  const next = clampInteger(floored, field.bounds.min, field.bounds.max)
+  if (stored === undefined && next === value) return
   leaf.owner[leaf.key] = next
   if (next !== floored) clamped?.(field, floored, next)
 }
 
-function resolveBounds(owner: WidgetType, field: ScaledField): { min: number; max: number } {
+function boundsOf(owner: string, field: PixelField): Bounds {
   const kind = KIND_BOUNDS[field.kind]
   const declared = fieldBounds(owner, field.path)
   return {
-    min: Math.max(kind.min, field.minimum ?? -Infinity, declared.min ?? -Infinity),
-    max: Math.min(kind.max, field.maximum ?? Infinity, declared.max ?? Infinity)
+    min: Math.max(kind.min, declared.min ?? -Infinity),
+    max: Math.min(kind.max, declared.max ?? Infinity)
   }
 }
 

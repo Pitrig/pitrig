@@ -2149,6 +2149,7 @@ export type UiStringKey =
   | 'share.dialog.saveTitle'
   | 'share.dialog.saveWidgetTitle'
   | 'share.dialog.saved'
+  | 'share.dialog.savedLeftOut'
   | 'share.dialog.savedWithout'
   | 'share.dialog.saving'
   | 'share.errors.description'
@@ -3193,6 +3194,7 @@ export interface UiStringParameters {
   'save.memoryCheck.tooLargeBoardFonts': { available: string | number, fonts: string | number, images: string | number }
   'save.saveToBoardService.savingTheAndConfiguration': { and: string | number }
   'share.dialog.saved': { fileName: string | number, size: string | number }
+  'share.dialog.savedLeftOut': { fonts: string | number, images: string | number, names: string | number }
   'share.dialog.savedWithout': { names: string | number }
   'share.errors.description': { maximum: string | number }
   'share.errors.name': { maximum: string | number }

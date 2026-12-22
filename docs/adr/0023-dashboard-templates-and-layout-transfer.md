@@ -80,9 +80,10 @@ ours. `contain` stays the default because it is the fit that cannot distort.
 A value with no axis — a font size, a corner radius, a ring thickness, a border
 width — follows the smaller ratio under both fits, because a glyph has one size
 and scaling it by the larger ratio would overflow the box that grew by the
-smaller. Only a directional gap follows its own axis: the four paddings and the
-two caption offsets. Neither fit reflows, because moving a widget relative to its
-neighbours would need to know what the author meant.
+smaller. Only a directional length follows its own axis: the four paddings, the
+caption and ring offsets, and a table's columns and rows. Neither fit reflows,
+because moving a widget relative to its neighbours would need to know what the
+author meant.
 
 Four rules make that scale safe to apply.
 

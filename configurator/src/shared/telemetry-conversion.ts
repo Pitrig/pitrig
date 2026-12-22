@@ -71,11 +71,6 @@ const SHOWN_AS: ReadonlyMap<string, JsonObject> = new Map<string, JsonObject>([
   ['environment.time_of_day', { type: 'time', format: 'hours_minutes_ms' }]
 ])
 
-export function convertedFieldName(name: string): string | undefined {
-  const conversion = CONVERSIONS.get(name)
-  return conversion && conversion.kind !== 'retire' ? conversion.to : undefined
-}
-
 class Converter {
   readonly doomed = new WeakSet<object>()
   readonly removed = new Set<string>()

@@ -2231,6 +2231,7 @@
   "share.dialog.saveTitle": "Udostępnij dashboard",
   "share.dialog.saveWidgetTitle": "Udostępnij widżet",
   "share.dialog.saved": "Zapisano {fileName}, {size}.",
+  "share.dialog.savedLeftOut": "Plik nie zawiera: {names}. Plik mieści do {fonts} rodzin czcionek i {images} obrazów, a jego rozmiar jest ograniczony.",
   "share.dialog.savedWithout": "Plik nie zawiera: {names} — nie ma ich na tym komputerze.",
   "share.dialog.saving": "Zapisywanie…",
   "share.errors.description": "Opis może mieć do {maximum} znaków.",

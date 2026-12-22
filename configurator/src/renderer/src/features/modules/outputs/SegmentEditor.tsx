@@ -137,6 +137,7 @@ export function SegmentEditor({
                   title={t('modules.segmentEditor.lampsInThisRun')}
                   value={run.count ?? 1}
                   {...limitsOf(SEGMENT_FIELDS, 'count')}
+                  commitOnEnter
                   onChange={(count) =>
                     apply((list) => {
                       list[position] = { ...list[position], count }

@@ -7,6 +7,9 @@ interface RgbaColor {
   a: number
 }
 
+const UNSET_COLOR = '#00FFFFFF'
+const CLEAR_COLOR: RgbColor = '#00FEFEFE'
+
 const COLOR_FORM = /^#(?:[0-9a-fA-F]{2})?[0-9a-fA-F]{6}$/
 
 export function parseColor(value: string | undefined): RgbaColor | undefined {
@@ -27,6 +30,14 @@ export function formatColor({ r, g, b, a }: RgbaColor): RgbColor {
   const alpha = Math.min(255, Math.max(0, Math.round(a)))
   const body = `${pair(r)}${pair(g)}${pair(b)}`
   return `#${alpha === 255 ? '' : pair(alpha)}${body}`.toUpperCase() as RgbColor
+}
+
+export function isSetColor<Color extends string>(value: Color | undefined): value is Color {
+  return Boolean(value) && value?.toUpperCase() !== UNSET_COLOR
+}
+
+export function chosenColor(value: RgbColor): RgbColor {
+  return isSetColor(value) ? value : CLEAR_COLOR
 }
 
 export function cssColor(value: string | undefined): string | undefined {

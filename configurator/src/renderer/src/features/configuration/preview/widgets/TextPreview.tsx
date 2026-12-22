@@ -1,4 +1,4 @@
-import { cssColor } from '@shared/color-alpha'
+import { cssColor, isSetColor } from '@shared/color-alpha'
 import { type TextWidgetConfiguration } from '@shared/configuration-schema'
 import { composeWidgetText, placeholderBody, transformedBody, withAffixes } from '@shared/value-format'
 import { labelText, unitTransform } from '@shared/value-labels'
@@ -35,7 +35,8 @@ export function TextWidgetPreview({
   const valueFont = resolvedFont(configuration.value?.font, 48, loadedFamilies)
   const content = contentArea(placement, borderWidth, configuration.padding)
   const { text: previewValue, unavailable } = composedText(configuration, values, labels)
-  const unavailableColor = unavailable ? configuration.value?.unavailable_color : undefined
+  const missingColor = configuration.value?.unavailable_color
+  const unavailableColor = unavailable && isSetColor(missingColor) ? missingColor : undefined
 
   const metrics = fontMetrics(previewValue, valueFont)
   const { column, row } = alignmentAnchor(configuration.value?.alignment ?? 'center')

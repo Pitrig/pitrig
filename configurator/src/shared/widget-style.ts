@@ -1,3 +1,4 @@
+import { isSetColor } from './color-alpha'
 import { rampColor } from './color-ramp'
 import type { ConditionOperator, RgbColor, WidgetCondition } from './configuration-schema'
 import { deviceFloat } from './contract-number'
@@ -42,10 +43,10 @@ export function resolveWidgetStyle(
 
   const rule = matchedCondition(frame, value, present)
   if (rule) {
-    if (rule.color) style.color = rule.color
-    if (rule.background_color) style.backgroundColor = rule.background_color
-    if (rule.border_color) style.borderColor = rule.border_color
-    if (rule.title_color) style.titleColor = rule.title_color
+    if (isSetColor(rule.color)) style.color = rule.color
+    if (isSetColor(rule.background_color)) style.backgroundColor = rule.background_color
+    if (isSetColor(rule.border_color)) style.borderColor = rule.border_color
+    if (isSetColor(rule.title_color)) style.titleColor = rule.title_color
     style.hidden = rule.hidden ?? false
     style.blinkMs = rule.blink_ms ?? 0
   }
@@ -57,11 +58,18 @@ export function matchedCondition(
   value: number | undefined,
   present: boolean = value !== undefined
 ): WidgetCondition | undefined {
-  return (frame.conditions ?? []).find((rule) =>
-    (rule.op ?? 'at_or_above') === 'unavailable'
-      ? !present
-      : value !== undefined && holds(rule.op ?? 'at_or_above', value, deviceFloat(rule.value ?? 0))
-  )
+  return (frame.conditions ?? []).find((rule) => ruleMatches(rule, value, present))
+}
+
+export function ruleMatches(
+  rule: { op?: ConditionOperator; value?: number },
+  value: number | undefined,
+  present: boolean = value !== undefined,
+  margin = 0
+): boolean {
+  const operator = rule.op ?? 'at_or_above'
+  if (operator === 'unavailable') return !present
+  return value !== undefined && holds(operator, value, deviceFloat(rule.value ?? 0), margin)
 }
 
 export function blinkVisible(style: ResolvedStyle, elapsedMs: number): boolean {
@@ -70,16 +78,21 @@ export function blinkVisible(style: ResolvedStyle, elapsedMs: number): boolean {
   return elapsedMs % style.blinkMs < style.blinkMs / 2
 }
 
-function holds(operator: ConditionOperator, value: number, threshold: number): boolean {
+function holds(
+  operator: ConditionOperator,
+  value: number,
+  threshold: number,
+  margin: number
+): boolean {
   switch (operator) {
     case 'above':
-      return value > threshold
+      return value > threshold - margin
     case 'at_or_above':
-      return value >= threshold
+      return value >= threshold - margin
     case 'below':
-      return value < threshold
+      return value < threshold + margin
     case 'at_or_below':
-      return value <= threshold
+      return value <= threshold + margin
     case 'equal':
       return value === threshold
     case 'not_equal':

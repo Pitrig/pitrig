@@ -100,6 +100,7 @@ function playedFrame(
       gates: layers.map(() => true),
       valueText: drives.map(({ valueText }) => valueText),
       watched: drives.map(({ watched }) => watched),
+      present: drives.map(({ present }) => present),
       values: drives.map(({ value }) => value),
       states
     }

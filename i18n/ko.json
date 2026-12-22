@@ -3371,6 +3371,7 @@
       "defaultName": "내 대시보드",
       "intro": "대시보드와 그 이미지, 그리고 다른 PC에 없을 수 있는 글꼴을 담은 하나의 파일입니다. 이 파일을 열면 그 PC의 대시보드가 바뀌며, LED와 연결 설정은 그대로 유지됩니다.",
       "saved": "{fileName} 파일을 저장했습니다({size}).",
+      "savedLeftOut": "파일에 포함되지 않은 항목: {names}. 파일에는 글꼴 패밀리 {fonts}개와 이미지 {images}개까지 담을 수 있으며 크기에도 제한이 있습니다.",
       "savedWithout": "이 PC에 없어서 포함되지 않은 항목: {names}."
     },
     "summary": {

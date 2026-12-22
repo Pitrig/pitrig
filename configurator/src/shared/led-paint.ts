@@ -23,6 +23,7 @@ interface PaintInput {
   gates: readonly boolean[]
   valueText?: readonly (string | undefined)[]
   watched?: readonly (number | undefined)[]
+  present?: readonly (boolean | undefined)[]
   values?: readonly (number | undefined)[]
   states?: readonly LedRuleState[]
   startedMs?: readonly number[]
@@ -141,7 +142,13 @@ export function paintOutput(
   for (const [index, effect] of (device.effects ?? []).entries()) {
     if (input.gates[index] === false) continue
     const state = input.states?.[index] ?? newRuleState()
-    const colors = colorsOf(effect, input.watched?.[index], state, input.elapsedMs)
+    const colors = colorsOf(
+      effect,
+      input.watched?.[index],
+      input.present?.[index],
+      state,
+      input.elapsedMs
+    )
     if (colors.background) fillLayer(frame, device, effect, colors.background)
     const started = input.startedMs?.[index] ?? 0
     const blinkMs = colors.blinkMs ?? effect.blink_ms

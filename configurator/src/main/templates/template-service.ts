@@ -32,7 +32,7 @@ import {
   templateOf,
   wrongTemplate
 } from '../dashboard-files/dashboard-file-format'
-import type { DashboardFileService } from '../dashboard-files/dashboard-file-service'
+import { NOTHING_ABSENT, type DashboardFileService } from '../dashboard-files/dashboard-file-service'
 import { writeFileAtomic } from '../write-file-atomic'
 import type { BundledTemplateLibrary } from './bundled-template-library'
 import {
@@ -199,12 +199,12 @@ export class TemplateService {
       if (!entry) return notFound(id)
       const stored = await this.files.read(entry, kind)
       const legacy = entry.format === 'legacy' ? documentFromLegacy(stored, kind) : undefined
-      const name = legacy?.name ?? documentFromFile(await readDashboardFileHeader(stored), kind).name
+      const document = legacy ?? documentFromFile(await readDashboardFileHeader(stored), kind)
       const encoded = legacy
         ? await this.dashboardFiles.encode(draftOf(legacy))
-        : { bytes: stored, missingImages: [], missingFonts: [] }
+        : { bytes: stored, ...(await this.dashboardFiles.absentFrom(stored, draftOf(document)).catch(() => NOTHING_ABSENT)) }
       const title = kind === 'widget' ? t('share.dialog.saveWidgetTitle') : t('share.dialog.saveTitle')
-      const path = await this.dashboardFiles.chooseSavePath(name, title, owner)
+      const path = await this.dashboardFiles.chooseSavePath(document.name, title, owner)
       if (!path) return { ok: true, value: { saved: false } }
       await writeFileAtomic(path, encoded.bytes)
       return {
@@ -214,7 +214,8 @@ export class TemplateService {
           fileName: basename(path),
           bytes: encoded.bytes.byteLength,
           missingImages: encoded.missingImages,
-          missingFonts: encoded.missingFonts
+          missingFonts: encoded.missingFonts,
+          leftOut: encoded.leftOut
         }
       }
     } catch (error) {

@@ -1,4 +1,6 @@
 import type { LedColorRule, LedEffect, ValueTransform } from '@shared/configuration-schema'
+import { deviceFloat } from '@shared/contract-number'
+import type { LayerDrive } from '@shared/led-compose'
 import { conditionValue, type TelemetryValue } from '@shared/telemetry-value'
 import { transformedBody } from '@shared/value-format'
 import { labelText } from '@shared/value-labels'
@@ -14,12 +16,6 @@ const GEAR_STEP_MS = 700
 const RULE_STEP_MS = 1500
 const NUDGE = 0.001
 
-interface PreviewDrive {
-  valueText?: string
-  watched?: number
-  value?: number
-}
-
 function shownLabel(binding: string | undefined, value: TelemetryValue): string | undefined {
   return labelText(useDraftStore.getState().draft?.labels, binding, value)
 }
@@ -32,7 +28,7 @@ function gearText(effect: LedEffect, elapsedMs: number): string | undefined {
 }
 
 function matchingValue(rule: LedColorRule): number {
-  const value = rule.value ?? 0
+  const value = deviceFloat(rule.value ?? 0)
   switch (rule.op ?? 'at_or_above') {
     case 'above':
       return value + NUDGE
@@ -58,7 +54,7 @@ function watchedValue(effect: LedEffect, elapsedMs: number): number | undefined 
   return held && since < (held.hold_ms ?? 0) ? matchingValue(held) : undefined
 }
 
-export function previewDrive(effect: LedEffect, elapsedMs: number): PreviewDrive {
+export function previewDrive(effect: LedEffect, elapsedMs: number): LayerDrive {
   if (telemetryIsLive()) return liveDrive(effect)
   return { valueText: gearText(effect, elapsedMs), watched: watchedValue(effect, elapsedMs) }
 }
@@ -70,12 +66,14 @@ function boardText(value: TelemetryValue): string | undefined {
   return transformedBody(WHOLE_NUMBER, value)
 }
 
-export function liveDrive(effect: LedEffect): PreviewDrive {
+export function liveDrive(effect: LedEffect): LayerDrive {
   const source = readLiveValue(effect.source?.binding)
-  const watched = conditionValue(readLiveValue(effect.condition_source?.binding))
+  const condition = readLiveValue(effect.condition_source?.binding)
+  const watched = conditionValue(condition)
   const shown = shownLabel(effect.source?.binding, source) ?? boardText(source)
   const value = conditionValue(source)
   return {
+    present: condition.available,
     ...(shown === undefined ? {} : { valueText: shown }),
     ...(watched === undefined ? {} : { watched }),
     ...(value === undefined ? {} : { value })

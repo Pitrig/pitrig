@@ -38,88 +38,6 @@ export function TextInput({
   />
 }
 
-function SliderInput({
-  id,
-  value,
-  min,
-  max,
-  step,
-  title,
-  onChange
-}: {
-  id?: string
-  value: number
-  min: number
-  max: number
-  step?: number
-  title?: string
-  onChange: (value: number) => void
-}): React.JSX.Element {
-  const [local, change, flush] = useLiveCommit(value, onChange)
-  return <input
-    id={id}
-    type="range"
-    title={title}
-    className="h-7 min-w-0 flex-1 accent-sky-400"
-    value={Math.min(Math.max(local, min), max)}
-    min={min}
-    max={max}
-    step={step ?? 1}
-    onChange={(event) => change(Number(event.target.value))}
-    onPointerUp={flush}
-    onKeyUp={flush}
-    onBlur={flush}
-  />
-}
-
-export function SliderField({
-  label,
-  value,
-  min,
-  max,
-  softMin,
-  softMax,
-  step,
-  suffix,
-  onChange,
-  ...meta
-}: PropertyMeta & {
-  label: string
-  value: number
-  min: number
-  max: number
-  softMin?: number
-  softMax?: number
-  step?: number
-  suffix?: string
-  onChange: (value: number) => void
-}): React.JSX.Element {
-  return (
-    <PropertyRow label={label} {...meta}>
-      <div className="flex items-center gap-1.5">
-        <SliderInput
-          title={suffix ? t('inspector.fields.labelInSuffix', { label: label, suffix: suffix }) : label}
-          value={value}
-          min={softMin ?? min}
-          max={softMax ?? max}
-          step={step}
-          onChange={onChange}
-        />
-        <div className="w-16 flex-none">
-          <NumberInput
-            title={suffix ? t('inspector.fields.labelInSuffix', { label: label, suffix: suffix }) : label}
-            value={value}
-            min={min}
-            max={max}
-            step={step}
-            onChange={onChange}
-          />
-        </div>
-      </div>
-    </PropertyRow>
-  )
-}
-
 export function SelectInput<T extends string>({
   id,
   value,
@@ -179,6 +97,7 @@ export function NumberField({
   step,
   suffix,
   allowZero,
+  commitOnEnter,
   onChange,
   ...meta
 }: PropertyMeta & {
@@ -189,18 +108,31 @@ export function NumberField({
   step?: number | 'any'
   suffix?: string
   allowZero?: boolean
+  commitOnEnter?: boolean
   onChange: (value: number) => void
 }): React.JSX.Element {
   const id = useId()
+  const input = (
+    <NumberInput
+      id={id}
+      value={value}
+      min={min}
+      max={max}
+      step={step}
+      allowZero={allowZero}
+      commitOnEnter={commitOnEnter}
+      onChange={onChange}
+    />
+  )
   return (
     <PropertyRow label={label} controlId={id} {...meta}>
       {suffix ? (
         <div className="flex items-center gap-1">
-          <NumberInput id={id} value={value} min={min} max={max} step={step} allowZero={allowZero} onChange={onChange} />
+          {input}
           <span className="flex-none text-[10px] text-muted-foreground">{suffix}</span>
         </div>
       ) : (
-        <NumberInput id={id} value={value} min={min} max={max} step={step} allowZero={allowZero} onChange={onChange} />
+        input
       )}
     </PropertyRow>
   )
@@ -294,3 +226,4 @@ export function IdField({
 }
 
 export { ColorField, ColorSwatchInput, OptionalColorField } from './color-fields'
+export { SliderField } from './slider-field'

@@ -21,6 +21,7 @@ import { FirmwareBehindGate, UnresolvedFontsGate } from '@/features/device/save/
 import { useDraftKeeper } from '@/features/device/draft/use-draft-keeper'
 import { usePageRevision } from '@/features/device/use-held-session'
 import { FirmwarePage } from '@/features/firmware-update/FirmwarePage'
+import { FirstInstallDialog } from '@/features/firmware-update/first-install/FirstInstallDialog'
 import { UpdatesButton } from '@/features/updates/UpdatesButton'
 import { UpdateAllDialog } from '@/features/updates/UpdateAllDialog'
 import { subscribeToUpdateAll } from '@/features/updates/update-all-store'
@@ -80,6 +81,7 @@ export function App(): React.JSX.Element {
         <WorkspacePage key={`${tab}-${pageRevision}`} />
       </main>
 
+      <FirstInstallDialog />
       <UnresolvedFontsGate />
       <FirmwareBehindGate />
       <BoardSyncDialog />

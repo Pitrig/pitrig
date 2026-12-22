@@ -8,6 +8,7 @@ export const DASHBOARD_FILE_EXTENSION = 'pitrigdash'
 export const DASHBOARD_FILE_MAGIC = 'PTRGDASH'
 export const DASHBOARD_FILE_CONTAINER_VERSION = 1
 export const DASHBOARD_FILE_FORMAT_VERSION = 2
+export const MAXIMUM_DASHBOARD_FILE_FONTS = 16
 export const MAXIMUM_DASHBOARD_FILE_SIZE = 32 * 1024 * 1024
 
 export type SharedFontSource = 'builtin' | 'google' | 'embedded' | 'missing'
@@ -34,6 +35,7 @@ export interface DashboardShareSaveValue {
   bytes?: number
   missingImages?: string[]
   missingFonts?: string[]
+  leftOut?: string[]
 }
 
 interface RenamedAsset {

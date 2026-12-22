@@ -62,6 +62,15 @@ a release says when either applies.
 - **Configurator.** The SimHub plugin installs when the administrator question is answered late, or SimHub's folder has non-English letters.
 - **Configurator.** Adding several fonts at once no longer fails.
 - **Configurator.** An indicator without room for its lamps is reported before saving, with what to change.
+- **Configurator.** Lamp count, matrix size and picture size apply on Enter, so typing no longer cuts layers and drawings.
+- **Configurator.** The Install Pitrig window opens from every page and stays open when you change the page.
+- **Configurator.** A shared template carries the images and fonts of its settings and pages, and names what did not fit.
+- **Configurator.** Tables scale when a dashboard moves to another screen size.
+- **Configurator.** A fully transparent colour stays transparent instead of falling back to the default.
+- **Configurator.** The lamp preview follows the same rules as the board.
+- **Configurator.** Live changes reach the board again after it refused one.
+- **Configurator.** Templates with non-Latin names no longer replace each other.
+- **Configurator.** Escape closes only the top window.
 
 ## 0.6.5 — 2026-12-20 — firmware 0.6.5
 

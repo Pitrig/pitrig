@@ -2231,6 +2231,7 @@
   "share.dialog.saveTitle": "Поділитися дашбордом",
   "share.dialog.saveWidgetTitle": "Поділитися віджетом",
   "share.dialog.saved": "Збережено {fileName}, {size}.",
+  "share.dialog.savedLeftOut": "Файл не містить: {names}. Файл уміщує не більше {fonts} сімейств шрифтів і {images} зображень, а його розмір обмежений.",
   "share.dialog.savedWithout": "Файл не містить: {names} — їх немає на цьому комп’ютері.",
   "share.dialog.saving": "Збереження…",
   "share.errors.description": "Опис може містити до {maximum} символів.",

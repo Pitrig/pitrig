@@ -1,4 +1,5 @@
 import type { HardwareDeviceConfiguration, LedEffect } from '@shared/configuration-schema'
+import { deviceFloat } from '@shared/contract-number'
 import type { LayerDrive } from '@shared/led-compose'
 import { LED_EFFECT_READS_VALUE } from '@shared/led-render'
 import { TELEMETRY_CATALOG } from '@shared/telemetry-catalog'
@@ -147,7 +148,9 @@ export function simulatedDrives(
   const byBinding = new Map(controls.map((control) => [control.binding, control]))
   const resolve = (binding: string | undefined): number | undefined => {
     const control = binding ? byBinding.get(binding) : undefined
-    return control ? simulatedValue(control, values, sweeping, nowMs) : undefined
+    if (!control) return undefined
+    const value = simulatedValue(control, values, sweeping, nowMs)
+    return Number.isInteger(value) ? value : deviceFloat(value)
   }
   return (device.effects ?? []).map((effect) => {
     const watched = resolve(effect.condition_source?.binding)

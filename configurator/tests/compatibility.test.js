@@ -21,7 +21,7 @@ const OPENING = [
   'CONFIGURATION_SCHEMA_VERSION',
   'TELEMETRY_CATALOG'
 ]
-const CONVERTING = ['convertTelemetryNames', 'convertedFieldName', 'boardSchemaReason']
+const CONVERTING = ['convertTelemetryNames', 'boardSchemaReason']
 const IMAGES = ['planImageDelivery', 'boardImageHashes', 'storedImagePackageSize', 'imageAssetBytes']
 const tag = previousReleaseTag()
 
@@ -44,9 +44,10 @@ describe(`compatibility with ${tag ?? 'the previous release'}`, { skip: !tag && 
     return content
   }
 
-  function retired(name) {
-    const probe = { dashboard: { screens: [{ widgets: [{ type: 'bar', source: { binding: name } }] }] } }
-    return now.convertTelemetryNames(probe).removed.includes(name)
+  function convertedField(name) {
+    const widget = { type: 'bar', source: { binding: name } }
+    const { removed } = now.convertTelemetryNames({ dashboard: { screens: [{ widgets: [widget] }] } })
+    return { name: widget.source?.binding, retired: removed.includes(name) }
   }
 
   function templates(context) {
@@ -94,9 +95,11 @@ describe(`compatibility with ${tag ?? 'the previous release'}`, { skip: !tag && 
   test('its telemetry fields stay as they are, or are converted or retired', () => {
     const current = new Set(now.TELEMETRY_CATALOG.map((field) => field.name))
     const names = then.TELEMETRY_CATALOG.map((field) => field.name)
-    const moved = (name) => now.convertedFieldName(name) !== undefined || retired(name)
-    const changed = names.filter((name) => current.has(name) && moved(name))
-    const lost = names.filter((name) => !current.has(name) && !current.has(now.convertedFieldName(name)) && !retired(name))
+    const changed = names.filter((name) => current.has(name) && convertedField(name).name !== name)
+    const lost = names.filter((name) => {
+      const field = convertedField(name)
+      return !field.retired && !current.has(field.name)
+    })
     assert.deepEqual(changed, [], 'still in the catalog, yet a dashboard opened here renames or drops them')
     assert.deepEqual(lost, [], 'gone from the catalog with no conversion, so a dashboard bound to them fails to open')
   })

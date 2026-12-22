@@ -2176,6 +2176,7 @@ export const EN_UI_STRINGS: Readonly<Record<string, string>> = {
   'share.dialog.saveTitle': 'Share dashboard',
   'share.dialog.saveWidgetTitle': 'Share widget',
   'share.dialog.saved': 'Saved {fileName}, {size}.',
+  'share.dialog.savedLeftOut': 'The file goes without: {names}. A file holds up to {fonts} font families and {images} images, and its size is limited.',
   'share.dialog.savedWithout': 'It goes without {names}, which this PC does not have.',
   'share.dialog.saving': 'Saving…',
   'share.errors.description': 'A description is at most {maximum} characters.',

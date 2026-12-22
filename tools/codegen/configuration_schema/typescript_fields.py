@@ -101,6 +101,28 @@ def generate_widget_defaults(document: dict[str, Any]) -> list[str]:
     return lines
 
 
+def pixel_entry(document: dict[str, Any], path: str, field: dict[str, Any], origin: str) -> str:
+    parts = [f"path: '{path}'", f"kind: '{field['kind']}'"]
+    if field["pixel"] != "length":
+        parts.append(f"axis: '{field['pixel']}'")
+    if field.get("pixel_at_least_one"):
+        parts.append("floorWhenPositive: true")
+    if (value := default_value(field, document)) not in (None, "0"):
+        parts.append(f"default: {value}")
+    return "{ " + ", ".join(parts) + origin + " }"
+
+
+def pixel_entries(document: dict[str, Any], struct_name: str) -> Iterator[str]:
+    for path, field in leaves(document, struct_name):
+        if "pixel" in field:
+            yield pixel_entry(document, path, field, "")
+        elif field["kind"] == "array" and field.get("struct") in document["structs"]:
+            origin = f", list: '{path}', owner: '{field['struct']}'"
+            for key, item in leaves(document, field["struct"]):
+                if "pixel" in item:
+                    yield pixel_entry(document, key, item, origin)
+
+
 def generate_pixel_fields(document: dict[str, Any]) -> list[str]:
     lines = [
         "export interface PixelField {",
@@ -108,6 +130,9 @@ def generate_pixel_fields(document: dict[str, Any]) -> list[str]:
         "  readonly kind: 'int16' | 'int32' | 'uint16'",
         "  readonly axis?: 'x' | 'y'",
         "  readonly floorWhenPositive?: boolean",
+        "  readonly default?: number",
+        "  readonly list?: string",
+        "  readonly owner?: string",
         "}",
         "",
         "export const PIXEL_FIELDS: Record<string, readonly PixelField[]> = {",
@@ -116,17 +141,7 @@ def generate_pixel_fields(document: dict[str, Any]) -> list[str]:
         body = document["structs"][name]
         if not body.get("widget_type"):
             continue
-        rendered = []
-        for path, field in leaves(document, name):
-            if "pixel" not in field:
-                continue
-            parts = [f"path: '{path}'", f"kind: '{field['kind']}'"]
-            if field["pixel"] != "length":
-                parts.append(f"axis: '{field['pixel']}'")
-            if field.get("pixel_at_least_one"):
-                parts.append("floorWhenPositive: true")
-            rendered.append("{ " + ", ".join(parts) + " }")
-        lines.append(f"  {body['widget_type']}: [{', '.join(rendered)}],")
+        lines.append(f"  {body['widget_type']}: [{', '.join(pixel_entries(document, name))}],")
     lines.extend(["}", ""])
     return lines
 

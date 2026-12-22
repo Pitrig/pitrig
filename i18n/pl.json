@@ -3470,6 +3470,7 @@
       "defaultName": "Mój dashboard",
       "intro": "Jeden plik z dashboardem, jego obrazami i czcionkami, których może nie mieć inny komputer. Otwarcie go zastępuje tam dashboard; ustawienia LED i połączenia zostają bez zmian.",
       "saved": "Zapisano {fileName}, {size}.",
+      "savedLeftOut": "Plik nie zawiera: {names}. Plik mieści do {fonts} rodzin czcionek i {images} obrazów, a jego rozmiar jest ograniczony.",
       "savedWithout": "Plik nie zawiera: {names} — nie ma ich na tym komputerze."
     },
     "summary": {
