@@ -39,6 +39,7 @@ telemetry::TelemetryRead read_lap_timer_modifier(void* const context) {
   value.handle.type = telemetry::ValueType::uint32;
   value.value.typed.uint32_value = snapshot.time_ms;
   value.available = snapshot.available;
+  value.revision = snapshot.available ? std::uint64_t{snapshot.time_ms} + 1U : 0U;
   return value;
 }
 
@@ -223,9 +224,12 @@ bool create(const display::Handle screen,
 #if PITRIG_DEBUG
   dashboard::overlays::create(dashboard_state.overlays, display);
 #endif
+  dashboard_state.composed = initialized;
   return initialized;
 }
+
 void destroy(Dashboard& dashboard) {
+  dashboard.composed = false;
   if (lvgl_port_lock(0)) {
     dashboard.navigation.detach();
     dashboard.slots.clear();

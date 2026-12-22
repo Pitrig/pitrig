@@ -3,7 +3,6 @@
 #include <cstdint>
 #include <span>
 
-#include "application_configuration.hpp"
 #include "lvgl.h"
 #include "track_map_drawing.hpp"
 #include "track_map_projection.hpp"
@@ -16,10 +15,6 @@ constexpr float kMarkOverhangPx = 8.0F;
 constexpr float kMinimumFinishWidthPx = 2.0F;
 constexpr float kMinimumLineWidthPx = 1.0F;
 constexpr float kMinimumDirection = 0.001F;
-
-[[nodiscard]] bool painted(const std::uint32_t rgb) {
-  return rgb != configuration::kTransparentColor;
-}
 
 void draw_line(raster::Layer& layer, const State& state, const std::span<const PackedPoint> points,
                const bool closed, const float width) {

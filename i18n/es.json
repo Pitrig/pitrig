@@ -3119,6 +3119,9 @@
     },
     "draftRules": {
       "labelLeavesNoRoomFor": "{label} mide {width} px de ancho, pero el ancho de línea, el borde, el margen interior y el radio de esquina necesitan {used}, así que al trazado le quedan menos de los {minimum} que necesita.",
+      "labelHasTooLittleWidth": "{label} tiene {span} px de ancho para las luces, pero hacen falta {needed} px (luces: {count}, espacio: {gap} px). Aumenta el ancho, reduce el espacio o quita luces.",
+      "labelHasTooLittleHeight": "{label} tiene {span} px de alto para las luces, pero hacen falta {needed} px (luces: {count}, espacio: {gap} px). Aumenta el alto, reduce el espacio o quita luces.",
+      "labelHasAnArcToo": "{label} tiene un arco de {sector}°, demasiado corto para las luces (luces: {count}, espacio: {gap} px). Aumenta el sector o el radio, reduce el espacio o quita luces.",
       "labelNamesFrameFrame": "{label} indica el fotograma {frame}, pero los fotogramas de una hoja de sprites van del 0 al {last}."
     },
     "sharedLayers": {

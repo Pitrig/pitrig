@@ -200,6 +200,7 @@ struct Dashboard {
   TableWidgets table;
   dashboard::render_trigger::Trigger render_trigger;
   events::Subscription telemetry_subscription{};
+  bool composed{};
 };
 
 }

@@ -474,7 +474,8 @@ the table cannot state.
 - `shape` and `image` bind no telemetry of their own, except that an image
   whose asset is a **sprite sheet** draws one frame: `sprite_frame` picks it
   outright, or `sprite_frame_source` picks it from telemetry, rounded and
-  clamped to the frames the sheet holds. `sprite_loop` plays the frames in turn
+  clamped to the frames the sheet holds; while that value is unavailable the
+  board draws `sprite_frame`. `sprite_loop` plays the frames in turn
   instead, one every `speed_ms`, and is ignored with a source or a single
   frame. Each change redraws the whole picture, so a playing picture is kept
   small. `sprite_frame` is the only widget property whose valid range comes from
@@ -747,8 +748,8 @@ gradient over the whole track, `fill_color` at the minimum end,
 maximum, and the fill uncovers it as it grows rather than stretching it between
 its own ends, so a half-full bar shows the first half of the ramp and `inverted`
 carries the ramp with the minimum. A background
-gradient needs a background to run over, so it is drawn only where a background
-colour is authored, and a rule or a ramp that repaints the background or a bar's
+gradient needs a background to run over, so it is drawn only while the
+background has a colour, authored or from a rule, and a rule or a ramp that repaints the background or a bar's
 fill replaces the near colour while the authored gradient stays. An arc's
 gradient is a bitmap the size of its ring, prepared in external RAM when the
 dashboard is applied: a rule or a ramp that recolours the fill paints it flat

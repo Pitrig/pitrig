@@ -38,6 +38,7 @@ set(component_sources
     "widgets/text/src/widget_binding.cpp"
     "widgets/track_map/src/track_map_cars.cpp"
     "widgets/track_map/src/track_map_outline.cpp"
+    "widgets/track_map/src/track_map_placement.cpp"
     "widgets/track_map/src/track_map_projection.cpp"
     "widgets/track_map/src/track_map_raster.cpp"
     "widgets/track_map/src/track_map_widget.cpp"

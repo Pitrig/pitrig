@@ -210,8 +210,8 @@ void fill(const Target& target, const std::uint32_t pixel) {
 }
 
 template <typename Format>
-void paint_as(const State& state, const Target& target) {
-  fill<Format>(target, Format::pack(state.background_rgb));
+void paint_as(const State& state, const std::uint32_t background, const Target& target) {
+  fill<Format>(target, Format::pack(background));
   if (state.history == nullptr || state.stored < 2) {
     return;
   }
@@ -228,21 +228,22 @@ bool supports(const lv_color_format_t format) {
          format == LV_COLOR_FORMAT_XRGB8888 || format == LV_COLOR_FORMAT_ARGB8888;
 }
 
-void paint(const State& state, const Surface& surface, const Region& region) {
+void paint(const State& state, const std::uint32_t background, const Surface& surface,
+           const Region& region) {
   const Target target{surface, region, surface.opa >= LV_OPA_MAX,
                       static_cast<float>(surface.opa)};
   switch (surface.format) {
     case LV_COLOR_FORMAT_RGB565:
-      paint_as<pixels::Rgb565>(state, target);
+      paint_as<pixels::Rgb565>(state, background, target);
       return;
     case LV_COLOR_FORMAT_RGB888:
-      paint_as<pixels::Rgb888>(state, target);
+      paint_as<pixels::Rgb888>(state, background, target);
       return;
     case LV_COLOR_FORMAT_XRGB8888:
-      paint_as<pixels::Xrgb8888>(state, target);
+      paint_as<pixels::Xrgb8888>(state, background, target);
       return;
     case LV_COLOR_FORMAT_ARGB8888:
-      paint_as<pixels::Argb8888>(state, target);
+      paint_as<pixels::Argb8888>(state, background, target);
       return;
     default:
       return;

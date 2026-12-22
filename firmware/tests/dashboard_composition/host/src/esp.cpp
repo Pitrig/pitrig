@@ -1,6 +1,8 @@
+#include <algorithm>
 #include <array>
 #include <chrono>
 #include <cstdarg>
+#include <cstddef>
 #include <cstdio>
 #include <cstdlib>
 
@@ -62,7 +64,8 @@ void* heap_caps_realloc(void* const pointer, const size_t size, uint32_t) {
 }
 
 void* heap_caps_aligned_alloc(const size_t alignment, const size_t size, uint32_t) {
-  return std::aligned_alloc(alignment, (size + alignment - 1) / alignment * alignment);
+  const size_t accepted = std::max(alignment, alignof(std::max_align_t));
+  return std::aligned_alloc(accepted, (size + accepted - 1) / accepted * accepted);
 }
 
 void heap_caps_free(void* const pointer) { std::free(pointer); }

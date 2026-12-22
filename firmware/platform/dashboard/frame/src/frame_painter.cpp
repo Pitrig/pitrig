@@ -2,6 +2,7 @@
 #include "value_conditions.hpp"
 #include "value_text.hpp"
 #include "widget_frame.hpp"
+#include "widget_frame_internal.hpp"
 
 namespace pitrig::dashboard::frame {
 namespace {
@@ -24,11 +25,13 @@ void Painter::configure(const Config& config, const Box& box, const std::uint32_
   if (box.caption != nullptr && attachment_count_ < attachments_.size()) {
     attachments_[attachment_count_++] = box.caption;
   }
-  caption_mask_rgb_ = box.caption_mask.rgb;
   config_ = &config;
   const bool masks = box.caption_mask.present ||
                      (box.caption != nullptr && box.caption_layout.border_gap &&
                       box.caption_layout.border_width > 0);
+  if (box.container != nullptr) {
+    lv_obj_remove_event_cb_with_user_data(box.container, &draw_caption_mask, this);
+  }
   if (masks && box.container != nullptr) {
     lv_obj_add_event_cb(box.container, &draw_caption_mask, LV_EVENT_DRAW_POST_END, this);
   }
@@ -98,7 +101,9 @@ void Painter::paint_caption_mask(lv_layer_t* const layer) const {
   lv_obj_get_coords(box_.container, &coords);
   lv_draw_rect_dsc_t dsc{};
   lv_draw_rect_dsc_init(&dsc);
-  dsc.bg_color = lv_color_hex(mask.rgb);
+  const std::uint32_t own = box_.background_fill == nullptr ? applied_style_.background_color
+                                                            : configuration::kTransparentColor;
+  dsc.bg_color = lv_color_hex(background_under(own, box_.container));
   dsc.bg_opa = LV_OPA_COVER;
   const lv_area_t area = {coords.x1 + mask.x, coords.y1 + mask.y,
                           coords.x1 + mask.x + mask.width - 1,
@@ -179,17 +184,9 @@ void Painter::apply_style(const conditions::ResolvedStyle& style) {
     return;
   }
   if (style.background_color != applied_style_.background_color) {
-    const bool painted = style.background_color != configuration::kTransparentColor;
-    lv_obj_t* const filled =
-        box_.background_fill != nullptr ? box_.background_fill : box_.container;
-    if (painted) {
-      lv_obj_set_style_bg_color(filled, lv_color_hex(style.background_color), LV_PART_MAIN);
-    }
-    lv_obj_set_style_bg_opa(filled, configuration::color_alpha(style.background_color),
-                            LV_PART_MAIN);
-    if (box_.caption_mask.present && box_.background_fill == nullptr) {
-      box_.caption_mask.rgb = painted ? style.background_color : caption_mask_rgb_;
-    }
+    internal::paint_background(
+        *config_, style.background_color,
+        box_.background_fill != nullptr ? box_.background_fill : box_.container);
   }
   if (style.border_color != applied_style_.border_color) {
     lv_obj_set_style_border_color(box_.container, lv_color_hex(style.border_color), LV_PART_MAIN);

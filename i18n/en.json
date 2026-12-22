@@ -3106,6 +3106,9 @@
     },
     "draftRules": {
       "labelLeavesNoRoomFor": "{label} is {width} pixels wide, but its line width, border, padding and corner radius need {used}, so its plot gets less than the {minimum} it needs.",
+      "labelHasTooLittleWidth": "{label} has {span} px of width for its lamps, but {count} lamps with a gap of {gap} px need {needed} px. Make it wider, reduce the gap or remove lamps.",
+      "labelHasTooLittleHeight": "{label} has {span} px of height for its lamps, but {count} lamps with a gap of {gap} px need {needed} px. Make it taller, reduce the gap or remove lamps.",
+      "labelHasAnArcToo": "{label} has an arc of {sector}°, too short for {count} lamps with a gap of {gap} px. Make the sector or the radius larger, reduce the gap or remove lamps.",
       "labelNamesFrameFrame": "{label} names frame {frame}, but sprite sheet frames are numbered 0 to {last}."
     },
     "sharedLayers": {

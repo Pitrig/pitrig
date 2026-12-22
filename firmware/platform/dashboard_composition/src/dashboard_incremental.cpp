@@ -22,9 +22,9 @@ namespace {
 
 constexpr char kTag[] = "dashboard";
 
-using incremental::changed_containers;
 using incremental::is_container;
 using incremental::needs_update;
+using incremental::reshaped_containers;
 
 [[nodiscard]] bool decline(const char* const reason) {
   log::info(kTag, "Incremental apply declined: %s", reason);
@@ -53,10 +53,7 @@ using incremental::needs_update;
 
 [[nodiscard]] bool recolour_screens(const configuration::DashboardConfiguration& before,
                                     const configuration::DashboardConfiguration& after,
-                                    Dashboard& dashboard, std::uint32_t& recoloured) {
-  static_assert(configuration::kMaximumScreens <= 32,
-                "The recoloured-screen set is one bit per screen");
-  recoloured = 0;
+                                    Dashboard& dashboard) {
   for (std::size_t index = 0; index < after.screen_count; ++index) {
     if (before.screens[index].background_color == after.screens[index].background_color) {
       continue;
@@ -67,7 +64,6 @@ using incremental::needs_update;
     lv_obj_set_style_bg_color(dashboard.screens[index],
                               lv_color_hex(after.screens[index].background_color), LV_PART_MAIN);
     lvgl_port_unlock();
-    recoloured |= 1U << index;
   }
   return true;
 }
@@ -128,6 +124,9 @@ bool apply_incremental(const configuration::ApplicationConfiguration& previous,
   const configuration::DashboardConfiguration& before = previous.dashboard;
   const configuration::DashboardConfiguration& after = next.dashboard;
 
+  if (!dashboard.composed) {
+    return decline("no dashboard is composed");
+  }
   if (after.screen_count < before.screen_count) {
     return decline("screen removed");
   }
@@ -159,11 +158,10 @@ bool apply_incremental(const configuration::ApplicationConfiguration& previous,
     storage->dashboard = &after;
   }
 
-  std::uint32_t recoloured_screens = 0;
-  if (!recolour_screens(before, after, dashboard, recoloured_screens)) {
+  if (!recolour_screens(before, after, dashboard)) {
     return decline("LVGL is busy");
   }
-  const incremental::ContainerChanges containers = changed_containers(before, after);
+  const incremental::ContainerSet reshaped = reshaped_containers(before, after);
 
   const bool slots_touched = had_slots || after.slot_widget_count != 0;
 
@@ -177,8 +175,7 @@ bool apply_incremental(const configuration::ApplicationConfiguration& previous,
       return decline("widget pool cannot be resized");
     }
     const auto changed = [&](const std::uint8_t index) {
-      return needs_update(traits, before, after, index, previous_count, recoloured_screens,
-                          containers);
+      return needs_update(traits, before, after, index, previous_count, reshaped);
     };
     if (const char* const failure = update_type(dashboard, type, count, changed)) {
       return decline(failure);

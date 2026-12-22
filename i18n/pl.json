@@ -3151,6 +3151,9 @@
     },
     "draftRules": {
       "labelLeavesNoRoomFor": "{label} ma {width} px szerokości, ale grubość linii, obramowanie, margines wewnętrzny i promień narożników wymagają {used} px, więc na wykres zostaje mniej niż potrzebne {minimum} px.",
+      "labelHasTooLittleWidth": "{label} ma {span} px szerokości na lampki, a potrzeba {needed} px (lampki: {count}, odstęp: {gap} px). Zwiększ szerokość, zmniejsz odstęp albo usuń lampki.",
+      "labelHasTooLittleHeight": "{label} ma {span} px wysokości na lampki, a potrzeba {needed} px (lampki: {count}, odstęp: {gap} px). Zwiększ wysokość, zmniejsz odstęp albo usuń lampki.",
+      "labelHasAnArcToo": "{label} ma łuk {sector}°, za krótki na lampki (lampki: {count}, odstęp: {gap} px). Zwiększ wycinek lub promień, zmniejsz odstęp albo usuń lampki.",
       "labelNamesFrameFrame": "{label} wskazuje klatkę {frame}, ale klatki arkusza sprite’ów mają numery od 0 do {last}."
     },
     "sharedLayers": {

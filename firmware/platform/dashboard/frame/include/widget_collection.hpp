@@ -104,6 +104,7 @@ class Collection {
     created_ = true;
     for (std::size_t index = 0; index < count; ++index) {
       if (!build_one(states_[count_], index)) {
+        release(states_[count_]);
         clear_objects();
         created_ = false;
         unlock_lvgl();

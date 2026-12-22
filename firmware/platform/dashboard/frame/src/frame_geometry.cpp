@@ -116,14 +116,18 @@ struct Anchor {
 
 }
 
-std::uint32_t background_behind(const lv_obj_t* object) {
-  while (object != nullptr) {
-    if (lv_obj_get_style_bg_opa(object, LV_PART_MAIN) > LV_OPA_TRANSP) {
-      return lv_color_to_u32(lv_obj_get_style_bg_color(object, LV_PART_MAIN)) & 0x00FF'FFFFU;
-    }
-    object = lv_obj_get_parent(object);
+std::uint32_t background_under(const std::uint32_t own, const lv_obj_t* const container) {
+  if (configuration::color_alpha(own) != 0) {
+    return own;
   }
-  return 0x000000U;
+  const lv_obj_t* behind = lv_obj_get_parent(container);
+  while (behind != nullptr && lv_obj_get_style_bg_opa(behind, LV_PART_MAIN) == LV_OPA_TRANSP) {
+    behind = lv_obj_get_parent(behind);
+  }
+  if (behind == nullptr) {
+    behind = lv_display_get_screen_active(lv_obj_get_display(container));
+  }
+  return lv_color_to_u32(lv_obj_get_style_bg_color(behind, LV_PART_MAIN)) & 0x00FF'FFFFU;
 }
 
 namespace internal {
@@ -132,19 +136,17 @@ std::int32_t caption_width(const lv_font_t* const font, const char* const text) 
   return text_width(font, text);
 }
 
-CaptionMask caption_mask_for(const CaptionLayout& layout, const std::int32_t width,
-                             const std::uint32_t rgb) {
+CaptionMask caption_mask_for(const CaptionLayout& layout, const std::int32_t width) {
   const Rect caption = caption_rect(layout, width, caption_line_height(layout));
   Rect gap{};
   if (!caption_gap_rect(layout, caption, gap)) {
-    return {.rgb = rgb};
+    return {};
   }
   return {.present = true,
           .x = gap.x - layout.bounds.x,
           .y = gap.y - layout.bounds.y,
           .width = gap.width,
-          .height = gap.height,
-          .rgb = rgb};
+          .height = gap.height};
 }
 
 Rect caption_position(const CaptionLayout& layout, const std::int32_t width) {
@@ -201,10 +203,8 @@ void build_caption(const Config& config, const fonts::Registry& fonts, lv_obj_t*
                         .offset_y = config.title.offset_y_px,
                         .gap_padding = config.title.gap_padding_px,
                         .border_gap = config.title.border_gap};
-  const std::uint32_t gap_rgb =
-      caption_mask_reads_parent(config) ? background_behind(parent) : config.background_color;
   const std::int32_t width = text_width(title_font, config.title.text.data());
-  box.caption_mask = caption_mask_for(box.caption_layout, width, gap_rgb & 0x00FF'FFFFU);
+  box.caption_mask = caption_mask_for(box.caption_layout, width);
   const Rect caption = caption_position(box.caption_layout, width);
 
   box.caption = lv_label_create(parent);

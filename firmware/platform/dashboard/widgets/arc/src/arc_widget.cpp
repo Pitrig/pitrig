@@ -167,19 +167,18 @@ bool Collection::build(State& state, const Layout& layout, const Config& config,
                            LV_PART_MAIN);
   state.drawn_per_mille = -1;
   const bool ring_mark = config.mark == configuration::ArcMark::ring;
-  if (ring_mark && config.fill_grad_color != configuration::kTransparentColor &&
-      !attach_gradient(state, config, ring.side, sector_start, sector)) {
-    return false;
-  }
-
   if (config.mark == configuration::ArcMark::needle) {
     needle::build(state, config, ring.side, ring.radius, sector_start);
     state.painter.configure(config.frame, box, config.fill_color, &needle::apply_color, &state);
   } else {
     state.indicator_rgb = config.fill_color;
     state.painter.configure(config.frame, box, config.fill_color, &apply_indicator_color, &state);
-    state.painter.set_content_self_invalidating(state.gradient == nullptr);
   }
+  if (ring_mark && config.fill_grad_color != configuration::kTransparentColor &&
+      !attach_gradient(state, config, ring.side, sector_start, sector)) {
+    return false;
+  }
+  state.painter.set_content_self_invalidating(ring_mark && state.gradient == nullptr);
   state.painter.bind(binding.condition_read, binding.condition_context);
   state.painter.bind_caption(binding.caption_read, binding.caption_context);
   return true;

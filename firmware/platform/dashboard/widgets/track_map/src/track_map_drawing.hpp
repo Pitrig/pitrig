@@ -4,11 +4,16 @@
 #include <cstdint>
 #include <span>
 
+#include "application_configuration.hpp"
 #include "lvgl.h"
 #include "track_map.hpp"
 #include "track_map_widget.hpp"
 
 namespace pitrig::dashboard::track_map_widget::drawing {
+
+[[nodiscard]] inline bool painted(const std::uint32_t rgb) {
+  return rgb != configuration::kTransparentColor;
+}
 
 void draw_outline(const State& state);
 

@@ -3151,6 +3151,9 @@
     },
     "draftRules": {
       "labelLeavesNoRoomFor": "{label} має ширину {width} px, але товщина лінії, рамка, відступи й радіус кутів потребують {used} px, тож графіку лишається менше потрібних {minimum} px.",
+      "labelHasTooLittleWidth": "{label}: для ламп є {span} px ширини, а потрібно {needed} px (ламп — {count}, проміжок — {gap} px). Збільште ширину, зменште проміжок або вилучіть лампи.",
+      "labelHasTooLittleHeight": "{label}: для ламп є {span} px висоти, а потрібно {needed} px (ламп — {count}, проміжок — {gap} px). Збільште висоту, зменште проміжок або вилучіть лампи.",
+      "labelHasAnArcToo": "{label}: дуга {sector}° закоротка для ламп (ламп — {count}, проміжок — {gap} px). Збільште сектор або радіус, зменште проміжок або вилучіть лампи.",
       "labelNamesFrameFrame": "{label} вказує кадр {frame}, але кадри аркуша спрайтів мають номери від 0 до {last}."
     },
     "sharedLayers": {

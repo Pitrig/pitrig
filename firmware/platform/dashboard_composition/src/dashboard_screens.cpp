@@ -239,6 +239,7 @@ void release(Dashboard& dashboard) {
   if (dashboard.screens[0] != nullptr) {
     finish_screen_change(dashboard.screens[0]);
     lv_screen_load(dashboard.screens[0]);
+    lv_obj_clean(dashboard.screens[0]);
   }
   for (std::size_t index = 1; index < dashboard.screens.size(); ++index) {
     if (dashboard.screens[index] != nullptr) {

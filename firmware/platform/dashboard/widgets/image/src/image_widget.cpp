@@ -28,6 +28,11 @@ void apply_recolor(void* const context, const std::uint32_t rgb) {
   return (lv_tick_get() / state.frame_ms) % state.frame_count;
 }
 
+[[nodiscard]] std::size_t frame_at(const double value, const std::size_t frame_count) {
+  const double rounded = std::round(value);
+  return rounded <= 0.0 ? 0 : std::min(static_cast<std::size_t>(rounded), frame_count - 1);
+}
+
 void show_frame(State& state, const std::size_t frame) {
   state.rendered_frame = frame;
   state.descriptor.data = state.frames + frame * state.frame_stride;
@@ -105,7 +110,8 @@ bool Collection::build(State& state, const Layout& layout, const Config& config,
   state.playing = playing;
   state.frame_read = config.sprite_frame_source_present ? binding.read : nullptr;
   state.frame_context = config.sprite_frame_source_present ? binding.read_context : nullptr;
-  state.rendered_frame = playing ? playing_frame(state) : config.sprite_frame;
+  state.authored_frame = config.sprite_frame;
+  state.rendered_frame = playing ? playing_frame(state) : state.authored_frame;
   state.rendered_revision = 0;
   state.initialized = false;
   state.descriptor.data = state.frames + state.rendered_frame * state.frame_stride;
@@ -145,24 +151,20 @@ void Collection::render_state(State& state) {
     return;
   }
   const telemetry::TelemetryRead value = state.frame_read(state.frame_context);
-  const bool first_render = !state.initialized;
-  if (!first_render && value.revision == state.rendered_revision) {
+  if (state.initialized && value.revision == state.rendered_revision &&
+      value.available == state.rendered_available) {
     return;
   }
   state.rendered_revision = value.revision;
+  state.rendered_available = value.available;
   state.initialized = true;
 
   const std::optional<double> numeric = conditions::condition_value(value);
-  if (!numeric.has_value()) {
-    return;
-  }
-  const double rounded = std::round(*numeric);
   const std::size_t frame =
-      rounded <= 0.0 ? 0 : std::min(static_cast<std::size_t>(rounded), state.frame_count - 1);
-  if (frame == state.rendered_frame && !first_render) {
-    return;
+      numeric.has_value() ? frame_at(*numeric, state.frame_count) : state.authored_frame;
+  if (frame != state.rendered_frame) {
+    show_frame(state, frame);
   }
-  show_frame(state, frame);
 }
 
 bool Collection::create(const Layout& layout, const std::span<const Config> configurations,

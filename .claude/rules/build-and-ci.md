@@ -117,7 +117,10 @@ dashboard set to slide and without its controls, and, in a screen change away fr
 and in one back to it, each while the change waits for its animation (the composer holds LVGL's
 animation timer back) and 150 ms into it, the same with `smoothing` changed: the board must build
 its screens again, not update them, and leave no screen change pointing at a released screen. An
-answer other than `ok`, an LVGL assert or a crash fails it. LVGL's clock moves 5 ms a frame, so the
+answer other than `ok`, an LVGL assert or a crash fails it. `composition-cases.js` adds indicators
+around the limit of their lamps, which the draft check and the board must judge alike, and
+dashboards that do not compose at start, after which the next apply must build everything. LVGL's
+clock moves 5 ms a frame, so the
 outcome does not depend on the computer's speed; memory is not limited, the LEDs are not driven and
 the startup screen leaves without its two-second minimum. The last release's templates, as its
 configurator saves them, must start too, on this release's board facts. A face a

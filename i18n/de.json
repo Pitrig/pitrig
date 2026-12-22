@@ -3087,6 +3087,9 @@
     },
     "draftRules": {
       "labelLeavesNoRoomFor": "{label} ist {width} Pixel breit, aber Linienbreite, Kontur, Innenabstand und Eckenradius brauchen {used}, sodass dem Diagramm weniger als die nötigen {minimum} bleiben.",
+      "labelHasTooLittleWidth": "{label} bietet {span} px Breite für die Leuchten, nötig sind {needed} px (Leuchten: {count}, Abstand: {gap} px). Vergrößern Sie die Breite, verringern Sie den Abstand oder entfernen Sie Leuchten.",
+      "labelHasTooLittleHeight": "{label} bietet {span} px Höhe für die Leuchten, nötig sind {needed} px (Leuchten: {count}, Abstand: {gap} px). Vergrößern Sie die Höhe, verringern Sie den Abstand oder entfernen Sie Leuchten.",
+      "labelHasAnArcToo": "{label} hat einen Bogen von {sector}°, der für die Leuchten zu kurz ist (Leuchten: {count}, Abstand: {gap} px). Vergrößern Sie den Sektor oder den Radius, verringern Sie den Abstand oder entfernen Sie Leuchten.",
       "labelNamesFrameFrame": "{label} nennt Frame {frame}, die Frames eines Sprite-Sheets sind aber von 0 bis {last} nummeriert."
     },
     "sharedLayers": {

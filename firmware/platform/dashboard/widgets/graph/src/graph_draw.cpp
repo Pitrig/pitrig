@@ -14,11 +14,12 @@ void finish_pending(const lv_layer_t& layer) {
   }
 }
 
-void fill_plain(lv_layer_t& layer, const State& state, lv_obj_t* const plot, const lv_opa_t opa) {
+void fill_plain(lv_layer_t& layer, const std::uint32_t background, lv_obj_t* const plot,
+                const lv_opa_t opa) {
   lv_draw_fill_dsc_t descriptor;
   lv_draw_fill_dsc_init(&descriptor);
-  descriptor.color = lv_color_hex(state.background_rgb);
-  descriptor.opa = LV_OPA_MIX2(opa, configuration::color_alpha(state.background_rgb));
+  descriptor.color = lv_color_hex(background);
+  descriptor.opa = LV_OPA_MIX2(opa, configuration::color_alpha(background));
   descriptor.base.obj = plot;
   descriptor.base.part = LV_PART_MAIN;
   lv_draw_fill(&layer, &descriptor, &plot->coords);
@@ -35,8 +36,9 @@ void on_draw(lv_event_t* const event) {
   if (!lv_area_intersect(&area, &layer._clip_area, &plot->coords)) {
     return;
   }
+  const std::uint32_t background = frame::background_under(state.background_color, state.container);
   if (!raster::supports(layer.color_format)) {
-    fill_plain(layer, state, plot, layer.opa);
+    fill_plain(layer, background, plot, layer.opa);
     return;
   }
   finish_pending(layer);
@@ -52,7 +54,7 @@ void on_draw(lv_event_t* const event) {
                                 layer.opa};
   const raster::Region region{area.x1 - plot->coords.x1, area.y1 - plot->coords.y1,
                               area.x2 - plot->coords.x1, area.y2 - plot->coords.y1};
-  raster::paint(state, surface, region);
+  raster::paint(state, background, surface, region);
 }
 
 void on_cover_check(lv_event_t* const event) {

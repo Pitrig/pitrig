@@ -3055,6 +3055,9 @@
     },
     "draftRules": {
       "labelLeavesNoRoomFor": "{label}의 너비는 {width}픽셀이지만 선 두께, 테두리, 패딩, 모서리 반경에 {used}픽셀이 필요하므로, 플롯에 필요한 최소 {minimum}픽셀이 남지 않습니다.",
+      "labelHasTooLittleWidth": "{label}에서 램프에 쓸 수 있는 너비는 {span}px이지만, 램프 {count}개와 간격 {gap}px에는 {needed}px이 필요합니다. 너비를 늘리거나 간격을 줄이거나 램프를 제거하십시오.",
+      "labelHasTooLittleHeight": "{label}에서 램프에 쓸 수 있는 높이는 {span}px이지만, 램프 {count}개와 간격 {gap}px에는 {needed}px이 필요합니다. 높이를 늘리거나 간격을 줄이거나 램프를 제거하십시오.",
+      "labelHasAnArcToo": "{label}의 {sector}° 호는 램프 {count}개와 간격 {gap}px에 비해 너무 짧습니다. 부채꼴 각도나 반경을 늘리거나 간격을 줄이거나 램프를 제거하십시오.",
       "labelNamesFrameFrame": "{label}에 프레임 {frame}이(가) 지정되어 있지만, 스프라이트 시트의 프레임 번호는 0부터 {last}까지입니다."
     },
     "sharedLayers": {

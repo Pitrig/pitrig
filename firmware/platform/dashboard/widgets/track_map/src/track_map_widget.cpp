@@ -131,9 +131,7 @@ bool Collection::build(State& state, const Layout& layout, const Config& config,
   state.focus = {};
   state.magnify = state.style.zoom;
   state.override_rgb = configuration::kTransparentColor;
-  state.background_rgb = config.frame.background_color == configuration::kTransparentColor
-                             ? frame::background_behind(parent)
-                             : config.frame.background_color;
+  state.background_color = config.frame.background_color;
   const std::int32_t reserve =
       corner_reserve(config.frame.border.radius_px, config.frame.border.width_px);
   const InnerBox inner = inner_box(config.frame, bounds, reserve);
@@ -212,9 +210,14 @@ void Collection::render_state(State& state) {
 
 void Collection::refresh_outline(State& state) {
   const std::uint32_t generation = state.service != nullptr ? state.service->generation() : 0;
-  if (generation == state.generation && !state.outline_dirty) {
+  const std::uint32_t background =
+      frame::background_under(state.background_color, state.container);
+  const bool recoloured = background != state.background_rgb &&
+                          lv_tick_get() - state.refreshed_at >= state.style.refresh_ms;
+  if (generation == state.generation && !recoloured && !state.outline_dirty) {
     return;
   }
+  state.background_rgb = background;
   if (generation != state.generation) {
     outline_.track_count = 0;
     outline_.pit_count = 0;

@@ -26,6 +26,7 @@
   "configurator/src/shared/firmware-update.ts",
   "configurator/src/shared/font-assets.ts",
   "configurator/src/shared/image-assets.ts",
+  "configurator/src/shared/indicator-lamps.ts",
   "configurator/src/shared/newer-documents.ts",
   "configurator/src/shared/save-to-board.ts",
   "configurator/src/shared/simhub-data.ts",

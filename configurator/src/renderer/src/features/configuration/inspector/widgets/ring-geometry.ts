@@ -4,7 +4,7 @@ import type {
   IndicatorWidgetConfiguration
 } from '@shared/configuration-schema'
 import { isNeedleArc } from '@shared/configuration-access'
-import { fittedRingRadius } from '../../preview/widgets/arc-geometry'
+import { fittedRingRadius } from '@shared/indicator-lamps'
 import { contentArea } from '../../preview/preview-geometry-paint'
 
 export type RingWidget = ArcWidgetConfiguration | IndicatorWidgetConfiguration

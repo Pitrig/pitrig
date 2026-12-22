@@ -25,7 +25,6 @@ struct CaptionMask {
   std::int32_t y{};
   std::int32_t width{};
   std::int32_t height{};
-  std::uint32_t rgb{};
 };
 
 struct CaptionLayout {
@@ -48,9 +47,7 @@ struct Box {
   std::int32_t caption_height{};
 };
 
-[[nodiscard]] bool caption_mask_reads_parent(const Config& config);
-
-[[nodiscard]] std::uint32_t background_behind(const lv_obj_t* object);
+[[nodiscard]] std::uint32_t background_under(std::uint32_t own, const lv_obj_t* container);
 
 [[nodiscard]] std::int32_t fill_radius(const Config& config, std::int32_t inset);
 
@@ -122,7 +119,6 @@ class Painter {
   Box box_{};
   std::array<lv_obj_t*, kMaximumAttachments> attachments_{};
   std::size_t attachment_count_{};
-  std::uint32_t caption_mask_rgb_{};
   std::array<char, telemetry::kTelemetryTextCapacity> caption_text_{};
   ValueReadCallback caption_read_{};
   void* caption_context_{};

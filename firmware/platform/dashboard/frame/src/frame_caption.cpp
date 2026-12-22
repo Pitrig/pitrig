@@ -19,7 +19,7 @@ void Painter::place_caption() {
   const std::int32_t width = internal::caption_width(layout.font, caption_text_.data());
   const Rect position = internal::caption_position(layout, width);
   const bool masked = box_.caption_mask.present;
-  box_.caption_mask = internal::caption_mask_for(layout, width, box_.caption_mask.rgb);
+  box_.caption_mask = internal::caption_mask_for(layout, width);
   lv_label_set_text_static(box_.caption, caption_text_.data());
   lv_obj_set_pos(box_.caption, position.x, position.y);
   if (masked || box_.caption_mask.present) {

@@ -33,7 +33,9 @@ property of the feed rather than of a widget and the driver judges it by eye:
 `off`; `interpolate`, which arrives at the packet just received when the next is
 due, one period behind and never past it; and `predict`, which continues at the
 rate the last two packets showed, at most one period beyond the last, and blends
-the error the next packet reveals over the period that follows. The period is
+the error the next packet reveals over the period that follows; with no packet
+for three periods it returns to the last one, no sooner because a field sent on
+change often skips a packet or two. The period is
 the field's own inter-arrival time, blended quickly downward and slowly upward
 so a repeated packet does not stretch it, and a gap over 250 ms is a jump drawn
 at once. Changing the setting rebinds every widget, so a live apply that

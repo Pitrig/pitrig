@@ -43,6 +43,7 @@ class Board {
   void feed(std::span<const std::uint8_t> line);
   [[nodiscard]] std::string show(std::uint8_t screen, bool before_its_animation);
   void frames(int count, bool holding_animations = false);
+  [[nodiscard]] std::uint32_t widgets_on_screen() const;
 
   AssetStorage font_storage{font_assets::kStorageSize};
   AssetStorage image_storage{image_assets::kStorageSize};

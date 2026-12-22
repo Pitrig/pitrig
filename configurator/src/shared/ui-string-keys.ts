@@ -2480,6 +2480,9 @@ export type UiStringKey =
   | 'validation.controls.theHomeScreenScreenIs'
   | 'validation.controls.thePcButtons'
   | 'validation.controls.theSwitchTurnsSlotSlot'
+  | 'validation.draftRules.labelHasAnArcToo'
+  | 'validation.draftRules.labelHasTooLittleHeight'
+  | 'validation.draftRules.labelHasTooLittleWidth'
   | 'validation.draftRules.labelLeavesNoRoomFor'
   | 'validation.draftRules.labelNamesFrameFrame'
   | 'validation.fonts.configurationReferencesMoreThanMaximum'
@@ -3314,6 +3317,9 @@ export interface UiStringParameters {
   'validation.controls.theHomeScreenLeavesTheLoop': { screen: string | number }
   'validation.controls.theHomeScreenScreenIs': { screen: string | number }
   'validation.controls.theSwitchTurnsSlotSlot': { slot: string | number }
+  'validation.draftRules.labelHasAnArcToo': { count: number, gap: string | number, label: string | number, sector: string | number }
+  'validation.draftRules.labelHasTooLittleHeight': { count: number, gap: string | number, label: string | number, needed: string | number, span: string | number }
+  'validation.draftRules.labelHasTooLittleWidth': { count: number, gap: string | number, label: string | number, needed: string | number, span: string | number }
   'validation.draftRules.labelLeavesNoRoomFor': { label: string | number, minimum: string | number, used: string | number, width: string | number }
   'validation.draftRules.labelNamesFrameFrame': { frame: string | number, label: string | number, last: string | number }
   'validation.fonts.configurationReferencesMoreThanMaximum': { mAXIMUM_FONT_FAMILIES: string | number }

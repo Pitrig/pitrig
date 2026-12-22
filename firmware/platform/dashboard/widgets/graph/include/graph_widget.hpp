@@ -55,7 +55,7 @@ struct State {
   std::uint32_t sequence{};
   std::uint32_t last_sample_tick{};
   std::uint32_t override_rgb{};
-  std::uint32_t background_rgb{};
+  std::uint32_t background_color{};
   std::int32_t plot_width{};
   std::int32_t plot_height{};
   std::int32_t line_inset{};

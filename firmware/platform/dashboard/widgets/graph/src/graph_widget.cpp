@@ -101,14 +101,14 @@ bool Collection::build(State& state, const Layout& layout, const Config& config,
     return false;
   }
   state.container = box.container;
+  state.painter.configure(config.frame, box, configuration::kTransparentColor, &apply_line_color,
+                          &state);
   state.trace_count = std::min(binding.count, config.trace_count + std::size_t{1});
   state.sample_interval_ms = config.sample_interval_ms;
   state.line_width_px = config.line_width_px;
   state.line_inset = plot::line_reserve(config.line_width_px);
   state.override_rgb = configuration::kTransparentColor;
-  state.background_rgb = config.frame.background_color == configuration::kTransparentColor
-                             ? frame::background_behind(parent)
-                             : config.frame.background_color;
+  state.background_color = config.frame.background_color;
   state.last_sample_tick = lv_tick_get();
   state.stored = 0;
   state.newest = 0;
@@ -157,8 +157,6 @@ bool Collection::build(State& state, const Layout& layout, const Config& config,
   lv_obj_set_pos(state.plot, reserve, reserve - state.line_inset);
   lv_obj_set_size(state.plot, state.plot_width, plot_height);
 
-  state.painter.configure(config.frame, box, configuration::kTransparentColor, &apply_line_color,
-                          &state);
   state.painter.bind(binding.condition.read, binding.condition.read_context);
   state.painter.bind_caption(binding.caption.read, binding.caption.read_context);
   return true;

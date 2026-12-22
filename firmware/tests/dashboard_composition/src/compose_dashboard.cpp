@@ -84,7 +84,18 @@ using pitrig::host::Bytes;
         return false;
       }
     } else if (kind == "boot") {
-      if (!answer(kind, board->boot())) {
+      std::string expected;
+      line >> std::ws;
+      std::getline(line, expected);
+      const std::string failure = board->boot();
+      if (!answer(kind, failure == expected ? "" : failure + ", not " + expected)) {
+        return false;
+      }
+    } else if (kind == "widgets") {
+      std::uint32_t expected{};
+      line >> expected;
+      const std::uint32_t shown = board->widgets_on_screen();
+      if (!answer(kind, shown == expected ? "" : std::to_string(shown) + " on the screen")) {
         return false;
       }
     } else if (kind == "telemetry") {

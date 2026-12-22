@@ -25,6 +25,7 @@ struct Region {
 
 [[nodiscard]] bool supports(lv_color_format_t format);
 
-void paint(const State& state, const Surface& surface, const Region& region);
+void paint(const State& state, std::uint32_t background, const Surface& surface,
+           const Region& region);
 
 }

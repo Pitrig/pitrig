@@ -47,6 +47,13 @@ a release says when either applies.
 - **SimHub plugin.** A button released while the game changes no longer stays pressed.
 - **SimHub plugin.** Status shows a port that cannot be opened, and a board moved to another port is then found.
 - **SimHub plugin.** A port the configurator holds no longer shows as used by another program.
+- **Display boards.** A dashboard sent after one that failed to start is shown whole.
+- **Display boards.** Rules, captions and sprites follow the running lap timer.
+- **Display boards.** Graphs, track maps and captions without a background take the colour behind them, also on shared layers.
+- **Display boards.** Car numbers on the track map leave no traces.
+- **Display boards.** A rule colour keeps the background gradient, and a removed gradient disappears.
+- **Display boards.** A sprite shows its chosen frame while its value is unavailable.
+- **Display boards.** With predicted smoothing, a value that stops shows its true reading.
 - **Configurator.** A board reconnects after its link speed is changed.
 - **Configurator.** Installing Pitrig finds a board with another link speed, and asks before erasing when nothing answers.
 - **Configurator.** An installation no longer hangs when the cable is pulled.
@@ -54,6 +61,7 @@ a release says when either applies.
 - **Configurator.** A setup from an earlier release that cannot be converted is reported, with the name of its copy.
 - **Configurator.** The SimHub plugin installs when the administrator question is answered late, or SimHub's folder has non-English letters.
 - **Configurator.** Adding several fonts at once no longer fails.
+- **Configurator.** An indicator without room for its lamps is reported before saving, with what to change.
 
 ## 0.6.5 — 2026-12-20 — firmware 0.6.5
 

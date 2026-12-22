@@ -14,6 +14,8 @@
 namespace pitrig::value_smoothing {
 namespace {
 
+constexpr std::int64_t kPredictionHoldPeriods = 3;
+
 void clear_motion(Follower& follower) {
   const std::uint32_t sequence = follower.sequence.load(std::memory_order_relaxed);
   follower.sequence.store(sequence + 1, std::memory_order_relaxed);
@@ -130,12 +132,14 @@ float Service::shown(const Motion& motion, const std::int64_t now_us) const {
     return motion.to;
   }
   const auto period = static_cast<std::int64_t>(motion.period_us);
-  const std::int64_t elapsed =
-      std::clamp<std::int64_t>(now_us - motion.segment_start_us, 0, period);
+  const std::int64_t age = std::max<std::int64_t>(now_us - motion.segment_start_us, 0);
+  const std::int64_t elapsed = std::min(age, period);
   const float progress = static_cast<float>(elapsed) / static_cast<float>(period);
   float target = motion.to;
   if (policy_.load(std::memory_order_relaxed) == configuration::ValueSmoothing::predict) {
-    target += motion.velocity_per_us * static_cast<float>(elapsed);
+    const std::int64_t returned =
+        std::clamp<std::int64_t>(age - period * kPredictionHoldPeriods, 0, period);
+    target += motion.velocity_per_us * static_cast<float>(elapsed - returned);
   }
   return motion.from + (target - motion.from) * progress;
 }

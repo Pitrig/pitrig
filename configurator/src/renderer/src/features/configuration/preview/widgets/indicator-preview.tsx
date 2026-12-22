@@ -2,9 +2,10 @@ import { cssColor } from '@shared/color-alpha'
 import { useId } from 'react'
 import { type IndicatorWidgetConfiguration, WIDGET_DEFAULTS } from '@shared/configuration-schema'
 import { deviceFloat } from '@shared/contract-number'
+import { arcSlices, stripLampLength } from '@shared/indicator-lamps'
 import { rangeFraction } from '@shared/telemetry-value'
 import { completePlacement } from '../../dashboard-editor'
-import { arcPath, arcSlices, ringGeometry } from './arc-geometry'
+import { arcPath, ringGeometry } from './arc-geometry'
 import { WidgetFrameShape } from './frame-shape'
 import { markupId } from '../canvas-geometry'
 import { contentArea, cornerRadii } from '../preview-geometry-paint'
@@ -83,7 +84,7 @@ export function IndicatorPreview({
 
   const horizontal = (configuration.orientation ?? 'horizontal') === 'horizontal'
   const span = horizontal ? strip.width : strip.height
-  const length = Math.floor((span - gap * (segments.length - 1)) / segments.length)
+  const length = stripLampLength(segments.length, gap, span)
   if (length <= 0) return null
 
   return (
