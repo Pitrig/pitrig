@@ -436,6 +436,7 @@
   "dashboard.transfer.imagesResized#many": "{count} de imágenes se dibujan ahora con un tamaño nuevo y hay que volver a enviarlas: {list}.",
   "dashboard.transfer.imagesResized#other": "{count} imágenes se dibujan ahora con un tamaño nuevo y hay que volver a enviarlas: {list}.",
   "dashboard.transfer.keysCleared": "Esta placa no tiene estos botones propios, así que se quitaron de los controles: {list}.",
+  "dashboard.transfer.lampsDoNotFit": "En esta pantalla falta espacio para las luces: {list}. Agranda estos widgets o quita luces; si no, la configuración no se podrá guardar en la placa.",
   "dashboard.transfer.movedEntry": "{output} ({from} → {to})",
   "dashboard.transfer.noDisplay": "Esta placa no tiene pantalla.",
   "dashboard.transfer.outputNumber": "salida {number}",

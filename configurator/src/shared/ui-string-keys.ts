@@ -423,6 +423,7 @@ export type UiStringKey =
   | 'dashboard.transfer.imageEntry'
   | 'dashboard.transfer.imagesResized'
   | 'dashboard.transfer.keysCleared'
+  | 'dashboard.transfer.lampsDoNotFit'
   | 'dashboard.transfer.movedEntry'
   | 'dashboard.transfer.noDisplay'
   | 'dashboard.transfer.outputNumber'
@@ -2816,6 +2817,7 @@ export interface UiStringParameters {
   'dashboard.transfer.imageEntry': { height: string | number, image: string | number, width: string | number }
   'dashboard.transfer.imagesResized': { count: number, list: string | number }
   'dashboard.transfer.keysCleared': { list: string | number }
+  'dashboard.transfer.lampsDoNotFit': { list: string | number }
   'dashboard.transfer.movedEntry': { from: string | number, output: string | number, to: string | number }
   'dashboard.transfer.outputNumber': { number: string | number }
   'dashboard.transfer.pinsCleared': { count: number, list: string | number }

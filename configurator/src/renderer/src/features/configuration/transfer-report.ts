@@ -3,32 +3,19 @@ import { formatList, t } from '@shared/ui-text'
 
 const NAMES_SHOWN = 4
 
-export function transferReportLines(result: LayoutTransferResult): string[] {
-  const { from, to, fit, scale, notes } = result
-  const lines: string[] = []
-  const sizes = t('dashboard.transfer.sizes', {
-    fromWidth: from.width,
-    fromHeight: from.height,
-    toWidth: to.width,
-    toHeight: to.height
-  })
-  if (to.width === 0 || to.height === 0) {
-    lines.push(t('dashboard.transfer.noDisplay'))
-  } else if (from.width === to.width && from.height === to.height) {
-    lines.push(t('dashboard.transfer.sameSize', { width: to.width, height: to.height }))
-  } else if (fit === 'stretch') {
-    lines.push(t('dashboard.transfer.stretched', { x: trim(scale.x), y: trim(scale.y), sizes }))
-  } else {
-    lines.push(t('dashboard.transfer.scaled', { scale: trim(scale.min), sizes }))
-  }
+type NoteLine = readonly [
+  LayoutTransferNote['kind'],
+  (notes: readonly LayoutTransferNote[], to: LayoutTransferResult['to']) => string
+]
 
-  const images = notes.filter((note) => note.kind === 'image_resize_required')
-  if (images.length > 0) {
-    lines.push(
+const NOTE_LINES: readonly NoteLine[] = [
+  [
+    'image_resize_required',
+    (notes) =>
       t('dashboard.transfer.imagesResized', {
-        count: images.length,
+        count: notes.length,
         list: list(
-          images.map((note) =>
+          notes.map((note) =>
             t('dashboard.transfer.imageEntry', {
               image: note.imageId ?? t('dashboard.transfer.unnamedImage'),
               width: note.size?.width ?? 0,
@@ -37,16 +24,14 @@ export function transferReportLines(result: LayoutTransferResult): string[] {
           )
         )
       })
-    )
-  }
-
-  const clamped = notes.filter((note) => note.kind === 'field_clamped')
-  if (clamped.length > 0) {
-    lines.push(
+  ],
+  [
+    'field_clamped',
+    (notes) =>
       t('dashboard.transfer.propertiesClamped', {
-        count: clamped.length,
+        count: notes.length,
         list: list(
-          clamped.map((note) =>
+          notes.map((note) =>
             t('dashboard.transfer.clampedEntry', {
               field: note.field ?? '',
               label: label(note),
@@ -56,16 +41,14 @@ export function transferReportLines(result: LayoutTransferResult): string[] {
           )
         )
       })
-    )
-  }
-
-  const arcs = notes.filter((note) => note.kind === 'arc_thickness_reduced')
-  if (arcs.length > 0) {
-    lines.push(
+  ],
+  [
+    'arc_thickness_reduced',
+    (notes) =>
       t('dashboard.transfer.arcsThinned', {
-        count: arcs.length,
+        count: notes.length,
         list: list(
-          arcs.map((note) =>
+          notes.map((note) =>
             t('dashboard.transfer.arcEntry', {
               label: label(note),
               from: note.from ?? '',
@@ -74,20 +57,19 @@ export function transferReportLines(result: LayoutTransferResult): string[] {
           )
         )
       })
-    )
-  }
-
-  if (notes.some((note) => note.kind === 'dashboard_dropped')) {
-    lines.push(t('dashboard.transfer.dashboardDropped'))
-  }
-
-  const moved = notes.filter((note) => note.kind === 'led_pin_moved')
-  if (moved.length > 0) {
-    lines.push(
+  ],
+  [
+    'lamps_do_not_fit',
+    (notes) => t('dashboard.transfer.lampsDoNotFit', { list: list(notes.map(label)) })
+  ],
+  ['dashboard_dropped', () => t('dashboard.transfer.dashboardDropped')],
+  [
+    'led_pin_moved',
+    (notes) =>
       t('dashboard.transfer.pinsMoved', {
-        count: moved.length,
+        count: notes.length,
         list: list(
-          moved.map((note) =>
+          notes.map((note) =>
             t('dashboard.transfer.movedEntry', {
               output: note.widgetId ?? '',
               from: note.from ?? '',
@@ -96,16 +78,14 @@ export function transferReportLines(result: LayoutTransferResult): string[] {
           )
         )
       })
-    )
-  }
-
-  const cleared = notes.filter((note) => note.kind === 'led_pin_cleared')
-  if (cleared.length > 0) {
-    lines.push(
+  ],
+  [
+    'led_pin_cleared',
+    (notes) =>
       t('dashboard.transfer.pinsCleared', {
-        count: cleared.length,
+        count: notes.length,
         list: list(
-          cleared.map((note) =>
+          notes.map((note) =>
             t('dashboard.transfer.clearedEntry', {
               output: note.widgetId ?? '',
               from: note.from ?? ''
@@ -113,30 +93,52 @@ export function transferReportLines(result: LayoutTransferResult): string[] {
           )
         )
       })
-    )
-  }
-
-  const keys = notes.filter((note) => note.kind === 'board_key_cleared')
-  if (keys.length > 0) {
-    lines.push(
+  ],
+  [
+    'board_key_cleared',
+    (notes) =>
       t('dashboard.transfer.keysCleared', {
-        list: list(keys.map((note) => t('controls.boardKeys.key', { number: note.from ?? 0 })))
+        list: list(notes.map((note) => t('controls.boardKeys.key', { number: note.from ?? 0 })))
       })
-    )
-  }
-
-  const off = notes.filter((note) => note.kind === 'widget_off_display')
-  if (off.length > 0) {
-    lines.push(
+  ],
+  [
+    'widget_off_display',
+    (notes, to) =>
       t('dashboard.transfer.widgetsOffDisplay', {
-        count: off.length,
+        count: notes.length,
         width: to.width,
         height: to.height,
-        list: list(off.map(label))
+        list: list(notes.map(label))
       })
-    )
+  ]
+]
+
+export function transferReportLines(result: LayoutTransferResult): string[] {
+  const { to, notes } = result
+  return [
+    sizeLine(result),
+    ...NOTE_LINES.flatMap(([kind, line]) => {
+      const found = notes.filter((note) => note.kind === kind)
+      return found.length > 0 ? [line(found, to)] : []
+    })
+  ]
+}
+
+function sizeLine({ from, to, fit, scale }: LayoutTransferResult): string {
+  const sizes = t('dashboard.transfer.sizes', {
+    fromWidth: from.width,
+    fromHeight: from.height,
+    toWidth: to.width,
+    toHeight: to.height
+  })
+  if (to.width === 0 || to.height === 0) return t('dashboard.transfer.noDisplay')
+  if (from.width === to.width && from.height === to.height) {
+    return t('dashboard.transfer.sameSize', { width: to.width, height: to.height })
   }
-  return lines
+  if (fit === 'stretch') {
+    return t('dashboard.transfer.stretched', { x: trim(scale.x), y: trim(scale.y), sizes })
+  }
+  return t('dashboard.transfer.scaled', { scale: trim(scale.min), sizes })
 }
 
 function label(note: LayoutTransferNote): string {

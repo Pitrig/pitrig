@@ -2553,6 +2553,7 @@
           "other": "{count} properties did not fit the range the device accepts and were limited: {list}."
         }
       },
+      "lampsDoNotFit": "There is too little room for the lamps on this display: {list}. Make these widgets larger or remove lamps, or the configuration cannot be saved to the board.",
       "arcsThinned": {
         "$plural": {
           "one": "{count} arc had its ring thinned so two thicknesses still fit across it: {list}.",

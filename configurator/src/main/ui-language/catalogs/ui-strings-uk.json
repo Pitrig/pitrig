@@ -442,6 +442,7 @@
   "dashboard.transfer.imagesResized#many": "{count} зображень тепер мають новий розмір, і їх треба передати знову: {list}.",
   "dashboard.transfer.imagesResized#other": "{count} зображення тепер мають новий розмір, і їх треба передати знову: {list}.",
   "dashboard.transfer.keysCleared": "На цій платі немає таких кнопок, тому їх вилучено з керування: {list}.",
+  "dashboard.transfer.lampsDoNotFit": "На цьому дисплеї замало місця для ламп: {list}. Збільште ці віджети або вилучіть лампи, інакше конфігурацію не вдасться зберегти на плату.",
   "dashboard.transfer.movedEntry": "{output} ({from} → {to})",
   "dashboard.transfer.noDisplay": "Ця плата не має дисплея.",
   "dashboard.transfer.outputNumber": "вихід {number}",

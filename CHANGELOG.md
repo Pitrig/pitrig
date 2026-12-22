@@ -75,6 +75,7 @@ With this firmware a display board refuses a damaged font file. Configurator 0.6
 - **Configurator.** The SimHub plugin installs when the administrator question is answered late, or SimHub's folder has non-English letters.
 - **Configurator.** Adding several fonts at once no longer fails.
 - **Configurator.** An indicator without room for its lamps is reported before saving, with what to change.
+- **Configurator.** A dashboard moved to a smaller display keeps room for its lamps, or names the indicator that has none.
 - **Configurator.** A rule on a yes/no or flag field always shows its comparison.
 - **Configurator.** The lists of the screen change rules are no longer cut in longer languages.
 - **Configurator.** Lamp count, matrix size and picture size apply on Enter, so typing no longer cuts layers and drawings.

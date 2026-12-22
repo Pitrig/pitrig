@@ -430,6 +430,7 @@
   "dashboard.transfer.imagesResized#one": "{count} Bild wird jetzt in einer neuen Größe gezeichnet und muss erneut übertragen werden: {list}.",
   "dashboard.transfer.imagesResized#other": "{count} Bilder werden jetzt in einer neuen Größe gezeichnet und müssen erneut übertragen werden: {list}.",
   "dashboard.transfer.keysCleared": "Dieses Board hat keine solchen eigenen Tasten, daher wurden sie aus der Steuerung entfernt: {list}.",
+  "dashboard.transfer.lampsDoNotFit": "Auf diesem Display ist zu wenig Platz für die Leuchten: {list}. Vergrößern Sie diese Widgets oder entfernen Sie Leuchten, sonst lässt sich die Konfiguration nicht auf dem Board speichern.",
   "dashboard.transfer.movedEntry": "{output} ({from} → {to})",
   "dashboard.transfer.noDisplay": "Dieses Board hat kein Display.",
   "dashboard.transfer.outputNumber": "Ausgang {number}",

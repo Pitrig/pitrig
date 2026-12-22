@@ -1,4 +1,5 @@
-import type { WidgetConfiguration } from './configuration-schema'
+import { WIDGET_DEFAULTS, type WidgetConfiguration } from './configuration-schema'
+import { lampsFit } from './indicator-lamps'
 
 const DEFAULT_ARC_THICKNESS_PX = 8
 
@@ -47,4 +48,20 @@ export function repairArcThickness(
   if (thickness <= limit) return
   widget.thickness_px = limit
   reduced?.(thickness, limit)
+}
+
+export function repairLampGap(
+  widget: WidgetConfiguration,
+  clamped?: (field: string, from: number, to: number) => void
+): boolean {
+  if (widget.type !== 'indicator') return true
+  const gap = widget.segment_gap_px ?? WIDGET_DEFAULTS.indicator.segment_gap_px
+  let fitting = gap
+  while (fitting > 0 && !lampsFit(widget, fitting)) fitting -= 1
+  if (!lampsFit(widget, fitting)) return false
+  if (fitting !== gap) {
+    widget.segment_gap_px = fitting
+    clamped?.('segment_gap_px', gap, fitting)
+  }
+  return true
 }

@@ -66,8 +66,8 @@ export function scaleWidgets(
         width: clamp(Math.round(farX) - Math.round(nearX), 1, Math.max(1, display.width - x)),
         height: clamp(Math.round(farY) - Math.round(nearY), 1, Math.max(1, display.height - y))
       }
-      if (scaleContents) scaleWidgetPixels(next, scale)
       writePlacement(next, box, parentOffset(draft, subject.id))
+      if (scaleContents) scaleWidgetPixels(next, scale)
       widgets[index] = next
     }
   })

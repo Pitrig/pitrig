@@ -1,3 +1,5 @@
+import { WIDGET_DEFAULTS, type IndicatorWidgetConfiguration } from './configuration-schema'
+
 interface ArcSlice {
   start: number
   sweep: number
@@ -47,4 +49,25 @@ export function arcSlices(
     start: start + index * (slices.length + slices.gap),
     sweep: slices.length
   }))
+}
+
+export function lampArea(widget: IndicatorWidgetConfiguration): { width: number; height: number } {
+  const border = 2 * (widget.border?.width_px ?? 0)
+  return {
+    width: (widget.placement?.width ?? 0) - border - (widget.padding?.left ?? 0) - (widget.padding?.right ?? 0),
+    height: (widget.placement?.height ?? 0) - border - (widget.padding?.top ?? 0) - (widget.padding?.bottom ?? 0)
+  }
+}
+
+export function lampsFit(widget: IndicatorWidgetConfiguration, gapPixels: number): boolean {
+  const defaults = WIDGET_DEFAULTS.indicator
+  const count = widget.segments?.length ?? 0
+  const area = lampArea(widget)
+  if ((widget.shape ?? 'strip') !== 'arc') {
+    const span = (widget.orientation ?? 'horizontal') === 'horizontal' ? area.width : area.height
+    return stripLampLength(count, gapPixels, span) > 0
+  }
+  const radius = widget.radius_px || fittedRingRadius(area, widget.thickness_px ?? defaults.thickness_px)
+  const center = widget.center_angle_deg ?? defaults.center_angle_deg
+  return arcSlices(count, center, widget.sector_deg ?? defaults.sector_deg, gapPixels, radius).length > 0
 }

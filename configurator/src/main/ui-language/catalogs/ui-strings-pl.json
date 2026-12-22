@@ -442,6 +442,7 @@
   "dashboard.transfer.imagesResized#many": "{count} obrazów jest teraz rysowanych w nowym rozmiarze i trzeba je ponownie przesłać: {list}.",
   "dashboard.transfer.imagesResized#other": "{count} obrazu jest teraz rysowane w nowym rozmiarze i trzeba je ponownie przesłać: {list}.",
   "dashboard.transfer.keysCleared": "Ta płytka nie ma takich przycisków, więc usunięto je ze sterowania: {list}.",
+  "dashboard.transfer.lampsDoNotFit": "Na tym wyświetlaczu jest za mało miejsca na lampki: {list}. Powiększ te widżety albo usuń lampki, inaczej konfiguracji nie da się zapisać na płytce.",
   "dashboard.transfer.movedEntry": "{output} ({from} → {to})",
   "dashboard.transfer.noDisplay": "Ta płytka nie ma wyświetlacza.",
   "dashboard.transfer.outputNumber": "wyjście {number}",

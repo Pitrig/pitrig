@@ -113,13 +113,15 @@ actions and z-order are carried across untouched.
 **The transfer reports what it could not carry, and the result is validated
 against the destination before it replaces anything.** The report names image
 widgets whose bitmaps now need re-uploading at a new size, fields that hit a
-clamp, an arc ring thinned to keep fitting its widget, and any widget that would
-land entirely off the destination display. It is structured data; the wording
-belongs to the panel that shows it. One case replaces the draft unvalidated: an
-LED output the destination has no free pin for keeps its place without a pin,
-the report names it, and the draft fails validation until it gets one, because
-dropping the output would lose it silently. No board today offers fewer LED
-pins than outputs.
+clamp, the gap between an indicator's lamps lowered until they fit among them,
+an arc ring thinned to keep fitting its widget, an indicator with no room for
+its lamps even without a gap, and any widget that would land entirely off the
+destination display. It is structured data; the wording belongs to the panel
+that shows it. One case replaces the draft unvalidated: an LED output the
+destination has no free pin for keeps its place without a pin, the report names
+it, and the draft fails validation until it gets one, because dropping the
+output would lose it silently. No board today offers fewer LED pins than
+outputs.
 
 **One engine serves every entry point** — converting the draft in place,
 applying a template authored for another board, and taking a screen from one.

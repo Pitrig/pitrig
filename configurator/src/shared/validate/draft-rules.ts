@@ -10,7 +10,7 @@ import {
 } from '../configuration-schema'
 import { allWidgetsOf, arrayOf, pagesOf } from '../configuration-access'
 import { documentFonts } from '../document-fonts'
-import { arcSlices, fittedRingRadius, stripLampLength } from '../indicator-lamps'
+import { lampArea, lampsFit } from '../indicator-lamps'
 import { TELEMETRY_CATALOG } from '../telemetry-catalog'
 import { t } from '../ui-text'
 import { MINIMUM_GRAPH_PLOT_WIDTH_PX, graphPlotReserve } from '../widget-box'
@@ -38,25 +38,17 @@ function findPlotError(widget: GraphWidgetConfiguration, label: string): string 
 
 function findLampError(widget: IndicatorWidgetConfiguration, label: string): string | undefined {
   const defaults = WIDGET_DEFAULTS.indicator
-  const count = widget.segments?.length ?? 0
   const gap = widget.segment_gap_px ?? defaults.segment_gap_px
-  const border = 2 * (widget.border?.width_px ?? 0)
-  const width = (widget.placement?.width ?? 0) - border - (widget.padding?.left ?? 0) - (widget.padding?.right ?? 0)
-  const height = (widget.placement?.height ?? 0) - border - (widget.padding?.top ?? 0) - (widget.padding?.bottom ?? 0)
+  if (lampsFit(widget, gap)) return undefined
+  const count = widget.segments?.length ?? 0
   if ((widget.shape ?? 'strip') === 'arc') {
-    const radius = widget.radius_px || fittedRingRadius({ width, height }, widget.thickness_px ?? defaults.thickness_px)
-    const sector = widget.sector_deg ?? defaults.sector_deg
-    return arcSlices(count, widget.center_angle_deg ?? defaults.center_angle_deg, sector, gap, radius).length === 0
-      ? t('validation.draftRules.labelHasAnArcToo', { label, sector, count, gap })
-      : undefined
+    return t('validation.draftRules.labelHasAnArcToo', { label, sector: widget.sector_deg ?? defaults.sector_deg, count, gap })
   }
-  const horizontal = (widget.orientation ?? 'horizontal') === 'horizontal'
-  const span = horizontal ? width : height
-  if (stripLampLength(count, gap, span) > 0) return undefined
+  const area = lampArea(widget)
   const needed = count + gap * (count - 1)
-  return horizontal
-    ? t('validation.draftRules.labelHasTooLittleWidth', { label, span, count, gap, needed })
-    : t('validation.draftRules.labelHasTooLittleHeight', { label, span, count, gap, needed })
+  return (widget.orientation ?? 'horizontal') === 'horizontal'
+    ? t('validation.draftRules.labelHasTooLittleWidth', { label, span: area.width, count, gap, needed })
+    : t('validation.draftRules.labelHasTooLittleHeight', { label, span: area.height, count, gap, needed })
 }
 
 function findTableRowError(widget: TableWidgetConfiguration, label: string): string | undefined {

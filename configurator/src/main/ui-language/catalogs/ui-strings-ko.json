@@ -424,6 +424,7 @@
   "dashboard.transfer.imageEntry": "{image}({width} × {height})",
   "dashboard.transfer.imagesResized#other": "이미지 {count}개가 새 크기로 그려지므로 다시 업로드해야 합니다: {list}.",
   "dashboard.transfer.keysCleared": "이 보드에는 다음 자체 버튼이 없어 컨트롤에서 제거했습니다: {list}.",
+  "dashboard.transfer.lampsDoNotFit": "이 디스플레이에는 램프를 놓을 공간이 부족합니다: {list}. 이 위젯을 더 크게 하거나 램프를 제거하십시오. 그러지 않으면 구성을 보드에 저장할 수 없습니다.",
   "dashboard.transfer.movedEntry": "{output}({from} → {to})",
   "dashboard.transfer.noDisplay": "이 보드에는 디스플레이가 없습니다.",
   "dashboard.transfer.outputNumber": "출력 {number}",

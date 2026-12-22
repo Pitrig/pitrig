@@ -2560,6 +2560,7 @@
           "other": "{count} propiedades no cabían en el rango que acepta el dispositivo y se limitaron: {list}."
         }
       },
+      "lampsDoNotFit": "En esta pantalla falta espacio para las luces: {list}. Agranda estos widgets o quita luces; si no, la configuración no se podrá guardar en la placa.",
       "arcsThinned": {
         "$plural": {
           "one": "{count} arco tiene ahora un anillo más fino para que sigan cabiendo dos grosores a lo ancho: {list}.",

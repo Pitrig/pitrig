@@ -429,6 +429,7 @@ export const EN_UI_STRINGS: Readonly<Record<string, string>> = {
   'dashboard.transfer.imagesResized#one': '{count} image now draws at a new size and must be uploaded again: {list}.',
   'dashboard.transfer.imagesResized#other': '{count} images now draw at a new size and must be uploaded again: {list}.',
   'dashboard.transfer.keysCleared': 'This board does not have these buttons of its own, so they were removed from the controls: {list}.',
+  'dashboard.transfer.lampsDoNotFit': 'There is too little room for the lamps on this display: {list}. Make these widgets larger or remove lamps, or the configuration cannot be saved to the board.',
   'dashboard.transfer.movedEntry': '{output} ({from} → {to})',
   'dashboard.transfer.noDisplay': 'This board has no display.',
   'dashboard.transfer.outputNumber': 'output {number}',

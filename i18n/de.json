@@ -2535,6 +2535,7 @@
           "other": "{count} Eigenschaften passten nicht in den Bereich, den das Gerät annimmt, und wurden begrenzt: {list}."
         }
       },
+      "lampsDoNotFit": "Auf diesem Display ist zu wenig Platz für die Leuchten: {list}. Vergrößern Sie diese Widgets oder entfernen Sie Leuchten, sonst lässt sich die Konfiguration nicht auf dem Board speichern.",
       "arcsThinned": {
         "$plural": {
           "one": "{count} Bogen hat einen dünneren Ring erhalten, damit die doppelte Dicke noch hineinpasst: {list}.",
