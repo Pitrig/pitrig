@@ -104,8 +104,16 @@ def entry(
     return f"            new TelemetryField({', '.join(parts)}),"
 
 
-def comparable(mapping: dict[str, Any]) -> str:
-    return repr(sorted((key, value) for key, value in mapping.items() if key != "teamlinq"))
+def comparable(mapping: dict[str, Any], *ignored: str) -> str:
+    return repr(sorted((key, value) for key, value in mapping.items() if key not in ("teamlinq", *ignored)))
+
+
+def with_provider(v1_mapping: dict[str, Any], mapping: dict[str, Any] | None) -> dict[str, Any]:
+    if mapping is None or "teamlinq" not in mapping:
+        return v1_mapping
+    if comparable(v1_mapping, "property", "computed") != comparable(mapping, "property", "computed"):
+        return v1_mapping
+    return {**v1_mapping, "teamlinq": mapping["teamlinq"]}
 
 
 def provider_source(source: dict[str, Any], games: dict[str, Any]) -> str:
@@ -157,12 +165,12 @@ def board_entries(
         for field in fields
     ]
     only_v1 = {
-        field["name"]: v1_mappings[field["name"]]
+        field["name"]: with_provider(v1_mappings[field["name"]], mappings.get(field["name"]))
         for field in v1_fields
         if field["wire_id"] not in shared
     }
     lines.extend(
-        entry(field, v1_mappings[field["name"]], games, "V1", field["name"])
+        entry(field, only_v1[field["name"]], games, "V1", field["name"])
         for field in v1_fields
         if field["name"] in only_v1
     )

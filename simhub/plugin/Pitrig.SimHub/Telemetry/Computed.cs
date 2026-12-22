@@ -33,6 +33,10 @@ namespace Pitrig.SimHub
                     return CarComputations.TurboPressure(state);
                 case FieldComputation.BrakeBias:
                     return VehicleSettings.BrakeBias(state);
+                case FieldComputation.TractionControlLevel:
+                    return VehicleSettings.TractionControlLevel(state);
+                case FieldComputation.AbsLevel:
+                    return VehicleSettings.AbsLevel(state);
                 case FieldComputation.EngineMap:
                     return VehicleSettings.EngineMap(state);
                 case FieldComputation.ErsDeployMode:

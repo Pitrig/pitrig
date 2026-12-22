@@ -24,6 +24,13 @@ namespace Pitrig.SimHub
         private const string AcDrsAvailable = "DataCorePlugin.GameRawData.Physics.DrsAvailable";
         private const string AcDrsEnabled = "DataCorePlugin.GameRawData.Physics.DrsEnabled";
         private const string AcHasDrs = "DataCorePlugin.GameRawData.StaticInfo.HasDRS";
+        private const string TcLevelProperty = "DataCorePlugin.GameData.TCLevel";
+        private const string CspValid = "DataCorePlugin.GameRawData.CSP.IsValid";
+        private const string CspTcMode = "DataCorePlugin.GameRawData.CSP.Car.TractionControlMode";
+        private const string CspTcModes = "DataCorePlugin.GameRawData.CSP.Car.TractionControlModes";
+        private const string AbsLevelProperty = "DataCorePlugin.GameData.ABSLevel";
+        private const string CspAbsMode = "DataCorePlugin.GameRawData.CSP.Car.AbsMode";
+        private const string CspAbsModes = "DataCorePlugin.GameRawData.CSP.Car.AbsModes";
         private const string AccGame = TelemetryCatalog.GameAcc;
         private const string AccFlashingLights = "FlashingLights";
         private const string SharedDrs = "DRS.Status";
@@ -54,6 +61,16 @@ namespace Pitrig.SimHub
             if (status == null) return null;
             if (state.GameName != Iracing) return status.BrakeBias;
             return Raw(state, IracingBrakeBias) + (Raw(state, IracingBrakeBiasFine) ?? 0);
+        }
+
+        public static double? TractionControlLevel(TelemetryState state)
+        {
+            return AidLevel(state, TcLevelProperty, CspTcMode, CspTcModes);
+        }
+
+        public static double? AbsLevel(TelemetryState state)
+        {
+            return AidLevel(state, AbsLevelProperty, CspAbsMode, CspAbsModes);
         }
 
         public static string EngineMap(TelemetryState state)
@@ -149,6 +166,12 @@ namespace Pitrig.SimHub
             if (state.Status == null || state.GameName != AccGame) return null;
             var value = Computed.Number(FlagBits.AccGraphic(state, AccFlashingLights));
             return value.HasValue ? value.Value > 0 : (bool?)null;
+        }
+
+        private static double? AidLevel(TelemetryState state, string level, string mode, string modes)
+        {
+            var custom = state.GameName == Ac && Raw(state, CspValid) > 0 && Raw(state, modes) > 0;
+            return Raw(state, custom ? mode : level);
         }
 
         private static bool HasHybrid(TelemetryState state)
