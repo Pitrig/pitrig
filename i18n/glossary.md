@@ -52,6 +52,7 @@ introduces it.
 | upload / download | передати / завантажити | przesłać / pobrać | 업로드 / 다운로드 | übertragen / herunterladen | enviar / descargar |
 | Remove / Delete | Вилучити / Видалити | Usuń | 제거 / 삭제 | Entfernen / Löschen | Quitar / Eliminar |
 | tap / tap zone | дотик / зона дотику | dotknięcie / strefa dotyku | 탭 / 탭 영역 | Tippen / Tippbereich | toque / zona táctil |
+| knob (a turning control on the wheel) | крутилка | pokrętło | 노브 | Drehregler | mando |
 | board button (a key on the board itself) | кнопка на платі | przycisk na płytce | 보드의 버튼 | Taste am Board | botón de la placa |
 | PC | комп’ютер | komputer | PC | PC | PC |
 | invalid | недійсний | nieprawidłowy | 잘못된 | ungültig | no válido |

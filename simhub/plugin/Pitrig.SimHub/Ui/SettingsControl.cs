@@ -11,12 +11,14 @@ namespace Pitrig.SimHub
     {
         private static readonly TimeSpan PageRefresh = TimeSpan.FromMilliseconds(500);
         private static readonly TimeSpan ButtonsRefresh = TimeSpan.FromMilliseconds(100);
+        private static readonly TimeSpan KnobsRefresh = TimeSpan.FromMilliseconds(50);
         private static readonly TimeSpan SaveDelay = TimeSpan.FromSeconds(1);
 
         private readonly PitrigPlugin plugin;
         private readonly SHTabControl tabs = new SHTabControl();
         private readonly Dictionary<TabItem, Action> shows = new Dictionary<TabItem, Action>();
         private readonly TabItem buttonsTab;
+        private readonly TabItem knobsTab;
         private readonly DispatcherTimer refresh = new DispatcherTimer { Interval = PageRefresh };
         private readonly DispatcherTimer save = new DispatcherTimer { Interval = SaveDelay };
 
@@ -32,17 +34,20 @@ namespace Pitrig.SimHub
             }, report);
             settings = new SettingsTab(plugin, Change);
             var buttons = new ButtonsTab(plugin.Hub.Inputs, plugin.Hub.Boards.Describe);
+            var knobs = new KnobsTab(plugin.Knobs);
             var about = new AboutTab(plugin.Hub, report);
             Add(UiText.TabsStatus, status.Content, status.Show);
             Add(UiText.TabsSettings, settings.Content, settings.Show);
             buttonsTab = Add(UiText.TabsButtons, buttons.Content, buttons.Show);
+            knobsTab = Add(UiText.TabsKnobs, knobs.Content, knobs.Show);
             Add(UiText.TabsAbout, about.Content, about.Show);
             AddDiagnostics();
             tabs.SelectedIndex = 0;
             tabs.SelectionChanged += (sender, arguments) =>
             {
                 if (!ReferenceEquals(arguments.OriginalSource, tabs)) return;
-                refresh.Interval = ReferenceEquals(tabs.SelectedItem, buttonsTab) ? ButtonsRefresh : PageRefresh;
+                refresh.Interval = RefreshOf(tabs.SelectedItem);
+                if (!ReferenceEquals(tabs.SelectedItem, knobsTab)) knobs.Leave();
                 Show();
             };
             Content = tabs;
@@ -56,11 +61,18 @@ namespace Pitrig.SimHub
             Unloaded += (sender, arguments) =>
             {
                 refresh.Stop();
+                knobs.Leave();
                 if (save.IsEnabled) Save();
             };
         }
 
         partial void AddDiagnostics();
+
+        private TimeSpan RefreshOf(object tab)
+        {
+            if (ReferenceEquals(tab, knobsTab)) return KnobsRefresh;
+            return ReferenceEquals(tab, buttonsTab) ? ButtonsRefresh : PageRefresh;
+        }
 
         private TabItem Add(string header, UIElement content, Action show)
         {

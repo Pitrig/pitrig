@@ -264,6 +264,19 @@ While the configurator holds a board it also tells the plugin the button names
 and the actions in the user's language; without them the plugin keeps what it
 read from the board.
 
+## Knobs
+
+The Knobs tab makes a car take the exact position of a wheel knob where the game
+only knows "more" and "less" ([ADR 0054](adr/0054-knobs-with-exact-positions.md)).
+A knob is learned by turning it through its positions, and what it changes is
+chosen for each game. The first position of a scale stands for 1 and can be moved;
+brake bias moves by 0.5 % a position, and in each car the first turn keeps the
+present value and starts the scale there. The two keys come from the game's own
+settings in LMU and Assetto Corsa, where a button also writes free ones, or are
+chosen on the tab. In Assetto Corsa only Custom Shaders Patch reports TC and ABS.
+The knobs, their scales and the learned key times are in SimHub's
+`PitrigPlugin.Knobs.json`.
+
 ## The configurator link
 
 UDP on the ports of `profile.link` in `telemetry/simhub_generic_mappings.json`:

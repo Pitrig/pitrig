@@ -28,6 +28,7 @@ With this firmware a display board refuses a damaged font file. Configurator 0.6
 
 **Added**
 
+- **SimHub plugin.** The new Knobs tab gives a wheel knob exact positions: traction control, ABS, brake bias and more in LMU and Assetto Corsa, brake bias in AC EVO and ACC.
 - **SimHub plugin.** The anonymous usage statistics say why no board gets data while a game runs, such as a busy port.
 - **SimHub plugin.** Status lists a USB port that may hold a Guition ESP32-4848S040, with a button that checks it.
 - **Configurator.** Closing Pitrig while it works on a board asks first.

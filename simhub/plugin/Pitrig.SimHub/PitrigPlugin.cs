@@ -12,6 +12,7 @@ namespace Pitrig.SimHub
     public class PitrigPlugin : IPlugin, IDataPlugin, IWPFSettingsV2
     {
         private const string SettingsName = "Link";
+        private const string KnobSettingsName = "Knobs";
 
         private static readonly Lazy<ImageSource> Icon = new Lazy<ImageSource>(Artwork.MenuIcon);
 
@@ -26,6 +27,8 @@ namespace Pitrig.SimHub
 
         public ImageSource PictureIcon => Icon.Value;
 
+        internal KnobEngine Knobs { get; private set; }
+
         internal PluginHub Hub => PluginHub.Shared;
 
         public void Init(PluginManager pluginManager)
@@ -36,12 +39,16 @@ namespace Pitrig.SimHub
             guard.Attach();
             hooks = new InputHooks(Hub.Inputs);
             hooks.Attach(this, pluginManager);
+            var knobs = this.ReadCommonSettings(KnobSettingsName, () => new KnobSettings()) ?? new KnobSettings();
+            Knobs = new KnobEngine(knobs, () => this.SaveCommonSettings(KnobSettingsName, knobs));
+            Knobs.Attach(pluginManager);
         }
 
         public void End(PluginManager pluginManager)
         {
             guard?.Detach();
             hooks?.Detach();
+            Knobs?.Detach();
             SaveSettings();
             Hub.Detach(this);
         }
@@ -60,6 +67,7 @@ namespace Pitrig.SimHub
         public void DataUpdate(PluginManager pluginManager, ref GameData data)
         {
             Hub.Update(pluginManager, data);
+            Knobs.Update(data);
         }
 
         internal void SaveSettings()
