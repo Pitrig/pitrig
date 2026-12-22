@@ -1940,6 +1940,11 @@
         "verify": "Check"
       }
     },
+    "storedConversion": {
+      "failed": "The setup that an earlier Pitrig stored on this board could not be converted. The original is in Configs as “{backup}”. Reason: {reason}",
+      "notShown": "The setup that an earlier Pitrig stored on this board was converted, but the board does not show it yet. The original is in Configs as “{backup}”. Reason: {reason}",
+      "copyFailed": "The setup that an earlier Pitrig stored on this board was not converted, because its copy could not be saved in Configs. Reason: {reason}"
+    },
     "firstInstall": {
       "open": "Install Pitrig…",
       "factoryHint": "A board that still runs its factory firmware gets Pitrig over the USB cable.",
@@ -1975,6 +1980,7 @@
       "bootHint": "The board did not enter install mode. Hold BOOT, press and release RST, then release BOOT. Choose its port again if it changed, then press Try again.",
       "alreadyPitrig": "This board already runs Pitrig and updates itself. Connect it and update it on the Firmware page.",
       "otherPort": "Nothing answered on this port, but this board's Pitrig link is on its other USB connector, so it may already run Pitrig there. Installing erases the whole chip, with its dashboard, fonts and images. To keep them, plug in that connector and update the board on the Firmware page.",
+      "nothingAnswered": "Nothing answered on this port. The board may still run its factory firmware, or it may run Pitrig without answering. Installing erases the whole chip, with any dashboard, fonts and images on it, and no copy of them is kept.",
       "installAnyway": "Install anyway",
       "chipMismatch": "This board has an {found} chip, but this firmware needs an {expected}.",
       "revisionUnsupported": "This {chip} is revision v{revision}. This firmware runs on v{minimum} to v{maximum} only.",
@@ -2195,7 +2201,7 @@
     },
     "bridgeService": {
       "theLinkClosed": "The telemetry link closed.",
-      "portTaken": "Port {port} is already taken. Choose another one here and in the plugin.",
+      "portTaken": "Another program uses port {port}, which Pitrig needs for telemetry from SimHub. Close that program. Pitrig tries again every few seconds.",
       "invalidRequest": "Invalid telemetry bridge request."
     },
     "transportSection": {
@@ -2407,6 +2413,18 @@
       "nameVersion": "{name} {version}",
       "loadingApplicationInfo": "Loading application info…",
       "applicationReady": "Application ready"
+    },
+    "quitGuard": {
+      "install": "Pitrig is being installed on the board.",
+      "installStopped": "If you stop now and the chip is already erased but Pitrig is not fully written yet, the board will not work until you install Pitrig on it again.",
+      "update": "The board is being updated.",
+      "updateStopped": "If you stop now, the update stays unfinished.",
+      "save": "The setup is being saved to the board.",
+      "saveStopped": "If you stop now, only a part of it may be on the board. Save it to the board again afterwards.",
+      "upload": "A file is being uploaded to the board.",
+      "uploadStopped": "If you stop now, the board does not get it.",
+      "stop": "Stop and close",
+      "stay": "Stay"
     },
     "panelResizer": {
       "resizeThePropertyPanel": "Resize the property panel",

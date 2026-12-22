@@ -28,6 +28,7 @@ a release says when either applies.
 
 - **SimHub plugin.** The anonymous usage statistics say why no board gets data while a game runs, such as a busy port.
 - **SimHub plugin.** Status lists a USB port that may hold a Guition ESP32-4848S040, with a button that checks it.
+- **Configurator.** Closing Pitrig while it works on a board asks first.
 
 **Changed**
 
@@ -46,6 +47,13 @@ a release says when either applies.
 - **SimHub plugin.** A button released while the game changes no longer stays pressed.
 - **SimHub plugin.** Status shows a port that cannot be opened, and a board moved to another port is then found.
 - **SimHub plugin.** A port the configurator holds no longer shows as used by another program.
+- **Configurator.** A board reconnects after its link speed is changed.
+- **Configurator.** Installing Pitrig finds a board with another link speed, and asks before erasing when nothing answers.
+- **Configurator.** An installation no longer hangs when the cable is pulled.
+- **Configurator.** The SimHub link starts by itself once its port is free.
+- **Configurator.** A setup from an earlier release that cannot be converted is reported, with the name of its copy.
+- **Configurator.** The SimHub plugin installs when the administrator question is answered late, or SimHub's folder has non-English letters.
+- **Configurator.** Adding several fonts at once no longer fails.
 
 ## 0.6.5 — 2026-12-20 — firmware 0.6.5
 

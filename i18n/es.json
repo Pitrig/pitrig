@@ -1943,6 +1943,11 @@
         "verify": "Comprobar"
       }
     },
+    "storedConversion": {
+      "failed": "No se pudo convertir la configuración que una versión anterior de Pitrig guardó en esta placa. El original está en «Configuraciones» como «{backup}». Motivo: {reason}",
+      "notShown": "La configuración que una versión anterior de Pitrig guardó en esta placa se convirtió, pero la placa todavía no la muestra. El original está en «Configuraciones» como «{backup}». Motivo: {reason}",
+      "copyFailed": "La configuración que una versión anterior de Pitrig guardó en esta placa no se convirtió, porque no se pudo guardar su copia en «Configuraciones». Motivo: {reason}"
+    },
     "firstInstall": {
       "open": "Instalar Pitrig…",
       "factoryHint": "Una placa con su firmware de fábrica recibe Pitrig por el cable USB.",
@@ -1978,6 +1983,7 @@
       "bootHint": "La placa no entró en modo de instalación. Mantén pulsado BOOT, pulsa y suelta RST y después suelta BOOT. Si el puerto cambió, vuelve a elegirlo y pulsa «Reintentar».",
       "alreadyPitrig": "Esta placa ya ejecuta Pitrig y se actualiza sola. Conéctala y actualízala en la página «Firmware».",
       "otherPort": "No hubo respuesta en este puerto, pero la conexión de Pitrig de esta placa está en su otro conector USB, así que puede que Pitrig ya funcione allí. La instalación borra todo el chip, con su dashboard, sus fuentes y sus imágenes. Para conservarlos, conecta la placa por ese conector y actualízala en la página «Firmware».",
+      "nothingAnswered": "No hubo respuesta en este puerto. Puede que la placa siga con su firmware de fábrica o que tenga Pitrig y no responda. La instalación borra todo el chip, con el dashboard, las fuentes y las imágenes que tenga, y no se guarda ninguna copia.",
       "installAnyway": "Instalar de todos modos",
       "chipMismatch": "Esta placa tiene un chip {found}, pero este firmware necesita un {expected}.",
       "revisionUnsupported": "Este {chip} es de la revisión v{revision}. Este firmware solo funciona en v{minimum} a v{maximum}.",
@@ -2199,7 +2205,7 @@
     },
     "bridgeService": {
       "theLinkClosed": "La conexión de telemetría se cerró.",
-      "portTaken": "El puerto {port} ya está en uso. Elige otro aquí y en el plugin.",
+      "portTaken": "Otro programa usa el puerto {port}, que Pitrig necesita para la telemetría de SimHub. Cierra ese programa. Pitrig vuelve a intentarlo cada pocos segundos.",
       "invalidRequest": "Solicitud al puente de telemetría no válida."
     },
     "transportSection": {
@@ -2413,6 +2419,18 @@
       "nameVersion": "{name} {version}",
       "loadingApplicationInfo": "Cargando información de la aplicación…",
       "applicationReady": "Aplicación lista"
+    },
+    "quitGuard": {
+      "install": "Se está instalando Pitrig en la placa.",
+      "installStopped": "Si lo detienes ahora y el chip ya está borrado, pero Pitrig aún no se ha escrito por completo, la placa no funcionará hasta que vuelvas a instalar Pitrig en ella.",
+      "update": "Se está actualizando la placa.",
+      "updateStopped": "Si lo detienes ahora, la actualización quedará sin terminar.",
+      "save": "Se está guardando la configuración en la placa.",
+      "saveStopped": "Si lo detienes ahora, puede que solo una parte quede en la placa. Después, vuelve a guardarla en la placa.",
+      "upload": "Se está enviando un archivo a la placa.",
+      "uploadStopped": "Si lo detienes ahora, la placa no lo recibirá.",
+      "stop": "Detener y cerrar",
+      "stay": "Quedarse"
     },
     "panelResizer": {
       "resizeThePropertyPanel": "Cambiar el tamaño del panel de propiedades",

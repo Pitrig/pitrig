@@ -18,6 +18,7 @@ import {
 import { isPluginInput, isPluginStatus, parsePluginInput, parsePluginStatus } from './plugin-status'
 
 const NEWLINE = 10
+const CARRIAGE_RETURN = 13
 const CONTROL = 64
 const RECEIVE_BUFFER_BYTES = 1 << 20
 const SEQUENCE_MODULUS = 0x1_0000_0000
@@ -150,7 +151,7 @@ function subscribeDatagram(payload: string): Buffer {
 }
 
 function hasControlLine(payload: Buffer): boolean {
-  if (payload[0] === CONTROL) return true
+  if (payload[0] === CONTROL || payload.includes(CARRIAGE_RETURN)) return true
   for (
     let index = payload.indexOf(CONTROL);
     index > 0;

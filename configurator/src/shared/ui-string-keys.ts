@@ -9,6 +9,16 @@ export type UiStringKey =
   | 'app.panelResizer.dragOrUseArrowKeys'
   | 'app.panelResizer.resizeTheLayerList'
   | 'app.panelResizer.resizeThePropertyPanel'
+  | 'app.quitGuard.install'
+  | 'app.quitGuard.installStopped'
+  | 'app.quitGuard.save'
+  | 'app.quitGuard.saveStopped'
+  | 'app.quitGuard.stay'
+  | 'app.quitGuard.stop'
+  | 'app.quitGuard.update'
+  | 'app.quitGuard.updateStopped'
+  | 'app.quitGuard.upload'
+  | 'app.quitGuard.uploadStopped'
   | 'app.workspaceRail.collapse'
   | 'app.workspaceRail.collapseTheWorkspaceRail'
   | 'app.workspaceRail.expand'
@@ -833,6 +843,7 @@ export type UiStringKey =
   | 'firmware.firstInstall.moveCable'
   | 'firmware.firstInstall.noPorts'
   | 'firmware.firstInstall.notAnswering'
+  | 'firmware.firstInstall.nothingAnswered'
   | 'firmware.firstInstall.open'
   | 'firmware.firstInstall.otherPort'
   | 'firmware.firstInstall.releaseMissing'
@@ -853,6 +864,9 @@ export type UiStringKey =
   | 'firmware.firstInstall.waitingForPitrig'
   | 'firmware.firstInstall.writeFailed'
   | 'firmware.firstInstall.writing'
+  | 'firmware.storedConversion.copyFailed'
+  | 'firmware.storedConversion.failed'
+  | 'firmware.storedConversion.notShown'
   | 'fonts.catalog.weightCount'
   | 'fonts.catalogSection.addFromGoogleFonts'
   | 'fonts.catalogSection.addedNameToTheLibrary'
@@ -2911,6 +2925,9 @@ export interface UiStringParameters {
   'firmware.firstInstall.verifyFailed': { name: string | number }
   'firmware.firstInstall.writeFailed': { offset: string | number }
   'firmware.firstInstall.writing': { name: string | number }
+  'firmware.storedConversion.copyFailed': { reason: string | number }
+  'firmware.storedConversion.failed': { backup: string | number, reason: string | number }
+  'firmware.storedConversion.notShown': { backup: string | number, reason: string | number }
   'fonts.catalog.weightCount': { count: number }
   'fonts.catalogSection.addedNameToTheLibrary': { name: string | number }
   'fonts.fontAssetService.atMostMaximumFontFamilies': { mAXIMUM_FONT_FAMILIES: string | number }

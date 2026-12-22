@@ -1,7 +1,6 @@
 import { type SerialTrafficLog } from '../../shared/serial-traffic'
 import type {
   DeviceActivity,
-  DeviceConnection,
   DeviceConfigurationResetResult,
   DeviceConfigurationApplyResult,
   DeviceConfigurationSaveResult,
@@ -26,6 +25,7 @@ import { ConnectionManager, type OpenedDevice } from './device-connection'
 import { DeviceHeartbeat } from './device-heartbeat'
 import { LinkOwner } from './link-owner'
 import { claimPortForInstall, type InstallClaim } from './install-claim'
+import type { BoardLink } from './serial/device-scan'
 import type { PortClaims } from './serial/port-leases'
 import { closePort } from './serial/serial-port-lifecycle'
 import { sentTraffic } from './serial/serial-traffic-reporter'
@@ -255,8 +255,8 @@ export class DeviceService {
     )
   }
 
-  async reconnect(connection: DeviceConnection): Promise<DeviceResult<DeviceState>> {
-    return this.stateOperation('connect', () => this.connection.reconnect(connection))
+  async reconnect(before: BoardLink): Promise<DeviceResult<DeviceState>> {
+    return this.stateOperation('connect', () => this.connection.reconnect(before))
   }
 
   async rebootAndReconnect(): Promise<DeviceResult<DeviceState>> {
@@ -273,7 +273,6 @@ export class DeviceService {
 
   private async restartAfter(write?: BoardWrite): Promise<DeviceResult<DeviceState>> {
     return this.stateOperation('restart', async () => {
-      const connection = this.getState().connection
       if (write) {
         const written = await this.owner.command(async ({ port, traffic }) => {
           await write(port, sentTraffic(traffic))
@@ -281,9 +280,10 @@ export class DeviceService {
         })
         if (!written.ok) return written
       }
+      const { connection, session } = this.getState()
       const rebooted = await this.reboot()
       if (!rebooted.ok || !connection) return rebooted
-      return this.connection.reconnect(connection)
+      return this.connection.reconnect({ connection, session })
     })
   }
 

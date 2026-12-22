@@ -1,7 +1,6 @@
 import { setTimeout as sleep } from 'node:timers/promises'
 
 import { app } from 'electron'
-import { SerialPort } from 'serialport'
 
 import {
   BOARD_INSTALL,
@@ -15,7 +14,8 @@ import { usbPortKind } from '../../shared/usb-ports'
 import type { ConfigLibraryService } from '../configs/config-library-service'
 import type { DeviceService } from '../device/device-service'
 import type { InstallClaim } from '../device/install-claim'
-import { closePort, openPort } from '../device/serial/serial-port-lifecycle'
+import { speedMatters } from '../device/serial/probe-speeds'
+import { closePort, createSerialPort, openPort } from '../device/serial/serial-port-lifecycle'
 import { backUpBoard } from '../firmware-update/board-backup'
 import { fetchReleasedArchive, MissingReleaseAsset } from '../updates/release-firmware'
 import { findExistingFirmware } from './existing-firmware'
@@ -104,8 +104,9 @@ export class FirstInstallService {
     if (look) this.report('connect', 0, t('firmware.firstInstall.checkingBoard'))
     const session = look ? await findExistingFirmware(claim, request.board, signal) : claim.session
     if (!session) {
-      if (!request.eraseConfirmed && cableMoves(claim, request.board)) {
-        throw new InstallFailure('erase_unconfirmed')
+      const otherConnector = cableMoves(claim, request.board)
+      if (!request.eraseConfirmed && (otherConnector || speedMatters(usbPortKind(claim.summary)))) {
+        throw new InstallFailure('erase_unconfirmed', otherConnector ? { otherConnector: 1 } : {})
       }
       return undefined
     }
@@ -129,12 +130,7 @@ export class FirstInstallService {
     const transport = kind === 'usb_jtag' ? 'usb_jtag' : 'bridge'
     let autoReset = !request.manualBoot
     for (let attempt = 1; ; attempt += 1) {
-      const port = new SerialPort({
-        path: claim.path,
-        baudRate: ROM_BAUD_RATE,
-        autoOpen: false,
-        lock: true
-      })
+      const port = createSerialPort(claim.path, ROM_BAUD_RATE)
       try {
         await openPort(port)
         return await flashBoard(

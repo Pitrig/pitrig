@@ -14,6 +14,7 @@ import { t } from '@shared/ui-text'
 const PLUGIN_FILE = 'Pitrig.SimHub.dll'
 const SIMHUB_EXECUTABLE = 'SimHubWPF.exe'
 const POWERSHELL_TIMEOUT_MS = 20_000
+const ELEVATED_COPY_TIMEOUT_MS = 5 * 60_000
 const SIMHUB_EXIT_WAIT_MS = 10_000
 
 interface Probe {
@@ -33,7 +34,8 @@ const PROBE_SCRIPT = [
   "$entry = $entries | Where-Object { $_.InstallLocation.TrimEnd('\\') -eq $directory } | Select-Object -First 1",
   '$plugin = if ($directory) { (Get-Item -LiteralPath (Join-Path $directory PLUGIN)).VersionInfo.FileVersion }',
   '$bundled = if (Test-Path -LiteralPath BUNDLED) { (Get-Item -LiteralPath BUNDLED).VersionInfo.FileVersion }',
-  '@{ directory = $directory; version = $entry.DisplayVersion; plugin = $plugin; bundled = $bundled; running = [bool](Get-Process -Name SimHubWPF) } | ConvertTo-Json -Compress'
+  '$found = @{ directory = $directory; version = $entry.DisplayVersion; plugin = $plugin; bundled = $bundled; running = [bool](Get-Process -Name SimHubWPF) } | ConvertTo-Json -Compress',
+  '[Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes($found))'
 ].join('\n')
 
 export function simHubSupported(): boolean {
@@ -44,7 +46,8 @@ export async function probeSimHub(): Promise<Probe> {
   const script = PROBE_SCRIPT.replaceAll('SIMHUB', quoted(SIMHUB_EXECUTABLE))
     .replaceAll('PLUGIN', quoted(PLUGIN_FILE))
     .replaceAll('BUNDLED', quoted(bundledPlugin()))
-  const parsed = JSON.parse(await powershell(script)) as Partial<Record<keyof Probe, unknown>>
+  const answer = Buffer.from(await powershell(script), 'base64').toString('utf8')
+  const parsed = JSON.parse(answer) as Partial<Record<keyof Probe, unknown>>
   return {
     ...(typeof parsed.directory === 'string' ? { directory: parsed.directory } : {}),
     ...(typeof parsed.version === 'string' ? { version: parsed.version } : {}),
@@ -89,7 +92,8 @@ export async function installPlugin(closeSimHub: boolean): Promise<InstallPlugin
     }
   } catch {
     await powershell(
-      `Start-Process -FilePath 'cmd.exe' -Verb RunAs -WindowStyle Hidden -Wait -ArgumentList '/s', '/c', ${quoted(`copy /y "${bundledPlugin()}" "${target}"`)}`
+      `Start-Process -FilePath 'cmd.exe' -Verb RunAs -WindowStyle Hidden -Wait -ArgumentList '/s', '/c', ${quoted(`copy /y "${bundledPlugin()}" "${target}"`)}`,
+      ELEVATED_COPY_TIMEOUT_MS
     ).catch(() => '')
   }
   const after = await probeSimHub()
@@ -118,28 +122,34 @@ async function stopSimHub(): Promise<boolean> {
 }
 
 function startSimHub(directory: string): void {
-  spawn(join(directory, SIMHUB_EXECUTABLE), [], {
+  const simhub = spawn(join(directory, SIMHUB_EXECUTABLE), [], {
     cwd: directory,
     detached: true,
     stdio: 'ignore'
-  }).unref()
+  })
+  simhub.on('error', (error) => console.error('[updates] SimHub could not be started', error))
+  simhub.unref()
 }
 
 function quoted(text: string): string {
   return `'${text.replaceAll("'", "''")}'`
 }
 
-function powershell(script: string): Promise<string> {
+function powershell(script: string, timeout = POWERSHELL_TIMEOUT_MS): Promise<string> {
   const encoded = Buffer.from(script, 'utf16le').toString('base64')
-  return run('powershell.exe', ['-NoProfile', '-NonInteractive', '-EncodedCommand', encoded])
+  return run(
+    'powershell.exe',
+    ['-NoProfile', '-NonInteractive', '-EncodedCommand', encoded],
+    timeout
+  )
 }
 
-function run(file: string, args: string[]): Promise<string> {
+function run(file: string, args: string[], timeout = POWERSHELL_TIMEOUT_MS): Promise<string> {
   return new Promise((resolve, reject) => {
     execFile(
       file,
       args,
-      { timeout: POWERSHELL_TIMEOUT_MS, windowsHide: true },
+      { timeout, windowsHide: true },
       (error, stdout) => (error ? reject(error) : resolve(stdout.trim()))
     )
   })

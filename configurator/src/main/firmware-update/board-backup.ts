@@ -29,6 +29,13 @@ function originalJson(texts: Partial<Record<ConfigurationDocumentId, string>>): 
   }
 }
 
+export function backupName(session: DeviceSession): string {
+  return t('firmware.boardUpdate.backupName', {
+    date: stamp(new Date()),
+    version: session.info.firmwareVersion
+  }).slice(0, MAXIMUM_CONFIGURATION_NAME)
+}
+
 export async function backUpBoard(
   library: ConfigLibraryService,
   session: DeviceSession,
@@ -42,10 +49,7 @@ export async function backUpBoard(
   )
   if (documents.length === 0) return { ok: true, value: undefined }
   onStart()
-  const name = t('firmware.boardUpdate.backupName', {
-    date: stamp(new Date()),
-    version: session.info.firmwareVersion
-  }).slice(0, MAXIMUM_CONFIGURATION_NAME)
+  const name = backupName(session)
   const original = texts ? originalJson(texts) : undefined
   const saved = original
     ? await library.save({ name, json: original }, true)

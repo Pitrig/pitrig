@@ -3,11 +3,13 @@ import {
   type DeviceConnection,
   type DeviceError,
   type DeviceResult,
+  type DeviceSession,
   type DeviceState
 } from '../../../shared/device'
 import { DeviceServiceError, failure, toDeviceError, toPortError } from '../device-errors'
 import { samePort } from './port-leases'
 import { dropsDuringRestart, serialIdentity, type PortRecord } from './port-registry'
+import { speedsAfterRestart } from './probe-speeds'
 import { planScan } from './scan-plan'
 import { closePort } from './serial-port-lifecycle'
 import type { ConnectionManager } from '../device-connection'
@@ -18,6 +20,11 @@ interface Match {
   record: PortRecord
   baudRate: number
   boardId?: string
+}
+
+export interface BoardLink {
+  connection: DeviceConnection
+  session?: DeviceSession
 }
 
 export type PortFinder = (records: readonly PortRecord[]) => PortRecord | undefined
@@ -122,12 +129,12 @@ function delay(milliseconds: number): Promise<void> {
 
 export async function reconnectToBoard(
   manager: ConnectionManager,
-  connection: DeviceConnection
+  before: BoardLink
 ): Promise<DeviceResult<DeviceState>> {
   const token = manager.startOperation()
   manager.setState({ status: 'connecting' })
   try {
-    return await attemptReconnect(manager, connection, token)
+    return await attemptReconnect(manager, before, token)
   } catch (error) {
     return failure(toDeviceError(error))
   }
@@ -135,10 +142,11 @@ export async function reconnectToBoard(
 
 async function attemptReconnect(
   manager: ConnectionManager,
-  connection: DeviceConnection,
+  { connection, session }: BoardLink,
   token: number
 ): Promise<DeviceResult<DeviceState>> {
   const wanted = serialIdentity(connection.path)
+  const speeds = speedsAfterRestart(connection, session)
   const find = async (): Promise<PortRecord | undefined> => {
     try {
       const records = await manager.refreshPortRegistry()
@@ -166,7 +174,7 @@ async function attemptReconnect(
       attempts += 1
       const connected = await manager.openWithToken(
         record.summary.id,
-        connection.baudRate,
+        speeds,
         true,
         token,
         Date.now() + RECONNECT_HOLD_MS
@@ -205,7 +213,7 @@ export async function connectWhenReady(
       manager.ensureCurrent(token)
       if (record) {
         const holdUntil = Math.min(deadline, Date.now() + RECONNECT_HOLD_MS)
-        const connected = await manager.openWithToken(record.summary.id, baudRate, true, token, holdUntil)
+        const connected = await manager.openWithToken(record.summary.id, [baudRate], true, token, holdUntil)
         if (connected.ok) return connected
         manager.ensureCurrent(token)
       }

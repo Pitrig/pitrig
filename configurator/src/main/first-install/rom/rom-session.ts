@@ -3,6 +3,7 @@ import { setTimeout as sleep } from 'node:timers/promises'
 import type { SerialPort } from 'serialport'
 
 import { InstallFailure } from '../install-failure'
+import { changePortSpeed } from '../../device/serial/serial-port-lifecycle'
 import { commandPacket, parseResponse, RomCommand, SYNC_PAYLOAD, words } from './rom-commands'
 import { encodeSlip, SlipDecoder } from './slip'
 
@@ -69,7 +70,7 @@ export class RomSession {
   async command(op: number, data: Uint8Array, options: CommandOptions = {}): Promise<RomReply> {
     const responseLength = options.responseLength ?? 0
     const deadline = Date.now() + (options.timeoutMs ?? DEFAULT_TIMEOUT_MS)
-    await this.write(encodeSlip(commandPacket(op, data, options.check ?? 0)))
+    await this.write(op, encodeSlip(commandPacket(op, data, options.check ?? 0)), deadline)
     for (;;) {
       const response = parseResponse(await this.nextFrame(op, deadline))
       if (!response || response.op !== op) continue
@@ -107,9 +108,7 @@ export class RomSession {
 
   async changeBaudRate(baudRate: number): Promise<void> {
     await this.command(RomCommand.changeBaudRate, words(baudRate, 0))
-    await new Promise<void>((resolve, reject) =>
-      this.port.update({ baudRate }, (error) => (error ? reject(error) : resolve()))
-    )
+    await changePortSpeed(this.port, baudRate)
     await this.pause(50)
     this.discard()
   }
@@ -138,15 +137,15 @@ export class RomSession {
       this.ensureActive()
       const frame = this.frames.shift()
       if (frame) return frame
-      if (this.closed) throw new RomPortClosed()
-      const remaining = deadline - Date.now()
-      if (remaining <= 0) throw new RomTimeout(op)
-      await this.waitForFrame(remaining)
+      await this.waitForChange(op, deadline)
     }
   }
 
-  private waitForFrame(milliseconds: number): Promise<void> {
-    return new Promise((resolve) => {
+  private async waitForChange(op: number, deadline: number): Promise<void> {
+    if (this.closed) throw new RomPortClosed()
+    const milliseconds = deadline - Date.now()
+    if (milliseconds <= 0) throw new RomTimeout(op)
+    await new Promise<void>((resolve) => {
       const finish = (): void => {
         clearTimeout(timer)
         this.signal.removeEventListener('abort', finish)
@@ -159,14 +158,23 @@ export class RomSession {
     })
   }
 
-  private write(data: Buffer): Promise<void> {
+  private async write(op: number, data: Buffer, deadline: number): Promise<void> {
     this.ensureActive()
-    if (this.closed) return Promise.reject(new RomPortClosed())
-    return new Promise((resolve, reject) => {
-      this.port.write(data, (error) => {
-        if (error) reject(error)
-      })
-      this.port.drain((error) => (error ? reject(error) : resolve()))
+    if (this.closed || !this.port.isOpen) throw new RomPortClosed()
+    const sending = { done: false, lost: false }
+    const settle = (error: Error | null | undefined): void => {
+      sending.done = true
+      if (error) sending.lost = true
+      this.wake?.()
+    }
+    this.port.write(data, (error) => {
+      if (error) settle(error)
     })
+    this.port.drain(settle)
+    while (!sending.done) {
+      await this.waitForChange(op, deadline)
+      this.ensureActive()
+    }
+    if (sending.lost) throw new RomPortClosed()
   }
 }

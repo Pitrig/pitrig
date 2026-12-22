@@ -31,6 +31,7 @@ import { t } from '@shared/ui-text'
 const STATUS_INTERVAL_MS = 500
 const MAXIMUM_PENDING_WRITES = 3
 const CLEAR_RETRY_MS = 250
+const START_RETRY_MS = 3_000
 const EVERY_FIELD = '*'
 
 export class TelemetryBridgeService {
@@ -44,6 +45,8 @@ export class TelemetryBridgeService {
   private simulatedUntil = Number.NEGATIVE_INFINITY
   private unsentClear: string | undefined
   private clearTimer: NodeJS.Timeout | undefined
+  private request: TelemetryBridgeStartRequest | undefined
+  private startTimer: NodeJS.Timeout | undefined
   private error: string | undefined
 
   constructor(
@@ -75,6 +78,8 @@ export class TelemetryBridgeService {
   }
 
   async start(request: TelemetryBridgeStartRequest): Promise<DeviceResult<TelemetryBridgeStatus>> {
+    clearTimeout(this.startTimer)
+    this.request = request
     if (this.listener) await this.stop()
     try {
       this.listener = await openPluginListener({
@@ -98,6 +103,7 @@ export class TelemetryBridgeService {
     } catch (error) {
       await this.stop()
       this.error = listenFailure(error, request.port).message
+      this.startAgain()
       return failure(listenFailure(error, request.port))
     }
   }
@@ -134,6 +140,7 @@ export class TelemetryBridgeService {
 
   async dispose(): Promise<void> {
     this.holdClear(undefined)
+    clearTimeout(this.startTimer)
     await this.listener?.requestNow()
     if (this.listener) await this.stop()
   }
@@ -203,6 +210,14 @@ export class TelemetryBridgeService {
     if (!this.listener) return
     this.error = error ? toDeviceError(error).message : t('protocol.bridgeService.theLinkClosed')
     void this.stop()
+    this.startAgain()
+  }
+
+  private startAgain(): void {
+    clearTimeout(this.startTimer)
+    this.startTimer = setTimeout(() => {
+      if (this.request) void this.start(this.request)
+    }, START_RETRY_MS)
   }
 
   private readonly publishSnapshot = (): void => {

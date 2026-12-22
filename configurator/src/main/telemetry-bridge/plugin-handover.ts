@@ -88,6 +88,10 @@ export class PluginHandover implements PortClaims {
     for (const waiter of [...this.waiters]) waiter()
   }
 
+  runningFields(): string | null {
+    return this.running
+  }
+
   pluginStatus(): PluginStatus | undefined {
     return this.alive() ? this.status : undefined
   }
@@ -115,7 +119,7 @@ export class PluginHandover implements PortClaims {
     if (!this.holds.delete(path)) return
     this.sequence += 1
     if (handback && this.control) {
-      const handed = this.running === null ? '' : `:${this.running}`
+      const handed = handback.fields ? `:${handback.fields}` : ''
       this.releases.set(path.toLowerCase(), {
         line: `release=${path}@${handback.baudRate}${handed}`,
         until: performance.now() + RELEASE_REPEAT_MS

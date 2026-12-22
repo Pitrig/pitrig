@@ -2,7 +2,7 @@ import './bootstrap'
 import './problem-report/watch-console'
 import './ui-language/startup-language'
 
-import { app, BrowserWindow } from 'electron'
+import { app, BrowserWindow, dialog } from 'electron'
 import { join } from 'node:path'
 
 import { createAppServices, disposeAppServices, type AppServices } from './app-services'
@@ -19,6 +19,7 @@ import {
 import { registerIpcHandlers } from './ipc/register-ipc-handlers'
 import { registerDraftKeeper } from './draft-keeper/register-draft-keeper'
 import { registerProblemReport } from './problem-report/register-problem-report'
+import { QuitGuard } from './quit-guard'
 import { registerTelemetryBridge } from './telemetry-bridge/register-telemetry-bridge'
 import { registerUiLanguage } from './ui-language/register-ui-language'
 import { offerUpdateEverything, registerUpdates } from './updates/register-updates'
@@ -43,8 +44,10 @@ const services: AppServices = createAppServices({
   onSaveProgress: (progress) => {
     broadcastSaveProgress(progress)
     usage.observeSave(progress)
-  }
+  },
+  onConversionFailed: (message) => void dialog.showMessageBox({ type: 'warning', message })
 })
+const quitGuard = new QuitGuard(() => services.deviceService.getState().activity)
 registerDraftKeeper()
 registerProblemReport(services.deviceService)
 registerUiLanguage(() => services.deviceService.whenIdle())
@@ -54,10 +57,12 @@ const CLEANUP_TIMEOUT_MS = 4000
 let quitAfterDeviceCleanup = false
 
 function createWindow(): void {
-  createAppWindow({
-    preload: join(__dirname, '../preload/index.cjs'),
-    renderer: '../renderer/index.html'
-  })
+  quitGuard.watch(
+    createAppWindow({
+      preload: join(__dirname, '../preload/index.cjs'),
+      renderer: '../renderer/index.html'
+    })
+  )
 }
 
 app.on('second-instance', (_event, argv) => {
@@ -86,6 +91,8 @@ app.on('before-quit', (event) => {
   if (quitAfterDeviceCleanup) {
     return
   }
+  const [window] = BrowserWindow.getAllWindows()
+  if (quitGuard.holds(event, window, () => app.quit())) return
   event.preventDefault()
   updates.stop()
   void Promise.race([

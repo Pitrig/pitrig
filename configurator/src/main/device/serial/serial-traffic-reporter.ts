@@ -7,7 +7,7 @@ export class SerialTrafficReporter {
   constructor(
     private readonly emit: ((log: SerialTrafficLog) => void) | undefined,
     private readonly path: string,
-    private readonly baudRate: number
+    private readonly baudRate: () => number
   ) {}
 
   get enabled(): boolean {
@@ -53,7 +53,7 @@ export class SerialTrafficReporter {
     data: string,
     encoding: SerialTrafficLog['encoding']
   ): void {
-    this.emit?.({ direction, path: this.path, baudRate: this.baudRate, data, encoding })
+    this.emit?.({ direction, path: this.path, baudRate: this.baudRate(), data, encoding })
   }
 }
 

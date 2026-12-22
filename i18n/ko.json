@@ -1909,6 +1909,11 @@
         "verify": "확인"
       }
     },
+    "storedConversion": {
+      "failed": "이전 버전의 Pitrig가 이 보드에 저장한 구성을 변환할 수 없었습니다. 원본은 “구성”에 “{backup}”(으)로 있습니다. 이유: {reason}",
+      "notShown": "이전 버전의 Pitrig가 이 보드에 저장한 구성을 변환했지만, 보드가 아직 표시하지 않습니다. 원본은 “구성”에 “{backup}”(으)로 있습니다. 이유: {reason}",
+      "copyFailed": "이전 버전의 Pitrig가 이 보드에 저장한 구성의 사본을 “구성”에 저장할 수 없어서 변환하지 않았습니다. 이유: {reason}"
+    },
     "firstInstall": {
       "open": "Pitrig 설치…",
       "factoryHint": "공장 펌웨어가 설치된 보드에는 USB 케이블로 Pitrig를 설치합니다.",
@@ -1944,6 +1949,7 @@
       "bootHint": "보드가 설치 모드로 전환되지 않았습니다. BOOT를 누른 채로 RST를 눌렀다 떼고 BOOT를 떼십시오. 포트가 바뀌었으면 다시 선택한 다음 “다시 시도”를 누르십시오.",
       "alreadyPitrig": "이 보드는 이미 Pitrig를 실행하며 스스로 업데이트합니다. 보드를 연결하고 “펌웨어” 페이지에서 업데이트하십시오.",
       "otherPort": "이 포트에서는 응답이 없었지만, 이 보드의 Pitrig 연결은 다른 USB 커넥터에 있으므로 그곳에서 이미 Pitrig가 실행 중일 수 있습니다. 설치하면 대시보드, 글꼴, 이미지와 함께 칩 전체가 지워집니다. 이를 유지하려면 그 커넥터에 케이블을 연결하고 “펌웨어” 페이지에서 보드를 업데이트하십시오.",
+      "nothingAnswered": "이 포트에서는 응답이 없었습니다. 보드에 아직 공장 펌웨어가 있거나, Pitrig가 있지만 응답하지 않는 것일 수 있습니다. 설치하면 대시보드, 글꼴, 이미지를 포함해 칩 전체가 지워지며 사본은 보관되지 않습니다.",
       "installAnyway": "그래도 설치",
       "chipMismatch": "이 보드의 칩은 {found}이지만 이 펌웨어에는 {expected}이(가) 필요합니다.",
       "revisionUnsupported": "이 {chip}의 리비전은 v{revision}입니다. 이 펌웨어는 v{minimum}~v{maximum}에서만 작동합니다.",
@@ -2163,7 +2169,7 @@
     },
     "bridgeService": {
       "theLinkClosed": "텔레메트리 연결이 닫혔습니다.",
-      "portTaken": "{port}번 포트는 이미 사용 중입니다. 여기와 플러그인에서 다른 포트를 선택하십시오.",
+      "portTaken": "다른 프로그램이 Pitrig가 SimHub 텔레메트리에 사용하는 {port}번 포트를 사용하고 있습니다. 해당 프로그램을 닫으십시오. Pitrig가 몇 초마다 다시 시도합니다.",
       "invalidRequest": "잘못된 텔레메트리 브리지 요청입니다."
     },
     "transportSection": {
@@ -2367,6 +2373,18 @@
       "nameVersion": "{name} {version}",
       "loadingApplicationInfo": "애플리케이션 정보 불러오는 중…",
       "applicationReady": "애플리케이션 준비됨"
+    },
+    "quitGuard": {
+      "install": "보드에 Pitrig를 설치하는 중입니다.",
+      "installStopped": "칩이 이미 지워지고 Pitrig가 아직 완전히 기록되지 않은 상태에서 지금 중지하면, Pitrig를 다시 설치할 때까지 보드가 작동하지 않습니다.",
+      "update": "보드를 업데이트하는 중입니다.",
+      "updateStopped": "지금 중지하면 업데이트가 완료되지 않은 상태로 남습니다.",
+      "save": "구성을 보드에 저장하는 중입니다.",
+      "saveStopped": "지금 중지하면 구성의 일부만 보드에 있을 수 있습니다. 나중에 보드에 다시 저장하십시오.",
+      "upload": "파일을 보드에 업로드하는 중입니다.",
+      "uploadStopped": "지금 중지하면 보드가 파일을 받지 못합니다.",
+      "stop": "중지하고 닫기",
+      "stay": "계속 열어 두기"
     },
     "panelResizer": {
       "resizeThePropertyPanel": "속성 패널 크기 조정",

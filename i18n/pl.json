@@ -1960,6 +1960,11 @@
         "verify": "Sprawdzenie"
       }
     },
+    "storedConversion": {
+      "failed": "Nie udało się przekonwertować konfiguracji, którą na tej płytce zapisała wcześniejsza wersja Pitrig. Oryginał jest na stronie Konfiguracje jako „{backup}”. Przyczyna: {reason}",
+      "notShown": "Konfiguracja, którą na tej płytce zapisała wcześniejsza wersja Pitrig, została przekonwertowana, ale płytka jeszcze jej nie pokazuje. Oryginał jest na stronie Konfiguracje jako „{backup}”. Przyczyna: {reason}",
+      "copyFailed": "Konfiguracja, którą na tej płytce zapisała wcześniejsza wersja Pitrig, nie została przekonwertowana, bo nie udało się zapisać jej kopii na stronie Konfiguracje. Przyczyna: {reason}"
+    },
     "firstInstall": {
       "open": "Zainstaluj Pitrig…",
       "factoryHint": "Płytka z fabrycznym firmware otrzymuje Pitrig przez kabel USB.",
@@ -1995,6 +2000,7 @@
       "bootHint": "Płytka nie weszła w tryb instalacji. Przytrzymaj BOOT, naciśnij i puść RST, a potem puść BOOT. Jeśli port się zmienił, wybierz go ponownie i naciśnij „Spróbuj ponownie”.",
       "alreadyPitrig": "Na tej płytce działa już Pitrig, który aktualizuje się sam. Podłącz ją i zaktualizuj na stronie Firmware.",
       "otherPort": "Na tym porcie nic nie odpowiedziało, ale połączenie Pitrig tej płytki jest na jej drugim złączu USB, więc Pitrig może już tam działać. Instalacja wymazuje cały układ wraz z dashboardem, czcionkami i obrazami. Aby je zachować, podłącz tamto złącze i zaktualizuj płytkę na stronie Firmware.",
+      "nothingAnswered": "Na tym porcie nic nie odpowiedziało. Na płytce może nadal działać fabryczny firmware albo Pitrig, który nie odpowiada. Instalacja wymazuje cały układ wraz z dashboardem, czcionkami i obrazami, jeśli tam są, a ich kopia nie jest zapisywana.",
       "installAnyway": "Zainstaluj mimo to",
       "chipMismatch": "Ta płytka ma układ {found}, a ten firmware wymaga {expected}.",
       "revisionUnsupported": "Ten {chip} ma rewizję v{revision}. Ten firmware działa tylko na v{minimum}–v{maximum}.",
@@ -2217,7 +2223,7 @@
     },
     "bridgeService": {
       "theLinkClosed": "Połączenie telemetrii zostało zamknięte.",
-      "portTaken": "Port {port} jest już zajęty. Wybierz inny tutaj i we wtyczce.",
+      "portTaken": "Inny program używa portu {port}, którego Pitrig potrzebuje do telemetrii z SimHub. Zamknij ten program. Pitrig ponawia próbę co kilka sekund.",
       "invalidRequest": "Nieprawidłowe żądanie mostu telemetrii."
     },
     "transportSection": {
@@ -2436,6 +2442,18 @@
       "nameVersion": "{name} {version}",
       "loadingApplicationInfo": "Wczytywanie informacji o aplikacji…",
       "applicationReady": "Aplikacja gotowa"
+    },
+    "quitGuard": {
+      "install": "Trwa instalacja Pitrig na płytce.",
+      "installStopped": "Jeśli zatrzymasz ją teraz, a układ jest już wymazany i Pitrig nie jest jeszcze w całości zapisany, płytka nie będzie działać, dopóki nie zainstalujesz na niej Pitrig ponownie.",
+      "update": "Trwa aktualizacja płytki.",
+      "updateStopped": "Jeśli zatrzymasz ją teraz, aktualizacja pozostanie niedokończona.",
+      "save": "Trwa zapisywanie konfiguracji na płytce.",
+      "saveStopped": "Jeśli zatrzymasz je teraz, na płytce może być tylko część konfiguracji. Zapisz ją potem na płytce jeszcze raz.",
+      "upload": "Trwa przesyłanie pliku na płytkę.",
+      "uploadStopped": "Jeśli zatrzymasz je teraz, płytka go nie otrzyma.",
+      "stop": "Zatrzymaj i zamknij",
+      "stay": "Zostań"
     },
     "panelResizer": {
       "resizeThePropertyPanel": "Zmień rozmiar panelu właściwości",

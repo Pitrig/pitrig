@@ -36,6 +36,7 @@ interface AppServiceBroadcasts {
   onFontLibraryChanged?: (snapshot: FontLibrarySnapshot) => void
   onImageLibraryChanged?: (snapshot: ImageLibrarySnapshot) => void
   onSerialTraffic?: (log: SerialTrafficLog) => void
+  onConversionFailed?: (message: string) => void
 }
 
 export interface AppServices {
@@ -65,7 +66,12 @@ export function createAppServices(broadcasts: AppServiceBroadcasts): AppServices
     join(userData, 'configurations'),
     recentConfigurations
   )
-  const storedConversion = new StoredDocumentConversion(() => deviceService, configLibraryService)
+  const storedConversion = new StoredDocumentConversion({
+    device: () => deviceService,
+    images: () => imageLibraryService,
+    configs: configLibraryService,
+    onFailed: (message) => broadcasts.onConversionFailed?.(message)
+  })
   const deviceService = new DeviceService((state) => {
     broadcasts.onDeviceState(state)
     storedConversion.observe(state)
@@ -75,10 +81,7 @@ export function createAppServices(broadcasts: AppServiceBroadcasts): AppServices
     new LegacyImageCache(join(userData, 'preview-assets')),
     (snapshot) => broadcasts.onImageLibraryChanged?.(snapshot)
   )
-  const fontLibraryService = new FontLibraryService(
-    join(userData, 'font-library'),
-    join(userData, 'preview-assets', 'fonts')
-  )
+  const fontLibraryService = new FontLibraryService(join(userData, 'font-library'))
   const fontCatalogService = new FontCatalogService(join(userData, 'font-catalog-cache'))
   const fontsChanged = (): void => {
     void fontLibraryService

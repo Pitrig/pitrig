@@ -390,7 +390,8 @@ That last one is the whole reason the document is separate: the link is selected
 once at startup, so a transport written without a restart would be a setting
 that is stored and not in force, and the firmware says so by answering
 `reboot_required=1` for that document alone. A changed speed also means the
-board comes back at the new one, which is the case the reconnect can fail on.
+board comes back at the new one, so on a UART link the reconnect asks at the
+stored speed, the old one and the board's own in turn.
 A protocol that names no speed is compared and written with the board's own, as
 under [Sparse authoring format](#sparse-authoring-format), so it costs no write
 and no restart on a board already at that speed.

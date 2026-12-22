@@ -106,6 +106,7 @@
 
   pitrig_failed:
   MessageBox MB_OK|MB_ICONEXCLAMATION "The Pitrig plugin could not be added to SimHub. To add it by hand, close SimHub and copy $0 next to $1\SimHubWPF.exe." /SD IDOK
+  StrCmp $8 "aside" pitrig_done
 
   pitrig_restart:
   StrCmp $8 "aside" 0 +3
