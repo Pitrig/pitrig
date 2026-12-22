@@ -27,7 +27,7 @@ namespace Pitrig.SimHub
             var named = !string.IsNullOrEmpty(status?.CarId);
             var known = named ? now : knownAt;
             var car = named ? status.CarId : now - known < GoneMs ? Car : null;
-            var live = playing && !data.GamePaused && !data.GameInMenu && !data.GameReplay && !data.Spectating;
+            var live = playing && !data.GamePaused && !data.GameInMenu && !data.GameReplay && !status.Spectating;
             return new KnobMoment
             {
                 knownAt = known,
