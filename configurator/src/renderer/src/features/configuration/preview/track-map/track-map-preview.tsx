@@ -5,7 +5,7 @@ import { completePlacement } from '../../dashboard-editor'
 import { type Placement, markupId } from '../canvas-geometry'
 import { WidgetFrameShape } from '../widgets/frame-shape'
 import { cornerReserve } from '@shared/widget-box'
-import { contentArea, paintedColor } from '../preview-geometry-paint'
+import { contentArea, laidOver, paintedColor } from '../preview-geometry-paint'
 import type { PreviewStyle, PreviewValues } from '../values/preview-values'
 import { type MapPoint, type MapProjection, type TrackMark, carPoint, dotCenter, finishWidth, mapMargin, pitLaneWidth, projectOutline, sectorMarkWidth, trackMark } from './track-map-geometry'
 import { carsByPosition, followMagnify, followProjection } from './track-map-follow'
@@ -238,7 +238,7 @@ export function TrackMapPreview({
 
   if (!placement || !inner) return null
   const drawsMap = inner.width >= MINIMUM_MAP_SIDE_PX && inner.height >= MINIMUM_MAP_SIDE_PX
-  const background = paintedColor(configuration.background_color) ?? behind
+  const background = laidOver(style.backgroundColor, behind)
   return (
     <g>
       <WidgetFrameShape placement={placement} configuration={configuration} style={style} />

@@ -1,4 +1,4 @@
-import { cssColor } from '@shared/color-alpha'
+import { opaqueColor } from '@shared/color-alpha'
 import { useMemo } from 'react'
 import { layersOf, layersOnScreen, screensOf, type WidgetSurface } from '@shared/configuration-access'
 import { type DeviceConfiguration } from '@shared/device'
@@ -35,7 +35,7 @@ export function useCanvasSurface(
     const layer = layerIndex === undefined ? undefined : layersOf(configuration)[layerIndex]
     if (!layer) {
       const screen = screens[screenIndex]
-      const background = cssColor(screen?.background_color ?? SCREEN_BACKGROUND) as string
+      const background = opaqueColor(screen?.background_color ?? SCREEN_BACKGROUND)
       return {
         surface: screen,
         background,
@@ -46,7 +46,7 @@ export function useCanvasSurface(
     const entries = layer.screens ?? []
     const entry = entries.find((candidate) => !candidate.x && !candidate.y) ?? entries[0]
     const screen = screens.find((candidate) => candidate.id === entry?.screen)
-    const background = cssColor(screen?.background_color ?? SCREEN_BACKGROUND) as string
+    const background = opaqueColor(screen?.background_color ?? SCREEN_BACKGROUND)
     const origin = { x: -(entry?.x ?? 0), y: -(entry?.y ?? 0) }
     return {
       surface: layer,

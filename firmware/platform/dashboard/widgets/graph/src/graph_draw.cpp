@@ -36,7 +36,8 @@ void on_draw(lv_event_t* const event) {
   if (!lv_area_intersect(&area, &layer._clip_area, &plot->coords)) {
     return;
   }
-  const std::uint32_t background = frame::background_under(state.background_color, state.container);
+  const std::uint32_t background =
+      frame::background_under(state.painter.background_color(), state.container);
   if (!raster::supports(layer.color_format)) {
     fill_plain(layer, background, plot, layer.opa);
     return;

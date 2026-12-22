@@ -504,10 +504,10 @@ the table cannot state.
   lap, changes between the track and the pit lane or returns after a 250 ms pause
   is placed at once. Dots sit to a quarter of a pixel. The cars are redrawn at
   most once per `refresh_ms`, 25 ms by default. A styling rule's `color` repaints
-  the whole track. The map is painted
-  opaque in `background_color`, or the colour behind it, inside the corner
-  reserve a rounded frame needs, so a gradient or a rule's background shows only
-  around it; a map area under 16 pixels draws nothing.
+  the whole track. The map, like a graph's plot, is painted opaque in the
+  widget's background, as its rules and ramp leave it and laid over the colour
+  behind it, inside the corner reserve a rounded frame needs, so a gradient
+  shows only around it; a map area under 16 pixels draws nothing.
   `view: follow` keeps the player's dot in the middle and draws the track
   `follow_zoom_percent` closer than the whole-track fit, the line and the dots
   at their own size; a `source` speed pulls it out by up to `zoom_out_percent`
@@ -751,7 +751,8 @@ carries the ramp with the minimum. A background
 gradient needs a background to run over, so it is drawn only while the
 background has a colour, authored or from a rule, and a rule or a ramp that repaints the background or a bar's
 fill replaces the near colour while the authored gradient stays. An arc's
-gradient is a bitmap the size of its ring, prepared in external RAM when the
-dashboard is applied: a rule or a ramp that recolours the fill paints it flat
-until the authored colour returns, a needle ignores it, and a ring with a radius
-of its own must not be wider than the display.
+gradient is a bitmap the size of its ring, larger by half when one of its
+colours is see-through, prepared in external RAM when the dashboard is applied:
+a rule or a ramp that recolours the fill paints it flat until the authored
+colour returns, a needle ignores it, and a ring with a radius of its own must
+not be wider than the display.

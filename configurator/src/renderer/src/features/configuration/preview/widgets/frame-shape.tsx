@@ -5,8 +5,13 @@ import { type ResolvedStyle } from '@shared/widget-style'
 import { type Placement, markupId } from '../canvas-geometry'
 import { DEFAULT_BORDER_COLOR } from '../preview-theme'
 import type { FramedWidgetConfiguration } from '@shared/configuration-access'
-import { backgroundRect, cornerRadii, gradientPaint, squareFill } from '../preview-geometry-paint'
-import { normalizeColor } from '../values/preview-values'
+import {
+  backgroundRect,
+  cornerRadii,
+  gradientPaint,
+  paintedColor,
+  squareFill
+} from '../preview-geometry-paint'
 
 function GradientDefinition({
   id,
@@ -71,17 +76,17 @@ export function WidgetFrameShape({
   const borderWidth = configuration.border?.width_px ?? 0
   const corner = radius ?? configuration.border?.radius_px ?? 0
   const fillCorner = squareFill(configuration) ? 0 : corner
-  const background = normalizeColor(style.backgroundColor) ?? 'transparent'
+  const background = paintedColor(style.backgroundColor)
   const box = backgroundRect(
     placement,
     borderWidth,
     fillCorner,
     configuration.background_inset_px ?? 0
   )
-  const fill = gradientPaint(gradientId, background, configuration.background_grad_color)
+  const fill = gradientPaint(gradientId, background ?? 'none', configuration.background_grad_color)
   return (
     <>
-      {fill.definition ? (
+      {background && fill.definition ? (
         <GradientDefinition
           id={gradientId}
           from={background}
@@ -89,7 +94,7 @@ export function WidgetFrameShape({
           direction={configuration.background_grad_dir}
         />
       ) : null}
-      {background !== 'transparent' ? (
+      {background ? (
         <rect
           {...box}
           {...cornerRadii(box.rx, box.width, box.height)}

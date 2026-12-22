@@ -1,17 +1,17 @@
-import { cssColor } from '@shared/color-alpha'
+import { colorAlpha, cssColor } from '@shared/color-alpha'
 import { useId } from 'react'
-import { type ArcWidgetConfiguration, type BarWidgetConfiguration, type GraphWidgetConfiguration, type RgbColor, WIDGET_DEFAULTS } from '@shared/configuration-schema'
+import { type ArcWidgetConfiguration, type BarWidgetConfiguration, type GraphWidgetConfiguration, WIDGET_DEFAULTS } from '@shared/configuration-schema'
 import { rangeFraction } from '@shared/telemetry-value'
 import { completePlacement } from '../../dashboard-editor'
 import { arcPath, needlePoints, ringGeometry, sectorStart } from './arc-geometry'
-import { markupId } from '../canvas-geometry'
+import { type Placement, markupId } from '../canvas-geometry'
 import { DEFAULT_FILL_COLOR } from '../preview-theme'
 import { type PreviewStyle, type PreviewValues, normalizeColor } from '../values/preview-values'
 import { TrackGradientDefinition, WidgetFrameShape } from './frame-shape'
-import { contentArea, cornerRadii, gradientPaint, paintedColor, squareFill, visibleColor } from '../preview-geometry-paint'
-import { graphPlotReserve } from '@shared/widget-box'
+import { authoredColor, contentArea, cornerRadii, gradientPaint, laidOver, paintedColor, squareFill } from '../preview-geometry-paint'
+import { cornerReserve, graphPlotReserve } from '@shared/widget-box'
 import { deviceFloat } from '@shared/contract-number'
-import { gradientArcSegments } from './arc-gradient'
+import { type GradientArcSegment, gradientArcSegments } from './arc-gradient'
 
 export function BarPreview({
   configuration,
@@ -77,6 +77,41 @@ export function BarPreview({
   )
 }
 
+function greyLevel(level: number): string {
+  return `rgb(${level}, ${level}, ${level})`
+}
+
+function GradientRing({
+  id,
+  placement,
+  thickness,
+  segments
+}: {
+  id: string
+  placement: Placement
+  thickness: number
+  segments: readonly GradientArcSegment[]
+}): React.JSX.Element {
+  const seeThrough = segments.some(({ color }) => colorAlpha(color) !== 255)
+  const masked = seeThrough ? { strokeWidth: thickness + 2, mask: `url(#${id})` } : {}
+  return (
+    <g fill="none" strokeWidth={thickness}>
+      {seeThrough ? (
+        <mask id={id} maskUnits="userSpaceOnUse" {...placement}>
+          {segments.map(({ d, color }, index) => (
+            <path key={index} d={d} stroke={greyLevel(colorAlpha(color))} />
+          ))}
+        </mask>
+      ) : null}
+      <g {...masked}>
+        {segments.map(({ d, color }, index) => (
+          <path key={index} d={d} stroke={`#${color.slice(-6)}`} />
+        ))}
+      </g>
+    </g>
+  )
+}
+
 export function ArcPreview({
   configuration,
   values,
@@ -104,7 +139,7 @@ export function ArcPreview({
   const pointer = needlePoints(centerX, centerY, radius, inverted ? fillStart : start + swept)
   const authoredFill = configuration.fill_color ?? DEFAULT_FILL_COLOR
   const fillColor = style.color ?? authoredFill
-  const rampEnd = visibleColor(configuration.fill_grad_color)
+  const rampEnd = authoredColor(configuration.fill_grad_color)
   const gradient = !needle && rampEnd !== undefined && fillColor === authoredFill
 
   return (
@@ -130,11 +165,12 @@ export function ArcPreview({
             strokeLinecap="round"
           />
         ) : swept > 0 && gradient ? (
-          <g fill="none" strokeWidth={thickness}>
-            {gradientArcSegments({ centerX, centerY, radius, sectorStart: start, sectorDegrees: sector, fillStart, sweptDegrees: swept, inverted, from: authoredFill, via: visibleColor(configuration.fill_grad_mid_color) as RgbColor | undefined, to: rampEnd as RgbColor }).map((segment, index) => (
-              <path key={index} d={segment.d} stroke={cssColor(segment.color)} />
-            ))}
-          </g>
+          <GradientRing
+            id={`${clipId}-ring`}
+            placement={placement}
+            thickness={thickness}
+            segments={gradientArcSegments({ centerX, centerY, radius, sectorStart: start, sectorDegrees: sector, fillStart, sweptDegrees: swept, inverted, from: authoredFill, via: authoredColor(configuration.fill_grad_mid_color), to: rampEnd })}
+          />
         ) : swept > 0 ? (
           <path
             d={arcPath(centerX, centerY, radius, fillStart, swept)}
@@ -150,16 +186,19 @@ export function ArcPreview({
 
 export function GraphPreview({
   configuration,
-  style
+  style,
+  behind
 }: {
   configuration: GraphWidgetConfiguration
   style: PreviewStyle
+  behind: string
 }): React.JSX.Element | null {
   const placement = completePlacement(configuration.placement)
   if (!placement) return null
   const width = configuration.line_width_px ?? WIDGET_DEFAULTS.graph.line_width_px
   const border = configuration.border?.width_px ?? 0
   const reserve = graphPlotReserve(configuration)
+  const corner = cornerReserve(configuration.border?.radius_px ?? 0, border)
   const content = contentArea(placement, border, configuration.padding)
   const plot = {
     x: content.x + reserve,
@@ -177,6 +216,13 @@ export function GraphPreview({
   return (
     <g>
       <WidgetFrameShape placement={placement} configuration={configuration} style={style} />
+      <rect
+        x={plot.x}
+        y={content.y + corner}
+        width={plot.width}
+        height={Math.max(0, content.height - 2 * corner)}
+        fill={laidOver(style.backgroundColor, behind)}
+      />
       {traces.map((color, index) => {
         const y = plot.y + (plot.height * (index + 1)) / (traces.length + 1)
         return (

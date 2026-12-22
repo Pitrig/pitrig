@@ -131,7 +131,6 @@ bool Collection::build(State& state, const Layout& layout, const Config& config,
   state.focus = {};
   state.magnify = state.style.zoom;
   state.override_rgb = configuration::kTransparentColor;
-  state.background_color = config.frame.background_color;
   const std::int32_t reserve =
       corner_reserve(config.frame.border.radius_px, config.frame.border.width_px);
   const InnerBox inner = inner_box(config.frame, bounds, reserve);
@@ -211,7 +210,7 @@ void Collection::render_state(State& state) {
 void Collection::refresh_outline(State& state) {
   const std::uint32_t generation = state.service != nullptr ? state.service->generation() : 0;
   const std::uint32_t background =
-      frame::background_under(state.background_color, state.container);
+      frame::background_under(state.painter.background_color(), state.container);
   const bool recoloured = background != state.background_rgb &&
                           lv_tick_get() - state.refreshed_at >= state.style.refresh_ms;
   if (generation == state.generation && !recoloured && !state.outline_dirty) {

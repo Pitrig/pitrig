@@ -1,3 +1,4 @@
+import { cssColor } from '@shared/color-alpha'
 import { arrayOf } from '@shared/configuration-access'
 import { type TableColumn, type TableWidgetConfiguration } from '@shared/configuration-schema'
 import { previewFontFamily } from '@/features/font-library/font-face-store'
@@ -80,7 +81,7 @@ export function TablePreview({ configuration, values, style }: { configuration: 
               const left = inner.x + (column.x_px ?? 0)
               const width = column.width_px ?? 40
               const place = anchor(column.alignment)
-              const color = stateColor(column, cells) ?? (player && !column.class_fill ? paintedColor(configuration.player_text_color) : undefined) ?? paintedColor(column.color) ?? '#FFFFFF'
+              const color = stateColor(column, cells) ?? (player && !column.class_fill ? paintedColor(configuration.player_text_color) : undefined) ?? cssColor(column.color ?? '#FFFFFF')
               return (
                 <g key={columnIndex}>
                   {column.class_fill && byClass ? <rect x={left} y={top} width={width} height={height} rx={FILL_RADIUS} fill={byClass} /> : null}

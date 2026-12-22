@@ -1,6 +1,6 @@
-import { colorAlpha } from '@shared/color-alpha'
-import type { FillCorners, WidgetInsets } from '@shared/configuration-schema'
-import { normalizeColor } from './values/preview-values'
+import { colorAlpha, cssColor, isSetColor, opaqueColor } from '@shared/color-alpha'
+import { blendColor } from '@shared/color-ramp'
+import type { FillCorners, RgbColor, WidgetInsets } from '@shared/configuration-schema'
 import type { Placement } from './canvas-geometry'
 
 export function squareFill(configuration: {
@@ -54,13 +54,19 @@ export function backgroundRect(
   }
 }
 
-export function paintedColor(color: string | undefined): string | undefined {
-  const normalized = normalizeColor(color)
-  return normalized === undefined || normalized === 'transparent' ? undefined : normalized
+export function authoredColor<Color extends string>(color: Color | undefined): Color | undefined {
+  return isSetColor(color) ? color : undefined
 }
 
-export function visibleColor(color: string | undefined): string | undefined {
-  return color === undefined || colorAlpha(color) === 0 ? undefined : color
+export function paintedColor(color: string | undefined): string | undefined {
+  return cssColor(authoredColor(color))
+}
+
+export function laidOver(color: string | undefined, behind: string): string {
+  if (!isSetColor(color)) return behind
+  const opaque = opaqueColor(color)
+  const alpha = colorAlpha(color)
+  return alpha === 255 ? opaque : (blendColor(behind as RgbColor, opaque, alpha / 255) ?? behind)
 }
 
 export function gradientPaint(
@@ -68,7 +74,6 @@ export function gradientPaint(
   color: string,
   gradientColor: string | undefined
 ): { paint: string; definition: boolean } {
-  const far = normalizeColor(gradientColor)
-  const gradient = far !== undefined && far !== 'transparent' && color !== 'transparent'
+  const gradient = isSetColor(gradientColor)
   return { paint: gradient ? `url(#${id})` : color, definition: gradient }
 }

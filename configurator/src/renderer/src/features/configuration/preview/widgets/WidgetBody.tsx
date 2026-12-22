@@ -6,19 +6,23 @@ import { completePlacement } from '../../dashboard-editor'
 import { ArcPreview, BarPreview, GraphPreview } from './gauge-previews'
 import { IndicatorPreview } from './indicator-preview'
 import { ImagePreview } from './ImagePreview'
-import { cornerRadii, squareFill } from '../preview-geometry-paint'
+import { cornerRadii, laidOver, squareFill } from '../preview-geometry-paint'
 import { type PreviewValues, authoredStyleOf } from '../values/preview-values'
 import { TextWidgetPreview } from './TextPreview'
 import { TablePreview } from './table-preview'
 import { TrackMapPreview } from '../track-map/track-map-preview'
 import { CaptionPreview, ShapePreview } from './widget-previews'
 
+function paintsBehindChildren(widget: WidgetConfiguration): boolean {
+  return widget.type !== 'slot' && (widget.background_inset_px ?? 0) === 0
+}
+
 export const WidgetBody = memo(function WidgetBody({
   configuration,
   values,
   clipId,
   behind,
-  ancestors
+  ancestors = []
 }: {
   configuration: WidgetConfiguration
   values: PreviewValues
@@ -30,7 +34,18 @@ export const WidgetBody = memo(function WidgetBody({
   const clipCorner = squareFill(configuration) ? (configuration.border?.radius_px ?? 0) : 0
   const style = values.styleFor(configuration, authoredStyleOf(configuration))
   if (!style.visible) return null
-  if (ancestors?.some((ancestor) => !values.styleFor(ancestor, authoredStyleOf(ancestor)).visible)) return null
+  const around = ancestors.map((widget) => ({
+    widget,
+    style: values.styleFor(widget, authoredStyleOf(widget))
+  }))
+  if (around.some((ancestor) => !ancestor.style.visible)) return null
+  const behindWidget = around.reduce(
+    (color, ancestor) =>
+      paintsBehindChildren(ancestor.widget)
+        ? laidOver(ancestor.style.backgroundColor, color)
+        : color,
+    behind
+  )
   const captioned = configuration.type !== 'slot'
   return (
     <>
@@ -47,11 +62,11 @@ export const WidgetBody = memo(function WidgetBody({
         ) : configuration.type === 'indicator' ? (
           <IndicatorPreview configuration={configuration} values={values} style={style} />
         ) : configuration.type === 'graph' ? (
-          <GraphPreview configuration={configuration} style={style} />
+          <GraphPreview configuration={configuration} style={style} behind={behindWidget} />
         ) : configuration.type === 'image' ? (
           <ImagePreview configuration={configuration} values={values} style={style} />
         ) : configuration.type === 'track_map' ? (
-          <TrackMapPreview configuration={configuration} values={values} style={style} behind={behind} />
+          <TrackMapPreview configuration={configuration} values={values} style={style} behind={behindWidget} />
         ) : configuration.type === 'table' ? (
           <TablePreview configuration={configuration} values={values} style={style} />
         ) : configuration.type === 'shape' ? (
@@ -65,7 +80,7 @@ export const WidgetBody = memo(function WidgetBody({
           configuration={configuration}
           values={values}
           style={style}
-          behind={behind}
+          behind={behindWidget}
         />
       ) : null}
     </>

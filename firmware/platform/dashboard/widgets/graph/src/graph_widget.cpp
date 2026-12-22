@@ -108,7 +108,6 @@ bool Collection::build(State& state, const Layout& layout, const Config& config,
   state.line_width_px = config.line_width_px;
   state.line_inset = plot::line_reserve(config.line_width_px);
   state.override_rgb = configuration::kTransparentColor;
-  state.background_color = config.frame.background_color;
   state.last_sample_tick = lv_tick_get();
   state.stored = 0;
   state.newest = 0;

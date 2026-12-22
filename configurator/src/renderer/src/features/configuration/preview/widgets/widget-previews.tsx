@@ -3,10 +3,11 @@ import { type ShapeWidgetConfiguration } from '@shared/configuration-schema'
 import { transformedBody } from '@shared/value-format'
 import { useFontFaceStore } from '@/features/font-library/font-face-store'
 import { completePlacement } from '../../dashboard-editor'
+import { laidOver } from '../preview-geometry-paint'
 import { WidgetFrameShape } from './frame-shape'
 import { DEFAULT_TEXT_COLOR } from '../preview-theme'
 import type { FramedWidgetConfiguration } from '@shared/configuration-access'
-import { DEFAULT_CAPTION_FONT_SIZE_PX, type PreviewStyle, type PreviewValues, captionGeometry, fontMetrics, normalizeColor, resolvedFont } from '../values/preview-values'
+import { DEFAULT_CAPTION_FONT_SIZE_PX, type PreviewStyle, type PreviewValues, captionGeometry, fontMetrics, resolvedFont } from '../values/preview-values'
 
 export function CaptionPreview({
   configuration,
@@ -27,10 +28,8 @@ export function CaptionPreview({
   const font = resolvedFont(configuration.title?.font, DEFAULT_CAPTION_FONT_SIZE_PX, loadedFamilies)
   const metrics = fontMetrics(title, font)
   const borderWidth = configuration.border?.width_px ?? 0
-  const background = normalizeColor(style.backgroundColor)
   const inset = configuration.background_inset_px ?? 0
-  const paintsContainer = background !== undefined && background !== 'transparent' && inset === 0
-  const maskFill = paintsContainer ? background : behind
+  const maskFill = inset === 0 ? laidOver(style.backgroundColor, behind) : behind
   const geometry = captionGeometry(
     placement,
     {

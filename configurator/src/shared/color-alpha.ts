@@ -47,6 +47,10 @@ export function cssColor(value: string | undefined): string | undefined {
   return `rgba(${parsed.r}, ${parsed.g}, ${parsed.b}, ${Math.round((parsed.a / 255) * 1000) / 1000})`
 }
 
+export function opaqueColor(value: string): RgbColor {
+  return `#${value.slice(-6)}`
+}
+
 export function colorAlpha(value: string | undefined): number {
   return parseColor(value)?.a ?? 255
 }

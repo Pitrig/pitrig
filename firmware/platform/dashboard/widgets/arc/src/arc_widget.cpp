@@ -69,9 +69,10 @@ void apply_indicator_color(void* const context, const std::uint32_t rgb) {
   auto& state = *static_cast<State*>(context);
   if (state.gradient != nullptr) {
     lv_obj_set_style_arc_color(state.arc, lv_color_hex(rgb), LV_PART_INDICATOR);
-    lv_obj_set_style_arc_opa(state.arc, configuration::color_alpha(rgb), LV_PART_INDICATOR);
-    lv_obj_set_style_arc_image_src(state.arc, rgb == state.fill_rgb ? state.gradient : nullptr,
-                                   LV_PART_INDICATOR);
+    const bool ramped = rgb == state.fill_rgb;
+    const lv_opa_t opa = ramped ? std::uint8_t{LV_OPA_COVER} : configuration::color_alpha(rgb);
+    lv_obj_set_style_arc_opa(state.arc, opa, LV_PART_INDICATOR);
+    lv_obj_set_style_arc_image_src(state.arc, ramped ? state.gradient : nullptr, LV_PART_INDICATOR);
     return;
   }
   const std::uint32_t drawn = state.indicator_rgb;
@@ -102,6 +103,7 @@ void apply_indicator_color(void* const context, const std::uint32_t rgb) {
     return false;
   }
   lv_obj_add_event_cb(state.arc, &release_draw_buffer, LV_EVENT_DELETE, state.gradient);
+  lv_obj_set_style_arc_opa(state.arc, LV_OPA_COVER, LV_PART_INDICATOR);
   lv_obj_set_style_arc_image_src(state.arc, state.gradient, LV_PART_INDICATOR);
   return true;
 }

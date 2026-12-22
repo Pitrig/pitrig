@@ -89,6 +89,7 @@ class Painter {
   void follow(std::uintptr_t from, std::uintptr_t to, std::size_t size);
   void paint_caption_mask(lv_layer_t* layer) const;
   [[nodiscard]] lv_obj_t* caption_object() const { return box_.caption; }
+  [[nodiscard]] std::uint32_t background_color() const { return applied_style_.background_color; }
 
  private:
   [[nodiscard]] std::span<const configuration::WidgetCondition> conditions() const;

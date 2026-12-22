@@ -114,20 +114,43 @@ struct Anchor {
   return true;
 }
 
+lv_color_t blended(const lv_color_t color, const lv_opa_t opa, const lv_color_t behind) {
+  if constexpr (LV_COLOR_DEPTH == 16) {
+    const std::uint16_t pixel =
+        lv_color_16_16_mix(lv_color_to_u16(color), lv_color_to_u16(behind), opa);
+    return lv_color_make((pixel >> 8U) & 0xF8U, (pixel >> 3U) & 0xFCU, (pixel << 3U) & 0xF8U);
+  } else {
+    return lv_color_mix(color, behind, opa);
+  }
+}
+
+lv_opa_t background_opacity(const lv_obj_t* const object) {
+  const lv_opa_t opa = lv_obj_get_style_bg_opa(object, LV_PART_MAIN);
+  return lv_obj_get_style_bg_grad_dir(object, LV_PART_MAIN) == LV_GRAD_DIR_NONE
+             ? opa
+             : std::min(opa, lv_obj_get_style_bg_main_opa(object, LV_PART_MAIN));
+}
+
+lv_color_t over_parents(const lv_color_t color, const lv_opa_t opa, const lv_obj_t* const object) {
+  if (opa >= LV_OPA_MAX) {
+    return color;
+  }
+  const lv_obj_t* const parent = lv_obj_get_parent(object);
+  if (parent == nullptr) {
+    const lv_obj_t* const screen = lv_display_get_screen_active(lv_obj_get_display(object));
+    return blended(color, opa, lv_obj_get_style_bg_color(screen, LV_PART_MAIN));
+  }
+  const lv_color_t behind = over_parents(lv_obj_get_style_bg_color(parent, LV_PART_MAIN),
+                                         background_opacity(parent), parent);
+  return blended(color, opa, behind);
+}
+
 }
 
 std::uint32_t background_under(const std::uint32_t own, const lv_obj_t* const container) {
-  if (configuration::color_alpha(own) != 0) {
-    return own;
-  }
-  const lv_obj_t* behind = lv_obj_get_parent(container);
-  while (behind != nullptr && lv_obj_get_style_bg_opa(behind, LV_PART_MAIN) == LV_OPA_TRANSP) {
-    behind = lv_obj_get_parent(behind);
-  }
-  if (behind == nullptr) {
-    behind = lv_display_get_screen_active(lv_obj_get_display(container));
-  }
-  return lv_color_to_u32(lv_obj_get_style_bg_color(behind, LV_PART_MAIN)) & 0x00FF'FFFFU;
+  const lv_color_t color =
+      over_parents(lv_color_hex(own), configuration::color_alpha(own), container);
+  return configuration::color_rgb(lv_color_to_u32(color));
 }
 
 namespace internal {

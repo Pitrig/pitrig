@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useMemo, useRef, useState } from 'react'
 
+import { opaqueColor } from '@shared/color-alpha'
 import type { ScreenConfiguration } from '@shared/configuration-schema'
 import type { DeviceConfiguration } from '@shared/device'
 
@@ -89,7 +90,7 @@ export function ScreenView({
   onPointerUp?: (event: React.PointerEvent) => void
   onPointerLeave?: () => void
 }): React.JSX.Element {
-  const background = screen?.background_color ?? SCREEN_BACKGROUND
+  const background = opaqueColor(screen?.background_color ?? SCREEN_BACKGROUND)
   const layers = useMemo(
     () => [
       ...flattenScreen(screen, {}, background),

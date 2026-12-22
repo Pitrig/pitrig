@@ -58,9 +58,11 @@ With this firmware a display board refuses a damaged font file. Configurator 0.6
 - **Display boards.** A failed touch reading no longer restarts the board.
 - **Display boards.** A dashboard sent after one that failed to start is shown whole.
 - **Display boards.** Rules, captions and sprites follow the running lap timer.
-- **Display boards.** Graphs, track maps and captions without a background take the colour behind them, also on shared layers.
+- **Display boards.** Graphs, track maps and captions with a clear or half-transparent background show the colour behind them, also on shared layers.
 - **Display boards.** Car numbers on the track map leave no traces.
 - **Display boards.** A rule colour keeps the background gradient, and a removed gradient disappears.
+- **Display boards.** A rule that recolours the background of a graph or track map recolours its plot too.
+- **Display boards.** An arc gradient with a see-through colour fades out instead of turning white.
 - **Display boards.** A sprite shows its chosen frame while its value is unavailable.
 - **Display boards.** With predicted smoothing, a value that stops shows its true reading.
 - **Configurator, Display boards.** A damaged font file is refused when it is added or saved.
@@ -78,6 +80,7 @@ With this firmware a display board refuses a damaged font file. Configurator 0.6
 - **Configurator.** A shared template carries the images and fonts of its settings and pages, and names what did not fit.
 - **Configurator.** Tables scale when a dashboard moves to another screen size.
 - **Configurator.** A fully transparent colour stays transparent instead of falling back to the default.
+- **Configurator.** The preview shows gradients and see-through backgrounds as the board does.
 - **Configurator.** The lamp preview follows the same rules as the board.
 - **Configurator.** Live changes reach the board again after it refused one.
 - **Configurator.** Templates with non-Latin names no longer replace each other.

@@ -2,7 +2,7 @@ import { fillRampColor } from '@shared/color-ramp'
 import type { RgbColor } from '@shared/configuration-schema'
 import { arcPath } from './arc-geometry'
 
-interface GradientArcSegment {
+export interface GradientArcSegment {
   d: string
   color: string
 }

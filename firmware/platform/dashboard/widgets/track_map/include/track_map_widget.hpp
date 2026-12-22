@@ -131,7 +131,6 @@ struct State {
   std::size_t dot_count{};
   std::int32_t width{};
   std::int32_t height{};
-  std::uint32_t background_color{};
   std::uint32_t background_rgb{};
   std::uint32_t override_rgb{};
   std::uint32_t generation{};
