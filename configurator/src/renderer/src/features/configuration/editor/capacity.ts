@@ -1,8 +1,25 @@
-import { WIDGET_POOL_CAPACITIES, allWidgetsOf, descendantsOf } from '@shared/configuration-access'
-import { MAXIMUM_ACTIONS, type WidgetConfiguration } from '@shared/configuration-schema'
+import { WIDGET_POOL_CAPACITIES, allWidgetsOf, descendantsOf, screensOf } from '@shared/configuration-access'
+import {
+  MAXIMUM_ACTIONS,
+  MAXIMUM_WIDGETS_PER_CONTAINER,
+  MAXIMUM_WIDGETS_PER_LAYER,
+  MAXIMUM_WIDGETS_PER_SCREEN,
+  type WidgetConfiguration
+} from '@shared/configuration-schema'
 import { type DeviceConfiguration } from '@shared/device'
 import { countLapTimers } from '@shared/validate/widget-rules'
 import { t } from '@shared/ui-text'
+import type { WidgetLocation } from './document'
+
+export function capacityOf(
+  configuration: DeviceConfiguration,
+  { screenIndex, path }: Pick<WidgetLocation, 'screenIndex' | 'path'>
+): number {
+  if (path.length > 1) return MAXIMUM_WIDGETS_PER_CONTAINER
+  return screenIndex < screensOf(configuration).length
+    ? MAXIMUM_WIDGETS_PER_SCREEN
+    : MAXIMUM_WIDGETS_PER_LAYER
+}
 
 type WidgetPool = Map<WidgetConfiguration['type'], number>
 

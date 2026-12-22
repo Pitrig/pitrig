@@ -775,6 +775,16 @@
       "colorsAlreadyOnTheDashboard": "Colours already on the dashboard",
       "labelPicker": "{label} picker"
     },
+    "conditionOperators": {
+      "above": "above",
+      "atOrAbove": "at or above",
+      "below": "below",
+      "atOrBelow": "at or below",
+      "equal": "equal to",
+      "notEqual": "not equal to",
+      "bitSet": "bit set",
+      "unavailable": "no value"
+    },
     "conditionsEditor": {
       "conditions": "Conditions",
       "watch": "Watch",

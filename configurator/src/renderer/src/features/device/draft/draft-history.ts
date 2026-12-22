@@ -38,6 +38,13 @@ type SavedState = Pick<
   'hasLocalDraft' | 'draft' | 'savedDraft' | 'savedBoard' | 'activeConfiguration'
 >
 
+export function withPast(
+  past: readonly DeviceConfiguration[],
+  draft: DeviceConfiguration
+): DeviceConfiguration[] {
+  return [...past, draft].slice(-MAXIMUM_HISTORY_ENTRIES)
+}
+
 export function isUnsaved(state: SavedState): boolean {
   const document = baseOf(state.draft)
   if (!state.hasLocalDraft || document === undefined) return false
@@ -107,7 +114,7 @@ export function replaceDraft(
   return {
     change: {
       ...base,
-      past: [...current.past, current.draft].slice(-MAXIMUM_HISTORY_ENTRIES),
+      past: withPast(current.past, current.draft),
       future: [],
       editRecorded: false
     },
@@ -125,7 +132,7 @@ export function withoutDraft(shown: DraftState): Partial<DraftState> | undefined
     savedBoard: undefined,
     draftFileName: undefined,
     hasLocalDraft: false,
-    past: [...current.past, current.draft].slice(-MAXIMUM_HISTORY_ENTRIES),
+    past: withPast(current.past, current.draft),
     future: [],
     editRecorded: false
   }

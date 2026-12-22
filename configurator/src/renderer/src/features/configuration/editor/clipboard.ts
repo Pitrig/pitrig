@@ -5,22 +5,21 @@ import { BOARD_PROFILES, type DeviceConfiguration } from '@shared/device'
 import { findWidget } from './document'
 import { mutateDraftConfiguration } from '@/features/device/draft/mutate-draft'
 import { absolutePlacement } from './document-geometry'
-import { useDashboardEditorStore, type WidgetSelection } from './store'
-import { insertWidget, offsetWidget } from './widgets'
+import type { WidgetSelection } from './store'
+import { insertWidget, offsetWidget, pasteTarget } from './widgets'
 import { useDraftStore } from '@/features/device/draft/draft-store'
 
 let internalClipboard: WidgetConfiguration[] | undefined
 let writtenText: string | undefined
 let pastedKey: string | undefined
 let pasteSteps = 0
+let pastedIds: string[] = []
 
-export async function copyWidget(
+export async function copyWidgets(
   configuration: DeviceConfiguration | undefined,
-  selection: WidgetSelection | undefined
+  ids: readonly string[]
 ): Promise<boolean> {
-  if (!configuration || selection?.type !== 'widget') return false
-  const selected = useDashboardEditorStore.getState().selectedIds
-  const ids = selected.includes(selection.id) ? selected : [selection.id]
+  if (!configuration) return false
   const lifted = ids
     .map((id) => liftWidget(configuration, id))
     .filter((widget): widget is WidgetConfiguration => widget !== undefined)
@@ -41,12 +40,19 @@ export async function pasteWidget(
   const widgets = await clipboardWidgets()
   if (!widgets || widgets.length === 0) return undefined
   const key = JSON.stringify(widgets)
-  pasteSteps = key === pastedKey ? pasteSteps + 1 : 1
+  const again = key === pastedKey
+  pasteSteps = again ? pasteSteps + 1 : 1
   pastedKey = key
+  const own = new Set([...widgets.map(({ id }) => id), ...(again ? pastedIds : [])])
+  pastedIds = []
   let added: WidgetSelection | undefined
   mutateDraftConfiguration((configuration) => {
+    const into = pasteTarget(configuration, own)
     for (const widget of widgets) {
-      added = insertWidget(configuration, offsetWidget(widget, display, pasteSteps)) ?? added
+      const pasted = insertWidget(configuration, offsetWidget(widget, display, pasteSteps), into)
+      if (pasted?.type !== 'widget') continue
+      pastedIds.push(pasted.id)
+      added = pasted
     }
     return added !== undefined
   })

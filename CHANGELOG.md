@@ -32,6 +32,8 @@ a release says when either applies.
 
 **Changed**
 
+- **Configurator.** Widget, slot page, screen and lamp rules show comparisons in words, such as "at or above".
+- **Configurator.** New, duplicated and pasted widgets appear on top of the others.
 - **Configurator.** Electron is updated with security fixes.
 
 **Fixed**
@@ -71,6 +73,15 @@ a release says when either applies.
 - **Configurator.** Live changes reach the board again after it refused one.
 - **Configurator.** Templates with non-Latin names no longer replace each other.
 - **Configurator.** Escape closes only the top window.
+- **Configurator.** Renaming or deleting a screen or slot updates the buttons and rules that use it.
+- **Configurator.** Screen links from an inserted template lead to the right screen when shared layers run out.
+- **Configurator.** Duplicate and copy take the whole selection once, and Select all skips hidden and locked widgets.
+- **Configurator.** Pasting again places the copy beside the original, not inside it.
+- **Configurator.** A name or size being typed is kept when you click another widget.
+- **Configurator.** Undo returns to a screen that exists.
+- **Configurator.** Shortcuts work with a Cyrillic keyboard layout.
+- **Configurator.** Widgets keep their place inside a container when both are dragged.
+- **Configurator.** The preview shows repeated spaces.
 
 ## 0.6.5 — 2026-12-20 — firmware 0.6.5
 

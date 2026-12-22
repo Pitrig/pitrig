@@ -114,7 +114,7 @@ function Dot({
       <circle cx={cx} cy={cy} r={diameter / 2 + 1} fill={outline} fillOpacity={fade} />
       <circle cx={cx} cy={cy} r={diameter / 2} fill={color} fillOpacity={fade} />
       {label ? (
-        <text x={cx} y={cy} fill={label.color} fillOpacity={fade} fontFamily={label.family} fontSize={label.size} textAnchor="middle" dominantBaseline="central">
+        <text className="whitespace-pre" x={cx} y={cy} fill={label.color} fillOpacity={fade} fontFamily={label.family} fontSize={label.size} textAnchor="middle" dominantBaseline="central">
           {label.text}
         </text>
       ) : null}

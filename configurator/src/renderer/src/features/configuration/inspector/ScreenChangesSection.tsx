@@ -21,10 +21,11 @@ import {
   setHomeScreen,
   setRuleTrigger
 } from '../dashboard-editor'
-import { CONTROL, NumberField, NumberInput, SelectInput } from '@/components/form/fields'
+import { CONTROL, NumberField, NumberInput } from '@/components/form/fields'
 import { Group } from '@/components/form/Group'
 import { GROUP_ICONS } from './icons'
 import { PropertyRow } from '@/components/form/PropertyRow'
+import { ConditionOperatorInput } from '@/components/form/ConditionOperatorInput'
 import { TelemetryBindingField } from './telemetry-picker/TelemetryBindingField'
 import { AddButton, RemoveButton } from '@/components/form/edit-buttons'
 
@@ -62,9 +63,9 @@ function RuleComparison({ rule, index }: { rule: ControlRule; index: number }): 
         }
       />
       <div className="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-1.5">
-        <SelectInput
-          value={condition.op ?? 'at_or_above'}
-          options={operatorsFor(binding)}
+        <ConditionOperatorInput
+          value={condition.op}
+          binding={binding}
           onChange={(op) => setFirstCondition(index, { op })}
         />
         <NumberInput

@@ -1,16 +1,16 @@
-import { screenWidgetsOf, screensOf } from '@shared/configuration-access'
+import { screensOf } from '@shared/configuration-access'
 import type { DeviceConfiguration } from '@shared/device'
 import { withEditGroup } from '@/features/device/edit-group'
 import {
   absolutePlacement,
-  activeScreen,
-  copyWidget,
-  duplicateWidget,
+  copySelection,
+  duplicateSelection,
   wrapInShape,
   pasteWidget,
   parentContainerId,
   restackOrder,
   restackWidget,
+  selectAll,
   selectedWidget,
   unwrapShape,
   useDashboardEditorStore
@@ -18,127 +18,131 @@ import {
 import type { WidgetSelection } from '../dashboard-editor'
 import { clampPan, viewForBox } from '../preview/canvas-geometry'
 import type { displayOf } from './keyboard-geometry'
+import { shortcutKey } from './keyboard'
 import { clamp } from './placement'
 import { useSnapStore } from './snap-store'
 import { MAXIMUM_ZOOM, MINIMUM_ZOOM } from './store'
 import { copyStyle, pasteStyle } from './widget-style'
+
+interface Shortcut {
+  event: KeyboardEvent
+  key: string
+  configuration: DeviceConfiguration
+  display: ReturnType<typeof displayOf>
+}
 
 export function runAcceleratorShortcut(
   event: KeyboardEvent,
   configuration: DeviceConfiguration,
   display: ReturnType<typeof displayOf>
 ): boolean {
-  const editor = useDashboardEditorStore.getState()
-  const selection = editor.selection
-  if (event.altKey && event.code === 'KeyC') {
-    event.preventDefault()
-    copyStyle(selectedWidget(configuration, selection))
-    return true
-  }
-  if (event.altKey && event.code === 'KeyV') {
-    event.preventDefault()
-    pasteStyle(editor.selectedIds)
-    return true
-  }
-  if (!event.shiftKey && !event.altKey && event.code === 'KeyL') {
-    event.preventDefault()
-    toggleSelectionLock()
-    return true
-  }
-  if (!event.shiftKey && event.key.toLowerCase() === 'c') {
-    event.preventDefault()
-    void copyWidget(configuration, selection)
-    return true
-  }
-  if (event.key.toLowerCase() === 'v') {
-    event.preventDefault()
-    if (display) void pasteWidget(display).then(selectIfAdded)
-    return true
-  }
-  if (event.key.toLowerCase() === 'd') {
-    event.preventDefault()
-    if (display && selection) selectIfAdded(duplicateWidget(selection, display))
-    return true
-  }
-  if (event.key.toLowerCase() === 'a') {
-    event.preventDefault()
-    editor.selectMany(
-      screenWidgetsOf(activeScreen(configuration))
-        .map((widget) => widget.id)
-        .filter((id): id is string => Boolean(id))
-        .filter((id) => !editor.hidden[id])
-    )
-    return true
-  }
-  if (event.key.toLowerCase() === 'g') {
-    event.preventDefault()
-    if (event.shiftKey) {
-      const target =
-        selection?.type === 'widget' && selectedWidget(configuration, selection)?.type === 'shape'
-          ? selection.id
-          : parentContainerId(configuration, selection)
-      if (target) {
-        const released = unwrapShape(target)
-        if (released.length > 0) editor.selectMany(released)
-      }
-      return true
+  const shortcut: Shortcut = { event, key: shortcutKey(event), configuration, display }
+  const run =
+    styleShortcut(shortcut) ??
+    selectionShortcut(shortcut) ??
+    arrangeShortcut(shortcut) ??
+    viewShortcut(shortcut)
+  if (!run) return false
+  event.preventDefault()
+  run()
+  return true
+}
+
+function styleShortcut({ event, key, configuration }: Shortcut): (() => void) | undefined {
+  if (!event.altKey) return undefined
+  const { selection, selectedIds } = useDashboardEditorStore.getState()
+  const letter = /^[a-z]$/.test(key) ? key : event.code.slice(-1).toLowerCase()
+  if (letter === 'c') return () => void copyStyle(selectedWidget(configuration, selection))
+  if (letter === 'v') return () => void pasteStyle(selectedIds)
+  return undefined
+}
+
+function selectionShortcut({
+  event,
+  key,
+  configuration,
+  display
+}: Shortcut): (() => void) | undefined {
+  const { selectedIds } = useDashboardEditorStore.getState()
+  if (!event.shiftKey && !event.altKey && key === 'l') return toggleSelectionLock
+  if (key === 'c' && !event.shiftKey) return () => copySelection(selectedIds)
+  if (key === 'v') {
+    return () => {
+      if (display) void pasteWidget(display).then(selectIfAdded)
     }
-    const created = wrapInShape(editor.selectedIds)
-    if (created) editor.select({ type: 'widget', id: created })
-    return true
   }
-  if (event.key === ']' || event.key === '[') {
-    event.preventDefault()
-    const forward = event.key === ']'
-    const move = event.altKey
-      ? forward
-        ? 'forward'
-        : 'backward'
-      : forward
-        ? 'front'
-        : 'back'
+  if (key === 'd') {
+    return () => {
+      if (display) duplicateSelection(selectedIds, display)
+    }
+  }
+  if (key === 'a') return () => selectAll(configuration)
+  return undefined
+}
+
+function arrangeShortcut({ event, key, configuration }: Shortcut): (() => void) | undefined {
+  const { select, selectedIds } = useDashboardEditorStore.getState()
+  if (key === 'g' && event.shiftKey) return () => releaseSelection(configuration)
+  if (key === 'g') {
+    return () => {
+      const created = wrapInShape(selectedIds)
+      if (created) select({ type: 'widget', id: created })
+    }
+  }
+  if (key !== ']' && key !== '[') return undefined
+  const forward = key === ']'
+  const single = forward ? 'forward' : 'backward'
+  const move = event.altKey ? single : forward ? 'front' : 'back'
+  return () =>
     withEditGroup(() => {
-      for (const id of restackOrder(configuration, editor.selectedIds, move)) {
-        restackWidget(id, move)
-      }
+      for (const id of restackOrder(configuration, selectedIds, move)) restackWidget(id, move)
     })
-    return true
-  }
-  if (/^[1-9]$/.test(event.key)) {
-    event.preventDefault()
-    const screens = screensOf(configuration).length
-    if (screens > 0) editor.setActiveScreen(Math.min(Number(event.key) - 1, screens - 1))
-    return true
-  }
-  if (event.shiftKey && event.key.toLowerCase() === 'c') {
-    event.preventDefault()
-    useSnapStore.getState().toggleScaleContents()
-    return true
-  }
-  if (event.key === '0' || event.key === '=' || event.key === '-') {
-    event.preventDefault()
-    if (event.key === '0') {
-      const box =
-        event.shiftKey && display && selection?.type === 'widget'
-          ? absolutePlacement(configuration, selection.id)
-          : undefined
-      editor.setView(
-        box && display
-          ? viewForBox(box, display, { minimum: MINIMUM_ZOOM, maximum: MAXIMUM_ZOOM })
-          : { zoom: 1, panX: 0, panY: 0 }
-      )
-      return true
-    }
-    if (!display) return true
-    const zoom = clamp(
-      editor.view.zoom * (event.key === '=' ? 1.25 : 0.8),
-      MINIMUM_ZOOM,
-      MAXIMUM_ZOOM
-    )
-    editor.setView({ zoom, ...clampPan(editor.view, display, zoom) })
-    return true
-  }
-  return false
+}
+
+function releaseSelection(configuration: DeviceConfiguration): void {
+  const { selection, selectMany } = useDashboardEditorStore.getState()
+  const target =
+    selection?.type === 'widget' && selectedWidget(configuration, selection)?.type === 'shape'
+      ? selection.id
+      : parentContainerId(configuration, selection)
+  if (!target) return
+  const released = unwrapShape(target)
+  if (released.length > 0) selectMany(released)
+}
+
+function viewShortcut(shortcut: Shortcut): (() => void) | undefined {
+  const { event, key, configuration } = shortcut
+  if (key === 'c' && event.shiftKey) return () => useSnapStore.getState().toggleScaleContents()
+  if (key === '8' || key === '9') return () => showScreen(Number(key), configuration)
+  if (key === '0') return () => resetView(shortcut)
+  if (key === '=') return () => zoomBy(1.25, shortcut)
+  if (key === '-') return () => zoomBy(0.8, shortcut)
+  return undefined
+}
+
+function showScreen(position: number, configuration: DeviceConfiguration): void {
+  const last = screensOf(configuration).length - 1
+  if (last >= 0) useDashboardEditorStore.getState().setActiveScreen(Math.min(position - 1, last))
+}
+
+function resetView({ event, configuration, display }: Shortcut): void {
+  const { selection, setView } = useDashboardEditorStore.getState()
+  const box =
+    event.shiftKey && display && selection?.type === 'widget'
+      ? absolutePlacement(configuration, selection.id)
+      : undefined
+  setView(
+    box && display
+      ? viewForBox(box, display, { minimum: MINIMUM_ZOOM, maximum: MAXIMUM_ZOOM })
+      : { zoom: 1, panX: 0, panY: 0 }
+  )
+}
+
+function zoomBy(factor: number, { display }: Shortcut): void {
+  if (!display) return
+  const { view, setView } = useDashboardEditorStore.getState()
+  const zoom = clamp(view.zoom * factor, MINIMUM_ZOOM, MAXIMUM_ZOOM)
+  setView({ zoom, ...clampPan(view, display, zoom) })
 }
 
 function selectIfAdded(added: WidgetSelection | undefined): void {

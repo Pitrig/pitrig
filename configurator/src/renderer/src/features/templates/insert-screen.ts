@@ -5,6 +5,7 @@ import { validateConfigurationDocument } from '@shared/configuration-validate'
 import { PITRIG_BOARD_IDS, type DeviceConfiguration } from '@shared/device'
 import { transferConfiguration, type LayoutFit } from '@shared/layout-transfer'
 import { freeScreenId } from '@/features/configuration/dashboard-editor'
+import { redirectScreenActions } from '@/features/configuration/editor/references'
 import { useDraftStore } from '@/features/device/draft/draft-store'
 import { t } from '@shared/ui-text'
 import { importedLayers } from './insert-layers'
@@ -45,20 +46,15 @@ export function insertScreensFromDocument(
     copy.widgets = widgetsOf(copy).map((widget) => freshWidgetIds(structuredClone(widget)))
     added.push(copy)
   }
-  for (const screen of added) {
-    for (const widget of screenWidgetsOf(screen)) {
-      if (!('action' in widget) || widget.action?.type !== 'goto_screen') continue
-      const mapped = widget.action.screen === undefined ? undefined : renamed.get(widget.action.screen)
-      if (mapped) widget.action = { ...widget.action, screen: mapped }
-      else delete widget.action
-    }
-  }
 
   const existingLayers = layersOf(draft)
   const takenIds = new Set(
     [...screens, ...added, ...existingLayers].flatMap((surface) => (surface.id ? [surface.id] : []))
   )
   const layers = importedLayers(transferred.configuration, existingLayers, added, renamed, takenIds)
+  redirectScreenActions([...added, ...layers].flatMap(screenWidgetsOf), (screen) =>
+    screen === undefined ? undefined : renamed.get(screen)
+  )
   const sharedLayers = [...existingLayers, ...layers]
   const labels = [...(draft.dashboard?.labels ?? [])]
   for (const set of transferred.configuration.dashboard?.labels ?? []) {

@@ -1,13 +1,12 @@
 import { create } from 'zustand'
 
-import { withWidgetIds } from '@shared/configuration-access'
+import { layersOf, screensOf, withWidgetIds } from '@shared/configuration-access'
 import type { ConfigurationDocumentId } from '@shared/configuration-schema'
 import { documentOf, documentsDiffering, mergeDocument } from '@shared/configuration-documents'
 import type { DeviceConfiguration, DeviceSession } from '@shared/device'
+import { useDashboardEditorStore } from '@/features/configuration/editor/store'
 import { useTemplateSettingsStore } from '@/features/configuration/editor/template-settings'
-import { isUnsaved, replaceDraft, stepHistory, withoutDraft } from './draft-history'
-
-const MAXIMUM_HISTORY_ENTRIES = 100
+import { isUnsaved, replaceDraft, stepHistory, withoutDraft, withPast } from './draft-history'
 
 export interface DraftStoreState {
   activeConfiguration?: DeviceConfiguration
@@ -175,6 +174,9 @@ export const useDraftStore = create<DraftStore>((set, get) => ({
 
 function takeStep({ change, settings }: NonNullable<ReturnType<typeof stepHistory>>): void {
   useDraftStore.setState({ ...change, editRecorded: false })
+  useDashboardEditorStore
+    .getState()
+    .keepSurfaceWithin(screensOf(change.draft).length, layersOf(change.draft).length)
   if (settings) useTemplateSettingsStore.getState().restore(settings)
 }
 
@@ -182,7 +184,7 @@ function recordHistory(current: DraftStoreState): Partial<DraftStoreState> {
   const grouped = current.editDepth > 0 && current.editRecorded
   if (current.draft === undefined || grouped) return {}
   return {
-    past: [...current.past, current.draft].slice(-MAXIMUM_HISTORY_ENTRIES),
+    past: withPast(current.past, current.draft),
     future: [],
     editRecorded: true
   }

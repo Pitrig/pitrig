@@ -84,7 +84,7 @@ export function TablePreview({ configuration, values, style }: { configuration: 
               return (
                 <g key={columnIndex}>
                   {column.class_fill && byClass ? <rect x={left} y={top} width={width} height={height} rx={FILL_RADIUS} fill={byClass} /> : null}
-                  <text x={place.x(left, width)} y={top + height / 2} textAnchor={place.anchor} dominantBaseline="central" fill={color} fontFamily={column.font?.family ? previewFontFamily(column.font.family) : undefined} fontSize={column.font?.size_px ?? DEFAULT_FONT_SIZE}>
+                  <text className="whitespace-pre" x={place.x(left, width)} y={top + height / 2} textAnchor={place.anchor} dominantBaseline="central" fill={color} fontFamily={column.font?.family ? previewFontFamily(column.font.family) : undefined} fontSize={column.font?.size_px ?? DEFAULT_FONT_SIZE}>
                     {cells[(column.cell ?? 1) - 1] ?? ''}
                   </text>
                 </g>

@@ -771,6 +771,16 @@
       "colorsAlreadyOnTheDashboard": "Farben, die das Dashboard bereits nutzt",
       "labelPicker": "Auswahl für {label}"
     },
+    "conditionOperators": {
+      "above": "über",
+      "atOrAbove": "mindestens",
+      "below": "unter",
+      "atOrBelow": "höchstens",
+      "equal": "gleich",
+      "notEqual": "ungleich",
+      "bitSet": "Bit gesetzt",
+      "unavailable": "kein Wert"
+    },
     "conditionsEditor": {
       "conditions": "Bedingungen",
       "watch": "Beobachten",

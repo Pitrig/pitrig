@@ -1,7 +1,8 @@
 import { pagesOf, stackOrder, subtreeHeight, surfacesOf, type WidgetParent } from '@shared/configuration-access'
-import { MAXIMUM_NESTING_DEPTH, MAXIMUM_WIDGETS_PER_CONTAINER, MAXIMUM_WIDGETS_PER_SCREEN, type WidgetConfiguration } from '@shared/configuration-schema'
+import { MAXIMUM_NESTING_DEPTH, type WidgetConfiguration } from '@shared/configuration-schema'
 import { type DeviceConfiguration } from '@shared/device'
 import type { WidgetPlacement } from '@shared/configuration-schema'
+import { capacityOf } from './capacity'
 import { ancestorsOf, findWidget, parentOf, slotPagesAt } from './document'
 import { mutateDraftConfiguration } from '@/features/device/draft/mutate-draft'
 import { absolutePlacement, parentOffset, writePlacement } from './document-geometry'
@@ -89,8 +90,11 @@ function planMove(
   if (!sameParent) {
     if (moved.widget.type === 'slot' && depth > 0) return undefined
     if (depth + subtreeHeight(moved.widget) >= MAXIMUM_NESTING_DEPTH) return undefined
-    const capacity = depth === 0 ? MAXIMUM_WIDGETS_PER_SCREEN : MAXIMUM_WIDGETS_PER_CONTAINER
-    if ((destinationOwner.widgets?.length ?? 0) >= capacity) return undefined
+    const landing = {
+      screenIndex: destination.kind === 'screen' ? destination.index : (target?.screenIndex ?? 0),
+      path: Array<number>(depth + 1).fill(0)
+    }
+    if ((destinationOwner.widgets?.length ?? 0) >= capacityOf(configuration, landing)) return undefined
   }
 
   const stack = stackOrder(destinationOwner.widgets).map(({ widget }) => widget)

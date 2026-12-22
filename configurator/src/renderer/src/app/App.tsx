@@ -9,7 +9,7 @@ import { ConfigsPage } from '@/features/configuration/ConfigsPage'
 import { DashboardWorkspace } from '@/features/configuration/DashboardWorkspace'
 import { saveFileWithNotice } from '@/features/notices/file-save'
 import { NoticeBar } from '@/features/notices/NoticeBar'
-import { isTextEntry } from '@/features/configuration/editor/keyboard'
+import { isTextEntry, shortcutKey } from '@/features/configuration/editor/keyboard'
 import { BoardSyncDialog } from '@/features/device/save/BoardSyncDialog'
 import { DeviceConnection } from '@/features/device/DeviceConnection'
 import { useAppInfo } from '@/features/device/app-info'
@@ -51,7 +51,7 @@ export function App(): React.JSX.Element {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent): void => {
-      if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 's') return
+      if (!(event.metaKey || event.ctrlKey) || shortcutKey(event) !== 's') return
       if (isTextEntry(event.target)) return
       event.preventDefault()
       void saveFileWithNotice()

@@ -4,10 +4,9 @@ import { completePlacement, useDashboardEditorStore } from '../dashboard-editor'
 import {
   containerClipId,
   widgetClipId,
-  type Placement,
   type PreviewLayer
 } from './canvas-geometry'
-import type { Press } from './gestures/canvas-gesture-context'
+import type { CanvasPress } from './gestures/use-canvas-press'
 import type { PreviewValues } from './values/preview-values'
 import { HitArea } from './CanvasOverlays'
 import { isMacPlatform } from './platform-keys'
@@ -16,7 +15,6 @@ import { WidgetBody } from './widgets/WidgetBody'
 export const CanvasWidgetLayer = memo(function CanvasWidgetLayer({
   layer,
   layerIndex,
-  placements,
   values,
   behind,
   dimmed,
@@ -27,14 +25,13 @@ export const CanvasWidgetLayer = memo(function CanvasWidgetLayer({
 }: {
   layer: PreviewLayer
   layerIndex: number
-  placements: Map<string, Placement>
   values: PreviewValues
   behind: string
   dimmed: boolean
   gestureIdle: (event: React.PointerEvent) => boolean
-  pressAt: (event: React.MouseEvent, id: string, deep: boolean) => Press | undefined
+  pressAt: CanvasPress['pressAt']
   openMenu: (event: React.MouseEvent, widgetId?: string) => void
-  beginMove: (event: React.PointerEvent<SVGElement>, press: Press, placement: Placement) => void
+  beginMove: CanvasPress['beginMove']
 }): React.JSX.Element | null {
   const locked = useDashboardEditorStore((state) => state.locked)
   const activeTool = useDashboardEditorStore((state) => state.activeTool)
@@ -62,11 +59,7 @@ export const CanvasWidgetLayer = memo(function CanvasWidgetLayer({
         if (press) openMenu(event, press.widget)
       }}
       onPointerDown={(event) => {
-        if (!id) return
-        if (!gestureIdle(event)) return
-        const press = pressAt(event, id, event.metaKey || event.ctrlKey)
-        const placement = press ? placements.get(press.widget) : undefined
-        if (press && placement) beginMove(event, press, placement)
+        if (id && gestureIdle(event)) beginMove(event, id)
       }}
     >
       {clip ? (

@@ -55,6 +55,7 @@ export function CaptionPreview({
         />
       ) : null}
       <text
+        className="whitespace-pre"
         x={geometry.x}
         y={geometry.y + metrics.ascent}
         fill={cssColor(style.titleColor ?? configuration.title?.color ?? DEFAULT_TEXT_COLOR)}

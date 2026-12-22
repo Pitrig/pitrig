@@ -44,9 +44,11 @@ paths:
   preferences in `snap-store.ts`, access and mutation in `document.ts` (the
   draft write itself, `mutateDraftConfiguration`, lives in
   `features/device/draft/mutate-draft.ts`), and one module per command family
-  (`widgets`, `screens`, `slots`, `controls`, `shared-layers`, `clipboard`,
-  `naming`, `palette`, and the arrange family: `alignment`,
-  `geometry-commands`, `grouping`, `placement`, `reparent`, `stacking`).
+  (`widgets`, `selection-commands`, `screens`, `slots`, `controls`,
+  `shared-layers`, `clipboard`, `naming`, `palette`, and the arrange family:
+  `alignment`, `geometry-commands`, `grouping`, `placement`, `reparent`,
+  `stacking`). A screen or slot renamed or deleted updates everything that names
+  it through `references.ts`.
   `dashboard-editor.ts` re-exports the commands, the editor store (`store.ts`),
   the document reads and the placement math of `document-geometry.ts` as one
   surface; `panel-store`, `snap-store`, `placement`, `geometry-commands` and

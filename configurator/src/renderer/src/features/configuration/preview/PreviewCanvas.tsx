@@ -1,29 +1,23 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useState } from 'react'
 import { type DeviceConfiguration, type DisplayDescriptor } from '@shared/device'
-import { GapOverlay, GridOverlay, GuideOverlay, LockBadge, SelectionFrame, TargetOutline } from './CanvasOverlays'
+import { GridOverlay } from './CanvasOverlays'
 import { DragBadge } from './gestures/DragBadge'
-import { SlotOutline } from './SlotOutline'
-import { useShownPages } from './slot-peek-store'
 import { CanvasContextMenu } from './ContextMenu'
-import { flattenScreen } from './preview-layers'
-import { useCanvasSurface } from './shared-layer-preview'
 import { WidgetLayers } from './widgets/WidgetLayers'
-import { type WidgetSelection, absolutePlacements, useDashboardEditorStore } from '../dashboard-editor'
-import { type Placement, logicalPoint, marqueeBounds } from './canvas-geometry'
-import { useHiddenLayers, useOpenedSlot } from './canvas-layer-state'
-import { useLiveRevision } from '@/features/telemetry/live-telemetry'
-import { canvasValues } from './values/preview-values'
-import { useSampleValuesStore } from './values/sample-values-store'
-import { resolveGridSize, useSnapStore } from '../editor/snap-store'
-import { drawnBox, unionOf, type CanvasContext, type Press } from './gestures/canvas-gesture-context'
+import { useDashboardEditorStore } from '../dashboard-editor'
+import { logicalPoint } from './canvas-geometry'
+import { useOpenedSlot } from './canvas-layer-state'
+import { useCanvasContext } from './use-canvas-context'
 import { useCanvasGestures } from './gestures/use-canvas-gestures'
 import { useCanvasInsert } from './gestures/use-canvas-insert'
+import { useCanvasPress } from './gestures/use-canvas-press'
 import { useCanvasView } from './use-canvas-view'
 import { useScreenScale } from './use-screen-scale'
-import { openContainer, usePressAt } from './gestures/gesture-pick'
+import { openContainer } from './gestures/gesture-pick'
 import { isPrimaryPress } from './platform-keys'
+import { CanvasFeedback } from './CanvasFeedback'
 import { CanvasWidgetLayer } from './CanvasWidgetLayer'
-import { ClippedAwayOutlines, ContainerHints, InsertGhost, TapTargets } from './CanvasDecorations'
+import { ContainerHints, InsertGhost } from './CanvasDecorations'
 import { t } from '@shared/ui-text'
 
 export function Widgets({
@@ -33,77 +27,18 @@ export function Widgets({
   configuration: DeviceConfiguration
   display: DisplayDescriptor
 }): React.JSX.Element {
-  const svgRef = useRef<SVGSVGElement>(null)
-  const selection = useDashboardEditorStore((state) => state.selection)
-  const selectedIds = useDashboardEditorStore((state) => state.selectedIds)
-  const select = useDashboardEditorStore((state) => state.select)
-  const extendSelection = useDashboardEditorStore((state) => state.extendSelection)
-  const selectMany = useDashboardEditorStore((state) => state.selectMany)
-  const activeScreenIndex = useDashboardEditorStore((state) => state.activeScreenIndex)
-  const activeLayerIndex = useDashboardEditorStore((state) => state.activeLayerIndex)
-  const slotPage = useShownPages()
-  const drillIn = useDashboardEditorStore((state) => state.drillIn)
-  const activeTool = useDashboardEditorStore((state) => state.activeTool)
-  const setActiveTool = useDashboardEditorStore((state) => state.setActiveTool)
+  const { context, surface } = useCanvasContext(configuration, display)
+  const { svgRef, layers, slotPage, values, view, drillIn, selection, selectedIds } = context
+  const { select, activeTool, snap } = context
   const pendingInsert = useDashboardEditorStore((state) => state.pendingInsert)
   const cancelInsert = useDashboardEditorStore((state) => state.cancelInsert)
-  const view = useDashboardEditorStore((state) => state.view)
-  const locked = useDashboardEditorStore((state) => state.locked)
-  const toggleLocked = useDashboardEditorStore((state) => state.toggleLocked)
-  const hidden = useDashboardEditorStore((state) => state.hidden)
-  const snap = useSnapStore()
   const [menu, setMenu] = useState<{
     x: number
     y: number
     widgetId?: string
     at?: { x: number; y: number }
   }>()
-  const revision = useLiveRevision()
-  const sampled = useSampleValuesStore((state) => state.enabled)
-  const values = useMemo(() => canvasValues(revision, sampled), [revision, sampled])
-  const placements = useMemo(() => absolutePlacements(configuration), [configuration])
-  const surface = useCanvasSurface(configuration, activeScreenIndex, activeLayerIndex, slotPage)
-  const screen = surface.surface
-  const screenBackground = surface.background
-  const layers = useMemo(
-    () => flattenScreen(screen, slotPage, screenBackground),
-    [screen, slotPage, screenBackground]
-  )
-  const effectiveHidden = useHiddenLayers(layers, hidden)
   const { isolated, opened } = useOpenedSlot(configuration, drillIn, slotPage)
-  const gridSize = resolveGridSize(snap, display)
-  const selectedPlacements = selectedIds
-    .map((id) => placements.get(id))
-    .filter((placement): placement is Placement => placement !== undefined)
-  const primaryPlacement =
-    selection?.type === 'widget' ? placements.get(selection.id) : undefined
-  const primaryLocked = selection?.type === 'widget' ? Boolean(locked[selection.id]) : false
-  const groupPlacement = selectedPlacements.length > 1 ? unionOf(selectedPlacements) : undefined
-
-  const context: CanvasContext = {
-    svgRef,
-    configuration,
-    display,
-    layers,
-    slotPage,
-    values,
-    placements,
-    gridSize,
-    snap,
-    view,
-    drillIn,
-    locked,
-    hidden: effectiveHidden,
-    selection,
-    selectedIds,
-    select,
-    extendSelection,
-    selectMany,
-    activeTool,
-    setActiveTool
-  }
-
-  const pressAt = usePressAt(context)
   const { spaceHeld } = useCanvasView(svgRef, display)
   const screenScale = useScreenScale(svgRef, view)
   const { insertAt, fittedInsert, placePendingInsert, updateGhost } = useCanvasInsert(
@@ -112,10 +47,7 @@ export function Widgets({
     cancelInsert
   )
   const gestures = useCanvasGestures(context, spaceHeld, placePendingInsert, updateGhost)
-  const gesturesRef = useRef(gestures)
-  useEffect(() => {
-    gesturesRef.current = gestures
-  })
+  const press = useCanvasPress(context, gestures)
 
   const openMenu = useCallback(
     (event: React.MouseEvent, widgetId?: string): void => {
@@ -129,15 +61,7 @@ export function Widgets({
         at: logicalPoint(svgRef.current, event.clientX, event.clientY)
       })
     },
-    [select, selectedIds]
-  )
-
-  const beginMove = useCallback(
-    (event: React.PointerEvent<SVGElement>, press: Press, placement: Placement): void => {
-      const target: WidgetSelection = { type: 'widget', id: press.widget }
-      gesturesRef.current.beginInteraction(event, target, 'move', placement, press.click)
-    },
-    []
+    [select, selectedIds, svgRef]
   )
 
   const gestureIdle = useCallback(
@@ -148,13 +72,6 @@ export function Widgets({
 
   const viewWidth = display.width / view.zoom
   const viewHeight = display.height / view.zoom
-  const band = gestures.marquee ? marqueeBounds(gestures.marquee) : undefined
-  const drawing = gestures.draw ? drawnBox(gestures.draw.start, gestures.draw.current) : undefined
-  const lockedPlacement = gestures.hoverLocked ? placements.get(gestures.hoverLocked) : undefined
-  const highlightedBoxes = gestures.feedback.highlighted
-    .map((id) => placements.get(id))
-    .filter((box): box is Placement => box !== undefined)
-
   return (
     <>
     <svg
@@ -172,14 +89,14 @@ export function Widgets({
       onPointerMove={gestures.movePointer}
       onPointerUp={gestures.finishPointer}
       onPointerCancel={gestures.cancelPointer}
-      onPointerDown={gestures.beginBackground}
+      onPointerDown={press.beginBackground}
       onPointerLeave={gestures.leavePointer}
       onDoubleClick={(event) => openContainer(context, event)}
       onContextMenu={(event) => openMenu(event)}
     >
-      <rect width={display.width} height={display.height} fill={screenBackground} />
+      <rect width={display.width} height={display.height} fill={surface.background} />
       <WidgetLayers layers={surface.backdrop} values={values} opacity={0.35} />
-      {snap.snapToGrid ? <GridOverlay display={display} size={gridSize} zoom={view.zoom} /> : null}
+      {snap.snapToGrid ? <GridOverlay display={display} size={context.gridSize} zoom={view.zoom} /> : null}
       <ContainerHints
         layers={layers}
         selection={selection}
@@ -190,95 +107,33 @@ export function Widgets({
       />
       {layers.map((layer, layerIndex) => {
         const id = layer.configuration.id
-        if (id && effectiveHidden[id]) return null
+        if (id && context.hidden[id]) return null
         return (
           <CanvasWidgetLayer
             key={id ?? layer.configurationOrder}
             layer={layer}
             layerIndex={layerIndex}
-            placements={placements}
             values={values}
             behind={layer.behind}
             dimmed={isolated !== undefined && id !== isolated && !opened.has(id ?? '')}
             gestureIdle={gestureIdle}
-            pressAt={pressAt}
+            pressAt={press.pressAt}
             openMenu={openMenu}
-            beginMove={beginMove}
+            beginMove={press.beginMove}
           />
         )
       })}
       <WidgetLayers layers={surface.overlay} values={values} />
-      <ClippedAwayOutlines
-        layers={layers}
-        placements={placements}
-        hidden={effectiveHidden}
-        zoom={view.zoom}
-      />
-      <TapTargets layers={layers} placements={placements} zoom={view.zoom} />
-      {selectedPlacements.map((placement, index) => (
-        <rect
-          key={index}
-          {...placement}
-          fill="none"
-          stroke="#38BDF8"
-          strokeWidth={1 / view.zoom}
-          strokeDasharray={`${4 / view.zoom} ${3 / view.zoom}`}
-          pointerEvents="none"
-        />
-      ))}
-      <TargetOutline boxes={highlightedBoxes} zoom={view.zoom} />
-      <SlotOutline configuration={configuration} placements={placements} scale={screenScale} top={view.panY} right={view.panX + viewWidth} />
-      <GuideOverlay guides={gestures.feedback.guides} zoom={view.zoom} />
-      <GapOverlay gaps={gestures.feedback.gaps} zoom={view.zoom} />
-      {primaryLocked ? null : groupPlacement ? (
-        <SelectionFrame
-          placement={groupPlacement}
-          scale={screenScale}
-          group
-          onResize={(event, mode) => {
-            if (selection) gestures.beginInteraction(event, selection, mode, groupPlacement)
-          }}
-        />
-      ) : selection && primaryPlacement ? (
-        <SelectionFrame
-          placement={primaryPlacement}
-          scale={screenScale}
-          onResize={(event, mode) =>
-            gestures.beginInteraction(event, selection, mode, primaryPlacement)
-          }
-        />
-      ) : null}
-      {drawing && (drawing.width >= 1 || drawing.height >= 1) ? (
-        <rect
-          {...drawing}
-          fill="#38F5A8"
-          fillOpacity={0.1}
-          stroke="#38F5A8"
-          strokeWidth={1 / view.zoom}
-          pointerEvents="none"
-        />
-      ) : null}
-      {gestures.hoverLocked && lockedPlacement ? (
-        <LockBadge
-          placement={lockedPlacement}
-          scale={screenScale}
-          label={t('canvas.gesture.unlock', { widget: gestures.hoverLocked })}
-          onUnlock={() => toggleLocked(gestures.hoverLocked as string)}
-        />
-      ) : null}
-      {fittedInsert && insertAt ? (
-        <InsertGhost fitted={fittedInsert} at={insertAt} background={screenBackground} zoom={view.zoom} />
-      ) : null}
-      {band && (band.width >= 2 || band.height >= 2) ? (
-        <rect
-          {...band}
-          fill="#38BDF8"
-          fillOpacity={0.12}
-          stroke="#38BDF8"
-          strokeWidth={1 / view.zoom}
-          pointerEvents="none"
-        />
-      ) : null}
+      <CanvasFeedback
+        context={context}
+        gestures={gestures}
+        screenScale={screenScale}
+        onResize={press.beginResize}
+      >
+        {fittedInsert && insertAt ? (
+          <InsertGhost fitted={fittedInsert} at={insertAt} background={surface.background} zoom={view.zoom} />
+        ) : null}
+      </CanvasFeedback>
     </svg>
     <DragBadge feedback={gestures.feedback} />
     {menu ? (

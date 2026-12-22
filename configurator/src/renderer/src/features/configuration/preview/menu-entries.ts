@@ -1,14 +1,13 @@
-import { isContainer, screenWidgetsOf, widgetsOf } from '@shared/configuration-access'
+import { isContainer, widgetsOf } from '@shared/configuration-access'
 import type { WidgetConfiguration } from '@shared/configuration-schema'
-import type { DisplayDescriptor } from '@shared/device'
-import { activeScreen, copyWidget, deleteWidget, duplicateWidget, findWidget, insertionRefusal, pasteWidget, parentContainerId, restackOrder, restackWidget, unwrapShape, useDashboardEditorStore, wrapInShape } from '../dashboard-editor'
+import type { DeviceConfiguration, DisplayDescriptor } from '@shared/device'
+import { copySelection, deleteSelection, duplicateSelection, findWidget, insertionRefusal, pasteWidget, parentContainerId, restackOrder, restackWidget, selectAll, unwrapShape, useDashboardEditorStore, wrapInShape } from '../dashboard-editor'
 import type { CanvasTool } from '../editor/store'
 import { useSnapStore } from '../editor/snap-store'
 import { useTemplatesStore } from '@/features/templates/templates-store'
 import { useInsertScreenStore } from '@/features/templates/insert-screen-store'
 import { copyStyle, hasCopiedStyle, pasteStyle } from '../editor/widget-style'
 import { createWidget, defaultToolBox } from './widget-creation'
-import { outermostOf } from './selection-tree'
 import { surfaceMoveEntries } from './layer-menu-entries'
 import { useDraftStore } from '@/features/device/draft/draft-store'
 import { withEditGroup } from '@/features/device/edit-group'
@@ -33,65 +32,37 @@ const ADDABLE: { label: string; tool: Exclude<CanvasTool, 'select'> }[] = [
   { label: t('canvas.toolPalette.tapZone'), tool: 'tap_zone' }
 ]
 
-export function deleteSelection(ids: readonly string[]): void {
-  if (ids.length === 0) return
-  withEditGroup(() => {
-    for (const id of ids) deleteWidget({ type: 'widget', id })
-  })
-  useDashboardEditorStore.getState().select(undefined)
+interface MenuTarget {
+  widgetId: string
+  ids: readonly string[]
+  widget: WidgetConfiguration | undefined
+  configuration: DeviceConfiguration | undefined
+  counted: (label: string) => string
 }
 
-export function widgetMenuEntries(
-  widgetId: string,
-  display: { width: number; height: number },
-  options: { onRename?: () => void } = {}
+function clipboardEntries(
+  { ids, widget, counted }: MenuTarget,
+  display: { width: number; height: number }
 ): MenuEntry[] {
-  const editor = useDashboardEditorStore.getState()
-  const configuration = useDraftStore.getState().draft
-  const ids = editor.selectedIds.includes(widgetId) ? editor.selectedIds : [widgetId]
-  const widget = findWidget(configuration, widgetId)?.widget
-  const container = widget !== undefined && isContainer(widget)
-  const unwrapCandidate =
-    widget?.type === 'shape'
-      ? widgetId
-      : parentContainerId(configuration, { type: 'widget', id: widgetId })
-  const unwrapTarget =
-    unwrapCandidate === undefined ? undefined : findWidget(configuration, unwrapCandidate)?.widget
-  const unwrappable =
-    unwrapTarget?.type === 'shape' && widgetsOf(unwrapTarget).length > 0
-      ? unwrapCandidate
-      : undefined
-  const counted = (label: string): string => (ids.length > 1 ? `${label} (${ids.length})` : label)
-  const restack = (move: Parameters<typeof restackWidget>[1]): void => {
-    withEditGroup(() => {
-      for (const id of restackOrder(configuration, ids, move)) restackWidget(id, move)
-    })
-  }
+  const { select } = useDashboardEditorStore.getState()
   return [
     {
       kind: 'item',
       label: counted(t('canvas.displayPreview.duplicate')),
       hint: t('shortcuts.cmdCtrlD'),
-      run: () => {
-        withEditGroup(() => {
-          const added = outermostOf(configuration, ids)
-            .map((id) => duplicateWidget({ type: 'widget', id }, display))
-            .filter((entry): entry is { type: 'widget'; id: string } => entry?.type === 'widget')
-          if (added.length > 0) editor.selectMany(added.map((entry) => entry.id))
-        })
-      }
+      run: () => duplicateSelection(ids, display)
     },
     {
       kind: 'item',
       label: t('canvas.menuEntries.copy'),
       hint: t('shortcuts.cmdCtrlC'),
-      run: () => void copyWidget(configuration, { type: 'widget', id: widgetId })
+      run: () => copySelection(ids)
     },
     {
       kind: 'item',
       label: t('canvas.menuEntries.paste'),
       hint: t('shortcuts.cmdCtrlV'),
-      run: () => void pasteWidget(display).then((added) => added && editor.select(added))
+      run: () => void pasteWidget(display).then((added) => added && select(added))
     },
     {
       kind: 'item',
@@ -105,8 +76,23 @@ export function widgetMenuEntries(
       hint: t('shortcuts.cmdCtrlAltV'),
       disabled: !hasCopiedStyle(),
       run: () => void pasteStyle(ids)
-    },
-    { kind: 'separator' },
+    }
+  ]
+}
+
+function containerEntries({ widgetId, ids, widget, configuration, counted }: MenuTarget): MenuEntry[] {
+  const editor = useDashboardEditorStore.getState()
+  const unwrapCandidate =
+    widget?.type === 'shape'
+      ? widgetId
+      : parentContainerId(configuration, { type: 'widget', id: widgetId })
+  const unwrapTarget =
+    unwrapCandidate === undefined ? undefined : findWidget(configuration, unwrapCandidate)?.widget
+  const unwrappable =
+    unwrapTarget?.type === 'shape' && widgetsOf(unwrapTarget).length > 0
+      ? unwrapCandidate
+      : undefined
+  return [
     {
       kind: 'item',
       label: counted(t('canvas.menuEntries.wrapInAContainer')),
@@ -126,14 +112,27 @@ export function widgetMenuEntries(
         const released = unwrapShape(unwrappable)
         if (released.length > 0) editor.selectMany(released)
       }
-    },
-    ...surfaceMoveEntries(configuration, ids),
-    { kind: 'separator' },
+    }
+  ]
+}
+
+function stackEntries({ ids, configuration }: MenuTarget): MenuEntry[] {
+  const restack = (move: Parameters<typeof restackWidget>[1]): void => {
+    withEditGroup(() => {
+      for (const id of restackOrder(configuration, ids, move)) restackWidget(id, move)
+    })
+  }
+  return [
     { kind: 'item', label: t('canvas.menuEntries.bringToFront'), hint: t('shortcuts.cmdCtrlForward'), run: () => restack('front') },
     { kind: 'item', label: t('canvas.menuEntries.bringForward'), run: () => restack('forward') },
     { kind: 'item', label: t('canvas.menuEntries.sendBackward'), run: () => restack('backward') },
-    { kind: 'item', label: t('canvas.menuEntries.sendToBack'), hint: t('shortcuts.cmdCtrl'), run: () => restack('back') },
-    { kind: 'separator' },
+    { kind: 'item', label: t('canvas.menuEntries.sendToBack'), hint: t('shortcuts.cmdCtrl'), run: () => restack('back') }
+  ]
+}
+
+function stateEntries({ widgetId, ids }: MenuTarget): MenuEntry[] {
+  const editor = useDashboardEditorStore.getState()
+  return [
     {
       kind: 'toggle',
       label: t('canvas.menuEntries.locked'),
@@ -156,8 +155,31 @@ export function widgetMenuEntries(
           if (Boolean(editor.hidden[id]) !== next) editor.toggleHidden(id)
         }
       }
-    },
-    ...(container
+    }
+  ]
+}
+
+export function widgetMenuEntries(
+  widgetId: string,
+  display: { width: number; height: number },
+  options: { onRename?: () => void } = {}
+): MenuEntry[] {
+  const editor = useDashboardEditorStore.getState()
+  const configuration = useDraftStore.getState().draft
+  const ids = editor.selectedIds.includes(widgetId) ? editor.selectedIds : [widgetId]
+  const widget = findWidget(configuration, widgetId)?.widget
+  const counted = (label: string): string => (ids.length > 1 ? `${label} (${ids.length})` : label)
+  const target: MenuTarget = { widgetId, ids, widget, configuration, counted }
+  return [
+    ...clipboardEntries(target, display),
+    { kind: 'separator' },
+    ...containerEntries(target),
+    ...surfaceMoveEntries(configuration, ids),
+    { kind: 'separator' },
+    ...stackEntries(target),
+    { kind: 'separator' },
+    ...stateEntries(target),
+    ...(widget !== undefined && isContainer(widget)
       ? ([
           {
             kind: 'item',
@@ -242,13 +264,7 @@ export function screenMenuEntries(
       kind: 'item',
       label: t('canvas.menuEntries.selectAllOnThisScreen'),
       hint: t('shortcuts.cmdCtrlA'),
-      run: () =>
-        editor.selectMany(
-          screenWidgetsOf(activeScreen(configuration))
-            .map((widget: WidgetConfiguration) => widget.id)
-            .filter((id): id is string => Boolean(id))
-            .filter((id) => !editor.hidden[id] && !editor.locked[id])
-        )
+      run: () => selectAll(configuration)
     },
     { kind: 'separator' },
     {

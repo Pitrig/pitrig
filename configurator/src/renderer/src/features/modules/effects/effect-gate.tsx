@@ -4,27 +4,82 @@ import {
   type LedEffect
 } from '@shared/configuration-schema'
 import { TELEMETRY_CATALOG } from '@shared/telemetry-catalog'
-import { operatorsFor } from '@shared/widget-conditions'
 import { fieldBounds } from '@shared/validate/ranges'
 import { authored } from '@/components/form/authored'
-import { PropertyRow } from '@/components/form/PropertyRow'
 import { TelemetryBindingField } from '@/features/configuration/inspector/telemetry-picker/TelemetryBindingField'
 import {
   NumberField,
-  NumberInput,
   OptionalColorField,
-  SelectField,
-  SelectInput
+  SelectField
 } from '@/components/form/fields'
-import { AddButton, RemoveButton } from '@/components/form/edit-buttons'
+import { AddButton } from '@/components/form/edit-buttons'
 import { t } from '@shared/ui-text'
 import { Subsection } from '../Subsection'
 import { wholeValue } from '../field-values'
+import { EffectRuleRow } from './effect-rule-row'
 import {
   applyWatchedBinding,
   DEFAULT_WATCHED_BINDING,
   releaseWatchedBinding
 } from './watched-source'
+
+type Update = (mutation: (next: LedEffect) => void) => void
+
+function GateConditions({ effect, update }: { effect: LedEffect; update: Update }): React.JSX.Element {
+  const watched = effect.condition_source?.binding ?? ''
+  const field = TELEMETRY_CATALOG.find(({ name }) => name === watched)
+  return (
+    <>
+      <TelemetryBindingField
+        label={t('modules.effectColors.watches')}
+        value={watched}
+        onChange={(binding) => update((next) => applyWatchedBinding(next, binding))}
+      />
+      {(effect.conditions ?? []).map((rule, position) => (
+        <EffectRuleRow
+          key={position}
+          rule={rule}
+          position={position}
+          field={field}
+          removeLabel={t('inspector.conditionsEditor.removeRuleNumber', { number: position + 1 })}
+          onChange={(patch) => update((next) => {
+            const list = [...(next.conditions ?? [])]
+            list[position] = { ...list[position], ...patch }
+            next.conditions = list
+          })}
+          onRemove={() => update((next) => {
+            next.conditions = (next.conditions ?? []).filter((_, at) => at !== position)
+          })}
+        />
+      ))}
+      {(effect.conditions ?? []).length < MAXIMUM_WIDGET_CONDITIONS ? (
+        <AddButton
+          label={t('modules.effectGate.addRule')}
+          onClick={() => update((next) => {
+            next.conditions = [...(next.conditions ?? []), { op: 'at_or_above', value: 1 }]
+          })}
+        />
+      ) : null}
+      {field?.type !== 'boolean' ? (
+        <NumberField
+          label={t('modules.effectGate.switchOffMargin')}
+          hint={t('modules.hints.effect.hysteresis')}
+          value={effect.hysteresis ?? 0}
+          min={0}
+          step="any"
+          suffix={field?.unit && field.unit !== 'source' ? field.unit : undefined}
+          modified={authored(effect.hysteresis, 0)}
+          onChange={(value) =>
+            update((next) => {
+              if (value > 0) next.hysteresis = value
+              else delete next.hysteresis
+            })
+          }
+        />
+      ) : null}
+    </>
+  )
+}
 
 export function EffectGate({
   effect,
@@ -32,14 +87,9 @@ export function EffectGate({
   showsThrough
 }: {
   effect: LedEffect
-  update: (mutation: (next: LedEffect) => void) => void
+  update: Update
   showsThrough?: string
 }): React.JSX.Element {
-  const gated = effect.gate === 'conditions'
-  const watched = effect.condition_source?.binding ?? ''
-  const field = TELEMETRY_CATALOG.find(({ name }) => name === watched)
-  const boolean = field?.type === 'boolean'
-  const operators = operatorsFor(watched)
   return (
       <Subsection title={t('modules.effectGate.whenItPaints')}>
         <SelectField
@@ -63,83 +113,7 @@ export function EffectGate({
             }
           })}
         />
-        {gated ? (
-          <>
-            <TelemetryBindingField
-              label={t('modules.effectColors.watches')}
-              value={watched}
-              onChange={(binding) => update((next) => applyWatchedBinding(next, binding))}
-            />
-            {(effect.conditions ?? []).map((rule, position) => (
-              <PropertyRow key={position} label={t('inspector.conditionsEditor.ruleNumber', { number: position + 1 })}>
-                <div className="flex items-center gap-1">
-                  <SelectInput
-                    value={rule.op ?? 'at_or_above'}
-                    options={operators}
-                    onChange={(op) => update((next) => {
-                      const list = [...(next.conditions ?? [])]
-                      list[position] = { ...list[position], op }
-                      next.conditions = list
-                    })}
-                  />
-                  {boolean ? (
-                    <SelectInput
-                      value={(rule.value ?? 0) >= 1 ? 'true' : 'false'}
-                      options={['true', 'false']}
-                      onChange={(value) => update((next) => {
-                        const list = [...(next.conditions ?? [])]
-                        list[position] = { ...list[position], value: value === 'true' ? 1 : 0 }
-                        next.conditions = list
-                      })}
-                    />
-                  ) : (
-                    <NumberInput
-                      title={field?.unit && field.unit !== 'source' ? t('inspector.conditionsEditor.thresholdInUnit', { unit: field.unit }) : t('inspector.slotPagesEditor.threshold')}
-                      value={rule.value ?? 0}
-                      step="any"
-                      onChange={(value) => update((next) => {
-                        const list = [...(next.conditions ?? [])]
-                        list[position] = { ...list[position], value }
-                        next.conditions = list
-                      })}
-                    />
-                  )}
-                  <RemoveButton
-                    label={t('inspector.conditionsEditor.removeRuleNumber', { number: position + 1 })}
-                    onClick={() => update((next) => {
-                      next.conditions = (next.conditions ?? []).filter((_, at) => at !== position)
-                    })}
-                  />
-                </div>
-              </PropertyRow>
-            ))}
-            {(effect.conditions ?? []).length < MAXIMUM_WIDGET_CONDITIONS ? (
-              <AddButton
-                label={t('modules.effectGate.addRule')}
-                onClick={() => update((next) => {
-                  next.conditions = [...(next.conditions ?? []), { op: 'at_or_above', value: 1 }]
-                })}
-              />
-            ) : null}
-            {!boolean ? (
-              <NumberField
-                label={t('modules.effectGate.switchOffMargin')}
-                hint={t('modules.hints.effect.hysteresis')}
-                value={effect.hysteresis ?? 0}
-                min={0}
-                step="any"
-                suffix={field?.unit && field.unit !== 'source' ? field.unit : undefined}
-                modified={authored(effect.hysteresis, 0)}
-                onChange={(value) =>
-                  update((next) => {
-                    if (value > 0) next.hysteresis = value
-                    else delete next.hysteresis
-                  })
-                }
-              />
-            ) : null}
-          </>
-        ) : null}
+        {effect.gate === 'conditions' ? <GateConditions effect={effect} update={update} /> : null}
         <NumberField
           label={t('modules.effectGate.hold')}
           suffix="ms"

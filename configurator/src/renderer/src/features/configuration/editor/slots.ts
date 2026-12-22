@@ -6,6 +6,7 @@ import {
 import { type DeviceConfiguration } from '@shared/device'
 import { findWidget } from './document'
 import { mutateDraftConfiguration } from '@/features/device/draft/mutate-draft'
+import { forgetSlotPage } from './references'
 import { useDashboardEditorStore } from './store'
 
 function slotOf(
@@ -34,6 +35,7 @@ export function deleteSlotPage(slotId: string, page: number): void {
     const pages = slot?.pages
     if (!pages || pages.length <= 1 || page < 0 || page >= pages.length) return false
     pages.splice(page, 1)
+    forgetSlotPage(configuration, slotId, page)
     const remaining = pages[0]
     if (remaining && !pages.some((entry) => entry.in_loop !== false)) delete remaining.in_loop
     useDashboardEditorStore.getState().setSlotPage(slotId, Math.min(page, pages.length - 1))

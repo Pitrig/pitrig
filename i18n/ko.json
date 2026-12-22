@@ -764,6 +764,16 @@
       "colorsAlreadyOnTheDashboard": "대시보드에 이미 쓰인 색상",
       "labelPicker": "{label} 선택기"
     },
+    "conditionOperators": {
+      "above": "초과",
+      "atOrAbove": "이상",
+      "below": "미만",
+      "atOrBelow": "이하",
+      "equal": "같음",
+      "notEqual": "같지 않음",
+      "bitSet": "비트 켜짐",
+      "unavailable": "값 없음"
+    },
     "conditionsEditor": {
       "conditions": "조건",
       "watch": "감시",

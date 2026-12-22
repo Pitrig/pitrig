@@ -3,8 +3,9 @@ import { scaleWidgetPixels } from '@shared/layout-transfer'
 
 import { findWidget, widgetArrayOf } from './document'
 import { mutateDraftConfiguration } from '@/features/device/draft/mutate-draft'
-import { parentOffset, writePlacement } from './document-geometry'
+import { parentOffset, writePlacement, writePlacements } from './document-geometry'
 import { clamp, clampToDisplay } from './placement'
+import { outermostOf } from './selection-tree'
 
 interface DragFollower {
   id: string
@@ -19,26 +20,13 @@ export function moveSelection(
   display: { width: number; height: number }
 ): void {
   mutateDraftConfiguration((draft) => {
-    const primary = findWidget(draft, primaryId)
-    if (primary) {
-      writePlacement(primary.widget, placement, parentOffset(draft, primaryId))
-    }
-    for (const follower of followers) {
-      const widget = findWidget(draft, follower.id)?.widget
-      if (!widget) continue
-      const onDisplay = clampToDisplay(
-        follower.placement.x + shift.x,
-        follower.placement.y + shift.y,
-        follower.placement.width,
-        follower.placement.height,
-        display
-      )
-      writePlacement(
-        widget,
-        { ...follower.placement, ...onDisplay },
-        parentOffset(draft, follower.id)
-      )
-    }
+    const moved = followers.map(({ id, placement: { x, y, width, height } }) => ({
+      id,
+      next: { width, height, ...clampToDisplay(x + shift.x, y + shift.y, width, height, display) }
+    }))
+    const targets = [{ id: primaryId, next: placement }, ...moved]
+    const outermost = outermostOf(draft, targets.map(({ id }) => id))
+    writePlacements(draft, targets.filter(({ id }) => outermost.includes(id)))
   })
 }
 

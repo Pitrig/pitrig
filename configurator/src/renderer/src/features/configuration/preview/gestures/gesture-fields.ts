@@ -1,6 +1,6 @@
 import { descendantsOf } from '@shared/configuration-access'
 import { findWidget } from '../../dashboard-editor'
-import { outermostOf } from '../selection-tree'
+import { outermostOf } from '../../editor/selection-tree'
 import type { ScaleSubject } from '../../editor/geometry-commands'
 import { contentArea } from '../preview-geometry-paint'
 import { containerAt, covers, intersects, type Follower, type Placement, type PreviewLayer } from '../canvas-geometry'

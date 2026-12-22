@@ -1,7 +1,8 @@
-import { allWidgetsOf, layersOf, screensOf } from '@shared/configuration-access'
+import { layersOf, widgetsOf } from '@shared/configuration-access'
 import { MAXIMUM_SCREENS, type ScreenConfiguration } from '@shared/configuration-schema'
 import { type DeviceConfiguration } from '@shared/device'
 import { mutateDraftConfiguration } from '@/features/device/draft/mutate-draft'
+import { forgetSlotsIn, redirectReferences } from './references'
 import { useDashboardEditorStore } from './store'
 
 export function mutateActiveScreen(
@@ -54,16 +55,10 @@ export function deleteScreen(index: number): boolean {
   mutateDraftConfiguration((configuration) => {
     const screens = configuration.dashboard?.screens
     if (!screens || index <= 0 || index >= screens.length) return false
-    const removed = screens[index]?.id
-    screens.splice(index, 1)
+    const [removed] = screens.splice(index, 1)
     deleted = true
-    if (removed === undefined) return true
-    forgetScreen(configuration, removed)
-    for (const target of allWidgetsOf(configuration)) {
-      if (target.action?.type === 'goto_screen' && target.action.screen === removed) {
-        delete target.action
-      }
-    }
+    if (removed?.id !== undefined) redirectReferences(configuration, 'screen', removed.id)
+    forgetSlotsIn(configuration, widgetsOf(removed))
     return true
   })
   if (deleted) {
@@ -88,18 +83,4 @@ export function moveScreen(from: number, to: number): boolean {
   })
   if (moved) useDashboardEditorStore.getState().setActiveScreen(to)
   return moved
-}
-
-function forgetScreen(configuration: DeviceConfiguration, removed: string): void {
-  const first = screensOf(configuration)[0]?.id
-  for (const layer of layersOf(configuration)) {
-    const entries = (layer.screens ?? []).filter((entry) => entry.screen !== removed)
-    layer.screens = entries.length > 0 || first === undefined ? entries : [{ screen: first }]
-  }
-}
-
-export function renameScreenInLayers(configuration: DeviceConfiguration, from: string, to: string): void {
-  for (const layer of layersOf(configuration)) {
-    for (const entry of layer.screens ?? []) if (entry.screen === from) entry.screen = to
-  }
 }

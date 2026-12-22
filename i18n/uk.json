@@ -785,6 +785,16 @@
       "colorsAlreadyOnTheDashboard": "Кольори, що вже є на дашборді",
       "labelPicker": "Вибір кольору: {label}"
     },
+    "conditionOperators": {
+      "above": "вище",
+      "atOrAbove": "не нижче",
+      "below": "нижче",
+      "atOrBelow": "не вище",
+      "equal": "дорівнює",
+      "notEqual": "не дорівнює",
+      "bitSet": "біт задано",
+      "unavailable": "немає даних"
+    },
     "conditionsEditor": {
       "conditions": "Умови",
       "watch": "Відстежувати",

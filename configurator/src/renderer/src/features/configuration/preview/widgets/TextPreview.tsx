@@ -59,6 +59,7 @@ export function TextWidgetPreview({
     <g>
       <WidgetFrameShape placement={placement} configuration={configuration} style={style} />
       <text
+        className="whitespace-pre"
         x={valueX}
         y={labelTop + metrics.ascent}
         fill={cssColor(unavailableColor ?? style.color ?? DEFAULT_TEXT_COLOR)}

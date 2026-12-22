@@ -2,7 +2,8 @@ import { allWidgetsOf, layersOf, screensOf } from '@shared/configuration-access'
 import { WIDGET_ID_CAPACITY } from '@shared/configuration-schema'
 import { findWidget } from './document'
 import { mutateDraftConfiguration } from '@/features/device/draft/mutate-draft'
-import { ensureScreen, renameScreenInLayers } from './screens'
+import { redirectReferences } from './references'
+import { ensureScreen } from './screens'
 import { useDashboardEditorStore } from './store'
 import { useDraftStore } from '@/features/device/draft/draft-store'
 
@@ -13,6 +14,7 @@ export function renameWidget(id: string, name: string): boolean {
     const widget = findWidget(next, id)?.widget
     if (!widget) return false
     widget.id = trimmed
+    if (widget.type === 'slot') redirectReferences(next, 'slot', id, trimmed)
     return true
   })
   if (renamed) useDashboardEditorStore.getState().renameId(id, trimmed)
@@ -30,12 +32,7 @@ export function renameScreen(index: number, name: string): boolean {
   mutateDraftConfiguration((next) => {
     const screen = ensureScreen(next, index)
     screen.id = trimmed
-    if (current !== undefined) renameScreenInLayers(next, current, trimmed)
-    for (const target of allWidgetsOf(next)) {
-      if (target.action?.type === 'goto_screen' && target.action.screen === current) {
-        target.action = { ...target.action, screen: trimmed }
-      }
-    }
+    if (current !== undefined) redirectReferences(next, 'screen', current, trimmed)
   })
   return true
 }

@@ -778,6 +778,16 @@
       "colorsAlreadyOnTheDashboard": "Colores que ya están en el dashboard",
       "labelPicker": "Selector de {label}"
     },
+    "conditionOperators": {
+      "above": "mayor que",
+      "atOrAbove": "como mínimo",
+      "below": "menor que",
+      "atOrBelow": "como máximo",
+      "equal": "igual a",
+      "notEqual": "distinto de",
+      "bitSet": "bit activo",
+      "unavailable": "sin valor"
+    },
     "conditionsEditor": {
       "conditions": "Condiciones",
       "watch": "Vigilar",
