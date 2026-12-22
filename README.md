@@ -20,11 +20,13 @@ Turn an off-the-shelf ESP32 board into a sim racing dashboard. Flash it from you
 browser, lay the screen out by dragging widgets, and feed it live telemetry from
 SimHub. No compiler, no soldering, no code.
 
-Boards start at around $15. Everything here is open source.
+Boards with a screen start at around $9. Everything here is open source.
 
-Status: early development. The four boards below work end to end; buttons and
-encoders are not implemented yet. What changed between versions, and what an
-update costs a board that already holds a configuration, is in
+Status: early development. The four boards below work end to end. Buttons on your
+wheel, button box or keyboard control the board through SimHub, and the two
+buttons on the T-Display-S3 work without it. Buttons and encoders you wire to a
+board yourself are not implemented yet. What changed between versions, and what
+an update costs a board that already holds a configuration, is in
 [CHANGELOG.md](CHANGELOG.md).
 
 ## Quick start
