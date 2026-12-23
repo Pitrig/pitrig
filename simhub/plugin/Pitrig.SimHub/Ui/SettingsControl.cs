@@ -112,7 +112,9 @@ namespace Pitrig.SimHub
 
         private void Show()
         {
-            if (tabs.SelectedItem is TabItem tab && shows.TryGetValue(tab, out var show)) show();
+            if (!(tabs.SelectedItem is TabItem tab) || !shows.TryGetValue(tab, out var show)) return;
+            show();
+            UpdateLayout();
         }
     }
 }

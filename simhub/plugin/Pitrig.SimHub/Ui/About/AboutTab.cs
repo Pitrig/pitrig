@@ -44,6 +44,8 @@ namespace Pitrig.SimHub
             tell.Click += (sender, arguments) => report();
             var form = new SHButtonSecondary { Content = UiText.AboutContactForm, ToolTip = Contact };
             form.Click += (sender, arguments) => ConfiguratorApp.Start(Contact);
+            var mail = PageParts.Link(Email, "mailto:" + Email);
+            mail.Margin = PageParts.BlockMargin;
             Content = PageParts.Page(
                 Banner(),
                 new TileGrid(NarrowestDoor,
@@ -53,7 +55,7 @@ namespace Pitrig.SimHub
                     Door(Icons.Code, UiText.AboutSourceCode, RepositoryName, Repository)),
                 new TileGrid(NarrowestText,
                     Story(UiText.AboutHow, UiText.AboutIntro, Paragraph(UiText.AboutUpdatesText), Row(PageParts.ConfiguratorButton())),
-                    Story(UiText.AboutContact, UiText.AboutContactText, Row(form, tell), PageParts.Link(Email, "mailto:" + Email)),
+                    Story(UiText.AboutContact, UiText.AboutContactText, Row(form, tell), mail),
                     Story(UiText.AboutStatistics, UiText.AboutStatisticsText)),
                 AdaptivePanel.WideRow(
                     PageParts.Stack(PageParts.Caption(UiText.AboutLicenseText), technical),

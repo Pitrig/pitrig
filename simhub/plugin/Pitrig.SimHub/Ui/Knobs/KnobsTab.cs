@@ -38,8 +38,9 @@ namespace Pitrig.SimHub
             enabled.Click += (sender, arguments) => engine.Enable(enabled.IsChecked == true);
             fromKnobs.Click += (sender, arguments) => engine.TakeFromKnobs(fromKnobs.IsChecked == true);
             foreach (var item in KnobGames.All) games.Children.Add(GameTile(item));
-            body = PageParts.Stack(games, note, row, editor,
-                AdaptivePanel.Row(PageParts.Label(UiText.KnobsFromKnobs, PageParts.Caption(UiText.KnobsFromKnobsHint)), fromKnobs));
+            var taking = AdaptivePanel.Row(PageParts.Label(UiText.KnobsFromKnobs, PageParts.Caption(UiText.KnobsFromKnobsHint)), fromKnobs);
+            taking.Margin = PageParts.BlockMargin;
+            body = PageParts.Stack(games, note, row, editor, taking);
             Content = PageParts.Stack(AdaptivePanel.Row(PageParts.Label(UiText.KnobsTitle, state), enabled), body);
         }
 

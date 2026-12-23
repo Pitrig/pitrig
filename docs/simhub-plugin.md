@@ -69,7 +69,9 @@ of the data from the game through the plugin to each board, with its firmware
 (an amber line when that is older than `firmware/version.txt` of the plugin's
 release), its values, its kilobytes a second, and the game's gear and shift
 lights; a board the configurator holds is marked so. It redraws ten times a
-second while SimHub is the active window, else twice.
+second while SimHub is the active window, else twice. Each redraw of a tab is
+laid out at once: WPF keeps an old height when the window is resized between a
+change and its layout.
 Settings applies a change when a handle is let go or a field is left, refuses a
 number outside its limits, and saves it a second later; Buttons draws the last
 press and what each button does; Knobs is described [below](#knobs); About
