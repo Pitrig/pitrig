@@ -1,11 +1,14 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
+using System.Web.Script.Serialization;
 
 namespace Pitrig.SimHub
 {
     internal sealed class DocumentReader
     {
-        private const double RetryMs = 20;
+        private const double BusyRetryMs = 20;
+        private const double CutRetryMs = 600;
         private const double ReplyTimeoutMs = 5000;
         private const double DeadlineMs = 15000;
         private const string ReplyPrefix = ControlProtocol.ControlPrefix + "OK:CONFIG:";
@@ -38,7 +41,7 @@ namespace Pitrig.SimHub
 
         public bool Done => current == names.Length;
 
-        public int BusyRetries { get; private set; }
+        public int Repeats { get; private set; }
 
         public int Bytes => documents.Sum(document => document?.Length ?? 0);
 
@@ -76,7 +79,9 @@ namespace Pitrig.SimHub
             var prefix = ReplyPrefix + names[current] + ":";
             if (line.StartsWith(prefix, StringComparison.Ordinal))
             {
-                Next(line.Substring(prefix.Length), now);
+                var document = line.Substring(prefix.Length);
+                if (Whole(document)) Next(document, now);
+                else AskAgain(now + CutRetryMs);
             }
             else if (string.Equals(line, UnknownDocument, StringComparison.Ordinal))
             {
@@ -84,14 +89,33 @@ namespace Pitrig.SimHub
             }
             else if (string.Equals(line, BusyReply, StringComparison.Ordinal))
             {
-                BusyRetries += 1;
-                sentAt = double.NaN;
-                sendAt = now + RetryMs;
+                AskAgain(now + BusyRetryMs);
             }
             else if (line.StartsWith(ErrorReply, StringComparison.Ordinal))
             {
                 refused = true;
             }
+        }
+
+        private static bool Whole(string document)
+        {
+            try
+            {
+                return new JavaScriptSerializer { MaxJsonLength = int.MaxValue }
+                    .DeserializeObject(document) is Dictionary<string, object>;
+            }
+            catch (Exception exception) when (exception is ArgumentException || exception is InvalidOperationException ||
+                                              exception is FormatException)
+            {
+                return false;
+            }
+        }
+
+        private void AskAgain(double at)
+        {
+            Repeats += 1;
+            sentAt = double.NaN;
+            sendAt = at;
         }
 
         private void Next(string document, double now)

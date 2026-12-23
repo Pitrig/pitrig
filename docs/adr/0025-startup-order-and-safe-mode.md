@@ -189,10 +189,13 @@ a candidate against fonts and images that were never loaded, so it would refuse
 every dashboard put to it. Safe mode registers no apply handler, which the
 control service already answers `unsupported`.
 
-**Log silencing moved to the end of startup.** A link configured to silence the
-ESP log did so when it started. Starting first, it would have swallowed the log
-of everything after it — which is precisely the log a board that fails to start
-needs to have produced. A recovery boot never silences at all.
+**Log silencing waits for a host, or for the end of startup.** A link configured
+to silence the ESP log did so when it started. Starting first, it would have
+swallowed the log of everything after it — which is precisely the log a board
+that fails to start needs to have produced. The first `@PR:` command ends the
+log before it is answered, in a recovery boot too: the console writes past the
+link driver's lock, so a log line would cut a reply in two. Without a command
+the log ends with startup, and a recovery boot keeps it.
 
 ## Consequences
 
@@ -211,8 +214,9 @@ needs to have produced. A recovery boot never silences at all.
   ([Saving to the board](../device-configuration.md#saving-to-the-board)) — the
   restart is the way out rather than an optimisation.
 - On the Guition 4848S040, whose telemetry runs over the console UART, startup
-  log lines now reach the wire. A host already streaming telemetry may see one
-  garbled line at boot; the diagnosis this buys is worth more than the line.
+  log lines now reach the wire until a host speaks. Firmware 0.6.5 and older
+  goes on logging, so the plugin asks again for an `INFO` or a document that is
+  not whole.
 - A dashboard that wedges LVGL for ten seconds resets the board. Nothing
   legitimate holds that lock for anything close to it — the longest is a
   dashboard rebuild during a live apply — but it is a bound where there was

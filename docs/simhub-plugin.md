@@ -61,13 +61,14 @@ the fields they bind, at the catalog rates, changed values only, with every
 value repeated within a second, an empty one included, since an empty value
 invalidates the field on the board. After a reconnect it sends the fields of the
 board's previous session at once and switches to the documents' when they
-arrive, and a request the board answers `busy` is sent again. A board that takes
-no data for a moment misses updates rather than receiving them late, and counts
-as lost only once a write has waited two seconds. A board in safe mode is shown
-and left alone. A board whose firmware is older than the plugin's release is told
-so once per connection and says it on its screen (ADR 0037), but not until ten
-seconds have passed without a game: a SimHub that has just started may not have
-noticed the running one.
+arrive, and a request the board answers `busy`, or with a reply its own log cut
+in two (ADR 0025), is sent again. A board that takes no data for a moment misses
+updates rather than receiving them late, and counts as lost only once a write
+has waited two seconds. A board in safe mode is shown and left alone. A board
+whose firmware is older than the plugin's release is told so once per connection
+and says it on its screen (ADR 0037), but not until ten seconds have passed
+without a game: a SimHub that has just started may not have noticed the running
+one.
 The plugin's page in SimHub has five tabs. Status draws the way
 of the data from the game through the plugin to each board, with its firmware
 (an amber line when that is older than `firmware/version.txt` of the plugin's

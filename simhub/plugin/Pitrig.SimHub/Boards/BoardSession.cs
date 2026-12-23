@@ -170,13 +170,15 @@ namespace Pitrig.SimHub
 
         private BoardInfo Identify()
         {
+            BoardInfo info = null;
             for (var attempt = 0; attempt < IdentifyAttempts && !stopping; attempt += 1)
             {
                 var reply = Request(InfoRequest, InfoReply, ReplyTimeoutMs);
-                if (reply != null) return BoardInfo.Parse(reply.Substring(InfoReply.Length));
+                if (reply != null) info = BoardInfo.Parse(reply.Substring(InfoReply.Length));
+                if (info != null && info.Whole) return info;
                 Pause(IdentifyPauseMs);
             }
-            return null;
+            return info;
         }
 
         private string Request(string command, string prefix, int timeoutMs)
@@ -243,7 +245,7 @@ namespace Pitrig.SimHub
             {
                 documents = null;
                 PluginTrace.Event(PortName, $"documents read in {reader.Elapsed(now):0} ms, {reader.Bytes} bytes, " +
-                                            $"{reader.BusyRetries} busy answers repeated");
+                                            $"{reader.Repeats} requests repeated");
                 inputs.Map(PortName, reader.Mapping);
                 if (Handed == null) Subscribe(reader.Fields, "the documents");
                 return;

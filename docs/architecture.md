@@ -511,8 +511,9 @@ owns the transport composition by value, so its translation units compile
 against those adapters' headers without naming anything in them. The
 composition holds one slot for the transports the build compiles and fills it
 at startup from the board's `uart_supported` and `native_usb_cdc_supported` and
-the configured link; what the core asks of the link later, such as silencing
-logs at the end of startup, goes through `ITransport`.
+the configured link; what the core and the router ask of the link later, such
+as silencing logs ([ADR 0025](adr/0025-startup-order-and-safe-mode.md)), goes
+through `ITransport`.
 
 The transports are USB CDC, UART and the P4's opt-in USB-Serial-JTAG link;
 wireless links are [not planned](roadmap.md#not-planned).

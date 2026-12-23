@@ -110,6 +110,9 @@ void Router::consume(const std::span<const std::uint8_t> data) {
 }
 
 void Router::begin_control_line() {
+  if (transport_ != nullptr) {
+    transport_->silence_logs();
+  }
   const std::span<std::uint8_t> reserved =
       control_ != nullptr ? control_->reserve_line() : std::span<std::uint8_t>{};
   line_reserved_ = !reserved.empty();

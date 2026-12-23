@@ -15,8 +15,9 @@ namespace pitrig::transport {
 class LogSilencer final {
  public:
   void silence() {
-    if (previous_ == nullptr) {
-      previous_ = esp_log_set_vprintf(&discard);
+    const vprintf_like_t replaced = esp_log_set_vprintf(&discard);
+    if (replaced != &discard) {
+      previous_ = replaced;
     }
   }
 

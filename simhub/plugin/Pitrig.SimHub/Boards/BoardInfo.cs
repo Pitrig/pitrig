@@ -6,6 +6,9 @@ namespace Pitrig.SimHub
     internal sealed class BoardInfo
     {
         private const string UnreadState = "unsupported_schema";
+        private const string LastFieldRead = ",protocol=";
+
+        public bool Whole { get; private set; }
 
         public string Board { get; private set; } = string.Empty;
 
@@ -19,7 +22,9 @@ namespace Pitrig.SimHub
 
         public static BoardInfo Parse(string text)
         {
-            var info = new BoardInfo();
+            var cutShort = !text.Contains(LastFieldRead);
+            var logMixedIn = text.Contains(" ");
+            var info = new BoardInfo { Whole = !cutShort && !logMixedIn };
             foreach (var pair in text.Split(','))
             {
                 var separator = pair.IndexOf('=');

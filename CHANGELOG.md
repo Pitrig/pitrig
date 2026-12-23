@@ -45,6 +45,7 @@ With this firmware a display board refuses a damaged font file. Configurator 0.6
 **Fixed**
 
 - **SimHub plugin.** A Guition ESP32-4848S040 moved to another USB port is found again without opening the configurator.
+- **SimHub plugin, Guition ESP32-4848S040.** The numbers no longer freeze after the board is plugged in again while SimHub runs.
 - **SimHub plugin.** Laps left and fuel to finish no longer read too high when the leader will lap you.
 - **SimHub plugin.** Tyre and brake averages leave out missing readings.
 - **SimHub plugin.** With Custom Shaders Patch, Assetto Corsa shows the chosen traction control and ABS steps on cars that only showed 0 or 1.
