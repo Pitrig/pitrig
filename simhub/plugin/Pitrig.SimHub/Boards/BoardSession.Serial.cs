@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Text;
 using System.Threading;
@@ -10,8 +11,19 @@ namespace Pitrig.SimHub
         {
             lines.Clear();
             int count;
-            while ((count = serial.Read(input)) > 0) assembler.Feed(input, count, lines);
+            var heard = false;
+            while ((count = serial.Read(input)) > 0)
+            {
+                assembler.Feed(input, count, lines);
+                heard = true;
+            }
+            if (heard) spokeUp |= !assembler.MayStart(ControlProtocol.ControlPrefix) || lines.Exists(Unasked);
             return lines;
+        }
+
+        private static bool Unasked(string line)
+        {
+            return !line.StartsWith(ControlProtocol.ControlPrefix, StringComparison.Ordinal);
         }
 
         private void Send(string text)

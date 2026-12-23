@@ -43,6 +43,8 @@ namespace Pitrig.SimHub
 
         public int Repeats { get; private set; }
 
+        public bool Damaged { get; private set; }
+
         public int Bytes => documents.Sum(document => document?.Length ?? 0);
 
         public int[] Fields => Subscription.Of(catalog, documents);
@@ -80,8 +82,13 @@ namespace Pitrig.SimHub
             if (line.StartsWith(prefix, StringComparison.Ordinal))
             {
                 var document = line.Substring(prefix.Length);
-                if (Whole(document)) Next(document, now);
-                else AskAgain(now + CutRetryMs);
+                if (Whole(document))
+                {
+                    Next(document, now);
+                    return;
+                }
+                Damaged = true;
+                AskAgain(now + CutRetryMs);
             }
             else if (string.Equals(line, UnknownDocument, StringComparison.Ordinal))
             {

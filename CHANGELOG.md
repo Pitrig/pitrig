@@ -55,6 +55,7 @@ With this firmware a display board refuses a damaged font file. Configurator 0.6
 - **SimHub plugin.** The track map shows no position numbers while a car ahead is in the garage, instead of wrong ones.
 - **SimHub plugin.** A long driver name no longer cuts off the last columns of a row.
 - **SimHub plugin.** A board handed back by the configurator always gets its telemetry.
+- **SimHub plugin.** A board that restarts into or out of safe mode is noticed without replugging it.
 - **SimHub plugin.** A preview on another computer no longer interrupts telemetry to a connected board.
 - **SimHub plugin.** A button released while the game changes no longer stays pressed.
 - **SimHub plugin.** Status shows a port that cannot be opened, and a board moved to another port is then found.

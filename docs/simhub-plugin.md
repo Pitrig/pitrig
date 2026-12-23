@@ -64,11 +64,21 @@ board's previous session at once and switches to the documents' when they
 arrive, and a request the board answers `busy`, or with a reply its own log cut
 in two (ADR 0025), is sent again. A board that takes no data for a moment misses
 updates rather than receiving them late, and counts as lost only once a write
-has waited two seconds. A board in safe mode is shown and left alone. A board
-whose firmware is older than the plugin's release is told so once per connection
-and says it on its screen (ADR 0037), but not until ten seconds have passed
-without a game: a SimHub that has just started may not have noticed the running
-one.
+has waited two seconds. A port behind a USB-UART bridge stays open when its board
+restarts, so bytes that are not a reply, such as a crash report or the start log
+at another baud rate, make the plugin ask `@PR:INFO` once the documents are read,
+until a whole answer comes: at most once a second, and five seconds apart after a
+whole answer. It never asks a drawing board on a timer, because the answer walks
+the external heap with interrupts off
+([runtime performance](runtime-performance.md#measurements)). A board that came up
+in safe mode is shown so and gets no telemetry until it answers without it; it
+draws nothing, so it is asked every five seconds. A question that is refused, cut
+or not answered changes nothing. A restarted board shows what it stores, so when
+its answer carries a new `boot`, or safe mode, the fields a hand-back named are
+dropped and both documents are read. A board whose firmware is older than the
+plugin's release is told so once per connection and says it on its screen
+(ADR 0037), but not until ten seconds have passed without a game: a SimHub that
+has just started may not have noticed the running one.
 The plugin's page in SimHub has five tabs. Status draws the way
 of the data from the game through the plugin to each board, with its firmware
 (an amber line when that is older than `firmware/version.txt` of the plugin's

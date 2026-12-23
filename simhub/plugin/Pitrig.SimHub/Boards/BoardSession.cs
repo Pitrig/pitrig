@@ -38,7 +38,6 @@ namespace Pitrig.SimHub
         private readonly PortValues values;
         private readonly InputState inputs;
         private readonly PortMemory ports;
-        private readonly int[] handedFields;
         private readonly int[] rememberedFields;
         private readonly FieldStream stream = new FieldStream();
         private readonly AutoResetEvent wake = new AutoResetEvent(false);
@@ -48,6 +47,7 @@ namespace Pitrig.SimHub
         private readonly LineAssembler assembler = new LineAssembler(MaximumLineBytes);
         private readonly List<string> lines = new List<string>();
         private readonly Thread thread;
+        private int[] handedFields;
         private volatile NativeSerial serial;
         private DocumentReader documents;
         private FieldBoards catalog = FieldBoards.V2;
@@ -132,23 +132,14 @@ namespace Pitrig.SimHub
                     SetState(BoardState.Silent);
                     return;
                 }
-                Board = info.Board;
+                Learn(info);
                 Answered = true;
                 ports.Answered(PortName);
-                Firmware = info.Firmware;
-                UnreadSettings = info.UnreadSettings;
-                if (info.SafeMode)
+                while (!stopping)
                 {
-                    SetState(BoardState.SafeMode);
-                    Idle();
-                    return;
+                    if (safeMode) Idle();
+                    else Stream();
                 }
-                catalog = info.Catalog;
-                documents = new DocumentReader(clock.Elapsed.TotalMilliseconds, Handed == null, catalog);
-                Subscribe(CatalogIndex.ServedTo(Handed ?? rememberedFields ?? new int[0], catalog),
-                    Handed != null ? "the configurator" : rememberedFields != null ? "the last session" : "nowhere yet");
-                SetState(BoardState.Streaming);
-                Stream();
             }
             catch (SerialPortException exception)
             {
@@ -217,12 +208,21 @@ namespace Pitrig.SimHub
 
         private void Stream()
         {
-            while (!stopping)
+            documents = new DocumentReader(clock.Elapsed.TotalMilliseconds, Handed == null, catalog);
+            if (Fields.Length == 0)
+            {
+                Subscribe(CatalogIndex.ServedTo(Handed ?? rememberedFields ?? new int[0], catalog),
+                    Handed != null ? "the configurator" : rememberedFields != null ? "the last session" : "nowhere yet");
+            }
+            SetState(BoardState.Streaming);
+            while (!stopping && !safeMode)
             {
                 wake.WaitOne(PollMs);
                 if (stopping) return;
                 var now = clock.Elapsed.TotalMilliseconds;
-                ReadDocuments(now);
+                if (documents == null) Watch(now);
+                else ReadDocuments(now);
+                if (safeMode) continue;
                 if (serial.PendingOutput() <= OutputHighWater) stream.Collect(values, now, this);
                 Flush();
             }
@@ -231,19 +231,11 @@ namespace Pitrig.SimHub
         private void ReadDocuments(double now)
         {
             var reader = documents;
-            foreach (var line in ReadLines())
-            {
-                if (reader == null) HearOfferReply(line, now);
-                else reader.Accept(line, now);
-            }
-            if (reader == null)
-            {
-                SendOffer(now);
-                return;
-            }
+            foreach (var line in ReadLines()) reader.Accept(line, now);
             if (reader.Done)
             {
                 documents = null;
+                spokeUp |= reader.Damaged;
                 PluginTrace.Event(PortName, $"documents read in {reader.Elapsed(now):0} ms, {reader.Bytes} bytes, " +
                                             $"{reader.Repeats} requests repeated");
                 inputs.Map(PortName, reader.Mapping);
@@ -253,6 +245,7 @@ namespace Pitrig.SimHub
             if (reader.Failed(now))
             {
                 documents = null;
+                spokeUp = true;
                 if (stream.Indices.Length == 0) throw new IOException("The board did not send its documents.");
                 PluginTrace.Event(PortName, "documents not read, keeping the fields of the last session");
                 return;
@@ -265,15 +258,6 @@ namespace Pitrig.SimHub
         {
             stream.Subscribe(fields);
             PluginTrace.Event(PortName, $"streaming {fields.Length} fields from {source}");
-        }
-
-        private void Idle()
-        {
-            while (!stopping)
-            {
-                wake.WaitOne(IdleMs);
-                ReadLines();
-            }
         }
 
         private void Pause(int milliseconds)
