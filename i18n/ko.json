@@ -3430,8 +3430,8 @@
     "tabs": {
       "status": "상태",
       "settings": "설정",
-      "buttons": "버튼",
-      "knobs": "노브",
+      "buttons": "보드 컨트롤",
+      "knobs": "차량 컨트롤",
       "about": "정보"
     },
     "parts": {
@@ -3520,17 +3520,29 @@
       "pressAny": "휠의 아무 버튼이나 누르십시오",
       "justPressed": "방금 누른 버튼",
       "boardDid": "보드 동작",
-      "none": "아직 버튼이 없습니다. Configurator를 열어 첫 버튼을 할당하십시오.",
-      "change": "Configurator에서 버튼 변경",
+      "none": "연결된 보드의 버튼이 여기에 표시됩니다. 버튼을 추가하는 방법:",
       "noAction": "동작 없음",
       "experts": "고급 사용자용: Controls and events",
       "expertsText": "SimHub에서도 버튼을 할당할 수 있습니다: PitrigPlugin.Button1–16 및 SwitchPosition1–12. 동작은 Configurator에서 선택하십시오.",
       "rotary": "로터리 스위치",
-      "turns": "넘김: {block}"
+      "turns": "넘김: {block}",
+      "strip": {
+        "title": "버튼은 보드를 조작합니다",
+        "what": "화면, 페이지, 밝기, LED.",
+        "car": "게임 속 차량에는 영향을 주지 않습니다.",
+        "where": "동작은 “컨트롤” 페이지에 있습니다.",
+        "sample": "페이지 2"
+      },
+      "way": {
+        "open": "Configurator의 “컨트롤” 페이지 열기",
+        "choose": "동작 선택",
+        "press": "휠의 버튼 누르기",
+        "save": "보드에 저장"
+      },
+      "rotaryHint": "TC나 ABS를 바꾸는 노브는 “{tab}” 탭에서 추가하십시오.",
+      "rotaryPages": "보드의 페이지를 넘깁니다."
     },
     "knobs": {
-      "title": "정확한 위치를 쓰는 노브",
-      "on": "차량이 각 노브의 정확한 위치를 따릅니다.",
       "off": "꺼짐. 플러그인이 키를 누르지 않습니다.",
       "otherGame": "SimHub에 표시된 게임은 이 페이지가 모르는 게임입니다.",
       "fromKnobs": "출발할 때 노브 위치 적용",
@@ -3553,7 +3565,6 @@
       "less": "감소",
       "more": "증가",
       "pressKey": "여기를 클릭한 뒤 키를 누르십시오. Esc는 이전 키를 유지합니다.",
-      "keysFromGame": "플러그인이 게임에서 이 키를 찾았습니다.",
       "keysHint": "게임에서도 같은 두 키를 지정하십시오.",
       "takeKeys": "게임의 키 사용",
       "giveKeys": "게임에 키 지정",
@@ -3566,7 +3577,7 @@
         "noFreeKeys": "게임에서 F13–F24 키가 모두 사용 중입니다.",
         "failed": "게임 설정을 바꾸지 못했습니다."
       },
-      "scale": "첫 위치부터 마지막 위치까지의 값",
+      "scale": "노브의 값",
       "scaleHint": "차량마다 처음 돌리면 현재 값을 유지하고 그 값에서 눈금이 시작됩니다.",
       "reverse": "반대로",
       "again": "다시 학습",
@@ -3603,7 +3614,40 @@
         "turbo": "터보 압력",
         "diffPower": "디퍼렌셜: 가속",
         "diffCoast": "디퍼렌셜: 감속"
-      }
+      },
+      "strip": {
+        "title": "노브는 게임 속 차량을 조작합니다",
+        "what": "TC, ABS, 브레이크 밸런스 등.",
+        "example": "위치 7은 TC 7입니다. 보드는 필요 없습니다.",
+        "where": "모두 여기에서 설정합니다. 게임이 키 두 개를 알아야 합니다."
+      },
+      "shared": "휠의 같은 조작부가 보드와 차량을 함께 조작합니다: {names}.",
+      "here": "여기",
+      "inGame": "게임에서",
+      "steps": {
+        "enable": "노브 켜기",
+        "add": "노브 추가",
+        "choose": "바꿀 항목 선택",
+        "keys": "게임에 키 두 개 지정",
+        "try": "차량에서 시험"
+      },
+      "turnOn": "켜기",
+      "guide": {
+        "enable": "노브가 꺼져 있으면 플러그인은 게임에서 키를 누르지 않습니다.",
+        "add": "버튼을 누른 뒤 휠의 노브를 모든 위치로 돌리십시오.",
+        "choose": "아래 타일 중 하나를 클릭하십시오.",
+        "give": "플러그인이 대신 누릅니다. 게임을 닫고 버튼을 누르십시오. 아래에서 키를 직접 골라도 됩니다.",
+        "take": "게임에는 다른 키가 지정되어 있습니다. 그 키를 사용하거나 아래 키를 게임에 지정하십시오.",
+        "same": "플러그인이 대신 누르지만 이 게임의 키는 읽을 수 없습니다. 아래에서 키 두 개를 고르고 게임에도 같은 키를 지정하십시오.",
+        "try": "주행을 시작하고 노브를 돌리십시오. 차량이 그 위치의 값을 따라야 합니다.",
+        "tryMeasured": "주행을 시작하고 노브를 돌리십시오. 차량마다 처음 돌리면 현재 값이 유지됩니다. 그다음부터는 값이 바뀌어야 합니다."
+      },
+      "keysKnown": "게임이 이 키를 압니다",
+      "keysMissing": "게임이 아직 이 키를 모릅니다",
+      "keysUnread": "플러그인이 이 게임의 키를 읽을 수 없습니다. 여기에서 두 개를 고르고 게임에도 같은 키를 지정하십시오.",
+      "keysWhy": "노브를 돌리면 차량이 해당 값이 될 때까지 플러그인이 이 키를 대신 누릅니다.",
+      "first": "첫 위치",
+      "last": "마지막 위치"
     },
     "settings": {
       "fuel": "연료",
@@ -3631,7 +3675,7 @@
       "lovelyInstall": "Lovely Plugin 받기",
       "windowProblem": "첫 번째 숫자는 두 번째보다 작아야 합니다.",
       "restore": "{value} 복원",
-      "lovelyHint": "예상 랩과 델타, 타이어 압력과 온도, 연료.",
+      "lovelyHint": "예상 랩과 델타, 타이어 공기압과 온도, 연료.",
       "lovelyPrimaryPitrig": "Pitrig",
       "lovelyPrimaryLovely": "Lovely Plugin",
       "lovelyDisabled": "SimHub의 Add/remove features에서 꺼져 있습니다. 이 값은 SimHub에서 가져옵니다.",

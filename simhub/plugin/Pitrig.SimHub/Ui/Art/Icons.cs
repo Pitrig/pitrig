@@ -33,6 +33,8 @@ namespace Pitrig.SimHub
             "M5 5H19A1.5 1.5 0 0 1 20.5 6.5V14.5A1.5 1.5 0 0 1 19 16H12L7 20V16H5A1.5 1.5 0 0 1 3.5 14.5V6.5A1.5 1.5 0 0 1 5 5Z" +
             "M8.5 10.5V10.6M12 10.5V10.6M15.5 10.5V10.6");
 
+        public static readonly Geometry Check = Geometry.Parse("M5 12.5L10 17.5L19 7.5");
+
         private const string Circle = "M3 12A9 9 0 1 1 21 12A9 9 0 1 1 3 12Z";
         private const double Thickness = 1.8;
 

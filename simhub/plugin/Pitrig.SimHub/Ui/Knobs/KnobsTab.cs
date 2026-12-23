@@ -13,11 +13,19 @@ namespace Pitrig.SimHub
         private const int KeysEvery = 40;
 
         private readonly KnobEngine engine;
+        private readonly InputState inputs;
+        private readonly KnobGuide guide;
         private readonly SHToggleCheckbox enabled = new SHToggleCheckbox();
         private readonly SHToggleCheckbox fromKnobs = new SHToggleCheckbox();
-        private readonly TextBlock state = PageParts.Caption(string.Empty);
+        private readonly TextBlock state = new TextBlock
+        {
+            FontWeight = FontWeights.SemiBold,
+            TextWrapping = TextWrapping.Wrap,
+            Margin = new Thickness(0, 2, 0, 0)
+        };
+        private readonly StateLine shared = new StateLine { Margin = PageParts.BlockMargin };
         private readonly TextBlock note = PageParts.Caption(string.Empty);
-        private readonly WrapPanel games = new WrapPanel { Margin = PageParts.BlockMargin };
+        private readonly WrapPanel games = new WrapPanel();
         private readonly WrapPanel row = new WrapPanel { Margin = PageParts.BlockMargin };
         private readonly ContentControl editor = new ContentControl { Focusable = false };
         private readonly Dictionary<KnobGame, Tile> gameTiles = new Dictionary<KnobGame, Tile>();
@@ -32,16 +40,18 @@ namespace Pitrig.SimHub
         private string opened;
         private int shows;
 
-        public KnobsTab(KnobEngine engine)
+        public KnobsTab(KnobEngine engine, InputState inputs, Action openBoard)
         {
             this.engine = engine;
+            this.inputs = inputs;
+            guide = new KnobGuide(engine);
             enabled.Click += (sender, arguments) => engine.Enable(enabled.IsChecked == true);
             fromKnobs.Click += (sender, arguments) => engine.TakeFromKnobs(fromKnobs.IsChecked == true);
             foreach (var item in KnobGames.All) games.Children.Add(GameTile(item));
             var taking = AdaptivePanel.Row(PageParts.Label(UiText.KnobsFromKnobs, PageParts.Caption(UiText.KnobsFromKnobsHint)), fromKnobs);
             taking.Margin = PageParts.BlockMargin;
-            body = PageParts.Stack(games, note, row, editor, taking);
-            Content = PageParts.Stack(AdaptivePanel.Row(PageParts.Label(UiText.KnobsTitle, state), enabled), body);
+            body = PageParts.Stack(games, note, shared, row, editor, taking);
+            Content = PageParts.Page(ControlStrip.ForCar(openBoard, state, enabled), guide.Root, body);
         }
 
         public UIElement Content { get; }
@@ -58,15 +68,16 @@ namespace Pitrig.SimHub
                     panel = engine.Describe(game);
                 }
             }
-            if (shows % KeysEvery == 0 && panel.Enabled) engine.LoadKeys(game);
-            shows += 1;
+            if (shows % KeysEvery == 0) engine.LoadKeys(game);
+            shows = panel.Enabled ? shows + 1 : 0;
             enabled.IsChecked = panel.Enabled;
             fromKnobs.IsChecked = panel.FromKnobs;
-            state.Text = !panel.Enabled ? UiText.KnobsOff : panel.Supported ? UiText.KnobsOn : UiText.KnobsOtherGame;
+            state.Text = !panel.Enabled ? UiText.KnobsOff : panel.Supported ? UiText.KnobsStripWhere : UiText.KnobsOtherGame;
             body.IsEnabled = panel.Enabled;
             body.Opacity = panel.Enabled ? 1 : Asleep;
             note.Text = NoteOf(game);
             note.Visibility = note.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+            shared.Show(Tone.Elsewhere, SharedInputs.Of(inputs.Snapshot(), panel, game));
             foreach (var pair in gameTiles) pair.Value.Mark(pair.Key == game ? PageParts.ToneBrush(Tone.Good) : null);
             Build(panel);
             Update(panel);
@@ -144,7 +155,9 @@ namespace Pitrig.SimHub
                 else Teach(cards.Last(), UiText.KnobsTeach, panel);
             }
             if (finish != null) finish.IsEnabled = panel.Enough;
-            open?.Show(panel);
+            var steps = KnobSteps.Of(panel, game, chosen);
+            guide.Show(steps, game, panel.Learning != null);
+            open?.Show(panel, steps.Help != KeysHelp.None);
         }
 
         private void Show(KnobCard card, KnobView knob, KnobPanelView panel)

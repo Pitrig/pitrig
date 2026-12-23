@@ -34,6 +34,8 @@ namespace Pitrig.SimHub
 
         public List<string> Reversed { get; set; } = new List<string>();
 
+        public bool Worked { get; set; }
+
         public double HoldMs { get; set; }
 
         public double ShortestHoldMs { get; set; }

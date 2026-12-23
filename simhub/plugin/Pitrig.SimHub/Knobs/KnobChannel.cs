@@ -44,6 +44,14 @@ namespace Pitrig.SimHub
             }
         }
 
+        public bool Worked
+        {
+            get
+            {
+                lock (gate) return driver.Worked;
+            }
+        }
+
         public void Describe(KnobView view)
         {
             lock (gate)

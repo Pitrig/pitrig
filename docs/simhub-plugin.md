@@ -78,10 +78,10 @@ second while SimHub is the active window, else twice. Each redraw of a tab is
 laid out at once: WPF keeps an old height when the window is resized between a
 change and its layout.
 Settings applies a change when a handle is let go or a field is left, refuses a
-number outside its limits, and saves it a second later; Buttons draws the last
-press and what each button does; Knobs is described [below](#knobs); About
-carries the version, the links, the licence and what the plugin costs SimHub per
-update.
+number outside its limits, and saves it a second later; Board controls draws the
+last press and what each button does; Car controls is described [below](#knobs);
+About carries the version, the links, the licence and what the plugin costs SimHub
+per update.
 
 ## Shift lights
 
@@ -268,8 +268,8 @@ held, and a press shorter than 60 ms still lasts 60 ms on the board. SimHub fire
 from an event or its web API without a release, so an action counts as held
 only while some input is down, and as a tap otherwise. `input.switch` keeps the
 last position pressed. A dashboard with `controls` is sent both, and
-`session.time_elapsed`. The Buttons tab shows the last press with what it does,
-then each button's actions by board and the rotary switch.
+`session.time_elapsed`. The Board controls tab shows the last press with what it
+does, then each button's actions by board and the rotary switch.
 While the configurator holds a board it also tells the plugin the button names
 and the actions in the user's language; without them the plugin keeps what it
 read from the board. Only these words arrive, in any of the six languages, so
@@ -277,16 +277,19 @@ the picture of an action is chosen by them: a bare block name is its next page.
 
 ## Knobs
 
-The Knobs tab makes a car take the exact position of a wheel knob where the game
+The Car controls tab makes a car take the exact position of a wheel knob where the game
 only knows "more" and "less" ([ADR 0054](adr/0054-knobs-with-exact-positions.md)).
 A knob is learned by turning it through its positions, and what it changes is
 chosen for each game. The first position of a scale stands for 1 and can be moved;
 brake bias moves by 0.5 % a position, and in each car the first turn keeps the
 present value and starts the scale there. The two keys come from the game's own
 settings in LMU and Assetto Corsa, where a button also writes free ones, or are
-chosen on the tab, which says when those settings do not have them. In Assetto
-Corsa only Custom Shaders Patch reports TC and ABS. The knobs, their scales and
-the learned key times are in SimHub's `PitrigPlugin.Knobs.json`.
+chosen on the tab, which says when those settings do not have them. Until a knob
+works in the chosen game the tab shows the next step; the proof is a value the car
+reached by the plugin's key presses, kept for each game. A control that is wired to
+a board and is a knob too is named on both tabs. In Assetto Corsa only Custom
+Shaders Patch reports TC and ABS. The knobs, their scales, the learned key times
+and that proof are in SimHub's `PitrigPlugin.Knobs.json`.
 
 ## The configurator link
 

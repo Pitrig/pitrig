@@ -21,6 +21,7 @@ namespace Pitrig.SimHub
         private volatile GameWindow gameWindow;
         private volatile KnobLearning learning;
         private volatile string runningGame;
+        private volatile bool worked;
         private volatile KnobMoment moment = new KnobMoment();
         private PluginManager manager;
         private bool attached;
@@ -102,6 +103,7 @@ namespace Pitrig.SimHub
             {
                 if (channel.Read(manager, now)) DrivesOut(channel);
                 if (channel.TakeSwapped() is KnobKeys keys) KeepSwapped(channel, keys);
+                if (!worked && channel.Worked) KeepWorked();
                 pending |= channel.Pending;
             }
             if (pending) motor.Wake();
@@ -129,6 +131,18 @@ namespace Pitrig.SimHub
             Later(Save);
         }
 
+        private void KeepWorked()
+        {
+            lock (gate)
+            {
+                var game = KnobGames.Of(runningGame);
+                if (game == null) return;
+                Own(game).Worked = true;
+                worked = true;
+            }
+            Later(Save);
+        }
+
         private void Follow(string game)
         {
             runningGame = game;
@@ -139,6 +153,7 @@ namespace Pitrig.SimHub
         private void Rebuild()
         {
             var game = attached && settings.Enabled ? KnobGames.Of(runningGame) : null;
+            worked = game != null && Own(game).Worked;
             gameWindow = game == null ? null : new GameWindow(game.Processes);
             channels = game == null ? new KnobChannel[0] : Channels(game);
             foreach (var channel in channels) channel.Aim();

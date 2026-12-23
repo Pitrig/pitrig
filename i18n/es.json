@@ -3496,8 +3496,8 @@
     "tabs": {
       "status": "Estado",
       "settings": "Ajustes",
-      "buttons": "Botones",
-      "knobs": "Mandos",
+      "buttons": "Controles de la placa",
+      "knobs": "Controles del auto",
       "about": "Acerca de"
     },
     "parts": {
@@ -3586,21 +3586,33 @@
       "pressAny": "Pulsa cualquier botón de tu volante",
       "justPressed": "Acabas de pulsar",
       "boardDid": "Acción de la placa",
-      "none": "Aún no hay botones. Abre el configurador y asigna el primero.",
-      "change": "Cambiar botones en el configurador",
+      "none": "Aquí aparecen los botones de una placa conectada. Así se añade uno:",
       "noAction": "sin acción",
       "experts": "Para expertos: Controls and events",
       "expertsText": "Un botón también se puede asignar en SimHub: PitrigPlugin.Button1–16 y SwitchPosition1–12. Elige su acción en el configurador.",
       "rotary": "Selector rotativo",
-      "turns": "pasa: {block}"
+      "turns": "pasa: {block}",
+      "strip": {
+        "title": "Los botones controlan la placa",
+        "what": "Pantallas, páginas, brillo, LED.",
+        "car": "No afectan al auto del juego.",
+        "where": "Las acciones están en la página «Controles».",
+        "sample": "página 2"
+      },
+      "way": {
+        "open": "Abre el configurador, página «Controles»",
+        "choose": "Elige una acción",
+        "press": "Pulsa el botón del volante",
+        "save": "Guarda en la placa"
+      },
+      "rotaryHint": "Un mando para TC o ABS se añade en la pestaña «{tab}».",
+      "rotaryPages": "Pasa páginas en la placa."
     },
     "knobs": {
-      "title": "Mandos giratorios con posiciones exactas",
-      "on": "El coche toma la posición exacta de cada mando.",
       "off": "Desactivado. El plugin no pulsa ninguna tecla.",
       "otherGame": "SimHub muestra un juego que esta página no conoce.",
       "fromKnobs": "Tomar los mandos al salir a pista",
-      "fromKnobsHint": "Al subirte a un coche, toma las posiciones de los mandos que has girado desde que se abrió SimHub.",
+      "fromKnobsHint": "Al subirte a un auto, toma las posiciones de los mandos que has girado desde que se abrió SimHub.",
       "native": "{game} pone por sí mismo TC, ABS y el mapa motor en una posición. Elige esos mandos en los ajustes del juego.",
       "needsCsp": "En Assetto Corsa, TC y ABS necesitan Custom Shaders Patch.",
       "add": "Añadir un mando",
@@ -3619,7 +3631,6 @@
       "less": "menos",
       "more": "más",
       "pressKey": "Haz clic aquí y pulsa una tecla. Esc deja la anterior.",
-      "keysFromGame": "El plugin encontró estas teclas en el juego.",
       "keysHint": "Asigna las mismas dos teclas en el juego.",
       "takeKeys": "Tomar las teclas del juego",
       "giveKeys": "Asignar teclas en el juego",
@@ -3632,8 +3643,8 @@
         "noFreeKeys": "Las teclas F13–F24 están todas ocupadas en el juego.",
         "failed": "No se pudieron cambiar los ajustes del juego."
       },
-      "scale": "Valores de la primera a la última posición",
-      "scaleHint": "En cada coche, el primer giro conserva el valor actual y la escala empieza en él.",
+      "scale": "Valores del mando",
+      "scaleHint": "En cada auto, el primer giro conserva el valor actual y la escala empieza en él.",
       "reverse": "Invertir",
       "again": "Aprender de nuevo",
       "remove": "Quitar",
@@ -3641,16 +3652,16 @@
         "unset": "Elige qué cambia",
         "noKeys": "Necesita dos teclas",
         "unknownKeys": "El juego no conoce estas teclas",
-        "missing": "Este coche no lo tiene",
+        "missing": "Este auto no lo tiene",
         "turning": "Cambiando…",
         "away": "Esperando la ventana del juego",
-        "waiting": "Esperando el coche",
-        "limit": "El coche no permite más",
+        "waiting": "Esperando el auto",
+        "limit": "El auto no permite más",
         "stuck": "El juego no reacciona a las teclas",
         "turnOnce": "Gíralo una vez",
         "ready": "Listo",
         "set": "Ajustado",
-        "different": "El coche tiene otro valor"
+        "different": "El auto tiene otro valor"
       },
       "names": {
         "tc": "Control de tracción",
@@ -3669,7 +3680,40 @@
         "turbo": "Presión del turbo",
         "diffPower": "Diferencial: aceleración",
         "diffCoast": "Diferencial: retención"
-      }
+      },
+      "strip": {
+        "title": "Los mandos controlan el auto del juego",
+        "what": "TC, ABS, reparto de frenada y más.",
+        "example": "La posición 7 es TC 7. No hace falta una placa.",
+        "where": "Todo se ajusta aquí. El juego debe conocer dos teclas."
+      },
+      "shared": "El mismo control del volante mueve la placa y el auto: {names}.",
+      "here": "aquí",
+      "inGame": "en el juego",
+      "steps": {
+        "enable": "Activa los mandos",
+        "add": "Añade un mando",
+        "choose": "Elige qué cambia",
+        "keys": "Da dos teclas al juego",
+        "try": "Pruébalo en el auto"
+      },
+      "turnOn": "Activar",
+      "guide": {
+        "enable": "Mientras los mandos están desactivados, el plugin no pulsa ninguna tecla en el juego.",
+        "add": "Pulsa el botón y gira el mando del volante por todas sus posiciones.",
+        "choose": "Haz clic en una de las casillas de abajo.",
+        "give": "El plugin las pulsa por ti. Cierra el juego y pulsa el botón. O elige tú las teclas abajo.",
+        "take": "El juego tiene otras teclas para esto. Tómalas o asigna en el juego las de abajo.",
+        "same": "El plugin las pulsa por ti, pero no puede leer las teclas de este juego. Elige abajo dos teclas y asigna las mismas en el juego.",
+        "try": "Sal a pista y gira el mando. El auto debe tomar el valor de su posición.",
+        "tryMeasured": "Sal a pista y gira el mando. En cada auto, el primer giro conserva el valor actual. Los siguientes deben cambiarlo."
+      },
+      "keysKnown": "El juego conoce estas teclas",
+      "keysMissing": "El juego aún no conoce estas teclas",
+      "keysUnread": "El plugin no puede leer las teclas de este juego. Elige aquí dos y asigna las mismas en el juego.",
+      "keysWhy": "Cuando giras el mando, el plugin pulsa estas teclas por ti hasta que el auto tiene el valor.",
+      "first": "primera posición",
+      "last": "última posición"
     },
     "settings": {
       "fuel": "Combustible",
@@ -3685,7 +3729,7 @@
       "wetTyres": "Neumáticos de lluvia (ACC)",
       "frontBrakes": "Frenos delanteros",
       "rearBrakes": "Frenos traseros",
-      "guideHint": "Neumáticos de seco: datos de Kunos para ACC (v1.9). Los demás son valores iniciales: ajústalos a tu coche.",
+      "guideHint": "Neumáticos de seco: datos de Kunos para ACC (v1.9). Los demás son valores iniciales: ajústalos a tu auto.",
       "cold": "frío",
       "hot": "caliente",
       "listenPort": "Puerto de escucha",

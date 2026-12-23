@@ -3485,8 +3485,8 @@
     "tabs": {
       "status": "Status",
       "settings": "Settings",
-      "buttons": "Buttons",
-      "knobs": "Knobs",
+      "buttons": "Board controls",
+      "knobs": "Car controls",
       "about": "About"
     },
     "parts": {
@@ -3575,17 +3575,29 @@
       "pressAny": "Press any button on your wheel",
       "justPressed": "You just pressed",
       "boardDid": "Board action",
-      "none": "No buttons yet. Open the configurator and assign the first one.",
-      "change": "Change buttons in the configurator",
+      "none": "The buttons of a connected board appear here. This is how to add one:",
       "noAction": "no action",
       "experts": "For experts: Controls and events",
       "expertsText": "A button can also be assigned in SimHub: PitrigPlugin.Button1–16 and SwitchPosition1–12. Choose its action in the configurator.",
       "rotary": "Rotary switch",
-      "turns": "turns: {block}"
+      "turns": "turns: {block}",
+      "strip": {
+        "title": "Buttons control the board",
+        "what": "Screens, pages, brightness, LEDs.",
+        "car": "They do not touch the car in the game.",
+        "where": "The actions are on the page “Controls”.",
+        "sample": "page 2"
+      },
+      "way": {
+        "open": "Open the configurator, page “Controls”",
+        "choose": "Choose an action",
+        "press": "Press the button on your wheel",
+        "save": "Save to the board"
+      },
+      "rotaryHint": "For a knob that changes TC or ABS, use the tab “{tab}”.",
+      "rotaryPages": "It turns pages on the board."
     },
     "knobs": {
-      "title": "Knobs with exact positions",
-      "on": "The car takes the exact position of each knob.",
       "off": "Off. The plugin presses no keys.",
       "otherGame": "SimHub shows a game that this page does not know.",
       "fromKnobs": "Take the knobs when you drive out",
@@ -3608,7 +3620,6 @@
       "less": "less",
       "more": "more",
       "pressKey": "Click here, then press a key. Esc keeps the old one.",
-      "keysFromGame": "The plugin found these keys in the game.",
       "keysHint": "Set the same two keys in the game.",
       "takeKeys": "Take the keys from the game",
       "giveKeys": "Set keys in the game",
@@ -3621,7 +3632,7 @@
         "noFreeKeys": "The keys F13–F24 are all taken in the game.",
         "failed": "The settings of the game could not be changed."
       },
-      "scale": "Values from the first to the last position",
+      "scale": "Values on the knob",
       "scaleHint": "In each car, your first turn keeps the present value and starts the scale from it.",
       "reverse": "Reverse",
       "again": "Learn again",
@@ -3658,7 +3669,40 @@
         "turbo": "Turbo boost",
         "diffPower": "Differential: power",
         "diffCoast": "Differential: coast"
-      }
+      },
+      "strip": {
+        "title": "Knobs control the car in the game",
+        "what": "TC, ABS, brake bias and more.",
+        "example": "Position 7 is TC 7. No board is needed.",
+        "where": "You set all of it here. The game must know two keys."
+      },
+      "shared": "The same control on the wheel drives both the board and the car: {names}.",
+      "here": "here",
+      "inGame": "in the game",
+      "steps": {
+        "enable": "Switch the knobs on",
+        "add": "Add a knob",
+        "choose": "Choose what it changes",
+        "keys": "Give the game two keys",
+        "try": "Try it in the car"
+      },
+      "turnOn": "Switch on",
+      "guide": {
+        "enable": "While the knobs are off, the plugin presses no keys in the game.",
+        "add": "Press the button, then turn the knob on your wheel through all its positions.",
+        "choose": "Click one of the tiles below.",
+        "give": "The plugin presses them for you. Close the game, then press the button. Or choose the keys below yourself.",
+        "take": "The game has other keys for this. Take them, or set the keys from below in the game.",
+        "same": "The plugin presses them for you, but it cannot read the keys of this game. Choose two keys below and set the same two in the game.",
+        "try": "Drive out and turn the knob. The car must take the value of its position.",
+        "tryMeasured": "Drive out and turn the knob. In each car, your first turn keeps the present value. The next turns must change it."
+      },
+      "keysKnown": "The game knows these keys",
+      "keysMissing": "The game does not know these keys yet",
+      "keysUnread": "The plugin cannot read the keys of this game. Choose two here and set the same two in the game.",
+      "keysWhy": "When you turn the knob, the plugin presses these keys for you until the car has the value.",
+      "first": "first position",
+      "last": "last position"
     },
     "settings": {
       "fuel": "Fuel",

@@ -8,8 +8,6 @@ namespace Pitrig.SimHub
     {
         public static readonly KnobFace Add = new KnobFace { Adding = true, Accent = PageParts.ToneBrush(Tone.Idle) };
 
-        private static readonly Brush SwitchColor = Paint.Solid(0xFF3BA7FF);
-
         public List<string> Labels { get; private set; } = new List<string>();
 
         public int Reachable { get; private set; }
@@ -60,8 +58,15 @@ namespace Pitrig.SimHub
                 Lit = position,
                 Sure = position > 0,
                 Centre = position > 0 ? KnobLook.Whole(position) : KnobLook.Nothing,
-                Accent = SwitchColor
+                Accent = Paint.Blue
             };
+        }
+
+        public static KnobFace Sample(int position)
+        {
+            var sample = Switch(position);
+            sample.Labels = sample.Labels.Select(label => string.Empty).ToList();
+            return sample;
         }
 
         public static KnobFace Of(KnobView view)

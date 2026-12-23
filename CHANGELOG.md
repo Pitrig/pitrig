@@ -29,7 +29,7 @@ With this firmware a display board refuses a damaged font file. Configurator 0.6
 **Added**
 
 - **Display boards.** Once after connecting, or after the game if one runs, the screen says for 15 seconds that SimHub or Pitrig on the PC has newer firmware for the board.
-- **SimHub plugin.** The new Knobs tab gives a wheel knob exact positions: traction control, ABS, brake bias and more in LMU and Assetto Corsa, brake bias in AC EVO and ACC.
+- **SimHub plugin.** The new Car controls tab gives a wheel knob exact positions: traction control, ABS, brake bias and more in LMU and Assetto Corsa, brake bias in AC EVO and ACC.
 - **SimHub plugin.** The anonymous usage statistics say why no board gets data while a game runs, such as a busy port.
 - **SimHub plugin.** Status lists a USB port that may hold a Guition ESP32-4848S040, with a button that checks it.
 - **Configurator.** Closing Pitrig while it works on a board asks first.
@@ -37,7 +37,8 @@ With this firmware a display board refuses a damaged font file. Configurator 0.6
 
 **Changed**
 
-- **SimHub plugin.** The Status, Settings, Buttons and About tabs are drawn: the way of the data from the game to each board, a car with its temperature windows, and each button with its action.
+- **SimHub plugin.** The Buttons tab is now Board controls and says where its actions are set.
+- **SimHub plugin.** The Status, Settings, Board controls and About tabs are drawn: the way of the data from the game to each board, a car with its temperature windows, and each button with its action.
 - **Configurator.** Names and descriptions of telemetry fields are in the language of the interface; the search finds both languages.
 - **Configurator.** Widget, slot page, screen and lamp rules show comparisons in words, such as "at or above".
 - **Configurator.** New, duplicated and pasted widgets, and widgets moved to a layer, appear on top of the others.

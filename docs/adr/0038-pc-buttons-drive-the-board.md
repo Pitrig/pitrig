@@ -30,7 +30,7 @@ action SimHub fires with no input held — an event, the web API — is a tap,
 since no release follows it. While the configurator holds a board it sends the
 draft's wiring with its request and the plugin uses that for the board, the
 way live apply shows the draft's dashboard. The request also carries the button
-names and the actions in the user's language, for the plugin's Buttons tab;
+names and the actions in the user's language, for the plugin's Board controls tab;
 without them the plugin keeps the last ones it was told or reads both from the
 board's documents. A condition's `bit_set` reads one logical button out of
 `input.buttons`, so a widget or a lamp can follow one.

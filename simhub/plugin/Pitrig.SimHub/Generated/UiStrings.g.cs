@@ -79,202 +79,236 @@ namespace Pitrig.SimHub
         public static string ActionsShowScreen(object screen) => Fill(Pick(72), "screen", screen);
         public static string ButtonsBoardDid => Pick(73);
         public static string ButtonsButton(object number) => Fill(Pick(74), "number", number);
-        public static string ButtonsChange => Pick(75);
-        public static string ButtonsExperts => Pick(76);
-        public static string ButtonsExpertsText => Pick(77);
-        public static string ButtonsJustPressed => Pick(78);
-        public static string ButtonsNoAction => Pick(79);
-        public static string ButtonsNoPosition => Pick(80);
-        public static string ButtonsNone => Pick(81);
-        public static string ButtonsPosition(object position) => Fill(Pick(82), "position", position);
-        public static string ButtonsPressAny => Pick(83);
-        public static string ButtonsRotary => Pick(84);
-        public static string ButtonsTurns(object block) => Fill(Pick(85), "block", block);
-        public static string KnobsAdd => Pick(86);
-        public static string KnobsAddHint => Pick(87);
-        public static string KnobsAgain => Pick(88);
-        public static string KnobsCancel => Pick(89);
-        public static string KnobsChanges => Pick(90);
-        public static string KnobsDone => Pick(91);
-        public static string KnobsFromKnobs => Pick(92);
-        public static string KnobsFromKnobsHint => Pick(93);
-        public static string KnobsGiveKeys => Pick(94);
-        public static string KnobsGiveKeysHint => Pick(95);
-        public static string KnobsGivenDone => Pick(96);
-        public static string KnobsGivenFailed => Pick(97);
-        public static string KnobsGivenGameRuns => Pick(98);
-        public static string KnobsGivenNoFile => Pick(99);
-        public static string KnobsGivenNoFreeKeys => Pick(100);
-        public static string KnobsKeys => Pick(101);
-        public static string KnobsKeysFromGame => Pick(102);
-        public static string KnobsKeysHint => Pick(103);
-        public static string KnobsKnown => Pick(104);
-        public static string KnobsLess => Pick(105);
-        public static string KnobsMore => Pick(106);
-        public static string KnobsNamesAbs => Pick(107);
-        public static string KnobsNamesBrakeBias => Pick(108);
-        public static string KnobsNamesBrakeMigration => Pick(109);
-        public static string KnobsNamesDiffCoast => Pick(110);
-        public static string KnobsNamesDiffPower => Pick(111);
-        public static string KnobsNamesEngineBrake => Pick(112);
-        public static string KnobsNamesEngineMap => Pick(113);
-        public static string KnobsNamesErsDeploy => Pick(114);
-        public static string KnobsNamesErsRecovery => Pick(115);
-        public static string KnobsNamesFrontBar => Pick(116);
-        public static string KnobsNamesRearBar => Pick(117);
-        public static string KnobsNamesTc => Pick(118);
-        public static string KnobsNamesTc2 => Pick(119);
-        public static string KnobsNamesTcCut => Pick(120);
-        public static string KnobsNamesTcSlip => Pick(121);
-        public static string KnobsNamesTurbo => Pick(122);
-        public static string KnobsNative(object game) => Fill(Pick(123), "game", game);
-        public static string KnobsNeedsCsp => Pick(124);
-        public static string KnobsOff => Pick(125);
-        public static string KnobsOn => Pick(126);
-        public static string KnobsOtherGame => Pick(127);
-        public static string KnobsOwnKeysHint => Pick(128);
-        public static string KnobsPressKey => Pick(129);
-        public static string KnobsRelative => Pick(130);
-        public static string KnobsRemove => Pick(131);
-        public static string KnobsReverse => Pick(132);
-        public static string KnobsScale => Pick(133);
-        public static string KnobsScaleHint => Pick(134);
-        public static string KnobsStatesAway => Pick(135);
-        public static string KnobsStatesDifferent => Pick(136);
-        public static string KnobsStatesLimit => Pick(137);
-        public static string KnobsStatesMissing => Pick(138);
-        public static string KnobsStatesNoKeys => Pick(139);
-        public static string KnobsStatesReady => Pick(140);
-        public static string KnobsStatesSet => Pick(141);
-        public static string KnobsStatesStuck => Pick(142);
-        public static string KnobsStatesTurnOnce => Pick(143);
-        public static string KnobsStatesTurning => Pick(144);
-        public static string KnobsStatesUnknownKeys => Pick(145);
-        public static string KnobsStatesUnset => Pick(146);
-        public static string KnobsStatesWaiting => Pick(147);
-        public static string KnobsTakeKeys => Pick(148);
-        public static string KnobsTaken => Pick(149);
-        public static string KnobsTeach => Pick(150);
-        public static string KnobsTeachHint => Pick(151);
-        public static string KnobsTitle => Pick(152);
-        public static string KnobsTurnIt => Pick(153);
-        public static string KnobsUnset => Pick(154);
-        public static string PartsGetConfigurator => Pick(155);
-        public static string PartsOpenConfigurator => Pick(156);
-        public static string ReportIncludeCar => Pick(157);
-        public static string ReportIncludeMessages => Pick(158);
-        public static string ReportIncludePlugin => Pick(159);
-        public static string SettingsAverageLaps => Pick(160);
-        public static string SettingsAverages => Pick(161);
-        public static string SettingsAveragesHint => Pick(162);
-        public static string SettingsCold => Pick(163);
-        public static string SettingsDataSource => Pick(164);
-        public static string SettingsDryTyres => Pick(165);
-        public static string SettingsFrontBrakes => Pick(166);
-        public static string SettingsFuel => Pick(167);
-        public static string SettingsFuelHint => Pick(168);
-        public static string SettingsFuelLapsHint => Pick(169);
-        public static string SettingsFuelMargin => Pick(170);
-        public static string SettingsFuelMarginLaps => Pick(171);
-        public static string SettingsGuideHint => Pick(172);
-        public static string SettingsHot => Pick(173);
-        public static string SettingsLimits(object maximum, object minimum) => Fill(Pick(174), "maximum", maximum, "minimum", minimum);
-        public static string SettingsListenPort => Pick(175);
-        public static string SettingsListenPortHint => Pick(176);
-        public static string SettingsLovelyDisabled => Pick(177);
-        public static string SettingsLovelyEmpty => Pick(178);
-        public static string SettingsLovelyHint => Pick(179);
-        public static string SettingsLovelyIdleLovely => Pick(180);
-        public static string SettingsLovelyIdlePitrig => Pick(181);
-        public static string SettingsLovelyInstall => Pick(182);
-        public static string SettingsLovelyMissing => Pick(183);
-        public static string SettingsLovelyPrimaryLovely => Pick(184);
-        public static string SettingsLovelyPrimaryPitrig => Pick(185);
-        public static string SettingsLovelyWorkingLovely => Pick(186);
-        public static string SettingsLovelyWorkingPitrig => Pick(187);
-        public static string SettingsRearBrakes => Pick(188);
-        public static string SettingsRestore(object value) => Fill(Pick(189), "value", value);
-        public static string SettingsSwap => Pick(190);
-        public static string SettingsTemperaturesHint => Pick(191);
-        public static string SettingsThisMachine(object addresses) => Fill(Pick(192), "addresses", addresses);
-        public static string SettingsWetTyres => Pick(193);
-        public static string SettingsWindowProblem => Pick(194);
-        public static string ShiftsF1RevLights => Pick(195);
-        public static string ShiftsIracingCar => Pick(196);
-        public static string ShiftsIracingGear => Pick(197);
-        public static string ShiftsMaximumRpm => Pick(198);
-        public static string ShiftsNoGame => Pick(199);
-        public static string ShiftsNoShiftData => Pick(200);
-        public static string ShiftsRaceroomUpshift => Pick(201);
-        public static string ShiftsSimhubCarSettings => Pick(202);
-        public static string StatusAfterTheGame => Pick(203);
-        public static string StatusCannotReach => Pick(204);
-        public static string StatusChangePort => Pick(205);
-        public static string StatusCheckPort => Pick(206);
-        public static string StatusConnecting => Pick(207);
-        public static string StatusFirmwareOld(object expected, object firmware) => Fill(Pick(208), "expected", expected, "firmware", firmware);
-        public static string StatusFirmwareOldHint => Pick(209);
-        public static string StatusForeignPort => Pick(210);
-        public static string StatusGameRuns => Pick(211);
-        public static string StatusHeld => Pick(212);
-        public static string StatusInConfigurator => Pick(213);
-        public static string StatusLeavesPortsAlone => Pick(214);
-        public static string StatusManyLive => Pick(215);
-        public static string StatusManyLiveHint => Pick(216);
-        public static string StatusManyReady => Pick(217);
-        public static string StatusNewRelease(object version) => Fill(Pick(218), "version", version);
-        public static string StatusNewReleaseHint => Pick(219);
-        public static string StatusNoBoard => Pick(220);
-        public static string StatusNoBoardHint => Pick(221);
-        public static string StatusNoData => Pick(222);
-        public static string StatusNoGame => Pick(223);
-        public static string StatusNotConnected => Pick(224);
-        public static string StatusNotListening => Pick(225);
-        public static string StatusNotListeningFor(object error) => Fill(Pick(226), "error", error);
-        public static string StatusNothingToSend => Pick(227);
-        public static string StatusNothingToSendTo(object host) => Fill(Pick(228), "host", host);
-        public static string StatusOneLive => Pick(229);
-        public static string StatusOneLiveHint => Pick(230);
-        public static string StatusOneReady => Pick(231);
-        public static string StatusOpenToChange => Pick(232);
-        public static string StatusPerSecond => Pick(233);
-        public static string StatusPlace(object firmware, object port) => Fill(Pick(234), "firmware", firmware, "port", port);
-        public static string StatusPluginPlace => Pick(235);
-        public static string StatusPortBusy => Pick(236);
-        public static string StatusPortUsed(object port) => Fill(Pick(237), "port", port);
-        public static string StatusPortUsedHint => Pick(238);
-        public static string StatusRestartSimHub(object version) => Fill(Pick(239), "version", version);
-        public static string StatusRestartSimHubHint => Pick(240);
-        public static string StatusRetryIn(object seconds) => Fill(Pick(241), "seconds", seconds);
-        public static string StatusSafeMode => Pick(242);
-        public static string StatusSendTelemetry => Pick(243);
-        public static string StatusSending(object count) => Fill(Pick(244), "count", count);
-        public static string StatusSendingTo(object count, object host) => Fill(Pick(245), "count", count, "host", host);
-        public static string StatusSettingsOld => Pick(246);
-        public static string StatusSettingsOldHint => Pick(247);
-        public static string StatusShiftPoints => Pick(248);
-        public static string StatusSilent(object port) => Fill(Pick(249), "port", port);
-        public static string StatusSpeed => Pick(250);
-        public static string StatusStartGame => Pick(251);
-        public static string StatusSwitchOffHint => Pick(252);
-        public static string StatusSwitchedOff => Pick(253);
-        public static string StatusTrouble => Pick(254);
-        public static string StatusTryNow => Pick(255);
-        public static string StatusTrying => Pick(256);
-        public static string StatusUnknownPort(object port) => Fill(Pick(257), "port", port);
-        public static string StatusUnknownPortBusy => Pick(258);
-        public static string StatusUnknownPortHint => Pick(259);
-        public static string StatusUnplug => Pick(260);
-        public static string StatusUpdateEverything => Pick(261);
-        public static string StatusValues => Pick(262);
-        public static string StatusWaits => Pick(263);
-        public static string StatusWrong => Pick(264);
-        public static string StatusWrongHint => Pick(265);
-        public static string TabsAbout => Pick(266);
-        public static string TabsButtons => Pick(267);
-        public static string TabsKnobs => Pick(268);
-        public static string TabsSettings => Pick(269);
-        public static string TabsStatus => Pick(270);
+        public static string ButtonsExperts => Pick(75);
+        public static string ButtonsExpertsText => Pick(76);
+        public static string ButtonsJustPressed => Pick(77);
+        public static string ButtonsNoAction => Pick(78);
+        public static string ButtonsNoPosition => Pick(79);
+        public static string ButtonsNone => Pick(80);
+        public static string ButtonsPosition(object position) => Fill(Pick(81), "position", position);
+        public static string ButtonsPressAny => Pick(82);
+        public static string ButtonsRotary => Pick(83);
+        public static string ButtonsRotaryHint(object tab) => Fill(Pick(84), "tab", tab);
+        public static string ButtonsRotaryPages => Pick(85);
+        public static string ButtonsStripCar => Pick(86);
+        public static string ButtonsStripSample => Pick(87);
+        public static string ButtonsStripTitle => Pick(88);
+        public static string ButtonsStripWhat => Pick(89);
+        public static string ButtonsStripWhere => Pick(90);
+        public static string ButtonsTurns(object block) => Fill(Pick(91), "block", block);
+        public static string ButtonsWayChoose => Pick(92);
+        public static string ButtonsWayOpen => Pick(93);
+        public static string ButtonsWayPress => Pick(94);
+        public static string ButtonsWaySave => Pick(95);
+        public static string KnobsAdd => Pick(96);
+        public static string KnobsAddHint => Pick(97);
+        public static string KnobsAgain => Pick(98);
+        public static string KnobsCancel => Pick(99);
+        public static string KnobsChanges => Pick(100);
+        public static string KnobsDone => Pick(101);
+        public static string KnobsFirst => Pick(102);
+        public static string KnobsFromKnobs => Pick(103);
+        public static string KnobsFromKnobsHint => Pick(104);
+        public static string KnobsGiveKeys => Pick(105);
+        public static string KnobsGiveKeysHint => Pick(106);
+        public static string KnobsGivenDone => Pick(107);
+        public static string KnobsGivenFailed => Pick(108);
+        public static string KnobsGivenGameRuns => Pick(109);
+        public static string KnobsGivenNoFile => Pick(110);
+        public static string KnobsGivenNoFreeKeys => Pick(111);
+        public static string KnobsGuideAdd => Pick(112);
+        public static string KnobsGuideChoose => Pick(113);
+        public static string KnobsGuideEnable => Pick(114);
+        public static string KnobsGuideGive => Pick(115);
+        public static string KnobsGuideSame => Pick(116);
+        public static string KnobsGuideTake => Pick(117);
+        public static string KnobsGuideTry => Pick(118);
+        public static string KnobsGuideTryMeasured => Pick(119);
+        public static string KnobsHere => Pick(120);
+        public static string KnobsInGame => Pick(121);
+        public static string KnobsKeys => Pick(122);
+        public static string KnobsKeysHint => Pick(123);
+        public static string KnobsKeysKnown => Pick(124);
+        public static string KnobsKeysMissing => Pick(125);
+        public static string KnobsKeysUnread => Pick(126);
+        public static string KnobsKeysWhy => Pick(127);
+        public static string KnobsKnown => Pick(128);
+        public static string KnobsLast => Pick(129);
+        public static string KnobsLess => Pick(130);
+        public static string KnobsMore => Pick(131);
+        public static string KnobsNamesAbs => Pick(132);
+        public static string KnobsNamesBrakeBias => Pick(133);
+        public static string KnobsNamesBrakeMigration => Pick(134);
+        public static string KnobsNamesDiffCoast => Pick(135);
+        public static string KnobsNamesDiffPower => Pick(136);
+        public static string KnobsNamesEngineBrake => Pick(137);
+        public static string KnobsNamesEngineMap => Pick(138);
+        public static string KnobsNamesErsDeploy => Pick(139);
+        public static string KnobsNamesErsRecovery => Pick(140);
+        public static string KnobsNamesFrontBar => Pick(141);
+        public static string KnobsNamesRearBar => Pick(142);
+        public static string KnobsNamesTc => Pick(143);
+        public static string KnobsNamesTc2 => Pick(144);
+        public static string KnobsNamesTcCut => Pick(145);
+        public static string KnobsNamesTcSlip => Pick(146);
+        public static string KnobsNamesTurbo => Pick(147);
+        public static string KnobsNative(object game) => Fill(Pick(148), "game", game);
+        public static string KnobsNeedsCsp => Pick(149);
+        public static string KnobsOff => Pick(150);
+        public static string KnobsOtherGame => Pick(151);
+        public static string KnobsOwnKeysHint => Pick(152);
+        public static string KnobsPressKey => Pick(153);
+        public static string KnobsRelative => Pick(154);
+        public static string KnobsRemove => Pick(155);
+        public static string KnobsReverse => Pick(156);
+        public static string KnobsScale => Pick(157);
+        public static string KnobsScaleHint => Pick(158);
+        public static string KnobsShared(object names) => Fill(Pick(159), "names", names);
+        public static string KnobsStatesAway => Pick(160);
+        public static string KnobsStatesDifferent => Pick(161);
+        public static string KnobsStatesLimit => Pick(162);
+        public static string KnobsStatesMissing => Pick(163);
+        public static string KnobsStatesNoKeys => Pick(164);
+        public static string KnobsStatesReady => Pick(165);
+        public static string KnobsStatesSet => Pick(166);
+        public static string KnobsStatesStuck => Pick(167);
+        public static string KnobsStatesTurnOnce => Pick(168);
+        public static string KnobsStatesTurning => Pick(169);
+        public static string KnobsStatesUnknownKeys => Pick(170);
+        public static string KnobsStatesUnset => Pick(171);
+        public static string KnobsStatesWaiting => Pick(172);
+        public static string KnobsStepsAdd => Pick(173);
+        public static string KnobsStepsChoose => Pick(174);
+        public static string KnobsStepsEnable => Pick(175);
+        public static string KnobsStepsKeys => Pick(176);
+        public static string KnobsStepsTry => Pick(177);
+        public static string KnobsStripExample => Pick(178);
+        public static string KnobsStripTitle => Pick(179);
+        public static string KnobsStripWhat => Pick(180);
+        public static string KnobsStripWhere => Pick(181);
+        public static string KnobsTakeKeys => Pick(182);
+        public static string KnobsTaken => Pick(183);
+        public static string KnobsTeach => Pick(184);
+        public static string KnobsTeachHint => Pick(185);
+        public static string KnobsTurnIt => Pick(186);
+        public static string KnobsTurnOn => Pick(187);
+        public static string KnobsUnset => Pick(188);
+        public static string PartsGetConfigurator => Pick(189);
+        public static string PartsOpenConfigurator => Pick(190);
+        public static string ReportIncludeCar => Pick(191);
+        public static string ReportIncludeMessages => Pick(192);
+        public static string ReportIncludePlugin => Pick(193);
+        public static string SettingsAverageLaps => Pick(194);
+        public static string SettingsAverages => Pick(195);
+        public static string SettingsAveragesHint => Pick(196);
+        public static string SettingsCold => Pick(197);
+        public static string SettingsDataSource => Pick(198);
+        public static string SettingsDryTyres => Pick(199);
+        public static string SettingsFrontBrakes => Pick(200);
+        public static string SettingsFuel => Pick(201);
+        public static string SettingsFuelHint => Pick(202);
+        public static string SettingsFuelLapsHint => Pick(203);
+        public static string SettingsFuelMargin => Pick(204);
+        public static string SettingsFuelMarginLaps => Pick(205);
+        public static string SettingsGuideHint => Pick(206);
+        public static string SettingsHot => Pick(207);
+        public static string SettingsLimits(object maximum, object minimum) => Fill(Pick(208), "maximum", maximum, "minimum", minimum);
+        public static string SettingsListenPort => Pick(209);
+        public static string SettingsListenPortHint => Pick(210);
+        public static string SettingsLovelyDisabled => Pick(211);
+        public static string SettingsLovelyEmpty => Pick(212);
+        public static string SettingsLovelyHint => Pick(213);
+        public static string SettingsLovelyIdleLovely => Pick(214);
+        public static string SettingsLovelyIdlePitrig => Pick(215);
+        public static string SettingsLovelyInstall => Pick(216);
+        public static string SettingsLovelyMissing => Pick(217);
+        public static string SettingsLovelyPrimaryLovely => Pick(218);
+        public static string SettingsLovelyPrimaryPitrig => Pick(219);
+        public static string SettingsLovelyWorkingLovely => Pick(220);
+        public static string SettingsLovelyWorkingPitrig => Pick(221);
+        public static string SettingsRearBrakes => Pick(222);
+        public static string SettingsRestore(object value) => Fill(Pick(223), "value", value);
+        public static string SettingsSwap => Pick(224);
+        public static string SettingsTemperaturesHint => Pick(225);
+        public static string SettingsThisMachine(object addresses) => Fill(Pick(226), "addresses", addresses);
+        public static string SettingsWetTyres => Pick(227);
+        public static string SettingsWindowProblem => Pick(228);
+        public static string ShiftsF1RevLights => Pick(229);
+        public static string ShiftsIracingCar => Pick(230);
+        public static string ShiftsIracingGear => Pick(231);
+        public static string ShiftsMaximumRpm => Pick(232);
+        public static string ShiftsNoGame => Pick(233);
+        public static string ShiftsNoShiftData => Pick(234);
+        public static string ShiftsRaceroomUpshift => Pick(235);
+        public static string ShiftsSimhubCarSettings => Pick(236);
+        public static string StatusAfterTheGame => Pick(237);
+        public static string StatusCannotReach => Pick(238);
+        public static string StatusChangePort => Pick(239);
+        public static string StatusCheckPort => Pick(240);
+        public static string StatusConnecting => Pick(241);
+        public static string StatusFirmwareOld(object expected, object firmware) => Fill(Pick(242), "expected", expected, "firmware", firmware);
+        public static string StatusFirmwareOldHint => Pick(243);
+        public static string StatusForeignPort => Pick(244);
+        public static string StatusGameRuns => Pick(245);
+        public static string StatusHeld => Pick(246);
+        public static string StatusInConfigurator => Pick(247);
+        public static string StatusLeavesPortsAlone => Pick(248);
+        public static string StatusManyLive => Pick(249);
+        public static string StatusManyLiveHint => Pick(250);
+        public static string StatusManyReady => Pick(251);
+        public static string StatusNewRelease(object version) => Fill(Pick(252), "version", version);
+        public static string StatusNewReleaseHint => Pick(253);
+        public static string StatusNoBoard => Pick(254);
+        public static string StatusNoBoardHint => Pick(255);
+        public static string StatusNoData => Pick(256);
+        public static string StatusNoGame => Pick(257);
+        public static string StatusNotConnected => Pick(258);
+        public static string StatusNotListening => Pick(259);
+        public static string StatusNotListeningFor(object error) => Fill(Pick(260), "error", error);
+        public static string StatusNothingToSend => Pick(261);
+        public static string StatusNothingToSendTo(object host) => Fill(Pick(262), "host", host);
+        public static string StatusOneLive => Pick(263);
+        public static string StatusOneLiveHint => Pick(264);
+        public static string StatusOneReady => Pick(265);
+        public static string StatusOpenToChange => Pick(266);
+        public static string StatusPerSecond => Pick(267);
+        public static string StatusPlace(object firmware, object port) => Fill(Pick(268), "firmware", firmware, "port", port);
+        public static string StatusPluginPlace => Pick(269);
+        public static string StatusPortBusy => Pick(270);
+        public static string StatusPortUsed(object port) => Fill(Pick(271), "port", port);
+        public static string StatusPortUsedHint => Pick(272);
+        public static string StatusRestartSimHub(object version) => Fill(Pick(273), "version", version);
+        public static string StatusRestartSimHubHint => Pick(274);
+        public static string StatusRetryIn(object seconds) => Fill(Pick(275), "seconds", seconds);
+        public static string StatusSafeMode => Pick(276);
+        public static string StatusSendTelemetry => Pick(277);
+        public static string StatusSending(object count) => Fill(Pick(278), "count", count);
+        public static string StatusSendingTo(object count, object host) => Fill(Pick(279), "count", count, "host", host);
+        public static string StatusSettingsOld => Pick(280);
+        public static string StatusSettingsOldHint => Pick(281);
+        public static string StatusShiftPoints => Pick(282);
+        public static string StatusSilent(object port) => Fill(Pick(283), "port", port);
+        public static string StatusSpeed => Pick(284);
+        public static string StatusStartGame => Pick(285);
+        public static string StatusSwitchOffHint => Pick(286);
+        public static string StatusSwitchedOff => Pick(287);
+        public static string StatusTrouble => Pick(288);
+        public static string StatusTryNow => Pick(289);
+        public static string StatusTrying => Pick(290);
+        public static string StatusUnknownPort(object port) => Fill(Pick(291), "port", port);
+        public static string StatusUnknownPortBusy => Pick(292);
+        public static string StatusUnknownPortHint => Pick(293);
+        public static string StatusUnplug => Pick(294);
+        public static string StatusUpdateEverything => Pick(295);
+        public static string StatusValues => Pick(296);
+        public static string StatusWaits => Pick(297);
+        public static string StatusWrong => Pick(298);
+        public static string StatusWrongHint => Pick(299);
+        public static string TabsAbout => Pick(300);
+        public static string TabsButtons => Pick(301);
+        public static string TabsKnobs => Pick(302);
+        public static string TabsSettings => Pick(303);
+        public static string TabsStatus => Pick(304);
 
         private static readonly string[] Languages = { "en", "de", "es", "ko", "pl", "uk" };
 
@@ -395,23 +429,34 @@ namespace Pitrig.SimHub
             "Show screen {screen}",
             "Board action",
             "button {number}",
-            "Change buttons in the configurator",
             "For experts: Controls and events",
             "A button can also be assigned in SimHub: PitrigPlugin.Button1–16 and SwitchPosition1–12. Choose its action in the configurator.",
             "You just pressed",
             "no action",
             "No position yet.",
-            "No buttons yet. Open the configurator and assign the first one.",
+            "The buttons of a connected board appear here. This is how to add one:",
             "Position {position}",
             "Press any button on your wheel",
             "Rotary switch",
+            "For a knob that changes TC or ABS, use the tab “{tab}”.",
+            "It turns pages on the board.",
+            "They do not touch the car in the game.",
+            "page 2",
+            "Buttons control the board",
+            "Screens, pages, brightness, LEDs.",
+            "The actions are on the page “Controls”.",
             "turns: {block}",
+            "Choose an action",
+            "Open the configurator, page “Controls”",
+            "Press the button on your wheel",
+            "Save to the board",
             "Add a knob",
             "and turn it",
             "Learn again",
             "Cancel",
             "What this knob changes",
             "Done",
+            "first position",
             "Take the knobs when you drive out",
             "When you get in a car, it takes the positions of the knobs you have turned since SimHub started.",
             "Set keys in the game",
@@ -421,10 +466,24 @@ namespace Pitrig.SimHub
             "Close the game, then press again.",
             "The settings of the game were not found.",
             "The keys F13–F24 are all taken in the game.",
+            "Press the button, then turn the knob on your wheel through all its positions.",
+            "Click one of the tiles below.",
+            "While the knobs are off, the plugin presses no keys in the game.",
+            "The plugin presses them for you. Close the game, then press the button. Or choose the keys below yourself.",
+            "The plugin presses them for you, but it cannot read the keys of this game. Choose two keys below and set the same two in the game.",
+            "The game has other keys for this. Take them, or set the keys from below in the game.",
+            "Drive out and turn the knob. The car must take the value of its position.",
+            "Drive out and turn the knob. In each car, your first turn keeps the present value. The next turns must change it.",
+            "here",
+            "in the game",
             "Keys in the game",
-            "The plugin found these keys in the game.",
             "Set the same two keys in the game.",
+            "The game knows these keys",
+            "The game does not know these keys yet",
+            "The plugin cannot read the keys of this game. Choose two here and set the same two in the game.",
+            "When you turn the knob, the plugin presses these keys for you until the car has the value.",
             "This knob is already here. Turn another one.",
+            "last position",
             "less",
             "more",
             "Anti-lock brakes",
@@ -446,15 +505,15 @@ namespace Pitrig.SimHub
             "{game} sets TC, ABS and the engine map to a position itself. Choose those knobs in the settings of the game.",
             "In Assetto Corsa, TC and ABS need Custom Shaders Patch.",
             "Off. The plugin presses no keys.",
-            "The car takes the exact position of each knob.",
             "SimHub shows a game that this page does not know.",
             "Or choose two keys here and set the same ones in the game.",
             "Click here, then press a key. Esc keeps the old one.",
             "This knob sends only two signals. Give it 12 positions in the software of your wheel.",
             "Remove",
             "Reverse",
-            "Values from the first to the last position",
+            "Values on the knob",
             "In each car, your first turn keeps the present value and starts the scale from it.",
+            "The same control on the wheel drives both the board and the car: {names}.",
             "Waiting for the game window",
             "The car has another value",
             "The car goes no further",
@@ -468,12 +527,21 @@ namespace Pitrig.SimHub
             "The game does not know these keys",
             "Choose what it changes",
             "Waiting for the car",
+            "Add a knob",
+            "Choose what it changes",
+            "Switch the knobs on",
+            "Give the game two keys",
+            "Try it in the car",
+            "Position 7 is TC 7. No board is needed.",
+            "Knobs control the car in the game",
+            "TC, ABS, brake bias and more.",
+            "You set all of it here. The game must know two keys.",
             "Take the keys from the game",
             "Another knob changes this now. A click swaps the two.",
             "New knob",
             "Turn the knob on your wheel through all its positions",
-            "Knobs with exact positions",
             "turn it",
+            "Switch on",
             "No setting",
             "Get the configurator",
             "Open Pitrig configurator",
@@ -587,8 +655,8 @@ namespace Pitrig.SimHub
             "Something not working?",
             "Describe what happened. The report goes to the developer.",
             "About",
-            "Buttons",
-            "Knobs",
+            "Board controls",
+            "Car controls",
             "Settings",
             "Status"
         };
@@ -670,23 +738,34 @@ namespace Pitrig.SimHub
             "Bildschirm {screen} zeigen",
             "Aktion des Boards",
             "Taste {number}",
-            "Tasten im Konfigurator ändern",
             "Für Fortgeschrittene: Controls and events",
             "Eine Taste lässt sich auch in SimHub zuweisen: PitrigPlugin.Button1–16 und SwitchPosition1–12. Die Funktion wählen Sie im Konfigurator.",
             "Gerade gedrückt",
             "keine Funktion",
             "Noch keine Position.",
-            "Noch keine Tasten. Öffnen Sie den Konfigurator und weisen Sie die erste zu.",
+            "Hier erscheinen die Tasten eines verbundenen Boards. So fügen Sie eine hinzu:",
             "Position {position}",
             "Drücken Sie eine beliebige Taste am Lenkrad",
             "Drehschalter",
+            "Einen Drehregler für TC oder ABS fügen Sie im Tab „{tab}“ hinzu.",
+            "Er blättert Seiten auf dem Board.",
+            "Das Auto im Spiel bleibt davon unberührt.",
+            "Seite 2",
+            "Tasten steuern das Board",
+            "Bildschirme, Seiten, Helligkeit, LEDs.",
+            "Die Funktionen stehen auf der Seite „Steuerung“.",
             "blättert: {block}",
+            "Funktion wählen",
+            "Konfigurator öffnen, Seite „Steuerung“",
+            "Taste am Lenkrad drücken",
+            "Auf Board speichern",
             "Drehregler hinzufügen",
             "und drehen",
             "Neu anlernen",
             "Abbrechen",
             "Was dieser Drehregler ändert",
             "Fertig",
+            "erste Position",
             "Drehregler beim Losfahren übernehmen",
             "Beim Einsteigen übernimmt das Auto die Positionen der Drehregler, die seit dem Start von SimHub gedreht wurden.",
             "Tasten im Spiel zuweisen",
@@ -696,10 +775,24 @@ namespace Pitrig.SimHub
             "Schließen Sie das Spiel und klicken Sie erneut.",
             "Die Einstellungen des Spiels wurden nicht gefunden.",
             "Die Tasten F13–F24 sind im Spiel alle belegt.",
+            "Klicken Sie auf die Schaltfläche und drehen Sie den Regler am Lenkrad durch alle Positionen.",
+            "Klicken Sie unten auf eine Kachel.",
+            "Solange die Drehregler aus sind, drückt das Plugin im Spiel keine Tasten.",
+            "Das Plugin drückt sie für Sie. Schließen Sie das Spiel und klicken Sie auf die Schaltfläche. Oder wählen Sie die Tasten unten selbst.",
+            "Das Plugin drückt sie für Sie, kann die Tasten dieses Spiels aber nicht lesen. Wählen Sie unten zwei Tasten und weisen Sie dieselben im Spiel zu.",
+            "Das Spiel hat dafür andere Tasten. Übernehmen Sie diese oder weisen Sie im Spiel die Tasten von unten zu.",
+            "Fahren Sie los und drehen Sie den Regler. Das Auto muss den Wert der Position übernehmen.",
+            "Fahren Sie los und drehen Sie den Regler. In jedem Auto lässt die erste Drehung den jetzigen Wert stehen. Die nächsten müssen ihn ändern.",
+            "hier",
+            "im Spiel",
             "Tasten im Spiel",
-            "Das Plugin hat diese Tasten im Spiel gefunden.",
             "Weisen Sie dieselben zwei Tasten im Spiel zu.",
+            "Das Spiel kennt diese Tasten",
+            "Das Spiel kennt diese Tasten noch nicht",
+            "Das Plugin kann die Tasten dieses Spiels nicht lesen. Wählen Sie hier zwei und weisen Sie dieselben im Spiel zu.",
+            "Wenn Sie den Regler drehen, drückt das Plugin diese Tasten für Sie, bis das Auto den Wert hat.",
             "Dieser Drehregler ist schon da. Drehen Sie einen anderen.",
+            "letzte Position",
             "weniger",
             "mehr",
             "Antiblockiersystem",
@@ -721,15 +814,15 @@ namespace Pitrig.SimHub
             "{game} stellt TC, ABS und Motorkennfeld selbst auf eine Position. Wählen Sie diese Drehregler in den Einstellungen des Spiels.",
             "In Assetto Corsa brauchen TC und ABS den Custom Shaders Patch.",
             "Aus. Das Plugin drückt keine Tasten.",
-            "Das Auto übernimmt die genaue Position jedes Drehreglers.",
             "SimHub zeigt ein Spiel, das diese Seite nicht kennt.",
             "Oder wählen Sie hier zwei Tasten und weisen Sie dieselben im Spiel zu.",
             "Hier klicken, dann eine Taste drücken. Esc behält die alte.",
             "Dieser Drehregler sendet nur zwei Signale. Geben Sie ihm in der Software des Lenkrads 12 Positionen.",
             "Entfernen",
             "Umkehren",
-            "Werte von der ersten bis zur letzten Position",
+            "Werte am Drehregler",
             "In jedem Auto lässt die erste Drehung den jetzigen Wert stehen, und die Skala beginnt dort.",
+            "Dasselbe Bedienelement am Lenkrad steuert Board und Auto: {names}.",
             "Wartet auf das Spielfenster",
             "Das Auto hat einen anderen Wert",
             "Mehr lässt das Auto nicht zu",
@@ -743,12 +836,21 @@ namespace Pitrig.SimHub
             "Das Spiel kennt diese Tasten nicht",
             "Wählen Sie, was er ändert",
             "Wartet auf das Auto",
+            "Drehregler hinzufügen",
+            "Wählen, was er ändert",
+            "Drehregler einschalten",
+            "Dem Spiel zwei Tasten geben",
+            "Im Auto ausprobieren",
+            "Position 7 ist TC 7. Ein Board ist nicht nötig.",
+            "Drehregler steuern das Auto im Spiel",
+            "TC, ABS, Bremsbalance und mehr.",
+            "Alles stellen Sie hier ein. Das Spiel muss zwei Tasten kennen.",
             "Tasten aus dem Spiel übernehmen",
             "Das ändert jetzt ein anderer Drehregler. Ein Klick tauscht die beiden.",
             "Neuer Drehregler",
             "Drehen Sie den Regler am Lenkrad durch alle Positionen",
-            "Drehregler mit genauen Positionen",
             "drehen",
+            "Einschalten",
             "Keine Einstellung",
             "Konfigurator herunterladen",
             "Pitrig-Konfigurator öffnen",
@@ -862,8 +964,8 @@ namespace Pitrig.SimHub
             "Funktioniert etwas nicht?",
             "Beschreiben Sie, was passiert ist. Die Meldung geht an den Entwickler.",
             "Über",
-            "Tasten",
-            "Drehregler",
+            "Board-Steuerung",
+            "Auto-Steuerung",
             "Einstellungen",
             "Status"
         };
@@ -945,25 +1047,36 @@ namespace Pitrig.SimHub
             "Mostrar pantalla {screen}",
             "Acción de la placa",
             "botón {number}",
-            "Cambiar botones en el configurador",
             "Para expertos: Controls and events",
             "Un botón también se puede asignar en SimHub: PitrigPlugin.Button1–16 y SwitchPosition1–12. Elige su acción en el configurador.",
             "Acabas de pulsar",
             "sin acción",
             "Aún sin posición.",
-            "Aún no hay botones. Abre el configurador y asigna el primero.",
+            "Aquí aparecen los botones de una placa conectada. Así se añade uno:",
             "Posición {position}",
             "Pulsa cualquier botón de tu volante",
             "Selector rotativo",
+            "Un mando para TC o ABS se añade en la pestaña «{tab}».",
+            "Pasa páginas en la placa.",
+            "No afectan al auto del juego.",
+            "página 2",
+            "Los botones controlan la placa",
+            "Pantallas, páginas, brillo, LED.",
+            "Las acciones están en la página «Controles».",
             "pasa: {block}",
+            "Elige una acción",
+            "Abre el configurador, página «Controles»",
+            "Pulsa el botón del volante",
+            "Guarda en la placa",
             "Añadir un mando",
             "y girarlo",
             "Aprender de nuevo",
             "Cancelar",
             "Qué cambia este mando",
             "Listo",
+            "primera posición",
             "Tomar los mandos al salir a pista",
-            "Al subirte a un coche, toma las posiciones de los mandos que has girado desde que se abrió SimHub.",
+            "Al subirte a un auto, toma las posiciones de los mandos que has girado desde que se abrió SimHub.",
             "Asignar teclas en el juego",
             "Escribe teclas libres (F13–F24) en los ajustes del juego y guarda una copia del archivo anterior. Una tecla con Ctrl, Shift o Alt se sustituye.",
             "Listo. El juego conoce las teclas.",
@@ -971,10 +1084,24 @@ namespace Pitrig.SimHub
             "Cierra el juego y pulsa de nuevo.",
             "No se encontraron los ajustes del juego.",
             "Las teclas F13–F24 están todas ocupadas en el juego.",
+            "Pulsa el botón y gira el mando del volante por todas sus posiciones.",
+            "Haz clic en una de las casillas de abajo.",
+            "Mientras los mandos están desactivados, el plugin no pulsa ninguna tecla en el juego.",
+            "El plugin las pulsa por ti. Cierra el juego y pulsa el botón. O elige tú las teclas abajo.",
+            "El plugin las pulsa por ti, pero no puede leer las teclas de este juego. Elige abajo dos teclas y asigna las mismas en el juego.",
+            "El juego tiene otras teclas para esto. Tómalas o asigna en el juego las de abajo.",
+            "Sal a pista y gira el mando. El auto debe tomar el valor de su posición.",
+            "Sal a pista y gira el mando. En cada auto, el primer giro conserva el valor actual. Los siguientes deben cambiarlo.",
+            "aquí",
+            "en el juego",
             "Teclas en el juego",
-            "El plugin encontró estas teclas en el juego.",
             "Asigna las mismas dos teclas en el juego.",
+            "El juego conoce estas teclas",
+            "El juego aún no conoce estas teclas",
+            "El plugin no puede leer las teclas de este juego. Elige aquí dos y asigna las mismas en el juego.",
+            "Cuando giras el mando, el plugin pulsa estas teclas por ti hasta que el auto tiene el valor.",
             "Este mando ya está aquí. Gira otro.",
+            "última posición",
             "menos",
             "más",
             "Antibloqueo de frenos",
@@ -996,19 +1123,19 @@ namespace Pitrig.SimHub
             "{game} pone por sí mismo TC, ABS y el mapa motor en una posición. Elige esos mandos en los ajustes del juego.",
             "En Assetto Corsa, TC y ABS necesitan Custom Shaders Patch.",
             "Desactivado. El plugin no pulsa ninguna tecla.",
-            "El coche toma la posición exacta de cada mando.",
             "SimHub muestra un juego que esta página no conoce.",
             "O elige aquí dos teclas y asigna las mismas en el juego.",
             "Haz clic aquí y pulsa una tecla. Esc deja la anterior.",
             "Este mando solo envía dos señales. Dale 12 posiciones en el programa del volante.",
             "Quitar",
             "Invertir",
-            "Valores de la primera a la última posición",
-            "En cada coche, el primer giro conserva el valor actual y la escala empieza en él.",
+            "Valores del mando",
+            "En cada auto, el primer giro conserva el valor actual y la escala empieza en él.",
+            "El mismo control del volante mueve la placa y el auto: {names}.",
             "Esperando la ventana del juego",
-            "El coche tiene otro valor",
-            "El coche no permite más",
-            "Este coche no lo tiene",
+            "El auto tiene otro valor",
+            "El auto no permite más",
+            "Este auto no lo tiene",
             "Necesita dos teclas",
             "Listo",
             "Ajustado",
@@ -1017,13 +1144,22 @@ namespace Pitrig.SimHub
             "Cambiando…",
             "El juego no conoce estas teclas",
             "Elige qué cambia",
-            "Esperando el coche",
+            "Esperando el auto",
+            "Añade un mando",
+            "Elige qué cambia",
+            "Activa los mandos",
+            "Da dos teclas al juego",
+            "Pruébalo en el auto",
+            "La posición 7 es TC 7. No hace falta una placa.",
+            "Los mandos controlan el auto del juego",
+            "TC, ABS, reparto de frenada y más.",
+            "Todo se ajusta aquí. El juego debe conocer dos teclas.",
             "Tomar las teclas del juego",
             "Ahora esto lo cambia otro mando. Un clic los intercambia.",
             "Mando nuevo",
             "Gira el mando del volante por todas sus posiciones",
-            "Mandos giratorios con posiciones exactas",
             "gíralo",
+            "Activar",
             "Sin ajuste",
             "Obtener el configurador",
             "Abrir el configurador de Pitrig",
@@ -1042,7 +1178,7 @@ namespace Pitrig.SimHub
             "Añade combustible para estas vueltas más.",
             "Combustible extra",
             "Vueltas extra",
-            "Neumáticos de seco: datos de Kunos para ACC (v1.9). Los demás son valores iniciales: ajústalos a tu coche.",
+            "Neumáticos de seco: datos de Kunos para ACC (v1.9). Los demás son valores iniciales: ajústalos a tu auto.",
             "caliente",
             "De {minimum} a {maximum}",
             "Puerto de escucha",
@@ -1137,8 +1273,8 @@ namespace Pitrig.SimHub
             "¿Algo no funciona?",
             "Describe lo que pasó. El informe llega al desarrollador.",
             "Acerca de",
-            "Botones",
-            "Mandos",
+            "Controles de la placa",
+            "Controles del auto",
             "Ajustes",
             "Estado"
         };
@@ -1220,23 +1356,34 @@ namespace Pitrig.SimHub
             "화면 {screen} 표시",
             "보드 동작",
             "버튼 {number}",
-            "Configurator에서 버튼 변경",
             "고급 사용자용: Controls and events",
             "SimHub에서도 버튼을 할당할 수 있습니다: PitrigPlugin.Button1–16 및 SwitchPosition1–12. 동작은 Configurator에서 선택하십시오.",
             "방금 누른 버튼",
             "동작 없음",
             "아직 위치가 없습니다.",
-            "아직 버튼이 없습니다. Configurator를 열어 첫 버튼을 할당하십시오.",
+            "연결된 보드의 버튼이 여기에 표시됩니다. 버튼을 추가하는 방법:",
             "위치 {position}",
             "휠의 아무 버튼이나 누르십시오",
             "로터리 스위치",
+            "TC나 ABS를 바꾸는 노브는 “{tab}” 탭에서 추가하십시오.",
+            "보드의 페이지를 넘깁니다.",
+            "게임 속 차량에는 영향을 주지 않습니다.",
+            "페이지 2",
+            "버튼은 보드를 조작합니다",
+            "화면, 페이지, 밝기, LED.",
+            "동작은 “컨트롤” 페이지에 있습니다.",
             "넘김: {block}",
+            "동작 선택",
+            "Configurator의 “컨트롤” 페이지 열기",
+            "휠의 버튼 누르기",
+            "보드에 저장",
             "노브 추가",
             "추가한 뒤 돌리기",
             "다시 학습",
             "취소",
             "이 노브가 바꾸는 항목",
             "완료",
+            "첫 위치",
             "출발할 때 노브 위치 적용",
             "차량에 타면 SimHub 시작 후 돌린 노브의 위치가 적용됩니다.",
             "게임에 키 지정",
@@ -1246,10 +1393,24 @@ namespace Pitrig.SimHub
             "게임을 닫고 다시 누르십시오.",
             "게임 설정을 찾지 못했습니다.",
             "게임에서 F13–F24 키가 모두 사용 중입니다.",
+            "버튼을 누른 뒤 휠의 노브를 모든 위치로 돌리십시오.",
+            "아래 타일 중 하나를 클릭하십시오.",
+            "노브가 꺼져 있으면 플러그인은 게임에서 키를 누르지 않습니다.",
+            "플러그인이 대신 누릅니다. 게임을 닫고 버튼을 누르십시오. 아래에서 키를 직접 골라도 됩니다.",
+            "플러그인이 대신 누르지만 이 게임의 키는 읽을 수 없습니다. 아래에서 키 두 개를 고르고 게임에도 같은 키를 지정하십시오.",
+            "게임에는 다른 키가 지정되어 있습니다. 그 키를 사용하거나 아래 키를 게임에 지정하십시오.",
+            "주행을 시작하고 노브를 돌리십시오. 차량이 그 위치의 값을 따라야 합니다.",
+            "주행을 시작하고 노브를 돌리십시오. 차량마다 처음 돌리면 현재 값이 유지됩니다. 그다음부터는 값이 바뀌어야 합니다.",
+            "여기",
+            "게임에서",
             "게임의 키",
-            "플러그인이 게임에서 이 키를 찾았습니다.",
             "게임에서도 같은 두 키를 지정하십시오.",
+            "게임이 이 키를 압니다",
+            "게임이 아직 이 키를 모릅니다",
+            "플러그인이 이 게임의 키를 읽을 수 없습니다. 여기에서 두 개를 고르고 게임에도 같은 키를 지정하십시오.",
+            "노브를 돌리면 차량이 해당 값이 될 때까지 플러그인이 이 키를 대신 누릅니다.",
             "이미 추가된 노브입니다. 다른 노브를 돌리십시오.",
+            "마지막 위치",
             "감소",
             "증가",
             "잠김 방지 브레이크",
@@ -1271,15 +1432,15 @@ namespace Pitrig.SimHub
             "{game}은(는) TC, ABS, 엔진 맵을 위치에 맞게 직접 설정합니다. 해당 노브는 게임 설정에서 선택하십시오.",
             "Assetto Corsa에서 TC와 ABS에는 Custom Shaders Patch가 필요합니다.",
             "꺼짐. 플러그인이 키를 누르지 않습니다.",
-            "차량이 각 노브의 정확한 위치를 따릅니다.",
             "SimHub에 표시된 게임은 이 페이지가 모르는 게임입니다.",
             "또는 여기에서 키 두 개를 고르고 게임에서도 같은 키를 지정하십시오.",
             "여기를 클릭한 뒤 키를 누르십시오. Esc는 이전 키를 유지합니다.",
             "이 노브는 신호를 두 개만 보냅니다. 휠 소프트웨어에서 12개 위치로 설정하십시오.",
             "제거",
             "반대로",
-            "첫 위치부터 마지막 위치까지의 값",
+            "노브의 값",
             "차량마다 처음 돌리면 현재 값을 유지하고 그 값에서 눈금이 시작됩니다.",
+            "휠의 같은 조작부가 보드와 차량을 함께 조작합니다: {names}.",
             "게임 창 대기 중",
             "차량의 값이 다름",
             "차량의 한계",
@@ -1293,12 +1454,21 @@ namespace Pitrig.SimHub
             "게임이 모르는 키입니다",
             "바꿀 항목을 선택하십시오",
             "차량 대기 중",
+            "노브 추가",
+            "바꿀 항목 선택",
+            "노브 켜기",
+            "게임에 키 두 개 지정",
+            "차량에서 시험",
+            "위치 7은 TC 7입니다. 보드는 필요 없습니다.",
+            "노브는 게임 속 차량을 조작합니다",
+            "TC, ABS, 브레이크 밸런스 등.",
+            "모두 여기에서 설정합니다. 게임이 키 두 개를 알아야 합니다.",
             "게임의 키 사용",
             "지금은 다른 노브가 이 항목을 바꿉니다. 클릭하면 서로 바뀝니다.",
             "새 노브",
             "휠의 노브를 모든 위치로 돌리십시오",
-            "정확한 위치를 쓰는 노브",
             "돌리기",
+            "켜기",
             "설정 없음",
             "Configurator 받기",
             "Pitrig Configurator 열기",
@@ -1324,7 +1494,7 @@ namespace Pitrig.SimHub
             "Configurator는 이 포트로 요청을 보냅니다. Configurator의 플러그인 포트와 같아야 합니다.",
             "SimHub의 Add/remove features에서 꺼져 있습니다. 이 값은 SimHub에서 가져옵니다.",
             "Lovely가 지금 아무것도 보내지 않습니다. 이 값은 SimHub에서 가져옵니다.",
-            "예상 랩과 델타, 타이어 압력과 온도, 연료.",
+            "예상 랩과 델타, 타이어 공기압과 온도, 연료.",
             "준비되었습니다. 주행 중에는 Lovely 값을 먼저 쓰고, 없는 값은 Pitrig에서 가져옵니다.",
             "준비되었습니다. 주행 중에는 Pitrig 값을 먼저 쓰고, 없는 값은 Lovely에서 가져옵니다.",
             "Lovely Plugin 받기",
@@ -1412,8 +1582,8 @@ namespace Pitrig.SimHub
             "문제가 있습니까?",
             "무슨 일이 있었는지 알려 주십시오. 보고는 개발자에게 전달됩니다.",
             "정보",
-            "버튼",
-            "노브",
+            "보드 컨트롤",
+            "차량 컨트롤",
             "설정",
             "상태"
         };
@@ -1495,25 +1665,36 @@ namespace Pitrig.SimHub
             "Pokaż ekran {screen}",
             "Działanie płytki",
             "przycisk {number}",
-            "Zmień przyciski w konfiguratorze",
             "Dla zaawansowanych: Controls and events",
             "Przycisk można też przypisać w SimHub: PitrigPlugin.Button1–16 i SwitchPosition1–12. Działanie wybierz w konfiguratorze.",
             "Właśnie naciśnięto",
             "brak działania",
             "Brak pozycji.",
-            "Nie ma jeszcze przycisków. Otwórz konfigurator i przypisz pierwszy.",
+            "Tu pojawiają się przyciski podłączonej płytki. Tak dodasz przycisk:",
             "Pozycja {position}",
             "Naciśnij dowolny przycisk na kierownicy",
             "Przełącznik obrotowy",
+            "Pokrętło do TC lub ABS dodasz na karcie „{tab}”.",
+            "Przewija strony na płytce.",
+            "Na samochód w grze to nie wpływa.",
+            "strona 2",
+            "Przyciski sterują płytką",
+            "Ekrany, strony, jasność, diody LED.",
+            "Działania są na stronie „Sterowanie”.",
             "przewija: {block}",
+            "Wybierz działanie",
+            "Otwórz konfigurator, strona „Sterowanie”",
+            "Naciśnij przycisk na kierownicy",
+            "Zapisz na płytce",
             "Dodaj pokrętło",
             "i obróć je",
             "Naucz ponownie",
             "Anuluj",
             "Co zmienia to pokrętło",
             "Gotowe",
+            "pierwsza pozycja",
             "Przyjmij pozycje pokręteł przy wyjeździe",
-            "Gdy wsiadasz do auta, przyjmuje ono pozycje pokręteł obróconych od uruchomienia SimHub.",
+            "Gdy wsiadasz do samochodu, przyjmuje on pozycje pokręteł obróconych od uruchomienia SimHub.",
             "Przypisz klawisze w grze",
             "Zapisuje wolne klawisze (F13–F24) w ustawieniach gry i zachowuje kopię starego pliku. Klawisz z Ctrl, Shift lub Alt zostanie zastąpiony.",
             "Gotowe. Gra zna te klawisze.",
@@ -1521,10 +1702,24 @@ namespace Pitrig.SimHub
             "Zamknij grę i naciśnij ponownie.",
             "Nie znaleziono ustawień gry.",
             "Klawisze F13–F24 są w grze zajęte.",
+            "Naciśnij przycisk i obróć pokrętło na kierownicy przez wszystkie pozycje.",
+            "Kliknij jeden z kafelków poniżej.",
+            "Gdy pokrętła są wyłączone, wtyczka nie naciska w grze żadnych klawiszy.",
+            "Wtyczka naciska je za ciebie. Zamknij grę i naciśnij przycisk. Możesz też wybrać klawisze poniżej.",
+            "Wtyczka naciska je za ciebie, ale nie może odczytać klawiszy tej gry. Wybierz poniżej dwa klawisze i przypisz te same w grze.",
+            "Gra ma do tego inne klawisze. Weź je albo przypisz w grze te poniżej.",
+            "Wyjedź na tor i obróć pokrętło. Samochód musi przyjąć wartość jego pozycji.",
+            "Wyjedź na tor i obróć pokrętło. W każdym samochodzie pierwszy obrót zostawia obecną wartość. Następne muszą ją zmienić.",
+            "tutaj",
+            "w grze",
             "Klawisze w grze",
-            "Wtyczka znalazła te klawisze w grze.",
             "Przypisz te same dwa klawisze w grze.",
+            "Gra zna te klawisze",
+            "Gra nie zna jeszcze tych klawiszy",
+            "Wtyczka nie może odczytać klawiszy tej gry. Wybierz tu dwa i przypisz te same w grze.",
+            "Gdy obracasz pokrętło, wtyczka sama naciska te klawisze, aż samochód przyjmie właściwą wartość.",
             "To pokrętło jest już dodane. Obróć inne.",
+            "ostatnia pozycja",
             "mniej",
             "więcej",
             "Układ ABS",
@@ -1546,19 +1741,19 @@ namespace Pitrig.SimHub
             "{game} sama ustawia TC, ABS i mapę silnika na daną pozycję. Wybierz te pokrętła w ustawieniach gry.",
             "W Assetto Corsa TC i ABS wymagają Custom Shaders Patch.",
             "Wyłączone. Wtyczka nie naciska żadnych klawiszy.",
-            "Auto przyjmuje dokładną pozycję każdego pokrętła.",
             "SimHub pokazuje grę, której ta strona nie zna.",
             "Albo wybierz tu dwa klawisze i przypisz te same w grze.",
             "Kliknij tutaj i naciśnij klawisz. Esc zostawia stary.",
             "To pokrętło wysyła tylko dwa sygnały. Włącz dla niego 12 pozycji w programie kierownicy.",
             "Usuń",
             "Odwróć",
-            "Wartości od pierwszej do ostatniej pozycji",
-            "W każdym aucie pierwszy obrót zostawia obecną wartość i od niej zaczyna skalę.",
+            "Wartości na pokrętle",
+            "W każdym samochodzie pierwszy obrót zostawia obecną wartość i od niej zaczyna skalę.",
+            "Ten sam element na kierownicy steruje i płytką, i samochodem: {names}.",
             "Oczekiwanie na okno gry",
-            "Auto ma inną wartość",
-            "Auto dalej nie pozwala",
-            "To auto tego nie ma",
+            "Samochód ma inną wartość",
+            "Samochód dalej nie pozwala",
+            "Ten samochód tego nie ma",
             "Potrzebne dwa klawisze",
             "Gotowe",
             "Ustawione",
@@ -1567,13 +1762,22 @@ namespace Pitrig.SimHub
             "Zmiana…",
             "Gra nie zna tych klawiszy",
             "Wybierz, co ma zmieniać",
-            "Oczekiwanie na auto",
+            "Oczekiwanie na samochód",
+            "Dodaj pokrętło",
+            "Wybierz, co zmienia",
+            "Włącz pokrętła",
+            "Daj grze dwa klawisze",
+            "Sprawdź w samochodzie",
+            "Pozycja 7 to TC 7. Płytka nie jest potrzebna.",
+            "Pokrętła sterują samochodem w grze",
+            "TC, ABS, balans hamulców i inne.",
+            "Wszystko ustawiasz tutaj. Gra musi znać dwa klawisze.",
             "Weź klawisze z gry",
             "Teraz zmienia to inne pokrętło. Kliknięcie zamieni je miejscami.",
             "Nowe pokrętło",
             "Obróć pokrętło na kierownicy przez wszystkie pozycje",
-            "Pokrętła z dokładnymi pozycjami",
             "obróć",
+            "Włącz",
             "Bez ustawienia",
             "Pobierz konfigurator",
             "Otwórz konfigurator Pitrig",
@@ -1592,7 +1796,7 @@ namespace Pitrig.SimHub
             "Dodaje paliwo na tyle dodatkowych okrążeń.",
             "Dodatkowe paliwo",
             "Dodatkowe okrążenia",
-            "Opony suche: dane Kunos dla ACC (v1.9). Reszta to wartości początkowe, ustaw je dla swojego auta.",
+            "Opony suche: dane Kunos dla ACC (v1.9). Reszta to wartości początkowe, ustaw je dla swojego samochodu.",
             "gorąco",
             "Od {minimum} do {maximum}",
             "Port nasłuchu",
@@ -1687,8 +1891,8 @@ namespace Pitrig.SimHub
             "Coś nie działa?",
             "Opisz, co się stało. Zgłoszenie trafi do twórcy.",
             "O wtyczce",
-            "Przyciski",
-            "Pokrętła",
+            "Sterowanie płytką",
+            "Sterowanie samochodem",
             "Ustawienia",
             "Stan"
         };
@@ -1770,23 +1974,34 @@ namespace Pitrig.SimHub
             "Показати екран {screen}",
             "Дія плати",
             "кнопка {number}",
-            "Змінити кнопки в конфігураторі",
             "Для досвідчених: Controls and events",
             "Кнопку можна призначити й у SimHub: PitrigPlugin.Button1–16 та SwitchPosition1–12. Дію для неї виберіть у конфігураторі.",
             "Ви щойно натиснули",
             "дії немає",
             "Положення ще немає.",
-            "Кнопок ще немає. Відкрийте конфігуратор і призначте першу.",
+            "Тут з’являються кнопки підключеної плати. Ось як додати кнопку:",
             "Положення {position}",
             "Натисніть будь-яку кнопку на кермі",
             "Поворотний перемикач",
+            "Щоб крутилка міняла TC чи ABS, додайте її на вкладці «{tab}».",
+            "Він гортає сторінки на платі.",
+            "На авто в грі це не впливає.",
+            "сторінка 2",
+            "Кнопки керують платою",
+            "Екрани, сторінки, яскравість, світлодіоди.",
+            "Дії кнопок — на сторінці «Керування».",
             "гортає: {block}",
+            "Виберіть дію",
+            "Відкрийте конфігуратор, сторінка «Керування»",
+            "Натисніть кнопку на кермі",
+            "Збережіть на плату",
             "Додати крутилку",
             "і повернути її",
             "Навчити знову",
             "Скасувати",
             "Що змінює ця крутилка",
             "Готово",
+            "перше положення",
             "Брати положення крутилок на виїзді",
             "Коли ви сідаєте в авто, воно бере положення крутилок, які ви повертали після запуску SimHub.",
             "Призначити клавіші в грі",
@@ -1796,10 +2011,24 @@ namespace Pitrig.SimHub
             "Закрийте гру й натисніть ще раз.",
             "Налаштування гри не знайдено.",
             "У грі зайняті всі клавіші F13–F24.",
+            "Натисніть кнопку й поверніть крутилку на кермі на всі її положення.",
+            "Клацніть одну з плиток нижче.",
+            "Поки крутилки вимкнені, плагін не натискає в грі жодної клавіші.",
+            "Плагін натискає їх замість вас. Закрийте гру й натисніть кнопку. Або виберіть клавіші нижче самі.",
+            "Плагін натискає їх замість вас, але прочитати клавіші цієї гри не може. Виберіть дві клавіші нижче й призначте ці самі в грі.",
+            "У грі для цього інші клавіші. Візьміть їх або призначте в грі ті, що нижче.",
+            "Виїдьте на трасу й поверніть крутилку. Авто має взяти значення її положення.",
+            "Виїдьте на трасу й поверніть крутилку. У кожному авто перший поворот залишає теперішнє значення. Наступні мають його змінити.",
+            "тут",
+            "у грі",
             "Клавіші в грі",
-            "Плагін знайшов ці клавіші в грі.",
             "Призначте ці самі дві клавіші в грі.",
+            "Гра знає ці клавіші",
+            "Гра ще не знає цих клавіш",
+            "Плагін не може прочитати клавіші цієї гри. Виберіть дві тут і призначте ці самі в грі.",
+            "Коли ви повертаєте крутилку, плагін сам натискає ці клавіші, доки авто не візьме потрібне значення.",
             "Цю крутилку вже додано. Поверніть іншу.",
+            "останнє положення",
             "менше",
             "більше",
             "Антиблокування гальм",
@@ -1821,15 +2050,15 @@ namespace Pitrig.SimHub
             "{game} сама ставить TC, ABS і карту двигуна на точне положення. Виберіть ці крутилки в налаштуваннях гри.",
             "В Assetto Corsa для TC і ABS потрібен Custom Shaders Patch.",
             "Вимкнено. Плагін не натискає жодної клавіші.",
-            "Авто бере точне положення кожної крутилки.",
             "SimHub показує гру, якої ця сторінка не знає.",
             "Або виберіть дві клавіші тут і призначте ці самі в грі.",
             "Клацніть тут і натисніть клавішу. Esc залишає стару.",
             "Ця крутилка дає лише два сигнали. Увімкніть для неї 12 положень у програмі керма.",
             "Вилучити",
             "Розвернути",
-            "Значення від першого до останнього положення",
+            "Значення на крутилці",
             "У кожному авто перший поворот залишає теперішнє значення, і шкала починається від нього.",
+            "Те саме на кермі керує і платою, і авто: {names}.",
             "Очікування вікна гри",
             "В авто інше значення",
             "Далі авто не дає",
@@ -1843,12 +2072,21 @@ namespace Pitrig.SimHub
             "Гра не знає цих клавіш",
             "Виберіть, що вона змінює",
             "Очікування авто",
+            "Додайте крутилку",
+            "Виберіть, що вона змінює",
+            "Увімкніть крутилки",
+            "Дайте грі дві клавіші",
+            "Перевірте в авто",
+            "Положення 7 — це TC 7. Плата для цього не потрібна.",
+            "Крутилки керують авто в грі",
+            "TC, ABS, баланс гальм та інше.",
+            "Усе налаштовують тут. Гра має знати дві клавіші.",
             "Взяти клавіші з гри",
             "Зараз це змінює інша крутилка. Клацання поміняє їх місцями.",
             "Нова крутилка",
             "Поверніть крутилку на кермі на всі її положення",
-            "Крутилки з точними положеннями",
             "поверніть",
+            "Увімкнути",
             "Без налаштування",
             "Отримати конфігуратор",
             "Відкрити конфігуратор Pitrig",
@@ -1888,7 +2126,7 @@ namespace Pitrig.SimHub
             "Поміняти",
             "Нижче першого числа — холодно, вище другого — гаряче.",
             "Цей комп’ютер: {addresses}",
-            "Мокрі шини (ACC)",
+            "Дощові шини (ACC)",
             "Перше число має бути меншим за друге.",
             "Індикатори обертів F1",
             "iRacing, цей автомобіль",
@@ -1962,8 +2200,8 @@ namespace Pitrig.SimHub
             "Щось працює не так?",
             "Опишіть, що сталося. Звіт прийде розробникові.",
             "Про плагін",
-            "Кнопки",
-            "Крутилки",
+            "Керування платою",
+            "Керування авто",
             "Налаштування",
             "Стан"
         };

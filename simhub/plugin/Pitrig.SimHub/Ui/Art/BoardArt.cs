@@ -73,7 +73,7 @@ namespace Pitrig.SimHub
             }
         }
 
-        private static void DrawWide(Pencil pencil, BoardFace face)
+        public static void DrawWide(Pencil pencil, BoardFace face)
         {
             DrawCase(pencil, 12, 232, face.Alarmed);
             pencil.Placed(25, 18.5, 1, () => DrawScreen(pencil, face, 206, 121, WideValues));

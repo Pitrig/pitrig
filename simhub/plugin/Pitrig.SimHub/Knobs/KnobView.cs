@@ -8,7 +8,9 @@ namespace Pitrig.SimHub
     {
         public string Id { get; set; }
 
-        public int Positions { get; set; }
+        public IReadOnlyList<string> Inputs { get; set; }
+
+        public int Positions => Inputs.Count;
 
         public int Position { get; set; }
 
@@ -70,6 +72,8 @@ namespace Pitrig.SimHub
         public bool Supported => RunningGame == null || KnobGames.Of(RunningGame) != null;
 
         public List<KnobView> Knobs { get; } = new List<KnobView>();
+
+        public bool Worked { get; set; }
 
         public bool InCar => Knobs.Any(knob => knob.Level != null);
 

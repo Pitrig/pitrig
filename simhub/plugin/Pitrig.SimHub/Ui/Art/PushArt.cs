@@ -29,7 +29,7 @@ namespace Pitrig.SimHub
             return new Sketch<PushFace>(Picture, size, new PushFace { Text = string.Empty }, Draw);
         }
 
-        private static void Draw(Pencil pencil, PushFace face)
+        public static void Draw(Pencil pencil, PushFace face)
         {
             if (face.Lit) pencil.Faded(Glow, () => pencil.Disc(Middle, Middle, 31, PageParts.ToneBrush(Tone.Good)));
             pencil.Disc(Middle, Middle, 27, Base);

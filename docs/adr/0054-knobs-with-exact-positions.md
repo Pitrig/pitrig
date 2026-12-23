@@ -13,8 +13,8 @@ outside. SimHub can press keys, but not until a value is reached.
 
 **The SimHub plugin turns a knob position into a value and presses the game's own
 "more" and "less" keys until the telemetry shows it.** It is a feature of its own:
-one switch on the Knobs tab, off by default, and off means that no key is ever
-sent. It needs no board and touches nothing the plugin sends to one.
+one switch on the Car controls tab, off by default, and off means that no key is
+ever sent. It needs no board and touches nothing the plugin sends to one.
 
 **Keys go out only when a person turned a knob, or drives out with "Take the knobs
 when you drive out" on**, and only while the car is live and the game's own window

@@ -138,19 +138,15 @@ namespace Pitrig.SimHub
             return link;
         }
 
-        public static Button ConfiguratorButton(string label = null)
+        public static Button ConfiguratorButton()
         {
             var button = new SHButtonSecondary
             {
                 HorizontalAlignment = HorizontalAlignment.Left,
-                VerticalAlignment = VerticalAlignment.Center,
-                Content = label
+                VerticalAlignment = VerticalAlignment.Center
             };
-            if (label == null)
-            {
-                button.Loaded += (sender, arguments) =>
-                    button.Content = ConfiguratorApp.Find() == null ? UiText.PartsGetConfigurator : UiText.PartsOpenConfigurator;
-            }
+            button.Loaded += (sender, arguments) =>
+                button.Content = ConfiguratorApp.Find() == null ? UiText.PartsGetConfigurator : UiText.PartsOpenConfigurator;
             button.Click += (sender, arguments) => ConfiguratorApp.Open(ConfiguratorApp.Find());
             return button;
         }

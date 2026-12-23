@@ -3463,8 +3463,8 @@
     "tabs": {
       "status": "Status",
       "settings": "Einstellungen",
-      "buttons": "Tasten",
-      "knobs": "Drehregler",
+      "buttons": "Board-Steuerung",
+      "knobs": "Auto-Steuerung",
       "about": "Über"
     },
     "parts": {
@@ -3553,17 +3553,29 @@
       "pressAny": "Drücken Sie eine beliebige Taste am Lenkrad",
       "justPressed": "Gerade gedrückt",
       "boardDid": "Aktion des Boards",
-      "none": "Noch keine Tasten. Öffnen Sie den Konfigurator und weisen Sie die erste zu.",
-      "change": "Tasten im Konfigurator ändern",
+      "none": "Hier erscheinen die Tasten eines verbundenen Boards. So fügen Sie eine hinzu:",
       "noAction": "keine Funktion",
       "experts": "Für Fortgeschrittene: Controls and events",
       "expertsText": "Eine Taste lässt sich auch in SimHub zuweisen: PitrigPlugin.Button1–16 und SwitchPosition1–12. Die Funktion wählen Sie im Konfigurator.",
       "rotary": "Drehschalter",
-      "turns": "blättert: {block}"
+      "turns": "blättert: {block}",
+      "strip": {
+        "title": "Tasten steuern das Board",
+        "what": "Bildschirme, Seiten, Helligkeit, LEDs.",
+        "car": "Das Auto im Spiel bleibt davon unberührt.",
+        "where": "Die Funktionen stehen auf der Seite „Steuerung“.",
+        "sample": "Seite 2"
+      },
+      "way": {
+        "open": "Konfigurator öffnen, Seite „Steuerung“",
+        "choose": "Funktion wählen",
+        "press": "Taste am Lenkrad drücken",
+        "save": "Auf Board speichern"
+      },
+      "rotaryHint": "Einen Drehregler für TC oder ABS fügen Sie im Tab „{tab}“ hinzu.",
+      "rotaryPages": "Er blättert Seiten auf dem Board."
     },
     "knobs": {
-      "title": "Drehregler mit genauen Positionen",
-      "on": "Das Auto übernimmt die genaue Position jedes Drehreglers.",
       "off": "Aus. Das Plugin drückt keine Tasten.",
       "otherGame": "SimHub zeigt ein Spiel, das diese Seite nicht kennt.",
       "fromKnobs": "Drehregler beim Losfahren übernehmen",
@@ -3586,7 +3598,6 @@
       "less": "weniger",
       "more": "mehr",
       "pressKey": "Hier klicken, dann eine Taste drücken. Esc behält die alte.",
-      "keysFromGame": "Das Plugin hat diese Tasten im Spiel gefunden.",
       "keysHint": "Weisen Sie dieselben zwei Tasten im Spiel zu.",
       "takeKeys": "Tasten aus dem Spiel übernehmen",
       "giveKeys": "Tasten im Spiel zuweisen",
@@ -3599,7 +3610,7 @@
         "noFreeKeys": "Die Tasten F13–F24 sind im Spiel alle belegt.",
         "failed": "Die Einstellungen des Spiels konnten nicht geändert werden."
       },
-      "scale": "Werte von der ersten bis zur letzten Position",
+      "scale": "Werte am Drehregler",
       "scaleHint": "In jedem Auto lässt die erste Drehung den jetzigen Wert stehen, und die Skala beginnt dort.",
       "reverse": "Umkehren",
       "again": "Neu anlernen",
@@ -3636,7 +3647,40 @@
         "turbo": "Ladedruck",
         "diffPower": "Differenzial: Zug",
         "diffCoast": "Differenzial: Schub"
-      }
+      },
+      "strip": {
+        "title": "Drehregler steuern das Auto im Spiel",
+        "what": "TC, ABS, Bremsbalance und mehr.",
+        "example": "Position 7 ist TC 7. Ein Board ist nicht nötig.",
+        "where": "Alles stellen Sie hier ein. Das Spiel muss zwei Tasten kennen."
+      },
+      "shared": "Dasselbe Bedienelement am Lenkrad steuert Board und Auto: {names}.",
+      "here": "hier",
+      "inGame": "im Spiel",
+      "steps": {
+        "enable": "Drehregler einschalten",
+        "add": "Drehregler hinzufügen",
+        "choose": "Wählen, was er ändert",
+        "keys": "Dem Spiel zwei Tasten geben",
+        "try": "Im Auto ausprobieren"
+      },
+      "turnOn": "Einschalten",
+      "guide": {
+        "enable": "Solange die Drehregler aus sind, drückt das Plugin im Spiel keine Tasten.",
+        "add": "Klicken Sie auf die Schaltfläche und drehen Sie den Regler am Lenkrad durch alle Positionen.",
+        "choose": "Klicken Sie unten auf eine Kachel.",
+        "give": "Das Plugin drückt sie für Sie. Schließen Sie das Spiel und klicken Sie auf die Schaltfläche. Oder wählen Sie die Tasten unten selbst.",
+        "take": "Das Spiel hat dafür andere Tasten. Übernehmen Sie diese oder weisen Sie im Spiel die Tasten von unten zu.",
+        "same": "Das Plugin drückt sie für Sie, kann die Tasten dieses Spiels aber nicht lesen. Wählen Sie unten zwei Tasten und weisen Sie dieselben im Spiel zu.",
+        "try": "Fahren Sie los und drehen Sie den Regler. Das Auto muss den Wert der Position übernehmen.",
+        "tryMeasured": "Fahren Sie los und drehen Sie den Regler. In jedem Auto lässt die erste Drehung den jetzigen Wert stehen. Die nächsten müssen ihn ändern."
+      },
+      "keysKnown": "Das Spiel kennt diese Tasten",
+      "keysMissing": "Das Spiel kennt diese Tasten noch nicht",
+      "keysUnread": "Das Plugin kann die Tasten dieses Spiels nicht lesen. Wählen Sie hier zwei und weisen Sie dieselben im Spiel zu.",
+      "keysWhy": "Wenn Sie den Regler drehen, drückt das Plugin diese Tasten für Sie, bis das Auto den Wert hat.",
+      "first": "erste Position",
+      "last": "letzte Position"
     },
     "settings": {
       "fuel": "Kraftstoff",

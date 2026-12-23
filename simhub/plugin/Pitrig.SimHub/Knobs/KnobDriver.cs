@@ -50,6 +50,8 @@ namespace Pitrig.SimHub
 
         public bool Pending => Target != null && !Finished;
 
+        public bool Worked => Phase == KnobPhase.Reached && (upWorks || downWorks);
+
         public bool Misled => Phase == KnobPhase.WrongWay || Phase == KnobPhase.Stuck && !upWorks && !downWorks && AtEdge;
 
         private bool AtEdge => !reading.Wraps && (reading.Level <= 0 || reading.Level >= reading.Top);

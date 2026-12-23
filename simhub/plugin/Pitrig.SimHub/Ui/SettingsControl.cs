@@ -34,8 +34,8 @@ namespace Pitrig.SimHub
                 settings.RevealPort();
             }, report);
             settings = new SettingsTab(plugin, Change);
-            var buttons = new ButtonsTab(plugin.Hub.Inputs, plugin.Hub.Boards.Describe);
-            var knobs = new KnobsTab(plugin.Knobs);
+            var buttons = new ButtonsTab(plugin.Hub.Inputs, plugin.Hub.Boards.Describe, plugin.Knobs, () => tabs.SelectedItem = knobsTab);
+            var knobs = new KnobsTab(plugin.Knobs, plugin.Hub.Inputs, () => tabs.SelectedItem = buttonsTab);
             var about = new AboutTab(plugin.Hub, report);
             statusTab = Add(UiText.TabsStatus, status.Content, status.Show);
             Add(UiText.TabsSettings, settings.Content, settings.Show);

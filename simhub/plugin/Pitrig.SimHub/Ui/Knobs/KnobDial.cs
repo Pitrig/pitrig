@@ -1,6 +1,5 @@
 using System;
 using System.Windows;
-using System.Windows.Documents;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 
@@ -9,7 +8,6 @@ namespace Pitrig.SimHub
     internal sealed class KnobDial : FrameworkElement
     {
         private const double Turn = 360;
-        private const double ScreenPixels = 1;
 
         private static readonly Duration Swing = new Duration(TimeSpan.FromMilliseconds(140));
         private static readonly DependencyProperty PointerProperty = Moving("Pointer");
@@ -43,10 +41,8 @@ namespace Pitrig.SimHub
             context.DrawRectangle(Brushes.Transparent, null, new Rect(RenderSize));
             if (face == null) return;
             var scale = ActualWidth / KnobArt.Side;
-            var pixels = VisualTreeHelper.GetDpi(this).PixelsPerDip * Math.Max(ScreenPixels, scale);
             context.PushTransform(new ScaleTransform(scale, scale));
-            var ink = (Brush)TextElement.GetForeground(this).GetCurrentValueAsFrozen();
-            new KnobArt(context, face, ink, TextElement.GetFontFamily(this), pixels)
+            new KnobArt(new Pencil(this, context, scale), face)
                 .Draw((double)GetValue(PointerProperty), (double)GetValue(LevelProperty));
             context.Pop();
         }

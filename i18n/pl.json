@@ -3529,8 +3529,8 @@
     "tabs": {
       "status": "Stan",
       "settings": "Ustawienia",
-      "buttons": "Przyciski",
-      "knobs": "Pokrętła",
+      "buttons": "Sterowanie płytką",
+      "knobs": "Sterowanie samochodem",
       "about": "O wtyczce"
     },
     "parts": {
@@ -3619,21 +3619,33 @@
       "pressAny": "Naciśnij dowolny przycisk na kierownicy",
       "justPressed": "Właśnie naciśnięto",
       "boardDid": "Działanie płytki",
-      "none": "Nie ma jeszcze przycisków. Otwórz konfigurator i przypisz pierwszy.",
-      "change": "Zmień przyciski w konfiguratorze",
+      "none": "Tu pojawiają się przyciski podłączonej płytki. Tak dodasz przycisk:",
       "noAction": "brak działania",
       "experts": "Dla zaawansowanych: Controls and events",
       "expertsText": "Przycisk można też przypisać w SimHub: PitrigPlugin.Button1–16 i SwitchPosition1–12. Działanie wybierz w konfiguratorze.",
       "rotary": "Przełącznik obrotowy",
-      "turns": "przewija: {block}"
+      "turns": "przewija: {block}",
+      "strip": {
+        "title": "Przyciski sterują płytką",
+        "what": "Ekrany, strony, jasność, diody LED.",
+        "car": "Na samochód w grze to nie wpływa.",
+        "where": "Działania są na stronie „Sterowanie”.",
+        "sample": "strona 2"
+      },
+      "way": {
+        "open": "Otwórz konfigurator, strona „Sterowanie”",
+        "choose": "Wybierz działanie",
+        "press": "Naciśnij przycisk na kierownicy",
+        "save": "Zapisz na płytce"
+      },
+      "rotaryHint": "Pokrętło do TC lub ABS dodasz na karcie „{tab}”.",
+      "rotaryPages": "Przewija strony na płytce."
     },
     "knobs": {
-      "title": "Pokrętła z dokładnymi pozycjami",
-      "on": "Auto przyjmuje dokładną pozycję każdego pokrętła.",
       "off": "Wyłączone. Wtyczka nie naciska żadnych klawiszy.",
       "otherGame": "SimHub pokazuje grę, której ta strona nie zna.",
       "fromKnobs": "Przyjmij pozycje pokręteł przy wyjeździe",
-      "fromKnobsHint": "Gdy wsiadasz do auta, przyjmuje ono pozycje pokręteł obróconych od uruchomienia SimHub.",
+      "fromKnobsHint": "Gdy wsiadasz do samochodu, przyjmuje on pozycje pokręteł obróconych od uruchomienia SimHub.",
       "native": "{game} sama ustawia TC, ABS i mapę silnika na daną pozycję. Wybierz te pokrętła w ustawieniach gry.",
       "needsCsp": "W Assetto Corsa TC i ABS wymagają Custom Shaders Patch.",
       "add": "Dodaj pokrętło",
@@ -3652,7 +3664,6 @@
       "less": "mniej",
       "more": "więcej",
       "pressKey": "Kliknij tutaj i naciśnij klawisz. Esc zostawia stary.",
-      "keysFromGame": "Wtyczka znalazła te klawisze w grze.",
       "keysHint": "Przypisz te same dwa klawisze w grze.",
       "takeKeys": "Weź klawisze z gry",
       "giveKeys": "Przypisz klawisze w grze",
@@ -3665,8 +3676,8 @@
         "noFreeKeys": "Klawisze F13–F24 są w grze zajęte.",
         "failed": "Nie udało się zmienić ustawień gry."
       },
-      "scale": "Wartości od pierwszej do ostatniej pozycji",
-      "scaleHint": "W każdym aucie pierwszy obrót zostawia obecną wartość i od niej zaczyna skalę.",
+      "scale": "Wartości na pokrętle",
+      "scaleHint": "W każdym samochodzie pierwszy obrót zostawia obecną wartość i od niej zaczyna skalę.",
       "reverse": "Odwróć",
       "again": "Naucz ponownie",
       "remove": "Usuń",
@@ -3674,16 +3685,16 @@
         "unset": "Wybierz, co ma zmieniać",
         "noKeys": "Potrzebne dwa klawisze",
         "unknownKeys": "Gra nie zna tych klawiszy",
-        "missing": "To auto tego nie ma",
+        "missing": "Ten samochód tego nie ma",
         "turning": "Zmiana…",
         "away": "Oczekiwanie na okno gry",
-        "waiting": "Oczekiwanie na auto",
-        "limit": "Auto dalej nie pozwala",
+        "waiting": "Oczekiwanie na samochód",
+        "limit": "Samochód dalej nie pozwala",
         "stuck": "Gra nie reaguje na klawisze",
         "turnOnce": "Obróć je raz",
         "ready": "Gotowe",
         "set": "Ustawione",
-        "different": "Auto ma inną wartość"
+        "different": "Samochód ma inną wartość"
       },
       "names": {
         "tc": "Kontrola trakcji",
@@ -3702,7 +3713,40 @@
         "turbo": "Ciśnienie turbo",
         "diffPower": "Dyferencjał: gaz",
         "diffCoast": "Dyferencjał: bez gazu"
-      }
+      },
+      "strip": {
+        "title": "Pokrętła sterują samochodem w grze",
+        "what": "TC, ABS, balans hamulców i inne.",
+        "example": "Pozycja 7 to TC 7. Płytka nie jest potrzebna.",
+        "where": "Wszystko ustawiasz tutaj. Gra musi znać dwa klawisze."
+      },
+      "shared": "Ten sam element na kierownicy steruje i płytką, i samochodem: {names}.",
+      "here": "tutaj",
+      "inGame": "w grze",
+      "steps": {
+        "enable": "Włącz pokrętła",
+        "add": "Dodaj pokrętło",
+        "choose": "Wybierz, co zmienia",
+        "keys": "Daj grze dwa klawisze",
+        "try": "Sprawdź w samochodzie"
+      },
+      "turnOn": "Włącz",
+      "guide": {
+        "enable": "Gdy pokrętła są wyłączone, wtyczka nie naciska w grze żadnych klawiszy.",
+        "add": "Naciśnij przycisk i obróć pokrętło na kierownicy przez wszystkie pozycje.",
+        "choose": "Kliknij jeden z kafelków poniżej.",
+        "give": "Wtyczka naciska je za ciebie. Zamknij grę i naciśnij przycisk. Możesz też wybrać klawisze poniżej.",
+        "take": "Gra ma do tego inne klawisze. Weź je albo przypisz w grze te poniżej.",
+        "same": "Wtyczka naciska je za ciebie, ale nie może odczytać klawiszy tej gry. Wybierz poniżej dwa klawisze i przypisz te same w grze.",
+        "try": "Wyjedź na tor i obróć pokrętło. Samochód musi przyjąć wartość jego pozycji.",
+        "tryMeasured": "Wyjedź na tor i obróć pokrętło. W każdym samochodzie pierwszy obrót zostawia obecną wartość. Następne muszą ją zmienić."
+      },
+      "keysKnown": "Gra zna te klawisze",
+      "keysMissing": "Gra nie zna jeszcze tych klawiszy",
+      "keysUnread": "Wtyczka nie może odczytać klawiszy tej gry. Wybierz tu dwa i przypisz te same w grze.",
+      "keysWhy": "Gdy obracasz pokrętło, wtyczka sama naciska te klawisze, aż samochód przyjmie właściwą wartość.",
+      "first": "pierwsza pozycja",
+      "last": "ostatnia pozycja"
     },
     "settings": {
       "fuel": "Paliwo",
@@ -3718,7 +3762,7 @@
       "wetTyres": "Opony deszczowe (ACC)",
       "frontBrakes": "Przednie hamulce",
       "rearBrakes": "Tylne hamulce",
-      "guideHint": "Opony suche: dane Kunos dla ACC (v1.9). Reszta to wartości początkowe, ustaw je dla swojego auta.",
+      "guideHint": "Opony suche: dane Kunos dla ACC (v1.9). Reszta to wartości początkowe, ustaw je dla swojego samochodu.",
       "cold": "zimno",
       "hot": "gorąco",
       "listenPort": "Port nasłuchu",

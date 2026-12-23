@@ -18,6 +18,7 @@ namespace Pitrig.SimHub
                     FromKnobs = settings.FromKnobs,
                     RunningGame = runningGame,
                     GameOpen = openGames.Contains(game.Id),
+                    Worked = Own(game).Worked,
                     Learning = learning?.Knob,
                     Found = learning?.Positions.Count ?? 0,
                     Relative = learning != null && learning.Relative,
@@ -166,7 +167,7 @@ namespace Pitrig.SimHub
             var view = new KnobView
             {
                 Id = knob.Id,
-                Positions = knob.Inputs.Count,
+                Inputs = knob.Inputs.ToArray(),
                 Position = knob.Position,
                 Heard = heard.Contains(knob),
                 Setting = setting

@@ -39,19 +39,17 @@ namespace Pitrig.SimHub
         private static readonly Pen Edge = Paint.Line(Paint.Metal(0xFF8A909D, 0xFF2A2D34), 1.2);
         private static readonly Pen Knurl = Notched();
 
+        private readonly Pencil pencil;
         private readonly DrawingContext context;
         private readonly KnobFace face;
         private readonly Brush ink;
-        private readonly FontFamily font;
-        private readonly double pixels;
 
-        public KnobArt(DrawingContext context, KnobFace face, Brush ink, FontFamily font, double pixels)
+        public KnobArt(Pencil pencil, KnobFace face)
         {
-            this.context = context;
+            this.pencil = pencil;
             this.face = face;
-            this.ink = ink;
-            this.font = font;
-            this.pixels = pixels;
+            context = pencil.Context;
+            ink = pencil.Ink;
         }
 
         public static double AngleOf(int position, int places)
@@ -131,11 +129,11 @@ namespace Pitrig.SimHub
                 context.Pop();
                 return;
             }
-            var text = Text(label, face.Small ? 11.5 : 14, lit || pointed, lit ? DarkText : ink);
+            var text = pencil.Text(label, face.Small ? 11.5 : 14, lit || pointed, lit ? DarkText : ink);
             if (lit) DrawLamp(centre, Math.Max(LampHeight, text.Width + LampPadding));
             var opacity = lit || pointed ? 1 : place > face.Reachable ? Unreachable : Muted;
             context.PushOpacity(opacity);
-            Write(text, centre);
+            pencil.Write(text, centre);
             context.Pop();
         }
 
@@ -169,20 +167,8 @@ namespace Pitrig.SimHub
         {
             var captioned = face.Caption.Length > 0;
             var size = face.Small ? 23 : face.Learning ? 22 : 32;
-            Write(Text(face.Centre, size, true, Brushes.White), new Point(Middle, captioned ? Middle - 5 : Middle));
-            if (captioned) Write(Text(face.Caption, 11, true, face.Accent), new Point(Middle, Middle + 19));
-        }
-
-        private FormattedText Text(string text, double size, bool strong, Brush brush)
-        {
-            var weight = strong ? FontWeights.SemiBold : FontWeights.Normal;
-            return new FormattedText(text, FieldReader.Culture, FlowDirection.LeftToRight,
-                new Typeface(font, FontStyles.Normal, weight, FontStretches.Normal), size, brush, pixels);
-        }
-
-        private void Write(FormattedText text, Point centre)
-        {
-            context.DrawText(text, new Point(centre.X - text.Width / 2, centre.Y - text.Height / 2));
+            pencil.Write(pencil.Text(face.Centre, size, true, Brushes.White), new Point(Middle, captioned ? Middle - 5 : Middle));
+            if (captioned) pencil.Write(pencil.Text(face.Caption, 11, true, face.Accent), new Point(Middle, Middle + 19));
         }
 
         private static Point At(double radius, double angle)

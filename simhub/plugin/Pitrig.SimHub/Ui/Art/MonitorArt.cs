@@ -43,7 +43,7 @@ namespace Pitrig.SimHub
             return new Sketch<bool>(Picture, height, false, Draw);
         }
 
-        private static void Draw(Pencil pencil, bool playing)
+        public static void Draw(Pencil pencil, bool playing)
         {
             pencil.Shape(StandShape, Stand);
             pencil.Box(74, 146, 72, 6, 3, Foot);

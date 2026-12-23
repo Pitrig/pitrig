@@ -11,22 +11,28 @@ namespace Pitrig.SimHub
         private const double NarrowestTile = 360;
         private const double NarrowestTiles = 560;
         private const double RotaryWidth = 250;
+        private const double EmptySize = 15;
 
         private readonly InputState inputs;
         private readonly Func<List<BoardStatus>> boards;
+        private readonly KnobEngine knobs;
+        private readonly StateLine shared = new StateLine();
+        private readonly Plate sharedPlate;
         private readonly PressPlate press = new PressPlate();
         private readonly RotaryTile rotary = new RotaryTile();
         private readonly StackPanel yours = new StackPanel();
         private List<ButtonTile> tiles = new List<ButtonTile>();
         private string signature;
 
-        public ButtonsTab(InputState inputs, Func<List<BoardStatus>> boards)
+        public ButtonsTab(InputState inputs, Func<List<BoardStatus>> boards, KnobEngine knobs, Action openKnobs)
         {
             this.inputs = inputs;
             this.boards = boards;
+            this.knobs = knobs;
+            sharedPlate = new Plate(shared);
             var experts = PageParts.Label(UiText.ButtonsExperts, PageParts.Caption(UiText.ButtonsExpertsText));
-            Content = PageParts.Page(press.Root, new SplitPanel(yours, NarrowestTiles, rotary.Root, RotaryWidth),
-                new Plate(AdaptivePanel.WideRow(experts, PageParts.ConfiguratorButton(UiText.ButtonsChange))));
+            Content = PageParts.Page(ControlStrip.ForBoard(openKnobs), press.Root, sharedPlate, new SplitPanel(yours, NarrowestTiles, rotary.Root, RotaryWidth),
+                new Plate(experts));
         }
 
         public UIElement Content { get; }
@@ -36,6 +42,8 @@ namespace Pitrig.SimHub
             var snapshot = inputs.Snapshot();
             press.Show(LastPress.Of(snapshot));
             rotary.Show(snapshot);
+            shared.Show(Tone.Elsewhere, SharedInputs.InAnyGame(snapshot, knobs));
+            sharedPlate.Visibility = shared.Visibility;
             var ports = ButtonRows.Build(snapshot);
             var names = ports.Count > 1 ? Captions() : new Dictionary<string, string>();
             Func<string, string> caption = port => names.TryGetValue(port, out var text) ? text : port;
@@ -84,10 +92,10 @@ namespace Pitrig.SimHub
 
         private static UIElement Empty()
         {
-            var text = PageParts.Text(UiText.ButtonsNone);
-            text.Margin = new Thickness(0);
-            text.VerticalAlignment = VerticalAlignment.Center;
-            return new Plate(PageParts.Beside(PushArt.Of(ButtonTile.PushSize), ButtonTile.Gap, text));
+            var title = PageParts.Name(UiText.ButtonsNone, EmptySize);
+            title.Margin = new Thickness(0, 0, 0, TileGrid.Gap);
+            var way = new StepRow(UiText.ButtonsWayOpen, UiText.ButtonsWayChoose, UiText.ButtonsWayPress, UiText.ButtonsWaySave);
+            return new Plate(PageParts.Stack(title, way.Root));
         }
     }
 }

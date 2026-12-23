@@ -5,6 +5,8 @@ namespace Pitrig.SimHub
 {
     internal static class Paint
     {
+        public static readonly Brush Blue = Solid(0xFF3BA7FF);
+
         private const uint Neutral = 0x808080;
 
         public static Brush Solid(uint color)
