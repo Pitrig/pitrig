@@ -15,8 +15,11 @@ set(component_sources
     "slots/src/widget_slots_commands.cpp"
     "utilities/boot_splash/src/splash_glow.cpp"
     "utilities/boot_splash/src/boot_splash.cpp"
+    "utilities/overlay_parts/src/overlay_parts.cpp"
     "utilities/panel_check/src/panel_check.cpp"
     "utilities/render_trigger/src/render_trigger.cpp"
+    "utilities/update_notice/src/notice_layout.cpp"
+    "utilities/update_notice/src/update_notice.cpp"
     "widgets/arc/src/arc_gradient.cpp"
     "widgets/arc/src/arc_needle.cpp"
     "widgets/arc/src/arc_widget.cpp"
@@ -54,8 +57,10 @@ set(component_include_dirs
     "slots/include"
     "value_text/include"
     "utilities/boot_splash/include"
+    "utilities/overlay_parts/include"
     "utilities/panel_check/include"
     "utilities/render_trigger/include"
+    "utilities/update_notice/include"
     "widgets/arc/include"
     "widgets/bar/include"
     "widgets/graph/include"
@@ -67,9 +72,13 @@ set(component_include_dirs
     "widgets/track_map/include"
     "widgets/table/include")
 
-set(boot_splash_assets
+set(embedded_assets
     "assets/boot_splash/logo_480x480.rgb565"
-    "assets/boot_splash/logo_320x170.rgb565")
+    "assets/boot_splash/logo_320x170.rgb565"
+    "assets/oxanium/oxanium_bold.ttf")
+if(CONFIG_IDF_TARGET_ESP32P4)
+    list(APPEND embedded_assets "assets/update_notice/logo_120x120.rgb565")
+endif()
 
 set(lvgl_ldfragments "")
 if(CONFIG_IDF_TARGET_ESP32S3)
@@ -80,7 +89,7 @@ idf_component_register(
     SRCS ${component_sources}
     INCLUDE_DIRS ${component_include_dirs}
     PRIV_INCLUDE_DIRS "layout/include"
-    EMBED_FILES ${boot_splash_assets}
+    EMBED_FILES ${embedded_assets}
     LDFRAGMENTS ${lvgl_ldfragments}
     REQUIRES configuration_contract font_assets font_contract image_assets
              image_contract lvgl__lvgl telemetry track_map value_conditions

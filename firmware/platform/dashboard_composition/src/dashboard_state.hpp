@@ -26,6 +26,7 @@
 #include "text_widget.hpp"
 #include "table_widget.hpp"
 #include "track_map_widget.hpp"
+#include "update_notice.hpp"
 #include "widget_binding.hpp"
 #include "widget_descriptor.hpp"
 #include "widget_slots.hpp"
@@ -184,6 +185,7 @@ struct Dashboard {
   dashboard::navigation::Controller navigation;
   dashboard::boot_splash::Splash splash;
   dashboard::panel_check::Check panel_check;
+  dashboard::update_notice::Notice update_notice;
 #if PITRIG_DEBUG
   dashboard::overlays::Views overlays;
 #endif

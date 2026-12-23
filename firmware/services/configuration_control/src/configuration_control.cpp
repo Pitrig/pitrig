@@ -17,7 +17,8 @@ ConfigurationControl::~ConfigurationControl() { stop(); }
 bool ConfigurationControl::initialize(ConfigurationService& service,
                                       const RebootHandler reboot_handler,
                                       void* const reboot_context, const ApplyHandler apply_handler,
-                                      void* const apply_context,
+                                      void* const apply_context, const OfferHandler offer_handler,
+                                      void* const offer_context,
                                       const std::span<std::uint8_t> io_buffer) {
   if (task_ != nullptr || io_buffer.size() < kIoBufferSize) {
     return false;
@@ -28,6 +29,8 @@ bool ConfigurationControl::initialize(ConfigurationService& service,
   reboot_context_ = reboot_context;
   apply_handler_ = apply_handler;
   apply_context_ = apply_context;
+  offer_handler_ = offer_handler;
+  offer_context_ = offer_context;
   request_state_.store(RequestState::idle, std::memory_order_relaxed);
   if (composed_ == nullptr) {
     composed_ = xEventGroupCreateStatic(&composed_storage_);
@@ -88,6 +91,8 @@ void ConfigurationControl::stop() {
   reboot_context_ = nullptr;
   apply_handler_ = nullptr;
   apply_context_ = nullptr;
+  offer_handler_ = nullptr;
+  offer_context_ = nullptr;
   io_buffer_ = {};
 }
 

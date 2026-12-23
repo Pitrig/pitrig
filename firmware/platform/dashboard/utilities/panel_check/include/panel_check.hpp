@@ -25,6 +25,7 @@ class Check final {
   Check& operator=(const Check&) = delete;
 
   [[nodiscard]] bool show(lv_display_t* display, lv_obj_t* layer, const Request& request);
+  [[nodiscard]] bool active() const { return container_ != nullptr; }
 
  private:
   static void on_target(lv_event_t* event);

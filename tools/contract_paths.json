@@ -21,6 +21,7 @@
   "configurator/src/main/save-to-board/",
   "configurator/src/main/telemetry-bridge/",
   "configurator/src/main/templates/",
+  "configurator/src/main/updates/firmware-offer.ts",
   "configurator/src/main/updates/release-firmware.ts",
   "configurator/src/shared/asset-upload.ts",
   "configurator/src/shared/board-form.ts",

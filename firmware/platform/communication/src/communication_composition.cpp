@@ -26,6 +26,7 @@ bool Composition::start(configuration::ConfigurationService& configuration,
                         telemetry::TelemetryProvider& telemetry, transport::ITransport& transport,
                         const configuration::RebootHandler reboot_handler,
                         const configuration::ConfigurationControl::ApplyHandler apply_handler,
+                        const configuration::ConfigurationControl::OfferHandler offer_handler,
                         void* const handler_context, const std::span<std::uint8_t> control_io_buffer,
                         const std::span<std::uint8_t> busy_line_buffer,
                         const std::span<std::uint8_t> upload_frame_buffer,
@@ -42,7 +43,8 @@ bool Composition::start(configuration::ConfigurationService& configuration,
   upload_frame_ = upload_frame_buffer.first(asset_control::kMaximumFrameSize);
   const bool full = surface == Surface::full;
   if (!configuration_control_.initialize(configuration, reboot_handler, handler_context,
-                                         apply_handler, handler_context, control_io_buffer)) {
+                                         apply_handler, handler_context, offer_handler,
+                                         handler_context, control_io_buffer)) {
     log::error(kTag, "Failed to start configuration control task");
     return false;
   }

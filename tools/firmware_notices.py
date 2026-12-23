@@ -53,10 +53,16 @@ def component_licences(component: dict[str, Any], inner: Path, members: set[str]
     return found
 
 
+def title(path: Path, idf: Path, firmware: Path) -> str:
+    if path.is_relative_to(idf):
+        return f"ESP-IDF {path.relative_to(idf)}"
+    return str(path.relative_to(firmware)).removeprefix("managed_components/")
+
+
 def firmware_licences(build: Path) -> dict[str, Path]:
     project = json.loads((build / "project_description.json").read_text(encoding="utf-8"))
     components = project["build_component_info"]
-    idf, managed = Path(project["idf_path"]), Path(project["project_path"]) / "managed_components"
+    idf, firmware = Path(project["idf_path"]), Path(project["project_path"])
     found = {idf / "docs" / "en" / "COPYRIGHT.rst"}
     for archive, members in linked_archives(build).items():
         path = Path(archive)
@@ -64,12 +70,12 @@ def firmware_licences(build: Path) -> dict[str, Path]:
             found |= licences_from(path.parent, idf)
         elif path.parts[0] == "esp-idf":
             component = components[path.parts[1]]
-            if Path(component["dir"]).is_relative_to(idf) or Path(component["dir"]).is_relative_to(managed):
+            folder = Path(component["dir"])
+            if folder.is_relative_to(idf) or folder.is_relative_to(firmware / "managed_components"):
                 found |= component_licences(component, Path(*path.parts[2:-1]), members, idf)
-    return {
-        f"ESP-IDF {path.relative_to(idf)}" if path.is_relative_to(idf) else str(path.relative_to(managed)): path
-        for path in sorted(found)
-    }
+            else:
+                found |= set(folder.rglob("LICENSE.txt"))
+    return {title(path, idf, firmware): path for path in sorted(found)}
 
 
 def notices(licences: dict[str, Path]) -> str:

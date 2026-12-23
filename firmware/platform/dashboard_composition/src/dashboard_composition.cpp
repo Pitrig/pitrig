@@ -158,6 +158,19 @@ bool show_panel_check(const display::Handle screen, const std::uint8_t panel,
        .context = context});
 }
 
+bool show_update_notice(const display::Handle screen, const std::string_view offered,
+                        const std::string_view installed) {
+  lv_display_t* const display = display::lvgl_display(screen);
+  if (display == nullptr || !lvgl_port_lock(0)) {
+    return false;
+  }
+  const bool shown = !g_dashboard.panel_check.active() &&
+                     g_dashboard.update_notice.show(display, lv_display_get_layer_top(display),
+                                                    offered, installed);
+  lvgl_port_unlock();
+  return shown;
+}
+
 bool create(const display::Handle screen,
             const configuration::ApplicationConfiguration& configuration,
             module_composition::Modules& modules, Dashboard& dashboard_state,

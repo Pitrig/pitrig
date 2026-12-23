@@ -7,11 +7,28 @@ namespace Pitrig.SimHub
 {
     internal sealed partial class BoardManager
     {
+        private const double OfferQuietMs = 10000;
+
         private volatile bool playing;
+        private double playedAt;
 
         public bool Playing
         {
             set => playing = value;
+        }
+
+        private void OfferFirmware(double now)
+        {
+            if (playing) playedAt = now;
+            var quiet = now - playedAt >= OfferQuietMs;
+            lock (gate)
+            {
+                foreach (var session in sessions)
+                {
+                    session.OffersFirmware = quiet && FirmwareVersion.IsOlder(session.Firmware) &&
+                                             kinds.TryGetValue(session.PortName, out var kind) && kind != PortKind.Unknown;
+                }
+            }
         }
 
         public List<SilentStatus> SilentPorts()

@@ -185,9 +185,10 @@ bool start_communication(Application& application, const ConfigurationBuffers& b
   if (!application.communication.start(
           application.services.configuration, application.services.firmware_update,
           application.services.font_assets, application.services.image_assets,
-          application.services.telemetry_provider, *application.telemetry_transport,
-          &reboot, recovery ? nullptr : &apply_configuration, &application, buffers.control_io,
-          buffers.busy_line, buffers.upload_frame, buffers.upload_reply,
+          application.services.telemetry_provider, *application.telemetry_transport, &reboot,
+          recovery ? nullptr : &apply_configuration, recovery ? nullptr : &offer_firmware,
+          &application, buffers.control_io, buffers.busy_line, buffers.upload_frame,
+          buffers.upload_reply,
           recovery ? communication::Composition::Surface::recovery
                    : communication::Composition::Surface::full)) {
     log::error(kTag, "Communication composition is incomplete");

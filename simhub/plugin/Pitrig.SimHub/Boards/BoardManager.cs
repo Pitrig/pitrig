@@ -165,6 +165,7 @@ namespace Pitrig.SimHub
             }
             FindMoved(desired.Holds, now);
             if (now >= startAt) Open(desired.Holds, now);
+            OfferFirmware(now);
             Measure(now);
             PublishSilent();
             link.Report(Status(desired));

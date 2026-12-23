@@ -52,7 +52,11 @@ registerDraftKeeper()
 registerProblemReport(services.deviceService)
 registerUiLanguage(() => services.deviceService.whenIdle())
 const telemetryBridge = registerTelemetryBridge(services.deviceService)
-const updates = registerUpdates(services.deviceService, services.firmwareUpdateService)
+const updates = registerUpdates(
+  services.deviceService,
+  services.firmwareUpdateService,
+  () => telemetryBridge.getStatus().plugin?.playing === true
+)
 const CLEANUP_TIMEOUT_MS = 4000
 let quitAfterDeviceCleanup = false
 

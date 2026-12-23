@@ -4,6 +4,7 @@ idf_component_register(
          "src/configuration_control_documents.cpp"
          "src/configuration_control_diagnostics.cpp"
          "src/configuration_control_info.cpp"
+         "src/configuration_control_offer.cpp"
          "src/configuration_control_panel.cpp"
          "src/configuration_control_rotation.cpp"
     INCLUDE_DIRS "include"

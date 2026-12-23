@@ -18,16 +18,21 @@ import {
 import type { DeviceService } from '../device/device-service'
 import type { FirmwareUpdateService } from '../firmware-update/firmware-update-service'
 import { broadcastToWindows } from '../ipc/broadcast'
+import { FirmwareOffer } from './firmware-offer'
 import { requestUpdateEverything, takeUpdateEverything } from './update-everything'
 import { UpdateService } from './update-service'
 import { t } from '@shared/ui-text'
 
 export function registerUpdates(
   deviceService: DeviceService,
-  firmwareUpdateService: FirmwareUpdateService
+  firmwareUpdateService: FirmwareUpdateService,
+  gameRuns: () => boolean
 ): UpdateService {
-  const service = new UpdateService(deviceService, firmwareUpdateService, (status) =>
-    broadcastToWindows(UPDATES_STATUS_CHANNEL, status)
+  const service = new UpdateService(
+    deviceService,
+    firmwareUpdateService,
+    new FirmwareOffer(deviceService, gameRuns),
+    (status) => broadcastToWindows(UPDATES_STATUS_CHANNEL, status)
   )
   ipcMain.handle(UPDATES_GET_STATUS_CHANNEL, () => service.status())
   ipcMain.handle(UPDATES_CHECK_CHANNEL, () => service.check())

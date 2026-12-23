@@ -164,7 +164,7 @@ nothing is signed. Actions are pinned by commit
 SHA, runners by image version, and tool versions, Python's among them, are exact (ADR 0042); the
 token only reads, except in the release job. Each package carries `LICENSE` and the licence texts of
 the third-party code in it, collected while it is built and never checked in:
-`electron.vite.notices.ts` takes the packages Vite bundles, not the ones kept whole in the asar, and `tools/firmware_notices.py` the components `pitrig.map` shows as linked. Both
+`electron.vite.notices.ts` takes the packages Vite bundles, not the ones kept whole in the asar, and `tools/firmware_notices.py` the components `pitrig.map` shows as linked and every `LICENSE.txt` inside our own, which stands beside a third-party file such as the embedded font. Both
 fail on code without a licence file.
 
 **VS Code** ([.vscode/tasks.json](../../.vscode/tasks.json)) carries eleven `Pitrig: Build …` tasks,

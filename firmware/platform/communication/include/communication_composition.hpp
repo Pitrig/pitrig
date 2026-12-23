@@ -55,6 +55,7 @@ class Composition final {
                            transport::ITransport& transport,
                            configuration::RebootHandler reboot_handler,
                            configuration::ConfigurationControl::ApplyHandler apply_handler,
+                           configuration::ConfigurationControl::OfferHandler offer_handler,
                            void* handler_context, std::span<std::uint8_t> control_io_buffer,
                            std::span<std::uint8_t> busy_line_buffer,
                            std::span<std::uint8_t> upload_frame_buffer,

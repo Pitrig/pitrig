@@ -183,6 +183,7 @@ them is answered `@PR:ERR:unknown_document`.
 | `@PR:PANEL:<index\|check>` | `@PR:OK:PANEL:<index\|check>:reboot_required=1` | Store the panel, or a new screen check, for the next start. |
 | `@PR:ROTATION` | `@PR:OK:ROTATION:<0\|180>` | Read whether the board turns its picture 180° for a board mounted upside down (ADR 0048, panel variants). |
 | `@PR:ROTATION:<0\|180>` | `@PR:OK:ROTATION:<0\|180>:reboot_required=1` | Store the turn for the next start. |
+| `@PR:OFFER:<version>` | `@PR:OK:OFFER` | Say on the board's screen for 15 seconds that the host's release has this newer firmware for it. The host compares the versions, and the board stores nothing (ADR 0037). |
 
 `reboot_required` on a save is a property of the document, generated from the
 schema rather than decided here: `protocol` answers 1 because the link is
@@ -218,17 +219,18 @@ all: more than one `lap_timer` modifier answers `invalid_widget` with
 `path=font`, each with `screen=-1,widget=-1`. The reason tokens are listed in
 [configuration-schema.md](configuration-schema.md).
 
-Seven errors are about the request rather than the document and carry no
+Eight errors are about the request rather than the document and carry no
 location suffix:
 
 | Response | When |
 | --- | --- |
 | `@PR:ERR:unknown_command` | The line starts with `@PR:` but names no command above. A host probes for a capability this way. |
-| `@PR:ERR:unsupported` | `APPLY` on a firmware that has no live-apply handler, or on a board in safe mode, which registers none: it composed nothing to apply to and holds no fonts or images to validate against. Also `DIAG` on a product build, which carries no sampler to answer it with, `PANEL` on a board whose display has one panel, and `ROTATION` on a board without a display. |
-| `@PR:ERR:busy` | `SET`, `APPLY`, `RESET` or a `PANEL` or `ROTATION` write arrived before startup finished composing and it did not finish within ten seconds. The link answers well before the dashboard exists, so a write waits for something to write to; reads never do. Also any `@PR:` command that arrives while another is still being handled — one command is in flight at a time, the board stays busy for a few milliseconds after the last byte of a long reply has gone out, and only `REBOOT` is answered rather than refused in that window. A refused command was not taken, so a host sends it again. An asset or firmware `BEGIN`, `INFO` or `CLEAR` in the startup window is answered `busy` under the owning kind's namespace rather than waiting, because startup is still reading the partitions it would erase. |
+| `@PR:ERR:unsupported` | `APPLY` on a firmware that has no live-apply handler, or on a board in safe mode, which registers none: it composed nothing to apply to and holds no fonts or images to validate against. Also `DIAG` on a product build, which carries no sampler to answer it with, `PANEL` on a board whose display has one panel, `ROTATION` on a board without a display, and `OFFER` on one without a display, in safe mode or while its screen check runs. |
+| `@PR:ERR:busy` | `SET`, `APPLY`, `RESET`, `OFFER` or a `PANEL` or `ROTATION` write arrived before startup finished composing and it did not finish within ten seconds. The link answers well before the dashboard exists, so a write waits for something to write to; reads never do. Also any `@PR:` command that arrives while another is still being handled — one command is in flight at a time, the board stays busy for a few milliseconds after the last byte of a long reply has gone out, and only `REBOOT` is answered rather than refused in that window. A refused command was not taken, so a host sends it again. An asset or firmware `BEGIN`, `INFO` or `CLEAR` in the startup window is answered `busy` under the owning kind's namespace rather than waiting, because startup is still reading the partitions it would erase. |
 | `@PR:ERR:unknown_document` | The command named no document, or named one this firmware does not have. |
 | `@PR:ERR:unknown_panel` | `PANEL` named neither `check` nor a panel this board has. |
 | `@PR:ERR:unknown_rotation` | `ROTATION` named neither `0` nor `180`. |
+| `@PR:ERR:unknown_version` | `OFFER` named no version, or one that is not up to nine digits and dots. |
 | `@PR:ERR:storage` | `SET`, `RESET`, `PANEL` or `ROTATION` validated but the write to configuration storage failed, or a `PANEL` read found no record it can read, or a `ROTATION` read one it cannot. A payload is always parsed and validated first, so `storage` never hides a rejection. |
 
 After reset and reboot, each `GET` returns that document's compiled factory

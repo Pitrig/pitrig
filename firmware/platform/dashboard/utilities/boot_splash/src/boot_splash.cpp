@@ -5,6 +5,7 @@
 
 #include "display.hpp"
 #include "esp_lvgl_port.h"
+#include "logo_image.hpp"
 #include "lvgl.h"
 
 namespace pitrig::dashboard::boot_splash {
@@ -13,45 +14,12 @@ namespace {
 constexpr std::uint32_t kRefreshTimeoutMs = 1'000;
 constexpr std::int32_t kMinimumBorderPx = 4;
 constexpr std::int32_t kSegmentsPerPerimeter = 96;
-constexpr std::int32_t kLargeLogoPx = 240;
-constexpr std::int32_t kSmallLogoPx = 85;
 
 extern const std::uint8_t kLargeLogoData[] asm("_binary_logo_480x480_rgb565_start");
 extern const std::uint8_t kSmallLogoData[] asm("_binary_logo_320x170_rgb565_start");
 
-const lv_image_dsc_t kLargeLogo{
-    .header =
-        {
-            .magic = LV_IMAGE_HEADER_MAGIC,
-            .cf = LV_COLOR_FORMAT_RGB565,
-            .flags = 0,
-            .w = kLargeLogoPx,
-            .h = kLargeLogoPx,
-            .stride = kLargeLogoPx * sizeof(std::uint16_t),
-            .reserved_2 = 0,
-        },
-    .data_size = kLargeLogoPx * kLargeLogoPx * sizeof(std::uint16_t),
-    .data = kLargeLogoData,
-    .reserved = nullptr,
-    .reserved_2 = nullptr,
-};
-
-const lv_image_dsc_t kSmallLogo{
-    .header =
-        {
-            .magic = LV_IMAGE_HEADER_MAGIC,
-            .cf = LV_COLOR_FORMAT_RGB565,
-            .flags = 0,
-            .w = kSmallLogoPx,
-            .h = kSmallLogoPx,
-            .stride = kSmallLogoPx * sizeof(std::uint16_t),
-            .reserved_2 = 0,
-        },
-    .data_size = kSmallLogoPx * kSmallLogoPx * sizeof(std::uint16_t),
-    .data = kSmallLogoData,
-    .reserved = nullptr,
-    .reserved_2 = nullptr,
-};
+constexpr lv_image_dsc_t kLargeLogo = logo_image(kLargeLogoData, 240);
+constexpr lv_image_dsc_t kSmallLogo = logo_image(kSmallLogoData, 85);
 
 const lv_image_dsc_t* const kLogos[] = {&kLargeLogo, &kSmallLogo};
 

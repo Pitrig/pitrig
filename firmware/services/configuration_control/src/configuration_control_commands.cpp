@@ -46,8 +46,10 @@ void ConfigurationControl::handle(const std::span<const std::uint8_t> line) {
     return;
   }
 
+  constexpr std::string_view kOffer = "OFFER";
+
   const bool writing = changes_the_device(command);
-  if (writing && !await_composition()) {
+  if ((writing || names(command, kOffer)) && !await_composition()) {
     (void)send_text(PITRIG_CONTROL_PREFIX "ERR:busy\n");
     return;
   }
@@ -85,6 +87,8 @@ void ConfigurationControl::handle(const std::span<const std::uint8_t> line) {
     handle_panel(command.subspan(kPanel.size()));
   } else if (names(command, kRotation)) {
     handle_rotation(command.subspan(kRotation.size()));
+  } else if (names(command, kOffer)) {
+    handle_offer(command.subspan(kOffer.size()));
   } else {
     (void)send_text(PITRIG_CONTROL_PREFIX "ERR:unknown_command\n");
   }

@@ -130,11 +130,12 @@ What each directory holds:
 - `platform/` — `board_registry`, `communication`, `dashboard` (LVGL `widgets`
   over a shared `frame`, plus `fonts`, `images`, `layout`,
   `navigation`, `slots`, `value_text`, `memory` — the allocator that puts every
-  LVGL allocation in external RAM — `utilities` and the embedded boot-splash
-  `assets`), `dashboard_composition`, `display_color` — a driver's measured
-  colour profile applied to dashboard colours and images as they load (ADR 0047) —
-  `module_composition`, `nvs_config_storage`, `partition_asset_storage`,
-  `telemetry_transport`, `external_memory`.
+  LVGL allocation in external RAM — `utilities` and the embedded `assets`: the
+  logo tiles and the font of the firmware's own notice), `dashboard_composition`,
+  `display_color` — a driver's measured colour profile applied to dashboard
+  colours and images as they load (ADR 0047) — `module_composition`,
+  `nvs_config_storage`, `partition_asset_storage`, `telemetry_transport`,
+  `external_memory`.
 - `utils/` — `binary`, `pitrig_config` (the Kconfig surface and the `PITRIG_*`
   feature aliases, here because every layer reads it), `static_mutex` (the static
   FreeRTOS mutex services and modules lock with), `transformers/number_transform`,

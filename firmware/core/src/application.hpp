@@ -3,6 +3,7 @@
 #include <cstddef>
 #include <optional>
 #include <span>
+#include <string_view>
 
 #include "communication_composition.hpp"
 #include "configuration_service.hpp"
@@ -88,5 +89,7 @@ void reboot(void* context);
 configuration::ValidationFailure apply_configuration(configuration::ConfigurationDocument document,
                                                      std::span<const std::uint8_t> payload,
                                                      void* context);
+
+bool offer_firmware(std::string_view version, void* context);
 
 }

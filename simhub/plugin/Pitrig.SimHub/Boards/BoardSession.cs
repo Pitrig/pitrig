@@ -229,8 +229,16 @@ namespace Pitrig.SimHub
         private void ReadDocuments(double now)
         {
             var reader = documents;
-            foreach (var line in ReadLines()) reader?.Accept(line, now);
-            if (reader == null) return;
+            foreach (var line in ReadLines())
+            {
+                if (reader == null) HearOfferReply(line, now);
+                else reader.Accept(line, now);
+            }
+            if (reader == null)
+            {
+                SendOffer(now);
+                return;
+            }
             if (reader.Done)
             {
                 documents = null;
