@@ -1850,11 +1850,18 @@
       "tooMany": "Imágenes que dibuja este dashboard: {count}. Una placa admite como máximo {maximum}.",
       "tooLarge": "Las imágenes de este dashboard necesitan {size} KB, y una placa admite {limit} KB de imágenes.",
       "boardOnly": "Solo la placa tiene {images} y este PC no tiene ninguna copia, así que no se puede instalar {pending} sin quitarlas. Primero añade {images} en la página «Imágenes».",
-      "fontsWithoutImages": "Las fuentes se instalaron, pero las imágenes no: {error} Vuelve a guardar en la placa antes de que se reinicie, o arrancará sin sus imágenes."
+      "fontsWithoutImages": "Las fuentes se instalaron, pero las imágenes no: {error}"
     },
     "memoryCheck": {
       "tooLarge": "Las fuentes de este dashboard necesitan {fonts} KB y sus imágenes {images} KB de la memoria RAM de la placa, que solo tiene {available} KB para ellas. Usa menos fuentes o imágenes más pequeñas.",
       "tooLargeBoardFonts": "Las fuentes que un dashboard anterior dejó en la placa necesitan {fonts} KB y las imágenes de este dashboard {images} KB de la memoria RAM de la placa, que solo tiene {available} KB para ellas. Usa menos imágenes o más pequeñas."
+    },
+    "lostAssets": {
+      "fonts": "La placa no tiene fuentes ahora, así que pueden faltarle al dashboard que hay en ella.",
+      "fontsMaybe": "Puede que la placa no tenga fuentes ahora.",
+      "images": "La placa no tiene imágenes ahora, así que pueden faltarle al dashboard que hay en ella.",
+      "imagesMaybe": "Puede que la placa no tenga imágenes ahora.",
+      "remedy": "«Guardar en la placa» las repone."
     }
   },
   "common": {

@@ -1833,11 +1833,18 @@
       "tooMany": "Bilder in diesem Dashboard: {count}. Ein Board fasst höchstens {maximum}.",
       "tooLarge": "Die Bilder dieses Dashboards brauchen {size} KB, ein Board fasst {limit} KB an Bildern.",
       "boardOnly": "Nur das Board hat {images}, und dieser PC hat keine Kopie. Daher ist die Installation von {pending} nicht möglich, ohne diese Bilder vom Board zu entfernen. Fügen Sie zuerst {images} auf der Seite „Bilder“ hinzu.",
-      "fontsWithoutImages": "Die Schriftarten wurden installiert, die Bilder aber nicht: {error} Führen Sie „Auf Board speichern“ erneut aus, bevor das Board neu startet, sonst startet es ohne seine Bilder."
+      "fontsWithoutImages": "Die Schriftarten wurden installiert, die Bilder aber nicht: {error}"
     },
     "memoryCheck": {
       "tooLarge": "Die Schriftarten dieses Dashboards brauchen {fonts} KB und seine Bilder {images} KB Arbeitsspeicher, das Board hat dafür nur {available} KB. Verwenden Sie weniger Schriftarten oder kleinere Bilder.",
       "tooLargeBoardFonts": "Die Schriftarten, die ein früheres Dashboard auf dem Board hinterlassen hat, brauchen {fonts} KB und die Bilder dieses Dashboards {images} KB Arbeitsspeicher, das Board hat dafür nur {available} KB. Verwenden Sie weniger oder kleinere Bilder."
+    },
+    "lostAssets": {
+      "fonts": "Auf dem Board sind jetzt keine Schriftarten, daher können sie dem Dashboard darauf fehlen.",
+      "fontsMaybe": "Auf dem Board sind jetzt möglicherweise keine Schriftarten.",
+      "images": "Auf dem Board sind jetzt keine Bilder, daher können sie dem Dashboard darauf fehlen.",
+      "imagesMaybe": "Auf dem Board sind jetzt möglicherweise keine Bilder.",
+      "remedy": "„Auf Board speichern“ stellt sie wieder her."
     }
   },
   "common": {

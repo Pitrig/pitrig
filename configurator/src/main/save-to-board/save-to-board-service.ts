@@ -122,6 +122,7 @@ export class SaveToBoardService {
     const fonts = await deliverFonts({
       fontPackage: fontPackage.value,
       session,
+      currentSession: () => this.deviceService.getState().session,
       fontAssets: this.fontAssets,
       restart: () => this.restart(),
       onProgress: this.forwardUploadProgress

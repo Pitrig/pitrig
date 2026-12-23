@@ -1847,11 +1847,18 @@
       "tooMany": "This dashboard draws {count} images, and a board holds at most {maximum}.",
       "tooLarge": "This dashboard's images need {size} KB, and a board holds {limit} KB of images.",
       "boardOnly": "Only the board holds {images}, and this PC has no copy, so it cannot install {pending} without removing them. Add {images} on the Images page first.",
-      "fontsWithoutImages": "The fonts were installed but the images were not: {error} Save to board again before the board restarts, or it starts without its images."
+      "fontsWithoutImages": "The fonts were installed but the images were not: {error}"
     },
     "memoryCheck": {
       "tooLarge": "This dashboard's fonts need {fonts} KB and its images {images} KB of the board's working memory, and the board has {available} KB for them. Use fewer fonts or smaller images.",
       "tooLargeBoardFonts": "The fonts left on the board from an earlier dashboard need {fonts} KB and this dashboard's images {images} KB of the board's working memory, and the board has {available} KB for them. Use fewer or smaller images."
+    },
+    "lostAssets": {
+      "fonts": "The board has no fonts now, so the dashboard on it may lack them.",
+      "fontsMaybe": "The board may have no fonts now.",
+      "images": "The board has no images now, so the dashboard on it may lack them.",
+      "imagesMaybe": "The board may have no images now.",
+      "remedy": "Save to board puts them back."
     }
   },
   "common": {

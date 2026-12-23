@@ -1867,11 +1867,18 @@
       "tooMany": "Liczba obrazów w tym dashboardzie: {count}, a płytka mieści najwyżej {maximum}.",
       "tooLarge": "Obrazy tego dashboardu potrzebują {size} KB, a płytka mieści {limit} KB obrazów.",
       "boardOnly": "Tylko płytka ma obrazy {images}, a ten komputer nie ma ich kopii, więc nie można zainstalować {pending} bez ich usunięcia. Najpierw dodaj {images} na stronie Obrazy.",
-      "fontsWithoutImages": "Czcionki zostały zainstalowane, ale obrazy nie: {error} Jeszcze raz użyj „Zapisz na płytce”, zanim płytka uruchomi się ponownie, inaczej uruchomi się bez swoich obrazów."
+      "fontsWithoutImages": "Czcionki zostały zainstalowane, ale obrazy nie: {error}"
     },
     "memoryCheck": {
       "tooLarge": "Czcionki tego dashboardu zajmują {fonts} KB, a obrazy {images} KB pamięci operacyjnej płytki. Płytka ma na nie tylko {available} KB. Użyj mniej czcionek albo mniejszych obrazów.",
       "tooLargeBoardFonts": "Czcionki pozostałe na płytce z wcześniejszego dashboardu zajmują {fonts} KB, a obrazy tego dashboardu {images} KB pamięci operacyjnej płytki. Płytka ma na nie tylko {available} KB. Użyj mniej obrazów albo mniejszych."
+    },
+    "lostAssets": {
+      "fonts": "Na płytce nie ma teraz czcionek, więc dashboardowi na niej może ich brakować.",
+      "fontsMaybe": "Na płytce może teraz nie być czcionek.",
+      "images": "Na płytce nie ma teraz obrazów, więc dashboardowi na niej może ich brakować.",
+      "imagesMaybe": "Na płytce może teraz nie być obrazów.",
+      "remedy": "„Zapisz na płytce” je przywróci."
     }
   },
   "common": {

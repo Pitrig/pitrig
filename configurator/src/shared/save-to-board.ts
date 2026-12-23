@@ -1,4 +1,5 @@
 import type { ConfigurationDocumentId } from './configuration-schema'
+import { t } from './ui-text'
 
 export const SAVE_TO_BOARD_CHANNEL = 'save:to-board' as const
 export const SAVE_PROGRESS_CHANNEL = 'save:progress' as const
@@ -43,6 +44,11 @@ interface UnresolvedFontsError {
   families: string[]
 }
 
+export interface LostAssets {
+  kind: 'fonts' | 'images'
+  certain: boolean
+}
+
 export interface SaveToBoardError {
   code:
     | 'invalid_configuration'
@@ -56,6 +62,7 @@ export interface SaveToBoardError {
     | 'firmware_behind'
     | 'board_newer'
   message: string
+  lostAssets?: LostAssets
 }
 
 export type SaveToBoardResult =
@@ -66,4 +73,12 @@ export function isUnresolvedFonts(
   error: SaveToBoardError | UnresolvedFontsError
 ): error is UnresolvedFontsError {
   return error.code === 'fonts_unresolved'
+}
+
+export function lostAssetsText({ lostAssets }: SaveToBoardError): string | undefined {
+  if (!lostAssets) return undefined
+  if (lostAssets.kind === 'fonts') {
+    return lostAssets.certain ? t('save.lostAssets.fonts') : t('save.lostAssets.fontsMaybe')
+  }
+  return lostAssets.certain ? t('save.lostAssets.images') : t('save.lostAssets.imagesMaybe')
 }
