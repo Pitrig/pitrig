@@ -3,18 +3,17 @@ using System.Globalization;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Shapes;
 using SimHub.Plugins;
 using SimHub.Plugins.Styles;
 
 namespace Pitrig.SimHub
 {
-    internal sealed class LovelySettings
+    internal sealed class SourcePlate
     {
         private const string GameRunning = "DataCorePlugin.GameRunning";
         private const string Registered = "LovelyPlugin.TeamLINQ.Held.Tyres";
-        private const int PitrigFirst = 0;
-        private const int LovelyFirst = 1;
+        private const double ArrowSize = 20;
+        private const double SwapSize = 16;
 
         private static readonly string[] Values =
         {
@@ -27,60 +26,46 @@ namespace Pitrig.SimHub
         };
 
         private readonly PitrigPlugin plugin;
-        private readonly ComboBox primary = new ComboBox
-        {
-            ItemsSource = new[] { UiText.SettingsLovelyPrimaryPitrig, UiText.SettingsLovelyPrimaryLovely },
-            MinWidth = 160,
-            HorizontalAlignment = HorizontalAlignment.Left
-        };
-        private readonly StackPanel choice;
+        private readonly StateLine state = new StateLine();
+        private readonly SourceChip first = new SourceChip("1");
+        private readonly SourceChip second = new SourceChip("2");
+        private readonly UIElement order;
         private readonly SHButtonSecondary install = new SHButtonSecondary
         {
             Content = UiText.SettingsLovelyInstall,
-            ToolTip = LovelyPlugin.Website
+            ToolTip = LovelyPlugin.Website,
+            VerticalAlignment = VerticalAlignment.Center
         };
-        private readonly Ellipse dot = PageParts.Dot();
-        private readonly TextBlock state = PageParts.Text(string.Empty);
 
-        public LovelySettings(PitrigPlugin plugin, Action<Action<PluginSettings>> change)
+        public SourcePlate(PitrigPlugin plugin, Action<Action<PluginSettings>> change)
         {
             this.plugin = plugin;
-            choice = PageParts.Stack(PageParts.Caption(UiText.SettingsLovelyPrimary), primary);
-            primary.SelectionChanged += (sender, arguments) =>
+            var swap = new SHButtonSecondary
             {
-                var lovelyFirst = primary.SelectedIndex == LovelyFirst;
-                if (primary.SelectedIndex >= 0 && lovelyFirst != plugin.Settings.TeamLinq)
-                {
-                    change(settings => settings.TeamLinq = lovelyFirst);
-                }
+                Content = NumberRow.Line(Icons.Of(Icons.Swap, SwapSize), new TextBlock { Text = UiText.SettingsSwap }),
+                VerticalAlignment = VerticalAlignment.Center
             };
+            swap.Click += (sender, arguments) => change(settings => settings.TeamLinq = !settings.TeamLinq);
             install.Click += (sender, arguments) => ConfiguratorApp.Start(LovelyPlugin.Website);
-            var status = new Grid();
-            status.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            status.ColumnDefinitions.Add(new ColumnDefinition());
-            dot.Margin = new Thickness(0, PageParts.RowMargin.Top + 4, 8, 0);
-            Grid.SetColumn(state, 1);
-            status.Children.Add(dot);
-            status.Children.Add(state);
-            Section = PageParts.Section(UiText.SettingsDataSource, AdaptivePanel.Row(
-                SettingRows.Label(UiText.SettingsLovely, PageParts.Caption(UiText.SettingsLovelyHint), status),
-                PageParts.Stack(choice, install)));
+            order = NumberRow.Line(first.Root, Icons.Of(Icons.Right, ArrowSize), second.Root, swap);
+            Root = new Plate(AdaptivePanel.WideRow(
+                PageParts.Label(UiText.SettingsDataSource, PageParts.Caption(UiText.SettingsLovelyHint), state),
+                PageParts.Stack(order, install)));
             Show();
         }
 
-        public UIElement Section { get; }
+        public FrameworkElement Root { get; }
 
         public void Show()
         {
             var installed = LovelyPlugin.Installed;
-            choice.Visibility = installed ? Visibility.Visible : Visibility.Collapsed;
+            order.Visibility = installed ? Visibility.Visible : Visibility.Collapsed;
             install.Visibility = installed ? Visibility.Collapsed : Visibility.Visible;
             var chosen = plugin.Settings.TeamLinq;
-            var index = chosen ? LovelyFirst : PitrigFirst;
-            if (primary.SelectedIndex != index) primary.SelectedIndex = index;
+            first.Show(chosen);
+            second.Show(!chosen);
             Describe(installed, chosen, out var tone, out var text);
-            dot.Fill = PageParts.ToneBrush(tone);
-            if (state.Text != text) state.Text = text;
+            state.Show(tone, text);
         }
 
         private void Describe(bool installed, bool chosen, out Tone tone, out string text)

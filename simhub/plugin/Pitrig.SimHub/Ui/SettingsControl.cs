@@ -10,13 +10,14 @@ namespace Pitrig.SimHub
     internal sealed partial class SettingsControl : UserControl
     {
         private static readonly TimeSpan PageRefresh = TimeSpan.FromMilliseconds(500);
-        private static readonly TimeSpan ButtonsRefresh = TimeSpan.FromMilliseconds(100);
+        private static readonly TimeSpan LiveRefresh = TimeSpan.FromMilliseconds(100);
         private static readonly TimeSpan KnobsRefresh = TimeSpan.FromMilliseconds(50);
         private static readonly TimeSpan SaveDelay = TimeSpan.FromSeconds(1);
 
         private readonly PitrigPlugin plugin;
         private readonly SHTabControl tabs = new SHTabControl();
         private readonly Dictionary<TabItem, Action> shows = new Dictionary<TabItem, Action>();
+        private readonly TabItem statusTab;
         private readonly TabItem buttonsTab;
         private readonly TabItem knobsTab;
         private readonly DispatcherTimer refresh = new DispatcherTimer { Interval = PageRefresh };
@@ -36,7 +37,7 @@ namespace Pitrig.SimHub
             var buttons = new ButtonsTab(plugin.Hub.Inputs, plugin.Hub.Boards.Describe);
             var knobs = new KnobsTab(plugin.Knobs);
             var about = new AboutTab(plugin.Hub, report);
-            Add(UiText.TabsStatus, status.Content, status.Show);
+            statusTab = Add(UiText.TabsStatus, status.Content, status.Show);
             Add(UiText.TabsSettings, settings.Content, settings.Show);
             buttonsTab = Add(UiText.TabsButtons, buttons.Content, buttons.Show);
             knobsTab = Add(UiText.TabsKnobs, knobs.Content, knobs.Show);
@@ -46,12 +47,16 @@ namespace Pitrig.SimHub
             tabs.SelectionChanged += (sender, arguments) =>
             {
                 if (!ReferenceEquals(arguments.OriginalSource, tabs)) return;
-                refresh.Interval = RefreshOf(tabs.SelectedItem);
+                Pace();
                 if (!ReferenceEquals(tabs.SelectedItem, knobsTab)) knobs.Leave();
                 Show();
             };
             Content = tabs;
-            refresh.Tick += (sender, arguments) => Show();
+            refresh.Tick += (sender, arguments) =>
+            {
+                Pace();
+                Show();
+            };
             save.Tick += (sender, arguments) => Save();
             Loaded += (sender, arguments) =>
             {
@@ -68,10 +73,17 @@ namespace Pitrig.SimHub
 
         partial void AddDiagnostics();
 
+        private void Pace()
+        {
+            var next = RefreshOf(tabs.SelectedItem);
+            if (refresh.Interval != next) refresh.Interval = next;
+        }
+
         private TimeSpan RefreshOf(object tab)
         {
             if (ReferenceEquals(tab, knobsTab)) return KnobsRefresh;
-            return ReferenceEquals(tab, buttonsTab) ? ButtonsRefresh : PageRefresh;
+            var live = ReferenceEquals(tab, buttonsTab) || ReferenceEquals(tab, statusTab) && Window.GetWindow(this)?.IsActive == true;
+            return live ? LiveRefresh : PageRefresh;
         }
 
         private TabItem Add(string header, UIElement content, Action show)

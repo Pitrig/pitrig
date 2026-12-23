@@ -13,11 +13,15 @@ namespace Pitrig.SimHub
         private const double LeadMinimum = 190;
 
         private readonly bool columns;
+        private readonly double limit;
+        private readonly double narrowest;
         private bool beside;
 
-        private AdaptivePanel(bool columns, UIElement first, UIElement second)
+        private AdaptivePanel(bool columns, UIElement first, UIElement second, double limit = ColumnLimit, double narrowest = LeadMinimum)
         {
             this.columns = columns;
+            this.limit = limit;
+            this.narrowest = narrowest;
             Children.Add(first);
             Children.Add(second);
         }
@@ -34,6 +38,11 @@ namespace Pitrig.SimHub
         public static AdaptivePanel Row(UIElement label, UIElement control)
         {
             return new AdaptivePanel(false, label, control) { Margin = PageParts.RowMargin };
+        }
+
+        public static AdaptivePanel WideRow(UIElement label, UIElement control, double narrowest = LeadMinimum)
+        {
+            return new AdaptivePanel(false, label, control, double.PositiveInfinity, narrowest) { VerticalAlignment = VerticalAlignment.Center };
         }
 
         protected override Size MeasureOverride(Size available)
@@ -81,10 +90,10 @@ namespace Pitrig.SimHub
 
         private Size MeasureRow(double available)
         {
-            var width = Math.Min(available, ColumnLimit);
+            var width = Math.Min(available, limit);
             Second.Measure(new Size(width, double.PositiveInfinity));
             var lead = width - Gap - Second.DesiredSize.Width;
-            beside = lead >= LeadMinimum;
+            beside = lead >= narrowest;
             First.Measure(new Size(beside ? lead : width, double.PositiveInfinity));
             return new Size(width, beside
                 ? Math.Max(First.DesiredSize.Height, Second.DesiredSize.Height)

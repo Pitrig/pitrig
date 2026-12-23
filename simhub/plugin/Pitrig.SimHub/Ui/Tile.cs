@@ -11,8 +11,8 @@ namespace Pitrig.SimHub
         private const double Corner = 10;
         private const double Line = 1.5;
 
-        private static readonly Brush Resting = KnobLook.Veil(0x22);
-        private static readonly Brush Pointed = KnobLook.Veil(0x44);
+        private static readonly Brush Resting = Paint.Veil(0x22);
+        private static readonly Brush Pointed = Paint.Veil(0x44);
         private static readonly ControlTemplate Frame = Framed();
 
         private readonly bool bare;
@@ -32,25 +32,37 @@ namespace Pitrig.SimHub
             Mark(null);
         }
 
+        public static Tile Square(UIElement content, double side, Action press)
+        {
+            return new Tile(content, press)
+            {
+                Width = side,
+                Height = side,
+                Padding = new Thickness(0),
+                HorizontalContentAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center
+            };
+        }
+
         public void Mark(Brush accent)
         {
             BorderBrush = accent ?? Brushes.Transparent;
-            Paint();
+            Repaint();
         }
 
         protected override void OnMouseEnter(MouseEventArgs arguments)
         {
             base.OnMouseEnter(arguments);
-            Paint();
+            Repaint();
         }
 
         protected override void OnMouseLeave(MouseEventArgs arguments)
         {
             base.OnMouseLeave(arguments);
-            Paint();
+            Repaint();
         }
 
-        private void Paint()
+        private void Repaint()
         {
             var plain = bare && ReferenceEquals(BorderBrush, Brushes.Transparent);
             Background = IsMouseOver ? Pointed : plain ? Brushes.Transparent : Resting;

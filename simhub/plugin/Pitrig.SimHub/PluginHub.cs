@@ -43,6 +43,7 @@ namespace Pitrig.SimHub
         private long costNanoseconds;
         private int updates;
         private int updatesPerSecond;
+        private double shiftProgress;
         private double secondStartedAt;
 
         private PluginHub()
@@ -73,6 +74,8 @@ namespace Pitrig.SimHub
         public BoardManager Boards => boards;
 
         public string ShiftSource => state.Shifts.Source;
+
+        public double ShiftProgress => Volatile.Read(ref shiftProgress);
 
         public InputState Inputs => state.Inputs;
 
@@ -169,6 +172,7 @@ namespace Pitrig.SimHub
             PluginSettings current;
             lock (settingsGate) current = settings;
             UpdateState(pluginManager, data, current, now);
+            Volatile.Write(ref shiftProgress, state.Shifts.Progress ?? 0);
             usage.ObserveGame(state.GameName, state.Status != null);
             Array.Clear(wanted, 0, wanted.Length);
             boards.CollectWanted(wanted);

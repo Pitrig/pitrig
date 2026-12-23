@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -22,7 +23,10 @@ namespace Pitrig.SimHub
 
         private const double DotSize = 10;
         private const double CaptionOpacity = 0.7;
-        private const double SectionIndent = 20;
+        private const double PageLimit = 1480;
+        private const double PartGap = 12;
+        private const double IconSize = 22;
+        private const double IconGap = 9;
 
         private static readonly Brush[] ToneBrushes =
         {
@@ -45,11 +49,45 @@ namespace Pitrig.SimHub
             };
         }
 
-        public static StackPanel Indented(params UIElement[] children)
+        public static UIElement Page(params UIElement[] parts)
         {
-            var block = Stack(children);
-            block.Margin = new Thickness(SectionIndent, 0, 0, 0);
-            return block;
+            foreach (var part in parts.Skip(1).OfType<FrameworkElement>()) part.Margin = new Thickness(0, PartGap, 0, 0);
+            var page = new Grid();
+            page.ColumnDefinitions.Add(new ColumnDefinition { MaxWidth = PageLimit });
+            page.Children.Add(Stack(parts));
+            return page;
+        }
+
+        public static TextBlock Name(string text, double size)
+        {
+            return new TextBlock { Text = text, FontSize = size, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap };
+        }
+
+        public static StackPanel Label(string title, params UIElement[] details)
+        {
+            var label = Stack(new TextBlock { Text = title, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap });
+            label.VerticalAlignment = VerticalAlignment.Center;
+            foreach (var detail in details) label.Children.Add(detail);
+            return label;
+        }
+
+        public static FrameworkElement Titled(Geometry icon, string title, params UIElement[] details)
+        {
+            var picture = Icons.Of(icon, IconSize);
+            picture.Opacity = CaptionOpacity;
+            return Beside(picture, IconGap, Label(title, details));
+        }
+
+        public static FrameworkElement Beside(FrameworkElement picture, double gap, UIElement rest)
+        {
+            var line = new Grid { VerticalAlignment = VerticalAlignment.Center };
+            line.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+            line.ColumnDefinitions.Add(new ColumnDefinition());
+            picture.Margin = new Thickness(0, 0, gap, 0);
+            Grid.SetColumn(rest, 1);
+            line.Children.Add(picture);
+            line.Children.Add(rest);
+            return line;
         }
 
         public static StackPanel Stack(params UIElement[] children)
@@ -85,25 +123,6 @@ namespace Pitrig.SimHub
         public static Ellipse Dot()
         {
             return new Ellipse { Width = DotSize, Height = DotSize, VerticalAlignment = VerticalAlignment.Top };
-        }
-
-        public static FrameworkElement Row(Tone tone, string title, string detail, UIElement action = null)
-        {
-            var line = new Grid();
-            line.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-            line.ColumnDefinitions.Add(new ColumnDefinition());
-            var dot = Dot();
-            dot.Fill = ToneBrush(tone);
-            dot.Margin = new Thickness(0, 4, 10, 0);
-            line.Children.Add(dot);
-            var text = new StackPanel();
-            text.Children.Add(new TextBlock { Text = title, FontWeight = FontWeights.SemiBold, TextWrapping = TextWrapping.Wrap });
-            if (!string.IsNullOrEmpty(detail)) text.Children.Add(Caption(detail));
-            Grid.SetColumn(text, 1);
-            line.Children.Add(text);
-            if (action != null) return AdaptivePanel.Row(line, action);
-            line.Margin = RowMargin;
-            return line;
         }
 
         public static Button Link(string text, string address)

@@ -43,7 +43,7 @@ every unknown bridge port with a Check port button, and the configurator is not
 told about a port under a check.
 
 Any other port that does not answer `@PR:INFO`, or that fails three times in a
-row before an answer, gets a red row on the Status tab with a Try now button.
+row before an answer, is shown on the Status tab in red with a Try now button.
 A failed port is tried every 30 s from then on; until then, and after a session
 that had an answer, it is opened again after a second. A remembered port, or one that
 answered since SimHub started, is tried again every 30 s. A `303A:4001` port
@@ -64,14 +64,17 @@ board's previous session at once and switches to the documents' when they
 arrive, and a request the board answers `busy` is sent again. A board that takes
 no data for a moment misses updates rather than receiving them late, and counts
 as lost only once a write has waited two seconds. A board in safe mode is shown
-and left alone. The plugin's page in SimHub has four tabs: Status lists each
-board with its firmware (an amber row when that is older than
-`firmware/version.txt` of the plugin's release), the game it is fed for and how
-many bytes a second, the ports the configurator holds and the shift-light source
-of the current car; Settings applies each change as it is made, refuses a number
-outside the limits shown under its field, and saves it a second later; Buttons
-tests the last press and lists what each button does; About carries the version,
-the links, the licence and what the plugin costs SimHub per update.
+and left alone. The plugin's page in SimHub has five tabs. Status draws the way
+of the data from the game through the plugin to each board, with its firmware
+(an amber line when that is older than `firmware/version.txt` of the plugin's
+release), its values, its kilobytes a second, and the game's gear and shift
+lights; a board the configurator holds is marked so. It redraws ten times a
+second while SimHub is the active window, else twice.
+Settings applies a change when a handle is let go or a field is left, refuses a
+number outside its limits, and saves it a second later; Buttons draws the last
+press and what each button does; Knobs is described [below](#knobs); About
+carries the version, the links, the licence and what the plugin costs SimHub per
+update.
 
 ## Shift lights
 
@@ -106,7 +109,7 @@ into the catalog unit through the `local_units` table, sending an unknown unit e
 rounding sets the step: 0.01 bar is about 0.15 psi, so SimHub set to psi gives the finest pressure.
 
 While SimHub has loaded the Lovely Plugin, its TeamLINQ values and Pitrig's own are two sources, and the
-**Primary source** setting picks which one a field reads first; the other fills in only where the first holds
+order under **Data source** picks which one a field reads first; the other fills in only where the first holds
 nothing, zero included for TeamLINQ ([ADR 0052](adr/0052-teamlinq-field-source.md)). The fuel figures follow
 the source of the fuel per lap, and the lap estimate, the delta and its status the source of the estimate.
 The laps left are always Pitrig's own, as the fuel figures count the same laps.
@@ -258,11 +261,12 @@ held, and a press shorter than 60 ms still lasts 60 ms on the board. SimHub fire
 from an event or its web API without a release, so an action counts as held
 only while some input is down, and as a tap otherwise. `input.switch` keeps the
 last position pressed. A dashboard with `controls` is sent both, and
-`session.time_elapsed`. The Buttons tab shows a test line for the last press
-with what it does, then each button's actions by board and the rotary switch.
+`session.time_elapsed`. The Buttons tab shows the last press with what it does,
+then each button's actions by board and the rotary switch.
 While the configurator holds a board it also tells the plugin the button names
 and the actions in the user's language; without them the plugin keeps what it
-read from the board.
+read from the board. Only these words arrive, in any of the six languages, so
+the picture of an action is chosen by them: a bare block name is its next page.
 
 ## Knobs
 

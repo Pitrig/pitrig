@@ -31,12 +31,12 @@ namespace Pitrig.SimHub
         private const double Unreachable = 0.3;
         private const double Unsure = 0.35;
 
-        private static readonly Brush Body = KnobLook.Solid(0xFF, 0x08, 0x09, 0x0A);
-        private static readonly Brush DarkText = KnobLook.Solid(0xFF, 0x0D, 0x0E, 0x11);
+        private static readonly Brush Body = Paint.Solid(0xFF08090A);
+        private static readonly Brush DarkText = Paint.Solid(0xFF0D0E11);
         private static readonly Brush Shadow = Shade(new Point(0.5, 0.5), 0x99, 0x00);
-        private static readonly Brush Cap = Metal(Color.FromRgb(0x45, 0x49, 0x53), Color.FromRgb(0x1C, 0x1E, 0x23));
-        private static readonly Brush Face = Metal(Color.FromRgb(0x10, 0x11, 0x14), Color.FromRgb(0x22, 0x24, 0x2A));
-        private static readonly Pen Edge = Line(Metal(Color.FromRgb(0x8A, 0x90, 0x9D), Color.FromRgb(0x2A, 0x2D, 0x34)), 1.2);
+        private static readonly Brush Cap = Paint.Metal(0xFF454953, 0xFF1C1E23);
+        private static readonly Brush Face = Paint.Metal(0xFF101114, 0xFF22242A);
+        private static readonly Pen Edge = Paint.Line(Paint.Metal(0xFF8A909D, 0xFF2A2D34), 1.2);
         private static readonly Pen Knurl = Notched();
 
         private readonly DrawingContext context;
@@ -80,8 +80,8 @@ namespace Pitrig.SimHub
             context.DrawEllipse(null, Dashed(ink, 2, BodyRadius, PlusDashes), new Point(Middle, Middle), BodyRadius, BodyRadius);
             context.Pop();
             context.PushOpacity(Muted);
-            context.DrawLine(Line(ink, RingThickness), new Point(Middle, Middle - PlusReach), new Point(Middle, Middle + PlusReach));
-            context.DrawLine(Line(ink, RingThickness), new Point(Middle - PlusReach, Middle), new Point(Middle + PlusReach, Middle));
+            context.DrawLine(Paint.Line(ink, RingThickness), new Point(Middle, Middle - PlusReach), new Point(Middle, Middle + PlusReach));
+            context.DrawLine(Paint.Line(ink, RingThickness), new Point(Middle - PlusReach, Middle), new Point(Middle + PlusReach, Middle));
             context.Pop();
         }
 
@@ -91,7 +91,7 @@ namespace Pitrig.SimHub
             {
                 var found = place <= face.Found;
                 if (!found) context.PushOpacity(Unreachable);
-                context.DrawEllipse(found ? face.Accent : null, Line(found ? face.Accent : ink, 2),
+                context.DrawEllipse(found ? face.Accent : null, Paint.Line(found ? face.Accent : ink, 2),
                     At(LabelRadius - DotRadius, AngleOf(place, face.Places)), DotRadius, DotRadius);
                 if (!found) context.Pop();
             }
@@ -100,7 +100,7 @@ namespace Pitrig.SimHub
         private void DrawScale(double angle, double lit)
         {
             context.PushOpacity(Faint);
-            context.DrawGeometry(null, Line(ink, RingThickness), Arc(FirstAngle, FirstAngle + FullSweep));
+            context.DrawGeometry(null, Paint.Line(ink, RingThickness), Arc(FirstAngle, FirstAngle + FullSweep));
             context.Pop();
             if (face.Lit > 0) DrawLevel(angle, lit);
             for (var place = 1; place <= face.Places; place += 1) DrawLabel(place);
@@ -112,10 +112,10 @@ namespace Pitrig.SimHub
             if (face.Sure && face.Lit != face.Position && Math.Abs(pointer - lit) > 1)
             {
                 context.PushOpacity(Unreachable);
-                context.DrawGeometry(null, Line(face.Accent, RingThickness), Arc(Math.Min(pointer, lit), Math.Max(pointer, lit)));
+                context.DrawGeometry(null, Paint.Line(face.Accent, RingThickness), Arc(Math.Min(pointer, lit), Math.Max(pointer, lit)));
                 context.Pop();
             }
-            if (lit - FirstAngle > 1) context.DrawGeometry(null, Line(face.Accent, RingThickness), Arc(FirstAngle, lit));
+            if (lit - FirstAngle > 1) context.DrawGeometry(null, Paint.Line(face.Accent, RingThickness), Arc(FirstAngle, lit));
         }
 
         private void DrawLabel(int place)
@@ -203,31 +203,15 @@ namespace Pitrig.SimHub
             return arc;
         }
 
-        private static Pen Line(Brush brush, double thickness)
-        {
-            var pen = new Pen(brush, thickness) { StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round };
-            pen.Freeze();
-            return pen;
-        }
-
         private static Pen Notched()
         {
-            return Dashed(KnobLook.Solid(0xFF, 0x46, 0x4A, 0x54), KnurlThickness, KnurlRadius, KnurlNotches);
+            return Dashed(Paint.Solid(0xFF464A54), KnurlThickness, KnurlRadius, KnurlNotches);
         }
 
         private static Pen Dashed(Brush brush, double thickness, double radius, double dashes)
         {
-            var dash = Math.PI * radius / dashes / thickness;
-            var pen = new Pen(brush, thickness) { DashStyle = new DashStyle(new[] { dash, dash }, 0), DashCap = PenLineCap.Flat };
-            pen.Freeze();
-            return pen;
-        }
-
-        private static Brush Metal(Color light, Color dark)
-        {
-            var brush = new LinearGradientBrush(light, dark, new Point(0.2, 0), new Point(0.8, 1));
-            brush.Freeze();
-            return brush;
+            var dash = Math.PI * radius / dashes;
+            return Paint.Dashes(brush, thickness, dash, dash);
         }
 
         private static Brush Shade(Point centre, byte inner, byte outer)

@@ -18,8 +18,8 @@ tried in order. A source can set a scale, a `values` table, `only` the games it
 serves, a `speed_unit` it needs, and `signed` for values below zero. A zero number
 or an empty value counts as no value, so the other source is read; an off
 flag is a value. While SimHub has loaded the Lovely Plugin (its settings tab links
-to the plugin's page otherwise), a plugin setting, **Primary source**, names Pitrig
-or TeamLINQ; the stored `TeamLinq` flag keeps its meaning, true for TeamLINQ, and
+to the plugin's page otherwise), a plugin setting, **Data source**, puts Pitrig or
+TeamLINQ first; the stored `TeamLinq` flag keeps its meaning, true for TeamLINQ, and
 Pitrig is the default. Every field, mapped or computed, reads the primary source
 first and the other only when the primary has no value: nothing, empty text, NaN, a
 time of zero or less, the field's own unavailable value, or TeamLINQ's zero or empty

@@ -13,7 +13,7 @@ namespace Pitrig.SimHub
         private const double CapHeight = 50;
         private const double KeySize = 16;
 
-        private static readonly Brush Edge = KnobLook.Veil(0x80);
+        private static readonly Brush Edge = Paint.Veil(0x80);
 
         private readonly TextBlock key = new TextBlock
         {

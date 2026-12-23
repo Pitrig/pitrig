@@ -31,8 +31,14 @@ namespace Pitrig.SimHub
         private const double WordmarkWidth = 494.8;
         private const double WordmarkHeight = 214;
 
+        private const double EmblemCorner = 130;
+        private const double EmblemLine = 12;
+
         private static readonly Vector MarkOffset = new Vector(154.72, 488.08);
         private static readonly Vector GlyphOffset = new Vector(-2.4, 162);
+        private static readonly Brush EmblemPaper = Paint.Down(0xFF2A243A, 0xFF141418);
+        private static readonly Brush EmblemInk = Paint.Down(0xFFC27BFF, 0xFF7B5BB9);
+        private static readonly Pen EmblemEdge = Paint.Edge(Paint.Down(0xFF7D4FAE, 0xFF3D3072), EmblemLine);
 
         public static ImageSource MenuIcon()
         {
@@ -45,6 +51,11 @@ namespace Pitrig.SimHub
             var image = new DrawingImage(drawing);
             image.Freeze();
             return image;
+        }
+
+        public static Sketch<bool> Emblem(double size)
+        {
+            return new Sketch<bool>(new Size(CardSize, CardSize), size, true, DrawEmblem);
         }
 
         public static FrameworkElement Wordmark(double height)
@@ -61,6 +72,14 @@ namespace Pitrig.SimHub
             var canvas = new Canvas { Width = WordmarkWidth, Height = WordmarkHeight };
             canvas.Children.Add(glyphs);
             return new Viewbox { Child = canvas, Height = height, HorizontalAlignment = HorizontalAlignment.Left };
+        }
+
+        private static void DrawEmblem(Pencil pencil, bool shown)
+        {
+            var inside = CardSize - EmblemLine;
+            pencil.Box(0, 0, CardSize, CardSize, EmblemCorner, EmblemPaper);
+            pencil.Box(EmblemLine / 2, EmblemLine / 2, inside, inside, EmblemCorner - EmblemLine / 2, null, EmblemEdge);
+            pencil.Placed(MarkOffset.X, MarkOffset.Y, 1, () => pencil.Shape(Geometry.Parse(Mark), EmblemInk));
         }
 
         private static Brush PitBrush()
