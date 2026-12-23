@@ -4,10 +4,11 @@ import argparse
 
 from ..common import write_or_check
 from . import BASE_LOCALE, CATALOG_TARGET, LABEL, PLUGIN_PREFIX, PLUGIN_TARGET, TARGET
-from .catalog import Message, load_catalog
+from .catalog import Message, load_catalog, load_telemetry
 from .emit import catalog_json, catalog_ts, keys
 from .emit_cs import plugin_cs
 from .errors import fail
+from .telemetry import emitted_telemetry
 
 
 def configurator_messages(messages: dict[str, Message]) -> dict[str, Message]:
@@ -29,7 +30,7 @@ def main() -> None:
     for locale, messages in catalog.items():
         if locale != BASE_LOCALE:
             outputs[CATALOG_TARGET / f"ui-strings-{locale}.json"] = catalog_json(
-                locale, configurator_messages(messages)
+                locale, configurator_messages(messages), emitted_telemetry(load_telemetry(locale))
             )
     outputs[PLUGIN_TARGET] = plugin_cs(catalog)
     write_or_check(outputs, args.check, LABEL, fail)

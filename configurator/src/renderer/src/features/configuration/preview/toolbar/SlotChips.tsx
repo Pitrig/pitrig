@@ -3,6 +3,7 @@ import { Zap } from 'lucide-react'
 import { pagesOf, widgetsOf } from '@shared/configuration-access'
 import type { SlotPageConfiguration, SlotWidgetConfiguration } from '@shared/configuration-schema'
 import { TELEMETRY_CATALOG } from '@shared/telemetry-catalog'
+import { telemetryTitle } from '@shared/telemetry-text'
 import { useDashboardEditorStore } from '../../dashboard-editor'
 import type { PageDrop } from '../../layers/page-drop'
 import { visibleSlotPage } from '../canvas-geometry'
@@ -157,5 +158,5 @@ function describe(
 function bindingName(binding: string | undefined): string {
   if (!binding) return t('canvas.slotTabs.telemetry')
   const entry = TELEMETRY_CATALOG.find(({ name }) => name === binding)
-  return entry?.title ?? binding
+  return entry ? telemetryTitle(entry) : binding
 }

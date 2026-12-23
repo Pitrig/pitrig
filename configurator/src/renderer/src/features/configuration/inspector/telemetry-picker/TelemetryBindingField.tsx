@@ -2,6 +2,7 @@ import { ChevronsUpDown } from 'lucide-react'
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { TELEMETRY_CATALOG } from '@shared/telemetry-catalog'
+import { telemetryCategory, telemetryTitle } from '@shared/telemetry-text'
 import { usePopoverAnchor } from '@/components/ui/popover-anchor'
 import { GameMarks } from '@/features/telemetry/GameMarks'
 import { t } from '@shared/ui-text'
@@ -37,6 +38,7 @@ export function TelemetryBindingField({
   const [active, setActive] = useState<string>()
   const [width, setWidth] = useState(MINIMUM_WIDTH_PX)
   const selected = TELEMETRY_CATALOG.find(({ name }) => name === value)
+  const shownValue = selected ? telemetryTitle(selected) : value || t('inspector.telemetryBindingField.choose')
   const wasOpen = useRef(false)
   const close = useCallback(() => setOpen(false), [])
   const { trigger, popover, anchor } = usePopoverAnchor(open, width, close, HEIGHT_PX)
@@ -93,9 +95,7 @@ export function TelemetryBindingField({
           onClick={() => (open ? close() : openPicker())}
         >
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-xs">
-              {selected ? selected.title : value || t('inspector.telemetryBindingField.choose')}
-            </span>
+            <span className="block truncate text-xs" title={shownValue}>{shownValue}</span>
             {selected ? <span className="block truncate text-[10px] text-muted-foreground">{selected.name}</span> : null}
           </span>
           <ChevronsUpDown aria-hidden className="size-3 flex-none text-muted-foreground" />
@@ -149,7 +149,7 @@ export function TelemetryBindingField({
           : null}
         {selected ? (
           <span className="block text-[11px] leading-4">
-            {t('inspector.telemetryBindingField.fieldSummary', { category: selected.categoryLabel, type: selected.type, unit: selected.unit, rate: selected.rate, wireId: selected.wireId })}
+            {t('inspector.telemetryBindingField.fieldSummary', { category: telemetryCategory(selected), type: selected.type, unit: selected.unit, rate: selected.rate, wireId: selected.wireId })}
             {' '}
             <GameMarks entry={selected} />
           </span>

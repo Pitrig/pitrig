@@ -1,4 +1,5 @@
 import { type TelemetryCatalogEntry } from '@shared/telemetry-catalog'
+import { telemetryTitle } from '@shared/telemetry-text'
 import { t } from '@shared/ui-text'
 import { type CatalogGroup, optionId, unitSymbol } from './telemetry-search'
 
@@ -27,7 +28,7 @@ export function TelemetryPickerList({
   return (
     <div id={id} role="listbox" aria-label={t('inspector.telemetryBindingField.values')} className="min-h-0 flex-1 overflow-y-auto">
       {groups.map((group) => (
-        <div key={group.label} role="group" aria-label={group.label}>
+        <div key={group.key} role="group" aria-label={group.label}>
           <div className="sticky top-0 z-10 bg-popover px-3 py-1 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
             {group.label}
           </div>
@@ -63,6 +64,7 @@ function Option({
   onActive: (name: string) => void
   onPick: (name: string) => void
 }): React.JSX.Element {
+  const title = telemetryTitle(entry)
   return (
     <div
       id={id}
@@ -72,7 +74,7 @@ function Option({
       onPointerEnter={() => onActive(entry.name)}
       onClick={() => onPick(entry.name)}
     >
-      <span className="min-w-0 flex-1 truncate">{entry.title}</span>
+      <span className="min-w-0 flex-1 truncate" title={title}>{title}</span>
       <span className="flex-none text-[10px] text-muted-foreground">
         {[unitSymbol(entry), entry.games ? t('inspector.telemetryBindingField.gameCount', { count: entry.games.length }) : undefined]
           .filter((part) => part !== undefined)

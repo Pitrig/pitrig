@@ -10,6 +10,7 @@ import {
   useSlowRevision
 } from '@/features/telemetry/live-telemetry'
 import { useCatalogInterest } from '@/features/telemetry/telemetry-interest'
+import { telemetryDescription } from '@shared/telemetry-text'
 import { rawText } from '@shared/telemetry-value'
 import { searchTelemetryReference } from './telemetry-reference'
 import { t } from '@shared/ui-text'
@@ -70,7 +71,7 @@ export function CatalogSection(): React.JSX.Element {
                       <span className="text-[11px] text-muted-foreground">{t('protocol.catalogSection.anyGame')}</span>
                     )}
                   </td>
-                  <td className="px-4 py-2 text-xs leading-snug">{entry.description}</td>
+                  <td className="px-4 py-2 text-xs leading-snug">{telemetryDescription(entry)}</td>
                 </tr>
               ))}
             </tbody>

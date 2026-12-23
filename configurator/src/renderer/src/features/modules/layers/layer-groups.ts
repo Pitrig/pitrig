@@ -1,6 +1,7 @@
 import type { LedEffect } from '@shared/configuration-schema'
 import { LED_EFFECT_READS_VALUE } from '@shared/led-render'
 import { TELEMETRY_CATALOG } from '@shared/telemetry-catalog'
+import { telemetryCategory } from '@shared/telemetry-text'
 import { t } from '@shared/ui-text'
 
 export interface LayerGroup {
@@ -17,7 +18,7 @@ interface Category {
 function categoryOfBinding(binding: string | undefined): Category | undefined {
   if (!binding) return undefined
   const entry = TELEMETRY_CATALOG.find(({ name }) => name === binding)
-  return entry ? { key: entry.category, label: entry.categoryLabel } : undefined
+  return entry ? { key: entry.category, label: telemetryCategory(entry) } : undefined
 }
 
 function categoryOf(effect: LedEffect): Category {

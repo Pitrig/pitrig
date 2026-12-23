@@ -3380,10 +3380,10 @@
       "laps_sectors": "Czasy okrążeń",
       "session_position": "Pozycje w wyścigu",
       "fuel_energy": "Paliwo i energia",
-      "electronics_state": "Elektronika auta",
+      "electronics_state": "Elektronika samochodu",
       "flags_messages": "Flagi i komunikaty",
       "track_weather": "Tor i pogoda",
-      "motion_physics": "Ruch auta",
+      "motion_physics": "Ruch samochodu",
       "tyres": "Opony",
       "brakes_suspension": "Hamulce i zawieszenie",
       "other": "Blok"
@@ -3963,5 +3963,1343 @@
     "includeErrors": "Ostatnie błędy i ostrzeżenia",
     "includePicture": "Zrzut okna konfiguratora",
     "noBoard": "Nie połączono żadnej płytki."
+  },
+  "telemetry_catalog": {
+    "categories": {
+      "speed_control": "Prędkość i sterowanie",
+      "engine": "Silnik",
+      "transmission": "Skrzynia biegów",
+      "laps_sectors": "Okrążenia i sektory",
+      "session_position": "Sesja i pozycja",
+      "fuel_energy": "Paliwo i energia",
+      "electronics_state": "Elektronika i stan samochodu",
+      "flags_messages": "Flagi i komunikaty",
+      "tyres": "Opony",
+      "brakes_suspension": "Hamulce i zawieszenie",
+      "track_weather": "Tor i pogoda",
+      "motion_physics": "Ruch i fizyka samochodu",
+      "inputs": "Wejścia komputera",
+      "units": "Jednostki wyświetlania"
+    },
+    "wheels": {
+      "title": {
+        "front_left": "lewe przednie",
+        "front_right": "prawe przednie",
+        "rear_left": "lewe tylne",
+        "rear_right": "prawe tylne"
+      },
+      "description": {
+        "front_left": "lewego przedniego koła",
+        "front_right": "prawego przedniego koła",
+        "rear_left": "lewego tylnego koła",
+        "rear_right": "prawego tylnego koła"
+      }
+    },
+    "fields": {
+      "vehicle.speed": {
+        "title": "Prędkość",
+        "description": "Prędkość samochodu w km/h."
+      },
+      "vehicle.throttle": {
+        "title": "Gaz",
+        "description": "Położenie pedału gazu."
+      },
+      "vehicle.brake": {
+        "title": "Hamulec",
+        "description": "Położenie pedału hamulca."
+      },
+      "vehicle.clutch": {
+        "title": "Sprzęgło",
+        "description": "Położenie pedału sprzęgła."
+      },
+      "vehicle.launch_state": {
+        "title": "Oczekiwanie na start wyścigu",
+        "description": "1, gdy gracz czeka na start wyścigu: w wyścigu przed ukończeniem pierwszego okrążenia, poza aleją serwisową, z pracującym silnikiem i włączonym biegiem do przodu lub na luzie, przy prędkości do 10 km/h i sprzęgle wciśniętym więcej niż do połowy; w innych przypadkach 0."
+      },
+      "vehicle.handbrake": {
+        "title": "Hamulec ręczny",
+        "description": "Położenie hamulca ręcznego."
+      },
+      "vehicle.steering": {
+        "title": "Położenie kierownicy",
+        "description": "Znormalizowane położenie kierownicy."
+      },
+      "vehicle.steering_angle": {
+        "title": "Kąt obrotu kierownicy",
+        "description": "Kąt obrotu kierownicy."
+      },
+      "vehicle.brake_bias": {
+        "title": "Balans hamulców",
+        "description": "Udział przednich hamulców w procentach."
+      },
+      "engine.rpm": {
+        "title": "RPM",
+        "description": "Prędkość obrotowa silnika."
+      },
+      "engine.max_rpm": {
+        "title": "Maksymalne RPM",
+        "description": "Maksymalna prędkość obrotowa silnika."
+      },
+      "engine.shift_rpm": {
+        "title": "RPM zmiany biegu",
+        "description": "Zalecana prędkość obrotowa silnika do zmiany biegu."
+      },
+      "engine.rpm_percent": {
+        "title": "RPM, procent maksimum",
+        "description": "Prędkość obrotowa silnika jako procent maksymalnych RPM."
+      },
+      "engine.shift_percent": {
+        "title": "RPM, procent punktu zmiany biegu",
+        "description": "Prędkość obrotowa silnika jako procent punktu zmiany biegu dla bieżącego biegu."
+      },
+      "engine.shift_progress": {
+        "title": "Postęp shift light",
+        "description": "Postęp na bieżącym biegu od pierwszej lampki shift light samochodu do pełnego paska shift light."
+      },
+      "engine.running": {
+        "title": "Silnik pracuje",
+        "description": "Czy silnik pracuje."
+      },
+      "engine.ignition": {
+        "title": "Zapłon",
+        "description": "Czy zapłon jest włączony."
+      },
+      "engine.starter": {
+        "title": "Rozrusznik",
+        "description": "Czy rozrusznik działa."
+      },
+      "engine.water_temperature": {
+        "title": "Temperatura płynu chłodzącego",
+        "description": "Temperatura płynu chłodzącego silnika."
+      },
+      "engine.oil_temperature": {
+        "title": "Temperatura oleju",
+        "description": "Temperatura oleju silnikowego."
+      },
+      "engine.oil_pressure": {
+        "title": "Ciśnienie oleju",
+        "description": "Ciśnienie oleju silnikowego."
+      },
+      "engine.turbo_pressure": {
+        "title": "Ciśnienie turbo",
+        "description": "Ciśnienie doładowania turbosprężarki."
+      },
+      "engine.turbo_level": {
+        "title": "Poziom turbo",
+        "description": "Znormalizowany poziom doładowania turbosprężarki."
+      },
+      "engine.torque": {
+        "title": "Moment obrotowy silnika",
+        "description": "Bieżący moment obrotowy silnika."
+      },
+      "engine.map": {
+        "title": "Mapa silnika",
+        "description": "Wybrana mapa silnika według numeracji gry, puste, gdy gra jej nie podaje."
+      },
+      "transmission.gear_number": {
+        "title": "Bieg",
+        "description": "Numer bieżącego biegu."
+      },
+      "session.lap.current": {
+        "title": "Numer bieżącego okrążenia",
+        "description": "Numer bieżącego okrążenia."
+      },
+      "session.lap.total": {
+        "title": "Łączna liczba okrążeń",
+        "description": "Łączna zaplanowana liczba okrążeń."
+      },
+      "session.lap.completed": {
+        "title": "Ukończone okrążenia",
+        "description": "Liczba ukończonych okrążeń."
+      },
+      "session.lap.current_time": {
+        "title": "Czas bieżącego okrążenia",
+        "description": "Czas, który upłynął na bieżącym okrążeniu."
+      },
+      "session.lap.last_time": {
+        "title": "Czas ostatniego okrążenia",
+        "description": "Czas poprzedniego okrążenia."
+      },
+      "session.lap.best_time": {
+        "title": "Najlepszy czas okrążenia",
+        "description": "Osobisty rekord okrążenia."
+      },
+      "session.lap.session_best_time": {
+        "title": "Najlepszy czas okrążenia w sesji",
+        "description": "Najszybsze okrążenie sesji w klasie gracza."
+      },
+      "session.lap.all_time_best_time": {
+        "title": "Rekord okrążenia wszech czasów",
+        "description": "Osobisty rekord wszech czasów zapisany przez SimHub dla tego samochodu i toru."
+      },
+      "session.lap.estimated_time": {
+        "title": "Szacowany czas okrążenia",
+        "description": "Szacowany czas bieżącego okrążenia, który SimHub liczy względem najlepszego w sesji, puste, dopóki go nie ma."
+      },
+      "session.lap.delta_best": {
+        "title": "Delta do najlepszego okrążenia",
+        "description": "Delta szacowanego czasu okrążenia do rekordu osobistego, ze znakiem, puste, gdy brakuje jednego z nich."
+      },
+      "session.lap.delta_session_best": {
+        "title": "Delta do najlepszego w sesji",
+        "description": "Szacowana delta bieżącego okrążenia do najszybszego okrążenia sesji w klasie gracza, ze znakiem."
+      },
+      "session.lap.delta_all_time_best": {
+        "title": "Delta do rekordu wszech czasów",
+        "description": "Delta na żywo do osobistego rekordu wszech czasów, ze znakiem, puste, gdy go nie ma."
+      },
+      "session.lap.optimal_time": {
+        "title": "Optymalny czas okrążenia",
+        "description": "Suma najlepszych sektorów gracza w tej sesji, puste, dopóki któryś sektor nie ma czasu."
+      },
+      "session.lap.last_delta_best": {
+        "title": "Delta ostatniego okrążenia do najlepszego",
+        "description": "Delta ostatniego okrążenia do rekordu osobistego, ze znakiem; gdy to ostatnie okrążenie ustanowiło rekord, zysk względem poprzedniego rekordu; puste, gdy go nie ma."
+      },
+      "session.lap.delta_status": {
+        "title": "Status bieżącego okrążenia",
+        "description": "Szacowany czas bieżącego okrążenia, z dokładnością do milisekundy, względem rekordu osobistego i najszybszego okrążenia w klasie gracza: 0 brak, 1 wolniej niż rekord osobisty, 2 równo z nim lub szybciej, 3 równo z najszybszym okrążeniem lub szybciej, 4 okrążenie niezaliczone; puste, gdy nie ma czego porównać."
+      },
+      "session.lap.last_status": {
+        "title": "Status ostatniego okrążenia",
+        "description": "Ostatnie okrążenie względem rekordu osobistego i najszybszego okrążenia w klasie gracza, z kodami jak w session.lap.delta_status; 4, gdy było niezaliczone."
+      },
+      "session.lap.best_status": {
+        "title": "Status najlepszego okrążenia",
+        "description": "Rekord osobisty względem najszybszego okrążenia w klasie gracza, z kodami jak w session.lap.delta_status: 2 tylko rekord osobisty, 3 najszybsze okrążenie; puste, gdy nie ma najlepszego okrążenia."
+      },
+      "session.lap.estimate_basis": {
+        "title": "Źródło pokazywanego szacowanego czasu",
+        "description": "Co pokazuje session.lap.estimate_display: 0 trwające okrążenie, 1 szacowany czas z najlepszego w sesji, 2 szacowany czas z rekordu wszech czasów."
+      },
+      "session.lap.estimate_display": {
+        "title": "Pokazywany szacowany czas okrążenia",
+        "description": "Czas okrążenia do pokazania jako szacowany czas: szacowany czas z najlepszego w sesji, a gdy go nie ma, rekord wszech czasów plus delta na żywo do niego, a gdy i tego nie ma, czas trwającego okrążenia."
+      },
+      "session.lap.valid": {
+        "title": "Okrążenie zaliczone",
+        "description": "Przeciwieństwo session.lap.invalid, puste, gdy tamto pole jest puste."
+      },
+      "session.sector.current": {
+        "title": "Numer bieżącego sektora",
+        "description": "Numer bieżącego sektora."
+      },
+      "session.sector.current_time": {
+        "title": "Czas bieżącego sektora",
+        "description": "Czas, który upłynął w bieżącym sektorze."
+      },
+      "session.sector.1_time": {
+        "title": "Sektor 1: czas",
+        "description": "Pierwszy sektor: czas z tego okrążenia, gdy sektor jest ukończony, czas bieżący, gdy trwa, a w innych przypadkach czas z ostatniego okrążenia; przez pięć sekund po przecięciu linii mety czas z ukończonego okrążenia."
+      },
+      "session.sector.2_time": {
+        "title": "Sektor 2: czas",
+        "description": "Drugi sektor: czas z tego okrążenia, gdy sektor jest ukończony, czas bieżący, gdy trwa, a w innych przypadkach czas z ostatniego okrążenia; przez pięć sekund po przecięciu linii mety czas z ukończonego okrążenia."
+      },
+      "session.sector.3_time": {
+        "title": "Sektor 3: czas",
+        "description": "Trzeci sektor: czas z tego okrążenia, gdy sektor jest ukończony, czas bieżący, gdy trwa, a w innych przypadkach czas z ostatniego okrążenia; przez pięć sekund po przecięciu linii mety czas z ukończonego okrążenia."
+      },
+      "session.sector.1_best": {
+        "title": "Sektor 1: najlepszy czas",
+        "description": "Najlepszy czas pierwszego sektora."
+      },
+      "session.sector.2_best": {
+        "title": "Sektor 2: najlepszy czas",
+        "description": "Najlepszy czas drugiego sektora."
+      },
+      "session.sector.3_best": {
+        "title": "Sektor 3: najlepszy czas",
+        "description": "Najlepszy czas trzeciego sektora."
+      },
+      "session.sector.1_status": {
+        "title": "Sektor 1: status",
+        "description": "Pierwszy sektor względem osobistego rekordu sektora i najlepszego międzyczasu sesji, z kodami jak w session.lap.delta_status; 0, gdy sektor trwa lub pokazuje czas z ostatniego okrążenia, a przez pięć sekund po przecięciu linii mety status z ukończonego okrążenia."
+      },
+      "session.sector.2_status": {
+        "title": "Sektor 2: status",
+        "description": "Drugi sektor względem osobistego rekordu sektora i najlepszego międzyczasu sesji, z kodami jak w session.lap.delta_status; 0, gdy sektor trwa lub pokazuje czas z ostatniego okrążenia, a przez pięć sekund po przecięciu linii mety status z ukończonego okrążenia."
+      },
+      "session.sector.3_status": {
+        "title": "Sektor 3: status",
+        "description": "Trzeci sektor względem osobistego rekordu sektora i najlepszego międzyczasu sesji, z kodami jak w session.lap.delta_status; 0, gdy sektor trwa lub pokazuje czas z ostatniego okrążenia, a przez pięć sekund po przecięciu linii mety status z ukończonego okrążenia."
+      },
+      "session.sector.delta": {
+        "title": "Delta bieżącego sektora",
+        "description": "Czas zyskany lub stracony dotąd w bieżącym sektorze względem najlepszego okrążenia, ze znakiem."
+      },
+      "track.position": {
+        "title": "Postęp okrążenia",
+        "description": "Położenie samochodu na okrążeniu, od 0 do 1."
+      },
+      "track.distance_remaining": {
+        "title": "Pozostały dystans",
+        "description": "Odległość od samochodu do końca okrążenia, czyli na odcinku rajdowym do mety."
+      },
+      "session.type": {
+        "title": "Typ sesji",
+        "description": "Typ sesji z SimHub wielkimi literami, ze spacjami zamiast podkreśleń i bez pierwszego słowa z inicjałami gry, takiego jak AC_: RACE lub TIME ATTACK; puste, gdy gra go nie podaje."
+      },
+      "session.position": {
+        "title": "Pozycja",
+        "description": "Pozycja w klasyfikacji SimHub."
+      },
+      "session.class_position": {
+        "title": "Pozycja w klasie",
+        "description": "Pozycja w klasie z wiersza gracza w klasyfikacji SimHub: o jeden więcej niż liczba samochodów tej samej klasy nad nim."
+      },
+      "session.participants": {
+        "title": "Samochody w sesji",
+        "description": "Liczba uczestników."
+      },
+      "session.class_participants": {
+        "title": "Samochody w klasie",
+        "description": "Liczba uczestników w klasie samochodu."
+      },
+      "session.time_elapsed": {
+        "title": "Czas od początku sesji",
+        "description": "Czas, który upłynął w sesji."
+      },
+      "session.time_remaining": {
+        "title": "Pozostały czas sesji",
+        "description": "Czas, który pozostał do końca sesji."
+      },
+      "session.laps_remaining": {
+        "title": "Pozostałe okrążenia",
+        "description": "Pozostałe okrążenia razem z trwającym: w wyścigu na okrążenia limit okrążeń minus okrążenia ukończone (w iRacing licznik samej gry), w sesji na czas liczba okrążeń do mety gracza; gdy w wyścigu prowadzi inny samochód, który ukończył już dwa okrążenia, minus okrążenia, które zyskał i jeszcze zyska nad graczem, według najlepszych okrążeń obu samochodów; w pozostałych przypadkach w sesji na czas z pozostałego czasu i najlepszego okrążenia (a gdy go nie ma, z ostatniego okrążenia bez wizyty w alei serwisowej, a potem z rekordu wszech czasów), w wyścigu o jedno okrążenie więcej, chyba że gracz prowadzi; 1, gdy lider jest już na mecie lub widać flagę w szachownicę, 0, gdy gracz jest już na mecie; puste, gdy nie ma limitu czasu ani okrążeń oraz przed startem wyścigu na czas, gdy czas okrążenia już biegnie."
+      },
+      "session.is_timed": {
+        "title": "Sesja na czas",
+        "description": "Czy sesja jest na czas: w iRacing według znacznika limitu czasu samej gry, w innych grach „nie”, gdy jest limit okrążeń, a „tak”, gdy bez niego pozostaje czas albo trwa trening lub kwalifikacje; w pozostałych przypadkach puste."
+      },
+      "session.finished": {
+        "title": "Gracz na mecie",
+        "description": "Czy gracz jest już na mecie."
+      },
+      "session.checkered": {
+        "title": "Pokazano flagę w szachownicę",
+        "description": "Czy w tej sesji pojawiła się flaga w szachownicę, w wyścigu dopiero po pierwszym ukończonym okrążeniu; wartość pozostaje włączona aż do zmiany sesji."
+      },
+      "session.starting_grid_position": {
+        "title": "Pozycja startowa",
+        "description": "Pozycja na starcie."
+      },
+      "session.positions_gained": {
+        "title": "Zyskane pozycje",
+        "description": "Pozycje zyskane od startu: pozycja startowa minus bieżąca, liczba ujemna dla straconych pozycji, puste, gdy jedna z nich jest nieznana."
+      },
+      "session.class_positions_gained": {
+        "title": "Zyskane pozycje w klasie",
+        "description": "Pozycje zyskane od startu w klasie gracza: pozycja startowa w klasie minus bieżąca, liczba ujemna dla straconych pozycji, puste, gdy jedna z nich jest nieznana."
+      },
+      "session.incidents": {
+        "title": "Punkty za incydenty",
+        "description": "Punkty gracza za incydenty (iRacing)."
+      },
+      "session.incident_limit": {
+        "title": "Limit punktów za incydenty",
+        "description": "Liczba punktów za incydenty, która kończy sesję, puste, gdy nie ma limitu (iRacing)."
+      },
+      "session.gap_ahead": {
+        "title": "Odstęp z przodu",
+        "description": "Odstęp do samochodu z przodu w sekundach, puste, gdy go nie ma."
+      },
+      "session.gap_behind": {
+        "title": "Odstęp z tyłu",
+        "description": "Odstęp do samochodu z tyłu w sekundach, puste, gdy go nie ma."
+      },
+      "session.gap_leader": {
+        "title": "Odstęp do lidera",
+        "description": "Odstęp do lidera klasyfikacji generalnej w sekundach, puste, gdy go nie ma."
+      },
+      "session.standings.leader.name": {
+        "title": "Lider klasyfikacji generalnej: kierowca",
+        "description": "Nazwisko lidera klasyfikacji generalnej wielkimi literami, do listy klasyfikacji."
+      },
+      "session.standings.leader.car": {
+        "title": "Lider klasyfikacji generalnej: samochód",
+        "description": "Samochód lidera klasyfikacji generalnej pod nazwą z gry."
+      },
+      "session.standings.leader.class": {
+        "title": "Lider klasyfikacji generalnej: klasa",
+        "description": "Klasa lidera klasyfikacji generalnej, najwyżej cztery znaki, na przykład HYP, LMP2 lub GT3."
+      },
+      "session.standings.leader.class_index": {
+        "title": "Lider klasyfikacji generalnej: numer klasy",
+        "description": "Klasa lidera klasyfikacji generalnej, od 1 do 4: klasy uszeregowane według najlepszego okrążenia, gdy każda klasa już je ma, a do tego czasu według miejsca czołowego samochodu każdej klasy."
+      },
+      "session.standings.leader.last_lap": {
+        "title": "Lider klasyfikacji generalnej: ostatnie okrążenie",
+        "description": "Czas ostatniego okrążenia lidera klasyfikacji generalnej."
+      },
+      "session.standings.ahead.position": {
+        "title": "Generalna, samochód z przodu: pozycja",
+        "description": "Pozycja w klasyfikacji generalnej samochodu o jedno miejsce przed graczem; puste, gdy gracz prowadzi lub jest drugi."
+      },
+      "session.standings.ahead.name": {
+        "title": "Generalna, samochód z przodu: kierowca",
+        "description": "Nazwisko kierowcy samochodu o jedno miejsce przed graczem w klasyfikacji generalnej, wielkimi literami."
+      },
+      "session.standings.ahead.car": {
+        "title": "Generalna, samochód z przodu: samochód",
+        "description": "Samochód o jedno miejsce przed graczem w klasyfikacji generalnej, pod nazwą z gry."
+      },
+      "session.standings.ahead.class": {
+        "title": "Generalna, samochód z przodu: klasa",
+        "description": "Klasa samochodu o jedno miejsce przed graczem w klasyfikacji generalnej, najwyżej cztery znaki."
+      },
+      "session.standings.ahead.class_index": {
+        "title": "Generalna, samochód z przodu: numer klasy",
+        "description": "Klasa samochodu o jedno miejsce przed graczem w klasyfikacji generalnej, od 1 do 4: klasy uszeregowane według najlepszego okrążenia, gdy każda klasa już je ma, a do tego czasu według miejsca czołowego samochodu każdej klasy."
+      },
+      "session.standings.ahead.gap": {
+        "title": "Generalna, samochód z przodu: odstęp do lidera",
+        "description": "Odstęp samochodu o jedno miejsce przed graczem w klasyfikacji generalnej do lidera, zapisany jako +12.408 w sekundach albo +1 LAP i +2 LAPS po zdublowaniu; w innych sesjach różnica najlepszych okrążeń."
+      },
+      "session.standings.player.class": {
+        "title": "Generalna, gracz: klasa",
+        "description": "Klasa gracza, najwyżej cztery znaki."
+      },
+      "session.standings.player.class_index": {
+        "title": "Generalna, gracz: numer klasy",
+        "description": "Klasa gracza, od 1 do 4: klasy uszeregowane według najlepszego okrążenia, gdy każda klasa już je ma, a do tego czasu według miejsca czołowego samochodu każdej klasy."
+      },
+      "session.standings.player.car": {
+        "title": "Generalna, gracz: samochód",
+        "description": "Samochód gracza pod nazwą z gry."
+      },
+      "session.standings.player.gap": {
+        "title": "Generalna, gracz: odstęp do lidera",
+        "description": "Odstęp gracza do lidera klasyfikacji generalnej, zapisany jako +12.408 w sekundach albo +1 LAP i +2 LAPS po zdublowaniu; w innych sesjach różnica najlepszych okrążeń; puste, gdy gracz prowadzi."
+      },
+      "session.standings.behind.position": {
+        "title": "Generalna, samochód z tyłu: pozycja",
+        "description": "Pozycja w klasyfikacji generalnej samochodu o jedno miejsce za graczem."
+      },
+      "session.standings.behind.name": {
+        "title": "Generalna, samochód z tyłu: kierowca",
+        "description": "Nazwisko kierowcy samochodu o jedno miejsce za graczem w klasyfikacji generalnej, wielkimi literami."
+      },
+      "session.standings.behind.car": {
+        "title": "Generalna, samochód z tyłu: samochód",
+        "description": "Samochód o jedno miejsce za graczem w klasyfikacji generalnej, pod nazwą z gry."
+      },
+      "session.standings.behind.class": {
+        "title": "Generalna, samochód z tyłu: klasa",
+        "description": "Klasa samochodu o jedno miejsce za graczem w klasyfikacji generalnej, najwyżej cztery znaki."
+      },
+      "session.standings.behind.class_index": {
+        "title": "Generalna, samochód z tyłu: numer klasy",
+        "description": "Klasa samochodu o jedno miejsce za graczem w klasyfikacji generalnej, od 1 do 4: klasy uszeregowane według najlepszego okrążenia, gdy każda klasa już je ma, a do tego czasu według miejsca czołowego samochodu każdej klasy."
+      },
+      "session.standings.behind.gap": {
+        "title": "Generalna, samochód z tyłu: odstęp do lidera",
+        "description": "Odstęp samochodu o jedno miejsce za graczem w klasyfikacji generalnej do lidera, zapisany jako +12.408 w sekundach albo +1 LAP i +2 LAPS po zdublowaniu; w innych sesjach różnica najlepszych okrążeń."
+      },
+      "session.class_standings.leader.name": {
+        "title": "Lider klasy: kierowca",
+        "description": "Nazwisko lidera klasy gracza, wielkimi literami."
+      },
+      "session.class_standings.leader.car": {
+        "title": "Lider klasy: samochód",
+        "description": "Samochód lidera klasy gracza."
+      },
+      "session.class_standings.leader.last_lap": {
+        "title": "Lider klasy: ostatnie okrążenie",
+        "description": "Czas ostatniego okrążenia lidera klasy gracza."
+      },
+      "session.class_standings.ahead.position": {
+        "title": "Klasa, samochód z przodu: pozycja",
+        "description": "Pozycja w klasie samochodu o jedno miejsce przed graczem w jego klasie; puste, gdy gracz prowadzi w klasie lub jest w niej drugi."
+      },
+      "session.class_standings.ahead.name": {
+        "title": "Klasa, samochód z przodu: kierowca",
+        "description": "Nazwisko kierowcy samochodu o jedno miejsce przed graczem w jego klasie, wielkimi literami."
+      },
+      "session.class_standings.ahead.car": {
+        "title": "Klasa, samochód z przodu: samochód",
+        "description": "Samochód o jedno miejsce przed graczem w jego klasie."
+      },
+      "session.class_standings.ahead.gap": {
+        "title": "Klasa, samochód z przodu: odstęp do lidera",
+        "description": "Odstęp samochodu o jedno miejsce przed graczem w jego klasie do lidera klasy, zapisany jako +12.408 w sekundach albo +1 LAP i +2 LAPS po zdublowaniu; w innych sesjach różnica najlepszych okrążeń."
+      },
+      "session.class_standings.ahead.interval": {
+        "title": "Klasa, samochód z przodu: odstęp do gracza",
+        "description": "Odstęp w sekundach między graczem a samochodem o jedno miejsce przed graczem w jego klasie: w wyścigu na torze, w innych sesjach między najlepszymi okrążeniami."
+      },
+      "session.class_standings.player.gap": {
+        "title": "Klasa, gracz: odstęp do lidera",
+        "description": "Odstęp gracza do lidera klasy, zapisany jako +12.408 w sekundach albo +1 LAP i +2 LAPS po zdublowaniu; w innych sesjach różnica najlepszych okrążeń; puste, gdy gracz prowadzi w klasie."
+      },
+      "session.class_standings.behind.position": {
+        "title": "Klasa, samochód z tyłu: pozycja",
+        "description": "Pozycja w klasie samochodu o jedno miejsce za graczem w jego klasie."
+      },
+      "session.class_standings.behind.name": {
+        "title": "Klasa, samochód z tyłu: kierowca",
+        "description": "Nazwisko kierowcy samochodu o jedno miejsce za graczem w jego klasie, wielkimi literami."
+      },
+      "session.class_standings.behind.car": {
+        "title": "Klasa, samochód z tyłu: samochód",
+        "description": "Samochód o jedno miejsce za graczem w jego klasie."
+      },
+      "session.class_standings.behind.gap": {
+        "title": "Klasa, samochód z tyłu: odstęp do lidera",
+        "description": "Odstęp samochodu o jedno miejsce za graczem w jego klasie do lidera klasy, zapisany jako +12.408 w sekundach albo +1 LAP i +2 LAPS po zdublowaniu; w innych sesjach różnica najlepszych okrążeń."
+      },
+      "session.class_standings.behind.interval": {
+        "title": "Klasa, samochód z tyłu: odstęp do gracza",
+        "description": "Odstęp w sekundach między graczem a samochodem o jedno miejsce za graczem w jego klasie: w wyścigu na torze, w innych sesjach między najlepszymi okrążeniami."
+      },
+      "vehicle.fuel.level": {
+        "title": "Poziom paliwa",
+        "description": "Paliwo w zbiorniku w litrach."
+      },
+      "vehicle.fuel.percent": {
+        "title": "Poziom paliwa, procent",
+        "description": "Poziom paliwa w zbiorniku w procentach, puste, gdy gra go nie podaje."
+      },
+      "vehicle.fuel.capacity": {
+        "title": "Pojemność zbiornika paliwa",
+        "description": "Pojemność zbiornika paliwa."
+      },
+      "vehicle.fuel.average_consumption": {
+        "title": "Paliwo na okrążenie, średnia",
+        "description": "Średnie zużycie paliwa na okrążenie w litrach."
+      },
+      "vehicle.fuel.current_consumption": {
+        "title": "Paliwo zużyte na tym okrążeniu",
+        "description": "Paliwo zużyte na bieżącym okrążeniu."
+      },
+      "vehicle.fuel.laps_remaining": {
+        "title": "Zasięg paliwa w okrążeniach",
+        "description": "Na ile okrążeń wystarczy paliwa w zbiorniku przy średnim zużyciu."
+      },
+      "vehicle.fuel.time_remaining": {
+        "title": "Pozostały czas jazdy na paliwie",
+        "description": "Czas jazdy, na jaki wystarczy paliwa, według kalkulatora paliwa SimHub."
+      },
+      "vehicle.fuel.required_to_finish": {
+        "title": "Paliwo do mety",
+        "description": "Paliwo potrzebne do mety: zużycie na okrążenie razy suma okrążeń zapasu i dystansu do mety gracza w okrążeniach, czyli pozostałych okrążeń minus przejechana już część bieżącego okrążenia (w iRacing w wyścigu na okrążenia licznik pozostałych okrążeń samej gry bez zmian); 0, gdy gracz jest już na mecie."
+      },
+      "vehicle.fuel.to_add": {
+        "title": "Paliwo do dolania",
+        "description": "Paliwo do dolania: ilość potrzebna do mety plus zapas paliwa minus paliwo w samochodzie, najwyżej tyle, ile jeszcze zmieści zbiornik; 0, gdy nic nie trzeba dolewać."
+      },
+      "vehicle.fuel.at_finish": {
+        "title": "Paliwo na mecie",
+        "description": "Paliwo, które zostanie na mecie, 0, gdy go nie wystarczy."
+      },
+      "vehicle.fuel.pit_now": {
+        "title": "Zjazd po paliwo teraz",
+        "description": "Czy zjechać do alei serwisowej na końcu tego okrążenia: paliwo, które zostanie na linii mety, minus zapas paliwa nie wystarczy na jeszcze jedno okrążenie i okrążenia zapasu; „nie” przed pierwszym ukończonym okrążeniem, w alei serwisowej lub gdy paliwa wystarczy już do końca wyścigu; puste, gdy nie ma zużycia na okrążenie."
+      },
+      "vehicle.fuel.average_held": {
+        "title": "Średnia paliwa podtrzymana",
+        "description": "Czy średnie zużycie paliwa to wartość podtrzymana: Lovely Plugin zachowuje ostatnią dobrą, gdy gra żadnej nie wysyła, na przykład w garażu. Bez TeamLINQ zawsze „nie”."
+      },
+      "vehicle.fuel.last_lap_consumption": {
+        "title": "Paliwo zużyte na ostatnim okrążeniu",
+        "description": "Paliwo zużyte na poprzednim okrążeniu."
+      },
+      "vehicle.energy.level": {
+        "title": "Energia elektryczna",
+        "description": "Pozostała energia elektryczna."
+      },
+      "vehicle.energy.percent": {
+        "title": "Naładowanie baterii",
+        "description": "Naładowanie baterii w pełnych procentach, puste dla samochodu bez napędu hybrydowego."
+      },
+      "vehicle.energy.virtual": {
+        "title": "Energia wirtualna",
+        "description": "Pozostała energia wirtualna, podawana przez LMU dla stintu."
+      },
+      "vehicle.energy.deployment_mode": {
+        "title": "Tryb oddawania energii",
+        "description": "Tryb oddawania energii hybrydy: jego nazwa, jeśli gra ją dokumentuje, a jeśli nie, MODE i numer; puste dla samochodu bez napędu hybrydowego."
+      },
+      "vehicle.energy.deployment_index": {
+        "title": "Numer trybu oddawania energii",
+        "description": "Tryb oddawania energii hybrydy według numeracji gry, aby strona mogła się otworzyć po jego zmianie; puste dla samochodu bez napędu hybrydowego."
+      },
+      "vehicle.energy.recovery_mode": {
+        "title": "Poziom odzyskiwania energii",
+        "description": "Poziom odzyskiwania energii podawany przez grę."
+      },
+      "vehicle.energy.laps_remaining": {
+        "title": "Zasięg energii w okrążeniach",
+        "description": "Szacowana liczba okrążeń, na jaką wystarczy energii elektrycznej."
+      },
+      "vehicle.aids.traction_control_level": {
+        "title": "Poziom kontroli trakcji",
+        "description": "Poziom kontroli trakcji, puste, gdy samochód jej nie ma."
+      },
+      "vehicle.aids.traction_control_cut": {
+        "title": "Odcięcie mocy przez kontrolę trakcji",
+        "description": "Poziom odcięcia mocy przez kontrolę trakcji, puste, gdy samochód go nie ma."
+      },
+      "vehicle.aids.traction_control_active": {
+        "title": "Kontrola trakcji aktywna",
+        "description": "Czy kontrola trakcji właśnie ingeruje."
+      },
+      "vehicle.aids.abs_level": {
+        "title": "Poziom ABS",
+        "description": "Poziom ABS, puste, gdy samochód go nie ma."
+      },
+      "vehicle.aids.abs_active": {
+        "title": "ABS aktywny",
+        "description": "Czy ABS właśnie ingeruje."
+      },
+      "vehicle.pit_limiter": {
+        "title": "Limiter prędkości",
+        "description": "Czy limiter prędkości jest włączony."
+      },
+      "vehicle.in_pit_lane": {
+        "title": "W alei serwisowej",
+        "description": "Czy samochód jest w alei serwisowej."
+      },
+      "vehicle.in_pit_box": {
+        "title": "Na stanowisku serwisowym",
+        "description": "Czy samochód stoi na swoim stanowisku serwisowym."
+      },
+      "vehicle.pit_requested": {
+        "title": "Zgłoszony pit stop",
+        "description": "Czy zgłoszono pit stop."
+      },
+      "vehicle.drs.available": {
+        "title": "DRS dostępny",
+        "description": "Czy DRS jest dostępny."
+      },
+      "vehicle.drs.active": {
+        "title": "DRS aktywny",
+        "description": "Czy DRS jest aktywny."
+      },
+      "vehicle.drs.state": {
+        "title": "Stan DRS",
+        "description": "DRS jako jeden kod: 0 samochód go nie ma, 1 zamknięty, 2 dostępny, 3 otwarty (AC, iRacing); puste w innych grach."
+      },
+      "vehicle.push_to_pass.active": {
+        "title": "Push-to-pass aktywny",
+        "description": "Czy push-to-pass jest aktywny."
+      },
+      "vehicle.lights.beam": {
+        "title": "Reflektory",
+        "description": "Reflektory jako liczba: 0 wyłączone, 1 światła mijania, 2 światła drogowe; LMU podaje tylko 0 lub 1."
+      },
+      "vehicle.lights.turn_left": {
+        "title": "Lewy kierunkowskaz",
+        "description": "Czy lewy kierunkowskaz jest włączony."
+      },
+      "vehicle.lights.turn_right": {
+        "title": "Prawy kierunkowskaz",
+        "description": "Czy prawy kierunkowskaz jest włączony."
+      },
+      "vehicle.lights.rain": {
+        "title": "Światło przeciwdeszczowe",
+        "description": "Czy tylne światło przeciwdeszczowe jest włączone."
+      },
+      "vehicle.lights.flashing": {
+        "title": "Miganie reflektorami",
+        "description": "Czy reflektory migają (ACC)."
+      },
+      "vehicle.wiper_level": {
+        "title": "Wycieraczki",
+        "description": "Prędkość wycieraczek jako liczba: 0 wyłączone, potem kolejne stopnie z gry; w ACC i LMU do 3, w AC EVO do 4."
+      },
+      "vehicle.damage.aero": {
+        "title": "Uszkodzenia aerodynamiki",
+        "description": "Poziom uszkodzeń aerodynamiki."
+      },
+      "vehicle.damage.front_grade": {
+        "title": "Uszkodzenia przodu",
+        "description": "Stopień uszkodzeń przodu podawany przez grę, 0, gdy ich nie ma."
+      },
+      "vehicle.damage.rear_grade": {
+        "title": "Uszkodzenia tyłu",
+        "description": "Stopień uszkodzeń tyłu podawany przez grę, 0, gdy ich nie ma."
+      },
+      "vehicle.damage.left_grade": {
+        "title": "Uszkodzenia lewej strony",
+        "description": "Stopień uszkodzeń lewej strony podawany przez grę, 0, gdy ich nie ma."
+      },
+      "vehicle.damage.right_grade": {
+        "title": "Uszkodzenia prawej strony",
+        "description": "Stopień uszkodzeń prawej strony podawany przez grę, 0, gdy ich nie ma."
+      },
+      "vehicle.damage.repair_time": {
+        "title": "Czas naprawy",
+        "description": "Czas naprawy w alei serwisowej: w iRacing naprawy obowiązkowe i opcjonalne razem, tak jak podaje je gra, a w ACC wszystkie uszkodzenia nadwozia, w przybliżeniu 0,284 s na jednostkę; puste w innych grach."
+      },
+      "vehicle.damage.front_repair_time": {
+        "title": "Czas naprawy przodu",
+        "description": "Przybliżony czas naprawy przodu nadwozia w alei serwisowej: w ACC uszkodzenia przodu po 0,284 s na jednostkę; puste w innych grach."
+      },
+      "vehicle.damage.rear_repair_time": {
+        "title": "Czas naprawy tyłu",
+        "description": "Przybliżony czas naprawy tyłu nadwozia w alei serwisowej: w ACC uszkodzenia tyłu po 0,284 s na jednostkę; puste w innych grach."
+      },
+      "vehicle.damage.left_repair_time": {
+        "title": "Czas naprawy lewej strony",
+        "description": "Przybliżony czas naprawy lewej strony nadwozia w alei serwisowej: w ACC uszkodzenia lewej strony po 0,284 s na jednostkę; puste w innych grach."
+      },
+      "vehicle.damage.right_repair_time": {
+        "title": "Czas naprawy prawej strony",
+        "description": "Przybliżony czas naprawy prawej strony nadwozia w alei serwisowej: w ACC uszkodzenia prawej strony po 0,284 s na jednostkę; puste w innych grach."
+      },
+      "vehicle.damage.hits": {
+        "title": "Uderzenia w samochód",
+        "description": "Uderzenia w samochód w tej sesji: o jeden więcej przy każdym wzroście uszkodzeń nadwozia lub czasu naprawy, a wzrosty w odstępie poniżej sekundy liczą się jako jeden, aby dashboard mógł reagować na każde uderzenie; sama wartość nie oznacza nic więcej."
+      },
+      "session.flag.green": {
+        "title": "Zielona flaga",
+        "description": "Czy obowiązuje zielona flaga."
+      },
+      "session.flag.yellow": {
+        "title": "Żółta flaga",
+        "description": "Czy obowiązuje żółta flaga."
+      },
+      "session.flag.blue": {
+        "title": "Niebieska flaga",
+        "description": "Czy obowiązuje niebieska flaga."
+      },
+      "session.flag.white": {
+        "title": "Biała flaga",
+        "description": "Czy obowiązuje biała flaga."
+      },
+      "session.flag.red": {
+        "title": "Czerwona flaga",
+        "description": "Czy obowiązuje czerwona flaga."
+      },
+      "session.flag.black": {
+        "title": "Czarna flaga",
+        "description": "Czy obowiązuje czarna flaga."
+      },
+      "session.flag.checkered": {
+        "title": "Flaga w szachownicę",
+        "description": "Czy obowiązuje flaga w szachownicę."
+      },
+      "session.flag.black_white": {
+        "title": "Czarno-biała flaga",
+        "description": "Czy obowiązuje czarno-biała flaga ostrzegawcza; żadna gra odczytywana przez wtyczkę jeszcze jej nie wysyła (w iRacing nie sprawdzono)."
+      },
+      "session.flag.black_orange": {
+        "title": "Czarno-pomarańczowa flaga",
+        "description": "Czy obowiązuje czarno-pomarańczowa flaga techniczna."
+      },
+      "session.flag.sector_1_yellow": {
+        "title": "Sektor 1: żółta flaga",
+        "description": "Czy w sektorze 1 obowiązuje żółta flaga (ACC, LMU)."
+      },
+      "session.flag.sector_2_yellow": {
+        "title": "Sektor 2: żółta flaga",
+        "description": "Czy w sektorze 2 obowiązuje żółta flaga (ACC, LMU)."
+      },
+      "session.flag.sector_3_yellow": {
+        "title": "Sektor 3: żółta flaga",
+        "description": "Czy w sektorze 3 obowiązuje żółta flaga (ACC, LMU)."
+      },
+      "session.flag.debris": {
+        "title": "Flaga zanieczyszczenia toru",
+        "description": "Czy obowiązuje flaga ostrzegająca o zanieczyszczeniu toru (iRacing)."
+      },
+      "session.flag.slow_car": {
+        "title": "Wolno jadący samochód z przodu",
+        "description": "Czy biała flaga ostrzega o wolno jadącym samochodzie z przodu (ACC)."
+      },
+      "session.flag.final_lap": {
+        "title": "Flaga ostatniego okrążenia",
+        "description": "Czy biała flaga oznacza ostatnie okrążenie (ACC)."
+      },
+      "session.flag.double_yellow": {
+        "title": "Podwójna żółta flaga",
+        "description": "Czy żółta flaga jest podwójna; ACC tego nie wysyła."
+      },
+      "session.flag.sector_yellow": {
+        "title": "Żółta flaga w dowolnym sektorze",
+        "description": "Czy w którymkolwiek sektorze obowiązuje żółta flaga (ACC, LMU)."
+      },
+      "session.local_yellow": {
+        "title": "Lokalna żółta flaga",
+        "description": "Czy obowiązuje lokalna żółta flaga."
+      },
+      "session.safety_car": {
+        "title": "Samochód bezpieczeństwa",
+        "description": "Czy samochód bezpieczeństwa jest aktywny."
+      },
+      "session.penalty.active": {
+        "title": "Aktywna kara",
+        "description": "Czy gracz ma aktywną karę."
+      },
+      "session.penalty.type": {
+        "title": "Rodzaj kary",
+        "description": "Rodzaj aktywnej kary; w LMU liczba kar, które trzeba jeszcze odbyć."
+      },
+      "session.penalty.time": {
+        "title": "Czas kary",
+        "description": "Czas kary."
+      },
+      "track.name": {
+        "title": "Nazwa toru",
+        "description": "Nazwa toru."
+      },
+      "track.configuration": {
+        "title": "Układ toru",
+        "description": "Konfiguracja lub układ toru."
+      },
+      "track.length": {
+        "title": "Długość toru",
+        "description": "Długość okrążenia toru."
+      },
+      "track.temperature": {
+        "title": "Temperatura toru",
+        "description": "Temperatura nawierzchni toru."
+      },
+      "track.wetness": {
+        "title": "Wilgotność toru",
+        "description": "Poziom wilgotności toru."
+      },
+      "track.condition": {
+        "title": "Stan toru",
+        "description": "Stan toru w trzech literach, na przykład GRN, OPT, DMP lub WET."
+      },
+      "track.map.outline": {
+        "title": "Obrys mapy toru",
+        "description": "Jeden fragment obrysu bieżącego toru, który wtyczka wysyła w kółko dla widżetu mapy toru (ADR 0043)."
+      },
+      "track.map.cars_1": {
+        "title": "Samochody na mapie toru 1–21",
+        "description": "Samochody od 1 do 21 na mapie toru, po trzy znaki na każdy: część okrążenia, rola i klasa (ADR 0043)."
+      },
+      "track.map.cars_2": {
+        "title": "Samochody na mapie toru 22–42",
+        "description": "Samochody od 22 do 42 na mapie toru, po trzy znaki na każdy: część okrążenia, rola i klasa (ADR 0043)."
+      },
+      "track.map.cars_3": {
+        "title": "Samochody na mapie toru 43–63",
+        "description": "Samochody od 43 do 63 na mapie toru, po trzy znaki na każdy: część okrążenia, rola i klasa (ADR 0043)."
+      },
+      "track.map.cars_4": {
+        "title": "Samochody na mapie toru 64–84",
+        "description": "Samochody od 64 do 84 na mapie toru, po trzy znaki na każdy: część okrążenia, rola i klasa (ADR 0043)."
+      },
+      "track.map.cars_by_position": {
+        "title": "Samochody na mapie toru według klasyfikacji",
+        "description": "Czy miejsce każdego samochodu wśród samochodów na mapie toru to jego pozycja w klasyfikacji generalnej, aby płytka mogła wpisać ją na kropce samochodu; 0, gdy pominięto samochód będący przed innym, na przykład stojący w garażu; puste, gdy wtyczka wysyła je w innej kolejności."
+      },
+      "environment.air_temperature": {
+        "title": "Temperatura powietrza",
+        "description": "Temperatura powietrza w otoczeniu."
+      },
+      "environment.rain_level": {
+        "title": "Intensywność deszczu",
+        "description": "Intensywność deszczu."
+      },
+      "environment.wind_speed": {
+        "title": "Prędkość wiatru",
+        "description": "Prędkość wiatru."
+      },
+      "environment.wind_direction": {
+        "title": "Kierunek wiatru",
+        "description": "Kierunek wiatru."
+      },
+      "environment.time_of_day": {
+        "title": "Godzina",
+        "description": "Godzina w sesji jako milisekundy od północy."
+      },
+      "environment.cloud_level": {
+        "title": "Zachmurzenie",
+        "description": "Poziom zachmurzenia."
+      },
+      "environment.rain_forecast_10": {
+        "title": "Deszcz za 10 minut",
+        "description": "Prognozowana intensywność deszczu za 10 minut, w skali environment.rain_level."
+      },
+      "environment.rain_forecast_30": {
+        "title": "Deszcz za 30 minut",
+        "description": "Prognozowana intensywność deszczu za 30 minut, w skali environment.rain_level."
+      },
+      "motion.g_force_longitudinal": {
+        "title": "Przeciążenie, wzdłużne",
+        "description": "Przeciążenie wzdłużne."
+      },
+      "motion.g_force_lateral": {
+        "title": "Przeciążenie, boczne",
+        "description": "Przeciążenie boczne."
+      },
+      "motion.g_force_vertical": {
+        "title": "Przeciążenie, pionowe",
+        "description": "Przeciążenie pionowe."
+      },
+      "motion.pitch": {
+        "title": "Pochylenie",
+        "description": "Kąt pochylenia samochodu."
+      },
+      "motion.roll": {
+        "title": "Przechył",
+        "description": "Kąt przechyłu samochodu."
+      },
+      "motion.yaw": {
+        "title": "Odchylenie",
+        "description": "Kąt odchylenia samochodu."
+      },
+      "motion.slip_angle": {
+        "title": "Kąt znoszenia",
+        "description": "Kąt znoszenia samochodu obliczony z prędkości lokalnej."
+      },
+      "motion.ffb_force": {
+        "title": "Force feedback",
+        "description": "Bieżący sygnał force feedback."
+      },
+      "input.buttons": {
+        "title": "Przyciski podłączone do komputera",
+        "description": "Wciśnięte przyciski logiczne, bit 0 to przycisk 1. Ustawia je wtyczka SimHub z wejść komputera wskazanych w dokumencie modułów i ze swoich akcji ButtonN; 0, gdy nic nie jest wciśnięte."
+      },
+      "input.switch": {
+        "title": "Pozycja przełącznika podłączonego do komputera",
+        "description": "Pozycja przełącznika wielopozycyjnego, liczona od 1, którą wtyczka SimHub odczytuje z wejść komputera wskazanych w dokumencie modułów lub ze swoich akcji SwitchPositionN; 0, gdy pozycja nie jest znana."
+      },
+      "tyre.compound": {
+        "title": "Mieszanka opon",
+        "description": "Mieszanka opon wielkimi literami, z numerem kompletu, jeśli gra go podaje, na przykład DRY 3 lub WET 1 w ACC; puste, gdy gra jej nie podaje."
+      },
+      "tyre.held": {
+        "title": "Wartości opon podtrzymane",
+        "description": "Czy wartości opon są podtrzymane: Lovely Plugin zachowuje ostatnie dobre, gdy gra żadnych nie wysyła, na przykład w garażu. Bez TeamLINQ zawsze „nie”."
+      },
+      "tyre.front.compound": {
+        "title": "Mieszanka przednich opon",
+        "description": "Mieszanka przednich opon wielkimi literami: mieszanka przednich opon z TeamLINQ, a gdy nazwy się różnią, obie połączone znakiem /; w innych przypadkach DRY lub WET, jeśli gra to podaje, na przykład w ACC. Puste, gdy żadne źródło jej nie podaje."
+      },
+      "tyre.rear.compound": {
+        "title": "Mieszanka tylnych opon",
+        "description": "Mieszanka tylnych opon wielkimi literami: mieszanka tylnych opon z TeamLINQ, a gdy nazwy się różnią, obie połączone znakiem /; w innych przypadkach DRY lub WET, jeśli gra to podaje, na przykład w ACC. Puste, gdy żadne źródło jej nie podaje."
+      },
+      "environment.weather_code": {
+        "title": "Pogoda teraz",
+        "description": "Pogoda teraz jako kod: 0 bezchmurnie w dzień, 1 bezchmurnie w nocy, 2 mżawka, 3 lekki deszcz, 4 umiarkowany deszcz, 5 silny deszcz, 6 burza, 7 pochmurno, 8 duże zachmurzenie, 9 pełne zachmurzenie w dzień, 10 pełne zachmurzenie w nocy."
+      },
+      "environment.weather_code_10": {
+        "title": "Pogoda za 10 minut",
+        "description": "Pogoda za 10 minut, z kodami jak w environment.weather_code."
+      },
+      "environment.weather_code_30": {
+        "title": "Pogoda za 30 minut",
+        "description": "Pogoda za 30 minut, z kodami jak w environment.weather_code."
+      },
+      "track.condition_level": {
+        "title": "Poziom stanu toru",
+        "description": "Stan toru jako poziom: 0 zielony, 1 szybki, 2 optymalny lub suchy, 3 śliski, 4 wilgotny, 5 mokry, 6 zalany."
+      },
+      "vehicle.pit_stop_time": {
+        "title": "Czas ostatniego pit stopu",
+        "description": "Czas ostatniego pit stopu gracza, od wjazdu do alei serwisowej do wyjazdu z niej; puste przed pierwszym pit stopem w sesji."
+      },
+      "session.stint.time": {
+        "title": "Czas stintu",
+        "description": "Czas jazdy od ostatniego wyjazdu z alei serwisowej lub od początku sesji; zatrzymuje się w alei serwisowej, w menu i podczas pauzy w grze."
+      },
+      "session.stint.lap": {
+        "title": "Okrążenie stintu",
+        "description": "Numer okrążenia w bieżącym stincie, 1 na okrążeniu, na którym gracz wyjeżdża z alei serwisowej lub zaczyna się sesja."
+      },
+      "vehicle.energy.virtual_last_lap": {
+        "title": "Energia wirtualna zużyta na ostatnim okrążeniu",
+        "description": "Energia wirtualna zużyta na ostatnim okrążeniu bez wizyty w alei serwisowej, jako procent zbiornika, podawana przez LMU."
+      },
+      "session.game_running": {
+        "title": "Gra uruchomiona",
+        "description": "Czy SimHub ma uruchomioną grę; 0, gdy żadna nie działa."
+      },
+      "session.sector.1_gap": {
+        "title": "Sektor 1: różnica",
+        "description": "Międzyczas pierwszego sektora względem odniesienia: w wyścigu międzyczas z ostatniego okrążenia dla tego okrążenia i rekord osobisty dla wiersza ostatniego okrążenia, a poza wyścigiem najlepszy międzyczas sesji, potem rekord osobisty. 0, gdy nie ma odniesienia, puste, gdy sektor trwa, a przez pięć sekund po przecięciu linii mety różnica z ukończonego okrążenia."
+      },
+      "session.sector.2_gap": {
+        "title": "Sektor 2: różnica",
+        "description": "Międzyczas drugiego sektora względem odniesienia: w wyścigu międzyczas z ostatniego okrążenia dla tego okrążenia i rekord osobisty dla wiersza ostatniego okrążenia, a poza wyścigiem najlepszy międzyczas sesji, potem rekord osobisty. 0, gdy nie ma odniesienia, puste, gdy sektor trwa, a przez pięć sekund po przecięciu linii mety różnica z ukończonego okrążenia."
+      },
+      "session.sector.3_gap": {
+        "title": "Sektor 3: różnica",
+        "description": "Międzyczas trzeciego sektora względem odniesienia: w wyścigu międzyczas z ostatniego okrążenia dla tego okrążenia i rekord osobisty dla wiersza ostatniego okrążenia, a poza wyścigiem najlepszy międzyczas sesji, potem rekord osobisty. 0, gdy nie ma odniesienia, puste, gdy sektor trwa, a przez pięć sekund po przecięciu linii mety różnica z ukończonego okrążenia."
+      },
+      "session.flag.bits": {
+        "title": "Wszystkie flagi jako bity",
+        "description": "Flagi pokazywane teraz jako jedna liczba, po jednym bicie na każdą: 1 zielona, 2 żółta, 3 niebieska, 4 biała, 5 czerwona, 6 czarna, 7 w szachownicę, 8 czarno-biała, 9 czarno-pomarańczowa, od 10 do 12 żółta w sektorach od 1 do 3, 13 zanieczyszczenie toru, 14 wolno jadący samochód, 15 ostatnie okrążenie, 16 podwójna żółta, 17 żółta w dowolnym sektorze (ADR 0049)."
+      },
+      "session.standings.leader_row": {
+        "title": "Lider klasyfikacji generalnej: pełny wiersz",
+        "description": "Lider klasyfikacji generalnej jako jeden wiersz z kolumnami rozdzielonymi znakiem |: name, car, class, class_index, last_lap; odczytywany przez pochodne pola session.standings.leader.* (ADR 0049)."
+      },
+      "session.standings.ahead_row": {
+        "title": "Generalna, samochód z przodu: pełny wiersz",
+        "description": "Samochód o jedno miejsce przed graczem w klasyfikacji generalnej jako jeden wiersz z kolumnami rozdzielonymi znakiem |: position, name, car, class, class_index, gap; odczytywany przez pochodne pola session.standings.ahead.* (ADR 0049)."
+      },
+      "session.standings.player_row": {
+        "title": "Generalna, gracz: pełny wiersz",
+        "description": "Gracz w klasyfikacji generalnej jako jeden wiersz z kolumnami rozdzielonymi znakiem |: class, class_index, car, gap; odczytywany przez pochodne pola session.standings.player.* (ADR 0049)."
+      },
+      "session.standings.behind_row": {
+        "title": "Generalna, samochód z tyłu: pełny wiersz",
+        "description": "Samochód o jedno miejsce za graczem w klasyfikacji generalnej jako jeden wiersz z kolumnami rozdzielonymi znakiem |: position, name, car, class, class_index, gap; odczytywany przez pochodne pola session.standings.behind.* (ADR 0049)."
+      },
+      "session.class_standings.leader_row": {
+        "title": "Lider klasy: pełny wiersz",
+        "description": "Lider klasy gracza jako jeden wiersz z kolumnami rozdzielonymi znakiem |: name, car, last_lap; odczytywany przez pochodne pola session.class_standings.leader.* (ADR 0049)."
+      },
+      "session.class_standings.ahead_row": {
+        "title": "Klasa, samochód z przodu: pełny wiersz",
+        "description": "Samochód o jedno miejsce przed graczem w jego klasie jako jeden wiersz z kolumnami rozdzielonymi znakiem |: position, name, car, gap, interval; odczytywany przez pochodne pola session.class_standings.ahead.* (ADR 0049)."
+      },
+      "session.class_standings.player_row": {
+        "title": "Klasa, gracz: pełny wiersz",
+        "description": "Gracz w klasyfikacji klasy jako jeden wiersz z kolumnami rozdzielonymi znakiem |: gap; odczytywany przez pochodne pola session.class_standings.player.* (ADR 0049)."
+      },
+      "session.class_standings.behind_row": {
+        "title": "Klasa, samochód z tyłu: pełny wiersz",
+        "description": "Samochód o jedno miejsce za graczem w jego klasie jako jeden wiersz z kolumnami rozdzielonymi znakiem |: position, name, car, gap, interval; odczytywany przez pochodne pola session.class_standings.behind.* (ADR 0049)."
+      },
+      "session.class_rival.ahead_row": {
+        "title": "Rywal w klasie z przodu: pełny wiersz",
+        "description": "Samochód o jedno miejsce przed graczem w jego klasie, także lider klasy, jako jeden wiersz z kolumnami rozdzielonymi znakiem |: pozycja w klasie, klasa, nazwisko, odstęp, okrążenia, ostatnie okrążenie, najlepsze okrążenie, status ostatniego okrążenia, status najlepszego okrążenia, numer koloru klasy; odczytywany przez pochodne pola session.class_rival.ahead.* (ADR 0049)."
+      },
+      "session.class_rival.behind_row": {
+        "title": "Rywal w klasie z tyłu: pełny wiersz",
+        "description": "Samochód o jedno miejsce za graczem w jego klasie jako jeden wiersz z kolumnami rozdzielonymi znakiem |: pozycja w klasie, klasa, nazwisko, odstęp, okrążenia, ostatnie okrążenie, najlepsze okrążenie, status ostatniego okrążenia, status najlepszego okrążenia, numer koloru klasy; odczytywany przez pochodne pola session.class_rival.behind.* (ADR 0049)."
+      },
+      "session.class_rival.trend": {
+        "title": "Trend rywali w klasie",
+        "description": "Czy gracz zyskuje względem rywali w klasie: 1 dogania samochód z przodu lub odjeżdża samochodowi z tyłu, -1 odwrotnie, 0 bez zmian; puste, gdy brakuje jednego z tych rywali."
+      },
+      "session.class_rival.ahead.position": {
+        "title": "Rywal w klasie z przodu: pozycja",
+        "description": "Pozycja w klasie samochodu o jedno miejsce przed graczem w jego klasie."
+      },
+      "session.class_rival.ahead.class": {
+        "title": "Rywal w klasie z przodu: klasa",
+        "description": "Krótka nazwa klasy samochodu o jedno miejsce przed graczem w jego klasie."
+      },
+      "session.class_rival.ahead.name": {
+        "title": "Rywal w klasie z przodu: kierowca",
+        "description": "Kierowca o jedno miejsce przed graczem w jego klasie, jako inicjał imienia i nazwisko."
+      },
+      "session.class_rival.ahead.gap": {
+        "title": "Rywal w klasie z przodu: odstęp",
+        "description": "Odstęp do samochodu o jedno miejsce przed graczem w jego klasie, ze znakiem i 2, 1 lub 0 miejscami po przecinku: w wyścigu na torze, w innych sesjach między najlepszymi okrążeniami."
+      },
+      "session.class_rival.ahead.laps": {
+        "title": "Rywal w klasie z przodu: różnica okrążeń",
+        "description": "Różnica okrążeń do samochodu o jedno miejsce przed graczem w jego klasie w wyścigu, na przykład +1L; puste w innych sesjach."
+      },
+      "session.class_rival.ahead.last_lap": {
+        "title": "Rywal w klasie z przodu: ostatnie okrążenie",
+        "description": "Czas ostatniego okrążenia samochodu o jedno miejsce przed graczem w jego klasie."
+      },
+      "session.class_rival.ahead.best_lap": {
+        "title": "Rywal w klasie z przodu: najlepsze okrążenie",
+        "description": "Czas najlepszego okrążenia samochodu o jedno miejsce przed graczem w jego klasie."
+      },
+      "session.class_rival.ahead.last_status": {
+        "title": "Rywal w klasie z przodu: status ostatniego okrążenia",
+        "description": "1 dla ostatniego okrążenia samochodu o jedno miejsce przed graczem w jego klasie, 2, gdy jest ono równe najlepszemu w sesji lub szybsze."
+      },
+      "session.class_rival.ahead.best_status": {
+        "title": "Rywal w klasie z przodu: status najlepszego okrążenia",
+        "description": "1 dla najlepszego okrążenia samochodu o jedno miejsce przed graczem w jego klasie, 2, gdy jest ono najlepsze w sesji."
+      },
+      "session.class_rival.ahead.class_index": {
+        "title": "Rywal w klasie z przodu: numer klasy",
+        "description": "Klasa samochodu o jedno miejsce przed graczem w jego klasie, od 1 do 4: klasy uszeregowane według najlepszego okrążenia, gdy każda klasa już je ma, a do tego czasu według miejsca czołowego samochodu każdej klasy; puste w sesji z jedną klasą."
+      },
+      "session.class_rival.behind.position": {
+        "title": "Rywal w klasie z tyłu: pozycja",
+        "description": "Pozycja w klasie samochodu o jedno miejsce za graczem w jego klasie."
+      },
+      "session.class_rival.behind.class": {
+        "title": "Rywal w klasie z tyłu: klasa",
+        "description": "Krótka nazwa klasy samochodu o jedno miejsce za graczem w jego klasie."
+      },
+      "session.class_rival.behind.name": {
+        "title": "Rywal w klasie z tyłu: kierowca",
+        "description": "Kierowca o jedno miejsce za graczem w jego klasie, jako inicjał imienia i nazwisko."
+      },
+      "session.class_rival.behind.gap": {
+        "title": "Rywal w klasie z tyłu: odstęp",
+        "description": "Odstęp do samochodu o jedno miejsce za graczem w jego klasie, ze znakiem i 2, 1 lub 0 miejscami po przecinku: w wyścigu na torze, w innych sesjach między najlepszymi okrążeniami."
+      },
+      "session.class_rival.behind.laps": {
+        "title": "Rywal w klasie z tyłu: różnica okrążeń",
+        "description": "Różnica okrążeń do samochodu o jedno miejsce za graczem w jego klasie w wyścigu, na przykład +1L; puste w innych sesjach."
+      },
+      "session.class_rival.behind.last_lap": {
+        "title": "Rywal w klasie z tyłu: ostatnie okrążenie",
+        "description": "Czas ostatniego okrążenia samochodu o jedno miejsce za graczem w jego klasie."
+      },
+      "session.class_rival.behind.best_lap": {
+        "title": "Rywal w klasie z tyłu: najlepsze okrążenie",
+        "description": "Czas najlepszego okrążenia samochodu o jedno miejsce za graczem w jego klasie."
+      },
+      "session.class_rival.behind.last_status": {
+        "title": "Rywal w klasie z tyłu: status ostatniego okrążenia",
+        "description": "1 dla ostatniego okrążenia samochodu o jedno miejsce za graczem w jego klasie, 2, gdy jest ono równe najlepszemu w sesji lub szybsze."
+      },
+      "session.class_rival.behind.best_status": {
+        "title": "Rywal w klasie z tyłu: status najlepszego okrążenia",
+        "description": "1 dla najlepszego okrążenia samochodu o jedno miejsce za graczem w jego klasie, 2, gdy jest ono najlepsze w sesji."
+      },
+      "session.class_rival.behind.class_index": {
+        "title": "Rywal w klasie z tyłu: numer klasy",
+        "description": "Klasa samochodu o jedno miejsce za graczem w jego klasie, od 1 do 4: klasy uszeregowane według najlepszego okrążenia, gdy każda klasa już je ma, a do tego czasu według miejsca czołowego samochodu każdej klasy; puste w sesji z jedną klasą."
+      },
+      "session.standings.table_1": {
+        "title": "Tabela klasyfikacji, wiersz 1",
+        "description": "Wiersz 1 tabeli klasyfikacji, lider klasyfikacji generalnej, jako komórki rozdzielone znakiem |: pozycja, klasa, numer klasy, nazwisko, odstęp (w wyścigu odstęp do samochodu w wierszu powyżej, a w wierszu lidera L i okrążenie; poza wyścigiem strata najlepszego okrążenia do lidera), ostatnie i najlepsze okrążenie jako m:ss.fff, 1 w wierszu gracza, a potem status ostatniego i najlepszego okrążenia: 0 brak, 1 jest czas, 2 nie wolniejsze niż najszybsze dotąd okrążenie sesji (ADR 0050)."
+      },
+      "session.standings.table_2": {
+        "title": "Tabela klasyfikacji, wiersz 2",
+        "description": "Wiersz 2 tabeli klasyfikacji, kolejny samochód w oknie wokół gracza, jako komórki rozdzielone znakiem |: pozycja, klasa, numer klasy, nazwisko, odstęp (w wyścigu odstęp do samochodu w wierszu powyżej, a w wierszu lidera L i okrążenie; poza wyścigiem strata najlepszego okrążenia do lidera), ostatnie i najlepsze okrążenie jako m:ss.fff, 1 w wierszu gracza, a potem status ostatniego i najlepszego okrążenia: 0 brak, 1 jest czas, 2 nie wolniejsze niż najszybsze dotąd okrążenie sesji (ADR 0050)."
+      },
+      "session.standings.table_3": {
+        "title": "Tabela klasyfikacji, wiersz 3",
+        "description": "Wiersz 3 tabeli klasyfikacji, kolejny samochód w oknie wokół gracza, jako komórki rozdzielone znakiem |: pozycja, klasa, numer klasy, nazwisko, odstęp (w wyścigu odstęp do samochodu w wierszu powyżej, a w wierszu lidera L i okrążenie; poza wyścigiem strata najlepszego okrążenia do lidera), ostatnie i najlepsze okrążenie jako m:ss.fff, 1 w wierszu gracza, a potem status ostatniego i najlepszego okrążenia: 0 brak, 1 jest czas, 2 nie wolniejsze niż najszybsze dotąd okrążenie sesji (ADR 0050)."
+      },
+      "session.standings.table_4": {
+        "title": "Tabela klasyfikacji, wiersz 4",
+        "description": "Wiersz 4 tabeli klasyfikacji, kolejny samochód w oknie wokół gracza, jako komórki rozdzielone znakiem |: pozycja, klasa, numer klasy, nazwisko, odstęp (w wyścigu odstęp do samochodu w wierszu powyżej, a w wierszu lidera L i okrążenie; poza wyścigiem strata najlepszego okrążenia do lidera), ostatnie i najlepsze okrążenie jako m:ss.fff, 1 w wierszu gracza, a potem status ostatniego i najlepszego okrążenia: 0 brak, 1 jest czas, 2 nie wolniejsze niż najszybsze dotąd okrążenie sesji (ADR 0050)."
+      },
+      "session.standings.table_5": {
+        "title": "Tabela klasyfikacji, wiersz 5",
+        "description": "Wiersz 5 tabeli klasyfikacji, kolejny samochód w oknie wokół gracza, jako komórki rozdzielone znakiem |: pozycja, klasa, numer klasy, nazwisko, odstęp (w wyścigu odstęp do samochodu w wierszu powyżej, a w wierszu lidera L i okrążenie; poza wyścigiem strata najlepszego okrążenia do lidera), ostatnie i najlepsze okrążenie jako m:ss.fff, 1 w wierszu gracza, a potem status ostatniego i najlepszego okrążenia: 0 brak, 1 jest czas, 2 nie wolniejsze niż najszybsze dotąd okrążenie sesji (ADR 0050)."
+      },
+      "session.standings.table_6": {
+        "title": "Tabela klasyfikacji, wiersz 6",
+        "description": "Wiersz 6 tabeli klasyfikacji, kolejny samochód w oknie wokół gracza, jako komórki rozdzielone znakiem |: pozycja, klasa, numer klasy, nazwisko, odstęp (w wyścigu odstęp do samochodu w wierszu powyżej, a w wierszu lidera L i okrążenie; poza wyścigiem strata najlepszego okrążenia do lidera), ostatnie i najlepsze okrążenie jako m:ss.fff, 1 w wierszu gracza, a potem status ostatniego i najlepszego okrążenia: 0 brak, 1 jest czas, 2 nie wolniejsze niż najszybsze dotąd okrążenie sesji (ADR 0050)."
+      },
+      "session.standings.table_7": {
+        "title": "Tabela klasyfikacji, wiersz 7",
+        "description": "Wiersz 7 tabeli klasyfikacji, kolejny samochód w oknie wokół gracza, jako komórki rozdzielone znakiem |: pozycja, klasa, numer klasy, nazwisko, odstęp (w wyścigu odstęp do samochodu w wierszu powyżej, a w wierszu lidera L i okrążenie; poza wyścigiem strata najlepszego okrążenia do lidera), ostatnie i najlepsze okrążenie jako m:ss.fff, 1 w wierszu gracza, a potem status ostatniego i najlepszego okrążenia: 0 brak, 1 jest czas, 2 nie wolniejsze niż najszybsze dotąd okrążenie sesji (ADR 0050)."
+      },
+      "session.standings.table_8": {
+        "title": "Tabela klasyfikacji, wiersz 8",
+        "description": "Wiersz 8 tabeli klasyfikacji, kolejny samochód w oknie wokół gracza, jako komórki rozdzielone znakiem |: pozycja, klasa, numer klasy, nazwisko, odstęp (w wyścigu odstęp do samochodu w wierszu powyżej, a w wierszu lidera L i okrążenie; poza wyścigiem strata najlepszego okrążenia do lidera), ostatnie i najlepsze okrążenie jako m:ss.fff, 1 w wierszu gracza, a potem status ostatniego i najlepszego okrążenia: 0 brak, 1 jest czas, 2 nie wolniejsze niż najszybsze dotąd okrążenie sesji (ADR 0050)."
+      },
+      "session.standings.table_9": {
+        "title": "Tabela klasyfikacji, wiersz 9",
+        "description": "Wiersz 9 tabeli klasyfikacji, kolejny samochód w oknie wokół gracza, jako komórki rozdzielone znakiem |: pozycja, klasa, numer klasy, nazwisko, odstęp (w wyścigu odstęp do samochodu w wierszu powyżej, a w wierszu lidera L i okrążenie; poza wyścigiem strata najlepszego okrążenia do lidera), ostatnie i najlepsze okrążenie jako m:ss.fff, 1 w wierszu gracza, a potem status ostatniego i najlepszego okrążenia: 0 brak, 1 jest czas, 2 nie wolniejsze niż najszybsze dotąd okrążenie sesji (ADR 0050)."
+      },
+      "session.standings.table_10": {
+        "title": "Tabela klasyfikacji, wiersz 10",
+        "description": "Wiersz 10 tabeli klasyfikacji, kolejny samochód w oknie wokół gracza, jako komórki rozdzielone znakiem |: pozycja, klasa, numer klasy, nazwisko, odstęp (w wyścigu odstęp do samochodu w wierszu powyżej, a w wierszu lidera L i okrążenie; poza wyścigiem strata najlepszego okrążenia do lidera), ostatnie i najlepsze okrążenie jako m:ss.fff, 1 w wierszu gracza, a potem status ostatniego i najlepszego okrążenia: 0 brak, 1 jest czas, 2 nie wolniejsze niż najszybsze dotąd okrążenie sesji (ADR 0050)."
+      },
+      "session.standings.table_11": {
+        "title": "Tabela klasyfikacji, wiersz 11",
+        "description": "Wiersz 11 tabeli klasyfikacji, kolejny samochód w oknie wokół gracza, jako komórki rozdzielone znakiem |: pozycja, klasa, numer klasy, nazwisko, odstęp (w wyścigu odstęp do samochodu w wierszu powyżej, a w wierszu lidera L i okrążenie; poza wyścigiem strata najlepszego okrążenia do lidera), ostatnie i najlepsze okrążenie jako m:ss.fff, 1 w wierszu gracza, a potem status ostatniego i najlepszego okrążenia: 0 brak, 1 jest czas, 2 nie wolniejsze niż najszybsze dotąd okrążenie sesji (ADR 0050); puste, gdy session.standings.fastest_row zawiera okrążenie, aby jego stopka nie zasłaniała żadnego samochodu."
+      },
+      "session.relative.table_1": {
+        "title": "Tabela relative, wiersz 1",
+        "description": "Wiersz 1 tabeli relative wokół gracza na torze (wiersz 6 to gracz, nad nim 5 samochodów z przodu, pod nim 5 z tyłu), z kolumnami tabeli klasyfikacji i odstępem do gracza na torze (ADR 0050)."
+      },
+      "session.relative.table_2": {
+        "title": "Tabela relative, wiersz 2",
+        "description": "Wiersz 2 tabeli relative wokół gracza na torze (wiersz 6 to gracz, nad nim 5 samochodów z przodu, pod nim 5 z tyłu), z kolumnami tabeli klasyfikacji i odstępem do gracza na torze (ADR 0050)."
+      },
+      "session.relative.table_3": {
+        "title": "Tabela relative, wiersz 3",
+        "description": "Wiersz 3 tabeli relative wokół gracza na torze (wiersz 6 to gracz, nad nim 5 samochodów z przodu, pod nim 5 z tyłu), z kolumnami tabeli klasyfikacji i odstępem do gracza na torze (ADR 0050)."
+      },
+      "session.relative.table_4": {
+        "title": "Tabela relative, wiersz 4",
+        "description": "Wiersz 4 tabeli relative wokół gracza na torze (wiersz 6 to gracz, nad nim 5 samochodów z przodu, pod nim 5 z tyłu), z kolumnami tabeli klasyfikacji i odstępem do gracza na torze (ADR 0050)."
+      },
+      "session.relative.table_5": {
+        "title": "Tabela relative, wiersz 5",
+        "description": "Wiersz 5 tabeli relative wokół gracza na torze (wiersz 6 to gracz, nad nim 5 samochodów z przodu, pod nim 5 z tyłu), z kolumnami tabeli klasyfikacji i odstępem do gracza na torze (ADR 0050)."
+      },
+      "session.relative.table_6": {
+        "title": "Tabela relative, wiersz 6",
+        "description": "Wiersz 6 tabeli relative wokół gracza na torze (wiersz 6 to gracz, nad nim 5 samochodów z przodu, pod nim 5 z tyłu), z kolumnami tabeli klasyfikacji i odstępem do gracza na torze (ADR 0050)."
+      },
+      "session.relative.table_7": {
+        "title": "Tabela relative, wiersz 7",
+        "description": "Wiersz 7 tabeli relative wokół gracza na torze (wiersz 6 to gracz, nad nim 5 samochodów z przodu, pod nim 5 z tyłu), z kolumnami tabeli klasyfikacji i odstępem do gracza na torze (ADR 0050)."
+      },
+      "session.relative.table_8": {
+        "title": "Tabela relative, wiersz 8",
+        "description": "Wiersz 8 tabeli relative wokół gracza na torze (wiersz 6 to gracz, nad nim 5 samochodów z przodu, pod nim 5 z tyłu), z kolumnami tabeli klasyfikacji i odstępem do gracza na torze (ADR 0050)."
+      },
+      "session.relative.table_9": {
+        "title": "Tabela relative, wiersz 9",
+        "description": "Wiersz 9 tabeli relative wokół gracza na torze (wiersz 6 to gracz, nad nim 5 samochodów z przodu, pod nim 5 z tyłu), z kolumnami tabeli klasyfikacji i odstępem do gracza na torze (ADR 0050)."
+      },
+      "session.relative.table_10": {
+        "title": "Tabela relative, wiersz 10",
+        "description": "Wiersz 10 tabeli relative wokół gracza na torze (wiersz 6 to gracz, nad nim 5 samochodów z przodu, pod nim 5 z tyłu), z kolumnami tabeli klasyfikacji i odstępem do gracza na torze (ADR 0050)."
+      },
+      "session.relative.table_11": {
+        "title": "Tabela relative, wiersz 11",
+        "description": "Wiersz 11 tabeli relative wokół gracza na torze (wiersz 6 to gracz, nad nim 5 samochodów z przodu, pod nim 5 z tyłu), z kolumnami tabeli klasyfikacji i odstępem do gracza na torze (ADR 0050); puste, gdy session.standings.fastest_row zawiera okrążenie, aby jego stopka nie zasłaniała żadnego samochodu."
+      },
+      "session.standings.fastest_row": {
+        "title": "Najszybsze okrążenie: pełny wiersz",
+        "description": "Najszybsze okrążenie sesji (a gdy jedzie kilka klas, najszybsze w klasie gracza) jako jeden wiersz z kolumnami rozdzielonymi znakiem |: label, position, name, time; odczytywane przez pochodne pola session.standings.fastest.* (ADR 0049)."
+      },
+      "session.standings.fastest.label": {
+        "title": "Najszybsze okrążenie: etykieta",
+        "description": "FASTEST LAP albo FASTEST IN CLASS, gdy jedzie kilka klas."
+      },
+      "session.standings.fastest.position": {
+        "title": "Najszybsze okrążenie: pozycja",
+        "description": "Pozycja samochodu z najszybszym okrążeniem, na przykład P3."
+      },
+      "session.standings.fastest.name": {
+        "title": "Najszybsze okrążenie: kierowca",
+        "description": "Nazwisko kierowcy z najszybszym okrążeniem."
+      },
+      "session.standings.fastest.time": {
+        "title": "Najszybsze okrążenie: czas",
+        "description": "Czas najszybszego okrążenia jako m:ss.fff."
+      },
+      "units.speed": {
+        "title": "Jednostka prędkości",
+        "description": "Jednostka prędkości pokazywana w SimHub: 0 km/h, 1 mph, 2 węzły."
+      },
+      "units.pressure": {
+        "title": "Jednostka ciśnienia",
+        "description": "Jednostka ciśnienia pokazywana w SimHub: 0 kPa, 1 bar, 2 psi."
+      },
+      "units.temperature": {
+        "title": "Jednostka temperatury",
+        "description": "Jednostka temperatury pokazywana w SimHub: 0 °C, 1 °F, 2 K."
+      },
+      "units.volume": {
+        "title": "Jednostka objętości paliwa",
+        "description": "Jednostka objętości paliwa pokazywana w SimHub: 0 litry, 1 galony."
+      },
+      "session.flag.primary": {
+        "title": "Kod głównej flagi",
+        "description": "Flaga, którą SimHub teraz wskazuje, jako kod, 0, gdy nie ma żadnej."
+      },
+      "session.kind": {
+        "title": "Rodzaj sesji",
+        "description": "Rodzaj sesji: 0 nieznany, 1 trening, 2 kwalifikacje, 3 wyścig, 4 rozgrzewka."
+      },
+      "session.game": {
+        "title": "Gra",
+        "description": "Uruchomiona gra: 0 inna gra, 1 ACC, 2 iRacing, 3 LMU, 4 AC, 5 AC EVO; puste, gdy nie ma gry."
+      },
+      "tyre.{wheel}.pressure": {
+        "title": "Ciśnienie opony · {wheel_label}",
+        "description": "Ciśnienie opony {wheel_label}, puste, gdy gra go nie podaje."
+      },
+      "tyre.{wheel}.temperature": {
+        "title": "Temperatura opony · {wheel_label}",
+        "description": "Średnia temperatura opony {wheel_label}; w LMU średnia warstwy wewnętrznej."
+      },
+      "tyre.{wheel}.temperature_inner": {
+        "title": "Temperatura opony, strona wewnętrzna · {wheel_label}",
+        "description": "Temperatura strony wewnętrznej opony {wheel_label}."
+      },
+      "tyre.{wheel}.temperature_middle": {
+        "title": "Temperatura opony, środek · {wheel_label}",
+        "description": "Temperatura środka opony {wheel_label}."
+      },
+      "tyre.{wheel}.temperature_outer": {
+        "title": "Temperatura opony, strona zewnętrzna · {wheel_label}",
+        "description": "Temperatura strony zewnętrznej opony {wheel_label}."
+      },
+      "tyre.{wheel}.temperature_surface": {
+        "title": "Temperatura opony, powierzchnia · {wheel_label}",
+        "description": "Średnia temperatura powierzchni na całej szerokości bieżnika opony {wheel_label}."
+      },
+      "tyre.{wheel}.carcass_temperature": {
+        "title": "Temperatura karkasu opony · {wheel_label}",
+        "description": "Temperatura karkasu opony {wheel_label}."
+      },
+      "tyre.{wheel}.wear": {
+        "title": "Zużycie opony · {wheel_label}",
+        "description": "Zużycie opony {wheel_label}, puste, gdy gra go nie podaje."
+      },
+      "tyre.{wheel}.detached": {
+        "title": "Koło oderwane · {wheel_label}",
+        "description": "Czy doszło do oderwania {wheel_label}."
+      },
+      "tyre.{wheel}.punctured": {
+        "title": "Przebicie opony · {wheel_label}",
+        "description": "Czy opona {wheel_label} jest przebita."
+      },
+      "tyre.{wheel}.slip": {
+        "title": "Poślizg koła · {wheel_label}",
+        "description": "Poślizg {wheel_label}."
+      },
+      "tyre.{wheel}.load": {
+        "title": "Obciążenie opony · {wheel_label}",
+        "description": "Pionowe obciążenie opony {wheel_label}."
+      },
+      "tyre.{wheel}.rotation_speed": {
+        "title": "Prędkość obrotowa koła · {wheel_label}",
+        "description": "Prędkość obrotowa {wheel_label}."
+      },
+      "brake.{wheel}.temperature": {
+        "title": "Temperatura hamulca · {wheel_label}",
+        "description": "Temperatura hamulca {wheel_label}, puste, gdy gra jej nie podaje."
+      },
+      "brake.{wheel}.temperature_grade": {
+        "title": "Ocena temperatury hamulca · {wheel_label}",
+        "description": "Temperatura hamulca {wheel_label} względem okna roboczego przednich lub tylnych hamulców we wtyczce, takiego samego dla każdej gry (od 300 do 600 °C, jeśli go nie zmieniono): 0,5 na dolnej granicy, 1 w środku, 1,5 na górnej granicy, liniowo i w zakresie od 0 do 2; 3 to wartość podtrzymana z Lovely Plugin; puste, gdy nie ma odczytu."
+      },
+      "brake.{wheel}.pressure": {
+        "title": "Ciśnienie w hamulcu · {wheel_label}",
+        "description": "Ciśnienie w hamulcu {wheel_label}."
+      },
+      "suspension.{wheel}.travel": {
+        "title": "Ugięcie zawieszenia · {wheel_label}",
+        "description": "Ugięcie zawieszenia {wheel_label}."
+      },
+      "suspension.{wheel}.velocity": {
+        "title": "Prędkość zawieszenia · {wheel_label}",
+        "description": "Prędkość ruchu zawieszenia {wheel_label}."
+      },
+      "suspension.{wheel}.damage": {
+        "title": "Uszkodzenie zawieszenia · {wheel_label}",
+        "description": "Uszkodzenie zawieszenia {wheel_label}."
+      },
+      "tyre.{wheel}.pressure_average": {
+        "title": "Ciśnienie opony, średnie · {wheel_label}",
+        "description": "Ciśnienie opony {wheel_label}, średnia z ostatnich okrążeń na torze, z próbkami co trzy sekundy poza aleją serwisową."
+      },
+      "tyre.{wheel}.temperature_average": {
+        "title": "Temperatura opony, średnia · {wheel_label}",
+        "description": "Temperatura opony {wheel_label}, średnia z ostatnich okrążeń na torze, z próbkami co trzy sekundy poza aleją serwisową."
+      },
+      "brake.{wheel}.temperature_average": {
+        "title": "Temperatura hamulca, średnia · {wheel_label}",
+        "description": "Temperatura hamulca {wheel_label}, średnia z ostatnich okrążeń na torze, z próbkami co trzy sekundy poza aleją serwisową."
+      },
+      "tyre.{wheel}.temperature_working": {
+        "title": "Temperatura robocza opony · {wheel_label}",
+        "description": "Temperatura robocza opony {wheel_label}: środek bieżnika, jeśli gra go podaje, a jeśli nie, temperatura podawana dla całej opony, na przykład rdzenia w ACC."
+      },
+      "tyre.{wheel}.temperature_grade": {
+        "title": "Ocena temperatury opony · {wheel_label}",
+        "description": "Temperatura opony {wheel_label} względem okna roboczego opon we wtyczce, takiego samego dla każdej gry (od 70 do 100 °C, jeśli go nie zmieniono; dla opon deszczowych w ACC okno deszczowe, od 40 do 70 °C): 0,5 na dolnej granicy, 1 w środku, 1,5 na górnej granicy, liniowo i w zakresie od 0 do 2; 3 to wartość podtrzymana z Lovely Plugin; puste, gdy nie ma odczytu."
+      },
+      "brake.{wheel}.pad_life": {
+        "title": "Żywotność klocka hamulcowego · {wheel_label}",
+        "description": "Pozostała żywotność klocka hamulcowego {wheel_label}: 100 nowy, 0 całkowicie zużyty."
+      },
+      "brake.{wheel}.disc_life": {
+        "title": "Żywotność tarczy hamulcowej · {wheel_label}",
+        "description": "Pozostała żywotność tarczy hamulcowej {wheel_label}: 100 nowa, 0 całkowicie zużyta."
+      },
+      "tyre.{wheel}.slip_state": {
+        "title": "Blokowanie lub buksowanie · {wheel_label}",
+        "description": "Czy dochodzi do blokowania lub buksowania {wheel_label}: 0 ani jedno, ani drugie, 1 blokowanie (koło obraca się o ponad 20% wolniej, niż jedzie samochód), 2 buksowanie (o ponad 20% szybciej), według współczynnika poślizgu z gry, a w LMU według prędkości kół; 0 poniżej 10 km/h, puste, gdy gra nie podaje żadnej z tych danych."
+      },
+      "tyre.{wheel}.pressure_state": {
+        "title": "Stan ciśnienia opony · {wheel_label}",
+        "description": "Jak odczytywać ciśnienie opony {wheel_label}: 0 na żywo, 1 blokowanie przy hamowaniu, 2 buksowanie przy dodawaniu gazu, 3 wartość podtrzymana z Lovely Plugin; blokowanie i buksowanie według pola stanu poślizgu tego koła."
+      }
+    }
   }
 }

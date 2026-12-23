@@ -38,6 +38,7 @@ With this firmware a display board refuses a damaged font file. Configurator 0.6
 **Changed**
 
 - **SimHub plugin.** The Status, Settings, Buttons and About tabs are drawn: the way of the data from the game to each board, a car with its temperature windows, and each button with its action.
+- **Configurator.** Names and descriptions of telemetry fields are in the language of the interface; the search finds both languages.
 - **Configurator.** Widget, slot page, screen and lamp rules show comparisons in words, such as "at or above".
 - **Configurator.** New, duplicated and pasted widgets, and widgets moved to a layer, appear on top of the others.
 - **Configurator.** Electron is updated with security fixes.

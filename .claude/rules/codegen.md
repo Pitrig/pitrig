@@ -109,7 +109,11 @@ banner.
   object of CLDR categories selected by `Intl.PluralRules`, exactly the ones
   `PLURAL_CATEGORIES` in `catalog.py` lists for its locale; placeholders are
   `{name}`, and `$note` is data for the translator (a plain message carries it
-  as `{"$text", "$note"}`). A locale lacking a key of `en.json` fails the run. Keys under `simhub.` skip those tables and become the
+  as `{"$text", "$note"}`). A locale lacking a key of `en.json` fails the run.
+  The other locales also hold a `telemetry_catalog` section, whose English is
+  `telemetry/telemetry_catalog.json`; it reaches only the locale catalogs, and a
+  missing, outdated or left-over text there fails `tools/check_translations.py`,
+  not the run. Keys under `simhub.` skip those tables and become the
   plugin's `simhub/plugin/Pitrig.SimHub/Generated/UiStrings.g.cs`; keys under `report.` (the problem
   report form, ADR 0053) go to both; neither may be plural (ADR 0031).
 - `control_protocol` — `configuration/control_protocol.json` (the `@PR:` and

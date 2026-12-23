@@ -3,6 +3,7 @@ import { deviceFloat } from '@shared/contract-number'
 import type { LayerDrive } from '@shared/led-compose'
 import { LED_EFFECT_READS_VALUE } from '@shared/led-render'
 import { TELEMETRY_CATALOG } from '@shared/telemetry-catalog'
+import { telemetryDescription } from '@shared/telemetry-text'
 import { labelText } from '@shared/value-labels'
 import { useDraftStore } from '@/features/device/draft/draft-store'
 import { layerName } from '../layers/layer-name'
@@ -72,7 +73,7 @@ function controlOf(binding: string, usage: Usage): SimulatorControl | undefined 
   const base = {
     binding,
     label: labelOf(usage.names),
-    title: `${binding} — ${entry.description}`,
+    title: `${binding} — ${telemetryDescription(entry)}`,
     unit: entry.unit
   }
   if (binding === GEAR_BINDING) {

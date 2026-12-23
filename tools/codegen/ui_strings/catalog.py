@@ -6,6 +6,7 @@ from typing import Any
 
 from . import BASE_LOCALE, SOURCE
 from .errors import fail
+from .telemetry import SECTION, translated_telemetry
 
 PLURAL_FORMS = ("zero", "one", "two", "few", "many", "other")
 PLURAL_CATEGORIES = {
@@ -134,10 +135,17 @@ def walk(node: dict[str, Any], prefix: str, into: dict[str, Message]) -> None:
 
 def load_messages(locale: str) -> dict[str, Message]:
     messages: dict[str, Message] = {}
-    walk(load_locale(locale), "", messages)
+    document = load_locale(locale)
+    if document.pop(SECTION, None) is not None and locale == BASE_LOCALE:
+        fail(f"{SECTION} takes its English from the telemetry catalog, not from {BASE_LOCALE}.json")
+    walk(document, "", messages)
     if not messages:
         fail(f"{locale_path(locale).name} holds no messages")
     return messages
+
+
+def load_telemetry(locale: str) -> dict[str, str]:
+    return translated_telemetry(locale, load_locale(locale).get(SECTION, {}))
 
 
 def check_parity(base: dict[str, Message], locale: str, other: dict[str, Message]) -> None:

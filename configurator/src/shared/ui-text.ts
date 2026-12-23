@@ -38,6 +38,10 @@ function templateOf(key: string, values: UiStringArguments | undefined): string 
   return translated ?? lookup(EN_UI_STRINGS, ENGLISH_PLURALS, key, count) ?? key
 }
 
+export function translationOf(key: string): string | undefined {
+  return CATALOG[key]
+}
+
 export function joinList(entries: readonly string[], type: Intl.ListFormatType = 'conjunction'): string {
   return new Intl.ListFormat(UI_LANGUAGE, { type }).format(entries)
 }
