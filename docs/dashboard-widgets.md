@@ -711,10 +711,12 @@ one a rule paints, and the inset area shows whatever is behind the widget.
 default, gives the background and a bar's value fill the box radius less
 whatever they sit inside, which is what a filled widget has always drawn — and
 what makes a half-filled bar round off its leading edge in the middle of the
-track. `square` leaves them square and clips the widget to its own outline
-instead, so the fill runs straight where it stops and still follows the rounding
-where it meets the ends of the box. Only the corners are clipped, and only while
-the radius is non-zero, so a square box pays nothing for the property. With
+track. `square` leaves them square and clips what sits inside the widget to its
+outline instead, so the fill runs straight where it stops and still follows the
+rounding where it meets the ends of the box. Text and an indicator's lamps are
+clipped only with a `background_inset_px`; without one they can reach over the
+rounded corners. Only the corners are clipped, and only while the radius is
+non-zero, so a square box pays nothing for the property. With
 `square` a container also clips the widgets inside it to that outline, whatever
 `clip_children` says, and draws its border over them.
 

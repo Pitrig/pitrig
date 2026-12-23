@@ -1,9 +1,10 @@
+import { useId } from 'react'
 import { cssColor } from '@shared/color-alpha'
 import { arrayOf } from '@shared/configuration-access'
 import { type TableColumn, type TableWidgetConfiguration } from '@shared/configuration-schema'
 import { previewFontFamily } from '@/features/font-library/font-face-store'
 import { completePlacement } from '../../dashboard-editor'
-import { type Placement } from '../canvas-geometry'
+import { type Placement, markupId } from '../canvas-geometry'
 import { WidgetFrameShape } from './frame-shape'
 import { cornerReserve } from '@shared/widget-box'
 import { contentArea, paintedColor } from '../preview-geometry-paint'
@@ -57,6 +58,7 @@ function stateColor(column: TableColumn, cells: string[]): string | undefined {
 }
 
 export function TablePreview({ configuration, values, style }: { configuration: TableWidgetConfiguration; values: PreviewValues; style: PreviewStyle }): React.JSX.Element | null {
+  const clipId = markupId(useId())
   const placement = completePlacement(configuration.placement)
   if (!placement) return null
   const inner = innerBox(placement, configuration)
@@ -65,34 +67,39 @@ export function TablePreview({ configuration, values, style }: { configuration: 
   const columns = arrayOf(configuration.columns)
   return (
     <WidgetFrameShape placement={placement} configuration={configuration} style={style}>
-      {arrayOf(configuration.rows).map((row, index) => {
-        const text = rowText(values, row.binding, index)
-        if (!text) return null
-        const cells = text.split(SEPARATOR)
-        const top = inner.y + index * pitch
-        const player = (configuration.player_cell ?? 0) > 0 && cells[(configuration.player_cell ?? 0) - 1] === '1'
-        const background = player ? paintedColor(configuration.player_row_color) ?? paintedColor(configuration.row_color) : paintedColor(configuration.row_color)
-        const byClass = classColor(configuration, cells)
-        return (
-          <g key={index}>
-            {background ? <rect x={inner.x} y={top} width={inner.width} height={height} fill={background} /> : null}
-            {columns.map((column, columnIndex) => {
-              const left = inner.x + (column.x_px ?? 0)
-              const width = column.width_px ?? 40
-              const place = anchor(column.alignment)
-              const color = stateColor(column, cells) ?? (player && !column.class_fill ? paintedColor(configuration.player_text_color) : undefined) ?? cssColor(column.color ?? '#FFFFFF')
-              return (
-                <g key={columnIndex}>
-                  {column.class_fill && byClass ? <rect x={left} y={top} width={width} height={height} rx={FILL_RADIUS} fill={byClass} /> : null}
-                  <text className="whitespace-pre" x={place.x(left, width)} y={top + height / 2} textAnchor={place.anchor} dominantBaseline="central" fill={color} fontFamily={column.font?.family ? previewFontFamily(column.font.family) : undefined} fontSize={column.font?.size_px ?? DEFAULT_FONT_SIZE}>
-                    {cells[(column.cell ?? 1) - 1] ?? ''}
-                  </text>
-                </g>
-              )
-            })}
-          </g>
-        )
-      })}
+      <clipPath id={clipId}>
+        <rect {...inner} />
+      </clipPath>
+      <g clipPath={`url(#${clipId})`}>
+        {arrayOf(configuration.rows).map((row, index) => {
+          const text = rowText(values, row.binding, index)
+          if (!text) return null
+          const cells = text.split(SEPARATOR)
+          const top = inner.y + index * pitch
+          const player = (configuration.player_cell ?? 0) > 0 && cells[(configuration.player_cell ?? 0) - 1] === '1'
+          const background = player ? paintedColor(configuration.player_row_color) ?? paintedColor(configuration.row_color) : paintedColor(configuration.row_color)
+          const byClass = classColor(configuration, cells)
+          return (
+            <g key={index}>
+              {background ? <rect x={inner.x} y={top} width={inner.width} height={height} fill={background} /> : null}
+              {columns.map((column, columnIndex) => {
+                const left = inner.x + (column.x_px ?? 0)
+                const width = column.width_px ?? 40
+                const place = anchor(column.alignment)
+                const color = stateColor(column, cells) ?? (player && !column.class_fill ? paintedColor(configuration.player_text_color) : undefined) ?? cssColor(column.color ?? '#FFFFFF')
+                return (
+                  <g key={columnIndex}>
+                    {column.class_fill && byClass ? <rect x={left} y={top} width={width} height={height} rx={FILL_RADIUS} fill={byClass} /> : null}
+                    <text className="whitespace-pre" x={place.x(left, width)} y={top + height / 2} textAnchor={place.anchor} dominantBaseline="central" fill={color} fontFamily={column.font?.family ? previewFontFamily(column.font.family) : undefined} fontSize={column.font?.size_px ?? DEFAULT_FONT_SIZE}>
+                      {cells[(column.cell ?? 1) - 1] ?? ''}
+                    </text>
+                  </g>
+                )
+              })}
+            </g>
+          )
+        })}
+      </g>
     </WidgetFrameShape>
   )
 }
