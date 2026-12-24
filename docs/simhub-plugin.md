@@ -68,8 +68,8 @@ has waited two seconds. A port behind a USB-UART bridge stays open when its boar
 restarts, so bytes that are not a reply, such as a crash report or the start log
 at another baud rate, make the plugin ask `@PR:INFO` once the documents are read,
 until a whole answer comes: at most once a second, and five seconds apart after a
-whole answer. It never asks a drawing board on a timer, because the answer walks
-the external heap with interrupts off
+whole answer. It never asks a drawing board on a timer, because firmware 0.6.5
+walks the external heap with interrupts off for every answer
 ([runtime performance](runtime-performance.md#measurements)). A board that came up
 in safe mode is shown so and gets no telemetry until it answers without it; it
 draws nothing, so it is asked every five seconds. A question that is refused, cut

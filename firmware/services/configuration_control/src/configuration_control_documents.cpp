@@ -37,6 +37,7 @@ void ConfigurationControl::handle_apply(const std::span<const std::uint8_t> argu
     return;
   }
   const ValidationFailure failure = apply_handler_(document, payload, apply_context_);
+  heap_walk_.reset();
   if (!failure.ok()) {
     (void)send_error(failure);
     return;

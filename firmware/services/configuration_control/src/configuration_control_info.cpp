@@ -1,3 +1,5 @@
+#include <algorithm>
+#include <bit>
 #include <cstddef>
 #include <cstdint>
 #include <cstdio>
@@ -14,9 +16,17 @@
 namespace pitrig::configuration {
 namespace {
 
+constexpr std::size_t kAllocatorStepsPerDoubling = 32;
+
 std::uint32_t boot_identity() {
   static const std::uint32_t identity = esp_random();
   return identity;
+}
+
+std::size_t largest_request(const std::size_t block) {
+  const std::size_t step =
+      std::max<std::size_t>(std::bit_floor(block) / kAllocatorStepsPerDoubling, 1);
+  return block - block % step;
 }
 
 }
@@ -69,18 +79,30 @@ int ConfigurationControl::append_boot_fields(const int written, const bool safe_
   const bool composed =
       composed_ != nullptr && (xEventGroupGetBits(composed_) & kComposedBit) != 0;
   const bool settled = composed && !safe_mode && heap_caps_get_total_size(MALLOC_CAP_SPIRAM) > 0;
+  const std::size_t free_bytes = heap_caps_get_free_size(MALLOC_CAP_SPIRAM);
   const int field =
       settled
           ? std::snprintf(
                 out, room,
                 ",psram_free=%lu,psram_largest=%lu,font_memory=%lu,image_memory=%lu,boot=%08lx",
-                static_cast<unsigned long>(heap_caps_get_free_size(MALLOC_CAP_SPIRAM)),
-                static_cast<unsigned long>(heap_caps_get_largest_free_block(MALLOC_CAP_SPIRAM)),
+                static_cast<unsigned long>(free_bytes),
+                static_cast<unsigned long>(largest_external_block(free_bytes)),
                 static_cast<unsigned long>(font_memory_.load(std::memory_order_relaxed)),
                 static_cast<unsigned long>(image_memory_.load(std::memory_order_relaxed)),
                 static_cast<unsigned long>(boot_identity()))
           : std::snprintf(out, room, ",boot=%08lx", static_cast<unsigned long>(boot_identity()));
   return field > 0 && static_cast<std::size_t>(field) < room ? written + field : 0;
+}
+
+std::size_t ConfigurationControl::largest_external_block(const std::size_t free_bytes) {
+  if (!heap_walk_.has_value()) {
+    heap_walk_ = HeapWalk{.free_bytes = free_bytes,
+                          .largest_block = heap_caps_get_largest_free_block(MALLOC_CAP_SPIRAM)};
+  }
+  const std::size_t taken_since =
+      heap_walk_->free_bytes - std::min(free_bytes, heap_walk_->free_bytes);
+  return largest_request(heap_walk_->largest_block -
+                         std::min(taken_since, heap_walk_->largest_block));
 }
 
 }

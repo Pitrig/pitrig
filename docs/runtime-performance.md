@@ -118,6 +118,8 @@ finding one walks the whole heap.
   rest of it with interrupts off. `heap_caps_get_free_size` and
   `heap_caps_get_minimum_free_size` read counters and stay per-poll; nothing else
   reaching `heap_caps_get_info` may go on a periodic path while the display runs.
+  `@PR:INFO`, which the configurator asks every five seconds, therefore walks
+  PSRAM only once after a start and once after each `@PR:APPLY`.
 - **PSRAM:** current free SPIRAM heap, or zero when SPIRAM is unavailable.
 - **Uptime**, and the transport counters **Link** (bytes and reads per second),
   **Queue**, **Overflow**, **Gap**/**Handler** (worst read gap and handler time

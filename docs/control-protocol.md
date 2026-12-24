@@ -50,7 +50,11 @@ Fields:
   is composed, outside safe mode and on a board with external RAM, so it counts
   what the running dashboard, its fonts and its images hold;
 - `psram_largest` is the largest free block of external RAM in bytes, sent with
-  `psram_free`: an image buffer that must grow on `@PR:APPLY` is one allocation;
+  `psram_free`: an image buffer that must grow on `@PR:APPLY` is one allocation.
+  Finding it walks the whole heap, so the board does that only for the first
+  `@PR:INFO` after a start or an `@PR:APPLY`; until the next one it sends that
+  figure less what `psram_free` has lost since, rounded down as the allocator
+  rounds. Firmware 0.6.5 walks for every `@PR:INFO`;
 - `font_memory` and `image_memory` are the bytes the board's font and image
   buffers hold, sent with `psram_free`: `0` when it has none or could not
   allocate one, and the image buffer never shrinks until a restart;

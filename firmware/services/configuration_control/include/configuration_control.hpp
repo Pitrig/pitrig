@@ -4,6 +4,7 @@
 #include <atomic>
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <span>
 #include <string_view>
 
@@ -56,6 +57,11 @@ class ConfigurationControl {
     ready,
   };
 
+  struct HeapWalk {
+    std::size_t free_bytes{};
+    std::size_t largest_block{};
+  };
+
   static constexpr std::size_t kTaskStackSize = 7680;
   static constexpr UBaseType_t kTaskPriority = 4;
   static constexpr EventBits_t kComposedBit = 1U << 0U;
@@ -70,6 +76,7 @@ class ConfigurationControl {
   void answer_while_busy(std::span<const std::uint8_t> line, transport::ITransport& reply);
   void send_info();
   [[nodiscard]] int append_boot_fields(int written, bool safe_mode);
+  [[nodiscard]] std::size_t largest_external_block(std::size_t free_bytes);
   void send_diagnostics();
   void handle_get(std::span<const std::uint8_t> argument);
   void handle_stored(std::span<const std::uint8_t> argument);
@@ -116,6 +123,7 @@ class ConfigurationControl {
   std::atomic<std::uint16_t> requested_brightness_{kNoBrightness};
   std::atomic<std::size_t> font_memory_{};
   std::atomic<std::size_t> image_memory_{};
+  std::optional<HeapWalk> heap_walk_{};
 };
 
 }
