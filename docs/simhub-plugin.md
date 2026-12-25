@@ -152,10 +152,11 @@ A field with no single property is computed in `Telemetry/Computed.cs` and the
 classes in the folders beside it, named by the mapping's `computed` key: the gaps come from
 SimHub's leaderboard, and so do the class position, the class position of the
 player's row, and the places gained, that row's starting position less its
-current one. The class position, the places gained in class and the last pit stop
-keep their last value once the game closes, until a new session, because the idle
-screens of the bundled templates show them. Outside a race the gaps are best-lap
-differences, because SimHub's race gaps mean nothing in practice. The standings fields read the same
+current one. The class position, the places gained in class, the last pit stop and
+the status of the last and the best lap keep their last value once the game closes,
+until a new session, because the idle screens of the bundled templates show them.
+Outside a race the gaps are best-lap differences, because SimHub's race gaps mean
+nothing in practice. The standings fields read the same
 leaderboard, overall and within the player's class: the leader, the car one place
 ahead (empty when that is the leader) and the one behind, each with its position,
 surname in capitals, car and class, a class ranked by its fastest best lap once every class has one, before that by its leading car's place, and

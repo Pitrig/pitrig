@@ -142,7 +142,6 @@ namespace Pitrig.SimHub
             SectorBests.Update(this);
             Hits.Update(this);
             Penalties.Update(this);
-            Result.Update(this);
             var inPit = Status.IsInPitLane > 0 || Status.IsInPit > 0;
             Laps.TrackCleanLap(Status, inPit, Validity.LastLapInvalid);
             PitStops.Update(Status.IsInPitLane > 0, paused, now);
@@ -150,6 +149,7 @@ namespace Pitrig.SimHub
             Energy.Update(this, lapCompleted, inPit);
             Sectors.Update(Status.CurrentSectorIndex, TimingComputations.LiveDeltaSeconds(this),
                 Computed.Seconds(Status.BestLapTime));
+            Result.Update(this);
         }
 
         private void TrackRace(bool newSession)

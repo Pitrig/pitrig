@@ -24,7 +24,7 @@ a release says when either applies.
 
 ## Unreleased
 
-With this firmware a display board refuses a damaged font file. Configurator 0.6.5 and older do not name the font, and the board then has no fonts until a good set is saved; this configurator names it. The new notice about newer firmware on a board's screen needs this firmware, so it first appears with the next release. Once the game closes, the idle screens of the Endurance and Race templates show the class place only with this SimHub plugin, not with an older one.
+With this firmware a display board refuses a damaged font file. Configurator 0.6.5 and older do not name the font, and the board then has no fonts until a good set is saved; this configurator names it. The new notice about newer firmware on a board's screen needs this firmware, so it first appears with the next release. Once the game closes, the idle screens of the Endurance and Race templates show the class place only with this SimHub plugin, not with an older one. The same goes for the lap colours on the idle screens of the Endurance, Race, Rally and T-Display lap timer templates.
 
 **Added**
 
@@ -40,7 +40,7 @@ With this firmware a display board refuses a damaged font file. Configurator 0.6
 
 - **SimHub plugin.** The Buttons tab is now Board controls and says where its actions are set.
 - **SimHub plugin.** The Status, Settings, Board controls and About tabs are drawn: the way of the data from the game to each board, a car with its temperature windows, and each button with its action.
-- **SimHub plugin.** The class place, the places gained in class and the last pit stop stay after the game closes, until a new session.
+- **SimHub plugin.** The class place, the places gained in class, the last pit stop and the colours of the last and best lap stay after the game closes, until a new session.
 - **Configurator.** Names and descriptions of telemetry fields are in the language of the interface; the search finds both languages.
 - **Configurator.** Widget, slot page, screen and lamp rules show comparisons in words, such as "at or above".
 - **Configurator.** New, duplicated and pasted widgets, and widgets moved to a layer, appear on top of the others.

@@ -114,9 +114,9 @@ namespace Pitrig.SimHub
                 case FieldComputation.DeltaStatus:
                     return TimingComputations.DeltaStatus(state);
                 case FieldComputation.LastLapStatus:
-                    return TimingComputations.LastLapStatus(state);
+                    return state.Result.LastLapStatus(state);
                 case FieldComputation.BestLapStatus:
-                    return TimingComputations.BestLapStatus(state);
+                    return state.Result.BestLapStatus(state);
                 case FieldComputation.EstimateBasis:
                     return LapEstimates.Basis(state);
                 case FieldComputation.EstimateDisplay:
