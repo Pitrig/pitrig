@@ -16,6 +16,33 @@ export function derivedEntryOf(name: string): TelemetryCatalogEntry | undefined 
   return entry?.derived ? entry : undefined
 }
 
+function withBit(bits: string, bit: number, text: string): string {
+  return String(Number(bits) | (text === '1' ? 2 ** (bit - 1) : 0))
+}
+
+function withColumn(row: string, column: number, text: string): string {
+  const columns = row.split(SEPARATOR)
+  while (columns.length <= column) columns.push('')
+  columns[column] = text
+  return columns.join(SEPARATOR)
+}
+
+export function sourceTexts(texts: ReadonlyMap<string, string>): Map<string, string> {
+  const sources = new Map<string, string>()
+  for (const [name, text] of texts) {
+    const rule = derivedEntryOf(name)?.derived
+    if (!rule) continue
+    const before = sources.get(rule.from) ?? texts.get(rule.from) ?? ''
+    sources.set(
+      rule.from,
+      rule.bit === undefined
+        ? withColumn(before, rule.column ?? 0, text)
+        : withBit(before, rule.bit, text)
+    )
+  }
+  return sources
+}
+
 function sourceText(source: TelemetryValue): string {
   if (source.text !== undefined) return source.text
   return source.number === undefined ? '' : String(source.number)

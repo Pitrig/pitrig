@@ -1,8 +1,14 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
 
 import { TELEMETRY_CATALOG } from '@shared/telemetry-catalog'
+import { sourceNameOf, sourceTexts } from '@shared/telemetry-derived'
 import { telemetryBridge } from '@/features/telemetry/bridge-store'
-import { gearText, simulatedValue, type SimulatorControl } from './simulator-controls'
+import {
+  GEAR_BINDING,
+  gearText,
+  simulatedValues,
+  type SimulatorControl
+} from './simulator-controls'
 import { useSimulatorStore } from './simulator-store'
 
 const SEND_MS = 50
@@ -12,12 +18,21 @@ function entryOf(binding: string): (typeof TELEMETRY_CATALOG)[number] | undefine
   return TELEMETRY_CATALOG.find(({ name }) => name === binding)
 }
 
-function textOf(control: SimulatorControl, value: number): string {
-  if (control.kind === 'toggle') return value >= 1 ? '1' : '0'
-  if (control.kind === 'gear') return gearText(value)
-  const type = entryOf(control.binding)?.type
+function textOf(binding: string, value: number): string {
+  if (binding === GEAR_BINDING) return gearText(value)
+  const type = entryOf(binding)?.type
+  if (type === 'boolean') return value >= 1 ? '1' : '0'
   if (type === 'uint32' || type === 'int32') return String(Math.round(value))
   return String(Number(value.toFixed(DECIMALS)))
+}
+
+function payloadOf(texts: Iterable<readonly [string, string]>): string {
+  return [...texts]
+    .flatMap(([binding, text]) => {
+      const wire = entryOf(binding)?.wireId
+      return wire ? [`${wire};${text}\n`] : []
+    })
+    .join('')
 }
 
 function simulationPayload(
@@ -26,22 +41,14 @@ function simulationPayload(
   sweeping: string | null,
   nowMs: number
 ): string {
-  return controls
-    .flatMap((control) => {
-      const wire = entryOf(control.binding)?.wireId
-      if (!wire) return []
-      return [`${wire};${textOf(control, simulatedValue(control, values, sweeping, nowMs))}\n`]
-    })
-    .join('')
+  const shown = [...simulatedValues(controls, values, sweeping, nowMs)]
+  const texts = new Map(shown.map(([binding, value]) => [binding, textOf(binding, value)]))
+  return payloadOf(new Map([...texts, ...sourceTexts(texts)]))
 }
 
-function clearingPayload(controls: readonly SimulatorControl[]): string {
-  return controls
-    .flatMap((control) => {
-      const wire = entryOf(control.binding)?.wireId
-      return wire ? [`${wire};\n`] : []
-    })
-    .join('')
+function clearingPayload(bindings: readonly string[]): string {
+  const sent = bindings.flatMap((binding) => [binding, sourceNameOf(binding)])
+  return payloadOf([...new Set(sent)].map((binding) => [binding, '']))
 }
 
 export function useBoardSimulation(controls: readonly SimulatorControl[], enabled: boolean): void {
@@ -66,7 +73,7 @@ export function useBoardSimulation(controls: readonly SimulatorControl[], enable
     const timer = window.setInterval(send, SEND_MS)
     return () => {
       window.clearInterval(timer)
-      void bridge.simulate({ payload: clearingPayload(latest.current), active: false })
+      void bridge.simulate({ payload: clearingPayload(bindings.split(',')), active: false })
     }
   }, [bindings, enabled])
 }

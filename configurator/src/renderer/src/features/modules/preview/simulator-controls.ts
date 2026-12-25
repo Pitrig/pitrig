@@ -11,7 +11,7 @@ import { ANY_SECTOR_YELLOW, SECTOR_YELLOWS } from '../sector-yellows'
 
 const GEARS: readonly string[] = ['R', 'N', '1', '2', '3', '4', '5', '6', '7', '8', '9']
 
-const GEAR_BINDING = 'transmission.gear_number'
+export const GEAR_BINDING = 'transmission.gear_number'
 const SWEEP_MS = 4000
 const SHOWN_NAMES = 2
 
@@ -130,6 +130,20 @@ export function simulatedValue(
   return values[control.binding] ?? control.initial
 }
 
+export function simulatedValues(
+  controls: readonly SimulatorControl[],
+  values: Readonly<Record<string, number>>,
+  sweeping: string | null,
+  nowMs: number
+): Map<string, number> {
+  const shown = new Map(
+    controls.map((control) => [control.binding, simulatedValue(control, values, sweeping, nowMs)])
+  )
+  const sectors = SECTOR_YELLOWS.flatMap((binding) => shown.get(binding) ?? [])
+  if (sectors.length > 0) shown.set(ANY_SECTOR_YELLOW, Math.max(...sectors))
+  return shown
+}
+
 function gearIndex(value: number): number {
   return Math.max(0, Math.min(GEARS.length - 1, Math.round(value)))
 }
@@ -150,14 +164,10 @@ export function simulatedDrives(
   nowMs: number
 ): LayerDrive[] {
   const byBinding = new Map(controls.map((control) => [control.binding, control]))
+  const shownValues = simulatedValues(controls, values, sweeping, nowMs)
   const resolve = (binding: string | undefined): number | undefined => {
-    const control = binding ? byBinding.get(binding) : undefined
-    if (!control && binding === ANY_SECTOR_YELLOW) {
-      return Math.max(...SECTOR_YELLOWS.map((sector) => resolve(sector) ?? 0))
-    }
-    if (!control) return undefined
-    const value = simulatedValue(control, values, sweeping, nowMs)
-    return Number.isInteger(value) ? value : deviceFloat(value)
+    const value = binding ? shownValues.get(binding) : undefined
+    return value === undefined || Number.isInteger(value) ? value : deviceFloat(value)
   }
   return (device.effects ?? []).map((effect) => {
     const watched = resolve(effect.condition_source?.binding)
