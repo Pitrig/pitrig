@@ -78,6 +78,7 @@ With this firmware a display board refuses a damaged font file. Configurator 0.6
 - **Configurator, Display boards.** A damaged font file is refused when it is added or saved.
 - **Configurator.** A shared dashboard with a damaged font opens and lists the font as missing.
 - **Configurator.** A failed or cancelled save says when the board has lost its fonts or images, and how to restore them.
+- **Configurator.** A save refused by a busy board no longer shows the board as having lost its fonts or images.
 - **Configurator.** The table preview cuts rows that do not fit, as the board does.
 - **Configurator.** A board reconnects after its link speed is changed.
 - **Configurator.** Installing Pitrig finds a board with another link speed, and asks before erasing when nothing answers.

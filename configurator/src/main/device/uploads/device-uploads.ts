@@ -8,7 +8,7 @@ import {
 } from '../../../shared/image-assets'
 import { newerDocumentsReason } from '../../../shared/newer-documents'
 import { readPackageFamilies } from '../../font-assets/font-package'
-import { uploadAssetPackage, type AssetNamespace } from './asset-upload'
+import { UploadNotStartedError, uploadAssetPackage, type AssetNamespace } from './asset-upload'
 import { DeviceServiceError, failure, success } from '../device-errors'
 import type { ConnectionManager } from '../device-connection'
 import type { LinkOwner } from '../link-owner'
@@ -61,6 +61,7 @@ export async function uploadPackage(
           signal
         )
       } catch (error) {
+        if (error instanceof UploadNotStartedError) throw error.cause
         await resyncAssetPackage(connection, port, session, namespace.command, sentTraffic(traffic))
         throw error
       }

@@ -26,7 +26,7 @@ export function watchPackage(
     },
     lost: (error) => {
       const heldNow = held()
-      if (!heldBefore || !stage || heldNow || error.code === 'board_busy') return undefined
+      if (!heldBefore || !stage || heldNow) return undefined
       const boardProvedIt =
         stage === 'uploading' || (stage === 'committing' && error.code === 'device_error')
       return { kind, certain: heldNow === false && boardProvedIt }

@@ -26,6 +26,8 @@ class DeviceRejectedUploadError extends DeviceServiceError {
   }
 }
 
+export class UploadNotStartedError extends Error {}
+
 export interface AssetNamespace {
   command: string
   label: string
@@ -144,11 +146,10 @@ export async function uploadAssetPackage(
     )
     sessionStarted = false
   } catch (error) {
-    if (
-      port.isOpen &&
-      !(error instanceof DeviceRejectedUploadError) &&
-      (sessionStarted || beginMayBeActive)
-    ) {
+    if (!sessionStarted && !beginMayBeActive) {
+      throw new UploadNotStartedError(undefined, { cause: error })
+    }
+    if (port.isOpen && !(error instanceof DeviceRejectedUploadError)) {
       await cancelSession(port, namespace, sequence, callbacks)
     }
     throw error
