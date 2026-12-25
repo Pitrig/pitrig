@@ -178,9 +178,9 @@ namespace Pitrig.SimHub
                 case FieldComputation.CheckeredShown:
                     return status == null ? (bool?)null : state.Finish.CheckeredShown;
                 case FieldComputation.ClassPosition:
-                    return RaceComputations.ClassPosition(state);
+                    return state.Result.ClassPosition(state);
                 case FieldComputation.ClassPositionsGained:
-                    return RaceComputations.ClassPositionsGained(state);
+                    return state.Result.ClassPositionsGained(state);
                 case FieldComputation.GapAhead:
                     return RaceComputations.NeighbourGap(state, -1);
                 case FieldComputation.GapBehind:
@@ -210,7 +210,7 @@ namespace Pitrig.SimHub
                 case FieldComputation.VirtualEnergyLastLap:
                     return state.Energy.LastLapPercent(state);
                 case FieldComputation.PitStopTime:
-                    return status == null ? null : state.PitStops.LastMs;
+                    return state.PitStops.LastMs;
                 case FieldComputation.StintTime:
                     return status == null ? null : (double?)state.Stint.TimeMs;
                 case FieldComputation.StintLap:

@@ -70,6 +70,8 @@ namespace Pitrig.SimHub
 
         public StintTracker Stint { get; } = new StintTracker();
 
+        public SessionResult Result { get; } = new SessionResult();
+
         public TrackMaps Maps { get; } = new TrackMaps();
 
         public void Reset()
@@ -80,6 +82,8 @@ namespace Pitrig.SimHub
             Finish.Reset();
             Laps.ForgetCleanLap();
             Sectors.Reset();
+            PitStops.Reset();
+            Result.Reset();
         }
 
         public void Update(PluginManager manager, GameData data, PluginSettings settings, double now)
@@ -124,6 +128,7 @@ namespace Pitrig.SimHub
                 Hits.Reset(now);
                 PitStops.Reset();
                 Stint.Reset(Status.CompletedLaps);
+                Result.Reset();
             }
             else if (lapCompleted)
             {
@@ -137,6 +142,7 @@ namespace Pitrig.SimHub
             SectorBests.Update(this);
             Hits.Update(this);
             Penalties.Update(this);
+            Result.Update(this);
             var inPit = Status.IsInPitLane > 0 || Status.IsInPit > 0;
             Laps.TrackCleanLap(Status, inPit, Validity.LastLapInvalid);
             PitStops.Update(Status.IsInPitLane > 0, paused, now);

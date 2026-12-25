@@ -21,7 +21,8 @@ namespace Pitrig.SimHub.Tests
                 SingleClass),
             new Scenario("the standings keep your row when you are last of 11 or more cars (0.6.0)", LastOfTwelve),
             new Scenario("class places follow the live order when a classmate passes mid-lap (0.6.0)", PassMidLap),
-            new Scenario("a row too long for the board loses letters of the name, not its last columns (0.6.6)", LongName)
+            new Scenario("a row too long for the board loses letters of the name, not its last columns (0.6.6)", LongName),
+            new Scenario("the class place, the places gained in class and the last pit stop outlive the game (0.6.6)", ClosedGame)
         };
 
         private static void SingleClass()
@@ -57,6 +58,27 @@ namespace Pitrig.SimHub.Tests
             if (sent == whole && cells?.Length == 10 && cells[9].Length > 0 && rival.Id.StartsWith(cells[2]) &&
                 cells[2].Length > 0) return;
             throw new ScenarioFailure("class rival ahead row is " + sent);
+        }
+
+        private static void ClosedGame()
+        {
+            var player = new Car("player", 100, player: true);
+            var starter = new Car("starter", 110) { FirstLapSeconds = 95 };
+            var cars = new[] { new Car("prototype", 90, carClass: "LMP2"), new Car("fast", 98), starter, player };
+            var race = new Race(cars, sessionSeconds: 1800) { PitLane = (150, 175) };
+            race.RunTo(player, 0.9);
+            Check.Near(race.Value(FieldComputation.ClassPosition), 3, 0, "class position in the first lap");
+            race.RunTo(player, 2.9);
+            race.Close();
+            Check.Near(race.Value(FieldComputation.ClassPosition), 2, 0, "class position after the game closes");
+            Check.Near(race.Value(FieldComputation.ClassPositionsGained), 1, 0, "places gained in class after the game closes");
+            Check.Near(race.Value(FieldComputation.PitStopTime), 25000, 200, "last pit stop after the game closes");
+            race.SessionType = "PRACTICE";
+            race.Leaderboard = false;
+            race.RunUntil(race.Seconds);
+            race.Close();
+            Check.Empty(race.Raw(FieldComputation.ClassPosition), "class position after a session without a leaderboard");
+            Check.Empty(race.Raw(FieldComputation.PitStopTime), "last pit stop after a session without one");
         }
 
         private static void PassMidLap()

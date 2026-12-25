@@ -46,6 +46,10 @@ namespace Pitrig.SimHub.Tests
 
         public double GreenSeconds { get; set; }
 
+        public (double From, double To) PitLane { get; set; }
+
+        public bool Leaderboard { get; set; } = true;
+
         public double FlagSeconds { get; private set; } = double.PositiveInfinity;
 
         public double Seconds => Math.Max(frame - GridFrames, 0) * FrameSeconds;
@@ -99,6 +103,12 @@ namespace Pitrig.SimHub.Tests
             while (Seconds < seconds);
         }
 
+        public void Close()
+        {
+            frame++;
+            State.Update(Manager, new GameData { GameName = Game }, Settings, Clock * 1000);
+        }
+
         private void Plan()
         {
             if (SessionSeconds > 0)
@@ -150,8 +160,9 @@ namespace Pitrig.SimHub.Tests
                 Gear = "4",
                 Fuel = StartFuel - FuelPerLap * player.Distance(now),
                 MaxFuel = 120,
+                IsInPitLane = now >= PitLane.From && now < PitLane.To ? 1 : 0,
                 Flag_Checkered = now >= FlagSeconds ? 1 : 0,
-                Opponents = Opponents(now)
+                Opponents = Leaderboard ? Opponents(now) : new List<Opponent>()
             };
             Manager.Properties[FuelPerLapProperty] = laps >= 1 || PerLapFromStart ? FuelPerLap : 0;
             return new GameData { GameName = Game, GameRunning = true, NewData = status };
