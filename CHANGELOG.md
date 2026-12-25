@@ -32,6 +32,7 @@ With this firmware a display board refuses a damaged font file. Configurator 0.6
 - **SimHub plugin.** The new Car controls tab gives a wheel knob exact positions: traction control, ABS, brake bias and more in LMU and Assetto Corsa, brake bias in AC EVO and ACC.
 - **SimHub plugin.** The anonymous usage statistics say why no board gets data while a game runs, such as a busy port.
 - **SimHub plugin.** Status lists a USB port that may hold a Guition ESP32-4848S040, with a button that checks it.
+- **Configurator.** The T-Display lap timer, Round dial 480, Retro cluster and GF Rally Mode templates have a screen for when no game runs.
 - **Configurator.** Closing Pitrig while it works on a board asks first.
 - **Configurator.** The installer and the firmware archives carry the licences of the third-party code in them.
 
@@ -42,6 +43,8 @@ With this firmware a display board refuses a damaged font file. Configurator 0.6
 - **Configurator.** Names and descriptions of telemetry fields are in the language of the interface; the search finds both languages.
 - **Configurator.** Widget, slot page, screen and lamp rules show comparisons in words, such as "at or above".
 - **Configurator.** New, duplicated and pasted widgets, and widgets moved to a layer, appear on top of the others.
+- **Configurator.** The idle screen of the Endurance and Race templates shows the class place first, or the overall place when the class place is not known.
+- **Configurator.** The 7-inch Endurance and Race templates hide the lamps whose data the game does not send.
 - **Configurator.** Electron is updated with security fixes.
 
 **Fixed**
