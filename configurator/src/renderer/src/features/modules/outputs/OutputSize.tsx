@@ -19,7 +19,7 @@ function resize(
   mutateDevice(index, (next) => {
     const before = drawnOf(next)
     change(next, value)
-    carryGeometry(next, before, 0)
+    carryGeometry(next, before)
   })
 }
 

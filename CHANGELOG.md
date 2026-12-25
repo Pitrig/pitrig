@@ -97,6 +97,7 @@ With this firmware a display board refuses a damaged font file. Configurator 0.6
 - **Configurator.** A rule on a yes/no or flag field always shows its comparison.
 - **Configurator.** The lists of the screen change rules are no longer cut in longer languages.
 - **Configurator.** Lamp count, matrix size and picture size apply on Enter, so typing no longer cuts layers and drawings.
+- **Configurator.** Layers of an LED matrix keep their place in the picture when the matrix is turned.
 - **Configurator.** The Install Pitrig window opens from every page and stays open when you change the page.
 - **Configurator.** A shared template carries the images and fonts of its settings and pages, and names what did not fit.
 - **Configurator.** Tables scale when a dashboard moves to another screen size.

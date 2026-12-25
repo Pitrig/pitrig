@@ -36,25 +36,30 @@ export function drawnOf(device: HardwareDeviceConfiguration): DrawnSize {
   return drawnSize(deviceShape(device))
 }
 
-function rotateGrid(
+function nearest(index: number, from: number, to: number): number {
+  return Math.floor(((index + 0.5) * to) / from)
+}
+
+function sourcesOf(target: number, before: number, after: number): number[] {
+  if (before <= after) return [nearest(target, after, before)]
+  return Array.from({ length: before }, (_, source) => source).filter(
+    (source) => nearest(source, before, after) === target
+  )
+}
+
+function stretchGrid(
   chosen: readonly boolean[],
-  size: DrawnSize,
-  turns: number
-): { chosen: boolean[]; size: DrawnSize } {
-  if (turns === 0) return { chosen: [...chosen], size }
-  let grid = [...chosen]
-  let shape = size
-  for (let turn = 0; turn < turns; ++turn) {
-    const next: boolean[] = []
-    for (let row = 0; row < shape.width; ++row) {
-      for (let column = 0; column < shape.height; ++column) {
-        next.push(grid[(shape.height - 1 - column) * shape.width + row] ?? false)
-      }
-    }
-    grid = next
-    shape = { width: shape.height, height: shape.width }
-  }
-  return { chosen: grid, size: shape }
+  before: DrawnSize,
+  after: DrawnSize
+): boolean[] {
+  const sources = Array.from({ length: after.width * after.height }, (_, pixel) => {
+    const columns = sourcesOf(pixel % after.width, before.width, after.width)
+    const rows = sourcesOf(Math.floor(pixel / after.width), before.height, after.height)
+    return rows.flatMap((row) => columns.map((column) => chosen[row * before.width + column]))
+  })
+  const touched = sources.map((pixels) => pixels.some(Boolean))
+  const covered = sources.map((pixels) => pixels.every(Boolean))
+  return touched.every(Boolean) && covered.some(Boolean) ? covered : touched
 }
 
 function resizeGrid(
@@ -72,16 +77,12 @@ function resizeGrid(
   return next
 }
 
-function carryMask(
-  effect: LedEffect,
-  before: DrawnSize,
-  after: DrawnSize,
-  turns: number
-): void {
+function carryMask(effect: LedEffect, before: DrawnSize, after: DrawnSize): void {
   const mask = effect.panel_mask
   if (!mask || mask.length !== maskDigits(before.width * before.height)) return
-  const turned = rotateGrid(readMask(mask, before.width * before.height), before, turns)
-  const chosen = resizeGrid(turned.chosen, turned.size, after)
+  const quarterTurn = after.width === before.height && after.height === before.width
+  const fitGrid = quarterTurn ? stretchGrid : resizeGrid
+  const chosen = fitGrid(readMask(mask, before.width * before.height), before, after)
   if (chosen.every(Boolean)) {
     delete effect.panel_mask
     return
@@ -103,17 +104,13 @@ function carryArea(effect: LedEffect, lamps: number): void {
   })
 }
 
-export function carryGeometry(
-  device: HardwareDeviceConfiguration,
-  before: DrawnSize,
-  turns: number
-): void {
+export function carryGeometry(device: HardwareDeviceConfiguration, before: DrawnSize): void {
   const after = drawnOf(device)
   if (after.width === 0 || after.height === 0) return
   if (before.width === 0 || before.height === 0) return
   const lamps = lampsOf(device)
   for (const effect of device.effects ?? []) {
-    carryMask(effect, before, after, turns)
+    carryMask(effect, before, after)
     carryArea(effect, lamps)
   }
 }
