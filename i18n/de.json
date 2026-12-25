@@ -1552,6 +1552,17 @@
       "raceFlags": "Rennflaggen",
       "allEightFlagsAtOnce": "Alle acht Flaggen auf einmal. Auf einem Panel lässt die schwarz-weiße Flagge ein diagonales Band durchlaufen, die schwarze Flagge mit orangefarbener Scheibe lässt die Scheibe blinken, und die Zielflagge wogt als echtes Schachbrett; auf einem LED-Streifen werden daraus ein blinkender Fleck und eine laufende Leuchte. Teilen sich zwei Flaggen eine Leuchte, gewinnt die zuletzt gezeigte; gleichzeitig gezeigte Flaggen folgen der Liste, die mit der roten endet."
     },
+    "sectorFlags": {
+      "bars": "Gelbe Flagge nach Sektor: Balken",
+      "barsDescription": "Drei Balken stehen für Sektor 1, 2 und 3 von links nach rechts. Heller Balken: gelbe Flagge in diesem Sektor.",
+      "blinking": "Gelbe Flagge nach Sektor: blinkendes Panel",
+      "blinkingDescription": "Das ganze Panel blinkt gelb, der Balken des Sektors bleibt an: links 1, in der Mitte 2, rechts 3.",
+      "banner": "Gelbe Flagge nach Sektor: Flagge und Blöcke",
+      "bannerDescription": "Oben blinkt es wie eine Flagge. Die Blöcke unten zeigen den Sektor: links 1, in der Mitte 2, rechts 3.",
+      "number": "Gelbe Flagge nach Sektor: Nummer",
+      "numberDescription": "Die Nummer des Sektors mit gelber Flagge. Bei mehreren erscheint der neueste.",
+      "gamesAndOrder": "Für ACC und LMU. Fügen Sie dieses Set nach „Rennflaggen“ hinzu."
+    },
     "profiles": {
       "shiftLights": "Shift-Lights",
       "oneStepPerLampFrom": "Bis zu sechzehn Stufen über die Leuchten, gefüllt nach den Schaltpunkten des Fahrzeugs im aktuellen Gang – aus dem Spiel, wenn es sie mitteilt, sonst aus den Fahrzeugeinstellungen von SimHub –, von Grün über Gelb bis Pink; wenn es Zeit zum Schalten ist, blinkt der ganze Abschnitt rot.",

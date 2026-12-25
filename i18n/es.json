@@ -1566,6 +1566,17 @@
       "raceFlags": "Banderas de carrera",
       "allEightFlagsAtOnce": "Las ocho banderas a la vez. En un panel, la blanca y negra lo barre con una franja diagonal, la negra y naranja hace parpadear su disco naranja y la de cuadros ondula como un tablero de verdad; en una tira se reducen a una mancha que parpadea y una luz que corre. Si dos banderas comparten una luz, gana la última que se mostró; las que se muestran a la vez siguen el orden de la lista, que termina con la roja."
     },
+    "sectorFlags": {
+      "bars": "Bandera amarilla por sector: barras",
+      "barsDescription": "Tres barras son los sectores 1, 2 y 3 de izquierda a derecha. Barra brillante: bandera amarilla en ese sector.",
+      "blinking": "Bandera amarilla por sector: panel parpadeante",
+      "blinkingDescription": "Todo el panel parpadea en amarillo y la barra del sector no se apaga: izquierda 1, centro 2, derecha 3.",
+      "banner": "Bandera amarilla por sector: bandera y bloques",
+      "bannerDescription": "Arriba parpadea como una bandera. Los bloques de abajo muestran el sector: izquierda 1, centro 2, derecha 3.",
+      "number": "Bandera amarilla por sector: número",
+      "numberDescription": "El número del sector con bandera amarilla. Si hay varios, muestra el más reciente.",
+      "gamesAndOrder": "Para ACC y LMU. Añádelo después de «Banderas de carrera»."
+    },
     "profiles": {
       "shiftLights": "Shift lights",
       "oneStepPerLampFrom": "Hasta dieciséis pasos repartidos por las luces, que se llenan según los puntos de cambio del propio auto en la marcha actual (del juego si los indica y, si no, de los ajustes del auto en SimHub), de verde a rosa pasando por amarillo; después todo el tramo parpadea en rojo cuando toca cambiar.",

@@ -19,7 +19,7 @@ import { CONTROL, Hint } from '@/components/form/fields'
 import { AddButton } from '@/components/form/edit-buttons'
 import { addProfile, profileFits } from '../modules-document'
 import { useModulesStore } from '../modules-store'
-import { area } from './profile-types'
+import { area, offeredOn } from './profile-types'
 import { LED_PROFILES, type LedProfile } from './profiles'
 import { t } from '@shared/ui-text'
 
@@ -111,7 +111,7 @@ function Picker({ output, device }: PickerProps): React.JSX.Element {
       </div>
       {chosen === null ? (
         <div className="grid grid-cols-2 gap-1">
-          {LED_PROFILES.filter((profile) => panel !== undefined || !profile.panelOnly).map((profile) => {
+          {LED_PROFILES.filter((profile) => offeredOn(profile, panel)).map((profile) => {
             const parts = profile.build(undefined, lamps, panel)
             const fits =
               used + parts.effects.length <= MAXIMUM_LED_EFFECTS && profileFits(device, parts)

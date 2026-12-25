@@ -1565,6 +1565,17 @@
       "raceFlags": "Race flags",
       "allEightFlagsAtOnce": "All eight flags at once. On a panel the black and white sweeps a diagonal band, the black and orange blinks its orange disc, and the chequered ripples as a real chequerboard; on a strip they fall back to a blinking blob and a running lamp. Where two flags share a lamp the one raised last wins; flags raised together follow the list, which ends with red."
     },
+    "sectorFlags": {
+      "bars": "Yellow flag by sector: bars",
+      "barsDescription": "Three bars are sectors 1, 2 and 3 from left to right. A bright bar means yellow in that sector.",
+      "blinking": "Yellow flag by sector: blinking panel",
+      "blinkingDescription": "The whole panel blinks yellow; the bar of the sector stays lit: left 1, middle 2, right 3.",
+      "banner": "Yellow flag by sector: flag and blocks",
+      "bannerDescription": "The top blinks like a flag. The blocks below show the sector: left 1, middle 2, right 3.",
+      "number": "Yellow flag by sector: number",
+      "numberDescription": "The number of the sector under yellow; of several, the newest.",
+      "gamesAndOrder": "For ACC and LMU. Add it after Race flags."
+    },
     "profiles": {
       "shiftLights": "Shift lights",
       "oneStepPerLampFrom": "Up to sixteen steps across the lamps, filled by the car's own shift points in the current gear — from the game where it tells, otherwise from SimHub's car settings — green through yellow to pink, then the whole run flashes red when it is time to shift.",

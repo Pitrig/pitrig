@@ -24,7 +24,7 @@ a release says when either applies.
 
 ## Unreleased
 
-With this firmware a display board refuses a damaged font file. Configurator 0.6.5 and older do not name the font, and the board then has no fonts until a good set is saved; this configurator names it. The new notice about newer firmware on a board's screen needs this firmware, so it first appears with the next release. Once the game closes, the idle screens of the Endurance and Race templates show the class place only with this SimHub plugin, not with an older one. The same goes for the lap colours on the idle screens of the Endurance, Race, Rally and T-Display lap timer templates.
+With this firmware a display board refuses a damaged font file. Configurator 0.6.5 and older do not name the font, and the board then has no fonts until a good set is saved; this configurator names it. The new notice about newer firmware on a board's screen needs this firmware, so it first appears with the next release. Once the game closes, the idle screens of the Endurance and Race templates show the class place only with this SimHub plugin, not with an older one. The same goes for the lap colours on the idle screens of the Endurance, Race, Rally and T-Display lap timer templates. With an older SimHub plugin the yellow flag of Race flags can cover the new yellow flag by sector in LMU.
 
 **Added**
 
@@ -32,6 +32,7 @@ With this firmware a display board refuses a damaged font file. Configurator 0.6
 - **SimHub plugin.** The new Car controls tab gives a wheel knob exact positions: traction control, ABS, brake bias and more in LMU and Assetto Corsa, brake bias in AC EVO and ACC.
 - **SimHub plugin.** The anonymous usage statistics say why no board gets data while a game runs, such as a busy port.
 - **SimHub plugin.** Status lists a USB port that may hold a Guition ESP32-4848S040, with a button that checks it.
+- **Configurator.** Add layer has four ready-made looks that show on an LED matrix which sector a yellow flag is in (ACC, LMU).
 - **Configurator.** The T-Display lap timer, Round dial 480, Retro cluster and GF Rally Mode templates have a screen for when no game runs.
 - **Configurator.** Closing Pitrig while it works on a board asks first.
 - **Configurator.** The installer and the firmware archives carry the licences of the third-party code in them.

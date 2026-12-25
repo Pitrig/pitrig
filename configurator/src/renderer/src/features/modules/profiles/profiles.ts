@@ -1,7 +1,6 @@
 import {
   MAXIMUM_INDICATOR_SEGMENTS,
   type IndicatorSegment,
-  type LedFont,
   type RgbColor
 } from '@shared/configuration-schema'
 import { blendColor } from '@shared/color-ramp'
@@ -9,11 +8,12 @@ import { FLAGS_PROFILE } from './flags'
 import {
   area,
   COVER_BELOW,
+  largestFace,
   whenAtOrAbove,
   whenTrue,
-  type LedProfile,
-  type MatrixSize
+  type LedProfile
 } from './profile-types'
+import { SECTOR_FLAG_PROFILES } from './sector-flags'
 import { t } from '@shared/ui-text'
 
 export type { LedProfile } from './profile-types'
@@ -33,11 +33,6 @@ function rampAt(position: number): RgbColor {
   const index = Math.min(Math.floor(scaled), span - 1)
   const start = SHIFT_RAMP[index] as RgbColor
   return blendColor(start, SHIFT_RAMP[index + 1], scaled - index) ?? start
-}
-
-function gearFace(matrix: MatrixSize | undefined): LedFont {
-  if (matrix !== undefined && matrix.height >= 8 && matrix.width >= 6) return 'bold_6x8'
-  return 'bold_4x6'
 }
 
 function shiftSteps(lamps: number): IndicatorSegment[] {
@@ -81,10 +76,11 @@ export const LED_PROFILES: readonly LedProfile[] = [
     })
   },
   FLAGS_PROFILE,
+  ...SECTOR_FLAG_PROFILES,
   {
     id: 'gear',
     label: t('modules.profiles.gear'),
-    panelOnly: true,
+    smallestPanel: { width: 1, height: 1 },
     description:
       t('modules.profiles.theSelectedGearDrawnIn'),
     build: (zone, _lamps, matrix) => ({
@@ -92,7 +88,7 @@ export const LED_PROFILES: readonly LedProfile[] = [
         {
           type: 'text',
           id: 'Gear',
-          font: gearFace(matrix),
+          font: largestFace(matrix),
           color: '#FFFFFF',
           source: { binding: 'transmission.gear_number' },
           condition_source: { binding: SHIFT_PROGRESS },

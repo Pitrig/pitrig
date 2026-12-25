@@ -185,7 +185,8 @@ any moment of it was, judged before the line, because ACC restarts the lap timer
 flag a few frames before it counts the lap. A mark still set as a lap begins counts for that lap
 in ACC, in LMU and from TeamLINQ only if it is still set five seconds in. A session runs on time by iRacing's own flag, elsewhere when time is left
 and there is no lap limit, and stays so once its clock has run out; a limit of 1000 laps or more
-counts as none. The chequered flag counts when it turns on, in a race only after the first
+counts as none. In LMU a yellow flag in any sector also turns the whole yellow flag on, so a board gets both in one
+update. The chequered flag counts when it turns on, in a race only after the first
 completed lap, and stays shown until the session changes. The player has finished on the last lap
 of a race over laps, at a line crossed after the flag, or at a line where the flag turns on within
 half a second, unless another car leads, has not finished and crosses the line in that half second,

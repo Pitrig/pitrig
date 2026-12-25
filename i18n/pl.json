@@ -1580,6 +1580,17 @@
       "raceFlags": "Flagi wyścigowe",
       "allEightFlagsAtOnce": "Wszystkie osiem flag naraz. Na panelu flaga biało-czarna przemiata ukośnym pasem, czarna z pomarańczowym kołem miga tym kołem, a flaga w szachownicę faluje jak prawdziwa szachownica; na taśmie zastępuje je migająca plama i biegnąca lampka. Gdy dwie flagi dzielą lampkę, przejmuje ją ta wywieszona jako ostatnia; flagi wywieszone razem idą w kolejności listy, która kończy się czerwoną."
     },
+    "sectorFlags": {
+      "bars": "Żółta flaga wg sektorów: paski",
+      "barsDescription": "Trzy paski to sektory 1, 2 i 3 od lewej do prawej. Jasny pasek: w tym sektorze jest żółta flaga.",
+      "blinking": "Żółta flaga wg sektorów: migający panel",
+      "blinkingDescription": "Cały panel miga na żółto, a pasek sektora nie gaśnie: lewy to 1, środkowy 2, prawy 3.",
+      "banner": "Żółta flaga wg sektorów: flaga i bloki",
+      "bannerDescription": "Góra miga jak flaga. Bloki na dole wskazują sektor: lewy to 1, środkowy 2, prawy 3.",
+      "number": "Żółta flaga wg sektorów: numer",
+      "numberDescription": "Numer sektora z żółtą flagą. Przy kilku sektorach widać najnowszy.",
+      "gamesAndOrder": "Dla ACC i LMU. Dodaj po zestawie „Flagi wyścigowe”."
+    },
     "profiles": {
       "shiftLights": "Shift light",
       "oneStepPerLampFrom": "Do szesnastu kroków na lampkach, wypełnianych według punktów zmiany biegu danego samochodu na bieżącym biegu — z gry, jeśli je podaje, a w przeciwnym razie z ustawień samochodu w SimHub — od zieleni przez żółć do różu; gdy pora zmienić bieg, cały odcinek miga na czerwono.",

@@ -7,6 +7,7 @@ import { telemetryDescription } from '@shared/telemetry-text'
 import { labelText } from '@shared/value-labels'
 import { useDraftStore } from '@/features/device/draft/draft-store'
 import { layerName } from '../layers/layer-name'
+import { ANY_SECTOR_YELLOW, SECTOR_YELLOWS } from '../sector-yellows'
 
 const GEARS: readonly string[] = ['R', 'N', '1', '2', '3', '4', '5', '6', '7', '8', '9']
 
@@ -106,7 +107,9 @@ function controlOf(binding: string, usage: Usage): SimulatorControl | undefined 
 }
 
 export function simulatorControls(device: HardwareDeviceConfiguration): SimulatorControl[] {
-  return [...usagesOf(device.effects ?? []).entries()].flatMap(([binding, usage]) => {
+  const usages = usagesOf(device.effects ?? [])
+  if (SECTOR_YELLOWS.some((binding) => usages.has(binding))) usages.delete(ANY_SECTOR_YELLOW)
+  return [...usages.entries()].flatMap(([binding, usage]) => {
     const control = controlOf(binding, usage)
     return control ? [control] : []
   })
@@ -149,6 +152,9 @@ export function simulatedDrives(
   const byBinding = new Map(controls.map((control) => [control.binding, control]))
   const resolve = (binding: string | undefined): number | undefined => {
     const control = binding ? byBinding.get(binding) : undefined
+    if (!control && binding === ANY_SECTOR_YELLOW) {
+      return Math.max(...SECTOR_YELLOWS.map((sector) => resolve(sector) ?? 0))
+    }
     if (!control) return undefined
     const value = simulatedValue(control, values, sweeping, nowMs)
     return Number.isInteger(value) ? value : deviceFloat(value)

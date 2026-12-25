@@ -80,6 +80,23 @@ export function discSprite(
   }
 }
 
+export function bannerSprite(
+  id: string,
+  width: number,
+  height: number,
+  rows: number,
+  color: RgbColor
+): LedSpriteConfiguration {
+  return {
+    id,
+    width,
+    height,
+    frame_count: 1,
+    palette: shades(color),
+    pixels: paint(width, height, 1, (_x, y) => (y < rows ? 1 : 0))
+  }
+}
+
 export function chequerSprite(
   id: string,
   width: number,

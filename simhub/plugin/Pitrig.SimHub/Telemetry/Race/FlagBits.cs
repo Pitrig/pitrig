@@ -31,6 +31,7 @@ namespace Pitrig.SimHub
             "Flag_Green", "Flag_Yellow", "Flag_Blue", "Flag_White", null, "Flag_Black", "Flag_Checkered", null, "Flag_Orange"
         };
 
+        private const int Yellow = 1;
         private const int Red = 4;
 
         public static double? Value(TelemetryState state)
@@ -65,10 +66,11 @@ namespace Pitrig.SimHub
                 case Iracing:
                     return Either(state, "Flag.Debris", (own, name) => IracingDebris(own)) ? 1 << Debris : 0;
                 case Lmu:
-                    return SectorBits(state, (own, sector) =>
+                    var sectors = SectorBits(state, (own, sector) =>
                         Computed.Number(own.Manager.GetPropertyValue(LmuSectorFlag + sector)) is double flag
                             ? flag == LmuSectorYellow
                             : (bool?)null);
+                    return sectors == 0 ? 0 : sectors | 1 << Yellow;
                 default:
                     return SectorBits(state, (own, sector) => null);
             }
