@@ -62,8 +62,12 @@ class RgbLeds final {
   void paint_effect(std::size_t output, std::uint8_t index, std::uint64_t now_us);
   [[nodiscard]] bool flush_output(std::size_t output);
   [[nodiscard]] conditions::Watched watched_value(const EffectBinding& binding) const;
-  [[nodiscard]] bool gate_holds(std::size_t output, std::size_t effect,
-                                const conditions::Watched& watched, std::uint64_t now_us);
+  [[nodiscard]] bool gate_matches(std::size_t output, std::size_t effect,
+                                  std::uint64_t now_us) const;
+  [[nodiscard]] std::uint32_t matching_gates(std::size_t output, std::uint64_t now_us) const;
+  [[nodiscard]] std::uint32_t settled_gates(std::size_t output, std::uint64_t now_us) const;
+  [[nodiscard]] bool gate_holds(std::size_t output, std::size_t effect, bool matched,
+                                std::uint64_t now_us);
   [[nodiscard]] std::uint8_t output_brightness(std::uint8_t configured) const;
 
   const telemetry::ITelemetryReader* reader_{};

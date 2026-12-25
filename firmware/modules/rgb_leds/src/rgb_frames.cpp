@@ -155,9 +155,9 @@ bool RgbLeds::paint_output(const std::size_t output, const std::uint64_t now_us)
   outputs_[output].clear();
   std::array<std::uint8_t, kMaximumEffects> order{};
   std::uint8_t painting = 0;
+  const std::uint32_t matching = settled_gates(output, now_us);
   for (std::uint8_t index = 0; index < device.effect_count; ++index) {
-    if (gate_holds(output, index, watched_value(bindings_[output * kMaximumEffects + index]),
-                   now_us)) {
+    if (gate_holds(output, index, (matching & (1U << index)) != 0U, now_us)) {
       order[painting++] = index;
     }
   }

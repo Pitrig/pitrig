@@ -69,6 +69,7 @@ With this firmware a display board refuses a damaged font file. Configurator 0.6
 - **All boards.** A held button is no longer released for a moment while data keeps coming.
 - **All boards.** A lamp strip that lost power or caught a glitch shows the right picture again within a second.
 - **All boards.** Lamps go dark when the board restarts on request.
+- **All boards.** Lamp layers that watch the same field keep their order when they come on together.
 - **Display boards.** A failed touch reading no longer restarts the board or turns one press into two.
 - **Display boards.** A dashboard sent after one that failed to start is shown whole.
 - **Display boards.** Rules, captions and sprites follow the running lap timer.

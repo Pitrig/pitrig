@@ -1,3 +1,6 @@
+#include <limits>
+#include <utility>
+
 #include "rgb_frames.hpp"
 #include "rgb_leds.hpp"
 #include "value_conditions.hpp"
@@ -28,44 +31,69 @@ conditions::Watched RgbLeds::watched_value(const EffectBinding& binding) const {
                                    : conditions::Watched{};
 }
 
-bool RgbLeds::gate_holds(const std::size_t output, const std::size_t index,
-                         const conditions::Watched& watched, const std::uint64_t now_us) {
+bool RgbLeds::gate_matches(const std::size_t output, const std::size_t index,
+                           const std::uint64_t now_us) const {
   const configuration::LedEffect& effect = devices_[output]->effects[index];
-  EffectState& state = states_[output * kMaximumEffects + index];
-  bool matched = true;
-
   switch (effect.gate) {
     case configuration::LedGate::always:
-      break;
+      return true;
     case configuration::LedGate::telemetry_idle:
-      matched = telemetry::silent_longer_than(
-          *reader_, configuration::kTelemetryIdleMs * 1000ULL, now_us);
+      return telemetry::silent_longer_than(*reader_, configuration::kTelemetryIdleMs * 1000ULL,
+                                           now_us);
+    case configuration::LedGate::conditions:
       break;
-    case configuration::LedGate::conditions: {
-      matched = false;
-      const double margin = state.holding ? effect.hysteresis : 0.0;
-      for (std::uint8_t rule = 0; rule < effect.condition_count; ++rule) {
-        const configuration::ConditionOperator op = effect.conditions[rule].op;
-        const bool holds =
-            op == configuration::ConditionOperator::unavailable
-                ? !watched.present
-                : watched.number.has_value() &&
-                      holds_within(op, *watched.number, effect.conditions[rule].value, margin);
-        if (holds) {
-          matched = true;
-          break;
-        }
-      }
+  }
+  const std::size_t slot = output * kMaximumEffects + index;
+  const conditions::Watched watched = watched_value(bindings_[slot]);
+  const double margin = states_[slot].holding ? effect.hysteresis : 0.0;
+  for (std::uint8_t rule = 0; rule < effect.condition_count; ++rule) {
+    const configuration::ConditionOperator op = effect.conditions[rule].op;
+    const bool holds = op == configuration::ConditionOperator::unavailable
+                           ? !watched.present
+                           : watched.number.has_value() &&
+                                 holds_within(op, *watched.number, effect.conditions[rule].value,
+                                              margin);
+    if (holds) {
+      return true;
+    }
+  }
+  return false;
+}
+
+std::uint32_t RgbLeds::matching_gates(const std::size_t output, const std::uint64_t now_us) const {
+  static_assert(kMaximumEffects <= std::numeric_limits<std::uint32_t>::digits);
+  std::uint32_t matching = 0;
+  for (std::size_t index = 0; index < devices_[output]->effect_count; ++index) {
+    if (gate_matches(output, index, now_us)) {
+      matching |= 1U << index;
+    }
+  }
+  return matching;
+}
+
+std::uint32_t RgbLeds::settled_gates(const std::size_t output, const std::uint64_t now_us) const {
+  std::int64_t arrival = reader_->last_arrival_us();
+  std::uint32_t matching = matching_gates(output, now_us);
+  while (reader_->last_arrival_us() != arrival) {
+    arrival = reader_->last_arrival_us();
+    const std::uint32_t before = std::exchange(matching, matching_gates(output, now_us));
+    if (matching == before) {
       break;
     }
   }
+  return matching;
+}
 
+bool RgbLeds::gate_holds(const std::size_t output, const std::size_t index, const bool matched,
+                         const std::uint64_t now_us) {
+  EffectState& state = states_[output * kMaximumEffects + index];
   if (matched) {
     if (!state.holding) {
       state.holding = true;
       state.started_us = now_us;
     }
-    state.hold_until_us = now_us + static_cast<std::uint64_t>(effect.hold_ms) * 1000;
+    state.hold_until_us =
+        now_us + static_cast<std::uint64_t>(devices_[output]->effects[index].hold_ms) * 1000;
     return true;
   }
   if (state.holding && now_us < state.hold_until_us) {
