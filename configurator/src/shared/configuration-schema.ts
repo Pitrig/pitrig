@@ -54,7 +54,8 @@ export const MAXIMUM_UNIT_SETS = 8
 export const MAXIMUM_UNIT_CHOICES = 4
 export const VALUE_AFFIX_CAPACITY = 16
 export const MAXIMUM_HARDWARE_DEVICES = 4
-export const MAXIMUM_LED_EFFECTS = 32
+export const MAXIMUM_LED_EFFECTS = 48
+export const MORE_LED_EFFECTS = 16
 export const MAXIMUM_LEDS_PER_OUTPUT = 512
 export const MAXIMUM_LEDS_TOTAL = 1024
 export const MAXIMUM_LED_SEGMENTS = 8
@@ -67,6 +68,9 @@ export const LED_SPRITE_PIXEL_CAPACITY = 1025
 export const LED_PANEL_MASK_CAPACITY = 65
 export const MAXIMUM_LED_COLOR_RULES = 4
 export const LED_TEXT_CAPACITY = 32
+export const MAXIMUM_LED_FADE_MS = 5000
+export const MAXIMUM_LED_GROUPS = 16
+export const LED_GROUP_ID_CAPACITY = 32
 export const MAXIMUM_INPUT_BUTTONS = 16
 export const MAXIMUM_INPUT_SOURCES = 4
 export const MAXIMUM_BOARD_KEYS = 32
@@ -92,6 +96,9 @@ export const HARDWARE_DEVICE_TYPE_VALUES: readonly HardwareDeviceType[] = ['rgb_
 export type LedChip = 'ws2812b' | 'sk6812_rgbw'
 export const LED_CHIP_VALUES: readonly LedChip[] = ['ws2812b', 'sk6812_rgbw']
 
+export type LedColorOrder = 'grb' | 'rgb' | 'brg' | 'rbg' | 'gbr' | 'bgr'
+export const LED_COLOR_ORDER_VALUES: readonly LedColorOrder[] = ['grb', 'rgb', 'brg', 'rbg', 'gbr', 'bgr']
+
 export type MatrixOrder = 'progressive' | 'serpentine'
 export const MATRIX_ORDER_VALUES: readonly MatrixOrder[] = ['progressive', 'serpentine']
 
@@ -113,8 +120,17 @@ export const LED_PART_LAYOUT_VALUES: readonly LedPartLayout[] = ['joined', 'each
 export type LedGate = 'always' | 'conditions' | 'telemetry_idle'
 export const LED_GATE_VALUES: readonly LedGate[] = ['always', 'conditions', 'telemetry_idle']
 
+export type LedEvent = 'none' | 'changed' | 'increased' | 'decreased'
+export const LED_EVENT_VALUES: readonly LedEvent[] = ['none', 'changed', 'increased', 'decreased']
+
+export type LedConditionMatch = 'any' | 'all'
+export const LED_CONDITION_MATCH_VALUES: readonly LedConditionMatch[] = ['any', 'all']
+
 export type LedFont = 'regular_4x6' | 'bold_4x6' | 'regular_6x8' | 'bold_6x8'
 export const LED_FONT_VALUES: readonly LedFont[] = ['regular_4x6', 'bold_4x6', 'regular_6x8', 'bold_6x8']
+
+export type LedLettering = 'digits' | 'capitals_3x5' | 'capitals_5x7'
+export const LED_LETTERING_VALUES: readonly LedLettering[] = ['digits', 'capitals_3x5', 'capitals_5x7']
 
 export type BoardId = 't_display_s3' | 'guition_esp32_4848s040' | 'guition_jc1060p470c' | 'esp32s3_devkit'
 export const BOARD_ID_VALUES: readonly BoardId[] = ['t_display_s3', 'guition_esp32_4848s040', 'guition_jc1060p470c', 'esp32s3_devkit']
@@ -212,10 +228,11 @@ export const FIELD_RANGES: Record<string, readonly FieldRange[]> = {
   track_map: [{ key: 'placement.x', minimum: -2147483648, maximum: 2147483647 }, { key: 'placement.y', minimum: -2147483648, maximum: 2147483647 }, { key: 'placement.width', minimum: -2147483648, maximum: 2147483647 }, { key: 'placement.height', minimum: -2147483648, maximum: 2147483647 }, { key: 'z_index', minimum: -32768, maximum: 32767 }, { key: 'padding.left', minimum: 0, maximum: 65535 }, { key: 'padding.top', minimum: 0, maximum: 65535 }, { key: 'padding.right', minimum: 0, maximum: 65535 }, { key: 'padding.bottom', minimum: 0, maximum: 65535 }, { key: 'border.width_px', minimum: 0, maximum: 240 }, { key: 'border.radius_px', minimum: 0, maximum: 480 }, { key: 'title.offset_x_px', minimum: -32768, maximum: 32767 }, { key: 'title.offset_y_px', minimum: -32768, maximum: 32767 }, { key: 'title.gap_padding_px', minimum: 0, maximum: 240 }, { key: 'background_inset_px', minimum: 0, maximum: 65535 }, { key: 'line_width_px', minimum: 1, maximum: 16 }, { key: 'car_size_px', minimum: 2, maximum: 32 }, { key: 'player_size_px', minimum: 2, maximum: 48 }, { key: 'rotation_deg', minimum: 0, maximum: 359 }, { key: 'refresh_ms', minimum: 20, maximum: 1000 }, { key: 'follow_zoom_percent', minimum: 100, maximum: 600 }, { key: 'zoom_out_from', minimum: 0, maximum: 65535 }, { key: 'zoom_out_to', minimum: 0, maximum: 65535 }, { key: 'zoom_out_percent', minimum: 0, maximum: 90 }],
   shape: [{ key: 'placement.x', minimum: -2147483648, maximum: 2147483647 }, { key: 'placement.y', minimum: -2147483648, maximum: 2147483647 }, { key: 'placement.width', minimum: -2147483648, maximum: 2147483647 }, { key: 'placement.height', minimum: -2147483648, maximum: 2147483647 }, { key: 'z_index', minimum: -32768, maximum: 32767 }, { key: 'padding.left', minimum: 0, maximum: 65535 }, { key: 'padding.top', minimum: 0, maximum: 65535 }, { key: 'padding.right', minimum: 0, maximum: 65535 }, { key: 'padding.bottom', minimum: 0, maximum: 65535 }, { key: 'border.width_px', minimum: 0, maximum: 240 }, { key: 'border.radius_px', minimum: 0, maximum: 480 }, { key: 'title.offset_x_px', minimum: -32768, maximum: 32767 }, { key: 'title.offset_y_px', minimum: -32768, maximum: 32767 }, { key: 'title.gap_padding_px', minimum: 0, maximum: 240 }, { key: 'background_inset_px', minimum: 0, maximum: 65535 }],
   slot: [{ key: 'placement.x', minimum: -2147483648, maximum: 2147483647 }, { key: 'placement.y', minimum: -2147483648, maximum: 2147483647 }, { key: 'placement.width', minimum: -2147483648, maximum: 2147483647 }, { key: 'placement.height', minimum: -2147483648, maximum: 2147483647 }, { key: 'z_index', minimum: -32768, maximum: 32767 }, { key: 'padding.left', minimum: 0, maximum: 65535 }, { key: 'padding.top', minimum: 0, maximum: 65535 }, { key: 'padding.right', minimum: 0, maximum: 65535 }, { key: 'padding.bottom', minimum: 0, maximum: 65535 }, { key: 'border.width_px', minimum: 0, maximum: 240 }, { key: 'border.radius_px', minimum: 0, maximum: 480 }, { key: 'title.offset_x_px', minimum: -32768, maximum: 32767 }, { key: 'title.offset_y_px', minimum: -32768, maximum: 32767 }, { key: 'title.gap_padding_px', minimum: 0, maximum: 240 }, { key: 'background_inset_px', minimum: 0, maximum: 65535 }, { key: 'home_after_ms', minimum: 0, maximum: 600000 }],
+  LedFrameTime: [{ key: 'ms', minimum: 50, maximum: 60000, zeroMeansOff: true }],
   LedPart: [{ key: 'from', minimum: 0, maximum: 512 }, { key: 'count', minimum: 1, maximum: 512 }],
   LedColorRule: [{ key: 'blink_ms', minimum: 100, maximum: 5000, zeroMeansOff: true }, { key: 'hold_ms', minimum: 0, maximum: 10000 }],
   LedSegmentConfiguration: [{ key: 'count', minimum: 1, maximum: 512 }],
-  LedEffect: [{ key: 'hold_ms', minimum: 0, maximum: 10000 }, { key: 'blink_ms', minimum: 100, maximum: 5000, zeroMeansOff: true }, { key: 'speed_ms', minimum: 50, maximum: 60000 }, { key: 'span', minimum: 1, maximum: 64 }, { key: 'sprite_frame', minimum: 0, maximum: 16 }],
+  LedEffect: [{ key: 'hold_ms', minimum: 0, maximum: 10000 }, { key: 'fade_ms', minimum: 0, maximum: 5000 }, { key: 'blink_ms', minimum: 100, maximum: 5000, zeroMeansOff: true }, { key: 'speed_ms', minimum: 50, maximum: 60000 }, { key: 'span', minimum: 1, maximum: 64 }, { key: 'sprite_frame', minimum: 0, maximum: 16 }],
   LedSpriteConfiguration: [{ key: 'width', minimum: 1, maximum: 512 }, { key: 'height', minimum: 1, maximum: 16 }, { key: 'frame_count', minimum: 1, maximum: 16 }],
   WidgetCondition: [{ key: 'blink_ms', minimum: 100, maximum: 5000, zeroMeansOff: true }, { key: 'hold_ms', minimum: 0, maximum: 10000 }],
   TableColumn: [{ key: 'cell', minimum: 1, maximum: 16 }, { key: 'x_px', minimum: 0, maximum: 2048 }, { key: 'width_px', minimum: 1, maximum: 2048 }, { key: 'state_cell', minimum: 0, maximum: 16 }],
@@ -223,6 +240,7 @@ export const FIELD_RANGES: Record<string, readonly FieldRange[]> = {
   ControlBinding: [{ key: 'button', minimum: 1, maximum: 16 }, { key: 'page', minimum: 1, maximum: 8 }],
   TelemetryFieldEntry: [{ key: 'argument', minimum: 0, maximum: 63 }],
   HardwareDeviceConfiguration: [{ key: 'brightness', minimum: 0, maximum: 255 }, { key: 'current_limit_ma', minimum: 100, maximum: 20000, zeroMeansOff: true }, { key: 'count', minimum: 1, maximum: 512 }, { key: 'width', minimum: 1, maximum: 16 }, { key: 'height', minimum: 1, maximum: 16 }, { key: 'rotation_deg', minimum: 0, maximum: 270 }],
+  LedGroup: [{ key: 'hold_ms', minimum: 0, maximum: 10000 }],
   UartTelemetryConfiguration: [{ key: 'baud_rate', minimum: 9600, maximum: 2000000 }],
   TelemetryTransportConfiguration: [{ key: 'uart.baud_rate', minimum: 9600, maximum: 2000000 }],
   WidgetBorder: [{ key: 'width_px', minimum: 0, maximum: 240 }, { key: 'radius_px', minimum: 0, maximum: 480 }],
@@ -281,12 +299,15 @@ export interface FieldShape {
 
 export const SCHEMA_FIELDS: Record<string, Readonly<Record<string, FieldShape>>> = {
   BoardConfiguration: { board: { kind: 'choice', values: BOARD_ID_VALUES } },
-  LedSpriteConfiguration: { id: { kind: 'text', capacity: 32 }, width: { kind: 'integer', minimum: 1, maximum: 512 }, height: { kind: 'integer', minimum: 1, maximum: 16 }, frame_count: { kind: 'integer', minimum: 1, maximum: 16 }, palette: { kind: 'list', capacity: 16 }, pixels: { kind: 'text', capacity: 1025 } },
+  LedFrameTime: { ms: { kind: 'integer', minimum: 50, maximum: 60000, zeroMeansOff: true } },
+  LedSpriteConfiguration: { id: { kind: 'text', capacity: 32 }, width: { kind: 'integer', minimum: 1, maximum: 512 }, height: { kind: 'integer', minimum: 1, maximum: 16 }, frame_count: { kind: 'integer', minimum: 1, maximum: 16 }, palette: { kind: 'list', capacity: 16 }, pixels: { kind: 'text', capacity: 1025 }, frame_times: { kind: 'list', capacity: 16 } },
   LedPart: { from: { kind: 'integer', minimum: 0, maximum: 512 }, count: { kind: 'integer', minimum: 1, maximum: 512 }, reversed: { kind: 'boolean' } },
   LedColorRule: { op: { kind: 'choice', values: CONDITION_OPERATOR_VALUES }, value: { kind: 'real' }, blink_ms: { kind: 'integer', minimum: 100, maximum: 5000, zeroMeansOff: true }, hold_ms: { kind: 'integer', minimum: 0, maximum: 10000 } },
-  LedEffect: { type: { kind: 'choice', values: LED_EFFECT_TYPE_VALUES }, id: { kind: 'text', capacity: 16 }, parts: { kind: 'list', capacity: 16 }, layout: { kind: 'choice', values: LED_PART_LAYOUT_VALUES }, panel_mask: { kind: 'text', capacity: 65 }, source: { kind: 'object' }, minimum: { kind: 'real' }, maximum: { kind: 'real' }, gate: { kind: 'choice', values: LED_GATE_VALUES }, condition_source: { kind: 'object' }, conditions: { kind: 'list', capacity: 4 }, hysteresis: { kind: 'real' }, hold_ms: { kind: 'integer', minimum: 0, maximum: 10000 }, blink_ms: { kind: 'integer', minimum: 100, maximum: 5000, zeroMeansOff: true }, mirrored: { kind: 'boolean' }, inverted: { kind: 'boolean' }, color_rules: { kind: 'list', capacity: 4 }, stops: { kind: 'list', capacity: 4 }, steps: { kind: 'list', capacity: 16 }, animation: { kind: 'choice', values: LED_ANIMATION_KIND_VALUES }, speed_ms: { kind: 'integer', minimum: 50, maximum: 60000 }, span: { kind: 'integer', minimum: 1, maximum: 64 }, sprite: { kind: 'text', capacity: 32 }, sprite_frame: { kind: 'integer', minimum: 0, maximum: 16 }, sprite_scaled: { kind: 'boolean' }, sprite_loop: { kind: 'boolean' }, sprite_blend: { kind: 'boolean' }, text: { kind: 'text', capacity: 32 }, font: { kind: 'choice', values: LED_FONT_VALUES } },
+  LedCondition: { binding: { kind: 'text', capacity: 40 }, hysteresis: { kind: 'real' }, event: { kind: 'choice', values: LED_EVENT_VALUES }, op: { kind: 'choice', values: CONDITION_OPERATOR_VALUES }, value: { kind: 'real' } },
+  LedGroup: { id: { kind: 'text', capacity: 32 }, enabled: { kind: 'boolean' }, condition_match: { kind: 'choice', values: LED_CONDITION_MATCH_VALUES }, conditions: { kind: 'list', capacity: 4 }, hold_ms: { kind: 'integer', minimum: 0, maximum: 10000 } },
+  LedEffect: { type: { kind: 'choice', values: LED_EFFECT_TYPE_VALUES }, id: { kind: 'text', capacity: 16 }, parts: { kind: 'list', capacity: 16 }, layout: { kind: 'choice', values: LED_PART_LAYOUT_VALUES }, panel_mask: { kind: 'text', capacity: 65 }, source: { kind: 'object' }, minimum: { kind: 'real' }, maximum: { kind: 'real' }, gate: { kind: 'choice', values: LED_GATE_VALUES }, condition_source: { kind: 'object' }, group: { kind: 'text', capacity: 32 }, conditions: { kind: 'list', capacity: 4 }, condition_match: { kind: 'choice', values: LED_CONDITION_MATCH_VALUES }, hysteresis: { kind: 'real' }, hold_ms: { kind: 'integer', minimum: 0, maximum: 10000 }, fade_ms: { kind: 'integer', minimum: 0, maximum: 5000 }, blink_ms: { kind: 'integer', minimum: 100, maximum: 5000, zeroMeansOff: true }, mirrored: { kind: 'boolean' }, inverted: { kind: 'boolean' }, color_rules: { kind: 'list', capacity: 4 }, stops: { kind: 'list', capacity: 4 }, steps: { kind: 'list', capacity: 16 }, partial_lamp: { kind: 'boolean' }, animation: { kind: 'choice', values: LED_ANIMATION_KIND_VALUES }, speed_ms: { kind: 'integer', minimum: 50, maximum: 60000 }, span: { kind: 'integer', minimum: 1, maximum: 64 }, sprite: { kind: 'text', capacity: 32 }, sprite_frame: { kind: 'integer', minimum: 0, maximum: 16 }, sprite_scaled: { kind: 'boolean' }, sprite_loop: { kind: 'boolean' }, sprite_blend: { kind: 'boolean' }, text: { kind: 'text', capacity: 32 }, font: { kind: 'choice', values: LED_FONT_VALUES }, lettering: { kind: 'choice', values: LED_LETTERING_VALUES } },
   LedSegmentConfiguration: { count: { kind: 'integer', minimum: 1, maximum: 512 }, direction: { kind: 'choice', values: LED_SEGMENT_DIRECTION_VALUES } },
-  HardwareDeviceConfiguration: { type: { kind: 'choice', values: HARDWARE_DEVICE_TYPE_VALUES }, id: { kind: 'text', capacity: 16 }, pin: { kind: 'integer', minimum: -2147483648, maximum: 2147483647 }, chip: { kind: 'choice', values: LED_CHIP_VALUES }, brightness: { kind: 'integer', minimum: 0, maximum: 255 }, gamma: { kind: 'boolean' }, current_limit_ma: { kind: 'integer', minimum: 100, maximum: 20000, zeroMeansOff: true }, count: { kind: 'integer', minimum: 1, maximum: 512 }, segments: { kind: 'list', capacity: 8 }, width: { kind: 'integer', minimum: 1, maximum: 16 }, height: { kind: 'integer', minimum: 1, maximum: 16 }, order: { kind: 'choice', values: MATRIX_ORDER_VALUES }, origin: { kind: 'choice', values: MATRIX_ORIGIN_VALUES }, rotation_deg: { kind: 'integer', minimum: 0, maximum: 270 }, effects: { kind: 'list', capacity: 32 }, sprites: { kind: 'list', capacity: 8 } },
+  HardwareDeviceConfiguration: { type: { kind: 'choice', values: HARDWARE_DEVICE_TYPE_VALUES }, id: { kind: 'text', capacity: 16 }, pin: { kind: 'integer', minimum: -2147483648, maximum: 2147483647 }, chip: { kind: 'choice', values: LED_CHIP_VALUES }, color_order: { kind: 'choice', values: LED_COLOR_ORDER_VALUES }, brightness: { kind: 'integer', minimum: 0, maximum: 255 }, gamma: { kind: 'boolean' }, current_limit_ma: { kind: 'integer', minimum: 100, maximum: 20000, zeroMeansOff: true }, count: { kind: 'integer', minimum: 1, maximum: 512 }, segments: { kind: 'list', capacity: 8 }, width: { kind: 'integer', minimum: 1, maximum: 16 }, height: { kind: 'integer', minimum: 1, maximum: 16 }, order: { kind: 'choice', values: MATRIX_ORDER_VALUES }, origin: { kind: 'choice', values: MATRIX_ORIGIN_VALUES }, rotation_deg: { kind: 'integer', minimum: 0, maximum: 270 }, effects: { kind: 'list', capacity: 48 }, more_effects: { kind: 'list', capacity: 16, hostOnly: true }, sprites: { kind: 'list', capacity: 8 } },
   UartTelemetryConfiguration: { port: { kind: 'integer', minimum: -2147483648, maximum: 2147483647 }, tx_pin: { kind: 'integer', minimum: -2147483648, maximum: 2147483647 }, rx_pin: { kind: 'integer', minimum: -2147483648, maximum: 2147483647 }, baud_rate: { kind: 'integer', minimum: 9600, maximum: 2000000 }, silence_esp_logs: { kind: 'boolean' } },
   TelemetryTransportConfiguration: { id: { kind: 'choice', values: TELEMETRY_TRANSPORT_ID_VALUES }, uart: { kind: 'object' } },
   WidgetPlacement: { x: { kind: 'integer', minimum: -2147483648, maximum: 2147483647 }, y: { kind: 'integer', minimum: -2147483648, maximum: 2147483647 }, width: { kind: 'integer', minimum: -2147483648, maximum: 2147483647 }, height: { kind: 'integer', minimum: -2147483648, maximum: 2147483647 } },
@@ -337,7 +358,7 @@ export const SCHEMA_FIELDS: Record<string, Readonly<Record<string, FieldShape>>>
   InputButton: { name: { kind: 'text', capacity: 24, hostOnly: true }, sources: { kind: 'list', capacity: 4 } },
   InputSwitch: { positions: { kind: 'list', capacity: 12, hostOnly: true } },
   InputsConfiguration: { buttons: { kind: 'list', capacity: 16 }, switch: { kind: 'object' } },
-  ApplicationConfiguration: { board: { kind: 'choice', values: BOARD_ID_VALUES }, hardware: { kind: 'list', capacity: 4 }, inputs: { kind: 'object' }, fields: { kind: 'list', capacity: 64 }, labels: { kind: 'list', capacity: 8 }, telemetry_transport: { kind: 'object' }, dashboard: { kind: 'object' } },
+  ApplicationConfiguration: { board: { kind: 'choice', values: BOARD_ID_VALUES }, hardware: { kind: 'list', capacity: 4 }, led_groups: { kind: 'list', capacity: 16 }, inputs: { kind: 'object' }, fields: { kind: 'list', capacity: 64 }, labels: { kind: 'list', capacity: 8 }, telemetry_transport: { kind: 'object' }, dashboard: { kind: 'object' } },
 }
 
 export type ValidationErrorToken = 'none' | 'malformed' | 'unsupported_schema' | 'invalid_board' | 'board_mismatch' | 'invalid_hardware' | 'invalid_led_pin' | 'invalid_led_sprite' | 'invalid_transport' | 'invalid_uart' | 'invalid_module' | 'invalid_screen' | 'invalid_dashboard' | 'invalid_widget' | 'invalid_slot' | 'invalid_slot_page' | 'unknown_property' | 'duplicate_property' | 'out_of_range' | 'unknown_value' | 'invalid_control'
@@ -369,6 +390,10 @@ export interface LedPaletteEntry {
   color?: RgbColor
 }
 
+export interface LedFrameTime {
+  ms?: number
+}
+
 export interface LedSpriteConfiguration {
   id: string
   width?: number
@@ -376,6 +401,7 @@ export interface LedSpriteConfiguration {
   frame_count?: number
   palette?: LedPaletteEntry[]
   pixels?: string
+  frame_times?: LedFrameTime[]
 }
 
 export interface LedPart {
@@ -393,6 +419,22 @@ export interface LedColorRule {
   hold_ms?: number
 }
 
+export interface LedCondition {
+  binding?: string
+  hysteresis?: number
+  event?: LedEvent
+  op?: ConditionOperator
+  value?: number
+}
+
+export interface LedGroup {
+  id: string
+  enabled?: boolean
+  condition_match?: LedConditionMatch
+  conditions?: LedCondition[]
+  hold_ms?: number
+}
+
 export interface ValueModifier {
   type?: ValueModifierType
 }
@@ -405,11 +447,6 @@ export interface ValueSourceConfiguration {
 export interface ValueRange {
   minimum?: number
   maximum?: number
-}
-
-export interface ValueCondition {
-  op?: ConditionOperator
-  value?: number
 }
 
 export interface ColorStop {
@@ -433,9 +470,12 @@ export interface LedEffect {
   maximum?: number
   gate?: LedGate
   condition_source?: ValueSourceConfiguration
-  conditions?: ValueCondition[]
+  group?: string
+  conditions?: LedCondition[]
+  condition_match?: LedConditionMatch
   hysteresis?: number
   hold_ms?: number
+  fade_ms?: number
   blink_ms?: number
   mirrored?: boolean
   inverted?: boolean
@@ -444,6 +484,7 @@ export interface LedEffect {
   color_rules?: LedColorRule[]
   stops?: ColorStop[]
   steps?: IndicatorSegment[]
+  partial_lamp?: boolean
   animation?: LedAnimationKind
   speed_ms?: number
   span?: number
@@ -454,6 +495,7 @@ export interface LedEffect {
   sprite_blend?: boolean
   text?: string
   font?: LedFont
+  lettering?: LedLettering
 }
 
 export interface LedSegmentConfiguration {
@@ -466,6 +508,7 @@ export interface HardwareDeviceConfiguration {
   id?: string
   pin?: number
   chip?: LedChip
+  color_order?: LedColorOrder
   brightness?: number
   gamma?: boolean
   current_limit_ma?: number
@@ -477,6 +520,7 @@ export interface HardwareDeviceConfiguration {
   origin?: MatrixOrigin
   rotation_deg?: number
   effects?: LedEffect[]
+  more_effects?: LedEffect[]
   sprites?: LedSpriteConfiguration[]
 }
 
@@ -560,6 +604,11 @@ export interface WidgetCondition {
   hidden?: boolean
   blink_ms?: number
   hold_ms?: number
+}
+
+export interface ValueCondition {
+  op?: ConditionOperator
+  value?: number
 }
 
 export interface TextSourceConfiguration {
@@ -1037,6 +1086,7 @@ export interface InputsConfiguration {
 export interface ApplicationConfiguration {
   board: BoardId
   hardware?: HardwareDeviceConfiguration[]
+  led_groups?: LedGroup[]
   inputs?: InputsConfiguration
   fields?: TelemetryFieldEntry[]
   labels?: FieldLabelSet[]
@@ -1055,6 +1105,7 @@ export interface DashboardDocument {
 export interface ModulesDocument {
   board: BoardId
   hardware?: HardwareDeviceConfiguration[]
+  led_groups?: LedGroup[]
   inputs?: InputsConfiguration
   fields?: TelemetryFieldEntry[]
   labels?: FieldLabelSet[]
@@ -1080,7 +1131,7 @@ export const CONFIGURATION_DOCUMENTS: Record<
   ConfigurationDocumentDescriptor
 > = {
   dashboard: { id: 'dashboard', sections: ['dashboard'], keys: ['board', 'dashboard'], maxPayload: 196608, rebootRequired: false },
-  modules: { id: 'modules', sections: ['hardware', 'inputs', 'fields', 'labels'], keys: ['board', 'hardware', 'inputs', 'fields', 'labels'], maxPayload: 32768, rebootRequired: false },
+  modules: { id: 'modules', sections: ['hardware', 'led_groups', 'inputs', 'fields', 'labels'], keys: ['board', 'hardware', 'led_groups', 'inputs', 'fields', 'labels'], maxPayload: 32768, rebootRequired: false },
   protocol: { id: 'protocol', sections: ['telemetry_transport'], keys: ['board', 'telemetry_transport'], maxPayload: 1024, rebootRequired: true },
 }
 
@@ -1095,12 +1146,15 @@ export const REAL_FIELD_NAMES: ReadonlySet<string> = new Set(['at', 'blink_thres
 export const SCHEMA_OBJECT_KEYS: Record<string, readonly string[]> = {
   BoardConfiguration: ['board'],
   LedPaletteEntry: ['color'],
-  LedSpriteConfiguration: ['id', 'width', 'height', 'frame_count', 'palette', 'pixels'],
+  LedFrameTime: ['ms'],
+  LedSpriteConfiguration: ['id', 'width', 'height', 'frame_count', 'palette', 'pixels', 'frame_times'],
   LedPart: ['from', 'count', 'reversed'],
   LedColorRule: ['op', 'value', 'color', 'background_color', 'blink_ms', 'hold_ms'],
-  LedEffect: ['type', 'id', 'parts', 'layout', 'panel_mask', 'source', 'minimum', 'maximum', 'gate', 'condition_source', 'conditions', 'hysteresis', 'hold_ms', 'blink_ms', 'mirrored', 'inverted', 'color', 'background_color', 'color_rules', 'stops', 'steps', 'animation', 'speed_ms', 'span', 'sprite', 'sprite_frame', 'sprite_scaled', 'sprite_loop', 'sprite_blend', 'text', 'font'],
+  LedCondition: ['binding', 'hysteresis', 'event', 'op', 'value'],
+  LedGroup: ['id', 'enabled', 'condition_match', 'conditions', 'hold_ms'],
+  LedEffect: ['type', 'id', 'parts', 'layout', 'panel_mask', 'source', 'minimum', 'maximum', 'gate', 'condition_source', 'group', 'conditions', 'condition_match', 'hysteresis', 'hold_ms', 'fade_ms', 'blink_ms', 'mirrored', 'inverted', 'color', 'background_color', 'color_rules', 'stops', 'steps', 'partial_lamp', 'animation', 'speed_ms', 'span', 'sprite', 'sprite_frame', 'sprite_scaled', 'sprite_loop', 'sprite_blend', 'text', 'font', 'lettering'],
   LedSegmentConfiguration: ['count', 'direction'],
-  HardwareDeviceConfiguration: ['type', 'id', 'pin', 'chip', 'brightness', 'gamma', 'current_limit_ma', 'count', 'segments', 'width', 'height', 'order', 'origin', 'rotation_deg', 'effects', 'sprites'],
+  HardwareDeviceConfiguration: ['type', 'id', 'pin', 'chip', 'color_order', 'brightness', 'gamma', 'current_limit_ma', 'count', 'segments', 'width', 'height', 'order', 'origin', 'rotation_deg', 'effects', 'more_effects', 'sprites'],
   UartTelemetryConfiguration: ['port', 'tx_pin', 'rx_pin', 'baud_rate', 'silence_esp_logs'],
   TelemetryTransportConfiguration: ['id', 'uart'],
   WidgetPlacement: ['x', 'y', 'width', 'height'],
@@ -1151,7 +1205,7 @@ export const SCHEMA_OBJECT_KEYS: Record<string, readonly string[]> = {
   InputButton: ['name', 'sources'],
   InputSwitch: ['positions'],
   InputsConfiguration: ['buttons', 'switch'],
-  ApplicationConfiguration: ['board', 'hardware', 'inputs', 'fields', 'labels', 'telemetry_transport', 'dashboard'],
+  ApplicationConfiguration: ['board', 'hardware', 'led_groups', 'inputs', 'fields', 'labels', 'telemetry_transport', 'dashboard'],
 }
 
 export const SCHEMA_WIDGET_STRUCTS: Record<string, string> = { text: 'TextWidgetConfiguration', bar: 'BarWidgetConfiguration', arc: 'ArcWidgetConfiguration', indicator: 'IndicatorWidgetConfiguration', graph: 'GraphWidgetConfiguration', image: 'ImageWidgetConfiguration', table: 'TableWidgetConfiguration', track_map: 'TrackMapWidgetConfiguration', shape: 'ShapeWidgetConfiguration', slot: 'SlotWidgetConfiguration' }
@@ -1164,9 +1218,10 @@ export const SCHEMA_VARIANT_ARRAYS: Record<string, readonly string[]> = {
 }
 
 export const SCHEMA_CHILD_TYPES: Record<string, Record<string, string>> = {
-  LedSpriteConfiguration: { palette: 'LedPaletteEntry' },
-  LedEffect: { parts: 'LedPart', source: 'ValueSourceConfiguration', condition_source: 'ValueSourceConfiguration', conditions: 'ValueCondition', color_rules: 'LedColorRule', stops: 'ColorStop', steps: 'IndicatorSegment' },
-  HardwareDeviceConfiguration: { segments: 'LedSegmentConfiguration', effects: 'LedEffect', sprites: 'LedSpriteConfiguration' },
+  LedSpriteConfiguration: { palette: 'LedPaletteEntry', frame_times: 'LedFrameTime' },
+  LedGroup: { conditions: 'LedCondition' },
+  LedEffect: { parts: 'LedPart', source: 'ValueSourceConfiguration', condition_source: 'ValueSourceConfiguration', conditions: 'LedCondition', color_rules: 'LedColorRule', stops: 'ColorStop', steps: 'IndicatorSegment' },
+  HardwareDeviceConfiguration: { segments: 'LedSegmentConfiguration', effects: 'LedEffect', more_effects: 'LedEffect', sprites: 'LedSpriteConfiguration' },
   TelemetryTransportConfiguration: { uart: 'UartTelemetryConfiguration' },
   WidgetValueStyle: { font: 'FontSpec' },
   ValueSourceConfiguration: { modifiers: 'ValueModifier' },
@@ -1196,14 +1251,17 @@ export const SCHEMA_CHILD_TYPES: Record<string, Record<string, string>> = {
   InputButton: { sources: 'InputSource' },
   InputSwitch: { positions: 'InputSource' },
   InputsConfiguration: { buttons: 'InputButton', switch: 'InputSwitch' },
-  ApplicationConfiguration: { hardware: 'HardwareDeviceConfiguration', inputs: 'InputsConfiguration', fields: 'TelemetryFieldEntry', labels: 'FieldLabelSet', telemetry_transport: 'TelemetryTransportConfiguration', dashboard: 'DashboardConfiguration' },
+  ApplicationConfiguration: { hardware: 'HardwareDeviceConfiguration', led_groups: 'LedGroup', inputs: 'InputsConfiguration', fields: 'TelemetryFieldEntry', labels: 'FieldLabelSet', telemetry_transport: 'TelemetryTransportConfiguration', dashboard: 'DashboardConfiguration' },
 }
 
 export const TEXT_CAPACITIES: Record<string, number> = {
   'LedSpriteConfiguration.id': 32,
   'LedSpriteConfiguration.pixels': 1025,
+  'LedCondition.binding': 40,
+  'LedGroup.id': 32,
   'LedEffect.id': 16,
   'LedEffect.panel_mask': 65,
+  'LedEffect.group': 32,
   'LedEffect.sprite': 32,
   'LedEffect.text': 32,
   'HardwareDeviceConfiguration.id': 16,

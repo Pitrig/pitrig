@@ -5,7 +5,10 @@ import {
   type HardwareDeviceConfiguration,
   type LedEffect
 } from '@shared/configuration-schema'
+import { gateRules, waitsForChange } from '@shared/led-rules'
 import { useDraftStore } from '@/features/device/draft/draft-store'
+import { lastIn } from '../layers/group-moves'
+import { dropGroup, keepGroup, type GroupChoice } from '../layers/group-names'
 import { overlaps } from '../layers/layer-lamps'
 import { devicesOf, growDevice } from '../modules-document'
 import { FLAG_BINDINGS } from './flag-signs'
@@ -27,6 +30,8 @@ export type LayerRefusal = 'layers' | 'pictures' | 'size'
 export interface LayerChange extends Partial<CutLayers> {
   added: LayerParts
   inPlace?: boolean
+  group?: GroupChoice
+  opensGroup?: boolean
 }
 
 export interface LayerResult {
@@ -41,22 +46,39 @@ function pictureNames(effects: readonly LedEffect[]): Set<string> {
   return new Set(effects.flatMap(({ sprite }) => (sprite ? [sprite] : [])))
 }
 
+function inserted(
+  kept: readonly LedEffect[],
+  layers: readonly LedEffect[],
+  { inPlace = false, removed = [] }: LayerChange
+): LedEffect[] {
+  const at = Math.min(...removed)
+  if (inPlace && removed.length > 0) return [...kept.slice(0, at), ...layers, ...kept.slice(at)]
+  const effects = [...kept]
+  for (const layer of layers) {
+    const last = layer.group ? lastIn(effects, layer.group) : -1
+    effects.splice(last < 0 ? effects.length : last + 1, 0, layer)
+  }
+  return effects
+}
+
 function changed(
   device: HardwareDeviceConfiguration,
-  { added, removed = [], replaced, inPlace = false }: LayerChange
+  change: LayerChange
 ): Required<LayerParts> & { first: number } {
-  const effects = (device.effects ?? []).map((effect, index) => replaced?.get(index) ?? effect)
-  const kept = effects.filter((_, index) => !removed.includes(index))
-  const left = pictureNames(effects.filter((_, index) => removed.includes(index)))
+  const { added, group, removed = [], replaced } = change
+  const held = (device.effects ?? []).map((effect, index) => replaced?.get(index) ?? effect)
+  const kept = held.filter((_, index) => !removed.includes(index))
+  const left = pictureNames(held.filter((_, index) => removed.includes(index)))
   for (const name of pictureNames(kept)) left.delete(name)
   const pictures = (device.sprites ?? []).filter(
     (sprite) => !left.has(sprite.id) || !isLibraryPicture(sprite, device)
   )
   const { effects: fresh, sprites } = mergedPictures(pictures, added)
-  const first = inPlace && removed.length > 0 ? Math.min(...removed) : kept.length
+  const layers = group ? fresh.map((effect) => ({ ...effect, group })) : fresh
+  const effects = inserted(kept, layers, change)
   return {
-    first,
-    effects: [...kept.slice(0, first), ...fresh, ...kept.slice(first)],
+    first: layers[0] ? effects.indexOf(layers[0]) : kept.length,
+    effects,
     sprites: [...pictures, ...sprites]
   }
 }
@@ -80,23 +102,25 @@ export function changeLayers(output: number, change: LayerChange): LayerResult {
   const next = changed(device, change)
   const refusal = refusalOf(next)
   if (refusal) return { refusal, first: -1 }
-  const grown = growDevice(output, (entry) => {
+  const grown = growDevice(output, (entry, configuration) => {
     entry.effects = next.effects
     if (next.sprites.length > 0) entry.sprites = next.sprites
     else delete entry.sprites
+    if (change.opensGroup) dropGroup(configuration, change.group)
+    if (change.group) keepGroup(configuration, change.group)
   })
   return grown ? { first: next.first } : { refusal: 'size', first: -1 }
 }
 
-function showsWhenOn({ gate, source, conditions = [] }: LedEffect): boolean {
-  const [first] = conditions
-  const isOn = first?.op === 'equal' && first.value === 1 && conditions.length === 1
-  return gate === 'conditions' && isOn && !source?.binding
+function switchOf(effect: LedEffect): string | undefined {
+  const [rule, ...others] = gateRules(effect)
+  if (!rule || others.length > 0 || waitsForChange(rule) || effect.source?.binding) return undefined
+  return rule.op === 'equal' && rule.value === 1 ? rule.binding : undefined
 }
 
 export function flagOf(effect: LedEffect): string | undefined {
-  const binding = effect.condition_source?.binding
-  if (binding === undefined || !showsWhenOn(effect)) return undefined
+  const binding = switchOf(effect)
+  if (binding === undefined) return undefined
   if (binding.startsWith(SECTOR_FLAGS)) return SECTOR_FLAGS
   return FLAG_FIELDS.has(binding) ? binding : undefined
 }

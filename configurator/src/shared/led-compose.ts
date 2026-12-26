@@ -1,31 +1,46 @@
 import type {
   HardwareDeviceConfiguration,
   LedEffect,
+  LedGroup,
   RgbColor
 } from './configuration-schema'
-import { deviceFloat } from './contract-number'
 import { newRuleState, type LedRuleState } from './led-colors'
+import { levelOf, newFadeState, turnFade, type FadeState } from './led-fade'
+import {
+  gateHolds,
+  newGateState,
+  rulesMatch,
+  type GateState,
+  type ReadField,
+  type Reading
+} from './led-gates'
 import { paintOutput } from './led-paint'
-import { ruleMatches } from './widget-style'
 
-export interface LayerState {
-  holding: boolean
-  startedMs: number
-  holdUntilMs: number
-  rules: LedRuleState
-}
-
-export interface LayerDrive {
-  watched?: number
-  present?: boolean
+export interface ShownValue {
   value?: number
   valueText?: string
+}
+
+interface LayerState {
+  startedMs: number
+  gate: GateState
+  fade: FadeState
+  rules: LedRuleState
+  watched: Reading
+  shown: ShownValue
+}
+
+export interface ComposerState {
+  layers: LayerState[]
+  groups: GateState[]
 }
 
 export interface ComposeInput {
   nowMs: number
   idle: boolean
-  drives: readonly LayerDrive[]
+  groups?: readonly LedGroup[]
+  read: ReadField
+  shown: readonly ShownValue[]
 }
 
 export interface Composition {
@@ -33,46 +48,53 @@ export interface Composition {
   order: readonly number[]
 }
 
+export function newComposerState(): ComposerState {
+  return { layers: [], groups: [] }
+}
+
 function newLayerState(): LayerState {
-  return { holding: false, startedMs: 0, holdUntilMs: 0, rules: newRuleState() }
-}
-
-function gateMatches(
-  effect: LedEffect,
-  drive: LayerDrive | undefined,
-  idle: boolean,
-  margin: number
-): boolean {
-  switch (effect.gate ?? 'always') {
-    case 'always':
-      return true
-    case 'telemetry_idle':
-      return idle
-    default:
-      return (effect.conditions ?? []).some((rule) =>
-        ruleMatches(rule, drive?.watched, drive?.present, margin)
-      )
+  return {
+    startedMs: 0,
+    gate: newGateState(),
+    fade: newFadeState(),
+    rules: newRuleState(),
+    watched: { present: false },
+    shown: {}
   }
 }
 
-function gateHolds(
-  effect: LedEffect,
-  drive: LayerDrive | undefined,
-  state: LayerState,
-  nowMs: number,
-  idle: boolean
-): boolean {
-  if (gateMatches(effect, drive, idle, state.holding ? deviceFloat(effect.hysteresis ?? 0) : 0)) {
-    if (!state.holding) {
-      state.holding = true
-      state.startedMs = nowMs
-    }
-    state.holdUntilMs = nowMs + (effect.hold_ms ?? 0)
-    return true
+function fitted<State>(states: State[], count: number, create: () => State): State[] {
+  while (states.length < count) states.push(create())
+  states.length = count
+  return states
+}
+
+function gateMatches(effect: LedEffect, state: GateState, input: ComposeInput): boolean {
+  const gate = effect.gate ?? 'always'
+  if (gate !== 'conditions') return gate === 'always' || input.idle
+  const rules = {
+    conditions: effect.conditions ?? [],
+    match: effect.condition_match,
+    source: effect.condition_source?.binding,
+    hysteresis: effect.hysteresis
   }
-  if (state.holding && nowMs < state.holdUntilMs) return true
-  state.holding = false
-  return false
+  return rules.conditions.length > 0 && rulesMatch(rules, state, input.read)
+}
+
+function litGroups(input: ComposeInput, states: GateState[]): Map<string | undefined, boolean> {
+  const groups = input.groups ?? []
+  fitted(states, groups.length, newGateState)
+  return new Map(
+    groups.map((group, index) => {
+      const state = states[index] as GateState
+      const conditions = group.conditions ?? []
+      const matched =
+        conditions.length === 0 ||
+        rulesMatch({ conditions, match: group.condition_match }, state, input.read)
+      const holds = gateHolds(state, matched, group.hold_ms, input.nowMs)
+      return [group.id, holds && group.enabled !== false]
+    })
+  )
 }
 
 function orderByActivation(order: number[], states: readonly LayerState[]): number[] {
@@ -92,30 +114,38 @@ function orderByActivation(order: number[], states: readonly LayerState[]): numb
 export function composeOutput(
   device: HardwareDeviceConfiguration,
   input: ComposeInput,
-  states: LayerState[]
+  state: ComposerState
 ): Composition {
   const effects = device.effects ?? []
-  while (states.length < effects.length) states.push(newLayerState())
-  states.length = effects.length
-  const active: number[] = []
-  for (const [index, effect] of effects.entries()) {
-    const state = states[index] as LayerState
-    if (gateHolds(effect, input.drives[index], state, input.nowMs, input.idle)) {
-      active.push(index)
+  const states = fitted(state.layers, effects.length, newLayerState)
+  const groups = litGroups(input, state.groups)
+  const levels = effects.map((effect, index) => {
+    const layer = states[index] as LayerState
+    const matched = gateMatches(effect, layer.gate, input)
+    const holds = gateHolds(layer.gate, matched, effect.hold_ms, input.nowMs)
+    const lit = holds && (!effect.group || (groups.get(effect.group) ?? true))
+    if (lit && !layer.fade.lit) layer.startedMs = input.nowMs
+    if (lit) {
+      layer.watched = input.read(effect.condition_source?.binding)
+      layer.shown = input.shown[index] ?? {}
     }
-  }
+    turnFade(layer.fade, lit, effect.fade_ms, input.nowMs)
+    return levelOf(layer.fade, effect.fade_ms, input.nowMs)
+  })
+  const active = levels.flatMap((level, index) => (level === 0 ? [] : [index]))
   const order = orderByActivation(active, states)
+  const lit = order.map((index) => states[index] as LayerState)
   const frame = paintOutput(
     { ...device, effects: order.map((index) => effects[index] as LedEffect) },
     {
       elapsedMs: input.nowMs,
-      gates: order.map(() => true),
-      watched: order.map((index) => input.drives[index]?.watched),
-      present: order.map((index) => input.drives[index]?.present),
-      values: order.map((index) => input.drives[index]?.value),
-      valueText: order.map((index) => input.drives[index]?.valueText),
-      states: order.map((index) => (states[index] as LayerState).rules),
-      startedMs: order.map((index) => (states[index] as LayerState).startedMs)
+      levels: order.map((index) => levels[index] ?? 0),
+      watched: lit.map(({ watched }) => watched.value),
+      present: lit.map(({ watched }) => watched.present),
+      values: lit.map(({ shown }) => shown.value),
+      valueText: lit.map(({ shown }) => shown.valueText),
+      states: lit.map(({ rules }) => rules),
+      startedMs: lit.map(({ startedMs }) => startedMs)
     }
   )
   return { frame, order }

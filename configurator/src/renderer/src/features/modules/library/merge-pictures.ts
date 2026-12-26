@@ -1,11 +1,18 @@
 import type { LedSpriteConfiguration } from '@shared/configuration-schema'
-import { freeSpriteId, paletteOf, pixelsOf, spriteGeometry } from '@shared/led-sprite'
+import {
+  frameTimeOf,
+  freeSpriteId,
+  paletteOf,
+  pixelsOf,
+  spriteGeometry
+} from '@shared/led-sprite'
 import type { LayerParts } from './library-types'
 
 function drawingOf(sprite: LedSpriteConfiguration): string {
   const { width, height, frames } = spriteGeometry(sprite)
   const colors = paletteOf(sprite).map(({ color = '' }) => color.toLowerCase())
-  return [width, height, frames, ...colors, pixelsOf(sprite)].join(' ')
+  const times = Array.from({ length: frames }, (_, frame) => frameTimeOf(sprite, frame))
+  return [width, height, frames, ...times, ...colors, pixelsOf(sprite)].join(' ')
 }
 
 export function samePicture(one: LedSpriteConfiguration, two: LedSpriteConfiguration): boolean {

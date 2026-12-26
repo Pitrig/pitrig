@@ -27,18 +27,20 @@ function limitsAnother(
 export function barsOn(device: HardwareDeviceConfiguration): readonly (readonly number[])[] {
   const bars: number[][] = []
   const onPanel = isPanel(device)
-  let before: { rank: number; number: number } | undefined
+  let before: { rank: number; number: number; group?: string } | undefined
   for (const [at, effect] of (device.effects ?? []).entries()) {
     const rank = rankOf(effect)
     if (rank === undefined) continue
     const number = numberOf(effect)
+    const group = effect.group || undefined
     const follows =
       before !== undefined &&
+      before.group === group &&
       (rank > before.rank || (rank === before.rank && (!onPanel || number > before.number)))
     const isApart = onPanel && limitsAnother(device, bars.at(-1) ?? [], effect)
     if (follows && !isApart) bars.at(-1)?.push(at)
     else bars.push([at])
-    before = { rank, number }
+    before = { rank, number, group }
   }
   return bars
 }

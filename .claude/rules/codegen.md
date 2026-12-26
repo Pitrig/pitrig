@@ -86,7 +86,7 @@ banner.
   (`lap_timer`, `controls`, `track_map`): the configurator's field table and
   live interest and the plugin's subscription for boards on names take their
   lists from it, the plugin's by released name.
-- `led_font` — `fonts/led_bitmap_font.json` (four faces as rows of `#` and
+- `led_font` — `fonts/led_bitmap_font.json` (six faces as rows of `#` and
   space) → `firmware/components/led/include/led_font_generated.hpp` and
   `configurator/src/shared/led-font.ts`; both sides need the same glyphs.
 - `font_catalog` — `fonts/google_fonts_snapshot.json` and

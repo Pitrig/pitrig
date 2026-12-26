@@ -197,7 +197,13 @@ export function IdField({
 }): React.JSX.Element {
   const id = useId()
   const [draft, setDraft] = useState(value)
+  const [shown, setShown] = useState(value)
   const [rejected, setRejected] = useState(false)
+  if (shown !== value) {
+    setShown(value)
+    setDraft(value)
+    setRejected(false)
+  }
   const commit = (): void => {
     if (draft === value) return
     if (!onCommit(draft)) {

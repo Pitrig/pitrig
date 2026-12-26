@@ -1,9 +1,12 @@
 import type { HardwareDeviceConfiguration, LedEffect } from '@shared/configuration-schema'
 import type { DeviceConfiguration } from '@shared/device'
+import { without } from '../library/layer-parts'
 import type { PreviewTarget } from '../modules-store'
 import { wiringTestLayers } from '../outputs/wiring-pattern'
 
 type ShownTarget = Exclude<PreviewTarget, { kind: 'wiring' }>
+
+const DECIDING_WHEN = ['conditions', 'condition_match', 'hold_ms', 'fade_ms', 'group'] as const
 
 export interface PlayedLayer {
   target: ShownTarget
@@ -21,9 +24,7 @@ function previewLayerOf(
   }
   const layer = (device.effects ?? [])[target.effect]
   if (!layer) return undefined
-  const solo: LedEffect = { ...layer, gate: 'always' }
-  delete solo.conditions
-  delete solo.hold_ms
+  const solo: LedEffect = { ...without(layer, ...DECIDING_WHEN), gate: 'always' }
   if ((solo.color_rules ?? []).length === 0) delete solo.condition_source
   return solo
 }

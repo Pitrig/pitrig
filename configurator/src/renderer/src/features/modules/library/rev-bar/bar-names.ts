@@ -1,4 +1,5 @@
 import type { LedEffect } from '@shared/configuration-schema'
+import { gateRules } from '@shared/led-rules'
 
 const NAMES: readonly RegExp[] = [
   /^(Rev track( \d+)?|Revs base)$/,
@@ -12,8 +13,9 @@ const TRACK = 0
 export const LIT = 1
 export const LIMITER = 2
 
-function readsEngine({ source, condition_source: watched }: LedEffect): boolean {
-  return [source, watched].some((entry) => entry?.binding?.startsWith(ENGINE))
+function readsEngine(effect: LedEffect): boolean {
+  const { source, condition_source: colored } = effect
+  return [source, colored, ...gateRules(effect)].some((read) => read?.binding?.startsWith(ENGINE))
 }
 
 export function rankOf(effect: LedEffect): number | undefined {

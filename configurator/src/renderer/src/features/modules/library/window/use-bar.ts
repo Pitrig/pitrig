@@ -17,7 +17,7 @@ import { barSchemeOf } from '../rev-bar/bar-scheme'
 import { settledBar } from '../rev-bar/bar-steps'
 import type { LampSteps } from '../rev-bar/own-order'
 import { BAR_PRESETS, FIRST_BAR, sameBar, type RevBar } from '../rev-bar/rev-bar'
-import { savedBar, type SavedBar } from '../rev-bar/saved-bar'
+import { hasBar, savedBar, type SavedBar } from '../rev-bar/saved-bar'
 
 export interface DeviceBar extends KeptBar {
   saved?: SavedBar
@@ -65,6 +65,17 @@ export function draftBarOn(
   const place = placeNow(output, device, size)
   const { bar: before, past } = keptOn(draft, place, savedOn(device, size, FIRST_SCHEME))
   draftBar(barDraft(place, { bar: settledBar({ ...bar, own: before.own }, size), past }))
+}
+
+export function carryBar(
+  output: number,
+  from: HardwareDeviceConfiguration,
+  to: HardwareDeviceConfiguration,
+  size: PanelSize
+): void {
+  const { draft, draftBar } = useLibraryStore.getState()
+  const drafted = draftedBar(draft, placeNow(output, from, size))
+  if (drafted && !(hasBar(from) && hasBar(to))) draftBar(barDraft(placeNow(output, to, size), drafted))
 }
 
 export function leaveReadyBar(

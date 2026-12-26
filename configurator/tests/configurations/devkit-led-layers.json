@@ -1,0 +1,59 @@
+{
+  "format": "pitrig-dashboard-template",
+  "format_version": 1,
+  "name": "Test: ESP32-S3 DevKitC-1 with 40 lamp layers",
+  "description": "Test data for configurator/tests: more layers on one output than the 32 a Pitrig up to 0.6.5 holds.",
+  "configuration": {
+    "board": "esp32s3_devkit",
+    "hardware": [
+      {
+        "type": "rgb_strip",
+        "id": "lamps",
+        "pin": 4,
+        "count": 40,
+        "effects": [
+          { "type": "solid", "id": "lamp 1", "color": "#00FF00", "parts": [{ "from": 0, "count": 1 }] },
+          { "type": "solid", "id": "lamp 2", "color": "#06FA25", "parts": [{ "from": 1, "count": 1 }] },
+          { "type": "solid", "id": "lamp 3", "color": "#0CF54A", "parts": [{ "from": 2, "count": 1 }] },
+          { "type": "solid", "id": "lamp 4", "color": "#12F06F", "parts": [{ "from": 3, "count": 1 }] },
+          { "type": "solid", "id": "lamp 5", "color": "#18EB94", "parts": [{ "from": 4, "count": 1 }] },
+          { "type": "solid", "id": "lamp 6", "color": "#1EE6B9", "parts": [{ "from": 5, "count": 1 }] },
+          { "type": "solid", "id": "lamp 7", "color": "#24E1DE", "parts": [{ "from": 6, "count": 1 }] },
+          { "type": "solid", "id": "lamp 8", "color": "#2ADC03", "parts": [{ "from": 7, "count": 1 }] },
+          { "type": "solid", "id": "lamp 9", "color": "#30D728", "parts": [{ "from": 8, "count": 1 }] },
+          { "type": "solid", "id": "lamp 10", "color": "#36D24D", "parts": [{ "from": 9, "count": 1 }] },
+          { "type": "solid", "id": "lamp 11", "color": "#3CCD72", "parts": [{ "from": 10, "count": 1 }] },
+          { "type": "solid", "id": "lamp 12", "color": "#42C897", "parts": [{ "from": 11, "count": 1 }] },
+          { "type": "solid", "id": "lamp 13", "color": "#48C3BC", "parts": [{ "from": 12, "count": 1 }] },
+          { "type": "solid", "id": "lamp 14", "color": "#4EBEE1", "parts": [{ "from": 13, "count": 1 }] },
+          { "type": "solid", "id": "lamp 15", "color": "#54B906", "parts": [{ "from": 14, "count": 1 }] },
+          { "type": "solid", "id": "lamp 16", "color": "#5AB42B", "parts": [{ "from": 15, "count": 1 }] },
+          { "type": "solid", "id": "lamp 17", "color": "#60AF50", "parts": [{ "from": 16, "count": 1 }] },
+          { "type": "solid", "id": "lamp 18", "color": "#66AA75", "parts": [{ "from": 17, "count": 1 }] },
+          { "type": "solid", "id": "lamp 19", "color": "#6CA59A", "parts": [{ "from": 18, "count": 1 }] },
+          { "type": "solid", "id": "lamp 20", "color": "#72A0BF", "parts": [{ "from": 19, "count": 1 }] },
+          { "type": "solid", "id": "lamp 21", "color": "#789BE4", "parts": [{ "from": 20, "count": 1 }] },
+          { "type": "solid", "id": "lamp 22", "color": "#7E9609", "parts": [{ "from": 21, "count": 1 }] },
+          { "type": "solid", "id": "lamp 23", "color": "#84912E", "parts": [{ "from": 22, "count": 1 }] },
+          { "type": "solid", "id": "lamp 24", "color": "#8A8C53", "parts": [{ "from": 23, "count": 1 }] },
+          { "type": "solid", "id": "lamp 25", "color": "#908778", "parts": [{ "from": 24, "count": 1 }] },
+          { "type": "solid", "id": "lamp 26", "color": "#96829D", "parts": [{ "from": 25, "count": 1 }] },
+          { "type": "solid", "id": "lamp 27", "color": "#9C7DC2", "parts": [{ "from": 26, "count": 1 }] },
+          { "type": "solid", "id": "lamp 28", "color": "#A278E7", "parts": [{ "from": 27, "count": 1 }] },
+          { "type": "solid", "id": "lamp 29", "color": "#A8730C", "parts": [{ "from": 28, "count": 1 }] },
+          { "type": "solid", "id": "lamp 30", "color": "#AE6E31", "parts": [{ "from": 29, "count": 1 }] },
+          { "type": "solid", "id": "lamp 31", "color": "#B46956", "parts": [{ "from": 30, "count": 1 }] },
+          { "type": "solid", "id": "lamp 32", "color": "#BA647B", "parts": [{ "from": 31, "count": 1 }] },
+          { "type": "solid", "id": "lamp 33", "color": "#C05FA0", "parts": [{ "from": 32, "count": 1 }] },
+          { "type": "solid", "id": "lamp 34", "color": "#C65AC5", "parts": [{ "from": 33, "count": 1 }] },
+          { "type": "solid", "id": "lamp 35", "color": "#CC55EA", "parts": [{ "from": 34, "count": 1 }] },
+          { "type": "solid", "id": "lamp 36", "color": "#D2500F", "parts": [{ "from": 35, "count": 1 }] },
+          { "type": "solid", "id": "lamp 37", "color": "#D84B34", "parts": [{ "from": 36, "count": 1 }] },
+          { "type": "solid", "id": "lamp 38", "color": "#DE4659", "parts": [{ "from": 37, "count": 1 }] },
+          { "type": "solid", "id": "lamp 39", "color": "#E4417E", "parts": [{ "from": 38, "count": 1 }] },
+          { "type": "solid", "id": "lamp 40", "color": "#EA3CA3", "parts": [{ "from": 39, "count": 1 }] }
+        ]
+      }
+    ]
+  }
+}

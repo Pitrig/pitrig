@@ -2,10 +2,11 @@ import { Cable, Images, Layers } from 'lucide-react'
 
 import { PageSection } from '@/app/workspace/PageShell'
 import { SubTabs } from '@/app/workspace/SubTabs'
-import type { HardwareDeviceConfiguration } from '@shared/configuration-schema'
+import type { HardwareDeviceConfiguration, LedGroup } from '@shared/configuration-schema'
 import type { DeviceConfiguration } from '@shared/device'
 import { t } from '@shared/ui-text'
 import { EffectEditor } from './effects/EffectEditor'
+import { GroupEditor } from './effects/GroupEditor'
 import { EffectList } from './layers/EffectList'
 import { MultiEffectEditor } from './effects/MultiEffectEditor'
 import { OutputEditor } from './outputs/OutputEditor'
@@ -66,7 +67,7 @@ export function DevicePages({
       ) : page === 'pictures' ? (
         <PicturesSection output={index} device={device} />
       ) : (
-        <LayersSection output={index} device={device} />
+        <LayersSection output={index} device={device} groups={draft.led_groups} />
       )}
     </div>
   )
@@ -74,13 +75,18 @@ export function DevicePages({
 
 function LayersSection({
   output,
-  device
+  device,
+  groups
 }: {
   output: number
   device: HardwareDeviceConfiguration
+  groups: readonly LedGroup[] | undefined
 }): React.JSX.Element {
   const effect = useModulesStore((state) => state.effect)
   const picked = useModulesStore((state) => state.picked)
+  const chosen = useModulesStore((state) => state.group)
+  const at = (groups ?? []).findIndex(({ id }) => id !== undefined && id === chosen)
+  const group = groups?.[at]
   return (
     <PageSection
       title={t('modules.modulesPage.whatItShows')}
@@ -99,10 +105,12 @@ function LayersSection({
       <EffectList output={output} device={device}>
         <LibraryButton key={output} output={output} device={device} />
       </EffectList>
-      {picked.length > 1 ? (
+      {group ? (
+        <GroupEditor key={at} group={group} />
+      ) : picked.length > 1 ? (
         <MultiEffectEditor output={output} device={device} indices={picked} />
       ) : effect >= 0 && (device.effects ?? [])[effect] ? (
-        <EffectEditor output={output} device={device} index={effect} />
+        <EffectEditor key={effect} output={output} device={device} index={effect} />
       ) : (
         <p className="text-[11px] text-muted-foreground">{t('modules.modulesPage.pickALayerToEdit')}</p>
       )}

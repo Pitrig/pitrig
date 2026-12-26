@@ -1,5 +1,6 @@
 import type { HardwareDeviceConfiguration, RgbColor } from '@shared/configuration-schema'
-import { composeOutput, type LayerDrive, type LayerState } from '@shared/led-compose'
+import { composeOutput, newComposerState, type ShownValue } from '@shared/led-compose'
+import type { Reading } from '@shared/led-gates'
 import { LED_EFFECT_READS_VALUE } from '@shared/led-render'
 import { GEAR } from '../demo-values'
 import type { DemoValues, LayerParts } from '../library-types'
@@ -41,25 +42,22 @@ function gearLetter(gear: number): string {
 
 export function lampPlayer(parts: LayerParts, size: LampSize): LampPlayer {
   const device = deviceOf(parts, size)
-  const states: LayerState[] = []
+  const state = newComposerState()
   return {
     size,
     frame: (nowMs, values, idle) => {
-      const drives = parts.effects.map((effect): LayerDrive => {
-        if (idle) return { present: false }
-        const watched = values[effect.condition_source?.binding ?? '']
+      const read = (binding = ''): Reading => {
+        const value = idle ? undefined : values[binding]
+        return value === undefined ? { present: false } : { present: true, value }
+      }
+      const shown = parts.effects.map((effect): ShownValue => {
         const binding = effect.source?.binding ?? ''
-        const value = LED_EFFECT_READS_VALUE.has(effect.type ?? 'solid')
-          ? values[binding]
-          : undefined
-        return {
-          present: watched !== undefined,
-          ...(watched === undefined ? {} : { watched }),
-          ...(value === undefined ? {} : { value }),
-          ...(value === undefined || binding !== GEAR ? {} : { valueText: gearLetter(value) })
-        }
+        if (!LED_EFFECT_READS_VALUE.has(effect.type ?? 'solid')) return {}
+        const { value } = read(binding)
+        if (value === undefined) return {}
+        return binding === GEAR ? { value, valueText: gearLetter(value) } : { value }
       })
-      return composeOutput(device, { nowMs: Math.round(nowMs), idle, drives }, states).frame
+      return composeOutput(device, { nowMs: Math.round(nowMs), idle, read, shown }, state).frame
     }
   }
 }

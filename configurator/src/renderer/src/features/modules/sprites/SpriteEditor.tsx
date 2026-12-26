@@ -2,7 +2,12 @@ import { useEffect, useState } from 'react'
 import { Brush } from 'lucide-react'
 
 import { IMAGE_ID_CAPACITY, type HardwareDeviceConfiguration } from '@shared/configuration-schema'
-import { SPRITE_DIGIT_BUDGET, spriteDigits, spriteGeometry } from '@shared/led-sprite'
+import {
+  frameTimeOf,
+  SPRITE_DIGIT_BUDGET,
+  spriteDigits,
+  spriteGeometry
+} from '@shared/led-sprite'
 import { Group } from '@/components/form/Group'
 import { IdField } from '@/components/form/fields'
 import { t } from '@shared/ui-text'
@@ -36,15 +41,13 @@ export function SpriteEditor({
   const [onion, setOnion] = useState(true)
   const frames = sprite ? spriteGeometry(sprite).frames : 1
   const shown = Math.min(frame, frames - 1)
+  const time = sprite ? frameTimeOf(sprite, shown) : 0
 
   useEffect(() => {
     if (!playing || frames < 2) return undefined
-    const timer = window.setInterval(
-      () => selectFrame((useModulesStore.getState().frame + 1) % frames),
-      speed
-    )
-    return () => window.clearInterval(timer)
-  }, [frames, playing, selectFrame, speed])
+    const timer = window.setTimeout(() => selectFrame((shown + 1) % frames), time || speed)
+    return () => window.clearTimeout(timer)
+  }, [frames, playing, selectFrame, shown, speed, time])
 
   if (!sprite) return null
   const { width, height } = spriteGeometry(sprite)
@@ -111,6 +114,7 @@ export function SpriteEditor({
           selectFrame(next)
         }}
         onPlay={() => setPlaying(!playing)}
+        onHold={() => setPlaying(false)}
       />
       <p className="text-[10px] text-muted-foreground">
         {t('modules.spriteEditor.spriteOfSpriteDigitBudget', { sprite: spriteDigits(sprite), sPRITE_DIGIT_BUDGET: SPRITE_DIGIT_BUDGET })}

@@ -1,12 +1,18 @@
-import type { HardwareDeviceConfiguration, LedEffect } from '@shared/configuration-schema'
+import type {
+  HardwareDeviceConfiguration,
+  LedCondition,
+  LedEffect,
+  LedGroup
+} from '@shared/configuration-schema'
 import { deviceFloat } from '@shared/contract-number'
-import type { LayerDrive } from '@shared/led-compose'
+import type { ComposeInput, ShownValue } from '@shared/led-compose'
 import { LED_EFFECT_READS_VALUE } from '@shared/led-render'
+import { gateRules, groupOf } from '@shared/led-rules'
 import { TELEMETRY_CATALOG } from '@shared/telemetry-catalog'
 import { telemetryDescription } from '@shared/telemetry-text'
-import { labelCodes, labelText } from '@shared/value-labels'
-import { useDraftStore } from '@/features/device/draft/draft-store'
+import { labelCodes } from '@shared/value-labels'
 import { layerName } from '../layers/layer-name'
+import { shownLabel } from './preview-values'
 import { COMBINED_FIELDS } from '../combined-fields'
 
 const GEARS: readonly string[] = ['R', 'N', '1', '2', '3', '4', '5', '6', '7', '8', '9']
@@ -14,6 +20,7 @@ const GEARS: readonly string[] = ['R', 'N', '1', '2', '3', '4', '5', '6', '7', '
 export const GEAR_BINDING = 'transmission.gear_number'
 const SWEEP_MS = 4000
 const SHOWN_NAMES = 2
+const EVENT_RANGE: readonly number[] = [0, 10]
 
 type SimulatorKind = 'toggle' | 'slider' | 'gear'
 
@@ -33,26 +40,41 @@ interface Usage {
   names: string[]
   ranges: number[]
   thresholds: number[]
+  moves: boolean
 }
 
-function usagesOf(effects: readonly LedEffect[]): Map<string, Usage> {
+function usagesOf(
+  effects: readonly LedEffect[],
+  groups: readonly LedGroup[] | undefined
+): Map<string, Usage> {
   const usages = new Map<string, Usage>()
   const note = (binding: string | undefined, name: string): Usage | undefined => {
     if (!binding) return undefined
-    const usage = usages.get(binding) ?? { names: [], ranges: [], thresholds: [] }
+    const usage = usages.get(binding) ?? { names: [], ranges: [], thresholds: [], moves: false }
     if (!usage.names.includes(name)) usage.names.push(name)
     usages.set(binding, usage)
     return usage
+  }
+  const watch = (rules: readonly LedCondition[], name: string): void => {
+    for (const { binding, event = 'none', value = 0 } of rules) {
+      const usage = note(binding, name)
+      if (usage && event !== 'none') usage.moves = true
+      else usage?.thresholds.push(value)
+    }
   }
   for (const [index, effect] of effects.entries()) {
     const name = layerName(effect, index)
     if (LED_EFFECT_READS_VALUE.has(effect.type ?? 'solid')) {
       note(effect.source?.binding, name)?.ranges.push(effect.minimum ?? 0, effect.maximum ?? 1)
     }
-    const watched = note(effect.condition_source?.binding, name)
-    for (const rule of [...(effect.conditions ?? []), ...(effect.color_rules ?? [])]) {
-      watched?.thresholds.push(rule.value ?? 0)
-    }
+    const colored = (effect.color_rules ?? []).map(({ op, value }) => ({
+      binding: effect.condition_source?.binding,
+      op,
+      value
+    }))
+    watch([...gateRules(effect), ...colored], name)
+    const group = groupOf(groups, effect)
+    watch(group?.conditions ?? [], group?.id ?? '')
   }
   return usages
 }
@@ -86,6 +108,7 @@ function controlOf(binding: string, usage: Usage): SimulatorControl | undefined 
   if (entry.type === 'text') return undefined
   const marks = [...usage.ranges, ...usage.thresholds]
   if (entry.unit === 'percent') marks.push(0, 100)
+  if (usage.moves) marks.push(...EVENT_RANGE)
   let minimum = Math.min(0, ...marks)
   let maximum = Math.max(...marks)
   if (usage.ranges.length === 0) maximum += Math.max(1, (maximum - minimum) * 0.1)
@@ -100,7 +123,8 @@ function controlOf(binding: string, usage: Usage): SimulatorControl | undefined 
     minimum = Math.min(...codes)
     maximum = Math.max(...codes)
   }
-  const initial = usage.ranges.length > 0 ? minimum + (maximum - minimum) * 0.75 : minimum
+  const share = usage.ranges.length > 0 ? 0.75 : usage.moves ? 0.5 : 0
+  const initial = minimum + (maximum - minimum) * share
   return {
     ...base,
     kind: 'slider',
@@ -111,8 +135,11 @@ function controlOf(binding: string, usage: Usage): SimulatorControl | undefined 
   }
 }
 
-export function simulatorControls(device: HardwareDeviceConfiguration): SimulatorControl[] {
-  const usages = usagesOf(device.effects ?? [])
+export function simulatorControls(
+  device: HardwareDeviceConfiguration,
+  groups?: readonly LedGroup[]
+): SimulatorControl[] {
+  const usages = usagesOf(device.effects ?? [], groups)
   for (const [combined, parts] of Object.entries(COMBINED_FIELDS)) {
     if (parts.some((binding) => usages.has(binding))) usages.delete(combined)
   }
@@ -157,38 +184,43 @@ function gearIndex(value: number): number {
   return Math.max(0, Math.min(GEARS.length - 1, Math.round(value)))
 }
 
+function gearCode(value: number): number {
+  return gearIndex(value) - 1
+}
+
 export function gearText(value: number): string {
-  return String(gearIndex(value) - 1)
+  return String(gearCode(value))
 }
 
 export function gearName(value: number): string {
   return GEARS[gearIndex(value)] ?? ''
 }
 
-export function simulatedDrives(
+export function simulatedInput(
   device: HardwareDeviceConfiguration,
   controls: readonly SimulatorControl[],
   values: Readonly<Record<string, number>>,
   sweeping: string | null,
   nowMs: number
-): LayerDrive[] {
-  const byBinding = new Map(controls.map((control) => [control.binding, control]))
-  const shownValues = simulatedValues(controls, values, sweeping, nowMs)
-  const resolve = (binding: string | undefined): number | undefined => {
-    const value = binding ? shownValues.get(binding) : undefined
-    return value === undefined || Number.isInteger(value) ? value : deviceFloat(value)
+): Pick<ComposeInput, 'read' | 'shown'> {
+  const held = simulatedValues(controls, values, sweeping, nowMs)
+  const valueOf = (binding = ''): number | undefined => {
+    const value = held.get(binding)
+    if (value === undefined) return undefined
+    if (binding === GEAR_BINDING) return gearCode(value)
+    return Number.isInteger(value) ? value : deviceFloat(value)
   }
-  return (device.effects ?? []).map((effect) => {
-    const watched = resolve(effect.condition_source?.binding)
-    const binding = LED_EFFECT_READS_VALUE.has(effect.type ?? 'solid') ? effect.source?.binding : undefined
-    const value = resolve(binding)
-    const control = binding ? byBinding.get(binding) : undefined
-    if (control?.kind === 'gear' && value !== undefined) {
-      const code = gearIndex(value) - 1
-      const shown = { available: true, type: 'int32' as const, number: code }
-      const valueText = labelText(useDraftStore.getState().draft?.labels, binding, shown) ?? String(code)
-      return { watched, value: code, valueText }
-    }
-    return { watched, value }
+  const shown = (device.effects ?? []).map((effect): ShownValue => {
+    const binding = effect.source?.binding
+    const value = LED_EFFECT_READS_VALUE.has(effect.type ?? 'solid') ? valueOf(binding) : undefined
+    if (value === undefined) return {}
+    return { value, valueText: shownLabel(binding, { available: true, type: 'int32', number: value }) }
   })
+  return {
+    shown,
+    read: (binding) => {
+      const value = valueOf(binding)
+      return { present: value !== undefined, value }
+    }
+  }
 }

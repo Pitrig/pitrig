@@ -1190,7 +1190,8 @@
         "chip": "A qué familia pertenecen las luces. ws2812b también cubre WS2812, WS2813 y WS2815: leen los mismos tres bytes y solo se diferencian en la alimentación y la redundancia. sk6812_rgbw lleva una cuarta luz, blanca, en cada encapsulado, así que los colores neutros pasan a esa luz y enviar los datos de la cadena tarda un tercio más.",
         "brightness": "Escala todos los colores de esta salida al enviarlos al cable, antes de aplicar el límite de corriente. Es el único brillo que tiene el dispositivo: las capas no tienen brillo propio.",
         "gamma": "Corrige la respuesta perceptiva de las luces. Sin ella, la parte baja del rango de brillo se ve como unos pocos saltos bien diferenciados en lugar de una transición suave.",
-        "current": "Límite de lo que puede consumir esta salida. Cuando la estimación lo supera, se atenúa todo el fotograma, para que el brillo baje por igual en lugar de que caiga la tensión de la alimentación y los colores se desvíen. Una luz en blanco total consume unos 60 mA, así que un solo panel de ocho por ocho ya supera lo que puede dar un puerto USB. Déjalo en 0 solo si conoces bien tu alimentación."
+        "current": "Límite de lo que puede consumir esta salida. Cuando la estimación lo supera, se atenúa todo el fotograma, para que el brillo baje por igual en lugar de que caiga la tensión de la alimentación y los colores se desvíen. Una luz en blanco total consume unos 60 mA, así que un solo panel de ocho por ocho ya supera lo que puede dar un puerto USB. Déjalo en 0 solo si conoces bien tu alimentación.",
+        "colourOrder": "En qué orden leen las luces el rojo, el verde y el azul. La mayoría de las tiras y paneles usan GRB. Si «Probar todas las luces» empieza en verde o azul en lugar de rojo, prueba otro orden."
       },
       "device": {
         "count": "Luces de esta tira. Si describes una disposición abajo, es la suma de sus tramos.",
@@ -1205,7 +1206,8 @@
         "palette": "Colores con los que está hecho este dibujo. Un dibujo admite dieciséis como máximo, uno por dígito; aquí puedes añadir quince, porque el último dígito se reserva para «Transparente». Elige uno para pintar, o «Transparente» para dejar un píxel sin pintar y que se sigan viendo las capas de debajo: es un dígito más allá del final de la paleta, no un color. Por convención, y no por regla, la entrada 1 es la luz apagada: pinta de negro lo que haya debajo.",
         "stripSize": "Luces que abarca un fotograma de esta animación. Una capa la reproduce desde la primera luz que cubre, en su propia dirección, así que el mismo dibujo sirve para los dos extremos de un volante. Cuanto más larga es la fila, menos fotogramas caben, porque cada dibujo tiene su propio límite de 1024 dígitos.",
         "frames": "Fotogramas de la animación, que reproduce en orden una capa con «Reproducir fotogramas» activado. Cuántos caben depende del tamaño: dieciséis de ocho por ocho, cuatro de dieciséis por dieciséis. Duplica un fotograma para dibujar el siguiente a partir de él.",
-        "mirror": "Reproduce solo este dibujo en la placa conectada mientras dibujas, igual que la vista previa de una capa. Necesita una placa conectada que esté siguiendo el borrador; al desactivarlo, el panel vuelve a mostrar toda la configuración."
+        "mirror": "Reproduce solo este dibujo en la placa conectada mientras dibujas, igual que la vista previa de una capa. Necesita una placa conectada que esté siguiendo el borrador; al desactivarlo, el panel vuelve a mostrar toda la configuración.",
+        "frameTime": "Cuánto se mantiene este fotograma cuando una capa reproduce el dibujo. Con 0 se usa la «Duración de fotograma» de la capa."
       },
       "effect": {
         "stack": "Todas las capas cuya condición de activación se cumple pintan a la vez. Si dos cubren la misma luz, se la queda la que se encendió más recientemente (así una bandera aparece sobre las shift lights sin importar en qué orden estén las dos en la lista), y las capas que se encendieron a la vez mantienen el orden que tienen aquí. Es lo contrario de las reglas de estilo de un widget, donde gana la primera coincidencia: un widget resuelve una sola apariencia, mientras que una salida compone una imagen a partir de muchas cosas que se cumplen a la vez.",
@@ -1214,7 +1216,7 @@
         "sprite": "Qué dibujo del dispositivo muestra esta capa. Los dibujos se crean en la pestaña «Dibujos», y un perfil trae los suyos (las banderas llevan consigo sus dibujos); una capa cuyo dibujo no está en el panel es un error de composición, no un panel en blanco.",
         "loop": "Recorre los fotogramas del dibujo con el reloj propio de esta capa, uno por cada intervalo de «Duración de fotograma»; así los dibujos se mueven sin que los controle la telemetría. Si se deja desactivado, la capa mantiene fijo el fotograma indicado abajo.",
         "blend": "Funde cada fotograma con el siguiente durante la «Duración de fotograma»; así un dibujo que avanza una luz por fotograma se desliza en vez de saltar. Desactívalo para animaciones fotograma a fotograma que deban cambiar de golpe.",
-        "gate": "Cuándo pinta esta capa. Con «always» pinta en cada fotograma; con «conditions», mientras se cumple una regla sobre su propio valor vigilado; con «telemetry_idle», solo tras dos segundos de silencio, que es lo que necesitan tanto una animación de reposo como un aviso de conexión perdida.",
+        "gate": "Cuándo pinta esta capa. Con «always» pinta en cada fotograma; con «conditions», mientras se cumplen sus reglas o durante un tiempo tras cambiar un valor; con «telemetry_idle», solo tras dos segundos de silencio, que es lo que necesitan tanto una animación de reposo como un aviso de conexión perdida.",
         "hold": "Mantiene la capa pintando durante este tiempo después de que su condición de activación deje de cumplirse, para que un evento momentáneo, como el control de tracción, siga produciendo un destello visible.",
         "background": "Rellena las luces de esta capa antes de que dibuje y las mantiene rellenas mientras parpadea, para que nunca se vean a través de ella las capas de debajo. El negro las oculta; otro color pasa a ser el fondo sobre el que dibuja la capa. Si está desactivado, se ven las capas de debajo allí donde esta capa no dibuja nada: entre parpadeos, entre los puntos de una animación, en los pasos aún no encendidos.",
         "ruleTiming": "«Parpadeo» es el periodo con el que parpadea toda la capa mientras se cumple esta regla, para que una franja de valores pueda parpadear sin otra capa encima; sustituye al parpadeo propio de la capa. «Retención» mantiene la regla aplicada durante ese tiempo después de que deje de coincidir, para que un disparo momentáneo siga dejando un destello de color visible.",
@@ -1225,7 +1227,13 @@
         "hysteresis": "Cuando la condición de activación ya se cumple, el valor vigilado tiene que retroceder esta cantidad más allá del umbral de una regla antes de que la capa se desactive, para que unas revoluciones que rondan el punto de cambio no la enciendan y apaguen en cada fotograma. 0 la desactiva al instante.",
         "span": "Cuántas luces abarca el movimiento: la cola en «comet», el hueco entre las luces encendidas en «theater», el bloque en «bounce» y los destellos de una pasada en «sparkle».",
         "scaled": "Asigna el valor vinculado a los fotogramas del dibujo mediante «Mínimo» y «Máximo»: el primer fotograma en el mínimo y el último en el máximo, para que un dibujo hecho como secuencia siga las revoluciones. Si está desactivado, el valor es directamente el número de fotograma.",
-        "shape": "En qué sentido rellena la capa las luces que cubre. Con «hacia delante» empieza en la primera luz; con «hacia atrás», en la última. Con «del centro hacia fuera» pinta hacia ambos lados a la vez desde el centro, que es lo que pide una barra de revoluciones centrada; con «de los extremos hacia dentro» hace lo contrario y converge en el centro."
+        "shape": "En qué sentido rellena la capa las luces que cubre. Con «hacia delante» empieza en la primera luz; con «hacia atrás», en la última. Con «del centro hacia fuera» pinta hacia ambos lados a la vez desde el centro, que es lo que pide una barra de revoluciones centrada; con «de los extremos hacia dentro» hace lo contrario y converge en el centro.",
+        "showTime": "Cuánto tiempo sigue encendida la capa tras el cambio. Si llega otro cambio mientras tanto, el tiempo vuelve a empezar.",
+        "fade": "Cuánto tarda la capa en aparecer y en apagarse. Con 0 cambia al instante.",
+        "partialLamp": "La luz de la punta de la barra brilla según cuánto haya entrado el valor en ella, así que la barra crece con suavidad. Si está desactivado, cada luz está encendida del todo o apagada.",
+        "text": "Lo que escribe la capa. Con un origen vinculado, esto pasa a ser el prefijo y el origen aporta el resto.",
+        "face": "Las variantes de dígitos solo incluyen los dígitos, la N y la R. Las de letras incluyen también las mayúsculas latinas y los signos: las minúsculas se dibujan como mayúsculas y los acentos se omiten. Los demás caracteres quedan apagados.",
+        "group": "Las capas de un grupo comparten un interruptor y un conjunto de reglas. Una capa solo pinta mientras lo permiten su propia condición de activación y su grupo."
       }
     },
     "effectEditor": {
@@ -1240,13 +1248,13 @@
       "span": "Extensión",
       "whichFrameToHoldStill": "Qué fotograma mantener fijo. Con telemetría vinculada, lo elige el valor.",
       "text": "Texto",
-      "drawnAsAuthoredWithA": "Se dibuja con la variante integrada, que solo incluye los dígitos, la N y la R; los demás caracteres quedan apagados. Con un origen vinculado, esto pasa a ser el prefijo y el origen aporta el resto.",
       "face": "Variante",
       "scrollStep": "Paso de desplazamiento",
       "howLongOneColumnOf": "Cuánto tiempo se queda quieta cada columna de un texto que se desplaza. El texto que cabe en el panel se centra y no se desplaza.",
       "motion": "Movimiento",
       "pass": "Pasada",
-      "direction": "Dirección"
+      "direction": "Dirección",
+      "partialLamp": "Última luz parcial"
     },
     "effectList": {
       "layers": "Capas",
@@ -1278,7 +1286,24 @@
     },
     "layerGroups": {
       "whenTelemetryStops": "Sin telemetría",
-      "alwaysOn": "Siempre activas"
+      "alwaysOn": "Siempre activas",
+      "group": "Grupo",
+      "none": "Sin grupo",
+      "new": "Grupo nuevo",
+      "on": "Activado",
+      "switchNamed": "Activa o desactiva el grupo {name}",
+      "moveUp": "Subir el grupo {name}",
+      "moveDown": "Bajar el grupo {name}",
+      "ungroup": "Desagrupar",
+      "ungroupNote": "Las capas se quedan. El grupo y sus reglas desaparecen.",
+      "noRules": "Aún no hay reglas: las capas del grupo pintan siempre que está activado.",
+      "ruleCount": {
+        "$plural": {
+          "one": "{count} regla",
+          "many": "{count} de reglas",
+          "other": "{count} reglas"
+        }
+      }
     },
     "layerWarnings": {
       "coversNoLamps": "No cubre ninguna luz: su primera luz está más allá del final de la tira.",
@@ -1386,7 +1411,8 @@
       "lampsSummedOverTheRuns": "{lamps}, sumando los tramos de la disposición de abajo.",
       "theCapHoldsItTo": " El límite lo mantiene en {current_limit_ma} mA.",
       "currentEstimate": "Luces: {lamps}. En blanco total y con este brillo podrían consumir unos {peak} mA.",
-      "pinPinLampsLamps": "pin {pin} · luces: {lamps}"
+      "pinPinLampsLamps": "pin {pin} · luces: {lamps}",
+      "colourOrder": "Orden de colores"
     },
     "lampsField": {
       "lamps": "Luces",
@@ -1471,7 +1497,8 @@
       "stopPlayingTheFrames": "Detener la reproducción",
       "playTheFrames": "Reproducir los fotogramas",
       "aWidthByHeightPicture": "Fotogramas que admite un dibujo de {width} por {height}: {ceiling}",
-      "frameNumber": "Fotograma {number}"
+      "frameNumber": "Fotograma {number}",
+      "frameTime": "Duración del fotograma {number}"
     },
     "spriteList": {
       "sweep": "Barrido",
@@ -1535,7 +1562,9 @@
       "coversLayersBelow": "Cubre",
       "noTheyShowThrough": "No: se ven las capas de debajo",
       "betweenFlashesNamesShowThrough": "Entre destellos se ven las capas de debajo: {names}.",
-      "coverThem": "Cubrirlas"
+      "coverThem": "Cubrirlas",
+      "showTime": "Tiempo de visualización",
+      "fade": "Fundido"
     },
     "effectPayload": {
       "thresholds": "Umbrales",
@@ -1839,6 +1868,26 @@
         "purpleChequer": {
           "name": "Cuadros Pitrig",
           "note": "Una bandera a cuadros morada."
+        },
+        "placeWon": {
+          "name": "Posición ganada",
+          "note": "La luz sube por una flecha durante tres segundos."
+        },
+        "placeLost": {
+          "name": "Posición perdida",
+          "note": "La luz baja por una flecha durante tres segundos."
+        },
+        "bestLap": {
+          "name": "Mejor vuelta",
+          "note": "Fuegos artificiales morados durante cinco segundos."
+        },
+        "incident": {
+          "name": "Nuevo incidente",
+          "note": "Una cruz roja durante tres segundos. iRacing."
+        },
+        "finish": {
+          "name": "Copa en la meta",
+          "note": "Una copa de oro si terminas entre los tres primeros. LMU."
         }
       },
       "strip": {
@@ -2105,6 +2154,10 @@
         "team": {
           "name": "Colores del equipo",
           "note": "Tres colores a tu gusto en una transición suave."
+        },
+        "bestLap": {
+          "name": "Mejor vuelta",
+          "note": "Fuegos artificiales morados durante cinco segundos."
         }
       },
       "bars": {
@@ -2582,7 +2635,8 @@
           }
         },
         "add": "Añadir al dispositivo",
-        "reset": "Restablecer conjunto"
+        "reset": "Restablecer conjunto",
+        "presentInGroup": "Capas del grupo"
       },
       "revBar": {
         "level": "RPM",
@@ -2779,6 +2833,23 @@
           "cloud": "Nube"
         }
       }
+    },
+    "gateRules": {
+      "paintsWhen": "Pinta cuando",
+      "any": "se cumple alguna regla",
+      "all": "se cumplen todas las reglas",
+      "changed": "acaba de cambiar",
+      "increased": "acaba de subir",
+      "decreased": "acaba de bajar",
+      "turnedOn": "se acaba de activar",
+      "turnedOff": "se acaba de desactivar"
+    },
+    "textFace": {
+      "digits": "Dígitos {size}",
+      "boldDigits": "Dígitos en negrita {size}",
+      "letters": "Letras y dígitos {size}",
+      "needsLetters": "Este valor es texto. Elige una variante con letras.",
+      "notDrawn": "No están en esta variante: {characters}"
     }
   },
   "documents": {
@@ -4072,7 +4143,9 @@
       "deviceId": "Dispositivo «{id}»",
       "labelNamesPinPinBut": "{label} indica el pin {pin}, pero esta placa todavía no ofrece pines libres para LED.",
       "labelNamesPinPinThis": "{label} indica el pin {pin}; esta placa ofrece {join}.",
-      "twoDevicesShareTheId": "Dos dispositivos comparten el ID «{id}»; dale a cada uno su propio ID."
+      "twoDevicesShareTheId": "Dos dispositivos comparten el ID «{id}»; dale a cada uno su propio ID.",
+      "ownerTimesMoreFrames": "{owner} indica tiempos para {length} fotogramas, pero tiene {frames}.",
+      "frameOfOwner": "Fotograma {number} de {owner}"
     },
     "ledValues": {
       "labelDrawsASpriteNamed": "{label} dibuja un sprite llamado «{sprite}», que este dispositivo no tiene.",
@@ -4101,7 +4174,9 @@
       "partNumberOfLabel": "Parte {number} de {label}",
       "labelSetsANegativeSwitchOff": "{label} define un margen de apagado negativo; solo puede ser 0 o más.",
       "colourRuleOfLabel": "Regla de color {number} de {label}",
-      "ownerPaintsNothingGiveIt": "{owner} no pinta nada: dale un color, un fondo o un parpadeo."
+      "ownerPaintsNothingGiveIt": "{owner} no pinta nada: dale un color, un fondo o un parpadeo.",
+      "labelHasAMarginButNoField": "{label} define su propio margen de apagado, pero no lee ningún campo propio.",
+      "labelWaitsForAChange": "{label} espera a que cambie un valor, así que el tiempo de visualización debe ser mayor que 0."
     },
     "ranges": {
       "ownerSetsKeyToSomething": "{owner} asigna a «{key}» algo que no es un número.",
@@ -4261,7 +4336,11 @@
       "labelHasTooLittleWidth": "{label} tiene {span} px de ancho para las luces, pero hacen falta {needed} px (luces: {count}, espacio: {gap} px). Aumenta el ancho, reduce el espacio o quita luces.",
       "labelHasTooLittleHeight": "{label} tiene {span} px de alto para las luces, pero hacen falta {needed} px (luces: {count}, espacio: {gap} px). Aumenta el alto, reduce el espacio o quita luces.",
       "labelHasAnArcToo": "{label} tiene un arco de {sector}°, demasiado corto para las luces (luces: {count}, espacio: {gap} px). Aumenta el sector o el radio, reduce el espacio o quita luces.",
-      "labelNamesFrameFrame": "{label} indica el fotograma {frame}, pero los fotogramas de una hoja de sprites van del 0 al {last}."
+      "labelNamesFrameFrame": "{label} indica el fotograma {frame}, pero los fotogramas de una hoja de sprites van del 0 al {last}.",
+      "tooManyFields": {
+        "modules": "Las capas y los grupos de LED leen {count} campos de telemetría distintos. La placa admite {limit}. Quita algunas capas o reglas.",
+        "dashboard": "El dashboard lee {count} campos de telemetría distintos. La placa admite {limit}. Quita algunos widgets o reglas."
+      }
     },
     "sharedLayers": {
       "mustBeAnArray": "«dashboard.shared_layers» debe ser una lista de capas compartidas.",
@@ -4350,6 +4429,13 @@
         "stray": "{label}: {stray} en «{key}» no es una entrada válida.",
         "tooMany": "{label}: demasiadas entradas en «{key}» ({length}); el dispositivo admite como máximo {capacity}."
       }
+    },
+    "ledGroups": {
+      "theLayerGroups": "Los grupos de capas",
+      "groupId": "Grupo «{id}»",
+      "groupNumberHasNoName": "El grupo de capas {number} no tiene nombre.",
+      "twoGroupsShareTheName": "Dos grupos de capas comparten el nombre «{id}»; ponle uno distinto a cada uno.",
+      "labelNamesAMissingGroup": "{label} pertenece al grupo «{id}», que no existe en la configuración."
     }
   },
   "misc": {

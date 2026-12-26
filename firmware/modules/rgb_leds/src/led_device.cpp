@@ -28,6 +28,23 @@ led::driver::Chip chip_of(const configuration::LedChip chip) {
                                                      : led::driver::Chip::ws2812b;
 }
 
+led::ColorOrder color_order_of(const configuration::LedColorOrder order) {
+  switch (order) {
+    case configuration::LedColorOrder::rgb:
+      return led::ColorOrder::rgb;
+    case configuration::LedColorOrder::brg:
+      return led::ColorOrder::brg;
+    case configuration::LedColorOrder::rbg:
+      return led::ColorOrder::rbg;
+    case configuration::LedColorOrder::gbr:
+      return led::ColorOrder::gbr;
+    case configuration::LedColorOrder::bgr:
+      return led::ColorOrder::bgr;
+    default:
+      return led::ColorOrder::grb;
+  }
+}
+
 led::Matrix geometry_of(const configuration::HardwareDeviceConfiguration& device) {
   if (device.type == configuration::HardwareDeviceType::rgb_strip) {
     return {.width = device.count,

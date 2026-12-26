@@ -10,6 +10,11 @@ namespace pitrig::led {
 
 inline constexpr std::uint32_t kTransmitTimeoutMs = 100;
 
+[[nodiscard]] constexpr std::uint8_t mixed(const std::uint8_t from, const std::uint8_t to,
+                                           const std::uint8_t level) {
+  return static_cast<std::uint8_t>((from * (255U - level) + to * level + 127U) / 255U);
+}
+
 struct Color {
   std::uint8_t red{};
   std::uint8_t green{};
@@ -30,10 +35,8 @@ struct Color {
   }
 
   [[nodiscard]] constexpr Color mixed(const Color other, const std::uint8_t level) const {
-    const auto mix = [level](const std::uint8_t from, const std::uint8_t to) {
-      return static_cast<std::uint8_t>((from * (255U - level) + to * level + 127U) / 255U);
-    };
-    return {mix(red, other.red), mix(green, other.green), mix(blue, other.blue)};
+    return {led::mixed(red, other.red, level), led::mixed(green, other.green, level),
+            led::mixed(blue, other.blue, level)};
   }
 
   [[nodiscard]] constexpr Color faded(const float level) const {
@@ -48,11 +51,14 @@ struct Color {
 
 enum class Dither : std::uint8_t { none, bright_channels, bright_lamps };
 
+enum class ColorOrder : std::uint8_t { grb, rgb, brg, rbg, gbr, bgr };
+
 struct Trim {
   std::uint8_t brightness{255};
   bool gamma{true};
   std::uint16_t current_limit_ma{};
   Dither dither{Dither::none};
+  ColorOrder order{ColorOrder::grb};
 };
 
 class Output final {
@@ -74,6 +80,9 @@ class Output final {
 
   void clear();
   void set(std::size_t lamp, Color color);
+  [[nodiscard]] Color at(std::size_t lamp) const;
+  void copy_to(std::span<std::uint8_t> frame) const;
+  void blend_over(std::span<const std::uint8_t> beneath, std::uint8_t level);
 
   [[nodiscard]] bool changed() const;
   void settle();

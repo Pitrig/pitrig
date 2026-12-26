@@ -1200,7 +1200,8 @@
         "chip": "Rodzina, do której należą lampki. ws2812b obejmuje też WS2812, WS2813 i WS2815: odczytują te same trzy bajty i różnią się tylko zasilaniem i redundancją. sk6812_rgbw ma w każdej obudowie czwartą, białą lampkę, więc neutralny kolor przechodzi na nią, a wysyłanie danych do łańcucha trwa o jedną trzecią dłużej.",
         "brightness": "Skaluje każdy kolor na tym wyjściu w drodze na linię danych, przed limitem prądu. To jedyna jasność, jaką ma urządzenie — warstwy nie mają własnej.",
         "gamma": "Koryguje to, jak oko odbiera jasność lampek. Bez tej korekcji dół zakresu jasności to kilka wyraźnie oddzielnych stopni zamiast płynnego przejścia.",
-        "current": "Górna granica prądu, jaki może pobierać to wyjście. Gdy szacowany pobór ją przekracza, cała klatka jest przyciemniana, więc obraz ciemnieje równomiernie, zamiast żeby spadało napięcie zasilania, a kolory się rozjeżdżały. Lampka w pełnej bieli pobiera około 60 mA, więc już jeden panel 8×8 przekracza to, co może dać port USB. Zostaw 0 tylko wtedy, gdy znasz możliwości zasilacza."
+        "current": "Górna granica prądu, jaki może pobierać to wyjście. Gdy szacowany pobór ją przekracza, cała klatka jest przyciemniana, więc obraz ciemnieje równomiernie, zamiast żeby spadało napięcie zasilania, a kolory się rozjeżdżały. Lampka w pełnej bieli pobiera około 60 mA, więc już jeden panel 8×8 przekracza to, co może dać port USB. Zostaw 0 tylko wtedy, gdy znasz możliwości zasilacza.",
+        "colourOrder": "W jakiej kolejności lampki odczytują czerwony, zielony i niebieski. Większość taśm i paneli przyjmuje GRB. Jeśli „Sprawdź wszystkie lampki” zaczyna od zielonego lub niebieskiego zamiast czerwonego, wypróbuj inną kolejność."
       },
       "device": {
         "count": "Liczba lampek na tej taśmie. Gdy poniżej opisano ułożenie, jest to suma odcinków.",
@@ -1215,7 +1216,8 @@
         "palette": "Kolory, z których rysowany jest ten obrazek. Obrazek może mieć najwyżej szesnaście kolorów, po jednym na cyfrę; tutaj można dodać piętnaście, bo ostatnia cyfra oznacza pusty piksel. Wybierz jeden do malowania albo „Wyczyść”, aby zostawić piksel pusty i widzieć warstwy poniżej — to cyfra za końcem palety, a nie kolor. Pozycja 1 to umownie zgaszona lampka, ale to zwyczaj, a nie wymóg: maluje na czarno wszystko, co jest pod nią.",
         "stripSize": "Liczba lampek, które obejmuje jedna klatka tej animacji. Warstwa odtwarza ją od pierwszej obejmowanej lampki, w swoim kierunku, więc ten sam rysunek służy obu końcom kierownicy. Im dłuższy rząd, tym mniej klatek się mieści, bo każdy obrazek ma własny budżet 1024 cyfr.",
         "frames": "Klatki animacji, odtwarzane po kolei przez warstwę z włączoną opcją „Odtwarzaj klatki”. Ile klatek się zmieści, zależy od rozmiaru: szesnaście przy 8×8, cztery przy 16×16. Zduplikuj klatkę, aby narysować na jej podstawie następną.",
-        "mirror": "Podczas rysowania odtwarza na podłączonej płytce sam ten obrazek, tak jak działa podgląd warstwy. Wymaga podłączonej płytki, która śledzi wersję roboczą; po wyłączeniu panel wraca do całej konfiguracji."
+        "mirror": "Podczas rysowania odtwarza na podłączonej płytce sam ten obrazek, tak jak działa podgląd warstwy. Wymaga podłączonej płytki, która śledzi wersję roboczą; po wyłączeniu panel wraca do całej konfiguracji.",
+        "frameTime": "Jak długo ta klatka jest widoczna, gdy warstwa odtwarza obrazek. 0 — czas z pola „Czas klatki” warstwy."
       },
       "effect": {
         "stack": "Każda warstwa, której warunek włączenia jest spełniony, maluje jednocześnie z innymi. Gdy dwie obejmują tę samą lampkę, przejmuje ją ta, która zapaliła się najpóźniej — dzięki temu flaga pojawia się nad warstwą shift light bez względu na kolejność obu warstw na liście — a warstwy włączone jednocześnie zachowują kolejność z tej listy. To odwrotność reguł stylu widżetu, gdzie wygrywa pierwsze dopasowanie: widżet ustala jeden wygląd, a wyjście składa obraz z wielu warunków spełnionych naraz.",
@@ -1224,7 +1226,7 @@
         "sprite": "Który z obrazków urządzenia rysuje ta warstwa. Obrazki rysuje się na karcie „Obrazki”, a profil wnosi własne — flagi mają swoje grafiki; warstwa, której obrazka nie ma na panelu, to błąd kompozycji, a nie pusty panel.",
         "loop": "Przechodzi przez klatki obrazka według własnego zegara warstwy, po jednej klatce co odstęp z pola „Czas klatki” — tak grafika porusza się bez udziału telemetrii. Gdy ta opcja jest wyłączona, warstwa pokazuje stale jedną klatkę wskazaną poniżej.",
         "blend": "Płynnie przenika każdą klatkę w następną w odstępie z pola „Czas klatki”, więc obrazek, który przesuwa się o lampkę na klatkę, sunie zamiast skakać. Wyłącz dla animacji poklatkowej, która ma zmieniać się ostro.",
-        "gate": "Kiedy ta warstwa w ogóle maluje. Opcja „always” maluje w każdej klatce; „conditions” maluje, gdy spełniona jest reguła dotycząca jej obserwowanej wartości; „telemetry_idle” maluje dopiero po dwóch sekundach ciszy — tego potrzebują zarówno animacja bezczynności, jak i ostrzeżenie o utracie połączenia.",
+        "gate": "Kiedy ta warstwa w ogóle maluje. Opcja „always” maluje w każdej klatce; „conditions” maluje, gdy spełnione są jej reguły, albo przez pewien czas po zmianie wartości; „telemetry_idle” maluje dopiero po dwóch sekundach ciszy — tego potrzebują zarówno animacja bezczynności, jak i ostrzeżenie o utracie połączenia.",
         "hold": "Utrzymuje malowanie warstwy przez tyle czasu po tym, jak jej warunek włączenia przestanie być spełniony, więc nawet chwilowe zdarzenie, np. zadziałanie kontroli trakcji, daje widoczny błysk.",
         "background": "Wypełnia lampki tej warstwy, zanim zacznie ona rysować, i utrzymuje to wypełnienie podczas migania, więc warstwy poniżej nigdy przez nią nie prześwitują. Czarny je ukrywa; inny kolor staje się podkładem, na którym rysuje warstwa. Gdy tło jest wyłączone, warstwy poniżej prześwitują wszędzie tam, gdzie ta warstwa nic nie rysuje — między mignięciami, między kropkami animacji, na jeszcze niezapalonych krokach.",
         "ruleTiming": "„Miganie” to okres, z jakim miga cała warstwa, gdy ta reguła jest spełniona, więc jeden przedział wartości może migać bez drugiej warstwy na wierzchu; zastępuje ono własne miganie warstwy. „Podtrzymanie” utrzymuje regułę przez tyle czasu po tym, jak przestanie pasować, więc chwilowy wyzwalacz nadal daje widoczny błysk koloru.",
@@ -1235,7 +1237,13 @@
         "hysteresis": "Gdy warunek włączenia jest już spełniony, obserwowana wartość musi cofnąć się o tyle poza próg reguły, zanim warstwa się wyłączy, więc obroty krążące wokół punktu zmiany biegu nie mogą jej włączać i wyłączać w każdej klatce. Przy 0 wyłącza się od razu.",
         "span": "Ile lampek obejmuje ruch: ogon w „comet”, przerwa między zapalonymi lampkami w „theater”, blok w „bounce”, iskierki jednego cyklu w „sparkle”.",
         "scaled": "Przekłada powiązaną wartość przez „Minimum” i „Maksimum” na klatki obrazka: pierwsza klatka odpowiada minimum, a ostatnia maksimum, więc obrazek narysowany jako sekwencja podąża za obrotami. Gdy ta opcja jest wyłączona, wartość jest po prostu numerem klatki.",
-        "shape": "W którą stronę warstwa wypełnia obejmowane lampki. Kierunek „do przodu” zaczyna od pierwszej lampki, a „wstecz” — od ostatniej. Kierunek „od środka na boki” maluje jednocześnie w obie strony od środka, czego potrzebuje wyśrodkowany pasek obrotów; „od końców do środka” działa odwrotnie i zbiega się do środka."
+        "shape": "W którą stronę warstwa wypełnia obejmowane lampki. Kierunek „do przodu” zaczyna od pierwszej lampki, a „wstecz” — od ostatniej. Kierunek „od środka na boki” maluje jednocześnie w obie strony od środka, czego potrzebuje wyśrodkowany pasek obrotów; „od końców do środka” działa odwrotnie i zbiega się do środka.",
+        "showTime": "Jak długo warstwa świeci po zmianie. Kolejna zmiana w tym czasie zaczyna odliczanie od nowa.",
+        "fade": "Jak długo warstwa się pojawia i gaśnie. 0 — włącza się i wyłącza od razu.",
+        "partialLamp": "Lampka na końcu paska świeci tym mocniej, im dalej sięga w nią wartość, więc pasek rośnie płynnie. Gdy opcja jest wyłączona, każda lampka świeci w pełni albo wcale.",
+        "text": "Co pisze warstwa. Gdy powiązano źródło, ten tekst staje się przedrostkiem, a resztę dostarcza źródło.",
+        "face": "Kroje z cyframi zawierają tylko cyfry oraz N i R. Kroje z literami zawierają też wielkie litery łacińskie i znaki: małe litery są rysowane jako wielkie, a akcenty są pomijane. Pozostałe znaki pozostają ciemne.",
+        "group": "Warstwy jednej grupy mają wspólny wyłącznik i wspólne reguły. Warstwa maluje tylko wtedy, gdy pozwala na to zarówno jej własny warunek włączenia, jak i jej grupa."
       }
     },
     "effectEditor": {
@@ -1250,13 +1258,13 @@
       "span": "Rozpiętość",
       "whichFrameToHoldStill": "Którą klatkę pokazywać stale. Gdy powiązano telemetrię, wybiera ją wartość.",
       "text": "Tekst",
-      "drawnAsAuthoredWithA": "Rysowany wbudowanym krojem, który zawiera tylko cyfry oraz N i R — pozostałe znaki pozostają ciemne. Gdy powiązano źródło, ten tekst staje się przedrostkiem, a resztę dostarcza źródło.",
       "face": "Krój",
       "scrollStep": "Krok przewijania",
       "howLongOneColumnOf": "Jak długo jedna kolumna przewijanego tekstu stoi w miejscu. Tekst, który mieści się na panelu, jest wyśrodkowany i się nie przewija.",
       "motion": "Ruch",
       "pass": "Cykl",
-      "direction": "Kierunek"
+      "direction": "Kierunek",
+      "partialLamp": "Ostatnia lampka świeci częściowo"
     },
     "effectList": {
       "layers": "Warstwy",
@@ -1289,7 +1297,25 @@
     },
     "layerGroups": {
       "whenTelemetryStops": "Gdy telemetria ustanie",
-      "alwaysOn": "Zawsze włączone"
+      "alwaysOn": "Zawsze włączone",
+      "group": "Grupa",
+      "none": "Bez grupy",
+      "new": "Nowa grupa",
+      "on": "Włączona",
+      "switchNamed": "Włącza lub wyłącza grupę {name}",
+      "moveUp": "Przesuń grupę {name} wyżej",
+      "moveDown": "Przesuń grupę {name} niżej",
+      "ungroup": "Rozgrupuj",
+      "ungroupNote": "Warstwy zostaną. Grupa i jej reguły znikną.",
+      "noRules": "Nie ma jeszcze reguł: warstwy grupy malują zawsze, gdy jest włączona.",
+      "ruleCount": {
+        "$plural": {
+          "one": "{count} reguła",
+          "few": "{count} reguły",
+          "many": "{count} reguł",
+          "other": "{count} reguły"
+        }
+      }
     },
     "layerWarnings": {
       "coversNoLamps": "Nie obejmuje żadnej lampki: jej pierwsza lampka leży za końcem taśmy.",
@@ -1397,7 +1423,8 @@
       "lampsSummedOverTheRuns": "{lamps} — suma lampek na odcinkach z ułożenia poniżej.",
       "theCapHoldsItTo": " Limit ogranicza pobór do {current_limit_ma} mA.",
       "currentEstimate": "Przy pełnej bieli i tej jasności wszystkie lampki ({lamps}) mogą pobierać około {peak} mA.",
-      "pinPinLampsLamps": "pin {pin} · lampki: {lamps}"
+      "pinPinLampsLamps": "pin {pin} · lampki: {lamps}",
+      "colourOrder": "Kolejność kolorów"
     },
     "lampsField": {
       "lamps": "Lampki",
@@ -1484,7 +1511,8 @@
       "stopPlayingTheFrames": "Zatrzymaj odtwarzanie klatek",
       "playTheFrames": "Odtwórz klatki",
       "aWidthByHeightPicture": "Limit klatek dla obrazka {width} na {height}: {ceiling}",
-      "frameNumber": "Klatka {number}"
+      "frameNumber": "Klatka {number}",
+      "frameTime": "Czas klatki {number}"
     },
     "spriteList": {
       "sweep": "Przemiatanie",
@@ -1549,7 +1577,9 @@
       "coversLayersBelow": "Zakrywa",
       "noTheyShowThrough": "Nie — warstwy poniżej prześwitują",
       "betweenFlashesNamesShowThrough": "Między błyskami widać {names}.",
-      "coverThem": "Zakryj je"
+      "coverThem": "Zakryj je",
+      "showTime": "Czas pokazywania",
+      "fade": "Płynne przejście"
     },
     "effectPayload": {
       "thresholds": "Progi",
@@ -1853,6 +1883,26 @@
         "purpleChequer": {
           "name": "Szachownica Pitrig",
           "note": "Fioletowa flaga w szachownicę."
+        },
+        "placeWon": {
+          "name": "Zyskana pozycja",
+          "note": "Światło przez trzy sekundy biegnie strzałką w górę."
+        },
+        "placeLost": {
+          "name": "Stracona pozycja",
+          "note": "Światło przez trzy sekundy biegnie strzałką w dół."
+        },
+        "bestLap": {
+          "name": "Najlepsze okrążenie",
+          "note": "Fioletowe fajerwerki przez pięć sekund."
+        },
+        "incident": {
+          "name": "Nowy incydent",
+          "note": "Czerwony krzyż przez trzy sekundy. iRacing."
+        },
+        "finish": {
+          "name": "Puchar na mecie",
+          "note": "Złoty puchar, jeśli ukończysz wyścig w pierwszej trójce. LMU."
         }
       },
       "strip": {
@@ -2119,6 +2169,10 @@
         "team": {
           "name": "Barwy zespołu",
           "note": "Trzy twoje kolory w płynnym przejściu."
+        },
+        "bestLap": {
+          "name": "Najlepsze okrążenie",
+          "note": "Fioletowe fajerwerki przez pięć sekund."
         }
       },
       "bars": {
@@ -2600,7 +2654,8 @@
           }
         },
         "add": "Dodaj do urządzenia",
-        "reset": "Zresetuj zestaw"
+        "reset": "Zresetuj zestaw",
+        "presentInGroup": "Warstwy grupy"
       },
       "revBar": {
         "level": "Obroty",
@@ -2798,6 +2853,23 @@
           "cloud": "Chmura"
         }
       }
+    },
+    "gateRules": {
+      "paintsWhen": "Maluje, gdy",
+      "any": "spełniona jest dowolna reguła",
+      "all": "spełnione są wszystkie reguły",
+      "changed": "właśnie się zmieniło",
+      "increased": "właśnie wzrosło",
+      "decreased": "właśnie spadło",
+      "turnedOn": "właśnie się włączyło",
+      "turnedOff": "właśnie się wyłączyło"
+    },
+    "textFace": {
+      "digits": "Cyfry {size}",
+      "boldDigits": "Pogrubione cyfry {size}",
+      "letters": "Litery i cyfry {size}",
+      "needsLetters": "Ta wartość to tekst. Wybierz krój z literami.",
+      "notDrawn": "Brak w tym kroju: {characters}"
     }
   },
   "documents": {
@@ -4109,7 +4181,9 @@
       "deviceId": "Urządzenie „{id}”",
       "labelNamesPinPinBut": "{label} wskazuje pin {pin}, ale ta płytka nie udostępnia jeszcze wolnych pinów dla diod LED.",
       "labelNamesPinPinThis": "{label} wskazuje pin {pin}; ta płytka oferuje: {join}.",
-      "twoDevicesShareTheId": "Dwa urządzenia mają ten sam identyfikator „{id}”; nadaj każdemu własny."
+      "twoDevicesShareTheId": "Dwa urządzenia mają ten sam identyfikator „{id}”; nadaj każdemu własny.",
+      "ownerTimesMoreFrames": "{owner} podaje czasy dla klatek: {length}, ale ma klatek: {frames}.",
+      "frameOfOwner": "Klatka {number} ({owner})"
     },
     "ledValues": {
       "labelDrawsASpriteNamed": "{label} rysuje sprite o nazwie „{sprite}”, którego to urządzenie nie ma.",
@@ -4138,7 +4212,9 @@
       "partNumberOfLabel": "Część {number} ({label})",
       "labelSetsANegativeSwitchOff": "{label} ustawia ujemny margines wyłączenia; może on wynosić tylko 0 lub więcej.",
       "colourRuleOfLabel": "Reguła koloru {number} ({label})",
-      "ownerPaintsNothingGiveIt": "{owner} nic nie maluje: nadaj kolor, tło lub miganie."
+      "ownerPaintsNothingGiveIt": "{owner} nic nie maluje: nadaj kolor, tło lub miganie.",
+      "labelHasAMarginButNoField": "{label} ustawia własny margines wyłączenia, ale nie ma własnego pola.",
+      "labelWaitsForAChange": "{label} czeka na zmianę wartości, więc czas pokazywania musi być dłuższy niż 0."
     },
     "ranges": {
       "ownerSetsKeyToSomething": "{owner} ustawia „{key}” na coś, co nie jest liczbą.",
@@ -4298,7 +4374,11 @@
       "labelHasTooLittleWidth": "{label} ma {span} px szerokości na lampki, a potrzeba {needed} px (lampki: {count}, odstęp: {gap} px). Zwiększ szerokość, zmniejsz odstęp albo usuń lampki.",
       "labelHasTooLittleHeight": "{label} ma {span} px wysokości na lampki, a potrzeba {needed} px (lampki: {count}, odstęp: {gap} px). Zwiększ wysokość, zmniejsz odstęp albo usuń lampki.",
       "labelHasAnArcToo": "{label} ma łuk {sector}°, za krótki na lampki (lampki: {count}, odstęp: {gap} px). Zwiększ wycinek lub promień, zmniejsz odstęp albo usuń lampki.",
-      "labelNamesFrameFrame": "{label} wskazuje klatkę {frame}, ale klatki arkusza sprite’ów mają numery od 0 do {last}."
+      "labelNamesFrameFrame": "{label} wskazuje klatkę {frame}, ale klatki arkusza sprite’ów mają numery od 0 do {last}.",
+      "tooManyFields": {
+        "modules": "Warstwy i grupy LED odczytują różne pola telemetrii: {count}. Płytka mieści: {limit}. Usuń zbędne warstwy lub reguły.",
+        "dashboard": "Dashboard odczytuje różne pola telemetrii: {count}. Płytka mieści: {limit}. Usuń zbędne widżety lub reguły."
+      }
     },
     "sharedLayers": {
       "mustBeAnArray": "„dashboard.shared_layers” musi być tablicą warstw wspólnych.",
@@ -4387,6 +4467,13 @@
         "stray": "{label}: {stray} w „{key}” nie jest prawidłowym wpisem.",
         "tooMany": "{label}: za dużo wpisów w „{key}” ({length}); urządzenie mieści najwyżej {capacity}."
       }
+    },
+    "ledGroups": {
+      "theLayerGroups": "Grupy warstw",
+      "groupId": "Grupa „{id}”",
+      "groupNumberHasNoName": "Grupa warstw {number} nie ma nazwy.",
+      "twoGroupsShareTheName": "Dwie grupy warstw mają tę samą nazwę „{id}”; nadaj każdej własną.",
+      "labelNamesAMissingGroup": "{label} należy do grupy „{id}”, której nie ma w konfiguracji."
     }
   },
   "misc": {

@@ -1,19 +1,31 @@
 import type { LedEffect } from '@shared/configuration-schema'
 import { FLAG_COLORS } from '../color-schemes'
-import { held, phaseOf, pulsed, sectorTimesAt, sway, swing, turned } from '../demo-values'
+import {
+  changed,
+  held,
+  phaseOf,
+  pulsed,
+  sectorTimesAt,
+  sway,
+  swing,
+  turned
+} from '../demo-values'
 import { blocksSwapped, rowThirds } from '../flag-strip-art'
 import {
   BLACK,
+  COVER,
   fade,
   gauge,
   layers,
   line,
   looped,
+  motion,
   reads,
   repaints,
   run,
   solid,
   when,
+  whenever,
   whenOn
 } from '../layer-parts'
 import { stripItem, type StripItem } from '../library-item'
@@ -27,6 +39,8 @@ const AHEAD = 'session.gap_ahead'
 const PLACES = 'session.positions_gained'
 const LAPS_LEFT = 'session.laps_remaining'
 const PENALTY = 'session.penalty.active'
+const BEST_LAP = 'session.lap.best_time'
+const BEST_LAP_MS = 5000
 const PENALTY_LAMPS = 4
 const NEAR_SECONDS = 3
 
@@ -146,6 +160,21 @@ export const RACE_ITEMS: readonly StripItem[] = [
     ({ ink }, lamps) =>
       layers(gauge('Laps left', ink, wholeRow(lamps), reads(LAPS_LEFT, 0, lamps))),
     (seconds) => ({ [LAPS_LEFT]: 14 - Math.floor(phaseOf(seconds, 9) * 14) })
+  ),
+  stripItem(
+    'bestLap',
+    'race',
+    ({ best, ink }, lamps) => {
+      const fires = whenever(BEST_LAP, 'decreased', BEST_LAP_MS)
+      const where = wholeRow(lamps)
+      const comet = { span: Math.min(6, share(lamps, 0.4)), mirrored: true }
+      return layers(
+        motion('Best lap', 'comet', best, 700, comet, COVER, where, fires),
+        motion('Best sparks', 'sparkle', ink, 260, { span: 2 }, where, fires)
+      )
+    },
+    changed(BEST_LAP, 92400, 91800, 6),
+    { changes: true }
   ),
   stripItem(
     'penalty',

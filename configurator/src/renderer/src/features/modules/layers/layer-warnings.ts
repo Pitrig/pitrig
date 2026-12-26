@@ -34,7 +34,7 @@ function paintsEveryLamp(effect: LedEffect): boolean {
 const NAMELESS: ReadonlySet<string> = new Set(['id'])
 
 function always(effect: LedEffect): boolean {
-  return (effect.gate ?? 'always') === 'always'
+  return (effect.gate ?? 'always') === 'always' && !effect.group
 }
 
 export function layerWarnings(device: HardwareDeviceConfiguration): LayerWarning[][] {

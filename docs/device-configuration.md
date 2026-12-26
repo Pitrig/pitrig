@@ -286,7 +286,9 @@ low running backwards; on a matrix the clicks paint the selected layer's pixels.
 `Cmd`/`Ctrl`- or `Shift`-click in the layer
 list picks several layers to edit together, `Cmd`/`Ctrl` with `Z` and `Shift+Z`
 undo and redo on every tab, and `D`, `Delete` and `Escape` duplicate, remove and
-deselect on Layers.
+deselect on Layers. Layers of one group stand together under its header, which
+switches them all and opens the rules they share; a layer takes the group of the
+place it is moved to, and a group without layers disappears.
 
 **Add layer…** opens the library: single items, sets whose parts can be left out,
 and a rev bar builder for a matrix, all drawn by the same painter as the preview.
@@ -491,7 +493,7 @@ other:
 | Document | Top-level properties | Maximum payload |
 | --- | --- | --- |
 | `dashboard` | `board`, `dashboard.transition`, `dashboard.smoothing`, `dashboard.controls`, `dashboard.screens` | 196608 bytes |
-| `modules` | `board`, `hardware`, `inputs`, `fields`, `labels` | 32768 bytes |
+| `modules` | `board`, `hardware`, `led_groups`, `inputs`, `fields`, `labels` | 32768 bytes |
 | `protocol` | `board`, `telemetry_transport` | 1024 bytes |
 
 The shape of every root property is in the generated
@@ -618,9 +620,19 @@ what the document must satisfy:
   **lit most recently**; layers that came up in the same frame keep authored
   order. That is the opposite of a widget's styling rules, because a device
   composes a picture out of several things being true at once.
+- A device holds up to 48 layers. The first 32 stand in `effects` and the rest in
+  `more_effects`, which only a board's document and a saved file have.
+- A gate's `conditions` compare the layer's `condition_source`, or the `binding`
+  a rule names for itself, which may carry its own `hysteresis`; `condition_match`
+  asks for any of them or for `all`. A rule with an `event` — `changed`,
+  `increased`, `decreased` — waits for the moment its value moves and is rejected
+  without a `hold_ms`. A `conditions` gate names a `condition_source` even when
+  every rule has a field of its own.
+- `led_groups` hold the same rules for many layers of any output, each rule with
+  its own `binding`. A layer names its `group`, which must exist, and paints
+  while its own gate and its group both hold; `enabled: false` darkens the group.
 - `color_rules` are the exception and are first-match: each compares
-  `condition_source` — the one value a layer watches, shared with its
-  `conditions` gate — and sets any of `color`, `background_color`, `blink_ms`
+  `condition_source` and sets any of `color`, `background_color`, `blink_ms`
   and `hold_ms`; a rule that sets none is rejected, as is a `condition_source`
   nothing reads or a gate or rule without one. `color` repaints what the layer
   draws, black pixels of a sprite excepted; `background_color` fills the lamps

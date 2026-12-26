@@ -1190,7 +1190,8 @@
         "chip": "Which family the lamps are. ws2812b also covers WS2812, WS2813 and WS2815: they read the same three bytes and differ only in supply and redundancy. sk6812_rgbw has a fourth, white lamp in each package, so a neutral colour moves onto it and the chain takes a third longer to clock out.",
         "brightness": "Scales every colour on this output on its way to the wire, before the current limit. It is the one brightness the device has — layers carry none of their own.",
         "gamma": "Corrects the perceptual response of the lamps. Without it the bottom of the brightness range is a handful of visibly separate steps rather than a fade.",
-        "current": "Ceiling on what this output may draw. The whole frame is scaled down when the estimate passes it, so the picture dims evenly rather than the supply sagging and the colours drifting. A lamp at full white draws around 60 mA, so one eight-by-eight panel is already past what a USB port can give. Leave it at 0 only if you know the supply."
+        "current": "Ceiling on what this output may draw. The whole frame is scaled down when the estimate passes it, so the picture dims evenly rather than the supply sagging and the colours drifting. A lamp at full white draws around 60 mA, so one eight-by-eight panel is already past what a USB port can give. Leave it at 0 only if you know the supply.",
+        "colourOrder": "The order the lamps read red, green and blue in. Most strips and panels take GRB. If Test all lamps starts with green or blue instead of red, try another order."
       },
       "device": {
         "count": "Lamps in this strip. With an arrangement described below, it is the sum of the runs.",
@@ -1205,7 +1206,8 @@
         "palette": "Colours this picture is drawn from. A picture names at most sixteen, one per digit; you can add fifteen here, because the last digit is kept for Clear. Pick one to paint with, or Clear to leave a pixel unpainted so the layers below stay visible — that is a digit past the end of the palette rather than a colour. Entry 1 is the unlit lamp by convention rather than by rule: it paints black over whatever is under it.",
         "stripSize": "Lamps one frame of this animation spans. A layer plays it from the first lamp it covers, in its own direction, so the same drawing serves both ends of a wheel. The longer the row, the fewer frames fit, because each picture has a 1024-digit budget of its own.",
         "frames": "Frames of the animation, played in order by a layer with Play frames switched on. How many fit follows the size: sixteen of eight by eight, four of sixteen by sixteen. Duplicate a frame to draw the next one from it.",
-        "mirror": "Plays this picture on the connected board while you draw, on its own, the way a layer previews. Needs a connected board that is following the draft; the panel goes back to the whole configuration when this is switched off."
+        "mirror": "Plays this picture on the connected board while you draw, on its own, the way a layer previews. Needs a connected board that is following the draft; the panel goes back to the whole configuration when this is switched off.",
+        "frameTime": "How long this frame stays when a layer plays the picture. 0 takes the layer’s own Frame holds time."
       },
       "effect": {
         "stack": "Every layer whose gate holds paints at once. Where two of them cover the same lamp, the one that lit most recently wins it — so a flag comes up over shift lights whichever way round the two are listed — and layers that came up together keep the order they are in here. This is the opposite of a widget’s styling rules, where the first match wins: a widget resolves one appearance, while an output composes a picture out of many things being true at once.",
@@ -1214,7 +1216,7 @@
         "sprite": "Which of the device’s pictures this layer draws. Pictures are drawn on the Pictures tab, and a profile brings its own — the flags carry their artwork with them; a layer whose picture the panel does not carry is a composition error rather than a blank panel.",
         "loop": "Walks the picture’s frames on this layer’s own clock, one every Frame holds interval, which is how artwork moves without telemetry driving it. Left off, the layer holds the one frame named below.",
         "blend": "Fades each frame into the next across the Frame holds interval, so a picture that moves a lamp per frame glides instead of jumping. Turn it off for frame-by-frame art that should change sharply.",
-        "gate": "When this layer paints at all. \"always\" paints on every frame; \"conditions\" paints while a rule over its own watched value holds; \"telemetry_idle\" paints only after two seconds of silence, which is what an idle animation and a lost-link warning both want.",
+        "gate": "When this layer paints at all. \"always\" paints on every frame; \"conditions\" paints while its rules hold, or for a time after a value changes; \"telemetry_idle\" paints only after two seconds of silence, which is what an idle animation and a lost-link warning both want.",
         "hold": "Keeps the layer painting for this long after its gate stops holding, so a momentary event such as traction control still produces a visible flash.",
         "background": "Fills this layer’s lamps before it draws and keeps them filled while it blinks, so the layers below never show through it. Black hides them; another colour becomes the ground the layer draws on. Off lets the layers below show wherever this layer draws nothing — between blinks, between the dots of an animation, on the steps not yet lit.",
         "ruleTiming": "Blink is the period the whole layer flashes at while this rule holds, so one band of a value can flash without a second layer over it; it takes over from the layer’s own blink. Hold keeps the rule applied for that long after it stops matching, so a momentary trigger still leaves a visible flash of colour.",
@@ -1225,7 +1227,13 @@
         "hysteresis": "Once the gate holds, the watched value has to fall this far back past a rule's threshold before the layer lets go, so revs hovering on a shift point cannot switch it on and off every frame. 0 lets go at once.",
         "span": "How many lamps the motion spans: the tail of \"comet\", the gap between the lit lamps of \"theater\", the block of \"bounce\", the sparkles of one pass of \"sparkle\".",
         "scaled": "Maps the bound value through Minimum and Maximum onto the picture's frames, the first frame at the minimum and the last at the maximum, so a picture drawn as a sequence follows the revs. Off, the value is the frame number itself.",
-        "shape": "Which way the layer fills the lamps it covers. \"along the run\" starts at the first lamp; \"backwards\" starts at the last. \"out from the middle\" paints both ways at once from the centre, which is what a centred rev bar wants; \"in from the ends\" does the opposite, closing on the centre."
+        "shape": "Which way the layer fills the lamps it covers. \"along the run\" starts at the first lamp; \"backwards\" starts at the last. \"out from the middle\" paints both ways at once from the centre, which is what a centred rev bar wants; \"in from the ends\" does the opposite, closing on the centre.",
+        "showTime": "How long the layer stays on after the change. Another change in that time starts it again.",
+        "fade": "How long the layer takes to come up and to go out. 0 switches it at once.",
+        "partialLamp": "The lamp at the tip of the bar glows as far as the value reaches into it, so the bar grows smoothly. Off, every lamp is either lit or dark.",
+        "text": "What the layer writes. With a source bound this becomes the prefix and the source supplies the rest.",
+        "face": "The digit faces carry only the digits, N and R. The letter faces also carry the Latin capitals and signs: small letters are drawn as capitals, and accents are left out. Any other character stays dark.",
+        "group": "The layers of a group share one switch and one set of rules. A layer paints only while its own gate and its group both allow it."
       }
     },
     "effectEditor": {
@@ -1240,13 +1248,13 @@
       "span": "Span",
       "whichFrameToHoldStill": "Which frame to hold still. With telemetry bound the value picks it instead.",
       "text": "Text",
-      "drawnAsAuthoredWithA": "Drawn in the built-in face, which carries only the digits, N and R — other characters stay dark. With a source bound this becomes the prefix and the source supplies the rest.",
       "face": "Face",
       "scrollStep": "Scroll step",
       "howLongOneColumnOf": "How long one column of a scrolling string stays put. Text that fits the panel is centred and does not scroll.",
       "motion": "Motion",
       "pass": "Pass",
-      "direction": "Direction"
+      "direction": "Direction",
+      "partialLamp": "Last lamp partly lit"
     },
     "effectList": {
       "layers": "Layers",
@@ -1280,7 +1288,23 @@
     },
     "layerGroups": {
       "whenTelemetryStops": "When telemetry stops",
-      "alwaysOn": "Always on"
+      "alwaysOn": "Always on",
+      "group": "Group",
+      "none": "No group",
+      "new": "New group",
+      "on": "Switched on",
+      "switchNamed": "Switches the group {name} on or off",
+      "moveUp": "Move the group {name} up",
+      "moveDown": "Move the group {name} down",
+      "ungroup": "Ungroup",
+      "ungroupNote": "The layers stay. The group and its rules go away.",
+      "noRules": "No rules yet: the layers of the group paint whenever it is switched on.",
+      "ruleCount": {
+        "$plural": {
+          "one": "{count} rule",
+          "other": "{count} rules"
+        }
+      }
     },
     "layerWarnings": {
       "coversNoLamps": "Covers no lamps: its first lamp is past the end of the strip.",
@@ -1388,7 +1412,8 @@
       "lampsSummedOverTheRuns": "{lamps}, summed over the runs in the arrangement below.",
       "theCapHoldsItTo": " The cap holds it to {current_limit_ma} mA.",
       "currentEstimate": "{lamps} lamps could draw about {peak} mA at full white and this brightness.",
-      "pinPinLampsLamps": "pin {pin} · {lamps} lamps"
+      "pinPinLampsLamps": "pin {pin} · {lamps} lamps",
+      "colourOrder": "Colour order"
     },
     "lampsField": {
       "lamps": "Lamps",
@@ -1471,7 +1496,8 @@
       "stopPlayingTheFrames": "Stop playing the frames",
       "playTheFrames": "Play the frames",
       "aWidthByHeightPicture": "A {width} by {height} picture holds {ceiling} frames",
-      "frameNumber": "Frame {number}"
+      "frameNumber": "Frame {number}",
+      "frameTime": "Frame {number} holds"
     },
     "spriteList": {
       "sweep": "Sweep",
@@ -1534,7 +1560,9 @@
       "coversLayersBelow": "Covers",
       "noTheyShowThrough": "No — the layers below show through",
       "betweenFlashesNamesShowThrough": "Between flashes {names} show through.",
-      "coverThem": "Cover them"
+      "coverThem": "Cover them",
+      "showTime": "Show time",
+      "fade": "Fade"
     },
     "effectPayload": {
       "thresholds": "Thresholds",
@@ -1838,6 +1866,26 @@
         "purpleChequer": {
           "name": "Pitrig chequer",
           "note": "A purple chequered flag."
+        },
+        "placeWon": {
+          "name": "Place won",
+          "note": "Light runs up an arrow for three seconds."
+        },
+        "placeLost": {
+          "name": "Place lost",
+          "note": "Light runs down an arrow for three seconds."
+        },
+        "bestLap": {
+          "name": "Best lap",
+          "note": "Purple fireworks for five seconds."
+        },
+        "incident": {
+          "name": "New incident",
+          "note": "A red cross for three seconds. iRacing."
+        },
+        "finish": {
+          "name": "Cup at the finish",
+          "note": "A gold cup if you finish in the top three. LMU."
         }
       },
       "strip": {
@@ -2104,6 +2152,10 @@
         "team": {
           "name": "Team colours",
           "note": "Three colours of yours in a smooth blend."
+        },
+        "bestLap": {
+          "name": "Best lap",
+          "note": "Purple fireworks for five seconds."
         }
       },
       "bars": {
@@ -2577,7 +2629,8 @@
           }
         },
         "add": "Add to the device",
-        "reset": "Reset the set"
+        "reset": "Reset the set",
+        "presentInGroup": "Layers of the group"
       },
       "revBar": {
         "level": "Revs",
@@ -2773,6 +2826,23 @@
           "cloud": "Cloud"
         }
       }
+    },
+    "gateRules": {
+      "paintsWhen": "Paints when",
+      "any": "any rule holds",
+      "all": "every rule holds",
+      "changed": "just changed",
+      "increased": "just went up",
+      "decreased": "just went down",
+      "turnedOn": "just turned on",
+      "turnedOff": "just turned off"
+    },
+    "textFace": {
+      "digits": "Digits {size}",
+      "boldDigits": "Bold digits {size}",
+      "letters": "Letters and digits {size}",
+      "needsLetters": "This value is text. Pick a face with letters.",
+      "notDrawn": "Not in this face: {characters}"
     }
   },
   "documents": {
@@ -4054,7 +4124,9 @@
       "deviceId": "Device \"{id}\"",
       "labelNamesPinPinBut": "{label} names pin {pin}, but this board publishes no free pins for LEDs yet.",
       "labelNamesPinPinThis": "{label} names pin {pin}; this board offers {join}.",
-      "twoDevicesShareTheId": "Two devices share the id \"{id}\"; give each its own."
+      "twoDevicesShareTheId": "Two devices share the id \"{id}\"; give each its own.",
+      "ownerTimesMoreFrames": "{owner} gives times for {length} frames but has {frames}.",
+      "frameOfOwner": "Frame {number} of {owner}"
     },
     "ledValues": {
       "labelDrawsASpriteNamed": "{label} draws a sprite named \"{sprite}\", which this device does not carry.",
@@ -4083,7 +4155,9 @@
       "partNumberOfLabel": "Part {number} of {label}",
       "labelSetsANegativeSwitchOff": "{label} sets a negative switch-off margin; it can only be 0 or more.",
       "colourRuleOfLabel": "Colour rule {number} of {label}",
-      "ownerPaintsNothingGiveIt": "{owner} paints nothing: give it a colour, a background or a blink."
+      "ownerPaintsNothingGiveIt": "{owner} paints nothing: give it a colour, a background or a blink.",
+      "labelHasAMarginButNoField": "{label} sets a switch-off margin of its own but reads no field of its own.",
+      "labelWaitsForAChange": "{label} waits for a value to change, so the show time must be longer than 0."
     },
     "ranges": {
       "ownerSetsKeyToSomething": "{owner} sets \"{key}\" to something that is not a number.",
@@ -4243,7 +4317,11 @@
       "labelHasTooLittleWidth": "{label} has {span} px of width for its lamps, but {count} lamps with a gap of {gap} px need {needed} px. Make it wider, reduce the gap or remove lamps.",
       "labelHasTooLittleHeight": "{label} has {span} px of height for its lamps, but {count} lamps with a gap of {gap} px need {needed} px. Make it taller, reduce the gap or remove lamps.",
       "labelHasAnArcToo": "{label} has an arc of {sector}°, too short for {count} lamps with a gap of {gap} px. Make the sector or the radius larger, reduce the gap or remove lamps.",
-      "labelNamesFrameFrame": "{label} names frame {frame}, but sprite sheet frames are numbered 0 to {last}."
+      "labelNamesFrameFrame": "{label} names frame {frame}, but sprite sheet frames are numbered 0 to {last}.",
+      "tooManyFields": {
+        "modules": "The LED layers and groups read {count} different telemetry fields. The board takes {limit}. Remove some layers or rules.",
+        "dashboard": "The dashboard reads {count} different telemetry fields. The board takes {limit}. Remove some widgets or rules."
+      }
     },
     "sharedLayers": {
       "mustBeAnArray": "\"dashboard.shared_layers\" must be an array of shared layers.",
@@ -4333,6 +4411,13 @@
         "tooMany": "{label}: too many entries in \"{key}\" ({length}); the device holds at most {capacity}.",
         "stray": "{label}: {stray} in \"{key}\" is not a valid entry."
       }
+    },
+    "ledGroups": {
+      "theLayerGroups": "The layer groups",
+      "groupId": "Group \"{id}\"",
+      "groupNumberHasNoName": "Layer group {number} has no name.",
+      "twoGroupsShareTheName": "Two layer groups share the name \"{id}\"; give each its own.",
+      "labelNamesAMissingGroup": "{label} belongs to the group \"{id}\", which the configuration does not have."
     }
   },
   "misc": {

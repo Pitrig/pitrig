@@ -32,13 +32,32 @@ constexpr std::string_view kSegmentName = "hardware.segments";
     return false;
   }
   return read_array(
-      object, "palette", config.palette, config.palette_count, kSpriteName,
-      ValidationError::invalid_led_sprite, failure,
-      [&](const cJSON* const entry, LedPaletteEntry& parsed) {
-        return valid_object(entry, schema::kLedPaletteEntryKeys, kSpriteName, failure) &&
-               read_color(entry, "color", parsed.color, kSpriteName, failure);
-      },
-      "palette");
+             object, "palette", config.palette, config.palette_count, kSpriteName,
+             ValidationError::invalid_led_sprite, failure,
+             [&](const cJSON* const entry, LedPaletteEntry& parsed) {
+               return valid_object(entry, schema::kLedPaletteEntryKeys, kSpriteName, failure) &&
+                      read_color(entry, "color", parsed.color, kSpriteName, failure);
+             },
+             "palette") &&
+         read_array(
+             object, "frame_times", config.frame_times, config.frame_time_count, kSpriteName,
+             ValidationError::invalid_led_sprite, failure,
+             [&](const cJSON* const entry, LedFrameTime& parsed) {
+               return valid_object(entry, schema::kLedFrameTimeKeys, kSpriteName, failure) &&
+                      read_integer(entry, "ms", parsed.ms, kSpriteName, failure);
+             },
+             "frame_times");
+}
+
+[[nodiscard]] bool parse_layers(const cJSON* const object, HardwareDeviceConfiguration& config,
+                                ValidationFailure& failure) {
+  const auto parse = [&](const cJSON* const entry, LedEffect& parsed) {
+    return parse_led_effect(entry, parsed, failure);
+  };
+  return read_array(object, "effects", config.effects, config.effect_count, kDeviceName,
+                    ValidationError::invalid_module, failure, parse, "effects") &&
+         append_array(object, "more_effects", config.effects, config.effect_count, kDeviceName,
+                      ValidationError::invalid_module, failure, parse, "more_effects");
 }
 
 [[nodiscard]] bool parse_device(const cJSON* const object, HardwareDeviceConfiguration& config,
@@ -67,6 +86,8 @@ constexpr std::string_view kSegmentName = "hardware.segments";
       !read_enum(object, "origin", config.origin, matrix_origin_from_name, kDeviceName, failure) ||
       !read_integer(object, "rotation_deg", config.rotation_deg, kDeviceName, failure) ||
       !read_enum(object, "chip", config.chip, led_chip_from_name, kDeviceName, failure) ||
+      !read_enum(object, "color_order", config.color_order, led_color_order_from_name, kDeviceName,
+                 failure) ||
       !read_integer(object, "brightness", config.brightness, kDeviceName, failure) ||
       !read_boolean(object, "gamma", config.gamma, kDeviceName, failure) ||
       !read_integer(object, "current_limit_ma", config.current_limit_ma, kDeviceName, failure)) {
@@ -79,13 +100,7 @@ constexpr std::string_view kSegmentName = "hardware.segments";
                return parse_sprite(entry, parsed, failure);
              },
              "sprites") &&
-         read_array(
-             object, "effects", config.effects, config.effect_count, kDeviceName,
-             ValidationError::invalid_module, failure,
-             [&](const cJSON* const entry, LedEffect& parsed) {
-               return parse_led_effect(entry, parsed, failure);
-             },
-             "effects");
+         parse_layers(object, config, failure);
 }
 
 }

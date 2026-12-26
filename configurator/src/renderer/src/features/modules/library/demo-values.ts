@@ -7,6 +7,7 @@ export const SHIFT_PERCENT = 'engine.shift_percent'
 export const GEAR_SECONDS = 4.2
 const LIMIT_SECONDS = 1.3
 const DROP_SECONDS = 0.25
+const CHANGE_SECONDS = 0.4
 
 export function clamp(value: number, low = 0, high = 1): number {
   return Math.min(Math.max(value, low), high)
@@ -55,6 +56,10 @@ export function held(values: DemoValues): Demo {
 
 export function pulsed(binding: string, period: number, share: number): Demo {
   return (seconds) => ({ [binding]: pulse(seconds, period, share) })
+}
+
+export function changed(binding: string, from: number, to: number, period: number): Demo {
+  return (seconds) => ({ [binding]: seconds % period < CHANGE_SECONDS ? from : to })
 }
 
 export function pedalsAt(seconds: number): DemoValues {

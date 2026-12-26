@@ -7,8 +7,11 @@ import {
   type HardwareDeviceConfiguration
 } from '@shared/configuration-schema'
 import { t } from '@shared/ui-text'
+import { namedGroup } from '../../../layers/group-commands'
+import type { GroupChoice } from '../../../layers/group-names'
 import { SCHEMES, type SchemeId } from '../../color-schemes'
 import { refusedChange, type LayerRefusal } from '../../device-layers'
+import { seenFromGroup } from '../../group-view'
 import { useLibraryStore } from '../../library-store'
 import type { PanelSize } from '../../library-types'
 import { isSmall } from '../../place/panel-place'
@@ -43,6 +46,7 @@ export function BarPage({
   output,
   device,
   size,
+  group,
   scheme,
   onRefused,
   onDone
@@ -50,6 +54,7 @@ export function BarPage({
   output: number
   device: HardwareDeviceConfiguration
   size: PanelSize
+  group: GroupChoice
   scheme: SchemeId
   onRefused: (refusal: LayerRefusal) => void
   onDone: (title: string) => void
@@ -58,7 +63,8 @@ export function BarPage({
   const [playback] = useState(() => new BarPlayback(stage))
   const [numbers, setNumbers] = useState(true)
   const draftBar = useLibraryStore((state) => state.draftBar)
-  const deviceBar = useBar(output, device, size, scheme)
+  const held = useMemo(() => seenFromGroup(device, group), [device, group])
+  const deviceBar = useBar(output, held, size, scheme)
   const { bar, saved, keep } = deviceBar
   const own = useOwnOrder(deviceBar, size)
   const { forget } = own
@@ -71,15 +77,16 @@ export function BarPage({
   const steps = useMemo(() => stepsOf(bar, size), [bar, size])
   const parts = useMemo(() => barWithGear(bar, colors, size), [bar, colors, size])
   const change = useMemo(
-    () => barChange(device, bar, colors, size, saved),
-    [bar, colors, device, saved, size]
+    () => barChange(held, bar, colors, size, saved),
+    [bar, colors, held, saved, size]
   )
   const refusal = refusedChange(device, change)
   const drawing = bar.order === 'own'
-  const warning = warningOf(device, saved)
+  const warning = warningOf(held, saved)
 
   const save = (): void => {
-    const refused = changeDevice(output, change)
+    const named = namedGroup(group, t('modules.library.window.bar'))
+    const refused = changeDevice(output, { ...change, group: named })
     if (refused) {
       onRefused(refused)
       return
@@ -141,7 +148,7 @@ export function BarPage({
               })}
         </p>
         {warning ? <p className="text-[11px] text-amber-300">{warning}</p> : null}
-        {losesGear(device, change) ? (
+        {losesGear(held, change) ? (
           <p className="text-[11px] text-amber-300">{t('modules.library.revBar.losesGear')}</p>
         ) : null}
         {refusal ? <p className="text-[11px] text-amber-300">{refusalText(refusal)}</p> : null}

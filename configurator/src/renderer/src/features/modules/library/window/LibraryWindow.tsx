@@ -3,12 +3,17 @@ import { X } from 'lucide-react'
 
 import { SubTabs } from '@/app/workspace/SubTabs'
 import { ModalDialog } from '@/components/ui/modal-dialog'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 import type { HardwareDeviceConfiguration } from '@shared/configuration-schema'
 import { t } from '@shared/ui-text'
+import { namedGroup } from '../../layers/group-commands'
+import { NEW_GROUP, type GroupChoice } from '../../layers/group-names'
+import { GroupSelect } from '../../layers/GroupSelect'
 import type { LayerRefusal } from '../device-layers'
+import { seenFromGroup } from '../group-view'
 import { useLibraryStore, type LibraryTab } from '../library-store'
 import { placedAlone, type FittedItem } from '../place/item-fit'
-import { FIRST_PLACE, targetOf } from '../place/lamp-target'
+import { FIRST_PLACE, targetOf, type LampPlace } from '../place/lamp-target'
 import { isSmall } from '../place/panel-place'
 import { LampStageProvider } from '../play/LampStageProvider'
 import { BAR_PRESETS, type RevBar } from '../rev-bar/rev-bar'
@@ -28,7 +33,7 @@ import { MotionButton } from './MotionButton'
 import { PlaceBar } from './PlaceBar'
 import type { OpenedSet } from './SetEditor'
 import { SetsPage } from './SetsPage'
-import { draftBarOn } from './use-bar'
+import { carryBar, draftBarOn } from './use-bar'
 import { WindowFooter, type Said } from './WindowFooter'
 
 const TAB_NAMES: Readonly<Record<LibraryTab, string>> = {
@@ -38,17 +43,28 @@ const TAB_NAMES: Readonly<Record<LibraryTab, string>> = {
 }
 const CUSTOM_LAYER = { type: 'solid', color: '#38BDF8' } as const
 
+function useKnownGroup(group: GroupChoice): GroupChoice {
+  return useDraftStore(({ draft }) => {
+    const isKnown = draft?.led_groups?.some(({ id }) => id === group)
+    return group === undefined || isKnown ? group : NEW_GROUP
+  })
+}
+
 export function LibraryWindow({
   output,
   device,
+  group: wantedGroup,
   onClose
 }: {
   output: number
   device: HardwareDeviceConfiguration
+  group: GroupChoice
   onClose: () => void
 }): React.JSX.Element {
   const [opened] = useState(device)
-  const [place, setPlace] = useState(FIRST_PLACE)
+  const [wantedPlace, setPlace] = useState<LampPlace>({ ...FIRST_PLACE, group: wantedGroup })
+  const group = useKnownGroup(wantedPlace.group)
+  const place = useMemo(() => ({ ...wantedPlace, group }), [group, wantedPlace])
   const [said, setSaid] = useState<Said | null>(null)
   const [set, openSet] = useState<OpenedSet | null>(null)
   const { tab: wanted, showTab } = useLibraryStore()
@@ -76,12 +92,14 @@ export function LibraryWindow({
 
   const add = useCallback(
     ({ parts }: FittedItem, name: string): void => {
-      const change = addition(now.current, parts, target)
+      const named = namedGroup(target.group, name)
+      const change = { ...addition(now.current, parts, target), group: named }
       const refusal = changeDevice(output, change)
       if (refusal) {
         refuse(refusal)
         return
       }
+      setPlace((held) => ({ ...held, group: named }))
       const replaced = replacedBy(change)
       const text =
         replaced > 0
@@ -92,9 +110,14 @@ export function LibraryWindow({
     [output, refuse, target, undo]
   )
 
+  const chooseGroup = (choice: GroupChoice): void => {
+    carryBar(output, seenFromGroup(device, group), seenFromGroup(device, choice), target.size)
+    setPlace((held) => ({ ...held, group: choice }))
+  }
+
   const editBar = useCallback(
     (bar: RevBar): void => {
-      draftBarOn(output, now.current, target.size, bar)
+      draftBarOn(output, seenFromGroup(now.current, target.group), target.size, bar)
       showTab('bar')
     },
     [output, showTab, target]
@@ -109,7 +132,10 @@ export function LibraryWindow({
   )
 
   const addCustom = (): void => {
-    const refusal = changeDevice(output, { added: placedAlone(CUSTOM_LAYER, target) })
+    const refusal = changeDevice(output, {
+      added: placedAlone(CUSTOM_LAYER, target),
+      group: namedGroup(target.group, t('modules.layerGroups.group'))
+    })
     if (refusal) refuse(refusal)
     else onClose()
   }
@@ -130,6 +156,15 @@ export function LibraryWindow({
           <h2 className="min-w-0 flex-1 truncate text-sm font-semibold text-foreground">
             {t('modules.library.window.title')}
           </h2>
+          <span aria-hidden="true" className="text-muted-foreground">
+            {t('modules.layerGroups.group')}
+          </span>
+          <GroupSelect
+            className="max-w-40"
+            title={t('modules.hints.effect.group')}
+            value={group}
+            onChange={chooseGroup}
+          />
           <SchemeSelect
             output={output}
             device={device}
@@ -182,6 +217,7 @@ export function LibraryWindow({
             output={output}
             device={device}
             size={target.size}
+            group={group}
             scheme={scheme}
             onRefused={refuse}
             onDone={finish}

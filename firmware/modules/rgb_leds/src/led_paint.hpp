@@ -7,6 +7,7 @@
 #include <string_view>
 
 #include "application_configuration.hpp"
+#include "led_fade.hpp"
 #include "led_geometry.hpp"
 #include "led_output.hpp"
 #include "rgb_leds.hpp"
@@ -55,11 +56,12 @@ class Surface final {
 
   [[nodiscard]] std::size_t size() const { return mirrored_ ? (count_ + 1U) / 2U : count_; }
 
-  void set(std::size_t index, led::Color color) const;
+  void set(std::size_t index, led::Color color, std::uint8_t level = kFullLevel) const;
 
  private:
   [[nodiscard]] static std::uint16_t lamps_in(Parts parts);
-  void put(std::size_t offset, led::Color color) const;
+  [[nodiscard]] std::size_t lamp_at(std::size_t offset) const;
+  void put(std::size_t offset, led::Color color, std::uint8_t level) const;
 
   led::Output* output_;
   const led::Matrix* matrix_{};

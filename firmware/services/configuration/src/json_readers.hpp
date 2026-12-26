@@ -9,6 +9,7 @@
 #include <limits>
 #include <span>
 #include <string_view>
+#include <utility>
 
 #include "application_configuration.hpp"
 #include "cJSON.h"
@@ -61,11 +62,11 @@ void install_json_allocator();
                                    ValidationFailure& failure);
 
 template <typename Element, std::size_t Capacity, typename ReadElement>
-[[nodiscard]] bool read_array(const cJSON* const object, const char* const key,
-                              std::array<Element, Capacity>& destination, std::uint8_t& count,
-                              const std::string_view name, const ValidationError error,
-                              ValidationFailure& failure, ReadElement&& read_element,
-                              const std::string_view rejected_key = {}) {
+[[nodiscard]] bool append_array(const cJSON* const object, const char* const key,
+                                std::array<Element, Capacity>& destination, std::uint8_t& count,
+                                const std::string_view name, const ValidationError error,
+                                ValidationFailure& failure, ReadElement&& read_element,
+                                const std::string_view rejected_key = {}) {
   const cJSON* const array = member(object, key);
   if (array == nullptr) {
     return true;
@@ -73,16 +74,35 @@ template <typename Element, std::size_t Capacity, typename ReadElement>
   if (!cJSON_IsArray(array)) {
     return reject(failure, ValidationError::malformed, name, rejected_key);
   }
+  const int held = count;
   const int size = cJSON_GetArraySize(array);
-  if (size > static_cast<int>(destination.size())) {
+  if (held + size > static_cast<int>(destination.size())) {
     return reject(failure, error, name, rejected_key);
   }
   for (int index = 0; index < size; ++index) {
-    if (!read_element(cJSON_GetArrayItem(array, index), destination[index])) {
+    if (!read_element(cJSON_GetArrayItem(array, index), destination[held + index])) {
       return false;
     }
   }
-  count = static_cast<std::uint8_t>(size);
+  count = static_cast<std::uint8_t>(held + size);
+  return true;
+}
+
+template <typename Element, std::size_t Capacity, typename ReadElement>
+[[nodiscard]] bool read_array(const cJSON* const object, const char* const key,
+                              std::array<Element, Capacity>& destination, std::uint8_t& count,
+                              const std::string_view name, const ValidationError error,
+                              ValidationFailure& failure, ReadElement&& read_element,
+                              const std::string_view rejected_key = {}) {
+  if (member(object, key) == nullptr) {
+    return true;
+  }
+  std::uint8_t read = 0;
+  if (!append_array(object, key, destination, read, name, error, failure,
+                    std::forward<ReadElement>(read_element), rejected_key)) {
+    return false;
+  }
+  count = read;
   return true;
 }
 

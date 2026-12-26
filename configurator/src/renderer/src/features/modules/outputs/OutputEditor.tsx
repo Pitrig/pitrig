@@ -1,7 +1,11 @@
 import { useState } from 'react'
 import { Cable } from 'lucide-react'
 
-import { LED_CHIP_VALUES, type HardwareDeviceConfiguration } from '@shared/configuration-schema'
+import {
+  LED_CHIP_VALUES,
+  LED_COLOR_ORDER_VALUES,
+  type HardwareDeviceConfiguration
+} from '@shared/configuration-schema'
 import { isMatrix, lampsOf } from '@shared/led-render'
 import { authored } from '@/components/form/authored'
 import { Advanced, Group } from '@/components/form/Group'
@@ -64,6 +68,20 @@ export function OutputEditor({
         options={LED_CHIP_VALUES}
         modified={authored(device.chip, 'ws2812b')}
         onChange={(chip) => mutateDevice(index, (next) => { next.chip = chip })}
+      />
+      <SelectField
+        label={t('modules.outputEditor.colourOrder')}
+        hint={t('modules.hints.output.colourOrder')}
+        value={device.color_order ?? 'grb'}
+        options={LED_COLOR_ORDER_VALUES}
+        labelOf={(order) => order.toUpperCase()}
+        modified={authored(device.color_order, 'grb')}
+        onChange={(order) =>
+          mutateDevice(index, (next) => {
+            if (order === 'grb') delete next.color_order
+            else next.color_order = order
+          })
+        }
       />
       <SliderField
         label={t('modules.outputEditor.brightness')}

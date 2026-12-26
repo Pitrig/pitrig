@@ -53,11 +53,14 @@ void paint_steps(const Surface& surface, const LedEffect& effect, const float fr
 void paint_gauge(const Surface& surface, const LedEffect& effect, const led::Color fallback,
                  const float fraction, const float value) {
   const led::Color color = effect.stop_count >= 2 ? ramp_at(effect, value, fallback) : fallback;
-  const std::size_t lamps = surface.size();
-  const auto lit = static_cast<std::size_t>(std::lround(fraction * lamps));
-  for (std::size_t index = 0; index < lit && index < lamps; ++index) {
+  const float lamps = fraction * surface.size();
+  const auto light = static_cast<std::size_t>(
+      effect.partial_lamp ? std::lround(lamps * kFullLevel) : std::lround(lamps) * kFullLevel);
+  const std::size_t whole = light / kFullLevel;
+  for (std::size_t index = 0; index < whole; ++index) {
     surface.set(index, color);
   }
+  surface.set(whole, color, static_cast<std::uint8_t>(light % kFullLevel));
 }
 
 [[nodiscard]] std::uint32_t scatter(std::uint32_t value) {

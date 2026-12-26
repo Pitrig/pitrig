@@ -13,8 +13,10 @@ import {
 import { t } from '@shared/ui-text'
 import { applyDirection, directionLabel, directionOf, LAYER_DIRECTIONS, LED_EFFECT_USES_DIRECTION } from './direction'
 import { wholeValue } from '../field-values'
+import { applyFade, applyHold } from './gate-rules'
 import { applyLayout, applyParts } from './lamp-parts'
 import { LampsField } from './LampsField'
+import { GroupField } from '../layers/GroupField'
 import { duplicateEffects, removeEffects, updateEffects } from '../layers/layer-commands'
 import { layerName } from '../layers/layer-name'
 import { useModulesStore } from '../modules-store'
@@ -54,12 +56,14 @@ export function MultiEffectEditor({
   const lamps = shared(effects, (effect) => JSON.stringify(effect.parts ?? []))
   const blink = shared(effects, (effect) => effect.blink_ms ?? 0)
   const hold = shared(effects, (effect) => effect.hold_ms ?? 0)
+  const fade = shared(effects, (effect) => effect.fade_ms ?? 0)
   const ground = shared(effects, (effect) => effect.background_color ?? '')
   const color = shared(effects, (effect) => effect.color ?? '#ffffff')
   const types = new Set(effects.map((effect) => effect.type ?? 'solid'))
   const colored = [...types].every((type) => COLORED.has(type))
   const directed = [...types].every((type) => LED_EFFECT_USES_DIRECTION.has(type))
   const direction = shared(effects, directionOf)
+  const group = shared(effects, (effect) => effect.group ?? '')
 
   return (
     <Group
@@ -70,6 +74,12 @@ export function MultiEffectEditor({
       defaultOpen
     >
       <p className="text-[10px] text-muted-foreground">{t('modules.multiEffectEditor.whatYouChangeHere')}</p>
+      <GroupField
+        output={output}
+        indices={indices}
+        group={group}
+        mixed={group === undefined}
+      />
       {device.type === 'rgb_strip' ? (
         <LampsField
           device={device}
@@ -92,7 +102,15 @@ export function MultiEffectEditor({
         suffix="ms"
         value={hold ?? first.hold_ms ?? 0}
         {...fieldBounds('LedEffect', 'hold_ms')}
-        onChange={(value) => update((next) => { next.hold_ms = wholeValue('LedEffect', 'hold_ms', value) })}
+        onChange={(value) => update((next) => applyHold(next, value))}
+      />
+      <NumberField
+        label={labelOf(t('modules.effectGate.fade'), fade === undefined)}
+        suffix="ms"
+        hint={t('modules.hints.effect.fade')}
+        value={fade ?? first.fade_ms ?? 0}
+        {...fieldBounds('LedEffect', 'fade_ms')}
+        onChange={(value) => update((next) => applyFade(next, value))}
       />
       <OptionalColorField
         label={labelOf(t('modules.effectGate.coversLayersBelow'), ground === undefined)}

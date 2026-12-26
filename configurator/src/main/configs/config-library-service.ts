@@ -17,7 +17,10 @@ import {
 } from '../../shared/config-library'
 import { MAXIMUM_CONFIGURATION_TEXT_SIZE } from '../../shared/configuration-documents'
 import type { DeviceConfiguration } from '../../shared/device'
-import { parseDeviceConfigurationJson } from '../device/protocol/configuration-json'
+import {
+  configurationFileText,
+  parseDeviceConfigurationJson
+} from '../device/protocol/configuration-json'
 import type { RecentConfigurations } from './recent-configurations'
 import { writeFileAtomic } from '../write-file-atomic'
 import { t } from '@shared/ui-text'
@@ -93,7 +96,9 @@ export class ConfigLibraryService {
     let content: string
     try {
       const parsed = parseDeviceConfigurationJson(request.json, 'stored')
-      content = `${JSON.stringify(keepOriginal ? JSON.parse(request.json) : parsed, null, 2)}\n`
+      content = keepOriginal
+        ? `${JSON.stringify(JSON.parse(request.json), null, 2)}\n`
+        : configurationFileText(parsed)
     } catch (error) {
       return failure(
         'invalid_configuration',

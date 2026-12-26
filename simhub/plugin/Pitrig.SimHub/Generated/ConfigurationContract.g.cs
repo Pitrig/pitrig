@@ -55,7 +55,8 @@ namespace Pitrig.SimHub
         public const int MaximumUnitChoices = 4;
         public const int ValueAffixCapacity = 16;
         public const int MaximumHardwareDevices = 4;
-        public const int MaximumLedEffects = 32;
+        public const int MaximumLedEffects = 48;
+        public const int MoreLedEffects = 16;
         public const int MaximumLedsPerOutput = 512;
         public const int MaximumLedsTotal = 1024;
         public const int MaximumLedSegments = 8;
@@ -68,6 +69,9 @@ namespace Pitrig.SimHub
         public const int LedPanelMaskCapacity = 65;
         public const int MaximumLedColorRules = 4;
         public const int LedTextCapacity = 32;
+        public const int MaximumLedFadeMs = 5000;
+        public const int MaximumLedGroups = 16;
+        public const int LedGroupIdCapacity = 32;
         public const int MaximumInputButtons = 16;
         public const int MaximumInputSources = 4;
         public const int MaximumBoardKeys = 32;

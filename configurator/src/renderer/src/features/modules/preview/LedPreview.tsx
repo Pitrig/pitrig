@@ -3,14 +3,16 @@ import { MousePointerClick } from 'lucide-react'
 
 import {
   composeOutput,
+  newComposerState,
   type ComposeInput,
-  type Composition,
-  type LayerState
+  type ComposerState,
+  type Composition
 } from '@shared/led-compose'
 import { paintOutput } from '@shared/led-paint'
 import { newRuleState, type LedRuleState } from '@shared/led-colors'
 import { isMatrix } from '@shared/led-render'
-import type { HardwareDeviceConfiguration, RgbColor } from '@shared/configuration-schema'
+import { gateRules, groupOf } from '@shared/led-rules'
+import type { HardwareDeviceConfiguration, LedGroup, RgbColor } from '@shared/configuration-schema'
 import { readLiveValue, telemetryIsLive, useLiveRevision } from '@/features/telemetry/live-telemetry'
 import { t } from '@shared/ui-text'
 import { playedLayersOf, type PlayedLayer } from './board-preview'
@@ -22,13 +24,14 @@ import { useModulesStore, type PreviewTarget, type WiringTarget } from '../modul
 import { holdsLamp } from './lamp-run'
 import { hoverText, pickingHint, shownText } from './preview-hint'
 import { PreviewState } from './preview-status'
-import { liveDrive, previewDrive, previewNote } from './preview-values'
+import { liveReading, liveShown, previewDrive, previewNote } from './preview-values'
 import { Simulator } from './Simulator'
-import { simulatedDrives, simulatorControls } from './simulator-controls'
+import { simulatedInput, simulatorControls } from './simulator-controls'
 import { followsSimHub, useSimulatorStore, type TelemetryState } from './simulator-store'
 import { useLampPicking } from './use-lamp-picking'
 import { useBoardSimulation } from './board-simulation'
 import { useConnectionStore } from '@/features/device/connection-store'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 
 const PREVIEW_SLOT =
   'sticky top-0 z-10 max-h-[40vh] overflow-auto bg-background @[760px]:static @[760px]:max-h-none @[760px]:overflow-visible'
@@ -58,7 +61,8 @@ function useElapsed(): number {
 
 interface Composer {
   device?: HardwareDeviceConfiguration
-  states: LayerState[]
+  groups?: readonly LedGroup[]
+  state: ComposerState
 }
 
 function composeFor(
@@ -66,21 +70,30 @@ function composeFor(
   device: HardwareDeviceConfiguration,
   input: ComposeInput
 ): Composition {
-  if (composer.device !== device) {
+  if (composer.device !== device || composer.groups !== input.groups) {
     composer.device = device
-    composer.states = []
+    composer.groups = input.groups
+    composer.state = newComposerState()
   }
-  return composeOutput({ ...device, brightness: SHOWN_BRIGHTNESS }, input, composer.states)
+  return composeOutput({ ...device, brightness: SHOWN_BRIGHTNESS }, input, composer.state)
 }
 
-function telemetryState(device: HardwareDeviceConfiguration): TelemetryState {
+function telemetryState(
+  device: HardwareDeviceConfiguration,
+  groups: readonly LedGroup[] | undefined
+): TelemetryState {
   if (!telemetryIsLive()) return 'none'
   const telling = (binding: string | undefined): boolean => {
     const value = readLiveValue(binding)
     return value.available && (value.type !== 'boolean' || value.number !== 0)
   }
-  const flowing = (device.effects ?? []).some(
-    (layer) => telling(layer.source?.binding) || telling(layer.condition_source?.binding)
+  const flowing = (device.effects ?? []).some((layer) =>
+    [
+      layer.source,
+      layer.condition_source,
+      ...gateRules(layer),
+      ...(groupOf(groups, layer)?.conditions ?? [])
+    ].some((watched) => telling(watched?.binding))
   )
   return flowing ? 'game' : 'idle'
 }
@@ -98,7 +111,6 @@ function playedFrame(
     {
       value: (elapsed % SWEEP_MS) / SWEEP_MS,
       elapsedMs: elapsed,
-      gates: layers.map(() => true),
       valueText: drives.map(({ valueText }) => valueText),
       watched: drives.map(({ watched }) => watched),
       present: drives.map(({ present }) => present),
@@ -142,7 +154,8 @@ function LivePreview({
 }): React.JSX.Element {
   useLiveRevision()
   const elapsed = useElapsed()
-  const telemetry = telemetryState(device)
+  const groups = useDraftStore((state) => state.draft?.led_groups)
+  const telemetry = telemetryState(device, groups)
   const source = useSimulatorStore((state) => state.source)
   const values = useSimulatorStore((state) => state.values)
   const sweeping = useSimulatorStore((state) => state.sweeping)
@@ -153,10 +166,10 @@ function LivePreview({
   const following = followsSimHub(source, telemetry)
   const onBoard = useSimulatorStore((state) => state.onBoard)
   const connected = useConnectionStore((state) => state.status === 'connected' && state.session !== undefined)
-  const controls = useMemo(() => simulatorControls(device), [device])
+  const controls = useMemo(() => simulatorControls(device, groups), [device, groups])
   useBoardSimulation(controls, onBoard && connected && !following && played.length === 0)
   const coverage = useMemo(() => coverageOf(device), [device])
-  const [composer] = useState<Composer>(() => ({ states: [] }))
+  const [composer] = useState<Composer>(() => ({ state: newComposerState() }))
   const [ruleStates] = useState<LedRuleState[]>(() => played.map(() => newRuleState()))
 
   let frame: RgbColor[]
@@ -164,14 +177,14 @@ function LivePreview({
   if (played.length > 0) {
     frame = playedFrame(device, played, elapsed, ruleStates)
   } else {
-    const effects = device.effects ?? []
-    const drives = following
-      ? effects.map((layer) => liveDrive(layer))
-      : simulatedDrives(device, controls, values, sweeping, elapsed)
+    const input = following
+      ? { read: liveReading, shown: (device.effects ?? []).map(liveShown) }
+      : simulatedInput(device, controls, values, sweeping, elapsed)
     const composition = composeFor(composer, device, {
       nowMs: elapsed,
       idle: following ? false : idle,
-      drives
+      groups,
+      ...input
     })
     frame = composition.frame
     order = composition.order

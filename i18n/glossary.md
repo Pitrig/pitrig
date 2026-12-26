@@ -41,6 +41,8 @@ introduces it.
 | item / set (of the LED library) | предмет / набір | element / zestaw | 항목 / 세트 | Element / Set | elemento / conjunto |
 | look (of a flag on lamps) | вигляд | wygląd | 스타일 | Stil | aspecto |
 | run (of lamps) / step (of a rev bar) | відрізок / крок | odcinek / krok | 구간 / 단계 | Abschnitt / Stufe | tramo / paso |
+| layer rule: watched (field) / switch-off margin / show time | правило шару: відстежує / запас вимкнення / час показу | reguła warstwy: obserwuje / margines wyłączenia / czas pokazywania | 레이어 규칙: 감시 / 꺼짐 여유 / 표시 시간 | Regel der Ebene: beobachtet / Ausschaltabstand / Anzeigedauer | regla de la capa: vigila / margen de apagado / tiempo de visualización |
+| fade (of a layer) / colour order (of a strip) | плавний перехід / порядок кольорів | płynne przejście / kolejność kolorów | 페이드 / 색상 순서 | Ein- und Ausblenden / Farbreihenfolge | fundido / orden de colores |
 | flash / blink / breathe (of lamps) | спалах / блимати / дихати | błysk / migać / pulsować | 번쩍임 / 깜박이다 / 숨 쉬듯 빛나다 | Blitz / blinken / atmen | destello / parpadear / respirar |
 | pin / output | пін / вихід | pin / wyjście | 핀 / 출력 | Pin / Ausgang | pin / salida |
 | shift light | індикатор перемикання передач | shift light | 시프트 라이트 | Shift-Light | shift light |

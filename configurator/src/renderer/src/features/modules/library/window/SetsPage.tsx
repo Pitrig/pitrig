@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils'
 import type { HardwareDeviceConfiguration } from '@shared/configuration-schema'
 import type { SchemeId } from '../color-schemes'
 import type { LayerRefusal } from '../device-layers'
+import { seenFromGroup } from '../group-view'
 import { useLibraryStore } from '../library-store'
 import { rowsOf, type LampTarget } from '../place/lamp-target'
 import type { RevBar } from '../rev-bar/rev-bar'
@@ -37,7 +38,8 @@ export function SetsPage({
 }): React.JSX.Element {
   const [moved, setMoved] = useState<string>()
   const choices = useLibraryStore((state) => state.choices)
-  const { bar } = useBar(output, device, target.size, scheme)
+  const held = useMemo(() => seenFromGroup(device, target.group), [device, target])
+  const { bar } = useBar(output, held, target.size, scheme)
   const sets = setsFor(target)
   const fresh = useMemo(() => new Map(sets.map((set) => [set.id, firstChoice(set)])), [sets])
   const chosen = sets.find(({ id }) => id === opened?.id)

@@ -1,73 +1,34 @@
 import { useMemo, useState } from 'react'
-import { ChevronDown, ChevronRight, Layers } from 'lucide-react'
+import { Layers } from 'lucide-react'
 
-import type { HardwareDeviceConfiguration } from '@shared/configuration-schema'
+import type { HardwareDeviceConfiguration, LedGroup } from '@shared/configuration-schema'
 import { Group } from '@/components/form/Group'
+import { useDraftStore } from '@/features/device/draft/draft-store'
 import { t } from '@shared/ui-text'
 import { CopyLayersMenu } from './CopyLayersMenu'
 import { EffectRow } from './EffectRow'
-import { duplicateEffects, mergeGroups, mergeLayers } from './layer-commands'
+import { moveLayer, moveSection, stepLayer } from './group-commands'
+import { GroupHeader } from './GroupHeader'
+import { duplicateEffects, mergeGroups, mergeLayers, removeEffects } from './layer-commands'
 import { layerName } from './layer-name'
-import { groupLayers, type LayerGroup } from './layer-groups'
+import { sectionsOf, type LayerSection } from './layer-sections'
 import { coverageOf, unionOf } from './layer-lamps'
 import { layerWarnings } from './layer-warnings'
-import { LayerThumb } from './LayerThumb'
-import { mutateEffects, moveEffect } from '../modules-document'
+import { SectionHeader } from './SectionHeader'
+import { layersOfGroup } from '../library/group-view'
 import { playingLayer, useModulesStore } from '../modules-store'
 
-function selectionAfterMove(selected: number, from: number, to: number): number {
-  if (selected < 0) return selected
-  if (selected === from) return to
-  if (from < selected && to >= selected) return selected - 1
-  if (from > selected && to <= selected) return selected + 1
-  return selected
+const GROUPED = 'ml-2 border-l border-violet-500/40 pl-1'
+
+function placeAfterMove(index: number, from: number, to: number): number {
+  if (index === from) return to
+  if (from < index && to >= index) return index - 1
+  return from > index && to <= index ? index + 1 : index
 }
 
-function selectionAfterRemoval(selected: number, removed: number): number {
-  if (selected < 0 || selected === removed) return -1
-  return selected > removed ? selected - 1 : selected
-}
-
-function GroupHeader({
-  device,
-  group,
-  folded,
-  lamps,
-  onFold,
-  onPickAll
-}: {
-  device: HardwareDeviceConfiguration
-  group: LayerGroup
-  folded: boolean
-  lamps: ReadonlySet<number>
-  onFold: () => void
-  onPickAll: () => void
-}): React.JSX.Element {
-  return (
-    <div className="flex items-center gap-1 px-1 pt-1.5 text-[10px] uppercase tracking-wide text-muted-foreground">
-      <button
-        type="button"
-        aria-expanded={!folded}
-        className="flex min-w-0 flex-1 items-center gap-1 text-left"
-        onClick={onFold}
-      >
-        {folded ? <ChevronRight className="size-3" /> : <ChevronDown className="size-3" />}
-        <span className="truncate">{group.label}</span>
-        <span className="flex-none normal-case">· {group.indices.length}</span>
-      </button>
-      {group.indices.length > 1 ? (
-        <button
-          type="button"
-          className="flex-none rounded px-1 normal-case hover:bg-white/5"
-          title={t('modules.effectList.picksEveryLayerInThis')}
-          onClick={onPickAll}
-        >
-          {t('modules.effectList.pickAll')}
-        </button>
-      ) : null}
-      {folded ? <LayerThumb device={device} lamps={lamps} color="rgba(255,255,255,0.45)" /> : null}
-    </div>
-  )
+function placeAfterRemoval(index: number, removed: number): number {
+  if (index === removed) return -1
+  return index > removed ? index - 1 : index
 }
 
 export function EffectList({
@@ -80,40 +41,116 @@ export function EffectList({
   children?: React.ReactNode
 }): React.JSX.Element {
   const effects = useMemo(() => device.effects ?? [], [device.effects])
-  const selected = useModulesStore((state) => state.effect)
   const picked = useModulesStore((state) => state.picked)
   const selectEffect = useModulesStore((state) => state.selectEffect)
   const pickEffect = useModulesStore((state) => state.pickEffect)
   const pickEffects = useModulesStore((state) => state.pickEffects)
+  const followLayers = useModulesStore((state) => state.followLayers)
   const preview = useModulesStore((state) => state.preview)
   const togglePreview = useModulesStore((state) => state.togglePreview)
   const clearPreview = useModulesStore((state) => state.clearPreview)
   const [dragged, setDragged] = useState<number | null>(null)
   const [over, setOver] = useState<number | null>(null)
-  const [folded, setFolded] = useState<ReadonlySet<string>>(() => new Set())
-  const groups = useMemo(() => groupLayers(effects), [effects])
+  const folded = useModulesStore((state) => state.folded)
+  const toggleFolded = useModulesStore((state) => state.toggleFolded)
+  const groups = useDraftStore((state) => state.draft?.led_groups)
+  const chosen = useModulesStore((state) => state.group)
+  const selectGroup = useModulesStore((state) => state.selectGroup)
+  const sections = useMemo(() => sectionsOf(effects), [effects])
   const coverage = useMemo(() => coverageOf(device), [device])
   const warnings = useMemo(() => layerWarnings(device), [device])
   const mergeable = useMemo(() => mergeGroups(device), [device])
 
-  const fold = (key: string): void =>
-    setFolded((current) => {
-      const next = new Set(current)
-      if (next.has(key)) next.delete(key)
-      else next.add(key)
-      return next
-    })
-
-  const reorder = (index: number, to: number): void => {
-    if (to === index || to < 0 || to >= effects.length) return
-    moveEffect(output, index, to)
-    selectEffect(selectionAfterMove(selected, index, to))
+  const follow = (from: number, to: number): void => {
+    followLayers((index) => placeAfterMove(index, from, to))
     clearPreview(output)
+  }
+
+  const dropOn = (from: number, to: number): void => {
+    if (to === from) return
+    moveLayer(output, from, to)
+    follow(from, to)
+  }
+
+  const step = (from: number, by: 1 | -1): void => {
+    if (effects[from + by]) follow(from, stepLayer(output, from, by))
   }
 
   const endDrag = (): void => {
     setDragged(null)
     setOver(null)
+  }
+
+  const groupOf = ({ group }: LayerSection): LedGroup | undefined =>
+    group ? (groups?.find(({ id }) => id === group) ?? { id: group }) : undefined
+
+  const headerOf = (section: LayerSection, at: number, isFolded: boolean): React.JSX.Element => {
+    const group = groupOf(section)
+    const shared = {
+      device,
+      section,
+      folded: isFolded,
+      lamps: unionOf(section.indices.map((index) => coverage[index] ?? new Set())),
+      onFold: () => toggleFolded(section.key),
+      onPickAll: () => pickEffects(section.indices)
+    }
+    if (!group) return <SectionHeader {...shared} />
+    return (
+      <GroupHeader
+        {...shared}
+        group={group}
+        selected={chosen === group.id}
+        first={at === 0}
+        last={at === sections.length - 1}
+        onSelect={() => selectGroup(group.id)}
+        onMove={(step) => moveSection(output, sections, at, step)}
+      />
+    )
+  }
+
+  const rowOf = (index: number): React.JSX.Element | null => {
+    const effect = effects[index]
+    if (!effect) return null
+    return (
+      <EffectRow
+        key={index}
+        device={device}
+        effect={effect}
+        index={index}
+        position={index}
+        last={index === effects.length - 1}
+        selected={picked.includes(index)}
+        playing={preview.some(playingLayer(output, index))}
+        warnings={warnings[index] ?? []}
+        lamps={coverage[index] ?? new Set()}
+        onPick={(event) => {
+          if (event.shiftKey) pickEffect(index, 'range')
+          else if (event.metaKey || event.ctrlKey) pickEffect(index, 'toggle')
+          else selectEffect(index)
+        }}
+        onPlay={() => togglePreview(output, index)}
+        dropping={dragged !== null && over === index && dragged !== index}
+        onDragStart={() => setDragged(index)}
+        onDragEnd={endDrag}
+        onDragOver={() => setOver(index)}
+        onDrop={() => {
+          if (dragged !== null) dropOn(dragged, index)
+          endDrag()
+        }}
+        onUp={() => step(index, -1)}
+        onDown={() => step(index, 1)}
+        onDuplicate={() => {
+          const copies = duplicateEffects(output, [index])
+          if (copies[0] !== undefined) selectEffect(copies[0])
+          clearPreview(output)
+        }}
+        onRemove={() => {
+          removeEffects(output, [index])
+          clearPreview(output)
+          followLayers((held) => placeAfterRemoval(held, index))
+        }}
+      />
+    )
   }
 
   return (
@@ -129,7 +166,11 @@ export function EffectList({
         {t('modules.effectList.allPaintedAtOnceWhere')} {t('modules.effectList.ctrlClickOrShiftClick')}
       </p>
       <div className="flex justify-end pb-1">
-        <CopyLayersMenu output={output} device={device} indices={picked} />
+        <CopyLayersMenu
+          output={output}
+          device={device}
+          indices={chosen === undefined ? picked : layersOfGroup(device, chosen)}
+        />
       </div>
       {mergeable.length > 0 ? (
         <div className="flex items-center gap-2 rounded border border-sky-500/30! bg-sky-500/10 p-2 text-[11px] text-sky-100">
@@ -154,66 +195,20 @@ export function EffectList({
           </button>
         </div>
       ) : null}
-      {groups.map((group) => (
-        <div key={group.key}>
-          <GroupHeader
-            device={device}
-            group={group}
-            folded={folded.has(group.key)}
-            lamps={unionOf(group.indices.map((index) => coverage[index] ?? new Set()))}
-            onFold={() => fold(group.key)}
-            onPickAll={() => pickEffects(group.indices)}
-          />
-          {folded.has(group.key)
-            ? null
-            : group.indices.map((index) => {
-                const effect = effects[index]
-                if (!effect) return null
-                return (
-                  <EffectRow
-                    key={index}
-                    device={device}
-                    effect={effect}
-                    index={index}
-                    position={index}
-                    last={index === effects.length - 1}
-                    selected={picked.includes(index)}
-                    playing={preview.some(playingLayer(output, index))}
-                    warnings={warnings[index] ?? []}
-                    lamps={coverage[index] ?? new Set()}
-                    onPick={(event) => {
-                      if (event.shiftKey) pickEffect(index, 'range')
-                      else if (event.metaKey || event.ctrlKey) pickEffect(index, 'toggle')
-                      else selectEffect(index)
-                    }}
-                    onPlay={() => togglePreview(output, index)}
-                    dropping={dragged !== null && over === index && dragged !== index}
-                    onDragStart={() => setDragged(index)}
-                    onDragEnd={endDrag}
-                    onDragOver={() => setOver(index)}
-                    onDrop={() => {
-                      if (dragged !== null) reorder(dragged, index)
-                      endDrag()
-                    }}
-                    onUp={() => reorder(index, index - 1)}
-                    onDown={() => reorder(index, index + 1)}
-                    onDuplicate={() => {
-                      const copies = duplicateEffects(output, [index])
-                      if (copies[0] !== undefined) selectEffect(copies[0])
-                      clearPreview(output)
-                    }}
-                    onRemove={() => {
-                      mutateEffects(output, (list) => {
-                        list.splice(index, 1)
-                      })
-                      clearPreview(output)
-                      selectEffect(selectionAfterRemoval(selected, index))
-                    }}
-                  />
-                )
-              })}
-        </div>
-      ))}
+      {sections.map((section, at) => {
+        const isFolded = folded.has(section.key)
+        const isOn = groupOf(section)?.enabled ?? true
+        return (
+          <div key={at}>
+            {headerOf(section, at, isFolded)}
+            {isFolded ? null : (
+              <div className={section.group ? `${GROUPED} ${isOn ? '' : 'opacity-50'}` : undefined}>
+                {section.indices.map(rowOf)}
+              </div>
+            )}
+          </div>
+        )
+      })}
       {children}
     </Group>
   )

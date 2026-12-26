@@ -2,7 +2,7 @@ import type {
   HardwareDeviceConfiguration,
   LedSpriteConfiguration
 } from '@shared/configuration-schema'
-import { frameOf, inkAt, paletteOf, spriteGeometry } from '@shared/led-sprite'
+import { frameOf, frameTimeOf, inkAt, paletteOf, spriteGeometry } from '@shared/led-sprite'
 import { drawnOf } from '../modules-document'
 import { chequerSprite, diagonalSprite, discSprite } from '../sprites/matrix-art'
 import { SCHEMES, type Scheme } from './color-schemes'
@@ -112,7 +112,7 @@ function framesDrawn(sprite: LedSpriteConfiguration): string[] {
   const colors = paletteOf(sprite).map(({ color = BLACK }) => color.toUpperCase())
   return Array.from({ length: frames }, (_, frame) => {
     const pixels = [...frameOf(sprite, frame)].map((digit) => colors[inkAt(digit, 0)] ?? BLACK)
-    return [width, ...pixels].join(' ')
+    return [width, frameTimeOf(sprite, frame), ...pixels].join(' ')
   })
 }
 

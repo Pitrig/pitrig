@@ -5,6 +5,7 @@ import type {
   LedAnimationKind,
   LedColorRule,
   LedEffect,
+  LedEvent,
   LedPart,
   RgbColor
 } from '@shared/configuration-schema'
@@ -32,6 +33,15 @@ export function when(binding: string, op: ConditionOperator, value: number): Led
 
 export function whenOn(binding: string): LedEffect {
   return when(binding, 'equal', 1)
+}
+
+export function whenever(binding: string, event: LedEvent, holdMs: number): LedEffect {
+  return {
+    gate: 'conditions',
+    condition_source: { binding },
+    conditions: [{ event }],
+    hold_ms: holdMs
+  }
 }
 
 export function reads(binding: string, minimum: number, maximum: number): LedEffect {

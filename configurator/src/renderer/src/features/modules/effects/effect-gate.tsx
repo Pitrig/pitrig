@@ -1,90 +1,18 @@
-import {
-  LED_GATE_VALUES,
-  MAXIMUM_WIDGET_CONDITIONS,
-  type LedEffect
-} from '@shared/configuration-schema'
-import { TELEMETRY_CATALOG } from '@shared/telemetry-catalog'
+import { LED_GATE_VALUES, type LedEffect } from '@shared/configuration-schema'
 import { fieldBounds } from '@shared/validate/ranges'
-import { defaultRule } from '@shared/widget-conditions'
 import { authored } from '@/components/form/authored'
-import { TelemetryBindingField } from '@/features/configuration/inspector/telemetry-picker/TelemetryBindingField'
-import {
-  NumberField,
-  OptionalColorField,
-  SelectField
-} from '@/components/form/fields'
-import { AddButton } from '@/components/form/edit-buttons'
+import { NumberField, OptionalColorField, SelectField } from '@/components/form/fields'
 import { t } from '@shared/ui-text'
 import { Subsection } from '../Subsection'
 import { wholeValue } from '../field-values'
-import { EffectRuleRow } from './effect-rule-row'
-import {
-  applyWatchedBinding,
-  DEFAULT_WATCHED_BINDING,
-  releaseWatchedBinding
-} from './watched-source'
-
-const DEFAULT_THRESHOLD = 1
+import { applyFade, applyGate, applyHold, applyMatch, changeRules, rulesOf } from './gate-rules'
+import { GateRules } from './GateRules'
+import { HoldField } from './HoldField'
 
 type Update = (mutation: (next: LedEffect) => void) => void
 
-function GateConditions({ effect, update }: { effect: LedEffect; update: Update }): React.JSX.Element {
-  const watched = effect.condition_source?.binding ?? ''
-  const field = TELEMETRY_CATALOG.find(({ name }) => name === watched)
-  return (
-    <>
-      <TelemetryBindingField
-        label={t('modules.effectColors.watches')}
-        value={watched}
-        onChange={(binding) => update((next) => applyWatchedBinding(next, binding))}
-      />
-      {(effect.conditions ?? []).map((rule, position) => (
-        <EffectRuleRow
-          key={position}
-          rule={rule}
-          position={position}
-          field={field}
-          removeLabel={t('inspector.conditionsEditor.removeRuleNumber', { number: position + 1 })}
-          onChange={(patch) => update((next) => {
-            const list = [...(next.conditions ?? [])]
-            list[position] = { ...list[position], ...patch }
-            next.conditions = list
-          })}
-          onRemove={() => update((next) => {
-            next.conditions = (next.conditions ?? []).filter((_, at) => at !== position)
-          })}
-        />
-      ))}
-      {(effect.conditions ?? []).length < MAXIMUM_WIDGET_CONDITIONS ? (
-        <AddButton
-          label={t('modules.effectGate.addRule')}
-          onClick={() => update((next) => {
-            next.conditions = [
-              ...(next.conditions ?? []),
-              defaultRule(next.condition_source?.binding, DEFAULT_THRESHOLD)
-            ]
-          })}
-        />
-      ) : null}
-      {field?.type !== 'boolean' ? (
-        <NumberField
-          label={t('modules.effectGate.switchOffMargin')}
-          hint={t('modules.hints.effect.hysteresis')}
-          value={effect.hysteresis ?? 0}
-          min={0}
-          step="any"
-          suffix={field?.unit && field.unit !== 'source' ? field.unit : undefined}
-          modified={authored(effect.hysteresis, 0)}
-          onChange={(value) =>
-            update((next) => {
-              if (value > 0) next.hysteresis = value
-              else delete next.hysteresis
-            })
-          }
-        />
-      ) : null}
-    </>
-  )
+function comesAndGoes({ gate = 'always', group, fade_ms }: LedEffect): boolean {
+  return gate !== 'always' || Boolean(group) || Boolean(fade_ms)
 }
 
 export function EffectGate({
@@ -104,33 +32,34 @@ export function EffectGate({
           value={effect.gate ?? 'always'}
           options={LED_GATE_VALUES}
           modified={authored(effect.gate, 'always')}
-          onChange={(gate) => update((next) => {
-            next.gate = gate
-            if (gate !== 'conditions') {
-              delete next.conditions
-              releaseWatchedBinding(next)
-              return
-            }
-            if (!next.condition_source?.binding) {
-              applyWatchedBinding(next, DEFAULT_WATCHED_BINDING)
-            }
-            if ((next.conditions ?? []).length === 0) {
-              next.conditions = [defaultRule(next.condition_source?.binding, DEFAULT_THRESHOLD)]
-            }
-          })}
+          onChange={(gate) => update((next) => applyGate(next, gate))}
         />
-        {effect.gate === 'conditions' ? <GateConditions effect={effect} update={update} /> : null}
-        <NumberField
-          label={t('modules.effectGate.hold')}
-          suffix="ms"
-          hint={t('modules.hints.effect.hold')}
-          value={effect.hold_ms ?? 0}
-          {...fieldBounds('LedEffect', 'hold_ms')}
-          modified={authored(effect.hold_ms, 0)}
-          onChange={(hold_ms) =>
-            update((next) => { next.hold_ms = wholeValue('LedEffect', 'hold_ms', hold_ms) })
-          }
+        {effect.gate === 'conditions' ? (
+          <GateRules
+            owner={effect}
+            rules={rulesOf(effect)}
+            least={1}
+            onChange={(change, addedHold) =>
+              update((next) => changeRules(next, change, addedHold))
+            }
+            onMatch={(match) => update((next) => applyMatch(next, match))}
+          />
+        ) : null}
+        <HoldField
+          owner={effect}
+          onChange={(value) => update((next) => applyHold(next, value))}
         />
+        {comesAndGoes(effect) ? (
+          <NumberField
+            label={t('modules.effectGate.fade')}
+            suffix="ms"
+            hint={t('modules.hints.effect.fade')}
+            value={effect.fade_ms ?? 0}
+            {...fieldBounds('LedEffect', 'fade_ms')}
+            modified={authored(effect.fade_ms, 0)}
+            onChange={(value) => update((next) => applyFade(next, value))}
+          />
+        ) : null}
         <NumberField
           label={t('modules.effectGate.blink')}
           suffix="ms"

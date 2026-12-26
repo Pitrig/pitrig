@@ -16,6 +16,7 @@ import {
   type LayerChange,
   type LayerRefusal
 } from '../device-layers'
+import { seenFromGroup } from '../group-view'
 import { withoutPieces } from '../layer-pieces'
 import type { LayerParts } from '../library-types'
 import { lampsOfPlace } from '../place/item-fit'
@@ -42,9 +43,11 @@ export function addition(
   added: LayerParts,
   target: LampTarget
 ): LayerChange {
+  const { group } = target
+  const held = seenFromGroup(device, group)
   const lamps = lampsOfPlace(device, target)
-  const same = [flagsUnder, barsUnder, gearsUnder].flatMap((under) => under(device, added, lamps))
-  return { added, ...withoutPieces(device, same) }
+  const same = [flagsUnder, barsUnder, gearsUnder].flatMap((under) => under(held, added, lamps))
+  return { added, group, ...withoutPieces(device, same) }
 }
 
 export function replacedBy({ removed = [], replaced }: LayerChange): number {

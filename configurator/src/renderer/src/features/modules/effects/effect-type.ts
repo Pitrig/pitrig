@@ -71,7 +71,9 @@ export function applyEffectType(
   if (type !== 'text') {
     delete effect.text
     delete effect.font
+    delete effect.lettering
   }
+  if (type !== 'gauge') delete effect.partial_lamp
   if (type !== 'gradient' && type !== 'gauge') delete effect.stops
   if (type !== 'steps') delete effect.steps
   if (type !== 'animation') delete effect.animation

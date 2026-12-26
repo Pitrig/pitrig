@@ -64,6 +64,8 @@ interface ModulesState {
   output: number
   effect: number
   picked: readonly number[]
+  group?: string
+  folded: ReadonlySet<string>
   sprite: number
   frame: number
   ink: number
@@ -73,8 +75,13 @@ interface ModulesState {
   previewError?: string
   select: (output: number) => void
   selectEffect: (effect: number) => void
+  selectGroup: (group: string | undefined) => void
   pickEffect: (effect: number, mode: PickMode) => void
   pickEffects: (effects: readonly number[]) => void
+  followLayers: (place: (index: number) => number) => void
+  restoreSelection: (held: LayerSelection, inks?: number) => void
+  toggleFolded: (section: string) => void
+  renameFolded: (from: string, to: string) => void
   selectSprite: (sprite: number, inks?: number) => void
   selectFrame: (frame: number) => void
   selectInk: (ink: number) => void
@@ -87,10 +94,16 @@ interface ModulesState {
   reportPreviewError: (error?: string) => void
 }
 
+export type LayerSelection = Pick<
+  ModulesState,
+  'output' | 'effect' | 'picked' | 'group' | 'sprite'
+>
+
 export const useModulesStore = create<ModulesState>((set) => ({
   output: 0,
   effect: -1,
   picked: [],
+  folded: new Set(),
   sprite: -1,
   frame: 0,
   ink: 1,
@@ -102,6 +115,8 @@ export const useModulesStore = create<ModulesState>((set) => ({
       output,
       effect: -1,
       picked: [],
+      group: undefined,
+      folded: new Set(),
       sprite: -1,
       frame: 0,
       pickMode: false,
@@ -112,15 +127,47 @@ export const useModulesStore = create<ModulesState>((set) => ({
     set((state) => ({
       effect,
       picked: effect >= 0 ? [effect] : [],
+      group: undefined,
       pickMode: effect >= 0 && state.pickMode
     })),
+  selectGroup: (group) => set({ group, effect: -1, picked: [], pickMode: false }),
   pickEffect: (effect, mode) =>
-    set((state) => pickedAfter(state.picked, state.effect, effect, mode)),
+    set((state) => ({
+      ...pickedAfter(state.picked, state.effect, effect, mode),
+      group: undefined
+    })),
   pickEffects: (effects) =>
     set((state) => ({
       picked: [...effects],
       effect: effects.at(-1) ?? -1,
+      group: undefined,
       pickMode: effects.length > 0 && state.pickMode
+    })),
+  followLayers: (place) =>
+    set((state) => {
+      const picked = state.picked.map(place).filter((index) => index >= 0)
+      const followed = state.effect < 0 ? -1 : place(state.effect)
+      const effect = followed < 0 ? (picked.at(-1) ?? -1) : followed
+      return {
+        picked: picked.sort((first, second) => first - second),
+        effect,
+        pickMode: effect >= 0 && state.pickMode
+      }
+    }),
+  restoreSelection: (held, inks) =>
+    set((state) => ({
+      ...held,
+      ink: inkWithin(state.ink, inks),
+      pickMode: held.effect >= 0 && state.pickMode
+    })),
+  toggleFolded: (section) =>
+    set(({ folded }) => {
+      const others = [...folded].filter((entry) => entry !== section)
+      return { folded: new Set(folded.has(section) ? others : [...others, section]) }
+    }),
+  renameFolded: (from, to) =>
+    set(({ folded }) => ({
+      folded: new Set([...folded].map((entry) => (entry === from ? to : entry)))
     })),
   selectSprite: (sprite, inks) =>
     set((state) => ({ sprite, frame: 0, ink: inkWithin(state.ink, inks) })),
@@ -162,3 +209,8 @@ export const useModulesStore = create<ModulesState>((set) => ({
     })),
   reportPreviewError: (previewError) => set({ previewError })
 }))
+
+export function selectionNow(): LayerSelection {
+  const { output, effect, picked, group, sprite } = useModulesStore.getState()
+  return { output, effect, picked, group, sprite }
+}

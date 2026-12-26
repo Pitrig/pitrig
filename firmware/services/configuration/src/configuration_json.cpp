@@ -164,6 +164,14 @@ void reset_section(Section& section) {
     }
   }
 
+  if (owns(keys, "led_groups")) {
+    reset_section(configuration.led_groups);
+    configuration.led_group_count = 0;
+    if (!parse_led_groups(root, configuration, failure)) {
+      return failure;
+    }
+  }
+
   if (owns(keys, "fields")) {
     reset_section(configuration.module_fields);
     configuration.module_field_count = 0;

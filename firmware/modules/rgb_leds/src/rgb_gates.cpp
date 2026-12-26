@@ -1,38 +1,24 @@
-#include <limits>
-#include <utility>
+#include <span>
 
+#include "led_fade.hpp"
+#include "led_gate.hpp"
 #include "rgb_frames.hpp"
 #include "rgb_leds.hpp"
-#include "value_conditions.hpp"
 
 namespace pitrig::rgb_leds {
 namespace {
 
-[[nodiscard]] bool holds_within(const configuration::ConditionOperator op, const double value,
-                                const double threshold, const double margin) {
-  switch (op) {
-    case configuration::ConditionOperator::above:
-      return value > threshold - margin;
-    case configuration::ConditionOperator::at_or_above:
-      return value >= threshold - margin;
-    case configuration::ConditionOperator::below:
-      return value < threshold + margin;
-    case configuration::ConditionOperator::at_or_below:
-      return value <= threshold + margin;
-    default:
-      return conditions::condition_holds(op, value, threshold);
-  }
+void read_values(const telemetry::ITelemetryReader& reader, const EffectBinding& binding,
+                 EffectState& state) {
+  state.watched = binding.condition.valid() ? conditions::watch(reader.read(binding.condition))
+                                            : conditions::Watched{};
+  state.value = binding.value.valid() ? reader.read(binding.value) : telemetry::TelemetryRead{};
 }
 
-}
-
-conditions::Watched RgbLeds::watched_value(const EffectBinding& binding) const {
-  return binding.condition.valid() ? conditions::watch(reader_->read(binding.condition))
-                                   : conditions::Watched{};
 }
 
 bool RgbLeds::gate_matches(const std::size_t output, const std::size_t index,
-                           const std::uint64_t now_us) const {
+                           const std::uint64_t now_us) {
   const configuration::LedEffect& effect = devices_[output]->effects[index];
   switch (effect.gate) {
     case configuration::LedGate::always:
@@ -44,63 +30,68 @@ bool RgbLeds::gate_matches(const std::size_t output, const std::size_t index,
       break;
   }
   const std::size_t slot = output * kMaximumEffects + index;
-  const conditions::Watched watched = watched_value(bindings_[slot]);
-  const double margin = states_[slot].holding ? effect.hysteresis : 0.0;
-  for (std::uint8_t rule = 0; rule < effect.condition_count; ++rule) {
-    const configuration::ConditionOperator op = effect.conditions[rule].op;
-    const bool holds = op == configuration::ConditionOperator::unavailable
-                           ? !watched.present
-                           : watched.number.has_value() &&
-                                 holds_within(op, *watched.number, effect.conditions[rule].value,
-                                              margin);
-    if (holds) {
-      return true;
-    }
-  }
-  return false;
+  const EffectBinding& binding = bindings_[slot];
+  const GateRules rules{.conditions = std::span(effect.conditions).first(effect.condition_count),
+                        .fields = binding.rules,
+                        .match = effect.condition_match,
+                        .shared = binding.condition,
+                        .hysteresis = effect.hysteresis};
+  return effect.condition_count != 0 && rules_match(rules, *reader_, states_[slot].gate);
 }
 
-std::uint32_t RgbLeds::matching_gates(const std::size_t output, const std::uint64_t now_us) const {
-  static_assert(kMaximumEffects <= std::numeric_limits<std::uint32_t>::digits);
-  std::uint32_t matching = 0;
-  for (std::size_t index = 0; index < devices_[output]->effect_count; ++index) {
-    if (gate_matches(output, index, now_us)) {
-      matching |= 1U << index;
+bool RgbLeds::match_gates(const std::uint64_t now_us) {
+  bool changed = false;
+  const auto match = [&changed](GateState& gate, const bool matched) {
+    changed = changed || gate.matched != matched;
+    gate.matched = matched;
+  };
+  for (LayerGroup& group : std::span(groups_, group_count_)) {
+    const configuration::LedGroup& settings = group.settings;
+    const GateRules rules{
+        .conditions = std::span(settings.conditions).first(settings.condition_count),
+        .fields = group.fields,
+        .match = settings.condition_match};
+    match(group.gate, settings.condition_count == 0 || rules_match(rules, *reader_, group.gate));
+  }
+  for (std::size_t output = 0; output < output_count_; ++output) {
+    for (std::size_t index = 0; index < devices_[output]->effect_count; ++index) {
+      match(states_[output * kMaximumEffects + index].gate, gate_matches(output, index, now_us));
     }
   }
-  return matching;
+  return changed;
 }
 
-std::uint32_t RgbLeds::settled_gates(const std::size_t output, const std::uint64_t now_us) const {
+void RgbLeds::settle_gates(const std::uint64_t now_us) {
   std::int64_t arrival = reader_->last_arrival_us();
-  std::uint32_t matching = matching_gates(output, now_us);
+  (void)match_gates(now_us);
   while (reader_->last_arrival_us() != arrival) {
     arrival = reader_->last_arrival_us();
-    const std::uint32_t before = std::exchange(matching, matching_gates(output, now_us));
-    if (matching == before) {
+    if (!match_gates(now_us)) {
       break;
     }
   }
-  return matching;
+  for (LayerGroup& group : std::span(groups_, group_count_)) {
+    settle_gate(group.gate, group.settings.hold_ms, now_us);
+  }
+  for (std::size_t output = 0; output < output_count_; ++output) {
+    for (std::size_t index = 0; index < devices_[output]->effect_count; ++index) {
+      const std::size_t slot = output * kMaximumEffects + index;
+      light_layer(devices_[output]->effects[index], bindings_[slot], states_[slot], now_us);
+    }
+  }
 }
 
-bool RgbLeds::gate_holds(const std::size_t output, const std::size_t index, const bool matched,
-                         const std::uint64_t now_us) {
-  EffectState& state = states_[output * kMaximumEffects + index];
-  if (matched) {
-    if (!state.holding) {
-      state.holding = true;
-      state.started_us = now_us;
-    }
-    state.hold_until_us =
-        now_us + static_cast<std::uint64_t>(devices_[output]->effects[index].hold_ms) * 1000;
-    return true;
+void RgbLeds::light_layer(const configuration::LedEffect& effect, const EffectBinding& binding,
+                          EffectState& state, const std::uint64_t now_us) const {
+  settle_gate(state.gate, effect.hold_ms, now_us);
+  const bool lit = state.gate.holding && (binding.group == nullptr || binding.group->lights());
+  if (lit && !state.fade.lit) {
+    state.started_us = now_us;
   }
-  if (state.holding && now_us < state.hold_until_us) {
-    return true;
+  if (lit) {
+    read_values(*reader_, binding, state);
   }
-  state.holding = false;
-  return false;
+  turn(state.fade, lit, effect.fade_ms, now_us);
 }
 
 }

@@ -9,6 +9,7 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
 #include "freertos/task.h"
+#include "led_device.hpp"
 #include "led_matrix_paint.hpp"
 #include "led_paint.hpp"
 #include "rgb_leds.hpp"
@@ -109,6 +110,7 @@ void RgbLeds::paint_frames() {
 
 void RgbLeds::render(const std::uint64_t now_us) {
   settle_transmissions();
+  settle_gates(now_us);
   for (std::size_t index = 0; index < output_count_; ++index) {
     if (paint_output(index, now_us)) {
       in_flight_[index] = true;
@@ -155,27 +157,39 @@ bool RgbLeds::paint_output(const std::size_t output, const std::uint64_t now_us)
   outputs_[output].clear();
   std::array<std::uint8_t, kMaximumEffects> order{};
   std::uint8_t painting = 0;
-  const std::uint32_t matching = settled_gates(output, now_us);
   for (std::uint8_t index = 0; index < device.effect_count; ++index) {
-    if (gate_holds(output, index, (matching & (1U << index)) != 0U, now_us)) {
+    if (level_of(states[index].fade, device.effects[index].fade_ms, now_us) != 0) {
       order[painting++] = index;
     }
   }
   order_by_activation({order.data(), painting}, states);
   for (std::uint8_t slot = 0; slot < painting; ++slot) {
-    paint_effect(output, order[slot], now_us);
+    paint_layer(output, order[slot], now_us);
   }
   return flush_output(output);
+}
+
+void RgbLeds::paint_layer(const std::size_t output, const std::uint8_t index,
+                          const std::uint64_t now_us) {
+  const FadeState& fade = states_[output * kMaximumEffects + index].fade;
+  const std::uint8_t level = level_of(fade, devices_[output]->effects[index].fade_ms, now_us);
+  if (level == kFullLevel) {
+    paint_effect(output, index, now_us);
+    return;
+  }
+  const std::span beneath{beneath_, led::working_bytes(outputs_[output].lamps())};
+  outputs_[output].copy_to(beneath);
+  paint_effect(output, index, now_us);
+  outputs_[output].blend_over(beneath, level);
 }
 
 void RgbLeds::paint_effect(const std::size_t output, const std::uint8_t index,
                            const std::uint64_t now_us) {
   const configuration::HardwareDeviceConfiguration& device = *devices_[output];
   const EffectBinding& binding = bindings_[output * kMaximumEffects + index];
-  const conditions::Watched watched = watched_value(binding);
   const configuration::LedEffect& effect = device.effects[index];
   EffectState& state = states_[output * kMaximumEffects + index];
-  const LayerColors colors = colors_of(effect, watched, state.colors, now_us);
+  const LayerColors colors = colors_of(effect, state.watched, state.colors, now_us);
   if (binding.area.width == 0) {
     return;
   }
@@ -194,11 +208,9 @@ void RgbLeds::paint_effect(const std::size_t output, const std::uint8_t index,
       return;
     }
   }
-  const telemetry::TelemetryRead read =
-      binding.value.valid() ? reader_->read(binding.value) : telemetry::TelemetryRead{};
   std::optional<double> value;
   if (binding.value.valid()) {
-    value = conditions::condition_value(read);
+    value = conditions::condition_value(state.value);
   }
   const std::uint64_t elapsed_us = now_us - state.started_us;
   if (device.type == configuration::HardwareDeviceType::rgb_matrix &&
@@ -209,9 +221,10 @@ void RgbLeds::paint_effect(const std::size_t output, const std::uint8_t index,
     } else if (effect.type == configuration::LedEffectType::sprite) {
       paint_sprite(panel, binding.sprite, effect, value, colors.tint, elapsed_us);
     } else {
-      std::array<char, configuration::kLedTextCapacity + 24> scratch{};
-      paint_text(panel, effect, effect_text(effect, binding.labels, read, scratch), colors.ink,
-                 elapsed_us);
+      std::array<char, configuration::kLedTextCapacity + telemetry::kTelemetryTextCapacity>
+          scratch{};
+      paint_text(panel, effect, effect_text(effect, binding.labels, state.value, scratch),
+                 colors.ink, elapsed_us);
     }
     return;
   }
@@ -236,7 +249,8 @@ bool RgbLeds::flush_output(const std::size_t output) {
   const led::Trim trim{.brightness = brightness,
                        .gamma = device.gamma,
                        .current_limit_ma = device.current_limit_ma,
-                       .dither = dither_of(moving, refreshed)};
+                       .dither = dither_of(moving, refreshed),
+                       .order = color_order_of(device.color_order)};
   if (!outputs_[output].flush(trim)) {
     return false;
   }

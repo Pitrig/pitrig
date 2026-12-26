@@ -1,5 +1,6 @@
 import type { HardwareDeviceConfiguration, LedEffect } from '@shared/configuration-schema'
 import { sameValue } from '@shared/template-settings'
+import type { GroupChoice } from '../../layers/group-names'
 import type { Scheme } from '../color-schemes'
 import { without } from '../layer-parts'
 import type { LayerParts, PanelSize } from '../library-types'
@@ -34,6 +35,7 @@ type Edges = Pick<RevBar, 'warn' | 'stop'>
 
 const BAR_LAYER = /^(Revs|Rev track|Limiter)( \d+)?$/
 const MAIN_LAYER = /^Revs( \d+)?$/
+const NAMES = ['id', 'sprite', 'group'] as const
 const SWAP_BLINK_MS = 240
 const OTHER_HALF = 'Limiter 2'
 const LATEST_BEGIN = 90
@@ -134,7 +136,7 @@ function sameLayers(one: LayerParts, two: LayerParts): boolean {
   if (one.effects.length !== two.effects.length) return false
   return one.effects.every((effect, at) => {
     const other = two.effects[at] ?? {}
-    if (!sameValue(without(effect, 'id', 'sprite'), without(other, 'id', 'sprite'))) return false
+    if (!sameValue(without(effect, ...NAMES), without(other, ...NAMES))) return false
     const drawn = one.sprites?.find(({ id }) => id === effect.sprite)
     const saved = two.sprites?.find(({ id }) => id === other.sprite)
     return drawn === saved || (drawn && saved && samePicture(drawn, saved)) || false
@@ -185,6 +187,11 @@ function layersNamed(
 
 export function hasBar(device: HardwareDeviceConfiguration): boolean {
   return isPanel(device) && layersNamed(device, MAIN_LAYER).length > 0
+}
+
+export function groupOfBar(device: HardwareDeviceConfiguration): GroupChoice {
+  const [first = -1] = layersNamed(device, MAIN_LAYER)
+  return device.effects?.[first]?.group || undefined
 }
 
 export function barLayersOf(device: HardwareDeviceConfiguration): readonly number[] {

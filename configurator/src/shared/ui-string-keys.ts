@@ -1641,7 +1641,6 @@ export type UiStringKey =
   | 'modules.effectEditor.blendFrames'
   | 'modules.effectEditor.colour'
   | 'modules.effectEditor.direction'
-  | 'modules.effectEditor.drawnAsAuthoredWithA'
   | 'modules.effectEditor.face'
   | 'modules.effectEditor.frame'
   | 'modules.effectEditor.frameHolds'
@@ -1649,6 +1648,7 @@ export type UiStringKey =
   | 'modules.effectEditor.howLongOneColumnOf'
   | 'modules.effectEditor.motion'
   | 'modules.effectEditor.paints'
+  | 'modules.effectEditor.partialLamp'
   | 'modules.effectEditor.pass'
   | 'modules.effectEditor.picture'
   | 'modules.effectEditor.playFrames'
@@ -1661,9 +1661,11 @@ export type UiStringKey =
   | 'modules.effectGate.blink'
   | 'modules.effectGate.coverThem'
   | 'modules.effectGate.coversLayersBelow'
+  | 'modules.effectGate.fade'
   | 'modules.effectGate.gate'
   | 'modules.effectGate.hold'
   | 'modules.effectGate.noTheyShowThrough'
+  | 'modules.effectGate.showTime'
   | 'modules.effectGate.switchOffMargin'
   | 'modules.effectGate.whenItPaints'
   | 'modules.effectList.allPaintedAtOnceWhere'
@@ -1691,6 +1693,14 @@ export type UiStringKey =
   | 'modules.effectRow.dragToReorder'
   | 'modules.effectRow.duplicateName'
   | 'modules.effectRow.lampsOfName'
+  | 'modules.gateRules.all'
+  | 'modules.gateRules.any'
+  | 'modules.gateRules.changed'
+  | 'modules.gateRules.decreased'
+  | 'modules.gateRules.increased'
+  | 'modules.gateRules.paintsWhen'
+  | 'modules.gateRules.turnedOff'
+  | 'modules.gateRules.turnedOn'
   | 'modules.hints.device.count'
   | 'modules.hints.device.segments'
   | 'modules.hints.device.size'
@@ -1699,25 +1709,33 @@ export type UiStringKey =
   | 'modules.hints.effect.blend'
   | 'modules.hints.effect.blink'
   | 'modules.hints.effect.colors'
+  | 'modules.hints.effect.face'
+  | 'modules.hints.effect.fade'
   | 'modules.hints.effect.gate'
+  | 'modules.hints.effect.group'
   | 'modules.hints.effect.hold'
   | 'modules.hints.effect.hysteresis'
   | 'modules.hints.effect.lamps'
   | 'modules.hints.effect.loop'
   | 'modules.hints.effect.panel'
+  | 'modules.hints.effect.partialLamp'
   | 'modules.hints.effect.ruleTiming'
   | 'modules.hints.effect.scaled'
   | 'modules.hints.effect.shape'
+  | 'modules.hints.effect.showTime'
   | 'modules.hints.effect.span'
   | 'modules.hints.effect.spread'
   | 'modules.hints.effect.sprite'
   | 'modules.hints.effect.stack'
+  | 'modules.hints.effect.text'
   | 'modules.hints.effect.type'
   | 'modules.hints.output.brightness'
   | 'modules.hints.output.chip'
+  | 'modules.hints.output.colourOrder'
   | 'modules.hints.output.current'
   | 'modules.hints.output.gamma'
   | 'modules.hints.output.pin'
+  | 'modules.hints.sprite.frameTime'
   | 'modules.hints.sprite.frames'
   | 'modules.hints.sprite.mirror'
   | 'modules.hints.sprite.name'
@@ -1746,6 +1764,17 @@ export type UiStringKey =
   | 'modules.lampsField.wholeStrip'
   | 'modules.lampsField.writeLampsLike'
   | 'modules.layerGroups.alwaysOn'
+  | 'modules.layerGroups.group'
+  | 'modules.layerGroups.moveDown'
+  | 'modules.layerGroups.moveUp'
+  | 'modules.layerGroups.new'
+  | 'modules.layerGroups.noRules'
+  | 'modules.layerGroups.none'
+  | 'modules.layerGroups.on'
+  | 'modules.layerGroups.ruleCount'
+  | 'modules.layerGroups.switchNamed'
+  | 'modules.layerGroups.ungroup'
+  | 'modules.layerGroups.ungroupNote'
   | 'modules.layerGroups.whenTelemetryStops'
   | 'modules.layerWarnings.alwaysHiddenUnder'
   | 'modules.layerWarnings.coversNoLamps'
@@ -1921,6 +1950,8 @@ export type UiStringKey =
   | 'modules.library.panel.badLap.note'
   | 'modules.library.panel.battery.name'
   | 'modules.library.panel.battery.note'
+  | 'modules.library.panel.bestLap.name'
+  | 'modules.library.panel.bestLap.note'
   | 'modules.library.panel.boost.name'
   | 'modules.library.panel.boost.note'
   | 'modules.library.panel.brakeTemp.name'
@@ -1937,6 +1968,8 @@ export type UiStringKey =
   | 'modules.library.panel.drs.note'
   | 'modules.library.panel.equalizer.name'
   | 'modules.library.panel.equalizer.note'
+  | 'modules.library.panel.finish.name'
+  | 'modules.library.panel.finish.note'
   | 'modules.library.panel.fire.name'
   | 'modules.library.panel.fire.note'
   | 'modules.library.panel.fuelLaps.name'
@@ -1949,6 +1982,8 @@ export type UiStringKey =
   | 'modules.library.panel.gearPedals.note'
   | 'modules.library.panel.heart.name'
   | 'modules.library.panel.heart.note'
+  | 'modules.library.panel.incident.name'
+  | 'modules.library.panel.incident.note'
   | 'modules.library.panel.launch.name'
   | 'modules.library.panel.launch.note'
   | 'modules.library.panel.lights.name'
@@ -1971,6 +2006,10 @@ export type UiStringKey =
   | 'modules.library.panel.pitNow.note'
   | 'modules.library.panel.place.name'
   | 'modules.library.panel.place.note'
+  | 'modules.library.panel.placeLost.name'
+  | 'modules.library.panel.placeLost.note'
+  | 'modules.library.panel.placeWon.name'
+  | 'modules.library.panel.placeWon.note'
   | 'modules.library.panel.plasma.name'
   | 'modules.library.panel.plasma.note'
   | 'modules.library.panel.puncture.name'
@@ -2188,6 +2227,7 @@ export type UiStringKey =
   | 'modules.library.setWindow.panelNote'
   | 'modules.library.setWindow.playAll'
   | 'modules.library.setWindow.present'
+  | 'modules.library.setWindow.presentInGroup'
   | 'modules.library.setWindow.replace'
   | 'modules.library.setWindow.replaces'
   | 'modules.library.setWindow.reset'
@@ -2240,6 +2280,8 @@ export type UiStringKey =
   | 'modules.library.strip.beat.note'
   | 'modules.library.strip.behind.name'
   | 'modules.library.strip.behind.note'
+  | 'modules.library.strip.bestLap.name'
+  | 'modules.library.strip.bestLap.note'
   | 'modules.library.strip.blocks.name'
   | 'modules.library.strip.blocks.note'
   | 'modules.library.strip.boost.name'
@@ -2458,6 +2500,7 @@ export type UiStringKey =
   | 'modules.noConfiguration.thisBoardPublishesNoFree'
   | 'modules.outputEditor.brightness'
   | 'modules.outputEditor.chip'
+  | 'modules.outputEditor.colourOrder'
   | 'modules.outputEditor.columns'
   | 'modules.outputEditor.currentCap'
   | 'modules.outputEditor.currentEstimate'
@@ -2547,6 +2590,7 @@ export type UiStringKey =
   | 'modules.spriteFrames.copiesThisFrameAfterIt'
   | 'modules.spriteFrames.duplicateThisFrame'
   | 'modules.spriteFrames.frameNumber'
+  | 'modules.spriteFrames.frameTime'
   | 'modules.spriteFrames.frames'
   | 'modules.spriteFrames.framesOfCeilingThisSize'
   | 'modules.spriteFrames.moveThisFrameEarlier'
@@ -2585,6 +2629,11 @@ export type UiStringKey =
   | 'modules.spritePalette.removeInkNumber'
   | 'modules.spritePalette.thisPictureNamesAllSixteen'
   | 'modules.stripTimeline.frameLamp'
+  | 'modules.textFace.boldDigits'
+  | 'modules.textFace.digits'
+  | 'modules.textFace.letters'
+  | 'modules.textFace.needsLetters'
+  | 'modules.textFace.notDrawn'
   | 'modules.wiring.bottomLeft'
   | 'modules.wiring.bottomRight'
   | 'modules.wiring.sameDirection'
@@ -3127,9 +3176,12 @@ export type UiStringKey =
   | 'validation.draftRules.labelHasTooLittleWidth'
   | 'validation.draftRules.labelLeavesNoRoomFor'
   | 'validation.draftRules.labelNamesFrameFrame'
+  | 'validation.draftRules.tooManyFields.dashboard'
+  | 'validation.draftRules.tooManyFields.modules'
   | 'validation.fonts.configurationReferencesMoreThanMaximum'
   | 'validation.fonts.everyDashboardFontMustExplicitly'
   | 'validation.hardware.deviceId'
+  | 'validation.hardware.frameOfOwner'
   | 'validation.hardware.labelArrangesArrangedLampsOver'
   | 'validation.hardware.labelCarriesASpriteWith'
   | 'validation.hardware.labelCarriesTwoSpritesNamed'
@@ -3147,6 +3199,7 @@ export type UiStringKey =
   | 'validation.hardware.ownerIsWiderThanAPanel'
   | 'validation.hardware.ownerNamesNoPaletteColours'
   | 'validation.hardware.ownerOnAStripIsOneRow'
+  | 'validation.hardware.ownerTimesMoreFrames'
   | 'validation.hardware.spriteId'
   | 'validation.hardware.theConfigurationDeclaresLengthDevices'
   | 'validation.hardware.theConfigurationDrivesTotalLamps'
@@ -3155,6 +3208,11 @@ export type UiStringKey =
   | 'validation.hardware.twoDevicesShareTheId'
   | 'validation.labels.badLabelSet'
   | 'validation.labels.tooManySets'
+  | 'validation.ledGroups.groupId'
+  | 'validation.ledGroups.groupNumberHasNoName'
+  | 'validation.ledGroups.labelNamesAMissingGroup'
+  | 'validation.ledGroups.theLayerGroups'
+  | 'validation.ledGroups.twoGroupsShareTheName'
   | 'validation.ledValues.colourRuleOfLabel'
   | 'validation.ledValues.colourRuleOfLabelCompares'
   | 'validation.ledValues.labelCarriesASourceModifier'
@@ -3162,6 +3220,7 @@ export type UiStringKey =
   | 'validation.ledValues.labelCarriesLengthMaskDigits'
   | 'validation.ledValues.labelCoversLampsFromTo'
   | 'validation.ledValues.labelDrawsASpriteNamed'
+  | 'validation.ledValues.labelHasAMarginButNoField'
   | 'validation.ledValues.labelHasStepNumberBelow'
   | 'validation.ledValues.labelIsAGaugeWith'
   | 'validation.ledValues.labelIsAGradientWhich'
@@ -3180,6 +3239,7 @@ export type UiStringKey =
   | 'validation.ledValues.labelSetsKeyToSomething'
   | 'validation.ledValues.labelSetsKeyToValue'
   | 'validation.ledValues.labelSetsKeyToValueWhole'
+  | 'validation.ledValues.labelWaitsForAChange'
   | 'validation.ledValues.ownerPaintsNothingGiveIt'
   | 'validation.ledValues.partNumberOfLabel'
   | 'validation.lists.actions.notAList'
@@ -3763,6 +3823,10 @@ export interface UiStringParameters {
   'modules.lamps.removedMany': { count: number, layers: string | number }
   'modules.lampsField.runNumberRange': { from: string | number, number: string | number, to: string | number }
   'modules.lampsField.writeLampsLike': { lamps: string | number, parts: string | number }
+  'modules.layerGroups.moveDown': { name: string | number }
+  'modules.layerGroups.moveUp': { name: string | number }
+  'modules.layerGroups.ruleCount': { count: number }
+  'modules.layerGroups.switchNamed': { name: string | number }
   'modules.layerWarnings.alwaysHiddenUnder': { name: string | number }
   'modules.layerWarnings.sameAsLayer': { name: string | number }
   'modules.layerWarnings.showsThroughBetweenFlashes': { names: string | number }
@@ -3826,6 +3890,7 @@ export interface UiStringParameters {
   'modules.spriteEditor.valueMs': { value: string | number }
   'modules.spriteFrames.aWidthByHeightPicture': { ceiling: string | number, height: string | number, width: string | number }
   'modules.spriteFrames.frameNumber': { number: string | number }
+  'modules.spriteFrames.frameTime': { number: string | number }
   'modules.spriteFrames.framesOfCeilingThisSize': { ceiling: string | number, frames: string | number }
   'modules.spriteList.aPanelCarriesMaximumLed': { mAXIMUM_LED_SPRITES: string | number }
   'modules.spriteList.duplicateId': { id: string | number }
@@ -3840,6 +3905,10 @@ export interface UiStringParameters {
   'modules.spritePalette.inkNumberColour': { color: string | number, number: string | number }
   'modules.spritePalette.removeInkNumber': { number: string | number }
   'modules.stripTimeline.frameLamp': { frame: string | number, lamp: string | number }
+  'modules.textFace.boldDigits': { size: string | number }
+  'modules.textFace.digits': { size: string | number }
+  'modules.textFace.letters': { size: string | number }
+  'modules.textFace.notDrawn': { characters: string | number }
   'notices.file.saved': { file: string | number }
   'notices.moreCount': { count: number }
   'notices.save.savingPercent': { percent: string | number }
@@ -3996,8 +4065,11 @@ export interface UiStringParameters {
   'validation.draftRules.labelHasTooLittleWidth': { count: number, gap: string | number, label: string | number, needed: string | number, span: string | number }
   'validation.draftRules.labelLeavesNoRoomFor': { label: string | number, minimum: string | number, used: string | number, width: string | number }
   'validation.draftRules.labelNamesFrameFrame': { frame: string | number, label: string | number, last: string | number }
+  'validation.draftRules.tooManyFields.dashboard': { count: number, limit: string | number }
+  'validation.draftRules.tooManyFields.modules': { count: number, limit: string | number }
   'validation.fonts.configurationReferencesMoreThanMaximum': { mAXIMUM_FONT_FAMILIES: string | number }
   'validation.hardware.deviceId': { id: string | number }
+  'validation.hardware.frameOfOwner': { number: string | number, owner: string | number }
   'validation.hardware.labelArrangesArrangedLampsOver': { arranged: string | number, label: string | number, lamps: string | number }
   'validation.hardware.labelCarriesASpriteWith': { label: string | number }
   'validation.hardware.labelCarriesTwoSpritesNamed': { id: string | number, label: string | number }
@@ -4015,6 +4087,7 @@ export interface UiStringParameters {
   'validation.hardware.ownerIsWiderThanAPanel': { owner: string | number, side: string | number }
   'validation.hardware.ownerNamesNoPaletteColours': { owner: string | number }
   'validation.hardware.ownerOnAStripIsOneRow': { owner: string | number }
+  'validation.hardware.ownerTimesMoreFrames': { frames: string | number, length: string | number, owner: string | number }
   'validation.hardware.spriteId': { id: string | number }
   'validation.hardware.theConfigurationDeclaresLengthDevices': { length: string | number, outputs: string | number }
   'validation.hardware.theConfigurationDrivesTotalLamps': { mAXIMUM_LEDS_TOTAL: string | number, total: string | number }
@@ -4022,6 +4095,10 @@ export interface UiStringParameters {
   'validation.hardware.twoDevicesShareTheId': { id: string | number }
   'validation.labels.badLabelSet': { count: number, field: string | number }
   'validation.labels.tooManySets': { count: number, length: string | number }
+  'validation.ledGroups.groupId': { id: string | number }
+  'validation.ledGroups.groupNumberHasNoName': { number: string | number }
+  'validation.ledGroups.labelNamesAMissingGroup': { id: string | number, label: string | number }
+  'validation.ledGroups.twoGroupsShareTheName': { id: string | number }
   'validation.ledValues.colourRuleOfLabel': { label: string | number, number: string | number }
   'validation.ledValues.colourRuleOfLabelCompares': { label: string | number, number: string | number }
   'validation.ledValues.labelCarriesASourceModifier': { label: string | number }
@@ -4029,6 +4106,7 @@ export interface UiStringParameters {
   'validation.ledValues.labelCarriesLengthMaskDigits': { expected: string | number, height: string | number, label: string | number, length: string | number, width: string | number }
   'validation.ledValues.labelCoversLampsFromTo': { from: string | number, label: string | number, lamps: string | number, to: string | number }
   'validation.ledValues.labelDrawsASpriteNamed': { label: string | number, sprite: string | number }
+  'validation.ledValues.labelHasAMarginButNoField': { label: string | number }
   'validation.ledValues.labelHasStepNumberBelow': { label: string | number, number: string | number }
   'validation.ledValues.labelIsAGaugeWith': { label: string | number }
   'validation.ledValues.labelIsAGradientWhich': { label: string | number }
@@ -4047,6 +4125,7 @@ export interface UiStringParameters {
   'validation.ledValues.labelSetsKeyToSomething': { key: string | number, label: string | number }
   'validation.ledValues.labelSetsKeyToValue': { join: string | number, key: string | number, label: string | number, value: string | number }
   'validation.ledValues.labelSetsKeyToValueWhole': { key: string | number, label: string | number, value: string | number }
+  'validation.ledValues.labelWaitsForAChange': { label: string | number }
   'validation.ledValues.ownerPaintsNothingGiveIt': { owner: string | number }
   'validation.ledValues.partNumberOfLabel': { label: string | number, number: string | number }
   'validation.lists.actions.notAList': { label: string | number }

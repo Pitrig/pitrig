@@ -65,6 +65,30 @@ constexpr std::array<std::uint16_t, 256> kGammaTable = build_gamma();
   }
 }
 
+struct ChannelPlaces {
+  std::uint8_t red;
+  std::uint8_t green;
+  std::uint8_t blue;
+};
+
+[[nodiscard]] ChannelPlaces places_of(const ColorOrder order) {
+  switch (order) {
+    case ColorOrder::rgb:
+      return {0, 1, 2};
+    case ColorOrder::brg:
+      return {1, 2, 0};
+    case ColorOrder::rbg:
+      return {0, 2, 1};
+    case ColorOrder::gbr:
+      return {2, 0, 1};
+    case ColorOrder::bgr:
+      return {2, 1, 0};
+    case ColorOrder::grb:
+      break;
+  }
+  return {1, 0, 2};
+}
+
 [[nodiscard]] std::uint8_t white_of(const std::uint8_t red, const std::uint8_t green,
                                     const std::uint8_t blue) {
   return std::min({red, green, blue});
@@ -147,6 +171,24 @@ void Output::set(const std::size_t lamp, const Color color) {
   working_[offset + 2] = color.blue;
 }
 
+Color Output::at(const std::size_t lamp) const {
+  if (lamp >= lamps_) {
+    return {};
+  }
+  const std::size_t offset = lamp * kWorkingChannels;
+  return {working_[offset], working_[offset + 1], working_[offset + 2]};
+}
+
+void Output::copy_to(const std::span<std::uint8_t> frame) const {
+  std::copy(working_.begin(), working_.end(), frame.begin());
+}
+
+void Output::blend_over(const std::span<const std::uint8_t> beneath, const std::uint8_t level) {
+  for (std::size_t channel = 0; channel < working_.size(); ++channel) {
+    working_[channel] = mixed(beneath[channel], working_[channel], level);
+  }
+}
+
 bool Output::changed() const {
   return shadow_.empty() || std::memcmp(working_.data(), shadow_.data(), working_.size()) != 0;
 }
@@ -190,6 +232,7 @@ bool Output::flush(const Trim& trim) {
   }
 
   const std::size_t stride = driver::bytes_per_lamp(chip_);
+  const ChannelPlaces places = places_of(trim.order);
   for (std::size_t lamp = 0; lamp < lamps_; ++lamp) {
     const std::size_t source = lamp * kWorkingChannels;
     const std::uint16_t red_level = level_of(working_[source], brightness, trim.gamma);
@@ -203,14 +246,11 @@ bool Output::flush(const Trim& trim) {
     const std::uint8_t blue =
         quantize(source + 2, blue_level, dithers(trim.dither, blue_level, brightest));
     const std::size_t target = lamp * stride;
-    wire_[target] = green;
-    wire_[target + 1] = red;
-    wire_[target + 2] = blue;
+    const std::uint8_t white = stride == 4 ? white_of(red, green, blue) : 0;
+    wire_[target + places.red] = static_cast<std::uint8_t>(red - white);
+    wire_[target + places.green] = static_cast<std::uint8_t>(green - white);
+    wire_[target + places.blue] = static_cast<std::uint8_t>(blue - white);
     if (stride == 4) {
-      const std::uint8_t white = white_of(red, green, blue);
-      wire_[target] = static_cast<std::uint8_t>(green - white);
-      wire_[target + 1] = static_cast<std::uint8_t>(red - white);
-      wire_[target + 2] = static_cast<std::uint8_t>(blue - white);
       wire_[target + 3] = white;
     }
   }

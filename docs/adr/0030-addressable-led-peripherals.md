@@ -49,7 +49,9 @@ at zero and answer only to itself. The price is a pin and a transmit channel
 each, which caps a board at four devices, because four is how many RMT transmit
 channels both the ESP32-S3 and the ESP32-P4 have. The device's `brightness` is
 the one brightness: a layer has none of its own, because per-layer scaling
-multiplied every colour choice by a second axis nobody asked for.
+multiplied every colour choice by a second axis nobody asked for. Its
+`color_order` is the order the lamps read their colour bytes in, `grb` unless a
+strip wants another.
 
 **Effects stack, and the layer that lit last wins a shared lamp.** This is
 deliberately the opposite of a widget's styling rules, and the reason is that
@@ -81,9 +83,20 @@ box, or the parts in their order.
 **The value pipeline is reused unchanged.** An effect binds telemetry through
 the same `ValueSourceConfiguration`, maps it through the same `ValueRange`,
 lights lamps through the same `IndicatorSegment` thresholds the on-screen
-indicator uses, and colours them through the same `ColorStop` ramp. A gate is
-the slot page's rule struct, renamed `ValueCondition` because two features now
-share it.
+indicator uses, and colours them through the same `ColorStop` ramp.
+
+**A gate waits for several fields, or for a moment.** Each rule of a gate reads
+the layer's `condition_source`, or a `binding` of its own with a switch-off
+margin in that field's unit, and `condition_match` lights the layer on any of
+them or only on all. A rule with an `event` compares nothing: it holds on the one
+frame its field changed, rose or fell, so it needs a `hold_ms`, and the first
+value after silence is where the field starts rather than a change. A better lap,
+a place won and a new incident light lamps that way without a field of their own.
+
+**Layers form groups.** `led_groups` names up to sixteen groups for every output
+of the document. A layer joins one by its `group`, and paints while its own gate
+and its group both hold. A group has a switch and rules of the same kind, so a
+whole scene waits for one rule instead of one in each layer.
 
 **A layer's colour may answer telemetry, and its ground with it.** `color_rules`
 is a bounded **first-match** list of `op`/`value`/`color`/`background_color`/
@@ -95,10 +108,10 @@ of a `gauge` with no ramp, and every lit pixel of a `sprite` except black, which
 is the unlit lamp by convention. `background_color`, on the layer or on a rule,
 fills the lamps the layer covers before it draws, and a blink takes away only
 what is drawn over it: a black ground is how a flashing warning hides the shift
-lights under it, and a layer without one stays an overlay. The layer still
-watches exactly one value: the validator requires `condition_source` when the
-gate or a rule reads it, rejects it when neither does, and rejects a rule that
-paints nothing. A rule's `hold_ms` keeps it applied after it stops matching and its
+lights under it, and a layer without one stays an overlay. Colour rules read
+`condition_source` alone: the validator requires it when the gate is
+`conditions` or a colour rule is there, rejects it otherwise, and rejects a rule
+that paints nothing. A rule's `hold_ms` keeps it applied after it stops matching and its
 `blink_ms` takes over from the layer's while it holds; a rule carries no
 `hidden`, because that would be a second gate wearing the clothes of a
 description.
@@ -129,7 +142,9 @@ picture this size is drawn faster than it is sourced.
 `regular_6x8`, `bold_6x8`, named by the pixels a glyph occupies and its weight
 — are generated from `fonts/led_bitmap_font.json` into both the firmware table
 and the configurator's preview, and carry only the digits, `N` and `R`: a gear
-readout is what a panel this small can spell legibly. TinyTTF at eight pixels is
+readout is what a panel this small can spell legibly. `lettering` sets them aside
+for one of two faces of capitals, `capitals_3x5` and `capitals_5x7`, for a short
+word or a field that is text. TinyTTF at eight pixels is
 unreadable, and the board that most wants a matrix is the one with no display to
 install a font package for.
 
@@ -169,7 +184,7 @@ longer falls through to the full recompose, which destroys and rebuilds the
 dashboard; live apply fires on a 250 ms debounce while a slider is dragged, so
 the screen would have strobed. It restarts `rgb_leds`, and the controls only
 when their bindings changed, which is sound because `modules` owns only
-`hardware`, `inputs` and the `fields` and `labels` it reads. A `dashboard` apply
+`hardware`, `led_groups`, `inputs` and the `fields` and `labels` it reads. A `dashboard` apply
 restarts the lap timer on the same principle, and only when the document starts
 or stops using it.
 
@@ -182,10 +197,11 @@ or stops using it.
 - Four devices is the ceiling, because each takes a pin and an RMT transmit
   channel and that is how many both chips have. Every board admits four,
   the DevKitC-1 included.
-- `ApplicationConfiguration` grows about 95 KB for the peripherals, doubled by
-  the active/scratch pair, and lives in external RAM: 400,892 bytes at
-  schema 24 (389,628 before `color_rules`; 414,204 before the sixteen-pixel
-  side, which took 192 bytes off every `LedEffect`).
+- `ApplicationConfiguration` grows about 160 KB for the peripherals, doubled by
+  the active/scratch pair, and lives in external RAM: 586,936 bytes with
+  forty-eight layers a device (400,892 at schema 24, 389,628 before
+  `color_rules`; 414,204 before the sixteen-pixel side, which took 192 bytes off
+  every `LedEffect`).
 - The frame buffers are sized by the configured devices and allocated when the
   module starts: working and shadow colour bytes prefer external RAM, the wire
   bytes are internal DMA-capable, and a board that drives no LEDs allocates
@@ -209,7 +225,7 @@ or stops using it.
   waits for it before releasing the channel — without which a `modules` apply
   that moves a device to another pin leaves the old pin lit beside the new one.
 - Resolving an overlap by activation time costs one stable insertion sort of at
-  most thirty-two indices a frame and a second telemetry read per layer, since
+  most forty-eight indices a frame and a second telemetry read per layer, since
   the gate pass runs before the order is known.
 - The configurator's layer library (single items, sets, rev bars and colour
   schemes) is configurator data: each choice expands to plain `LedEffect`
@@ -308,3 +324,27 @@ middle intensities, 405, 690 and 190 mcd. Spaced by OKLab distance alone, the
 first version, blue took twice its share and the yellow-green blend half of it.
 A stored document lacking the field fades, and only a layer that turns it off is
 refused by an earlier firmware and configurator.
+
+**Schema 29, version kept — several fields, moments, groups, soft edges, letters.**
+Until then a layer watched one value, so "the brake at speed" needed a field made
+for it, no lamp could answer a value that had just moved, and switching a scene
+off meant every layer of it. The gate gained rules with their own field, `condition_match` and
+`event`, and the document `led_groups`, all described above. `fade_ms` brings a
+layer up over what lies below it and lets it go the same way, `partial_lamp`
+lights the last lamp of a gauge as far as the value reaches into it,
+`frame_times` holds single frames of a picture longer, and `color_order` and
+`lettering` came with them. Each is an optional property whose default keeps the
+earlier picture lamp for lamp, and never a new value of a property an earlier
+release knows: an earlier configurator calls an unknown property the work of a
+newer Pitrig and leaves the board alone, but takes an unknown value for damage.
+An earlier firmware refuses a document that uses any of them. Text alone looks
+different without a property: a letter with an accent is drawn as its plain
+letter, where it used to be left out.
+
+**Schema 29, version kept — forty-eight layers.** A full set of flags and warnings
+beside a rev bar took all thirty-two. An earlier configurator takes a longer
+`effects` list for damage too, so a board's document and a saved file keep
+thirty-two layers there and carry the rest in `more_effects`; the configurator
+and the board read both lists into one. The sixteen more layers take about
+144 KB of external RAM, because the active and the scratch configuration and
+the module's own copy each hold them for four devices.

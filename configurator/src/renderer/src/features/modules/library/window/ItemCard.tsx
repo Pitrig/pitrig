@@ -6,8 +6,16 @@ import { t } from '@shared/ui-text'
 import type { LayerRefusal } from '../device-layers'
 import type { FittedItem } from '../place/item-fit'
 import { LampView } from '../play/LampView'
-import { beatingStory, demoStory } from '../play/lamp-story'
+import { beatingStory, changingStory, demoStory, type LampStory } from '../play/lamp-story'
 import { refusalText } from './library-actions'
+
+function storyOf(
+  { demo, looks, group, changes }: FittedItem['item'],
+  late: boolean
+): LampStory {
+  if (looks) return beatingStory(demo, late)
+  return changes ? changingStory(demo) : demoStory(demo, group === 'idle')
+}
 
 export const ItemCard = memo(function ItemCard({
   fitted,
@@ -27,11 +35,7 @@ export const ItemCard = memo(function ItemCard({
   onAdjust?: (item: string) => void
 }): React.JSX.Element {
   const { item, card, size } = fitted
-  const { demo, looks, group } = item
-  const story = useMemo(
-    () => (looks ? beatingStory(demo, late) : demoStory(demo, group === 'idle')),
-    [demo, group, late, looks]
-  )
+  const story = useMemo(() => storyOf(item, late), [item, late])
   return (
     <article className="flex min-w-0 flex-col gap-1.5 rounded-lg border bg-card p-2">
       <LampView parts={card} size={size} story={story} />

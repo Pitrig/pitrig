@@ -4,6 +4,7 @@ import type { DeviceConfiguration } from '@shared/device'
 const BUTTON_INPUT_FIELD = 'input.buttons'
 
 interface WatchedRule {
+  binding?: unknown
   op?: unknown
   value?: unknown
 }
@@ -23,10 +24,10 @@ function collectWatched(value: unknown, found: Set<number>): void {
   if (value === null || typeof value !== 'object') return
   const record = value as WatchingRecord
   const bindings = [record.source?.binding, record.condition_source?.binding]
-  if (bindings.includes(BUTTON_INPUT_FIELD)) {
-    for (const rule of [...arrayOf(record.conditions), ...arrayOf(record.color_rules)]) {
-      if (rule?.op === 'bit_set' && typeof rule.value === 'number') found.add(rule.value)
-    }
+  for (const rule of [...arrayOf(record.conditions), ...arrayOf(record.color_rules)]) {
+    const watched = rule?.binding ? [rule.binding] : bindings
+    if (!watched.includes(BUTTON_INPUT_FIELD) || rule?.op !== 'bit_set') continue
+    if (typeof rule.value === 'number') found.add(rule.value)
   }
   for (const entry of Object.values(record)) collectWatched(entry, found)
 }
@@ -35,5 +36,6 @@ export function watchedButtons(configuration: DeviceConfiguration): Set<number> 
   const found = new Set<number>()
   collectWatched(configuration.dashboard, found)
   collectWatched(configuration.hardware, found)
+  collectWatched(configuration.led_groups, found)
   return found
 }

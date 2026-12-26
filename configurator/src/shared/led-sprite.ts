@@ -8,10 +8,10 @@ import {
   type LedSpriteConfiguration,
   type RgbColor
 } from './configuration-schema'
+import { freeName } from './free-name'
 import { trimToBytes } from './value-format'
 
 const SPRITE_ID_BYTES = IMAGE_ID_CAPACITY - 1
-const SPRITE_SUFFIX_BYTES = 3
 const TRANSPARENT_DIGIT = 'f'
 export const TRANSPARENT_INK = LED_PALETTE_SIZE - 1
 export const USABLE_PALETTE = LED_PALETTE_SIZE - 1
@@ -34,6 +34,10 @@ export function spriteGeometry(sprite: LedSpriteConfiguration): SpriteGeometry {
 function spriteArea(sprite: LedSpriteConfiguration): number {
   const { width, height } = spriteGeometry(sprite)
   return Math.max(1, width * height)
+}
+
+export function frameTimeOf({ frame_times = [] }: LedSpriteConfiguration, frame: number): number {
+  return frame_times[frame]?.ms ?? 0
 }
 
 export function spriteDigits(sprite: LedSpriteConfiguration): number {
@@ -206,25 +210,10 @@ export function emptySprite(
   }
 }
 
-function uniqueSpriteId(
-  taken: readonly string[],
-  wanted: string
-): string {
-  if (!taken.includes(wanted)) return wanted
-  for (let suffix = 2; suffix < 100; ++suffix) {
-    const candidate = `${wanted} ${suffix}`
-    if (!taken.includes(candidate)) return candidate
-  }
-  return `${wanted} ${Date.now()}`
-}
-
 export function fitsSpriteId(id: string): boolean {
   return trimToBytes(id, SPRITE_ID_BYTES) === id
 }
 
 export function freeSpriteId(taken: readonly string[], wanted: string): string {
-  const id = uniqueSpriteId(taken, wanted)
-  if (fitsSpriteId(id)) return id
-  const shorter = trimToBytes(wanted, SPRITE_ID_BYTES - SPRITE_SUFFIX_BYTES)
-  return trimToBytes(uniqueSpriteId(taken, shorter), SPRITE_ID_BYTES)
+  return freeName(taken, wanted, SPRITE_ID_BYTES)
 }

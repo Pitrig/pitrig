@@ -21,6 +21,7 @@ import {
 } from '@shared/led-render'
 import { useDraftStore } from '@/features/device/draft/draft-store'
 import { mutateDraftConfiguration } from '@/features/device/draft/mutate-draft'
+import { dropEmptyGroups } from './layers/group-names'
 
 const MODULES_PAYLOAD_LIMIT = CONFIGURATION_DOCUMENTS.modules.maxPayload
 
@@ -143,16 +144,29 @@ function shownFields(devices: readonly HardwareDeviceConfiguration[]): string[] 
   )
 }
 
+function settle(configuration: DeviceConfiguration): void {
+  const devices = configuration.hardware ?? []
+  if (devices.length === 0) delete configuration.hardware
+  const labels = withLabelSets(configuration.labels, shownFields(devices))
+  if (labels) configuration.labels = labels
+  dropEmptyGroups(configuration)
+}
+
+export function mutateModules(mutation: (configuration: DeviceConfiguration) => void): void {
+  mutateDraftConfiguration((configuration) => {
+    dropEmptyGroups(configuration)
+    mutation(configuration)
+    settle(configuration)
+  })
+}
+
 function mutateDevices(
   mutation: (devices: HardwareDeviceConfiguration[]) => void
 ): void {
-  mutateDraftConfiguration((configuration) => {
+  mutateModules((configuration) => {
     const devices = [...(configuration.hardware ?? [])]
     mutation(devices)
-    if (devices.length === 0) delete configuration.hardware
-    else configuration.hardware = devices
-    const labels = withLabelSets(configuration.labels, shownFields(devices))
-    if (labels) configuration.labels = labels
+    configuration.hardware = devices
   })
 }
 
@@ -168,16 +182,16 @@ export function mutateDevice(
 
 export function growDevice(
   index: number,
-  mutation: (device: HardwareDeviceConfiguration) => void
+  mutation: (device: HardwareDeviceConfiguration, configuration: DeviceConfiguration) => void
 ): boolean {
   const store = useDraftStore.getState()
   if (!store.draft) return false
   const next = structuredClone(store.draft)
   const device = (next.hardware ?? [])[index]
   if (!device) return false
-  mutation(device)
-  const labels = withLabelSets(next.labels, shownFields(next.hardware ?? []))
-  if (labels) next.labels = labels
+  dropEmptyGroups(next)
+  mutation(device, next)
+  settle(next)
   if (documentPayloadBytes(next, 'modules') > MODULES_PAYLOAD_LIMIT) return false
   store.setDraft(next)
   return true
@@ -221,14 +235,5 @@ export function mutateEffects(
     const effects = [...(entry.effects ?? [])]
     mutation(effects)
     entry.effects = effects
-  })
-}
-
-export function moveEffect(device: number, from: number, to: number): void {
-  mutateEffects(device, (effects) => {
-    const moved = effects[from]
-    if (!moved || to < 0 || to >= effects.length) return
-    effects.splice(from, 1)
-    effects.splice(to, 0, moved)
   })
 }

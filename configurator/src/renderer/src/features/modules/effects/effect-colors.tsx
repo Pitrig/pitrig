@@ -3,7 +3,7 @@ import {
   type LedColorRule,
   type LedEffect
 } from '@shared/configuration-schema'
-import { TELEMETRY_CATALOG, type TelemetryCatalogEntry } from '@shared/telemetry-catalog'
+import type { TelemetryCatalogEntry } from '@shared/telemetry-catalog'
 import {
   defaultRule,
   MAXIMUM_BLINK_MS,
@@ -20,11 +20,7 @@ import { AddButton } from '@/components/form/edit-buttons'
 import { t } from '@shared/ui-text'
 import { Subsection } from '../Subsection'
 import { EffectRuleRow } from './effect-rule-row'
-import {
-  applyWatchedBinding,
-  DEFAULT_WATCHED_BINDING,
-  releaseWatchedBinding
-} from './watched-source'
+import { applyColorField, DEFAULT_FIELD, releaseColorField, watchedField } from './gate-rules'
 
 const DEFAULT_THRESHOLD = 90
 const DEFAULT_RULE_COLOR = '#D50000'
@@ -128,7 +124,7 @@ export function EffectColors({
 }): React.JSX.Element {
   const rules = effect.color_rules ?? []
   const watched = effect.condition_source?.binding ?? ''
-  const field = TELEMETRY_CATALOG.find(({ name }) => name === watched)
+  const field = watchedField(watched)
 
   const changeRule = (position: number, mutation: (rule: LedColorRule) => void): void =>
     update((next) => {
@@ -141,11 +137,11 @@ export function EffectColors({
 
   return (
     <Subsection title={t('modules.effectColors.colourWhen')}>
-      {rules.length > 0 && effect.gate !== 'conditions' ? (
+      {rules.length > 0 ? (
         <TelemetryBindingField
           label={t('modules.effectColors.watches')}
           value={watched}
-          onChange={(binding) => update((next) => applyWatchedBinding(next, binding))}
+          onChange={(binding) => update((next) => applyColorField(next, binding))}
         />
       ) : null}
       {rules.map((rule, position) => (
@@ -160,7 +156,7 @@ export function EffectColors({
               const list = (next.color_rules ?? []).filter((_, at) => at !== position)
               if (list.length > 0) next.color_rules = list
               else delete next.color_rules
-              releaseWatchedBinding(next)
+              releaseColorField(next)
             })
           }
         />
@@ -170,9 +166,7 @@ export function EffectColors({
           label={t('modules.effectColors.addColourRule')}
           onClick={() =>
             update((next) => {
-              if (!next.condition_source?.binding) {
-                applyWatchedBinding(next, DEFAULT_WATCHED_BINDING)
-              }
+              if (!next.condition_source?.binding) applyColorField(next, DEFAULT_FIELD)
               next.color_rules = [
                 ...(next.color_rules ?? []),
                 {

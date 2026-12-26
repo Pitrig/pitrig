@@ -4,8 +4,11 @@
 #include <cstdint>
 
 #include "freertos/FreeRTOS.h"
+#include "led_fade.hpp"
+#include "led_gate.hpp"
 #include "led_paint.hpp"
 #include "telemetry_state.hpp"
+#include "value_conditions.hpp"
 
 namespace pitrig::rgb_leds {
 
@@ -14,14 +17,18 @@ struct EffectBinding {
   telemetry::Handle condition{};
   const configuration::LedSpriteConfiguration* sprite{};
   const configuration::FieldLabelSet* labels{};
+  const LayerGroup* group{};
+  RuleFields rules{};
   Area area{};
 };
 
 struct EffectState {
-  std::uint64_t hold_until_us{};
   std::uint64_t started_us{};
   ColorRuleState colors{};
-  bool holding{};
+  GateState gate{};
+  FadeState fade{};
+  conditions::Watched watched{};
+  telemetry::TelemetryRead value{};
 };
 
 inline constexpr char kLedTag[] = "rgb_leds";

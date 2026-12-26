@@ -1,4 +1,5 @@
 import { MAXIMUM_CONFIGURATION_TEXT_SIZE } from '../../shared/configuration-documents'
+import type { ApplicationConfiguration } from '../../shared/configuration-schema'
 import {
   DASHBOARD_FILE_FORMAT_VERSION,
   MAXIMUM_DASHBOARD_FILE_FONTS
@@ -14,6 +15,7 @@ import {
   imageAssetBytes,
   type ImageColorFormat
 } from '../../shared/image-assets'
+import { withSplitLayers } from '../../shared/layer-lists'
 import {
   MAXIMUM_TEMPLATE_DESCRIPTION,
   MAXIMUM_TEMPLATE_NAME,
@@ -71,7 +73,8 @@ export function wrongTemplate(found: DashboardFileTemplate): string {
 
 export async function encodeDashboardFile(content: DashboardFileContent): Promise<Buffer> {
   refuseUnreadable(content)
-  const payloads: Uint8Array[] = [Buffer.from(JSON.stringify(content.configuration), 'utf8')]
+  const configuration = withSplitLayers(content.configuration as ApplicationConfiguration)
+  const payloads: Uint8Array[] = [Buffer.from(JSON.stringify(configuration), 'utf8')]
   const blobOf = (bytes: Uint8Array): number => payloads.push(bytes) - 1
   const images = content.images.map((image) => ({
     id: image.id,

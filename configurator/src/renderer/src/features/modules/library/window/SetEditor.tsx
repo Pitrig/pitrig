@@ -5,8 +5,11 @@ import { Button } from '@/components/ui/button'
 import type { HardwareDeviceConfiguration } from '@shared/configuration-schema'
 import { t } from '@shared/ui-text'
 import { SCHEMES, type SchemeId } from '../color-schemes'
+import { namedGroup } from '../../layers/group-commands'
+import { NEW_GROUP } from '../../layers/group-names'
 import { refusedChange, type LayerChange, type LayerRefusal } from '../device-layers'
 import type { SetFlag } from '../flag-looks'
+import { layersOfGroup } from '../group-view'
 import { useLibraryStore } from '../library-store'
 import type { LampTarget } from '../place/lamp-target'
 import { useLampStage } from '../play/lamp-stage'
@@ -103,10 +106,11 @@ export function SetEditor({
     () => (withinLimits(cost) ? undefined : lighterChoice(set, colors, choice, frame)),
     [choice, colors, cost, frame, set]
   )
-  const held = (device.effects ?? []).length
+  const { group } = target
+  const held = group ? layersOfGroup(device, group) : (device.effects ?? []).map((_, at) => at)
   const change: LayerChange =
     keeping === 'replace'
-      ? { added: parts, removed: (device.effects ?? []).map((_, index) => index) }
+      ? { added: parts, group, removed: held, inPlace: true }
       : addition(device, parts, target)
   const refusal = refusedChange(device, change)
   const warning = needs ?? (refusal && withinLimits(cost) ? refusalText(refusal) : undefined)
@@ -118,7 +122,11 @@ export function SetEditor({
     setFocus({ scene, from: stage.clockMs / 1000 })
   }
   const add = (): void => {
-    const refused = changeDevice(output, change)
+    const refused = changeDevice(output, {
+      ...change,
+      group: namedGroup(group, set.name, output, change.removed),
+      opensGroup: group === NEW_GROUP
+    })
     if (refused) onRefused(refused)
     else onDone(t('modules.library.window.added', { name: set.name }))
   }
@@ -190,9 +198,13 @@ export function SetEditor({
             cost={cost}
             onSimplify={lighter ? () => update(lighter) : undefined}
           />
-          {held > 0 ? (
+          {held.length > 0 ? (
             <Pills
-              label={t('modules.library.setWindow.present')}
+              label={
+                group
+                  ? t('modules.library.setWindow.presentInGroup')
+                  : t('modules.library.setWindow.present')
+              }
               value={keeping}
               pills={[
                 { value: 'keep', label: t('modules.library.setWindow.keep') },

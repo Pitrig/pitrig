@@ -9,6 +9,10 @@ export function useSelectionGuard(device: HardwareDeviceConfiguration | undefine
   const effect = useModulesStore((state) => state.effect)
   const picked = useModulesStore((state) => state.picked)
   const sprite = useModulesStore((state) => state.sprite)
+  const group = useModulesStore((state) => state.group)
+  const isGroupGone =
+    group !== undefined && !device?.effects?.some((effect) => effect.group === group)
+  const selectGroup = useModulesStore((state) => state.selectGroup)
   const selectEffect = useModulesStore((state) => state.selectEffect)
   const selectSprite = useModulesStore((state) => state.selectSprite)
 
@@ -19,4 +23,8 @@ export function useSelectionGuard(device: HardwareDeviceConfiguration | undefine
   useEffect(() => {
     if (sprite >= sprites) selectSprite(-1)
   }, [sprite, sprites, selectSprite])
+
+  useEffect(() => {
+    if (isGroupGone) selectGroup(undefined)
+  }, [isGroupGone, selectGroup])
 }

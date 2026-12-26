@@ -12,8 +12,16 @@
 namespace pitrig::rgb_leds {
 namespace {
 
-[[nodiscard]] led::Font font_of(const configuration::LedFont font) {
-  switch (font) {
+[[nodiscard]] led::Font font_of(const configuration::LedEffect& effect) {
+  switch (effect.lettering) {
+    case configuration::LedLettering::capitals_3x5:
+      return led::Font::capitals_3x5;
+    case configuration::LedLettering::capitals_5x7:
+      return led::Font::capitals_5x7;
+    case configuration::LedLettering::digits:
+      break;
+  }
+  switch (effect.font) {
     case configuration::LedFont::bold_4x6:
       return led::Font::bold_4x6;
     case configuration::LedFont::regular_6x8:
@@ -33,6 +41,34 @@ struct Frames {
 
 [[nodiscard]] Frames held(const std::size_t frame) { return {frame, frame, 0}; }
 
+[[nodiscard]] std::uint64_t frame_time_us(const configuration::LedSpriteConfiguration& sprite,
+                                          const std::size_t frame, const std::uint64_t speed_us) {
+  const std::uint16_t own_ms = frame < sprite.frame_time_count ? sprite.frame_times[frame].ms : 0;
+  return own_ms == 0 ? speed_us : static_cast<std::uint64_t>(own_ms) * 1000;
+}
+
+[[nodiscard]] Frames played(const configuration::LedSpriteConfiguration& sprite,
+                            const configuration::LedEffect& effect,
+                            const std::uint64_t elapsed_us) {
+  const std::uint64_t speed_us = effect_period_us(effect);
+  std::uint64_t round_us = 0;
+  for (std::size_t frame = 0; frame < sprite.frame_count; ++frame) {
+    round_us += frame_time_us(sprite, frame, speed_us);
+  }
+  std::uint64_t since_us = elapsed_us % round_us;
+  std::size_t from = 0;
+  std::uint64_t time_us = frame_time_us(sprite, from, speed_us);
+  while (since_us >= time_us) {
+    since_us -= time_us;
+    time_us = frame_time_us(sprite, ++from, speed_us);
+  }
+  if (!effect.sprite_blend) {
+    return held(from);
+  }
+  return {from, (from + 1U) % sprite.frame_count,
+          static_cast<std::uint8_t>(since_us * 255U / time_us)};
+}
+
 [[nodiscard]] Frames frames_of(const configuration::LedSpriteConfiguration& sprite,
                                const configuration::LedEffect& effect,
                                const std::optional<double> value, const std::uint64_t elapsed_us) {
@@ -46,13 +82,7 @@ struct Frames {
     return held(rounded <= 0 ? 0 : static_cast<std::size_t>(std::min<double>(rounded, last)));
   }
   if (effect.sprite_loop && sprite.frame_count > 1) {
-    const std::uint64_t period = effect_period_us(effect);
-    const auto from = static_cast<std::size_t>((elapsed_us / period) % sprite.frame_count);
-    if (!effect.sprite_blend) {
-      return held(from);
-    }
-    return {from, (from + 1U) % sprite.frame_count,
-            static_cast<std::uint8_t>((elapsed_us % period) * 255U / period)};
+    return played(sprite, effect, elapsed_us);
   }
   return held(std::min<std::size_t>(effect.sprite_frame, last));
 }
@@ -188,14 +218,13 @@ void paint_strip_sprite(const Surface& surface,
 }
 
 void paint_text(const Panel& panel, const configuration::LedEffect& effect,
-                const std::string_view text, const led::Color color,
-                const std::uint64_t elapsed_us) {
+                std::string_view text, const led::Color color, const std::uint64_t elapsed_us) {
   if (text.empty()) {
     return;
   }
-  const led::Font font = font_of(effect.font);
+  const led::Font font = font_of(effect);
   const int advance = led::font_width(font) + 1;
-  const auto width = static_cast<int>(led::text_width(font, text.size()));
+  const auto width = static_cast<int>(led::text_width(font, text));
   const int panel_width = panel.area.width;
   const int panel_height = panel.area.height;
   const int top = (panel_height - led::font_height(font)) / 2;
@@ -207,13 +236,13 @@ void paint_text(const Panel& panel, const configuration::LedEffect& effect,
     left = panel_width - travelled;
   }
 
-  for (std::size_t index = 0; index < text.size(); ++index) {
-    const int glyph_left = left + static_cast<int>(index) * advance;
-    if (glyph_left >= panel_width || glyph_left + led::font_width(font) <= 0) {
+  for (int glyph_left = left; !text.empty() && glyph_left < panel_width; glyph_left += advance) {
+    const char character = led::take_character(text);
+    if (glyph_left + led::font_width(font) <= 0) {
       continue;
     }
     for (std::uint8_t row = 0; row < led::font_height(font); ++row) {
-      const std::uint16_t bits = led::glyph_row(font, text[index], row);
+      const std::uint16_t bits = led::glyph_row(font, character, row);
       for (std::uint8_t column = 0; column < led::font_width(font); ++column) {
         if ((bits & (1U << (led::font_width(font) - 1 - column))) != 0) {
           panel.set(glyph_left + column, top + row, color);

@@ -8,6 +8,7 @@ import { inkAt, paletteOf, pixelsOf, spriteGeometry } from '@shared/led-sprite'
 import { movedColor, movedFade } from './color-roles'
 import { SCHEME_IDS, type SchemeId } from './color-schemes'
 import { flagOf } from './device-layers'
+import { seenFromGroup } from './group-view'
 import { barInScheme } from './rev-bar/bar-scheme'
 import { eachColor, rolesIn, schemesIn, type Painted } from './scheme-colors'
 
@@ -77,7 +78,8 @@ export function schemeOf(device: HardwareDeviceConfiguration): SchemeId | undefi
 
 export function recolour(device: HardwareDeviceConfiguration, to: SchemeId): void {
   const { effects, sprites, shared } = ownedBy(device)
-  const paintBar = barInScheme(device, to)
+  const groups = new Set((device.effects ?? []).map(({ group }) => group || undefined))
+  const bars = [...groups].map((group) => barInScheme(seenFromGroup(device, group), to))
   const painted = paintedIn(device)
   const nearest = nearestSchemes(device)
   const faded = (color: RgbColor, at: number): RgbColor => {
@@ -106,5 +108,5 @@ export function recolour(device: HardwareDeviceConfiguration, to: SchemeId): voi
       return sprites.includes(sprite) ? repainted(sprite, to) : sprite
     })
   }
-  paintBar(device)
+  for (const paintBar of bars) paintBar(device)
 }

@@ -84,7 +84,9 @@ export const FIXED_COLORS = {
   heat: '#FFE9B0',
   gold: '#FFC400',
   silver: '#C9D3DC',
-  bronze: '#D2691E'
+  bronze: '#D2691E',
+  cup: '#FFB300',
+  gleam: '#FFF3C4'
 } as const satisfies Record<string, RgbColor>
 
 export const FLAG_COLORS = {

@@ -52,7 +52,7 @@ generator emits them for both readers:
 | Document | Carries | Maximum payload | Restart to take effect |
 | --- | --- | --- | --- |
 | `dashboard` | `board`, `dashboard` | 196608 bytes | no |
-| `modules` | `board`, `hardware`, `inputs`, `fields`, `labels` | 32768 bytes | no |
+| `modules` | `board`, `hardware`, `led_groups`, `inputs`, `fields`, `labels` | 32768 bytes | no |
 | `protocol` | `board`, `telemetry_transport` | 1024 bytes | yes |
 
 The block must partition every serialized root section: a section in two

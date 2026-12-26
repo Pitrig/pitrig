@@ -1,4 +1,6 @@
 import {
+  MAXIMUM_DASHBOARD_FIELDS,
+  MAXIMUM_MODULE_FIELDS,
   MAXIMUM_SPRITE_FRAMES,
   WIDGET_DEFAULTS,
   type ApplicationConfiguration,
@@ -8,6 +10,7 @@ import {
   type TableWidgetConfiguration,
   type WidgetConfiguration
 } from '../configuration-schema'
+import { boardFieldCount } from '../board-form'
 import { allWidgetsOf, arrayOf, pagesOf } from '../configuration-access'
 import { documentFonts } from '../document-fonts'
 import { lampArea, lampsFit } from '../indicator-lamps'
@@ -23,6 +26,11 @@ import { findUnsetColorError } from './unset-colors'
 import { findRealError, widgetLabel } from './values'
 import type { ProblemSite } from './structure'
 import { countLapTimers, findLapTimerSourceError } from './widget-rules'
+
+const FIELD_LIMITS = {
+  modules: MAXIMUM_MODULE_FIELDS,
+  dashboard: MAXIMUM_DASHBOARD_FIELDS
+} as const
 
 function findPlotError(widget: GraphWidgetConfiguration, label: string): string | undefined {
   const width = widget.placement?.width ?? 0
@@ -146,6 +154,15 @@ function findHardwareDraftError(configuration: ApplicationConfiguration): string
   return undefined
 }
 
+function findFieldCountError(configuration: ApplicationConfiguration): string | undefined {
+  for (const document of ['modules', 'dashboard'] as const) {
+    const count = boardFieldCount(configuration, document)
+    const limit = FIELD_LIMITS[document]
+    if (count > limit) return t(`validation.draftRules.tooManyFields.${document}`, { count, limit })
+  }
+  return undefined
+}
+
 export function findDraftError(
   configuration: ApplicationConfiguration,
   site: ProblemSite = {}
@@ -155,6 +172,7 @@ export function findDraftError(
     findFieldShapeError(configuration, site) ??
     findDashboardDraftError(configuration, site) ??
     findHardwareDraftError(configuration) ??
+    findFieldCountError(configuration) ??
     findUnsetColorError(configuration, site) ??
     findTransportDraftError(configuration) ??
     findBoardKeyDraftError(configuration) ??

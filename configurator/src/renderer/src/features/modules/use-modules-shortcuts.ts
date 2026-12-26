@@ -17,11 +17,11 @@ function layerKey(output: number, event: KeyboardEvent, accelerator: boolean): v
     modules.setPickMode(false)
     return
   }
-  if (modules.picked.length === 0) return
   if (key === 'escape') {
     modules.selectEffect(-1)
     return
   }
+  if (modules.picked.length === 0) return
   if (key === 'delete' || key === 'backspace') {
     event.preventDefault()
     removeEffects(output, modules.picked)

@@ -11,6 +11,7 @@ const SHARPEST = 2
 const STILL_FROM_MS = 40
 const STILL_SECONDS = 6
 const STILL_EVERY_MS = 80
+const AWAY_MS = 300
 
 type Channels = readonly [number, number, number]
 
@@ -35,11 +36,11 @@ export class LampScreen {
   private readonly glow: Pen
   private readonly bulbImage: ImageData
   private readonly glowImage: ImageData
-  private readonly player: LampPlayer
+  private player: LampPlayer
   private shown: readonly RgbColor[] = []
   private kept: StillFrame | undefined
   private pixels = 0
-  private begun = false
+  private playedMs = Number.NEGATIVE_INFINITY
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
@@ -63,12 +64,13 @@ export class LampScreen {
 
   play(clockMs: number): void {
     const seconds = clockMs / 1000
-    if (!this.begun && this.story.beginsAt) {
+    if (this.story.beginsAt && clockMs - this.playedMs > AWAY_MS) {
       const begins = this.story.beginsAt(seconds)
       const { values, idle } = openingMoment(this.story, begins)
+      this.player = lampPlayer(this.parts, this.size)
       this.player.frame(begins * 1000, values, idle)
     }
-    this.begun = true
+    this.playedMs = clockMs
     const { values, idle } = this.story.at(seconds)
     this.draw(this.player.frame(clockMs, values, idle))
   }

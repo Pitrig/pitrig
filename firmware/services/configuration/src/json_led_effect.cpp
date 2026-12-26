@@ -33,10 +33,13 @@ constexpr std::string_view kName = "hardware.effects";
          read_array(
              object, "conditions", config.conditions, config.condition_count, kName,
              ValidationError::invalid_module, failure,
-             [&](const cJSON* const rule, ValueCondition& parsed) {
-               return read_value_condition(rule, parsed, kName, failure);
+             [&](const cJSON* const rule, LedCondition& parsed) {
+               return read_led_condition(rule, parsed, kName, failure);
              },
-             "conditions");
+             "conditions") &&
+         read_enum(object, "condition_match", config.condition_match, led_condition_match_from_name,
+                   kName, failure) &&
+         read_text(object, "group", config.group, kName, failure);
 }
 
 [[nodiscard]] bool parse_colors(const cJSON* const object, LedEffect& config,
@@ -91,7 +94,8 @@ constexpr std::string_view kName = "hardware.effects";
          read_boolean(object, "sprite_loop", config.sprite_loop, kName, failure) &&
          read_boolean(object, "sprite_blend", config.sprite_blend, kName, failure) &&
          read_text(object, "text", config.text, kName, failure) &&
-         read_enum(object, "font", config.font, led_font_from_name, kName, failure);
+         read_enum(object, "font", config.font, led_font_from_name, kName, failure) &&
+         read_enum(object, "lettering", config.lettering, led_lettering_from_name, kName, failure);
 }
 
 }
@@ -106,9 +110,11 @@ bool parse_led_effect(const cJSON* const object, LedEffect& config, ValidationFa
       !read_float(object, "maximum", config.range.maximum, kName, failure) ||
       !parse_gate(object, config, failure) ||
       !read_integer(object, "hold_ms", config.hold_ms, kName, failure) ||
+      !read_integer(object, "fade_ms", config.fade_ms, kName, failure) ||
       !read_integer(object, "blink_ms", config.blink_ms, kName, failure) ||
       !read_boolean(object, "mirrored", config.mirrored, kName, failure) ||
-      !read_boolean(object, "inverted", config.inverted, kName, failure)) {
+      !read_boolean(object, "inverted", config.inverted, kName, failure) ||
+      !read_boolean(object, "partial_lamp", config.partial_lamp, kName, failure)) {
     return false;
   }
   return parse_painting(object, config, failure) && parse_content(object, config, failure);

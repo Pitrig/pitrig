@@ -1,5 +1,6 @@
 import { toBoardDocument } from '../../../shared/board-form'
 import { migrateConfigurationDocument } from '../../../shared/configuration-migrate'
+import { withSplitLayers } from '../../../shared/layer-lists'
 import type { TelemetryConversionReport } from '../../../shared/telemetry-conversion'
 import { t } from '@shared/ui-text'
 import { boardName } from '@shared/board-names'
@@ -52,6 +53,10 @@ export function parseDeviceConfigurationValue(
     throw new NewerConfigurationError(result.error, (migrated as DeviceConfiguration).board)
   }
   throw new Error(result.error)
+}
+
+export function configurationFileText(configuration: DeviceConfiguration): string {
+  return `${JSON.stringify(withSplitLayers(configuration), null, 2)}\n`
 }
 
 export function parseWidgetFragment(value: unknown, board: PitrigBoardId): WidgetConfiguration {

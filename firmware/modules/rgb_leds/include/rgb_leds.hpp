@@ -22,6 +22,7 @@ inline constexpr std::size_t kMaximumEffects = configuration::kMaximumLedEffects
 
 struct EffectBinding;
 struct EffectState;
+struct LayerGroup;
 
 class RgbLeds final {
  public:
@@ -47,6 +48,9 @@ class RgbLeds final {
   [[nodiscard]] bool reserve_stores();
   [[nodiscard]] bool reserve_frames(const configuration::ApplicationConfiguration& configuration);
   void release_frames();
+  void load_shared(const telemetry::ITelemetryRegistry& registry,
+                   const configuration::ApplicationConfiguration& configuration);
+  void bind_layers(std::size_t output, const telemetry::ITelemetryRegistry& registry);
   [[nodiscard]] bool reserve_task();
   [[nodiscard]] bool settle();
   void teardown();
@@ -59,15 +63,14 @@ class RgbLeds final {
   void darken_outputs();
   [[nodiscard]] bool any_refreshing() const;
   [[nodiscard]] bool paint_output(std::size_t output, std::uint64_t now_us);
+  void paint_layer(std::size_t output, std::uint8_t index, std::uint64_t now_us);
   void paint_effect(std::size_t output, std::uint8_t index, std::uint64_t now_us);
   [[nodiscard]] bool flush_output(std::size_t output);
-  [[nodiscard]] conditions::Watched watched_value(const EffectBinding& binding) const;
-  [[nodiscard]] bool gate_matches(std::size_t output, std::size_t effect,
-                                  std::uint64_t now_us) const;
-  [[nodiscard]] std::uint32_t matching_gates(std::size_t output, std::uint64_t now_us) const;
-  [[nodiscard]] std::uint32_t settled_gates(std::size_t output, std::uint64_t now_us) const;
-  [[nodiscard]] bool gate_holds(std::size_t output, std::size_t effect, bool matched,
-                                std::uint64_t now_us);
+  [[nodiscard]] bool gate_matches(std::size_t output, std::size_t effect, std::uint64_t now_us);
+  [[nodiscard]] bool match_gates(std::uint64_t now_us);
+  void settle_gates(std::uint64_t now_us);
+  void light_layer(const configuration::LedEffect& effect, const EffectBinding& binding,
+                   EffectState& state, std::uint64_t now_us) const;
   [[nodiscard]] std::uint8_t output_brightness(std::uint8_t configured) const;
 
   const telemetry::ITelemetryReader* reader_{};
@@ -83,12 +86,15 @@ class RgbLeds final {
   configuration::HardwareDeviceConfiguration* device_store_{};
   configuration::FieldLabelSet* label_store_{};
   std::uint8_t label_count_{};
+  LayerGroup* groups_{};
+  std::uint8_t group_count_{};
   EffectBinding* bindings_{};
   EffectState* states_{};
   std::uint8_t output_count_{};
   std::uint8_t* working_{};
   std::uint8_t* shadow_{};
   std::uint8_t* residual_{};
+  std::uint8_t* beneath_{};
   std::size_t working_bytes_{};
   std::size_t working_capacity_{};
 

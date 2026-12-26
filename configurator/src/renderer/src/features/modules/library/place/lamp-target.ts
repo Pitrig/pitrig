@@ -1,6 +1,7 @@
 import type { HardwareDeviceConfiguration, LedPart } from '@shared/configuration-schema'
 import { wholeRun } from '@shared/led-parts'
 import { isMatrix, lampsOf } from '@shared/led-render'
+import type { GroupChoice } from '../../layers/group-names'
 import { drawnOf } from '../../modules-document'
 import type { LampKind } from '../flag-looks'
 import type { PanelSize } from '../library-types'
@@ -11,6 +12,7 @@ export interface LampPlace {
   panel: PlaceId
   runs?: readonly LedPart[]
   together: boolean
+  group?: GroupChoice
 }
 
 export interface LampTarget {
@@ -20,6 +22,7 @@ export interface LampTarget {
   lamps: number
   strip: StripPlace
   inOnePiece: boolean
+  group?: GroupChoice
 }
 
 export const FIRST_PLACE: LampPlace = { panel: 'whole', together: false }
@@ -30,7 +33,7 @@ export function isPanel(device: HardwareDeviceConfiguration): boolean {
 
 export function targetOf(
   device: HardwareDeviceConfiguration,
-  { panel, runs, together }: LampPlace
+  { panel, runs, together, group }: LampPlace
 ): LampTarget {
   const lamps = lampsOf(device)
   const kind = isPanel(device) ? 'panel' : 'strip'
@@ -40,7 +43,8 @@ export function targetOf(
     place: panel,
     lamps,
     strip: { runs: runs ?? wholeRun(lamps), together },
-    inOnePiece: kind === 'strip' && isMatrix(device)
+    inOnePiece: kind === 'strip' && isMatrix(device),
+    group
   }
 }
 

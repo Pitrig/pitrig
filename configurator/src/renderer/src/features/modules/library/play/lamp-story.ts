@@ -22,6 +22,10 @@ export function demoStory(demo: Demo, idle = false): LampStory {
   return { at: (seconds) => ({ values: demo(seconds), idle }) }
 }
 
+export function changingStory(demo: Demo): LampStory {
+  return { ...demoStory(demo), beginsAt: () => 0 }
+}
+
 export function beatingStory(demo: Demo, late: boolean): LampStory {
   const shift = late ? HALF_BEAT_SECONDS : 0
   return {

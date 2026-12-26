@@ -5,6 +5,40 @@ import { ConditionOperatorInput } from '@/components/form/ConditionOperatorInput
 import { RemoveButton } from '@/components/form/edit-buttons'
 import { NumberInput, SelectInput } from '@/components/form/fields'
 import { PropertyRow } from '@/components/form/PropertyRow'
+import { shownUnit } from './gate-rules'
+
+export function RuleValueInput({
+  value = 0,
+  field,
+  onChange
+}: {
+  value: number | undefined
+  field: TelemetryCatalogEntry | undefined
+  onChange: (value: number) => void
+}): React.JSX.Element {
+  if (field?.type === 'boolean') {
+    return (
+      <SelectInput
+        value={value >= 1 ? 'true' : 'false'}
+        options={['true', 'false']}
+        onChange={(chosen) => onChange(chosen === 'true' ? 1 : 0)}
+      />
+    )
+  }
+  const unit = shownUnit(field)
+  return (
+    <NumberInput
+      title={
+        unit
+          ? t('inspector.conditionsEditor.thresholdInUnit', { unit })
+          : t('inspector.slotPagesEditor.threshold')
+      }
+      value={value}
+      step="any"
+      onChange={onChange}
+    />
+  )
+}
 
 export function EffectRuleRow({
   rule,
@@ -27,24 +61,7 @@ export function EffectRuleRow({
     <PropertyRow block label={t('inspector.conditionsEditor.ruleNumber', { number: position + 1 })} hint={hint}>
       <div className="grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)_auto] items-center gap-1">
         <ConditionOperatorInput value={rule.op} binding={field?.name} onChange={(op) => onChange({ op })} />
-        {field?.type === 'boolean' ? (
-          <SelectInput
-            value={(rule.value ?? 0) >= 1 ? 'true' : 'false'}
-            options={['true', 'false']}
-            onChange={(value) => onChange({ value: value === 'true' ? 1 : 0 })}
-          />
-        ) : (
-          <NumberInput
-            title={
-              field?.unit && field.unit !== 'source'
-                ? t('inspector.conditionsEditor.thresholdInUnit', { unit: field.unit })
-                : t('inspector.slotPagesEditor.threshold')
-            }
-            value={rule.value ?? 0}
-            step="any"
-            onChange={(value) => onChange({ value })}
-          />
-        )}
+        <RuleValueInput value={rule.value} field={field} onChange={(value) => onChange({ value })} />
         <RemoveButton label={removeLabel} onClick={onRemove} />
       </div>
     </PropertyRow>

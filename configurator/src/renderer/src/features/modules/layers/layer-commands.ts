@@ -54,20 +54,21 @@ export function mergeLayers(output: number, groups: readonly (readonly number[])
 }
 
 export function duplicateEffects(output: number, indices: readonly number[]): number[] {
-  const sorted = [...new Set(indices)].sort((first, second) => first - second)
-  const last = sorted.at(-1)
-  if (last === undefined) return []
-  let copies: number[] = []
+  const picked = new Set(indices)
+  const copies: number[] = []
   const grown = growDevice(output, (device) => {
-    const effects = [...(device.effects ?? [])]
-    if (effects.length + sorted.length > MAXIMUM_LED_EFFECTS) return
-    const duplicated = sorted.flatMap((index) => {
-      const effect = effects[index]
-      return effect ? [structuredClone(effect)] : []
-    })
-    effects.splice(last + 1, 0, ...duplicated)
-    device.effects = effects
-    copies = duplicated.map((_, offset) => last + 1 + offset)
+    const effects = device.effects ?? []
+    const originals = effects.filter((_, index) => picked.has(index))
+    if (effects.length + originals.length > MAXIMUM_LED_EFFECTS) return
+    const next: LedEffect[] = []
+    for (const effect of effects) {
+      next.push(effect)
+      const together = originals.filter(({ group }) => group === effect.group)
+      if (together.at(-1) !== effect) continue
+      copies.push(...together.map((_, offset) => next.length + offset))
+      next.push(...together.map((original) => structuredClone(original)))
+    }
+    device.effects = next
   })
   return grown ? copies : []
 }

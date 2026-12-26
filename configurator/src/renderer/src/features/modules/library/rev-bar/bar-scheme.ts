@@ -34,8 +34,13 @@ export function barInScheme(
       })
     )
     saved.layers.forEach((at, index) => {
-      const { id, sprite } = effects[at] ?? {}
-      effects[at] = { ...fresh.effects[index], id, ...(sprite ? { sprite } : {}) }
+      const { id, sprite, group } = effects[at] ?? {}
+      effects[at] = {
+        ...fresh.effects[index],
+        id,
+        ...(sprite ? { sprite } : {}),
+        ...(group ? { group } : {})
+      }
     })
     device.effects = effects
     device.sprites = device.sprites?.map((sprite) => {

@@ -22,14 +22,14 @@ export interface BarDraft extends KeptBar {
   stamp: string
 }
 
-function withoutColors(key: string, value: unknown): unknown {
-  return key.endsWith('color') ? undefined : value
+function shapeOnly(key: string, value: unknown): unknown {
+  return key === 'group' || key.endsWith('color') ? undefined : value
 }
 
 function stampOf({ device, size: { width, height } }: BarPlace): string {
   const { id, pin, effects = [] } = device
   const saved = barLayersOf(device).map((at) => effects[at])
-  return JSON.stringify([id, pin, width, height, saved], withoutColors)
+  return JSON.stringify([id, pin, width, height, saved], shapeOnly)
 }
 
 export function barDraft(place: BarPlace, { bar, past }: KeptBar): BarDraft {

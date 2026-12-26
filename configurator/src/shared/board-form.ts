@@ -1,4 +1,5 @@
 import type { ConfigurationDocumentId } from './configuration-schema'
+import { withSplitLayers } from './layer-lists'
 import {
   IMPLIED_FIELDS,
   TELEMETRY_CATALOG,
@@ -38,7 +39,8 @@ function renameText(holder: JsonObject, key: string, rename: Rename, used: Set<s
   const value = holder[key]
   if (typeof value !== 'string' || value === '') return
   used.add(value)
-  holder[key] = rename(value)
+  const renamed = rename(value)
+  if (renamed !== value) holder[key] = renamed
 }
 
 interface Uses {
@@ -76,6 +78,10 @@ function holderOf(value: JsonObject, document: ConfigurationDocumentId): JsonObj
   if (document === 'protocol') return undefined
   if (document === 'modules') return value
   return isObject(value.dashboard) ? value.dashboard : undefined
+}
+
+function boundParts(holder: JsonObject, document: ConfigurationDocumentId): unknown {
+  return document === 'modules' ? [holder.hardware, holder.led_groups] : holder
 }
 
 function entryFor(entry: TelemetryCatalogEntry): BoardFieldEntry {
@@ -135,19 +141,29 @@ function toWire(name: string): string {
   return entry.wireId
 }
 
-export function toBoardDocument(json: string, document: ConfigurationDocumentId): string {
-  const value = JSON.parse(json) as JsonObject
-  const holder = holderOf(value, document)
-  if (!holder) return json
+function usesIn(holder: JsonObject, document: ConfigurationDocumentId, rename: Rename): Uses {
   const uses = usesOf()
-  for (const key of DERIVED_KEYS) delete holder[key]
-  walk(document === 'modules' ? holder.hardware : holder, toWire, uses)
-  renameLabelSets(holder, toWire, uses.names)
+  walk(boundParts(holder, document), rename, uses)
+  renameLabelSets(holder, rename, uses.names)
   if (uses.trackMap) IMPLIED_FIELDS.track_map.forEach((name) => uses.names.add(name))
   if (uses.lapTimer) IMPLIED_FIELDS.lap_timer.forEach((name) => uses.names.add(name))
   if (document === 'dashboard' && isObject(holder.controls)) {
     IMPLIED_FIELDS.controls.forEach((name) => uses.names.add(name))
   }
+  return uses
+}
+
+export function boardFieldCount(value: object, document: ConfigurationDocumentId): number {
+  const holder = holderOf(value as JsonObject, document)
+  return holder ? entriesFor(usesIn(holder, document, (name) => name).names).length : 0
+}
+
+export function toBoardDocument(json: string, document: ConfigurationDocumentId): string {
+  const value = withSplitLayers(JSON.parse(json) as JsonObject)
+  const holder = holderOf(value, document)
+  if (!holder) return json
+  for (const key of DERIVED_KEYS) delete holder[key]
+  const uses = usesIn(holder, document, toWire)
   const table = entriesFor(uses.names).map(entryFor).sort(byWire)
   if (table.length > 0) holder.fields = table
   const units = document === 'dashboard' ? unitSetsFor(uses.units) : []
@@ -176,7 +192,7 @@ export function fromBoardDocument(json: string): string {
     const names = boardFormNames(holder)
     if (!names) continue
     const toName: Rename = (wire) => names.get(wire) ?? BY_WIRE.get(wire)?.name ?? wire
-    walk(document === 'modules' ? holder.hardware : holder, toName, usesOf())
+    walk(boundParts(holder, document), toName, usesOf())
     renameLabelSets(holder, toName, new Set())
     for (const key of DERIVED_KEYS) delete holder[key]
     changed = true

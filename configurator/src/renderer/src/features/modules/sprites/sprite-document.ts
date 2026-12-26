@@ -24,6 +24,8 @@ import {
 } from '@shared/led-sprite'
 import { useDraftStore } from '@/features/device/draft/draft-store'
 import { growDevice, mutateDevice } from '../modules-document'
+import { wholeValue } from '../field-values'
+import { changeFrameTimes } from './frame-times'
 
 export const NEW_SPRITE_PALETTE: readonly RgbColor[] = [
   '#000000',
@@ -167,6 +169,7 @@ export function resizeSprite(
 ): void {
   growSprite(output, at, (sprite) => {
     const frames = Math.min(spriteGeometry(sprite).frames, maxFramesFor(width, height))
+    changeFrameTimes(sprite, (times) => times.splice(frames))
     sprite.pixels = resizePixels(sprite, width, height, frames)
     sprite.width = width
     sprite.height = height
@@ -197,6 +200,9 @@ export function addFrame(output: number, at: number, after: number, copy: boolea
   growSprite(output, at, (sprite) => {
     const { width, height, frames } = spriteGeometry(sprite)
     if (frames >= maxFramesFor(width, height)) return
+    changeFrameTimes(sprite, (times) =>
+      times.splice(after + 1, 0, copy ? (times[after] ?? 0) : 0)
+    )
     sprite.pixels = insertFrame(sprite, after, copy)
     sprite.frame_count = frames + 1
   })
@@ -206,6 +212,7 @@ export function dropFrame(output: number, at: number, frame: number): void {
   mutateSprite(output, at, (sprite) => {
     const { frames } = spriteGeometry(sprite)
     if (frames <= 1) return
+    changeFrameTimes(sprite, (times) => times.splice(frame, 1))
     sprite.pixels = removeFrame(sprite, frame)
     sprite.frame_count = frames - 1
   })
@@ -213,8 +220,17 @@ export function dropFrame(output: number, at: number, frame: number): void {
 
 export function reorderFrame(output: number, at: number, from: number, to: number): void {
   mutateSprite(output, at, (sprite) => {
+    changeFrameTimes(sprite, (times) => times.splice(to, 0, ...times.splice(from, 1)))
     sprite.pixels = moveFrame(sprite, from, to)
   })
+}
+
+export function setFrameTime(output: number, at: number, frame: number, value: number): void {
+  mutateSprite(output, at, (sprite) =>
+    changeFrameTimes(sprite, (times) => {
+      times[frame] = wholeValue('LedFrameTime', 'ms', value)
+    })
+  )
 }
 
 export function setInkColor(

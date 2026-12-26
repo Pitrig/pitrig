@@ -33,12 +33,13 @@ export interface LibraryItem<Build> {
   looks?: readonly FlagLook[]
   flows?: boolean
   anySize?: boolean
+  changes?: boolean
 }
 
 export type PanelItem = LibraryItem<PanelBuild>
 export type StripItem = LibraryItem<StripBuild>
 
-type More = Pick<LibraryItem<unknown>, 'flows' | 'anySize' | 'flag' | 'looks'>
+type More = Pick<LibraryItem<unknown>, 'flows' | 'anySize' | 'flag' | 'looks' | 'changes'>
 
 export function panelItem(
   id: NamedId<'modules.library.panel'>,

@@ -21,7 +21,7 @@ const OPENING = [
   'CONFIGURATION_SCHEMA_VERSION',
   'TELEMETRY_CATALOG'
 ]
-const CONVERTING = ['convertTelemetryNames', 'boardSchemaReason']
+const CONVERTING = ['convertTelemetryNames', 'boardSchemaReason', 'configurationFileText']
 const IMAGES = ['planImageDelivery', 'boardImageHashes', 'storedImagePackageSize', 'imageAssetBytes']
 const tag = previousReleaseTag()
 
@@ -141,7 +141,7 @@ describe(`compatibility with ${tag ?? 'the previous release'}`, { skip: !tag && 
     const newer = []
     for (const file of currentTemplates()) {
       const written = await opened(now, file)
-      const text = `${JSON.stringify(written.configuration, null, 2)}\n`
+      const text = now.configurationFileText(written.configuration)
       const bytes = await now.encodeDashboardFile(written)
       const forms = {
         'a configuration file': async () => then.parseDeviceConfigurationJson(text, 'stored'),
