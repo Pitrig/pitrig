@@ -73,6 +73,7 @@ With this firmware a display board refuses a damaged font file. Configurator 0.6
 
 **Fixed**
 
+- **SimHub plugin.** When SimHub closes during a game, the boards show what they have for the time without a game (not checked on a board yet).
 - **SimHub plugin.** A Guition ESP32-4848S040 moved to another USB port is found again without opening the configurator.
 - **SimHub plugin, Guition ESP32-4848S040.** The numbers no longer freeze after the board is plugged in again while SimHub runs.
 - **Guition ESP32-4848S040.** A connected configurator no longer makes the board search all its memory every five seconds, which could lose incoming data.

@@ -7,6 +7,11 @@ namespace Pitrig.SimHub
 {
     internal sealed partial class BoardSession
     {
+        private const string GameRunning = "session.game_running";
+
+        private static readonly int GameRunningField =
+            Array.FindIndex(TelemetryCatalog.Fields, field => field.Name == GameRunning);
+
         private List<string> ReadLines()
         {
             lines.Clear();
@@ -24,6 +29,13 @@ namespace Pitrig.SimHub
         private static bool Unasked(string line)
         {
             return !line.StartsWith(ControlProtocol.ControlPrefix, StringComparison.Ordinal);
+        }
+
+        private void SayNoGameRuns()
+        {
+            if (Array.IndexOf(Fields, GameRunningField) < 0) return;
+            Add(OwnSlots.WireId(GameRunningField), "0");
+            Flush();
         }
 
         private void Send(string text)

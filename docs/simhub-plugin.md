@@ -64,7 +64,8 @@ board's previous session at once and switches to the documents' when they
 arrive, and a request the board answers `busy`, or with a reply its own log cut
 in two (ADR 0025), is sent again. A board that takes no data for a moment misses
 updates rather than receiving them late, and counts as lost only once a write
-has waited two seconds. A port behind a USB-UART bridge stays open when its board
+has waited two seconds. When SimHub closes, the last line says that no game runs, as
+a board keeps every value it got; a crash or a pulled cable leaves them. A port behind a USB-UART bridge stays open when its board
 restarts, so bytes that are not a reply, such as a crash report or the start log
 at another baud rate, make the plugin ask `@PR:INFO` once the documents are read,
 until a whole answer comes: at most once a second, and five seconds apart after a

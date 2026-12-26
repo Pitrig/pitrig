@@ -78,7 +78,7 @@ namespace Pitrig.SimHub
                 stopped = sessions.ToList();
                 sessions.Clear();
             }
-            foreach (var session in stopped) session.Stop();
+            foreach (var session in stopped) session.Close();
         }
 
         public void Nudge()

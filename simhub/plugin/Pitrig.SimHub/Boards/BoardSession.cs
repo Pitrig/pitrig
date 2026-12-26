@@ -26,6 +26,7 @@ namespace Pitrig.SimHub
         private const int IdentifyPauseMs = 500;
         private const int BusyRetryMs = 20;
         private const int StopTimeoutMs = 2000;
+        private const int FarewellTimeoutMs = 300;
         private const int WriteChunkBytes = 1024;
         private const int ReadChunkBytes = 4096;
         private const int MaximumLineBytes = 32 + ConfigurationContract.MaximumPayloadSize;
@@ -52,6 +53,7 @@ namespace Pitrig.SimHub
         private DocumentReader documents;
         private FieldBoards catalog = FieldBoards.V2;
         private volatile bool stopping;
+        private volatile bool closing;
         private int state;
         private int length;
         private long bytesSent;
@@ -105,6 +107,15 @@ namespace Pitrig.SimHub
             wake.Set();
         }
 
+        public void Close()
+        {
+            closing = true;
+            stopping = true;
+            wake.Set();
+            if (thread.IsAlive) thread.Join(FarewellTimeoutMs);
+            Stop();
+        }
+
         public void Stop()
         {
             stopping = true;
@@ -140,6 +151,7 @@ namespace Pitrig.SimHub
                     if (safeMode) Idle();
                     else Stream();
                 }
+                if (closing && !safeMode) SayNoGameRuns();
             }
             catch (SerialPortException exception)
             {
