@@ -9,6 +9,7 @@ import {
   FLAG_INKS,
   FLAG_LAYER_IDS,
   HALF_MS,
+  isBoard,
   isPlain,
   LOWER_HALF,
   signFrames,
@@ -39,7 +40,11 @@ const SHORT_NAMES: Readonly<Record<PlainSign, string>> = {
   black: 'Black',
   debris: 'Debris',
   safetycar: 'Safety',
-  lastlap: 'Last lap'
+  lastlap: 'Last lap',
+  fullcourse: 'Course',
+  onetogreen: 'To green',
+  furled: 'Furled',
+  disqualified: 'DSQ'
 }
 
 const GLOWS: Readonly<Record<PlainSign, { inks: string; color: keyof typeof FLAG_COLORS }>> = {
@@ -49,8 +54,14 @@ const GLOWS: Readonly<Record<PlainSign, { inks: string; color: keyof typeof FLAG
   black: { inks: 'W', color: 'white' },
   debris: { inks: 'Y', color: 'yellow' },
   safetycar: { inks: 'Y', color: 'yellow' },
-  lastlap: { inks: 'W', color: 'white' }
+  lastlap: { inks: 'W', color: 'white' },
+  fullcourse: { inks: 'Y', color: 'yellow' },
+  onetogreen: { inks: 'G', color: 'green' },
+  furled: { inks: 'W', color: 'white' },
+  disqualified: { inks: 'W', color: 'white' }
 }
+
+const LONG_SHOWN: readonly SetFlag[] = ['safetycar', 'fullcourse', 'lastlap', 'onetogreen']
 
 export function lightName(flag: PlainSign): string {
   return `${SHORT_NAMES[flag]} light`
@@ -131,7 +142,7 @@ function signPanel(
   shared: boolean
 ): LayerParts {
   const light = lightName(flag)
-  const roof = flag === 'safetycar'
+  const board = isBoard(flag)
   if (look === 'wave') return wavingChequer()
   if (look === 'pulse') {
     const { inks, color } = GLOWS[flag]
@@ -142,29 +153,32 @@ function signPanel(
     )
   }
   if (look === 'halves') {
-    if (roof) {
+    if (board) {
       const blink = { blink_ms: 560 }
-      return layers(iconLayer(id, 'roofA', watch), iconLayer(light, 'roofB', watch, blink))
+      return layers(iconLayer(id, `${flag}A`, watch), iconLayer(light, 'roof', watch, blink))
     }
     const turned = flag === 'debris' ? 'debrisB' : flag === 'chequer' ? 'chequerB' : 'blackwhiteB'
     return layers(iconLayer(id, turned, watch), iconLayer(light, flag, watch, BEAT))
   }
   if (look === 'frame') return movingLayer(id, frameMove(FLAG_COLORS.white, 'dark'), watch)
   if (look === 'stripes' && flag === 'debris') return runningDebris(id, watch)
-  if (look === 'classic' && roof && !shared) {
+  if (look === 'classic' && !shared && board) {
     return layers(
-      iconLayer(id, 'safetycarB', watch),
+      iconLayer(id, `${flag}B`, watch),
       solid(light, FLAG_COLORS.yellow, ROOF, BEAT, watch)
     )
+  }
+  if (look === 'classic' && !shared && flag === 'onetogreen') {
+    return layers(iconLayer(id, 'onetogreenB', watch), iconLayer(light, flag, watch, BEAT))
   }
   if (look !== 'classic' && look !== 'steady') {
     const veil = panelVeil(look as PanelMove)
     return joined(
       layers(iconLayer(id, flag, watch)),
-      movingLayer(light, veil, roof ? ROOF : {}, watch)
+      movingLayer(light, veil, board ? ROOF : {}, watch)
     )
   }
-  const quick = look === 'classic' && !roof && flag !== 'lastlap'
+  const quick = look === 'classic' && !LONG_SHOWN.includes(flag)
   const pace = shared && !quick ? SLOW_BLINK : look === 'classic' ? BEAT : {}
   return layers(iconLayer(id, flag, watch, pace))
 }

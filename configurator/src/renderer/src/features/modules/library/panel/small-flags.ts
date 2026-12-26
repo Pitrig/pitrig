@@ -13,7 +13,8 @@ import {
 } from '../flag-signs'
 import { COVER, solid, still } from '../layer-parts'
 import type { LayerParts, PanelSize } from '../library-types'
-import { drawnRows, picture } from '../picture-parts'
+import { drawnRows } from '../picture-parts'
+import { onSheets } from '../picture-sheets'
 import { largestFace } from './panel-parts'
 
 export type SmallFlag = Exclude<SetFlag, 'sectors'>
@@ -39,6 +40,18 @@ function pastMiddle(x: number, y: number, panel: PanelSize): number {
   return Math.sign(2 * alongside(x, y, panel) + 1 - length)
 }
 
+function isNarrow({ width, height }: PanelSize): boolean {
+  return Math.min(width, height) < SHORTEST_SIDE
+}
+
+function fromMiddle(at: number, length: number): number {
+  return Math.abs((2 * at + 1) / length - 1)
+}
+
+function fromMiddleAlong(x: number, y: number, panel: PanelSize): number {
+  return fromMiddle(alongside(x, y, panel), Math.max(panel.width, panel.height))
+}
+
 const ART = {
   diagonal: (x, y, panel) => (pastDiagonal(x, y, panel) === 0 ? 'K' : 'Y'),
   upper: (x, y, panel) => (pastDiagonal(x, y, panel) < 0 ? 'Y' : 'K'),
@@ -57,9 +70,26 @@ const ART = {
     const last = Math.max(width, height) - 1
     const atEnd = alongside(x, y, panel) % last === 0
     const atSide = x % (width - 1) === 0 || y % (height - 1) === 0
-    return (Math.min(width, height) < SHORTEST_SIDE ? atEnd : atSide) ? 'W' : 'K'
+    return (isNarrow(panel) ? atEnd : atSide) ? 'W' : 'K'
   },
   debris: (x, y, panel) => (alongside(x, y, panel) % 4 < 2 ? 'R' : 'Y'),
+  fullcourse: (x, y, panel) => {
+    const { width, height } = panel
+    const far = isNarrow(panel)
+      ? fromMiddleAlong(x, y, panel)
+      : Math.max(fromMiddle(x, width), fromMiddle(y, height))
+    return far <= 1 / 3 ? 'W' : 'Y'
+  },
+  furled: (x, y, panel) => (pastDiagonal(x, y, panel) === 0 ? 'K' : 'W'),
+  disqualified: (x, y, panel) => {
+    const { width, height } = panel
+    if (isNarrow(panel)) {
+      const far = fromMiddleAlong(x, y, panel)
+      return far < 0.2 || far >= 0.75 ? 'W' : 'K'
+    }
+    const apart = Math.abs(fromMiddle(x, width) - fromMiddle(y, height))
+    return apart * Math.min(width, height) < 1 ? 'W' : 'K'
+  },
   roofStart: (x, y, panel) => (pastMiddle(x, y, panel) < 0 ? 'A' : 'K'),
   roofEnd: (x, y, panel) => (pastMiddle(x, y, panel) > 0 ? 'A' : 'K')
 } as const satisfies Record<string, Letter>
@@ -94,9 +124,10 @@ function signLayers(flag: SmallSign, look: BasicLook, panel: PanelSize): LedEffe
       return blinks
         ? inTurn(flag, ['roofStart', 'roofEnd'], 'Roof lights', ROOF_LIGHTS_MS)
         : [solid(id, FLAG_COLORS.amber, base)]
-    case 'lastlap': {
+    case 'lastlap':
+    case 'onetogreen': {
       const font = largestFace(panel)
-      const color = FLAG_COLORS.white
+      const color = flag === 'lastlap' ? FLAG_COLORS.white : FLAG_COLORS.green
       return font ? [{ type: 'text', id, font, text: '1', color, ...base, ...beat }] : []
     }
     case 'debris':
@@ -106,23 +137,18 @@ function signLayers(flag: SmallSign, look: BasicLook, panel: PanelSize): LedEffe
   }
 }
 
-function inOneSheet(sheet: string, effects: readonly LedEffect[], panel: PanelSize): LayerParts {
-  const used = [...new Set(effects.flatMap(({ sprite }) => (sprite ? [sprite as Art] : [])))]
-  const frames = used.map((art) =>
-    drawnRows(panel.width, panel.height, (x, y) => ART[art](x, y, panel))
-  )
-  return {
-    effects: effects.map((effect) => {
-      const frame = used.indexOf(effect.sprite as Art)
-      if (frame < 0) return effect
-      return { ...effect, sprite: sheet, ...(frame > 0 ? { sprite_frame: frame } : {}) }
-    }),
-    sprites: frames.length > 0 ? [picture(sheet, frames, FLAG_INKS)] : []
-  }
+function drawn(name: string, effects: readonly LedEffect[], size: PanelSize): LayerParts {
+  return onSheets(effects, {
+    name,
+    size,
+    inks: FLAG_INKS,
+    drawingOf: ({ sprite }) => sprite as Art | undefined,
+    draw: (art) => drawnRows(size.width, size.height, (x, y) => ART[art](x, y, size))
+  })
 }
 
 export function smallFlag(flag: SmallSign, look: BasicLook, panel: PanelSize): LayerParts {
-  return inOneSheet(flag, signLayers(flag, look, panel), panel)
+  return drawn(flag, signLayers(flag, look, panel), panel)
 }
 
 export function everySmallFlag(panel: PanelSize): LayerParts {
@@ -130,5 +156,5 @@ export function everySmallFlag(panel: PanelSize): LayerParts {
     if (flag === 'sectors') return []
     return isPlain(flag) ? panelFlag(flag, 'classic').effects : signLayers(flag, 'classic', panel)
   })
-  return inOneSheet('flags', effects, panel)
+  return drawn('flags', effects, panel)
 }

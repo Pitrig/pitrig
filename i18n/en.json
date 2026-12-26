@@ -1635,7 +1635,7 @@
         "flags": "Flags",
         "race": "Race",
         "tyres": "Tyres, brakes, damage",
-        "near": "Weather and lights",
+        "near": "Car alongside, weather, lights",
         "idle": "When no game runs"
       },
       "panel": {
@@ -1650,6 +1650,10 @@
         "sectorNumber": {
           "name": "Yellow by sector: number",
           "note": "The number of the sector under yellow; of several, the newest. ACC, LMU."
+        },
+        "startLights": {
+          "name": "Start lights",
+          "note": "Top row: ready. Two rows: set. Green: go."
         },
         "gearFlash": {
           "name": "Gear with a flash",
@@ -1771,6 +1775,14 @@
           "name": "Puncture",
           "note": "The flat wheel blinks."
         },
+        "spotter": {
+          "name": "Car alongside",
+          "note": "A pink edge on the side of the car. It never goes dark while the car is there."
+        },
+        "spotterCar": {
+          "name": "Car alongside: a picture",
+          "note": "Your car in the middle, the other one beside it."
+        },
         "turns": {
           "name": "Turn signals",
           "note": "The arrow runs towards the turn."
@@ -1888,6 +1900,10 @@
         "flash": {
           "name": "Flash only",
           "note": "Dark until the moment to shift."
+        },
+        "startLights": {
+          "name": "Start lights",
+          "note": "The ends: ready. The whole strip: set. Green: go."
         },
         "throttle": {
           "name": "Throttle",
@@ -2032,6 +2048,14 @@
         "puncture": {
           "name": "Puncture",
           "note": "The zone of the flat wheel blinks."
+        },
+        "spotter": {
+          "name": "Car alongside",
+          "note": "A pink end on the side of the car. It never goes dark while the car is there."
+        },
+        "spotterRun": {
+          "name": "Car alongside: a wave",
+          "note": "The light runs towards the car."
         },
         "turns": {
           "name": "Turn signals",
@@ -2212,6 +2236,22 @@
         "lastlap": {
           "name": "Last lap",
           "meaning": "The finish is next."
+        },
+        "fullcourse": {
+          "name": "Full course yellow",
+          "meaning": "Slow down, no overtaking."
+        },
+        "onetogreen": {
+          "name": "One lap to green",
+          "meaning": "The race goes on after this lap."
+        },
+        "furled": {
+          "name": "Furled black",
+          "meaning": "A warning before a penalty."
+        },
+        "disqualified": {
+          "name": "Disqualified",
+          "meaning": "Your race is over."
         }
       },
       "flagNotes": {
@@ -2222,11 +2262,11 @@
         "colorsSwap": "The halves swap colours.",
         "cellsSwap": "The cells swap places.",
         "stripesSwap": "The red and yellow stripes swap places.",
-        "lettersBarBlinks": "The letters SC. The bar below blinks.",
-        "lettersAndBar": "The letters SC and a yellow bar.",
+        "lettersBarBlinks": "The letters {letters}. The bar below blinks.",
+        "lettersAndBar": "The letters {letters} and a yellow bar.",
         "lettersBarFlashesTwice": "The letters stay, the bar flashes twice.",
         "lettersBarBreathes": "The letters stay, the bar breathes.",
-        "lettersLampsInTurn": "The letters SC. The lights below take turns.",
+        "lettersLampsInTurn": "The letters {letters}. The lights below take turns.",
         "lettersBarCloses": "The letters stay, the bar closes to the middle.",
         "lettersBarRuns": "The letters stay, the bar runs.",
         "roofLights": "Amber lights take turns, as on the roof of the car.",
@@ -2416,7 +2456,8 @@
         "speedingUp": "Speeding up",
         "driving": "Driving",
         "braking": "Braking",
-        "cornerExit": "Corner exit"
+        "cornerExit": "Corner exit",
+        "carOnLeft": "Car on the left"
       },
       "window": {
         "open": "Add layer…",

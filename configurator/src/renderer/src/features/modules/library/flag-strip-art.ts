@@ -1,5 +1,5 @@
 import type { LedEffect, LedSpriteConfiguration, RgbColor } from '@shared/configuration-schema'
-import { ANY_SECTOR_YELLOW, SECTOR_YELLOWS } from '../sector-yellows'
+import { ANY_SECTOR_YELLOW, SECTOR_YELLOWS } from '../combined-fields'
 import { FLAG_COLORS } from './color-schemes'
 import { FLAG_LAYER_IDS, whileFlag, type DrawnFlag, type PlainFlag } from './flag-signs'
 import {
@@ -17,7 +17,7 @@ import {
 } from './layer-parts'
 import type { LayerParts } from './library-types'
 import { drawnRows, picture, shaded, wave } from './picture-parts'
-import { pictureWidth, rowEnds, share, spread, wholeRow } from './strip-moves'
+import { marked, pictureWidth, rowEnds, share, spread, wholeRow } from './strip-moves'
 
 const { white, red, orange, yellow, amber } = FLAG_COLORS
 const FAINT_YELLOW = '#403A00'
@@ -94,7 +94,8 @@ export function safetyCarRoof(lamps: number): LayerParts {
 export function meatballRow(lamps: number): LayerParts {
   const watch = whileFlag('meatball')
   const dark = rowEnds(lamps, share(lamps, 0.3))
-  return layers(
+  return marked(
+    lamps,
     motion(FLAG_LAYER_IDS.meatball, 'pulse', orange, 800, COVER, wholeRow(lamps), watch),
     solid('Meatball cut', BLACK, dark, watch)
   )

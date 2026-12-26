@@ -4,10 +4,10 @@ import type { LayerDrive } from '@shared/led-compose'
 import { LED_EFFECT_READS_VALUE } from '@shared/led-render'
 import { TELEMETRY_CATALOG } from '@shared/telemetry-catalog'
 import { telemetryDescription } from '@shared/telemetry-text'
-import { labelText } from '@shared/value-labels'
+import { labelCodes, labelText } from '@shared/value-labels'
 import { useDraftStore } from '@/features/device/draft/draft-store'
 import { layerName } from '../layers/layer-name'
-import { ANY_SECTOR_YELLOW, SECTOR_YELLOWS } from '../sector-yellows'
+import { COMBINED_FIELDS } from '../combined-fields'
 
 const GEARS: readonly string[] = ['R', 'N', '1', '2', '3', '4', '5', '6', '7', '8', '9']
 
@@ -95,6 +95,11 @@ function controlOf(binding: string, usage: Usage): SimulatorControl | undefined 
     minimum = Math.floor(minimum)
     maximum = Math.ceil(maximum)
   }
+  const codes = labelCodes(binding)
+  if (codes.length > 0) {
+    minimum = Math.min(...codes)
+    maximum = Math.max(...codes)
+  }
   const initial = usage.ranges.length > 0 ? minimum + (maximum - minimum) * 0.75 : minimum
   return {
     ...base,
@@ -108,7 +113,9 @@ function controlOf(binding: string, usage: Usage): SimulatorControl | undefined 
 
 export function simulatorControls(device: HardwareDeviceConfiguration): SimulatorControl[] {
   const usages = usagesOf(device.effects ?? [])
-  if (SECTOR_YELLOWS.some((binding) => usages.has(binding))) usages.delete(ANY_SECTOR_YELLOW)
+  for (const [combined, parts] of Object.entries(COMBINED_FIELDS)) {
+    if (parts.some((binding) => usages.has(binding))) usages.delete(combined)
+  }
   return [...usages.entries()].flatMap(([binding, usage]) => {
     const control = controlOf(binding, usage)
     return control ? [control] : []
@@ -139,8 +146,10 @@ export function simulatedValues(
   const shown = new Map(
     controls.map((control) => [control.binding, simulatedValue(control, values, sweeping, nowMs)])
   )
-  const sectors = SECTOR_YELLOWS.flatMap((binding) => shown.get(binding) ?? [])
-  if (sectors.length > 0) shown.set(ANY_SECTOR_YELLOW, Math.max(...sectors))
+  for (const [combined, parts] of Object.entries(COMBINED_FIELDS)) {
+    const held = parts.flatMap((binding) => shown.get(binding) ?? [])
+    if (held.length > 0) shown.set(combined, Math.max(...held))
+  }
   return shown
 }
 

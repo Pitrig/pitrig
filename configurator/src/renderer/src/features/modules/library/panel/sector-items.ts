@@ -1,4 +1,4 @@
-import { ANY_SECTOR_YELLOW, SECTOR_YELLOWS } from '../../sector-yellows'
+import { ANY_SECTOR_YELLOW, SECTOR_YELLOWS } from '../../combined-fields'
 import { FLAG_COLORS, type Scheme } from '../color-schemes'
 import { sectorYellowsAt } from '../demo-values'
 import { sectorColumns } from '../flag-panel-art'

@@ -1,5 +1,6 @@
 import type { LedAnimationKind, LedEffect, RgbColor } from '@shared/configuration-schema'
-import { BLACK, COVER, each, line, run } from './layer-parts'
+import { BLACK, COVER, each, layers, line, run } from './layer-parts'
+import type { LayerParts } from './library-types'
 import {
   DOUBLE_FLASH,
   DOUBLE_FLASH_MS,
@@ -23,16 +24,17 @@ export type StripMove =
   | 'beacon'
 
 export const LONGEST_ROW = 16
+export const FEWEST_FOR_A_MARK = 3
 
 export function pictureWidth(lamps: number): number {
   return Math.min(lamps, LONGEST_ROW)
 }
 
-export function spread(lamps: number): LedEffect {
+export function spread(lamps: number, first = 0): LedEffect {
   return each(
     ...Array.from({ length: Math.ceil(lamps / LONGEST_ROW) }, (_, index) => {
       const from = index * LONGEST_ROW
-      return run(from, Math.min(LONGEST_ROW, lamps - from))
+      return run(first + from, Math.min(LONGEST_ROW, lamps - from))
     })
   )
 }
@@ -47,6 +49,10 @@ export function rowEnds(lamps: number, size: number): LedEffect {
 
 export function share(lamps: number, part: number): number {
   return Math.max(1, Math.round(lamps * part))
+}
+
+export function marked(lamps: number, field: LedEffect, mark: LedEffect): LayerParts {
+  return lamps < FEWEST_FOR_A_MARK ? layers(field) : layers(field, mark)
 }
 
 function doubleFlash(lit: string, dark: string, width: number): Rows[] {

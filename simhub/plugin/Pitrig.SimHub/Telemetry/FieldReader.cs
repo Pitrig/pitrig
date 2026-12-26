@@ -33,7 +33,9 @@ namespace Pitrig.SimHub
                     : field.Computation == FieldComputation.None
                         ? Property(state.Manager, field)
                         : Converted(state.Manager, field, Computed.Evaluate(state, field.Computation));
-                return Formatted(field, value, source == null ? field.Scale : 1, out held);
+                var text = Formatted(field, value, source == null ? field.Scale : 1, out held);
+                if (source == null && !state.TeamLinqFirst && MayBeUnread(field, text)) held = false;
+                return text;
             }
             catch (Exception exception) when (exception is FormatException ||
                                               exception is InvalidCastException ||
@@ -41,6 +43,11 @@ namespace Pitrig.SimHub
             {
                 return null;
             }
+        }
+
+        private static bool MayBeUnread(TelemetryField field, string text)
+        {
+            return field.Property != null && field.Games != null && field.Conversion == FieldConversion.Boolean && text == "0";
         }
 
         private static string Shared(TelemetryState state, TelemetryField field, out bool held)

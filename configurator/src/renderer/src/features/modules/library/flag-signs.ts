@@ -16,6 +16,11 @@ export type SignFlag =
   | 'debris'
   | 'safetycar'
   | 'lastlap'
+  | 'fullcourse'
+  | 'onetogreen'
+  | 'furled'
+  | 'disqualified'
+export type BoardFlag = 'safetycar' | 'fullcourse'
 export type DrawnFlag = PlainFlag | SignFlag
 export type FlagId = DrawnFlag | 'sectors'
 
@@ -39,9 +44,14 @@ function sign(letter: (x: number, y: number) => string): string[] {
   return drawnRows(8, 8, letter)
 }
 
-function letteredBoard(text: string, lamp: string): string[] {
-  const letters = letteredRows(text, 'K', 'W').slice(1, 6)
-  return [...letters, 'KKKKKKKK', lamp.repeat(8), lamp.repeat(8)]
+export const BOARD_LETTERS: Readonly<Record<BoardFlag, string>> = {
+  safetycar: 'SC',
+  fullcourse: 'FC'
+}
+
+export function letteredBoard(flag: BoardFlag, lamps: string): string[] {
+  const letters = letteredRows(BOARD_LETTERS[flag], 'K', 'W').slice(1, 6)
+  return [...letters, 'KKKKKKKK', lamps, lamps]
 }
 
 const DISC: Rows = [
@@ -63,14 +73,26 @@ export const SIGNS: Readonly<Record<SignFlag, Rows>> = {
   meatball: DISC.map((row) => row.replaceAll('.', 'K')),
   black: sign((x, y) => (x % 7 === 0 || y % 7 === 0 ? 'W' : 'K')),
   debris: sign((x) => (x % 4 < 2 ? 'R' : 'Y')),
-  safetycar: letteredBoard('SC', 'Y'),
-  lastlap: letteredRows('1', 'W', 'K')
+  safetycar: letteredBoard('safetycar', 'YYYYYYYY'),
+  lastlap: letteredRows('1', 'W', 'K'),
+  fullcourse: letteredBoard('fullcourse', 'YYYYYYYY'),
+  onetogreen: letteredRows('1', 'K', 'G'),
+  furled: sign((x, y) => (Math.abs(x + y - 7) < 2 ? 'K' : 'W')),
+  disqualified: sign((x, y) => (Math.abs(x - y) < 2 || Math.abs(x + y - 7) < 2 ? 'W' : 'K'))
 }
 
-export const SAFETY_CAR_DARK: Rows = letteredBoard('SC', 'K')
+export const SECOND_SIGNS = {
+  safetycar: letteredBoard('safetycar', 'KKKKKKKK'),
+  fullcourse: letteredBoard('fullcourse', 'KKKKKKKK'),
+  onetogreen: letteredRows('1', 'G', 'K')
+} as const satisfies Partial<Record<SignFlag, Rows>>
 
-export function safetyCarBoard(lampRow: string): string[] {
-  return [...SAFETY_CAR_DARK.slice(0, 6), lampRow, lampRow]
+export function hasSecondSign(flag: DrawnFlag): flag is keyof typeof SECOND_SIGNS {
+  return flag in SECOND_SIGNS
+}
+
+export function isBoard(flag: FlagId): flag is BoardFlag {
+  return flag in BOARD_LETTERS
 }
 
 const PLAIN_FLAGS: readonly string[] = ['green', 'yellow', 'blue', 'white', 'red']
@@ -93,7 +115,11 @@ export const FLAG_BINDINGS: Readonly<Record<DrawnFlag, string>> = {
   black: 'session.flag.black',
   debris: 'session.flag.debris',
   safetycar: 'session.safety_car',
-  lastlap: 'session.flag.final_lap'
+  lastlap: 'session.flag.final_lap',
+  fullcourse: 'session.flag.full_course_yellow',
+  onetogreen: 'session.flag.one_to_green',
+  furled: 'session.flag.furled_black',
+  disqualified: 'session.flag.disqualified'
 }
 
 export const FLAG_LAYER_IDS: Readonly<Record<DrawnFlag, string>> = {
@@ -110,7 +136,11 @@ export const FLAG_LAYER_IDS: Readonly<Record<DrawnFlag, string>> = {
   black: 'Black flag',
   debris: 'Debris',
   safetycar: 'Safety car',
-  lastlap: 'Last lap'
+  lastlap: 'Last lap',
+  fullcourse: 'Full course',
+  onetogreen: 'One to green',
+  furled: 'Furled black',
+  disqualified: 'Disqualified'
 }
 
 export function whileFlag(flag: DrawnFlag): LedEffect {

@@ -32,7 +32,7 @@ interface Shelf {
 const REV_BAR = 'revs'
 const ICONS = 'icons'
 const SIDE_LAMPS = 3
-const NUMBERS = /([ -]\d+|_\d+x\d+)+$/
+const NUMBERS = /([ -]\d+(\/\d)?|_\d+x\d+)+$/
 
 function picturesOf({ sprites = [] }: LayerParts): Pictures {
   return sprites

@@ -1,11 +1,11 @@
 import type { LedEffect, LedSpriteConfiguration } from '@shared/configuration-schema'
-import { maxFramesFor } from '@shared/led-sprite'
 import type { Scheme } from './color-schemes'
-import { FLAG_INKS, SAFETY_CAR_DARK, safetyCarBoard, SIGNS } from './flag-signs'
+import { FLAG_INKS, letteredBoard, SECOND_SIGNS, SIGNS } from './flag-signs'
 import { ICON_ART, relettered } from './icon-art'
 import { fade } from './layer-parts'
 import { BASIC_PANEL, type LayerParts, type PanelSize } from './library-types'
-import { picture, type Rows } from './picture-parts'
+import type { Rows } from './picture-parts'
+import { onSheets } from './picture-sheets'
 import { isDoubled } from './place/panel-place'
 
 const BOX_ART: Rows = [
@@ -35,13 +35,20 @@ const SET_ICONS = {
   debris: SIGNS.debris,
   debrisB: exchanged(SIGNS.debris, 'R', 'Y'),
   safetycar: SIGNS.safetycar,
-  safetycarB: SAFETY_CAR_DARK,
+  safetycarB: SECOND_SIGNS.safetycar,
   lastlap: SIGNS.lastlap,
+  fullcourse: SIGNS.fullcourse,
+  fullcourseB: SECOND_SIGNS.fullcourse,
+  onetogreen: SIGNS.onetogreen,
+  onetogreenB: SECOND_SIGNS.onetogreen,
+  furled: SIGNS.furled,
+  disqualified: SIGNS.disqualified,
   bolt: relettered(ICON_ART.bolt, { X: 'P' }),
   boltDim: relettered(ICON_ART.bolt, { X: 'p' }),
   stop: relettered(ICON_ART.stop, { X: 'R', '.': 'K' }),
-  roofA: safetyCarBoard('YYYYKKKK'),
-  roofB: safetyCarBoard('KKKKYYYY').map((row, y) => (y > 5 ? row : '........'))
+  safetycarA: letteredBoard('safetycar', 'YYYYKKKK'),
+  fullcourseA: letteredBoard('fullcourse', 'YYYYKKKK'),
+  roof: letteredBoard('safetycar', 'KKKKYYYY').map((row, y) => (y > 5 ? row : '........'))
 } as const satisfies Record<string, Rows>
 
 export type SetIcon = keyof typeof SET_ICONS
@@ -57,10 +64,6 @@ function iconOf(effect: LedEffect): SetIcon | undefined {
   return effect.sprite?.startsWith(ICON_MARK)
     ? (effect.sprite.slice(ICON_MARK.length) as SetIcon)
     : undefined
-}
-
-function pictureName(page: number): string {
-  return page > 0 ? `icons-${page + 1}` : 'icons'
 }
 
 export function drawnIcons(scheme: Scheme, panel: PanelSize): readonly LedSpriteConfiguration[] {
@@ -82,41 +85,20 @@ export function withDrawnIcons(
 ): LayerParts {
   const large = isDoubled(panel)
   const side = BASIC_PANEL.width * (large ? 2 : 1)
-  const perPicture = maxFramesFor(side, side)
-  const used = [...new Set(effects.flatMap((effect) => iconOf(effect) ?? []))]
-  const inks = {
-    ...FLAG_INKS,
-    T: scheme.ink,
-    I: scheme.info,
-    H: fade(scheme.hot, 0.5),
-    N: fade(scheme.near, 0.6),
-    P: scheme.near,
-    p: fade(scheme.near, 0.3)
-  }
-  const pages = Array.from({ length: Math.ceil(used.length / perPicture) }, (_, page) =>
-    used.slice(page * perPicture, (page + 1) * perPicture)
-  )
-  return {
-    effects: effects.map((effect) => {
-      const icon = iconOf(effect)
-      if (!icon) return effect
-      const at = used.indexOf(icon)
-      const frame = at % perPicture
-      return {
-        ...effect,
-        sprite: pictureName(Math.floor(at / perPicture)),
-        ...(frame > 0 ? { sprite_frame: frame } : {})
-      }
-    }),
-    sprites: [
-      ...sprites,
-      ...pages.map((icons, page) =>
-        picture(
-          pictureName(page),
-          icons.map((icon) => (large ? twice(SET_ICONS[icon]) : SET_ICONS[icon])),
-          inks
-        )
-      )
-    ]
-  }
+  const drawn = onSheets(effects, {
+    name: 'icons',
+    size: { width: side, height: side },
+    inks: {
+      ...FLAG_INKS,
+      T: scheme.ink,
+      I: scheme.info,
+      H: fade(scheme.hot, 0.5),
+      N: fade(scheme.near, 0.6),
+      P: scheme.near,
+      p: fade(scheme.near, 0.3)
+    },
+    drawingOf: iconOf,
+    draw: (icon) => (large ? twice(SET_ICONS[icon]) : SET_ICONS[icon])
+  })
+  return { effects: drawn.effects, sprites: [...sprites, ...drawn.sprites] }
 }

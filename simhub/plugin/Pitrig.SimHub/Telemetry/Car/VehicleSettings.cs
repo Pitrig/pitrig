@@ -164,7 +164,7 @@ namespace Pitrig.SimHub
         public static bool? FlashingLights(TelemetryState state)
         {
             if (state.Status == null || state.GameName != AccGame) return null;
-            var value = Computed.Number(FlagBits.AccGraphic(state, AccFlashingLights));
+            var value = Computed.Number(AccGraphics.Read(state, AccFlashingLights));
             return value.HasValue ? value.Value > 0 : (bool?)null;
         }
 

@@ -1827,14 +1827,22 @@ export type UiStringKey =
   | 'modules.library.flags.chequer.name'
   | 'modules.library.flags.debris.meaning'
   | 'modules.library.flags.debris.name'
+  | 'modules.library.flags.disqualified.meaning'
+  | 'modules.library.flags.disqualified.name'
   | 'modules.library.flags.dyellow.meaning'
   | 'modules.library.flags.dyellow.name'
+  | 'modules.library.flags.fullcourse.meaning'
+  | 'modules.library.flags.fullcourse.name'
+  | 'modules.library.flags.furled.meaning'
+  | 'modules.library.flags.furled.name'
   | 'modules.library.flags.green.meaning'
   | 'modules.library.flags.green.name'
   | 'modules.library.flags.lastlap.meaning'
   | 'modules.library.flags.lastlap.name'
   | 'modules.library.flags.meatball.meaning'
   | 'modules.library.flags.meatball.name'
+  | 'modules.library.flags.onetogreen.meaning'
+  | 'modules.library.flags.onetogreen.name'
   | 'modules.library.flags.red.meaning'
   | 'modules.library.flags.red.name'
   | 'modules.library.flags.safetycar.meaning'
@@ -1985,8 +1993,14 @@ export type UiStringKey =
   | 'modules.library.panel.sectorTimes.note'
   | 'modules.library.panel.slip.name'
   | 'modules.library.panel.slip.note'
+  | 'modules.library.panel.spotter.name'
+  | 'modules.library.panel.spotter.note'
+  | 'modules.library.panel.spotterCar.name'
+  | 'modules.library.panel.spotterCar.note'
   | 'modules.library.panel.starfield.name'
   | 'modules.library.panel.starfield.note'
+  | 'modules.library.panel.startLights.name'
+  | 'modules.library.panel.startLights.note'
   | 'modules.library.panel.tank.name'
   | 'modules.library.panel.tank.note'
   | 'modules.library.panel.tc.name'
@@ -2140,6 +2154,7 @@ export type UiStringKey =
   | 'modules.library.revBar.ways.toSides'
   | 'modules.library.revBar.ways.up'
   | 'modules.library.scenes.braking'
+  | 'modules.library.scenes.carOnLeft'
   | 'modules.library.scenes.cornerExit'
   | 'modules.library.scenes.driving'
   | 'modules.library.scenes.speedingUp'
@@ -2319,8 +2334,14 @@ export type UiStringKey =
   | 'modules.library.strip.slip.note'
   | 'modules.library.strip.smooth.name'
   | 'modules.library.strip.smooth.note'
+  | 'modules.library.strip.spotter.name'
+  | 'modules.library.strip.spotter.note'
+  | 'modules.library.strip.spotterRun.name'
+  | 'modules.library.strip.spotterRun.note'
   | 'modules.library.strip.stars.name'
   | 'modules.library.strip.stars.note'
+  | 'modules.library.strip.startLights.name'
+  | 'modules.library.strip.startLights.note'
   | 'modules.library.strip.steering.name'
   | 'modules.library.strip.steering.note'
   | 'modules.library.strip.tc.name'
@@ -3752,6 +3773,9 @@ export interface UiStringParameters {
   'modules.ledPreview.nameOnItsOwnOver': { name: string | number, note: string | number }
   'modules.ledPreview.namesTogetherOverAndOver': { names: string | number }
   'modules.ledPreview.pictureSprite': { sprite: string | number }
+  'modules.library.flagNotes.lettersAndBar': { letters: string | number }
+  'modules.library.flagNotes.lettersBarBlinks': { letters: string | number }
+  'modules.library.flagNotes.lettersLampsInTurn': { letters: string | number }
   'modules.library.lamps.chosen': { lamps: string | number }
   'modules.library.ownOrder.lampFree': { column: string | number, row: string | number }
   'modules.library.ownOrder.lampGear': { column: string | number, row: string | number }

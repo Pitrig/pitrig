@@ -61,7 +61,7 @@ export function shownGroup(groups: readonly GroupCount[], wanted: ShownGroup): S
 }
 
 function flagOrder({ item }: FittedItem): number {
-  return item.flag ? CARD_FLAGS.indexOf(item.flag) : -1
+  return item.flag ? CARD_FLAGS.indexOf(item.flag) : CARD_FLAGS.length
 }
 
 export function cardsIn(

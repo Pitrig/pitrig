@@ -20,7 +20,8 @@ const FLICKER: LedEffect = { blink_ms: 160, hold_ms: 160 }
 const SHOWN_SECONDS = 1.6
 
 const SIGNS: readonly SmallSign[] = [
-  'dyellow', 'chequer', 'blackwhite', 'meatball', 'black', 'debris', 'safetycar', 'lastlap'
+  'dyellow', 'chequer', 'blackwhite', 'meatball', 'black', 'debris', 'safetycar', 'lastlap',
+  'fullcourse', 'onetogreen', 'furled', 'disqualified'
 ]
 const FLAGS: readonly SmallFlag[] = ['green', 'yellow', 'blue', 'white', 'red', ...SIGNS]
 
@@ -59,6 +60,7 @@ const EVERY_FLAG: PanelItem = {
   note: t('modules.library.smallPanel.note'),
   build: (_scheme, panel) => everySmallFlag(panel),
   demo: (seconds) => ({ [FLAG_BINDINGS[turned(FLAGS, SHOWN_SECONDS, seconds)]]: 1 }),
+  flag: 'green',
   anySize: true
 }
 

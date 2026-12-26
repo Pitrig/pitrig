@@ -1,7 +1,8 @@
 import type { LedEffect, RgbColor } from '@shared/configuration-schema'
 import { t } from '@shared/ui-text'
+import { endsOfStrip } from '../cars-alongside'
 import type { Scheme } from '../color-schemes'
-import { FLAG_STACK, SET_FLAGS, type SetFlag, type SetLook } from '../flag-looks'
+import { COMMON_FLAGS, FLAG_STACK, type SetFlag, type SetLook } from '../flag-looks'
 import { sideFlagLook, stripFlagLook } from '../flag-strip-looks'
 import { COVER, layers, motion, whenOn } from '../layer-parts'
 import type { NamedId } from '../library-item'
@@ -17,6 +18,7 @@ type StripItemId = NamedId<'modules.library.strip'>
 type FlagBuild = (flag: SetFlag, look: SetLook, context: SetContext) => LayerParts
 
 const SIDE = 3
+const CAR_LAMPS = 1
 const FEWEST_LAMPS = 5
 const RACE_FLAGS: readonly SetFlag[] = ['blue', 'yellow', 'safetycar', 'chequer', 'red']
 
@@ -95,6 +97,11 @@ const sideAids: SetPart = {
     )
 }
 
+const sideSpotter: SetPart = {
+  ...part('spotter', 'spotter', ['carOnLeft']),
+  build: (scheme, { lamps, shared }) => endsOfStrip(scheme, lamps, shared ? CAR_LAMPS : SIDE)
+}
+
 const onSides: FlagBuild = (flag, look, { lamps, shared }) =>
   shared ? sideFlagLook(flag, look, lamps, SIDE) : stripFlagLook(flag, look, lamps, 0)
 
@@ -126,19 +133,22 @@ export const STRIP_SETS: readonly LampSet[] = [
     [
       revsBetweenSides,
       sideAids,
+      sideSpotter,
       lowFuel,
       pitNow,
       limiter,
       flags(['green', 'white', ...RACE_FLAGS], onSides),
       idle('pitrigWave')
     ],
-    ['gear', 'brake', 'traction', 'yellow', 'blue', 'limiter', 'chequer', 'idle'],
+    [
+      'gear', 'brake', 'traction', 'carOnLeft', 'yellow', 'blue', 'limiter', 'chequer', 'idle'
+    ],
     SIDE * 2 + 1
   ),
   stripSet(
     'flagline',
-    [flags(SET_FLAGS), idle('comets')],
-    ['yellow', 'dyellow', 'blue', 'sectors', 'safetycar', 'red', 'chequer', 'idle']
+    [flags(COMMON_FLAGS), part('spotter', 'spotter', ['carOnLeft']), idle('rainbow')],
+    ['yellow', 'dyellow', 'blue', 'carOnLeft', 'sectors', 'safetycar', 'red', 'chequer', 'idle']
   ),
   stripSet(
     'formulaline',

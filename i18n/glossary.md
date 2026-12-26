@@ -99,6 +99,9 @@ introduces it.
 | fuel (in the car) / fuel margin / reserve laps | пальне / додаткове пальне / додаткові кола | paliwo / zapas paliwa / okrążenia zapasu | 연료 / 연료 여유분 / 여유 랩 | Kraftstoff / Kraftstoffreserve / Reserverunden | combustible / combustible extra / vueltas extra |
 | virtual energy | віртуальна енергія | energia wirtualna | 가상 에너지 | virtuelle Energie | energía virtual |
 | checkered flag / safety car | картатий прапор / машина безпеки | flaga w szachownicę / samochód bezpieczeństwa | 체커기 / 세이프티 카 | Zielflagge / Safety-Car | bandera a cuadros / coche de seguridad |
+| full course yellow / one lap to green | жовтий на всю трасу / коло до зеленого | żółta flaga na całym torze / jedno okrążenie do zielonej | 풀 코스 옐로 / 녹색기까지 한 랩 | Gelb auf der ganzen Strecke / noch eine Runde bis Grün | amarilla en toda la pista / una vuelta para la verde |
+| furled black flag / start lights | згорнутий чорний прапор / стартові вогні | zwinięta czarna flaga / światła startowe | 말아 든 흑색기 / 스타트 라이트 | eingerollte schwarze Flagge / Startampel | bandera negra enrollada / semáforo de salida |
+| car alongside | авто поруч | samochód obok | 옆 차량 | Auto daneben | auto al lado |
 | held (a value kept from the last reading) | утримане значення | wartość podtrzymana | 유지된 값 | gehaltener Wert | valor retenido |
 | empty (a field with no value) | порожнє | puste | 비어 있음 | leer | vacío |
 | front-left / front-right / rear-left / rear-right | переднє ліве / переднє праве / заднє ліве / заднє праве | lewe przednie / prawe przednie / lewe tylne / prawe tylne | 왼쪽 앞 / 오른쪽 앞 / 왼쪽 뒤 / 오른쪽 뒤 | vorne links / vorne rechts / hinten links / hinten rechts | delantera izquierda / delantera derecha / trasera izquierda / trasera derecha |

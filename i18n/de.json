@@ -1622,7 +1622,7 @@
         "flags": "Flaggen",
         "race": "Rennen",
         "tyres": "Reifen, Bremsen, Schäden",
-        "near": "Wetter und Licht",
+        "near": "Auto daneben, Wetter, Licht",
         "idle": "Wenn kein Spiel läuft"
       },
       "panel": {
@@ -1637,6 +1637,10 @@
         "sectorNumber": {
           "name": "Gelb nach Sektor: Nummer",
           "note": "Die Nummer des Sektors mit gelber Flagge, bei mehreren die des neuesten. ACC, LMU."
+        },
+        "startLights": {
+          "name": "Startampel",
+          "note": "Obere Reihe: bereit. Zwei Reihen: Achtung. Grün: los."
         },
         "gearFlash": {
           "name": "Gang mit Schaltblitz",
@@ -1758,6 +1762,14 @@
           "name": "Reifenschaden",
           "note": "Das platte Rad blinkt."
         },
+        "spotter": {
+          "name": "Auto daneben",
+          "note": "Ein rosa Rand auf der Seite des Autos. Er geht nicht aus, solange das Auto da ist."
+        },
+        "spotterCar": {
+          "name": "Auto daneben: Motiv",
+          "note": "Das eigene Auto in der Mitte, das andere daneben."
+        },
         "turns": {
           "name": "Blinker",
           "note": "Der Pfeil läuft in Abbiegerichtung."
@@ -1875,6 +1887,10 @@
         "flash": {
           "name": "Nur Schaltblitz",
           "note": "Dunkel bis zum Schaltmoment."
+        },
+        "startLights": {
+          "name": "Startampel",
+          "note": "Die Enden: bereit. Die ganze Leuchtenreihe: Achtung. Grün: los."
         },
         "throttle": {
           "name": "Gas",
@@ -2019,6 +2035,14 @@
         "puncture": {
           "name": "Reifenschaden",
           "note": "Die Zone des platten Rads blinkt."
+        },
+        "spotter": {
+          "name": "Auto daneben",
+          "note": "Ein rosa Ende auf der Seite des Autos. Es geht nicht aus, solange das Auto da ist."
+        },
+        "spotterRun": {
+          "name": "Auto daneben: Welle",
+          "note": "Das Licht läuft zum Auto hin."
         },
         "turns": {
           "name": "Blinker",
@@ -2199,6 +2223,22 @@
         "lastlap": {
           "name": "Letzte Runde",
           "meaning": "Danach kommt das Ziel."
+        },
+        "fullcourse": {
+          "name": "Gelb auf der ganzen Strecke",
+          "meaning": "Langsam fahren, Überholverbot."
+        },
+        "onetogreen": {
+          "name": "Noch eine Runde bis Grün",
+          "meaning": "Nach dieser Runde geht das Rennen weiter."
+        },
+        "furled": {
+          "name": "Schwarz, eingerollt",
+          "meaning": "Eine Warnung vor einer Strafe."
+        },
+        "disqualified": {
+          "name": "Disqualifikation",
+          "meaning": "Das eigene Rennen ist vorbei."
         }
       },
       "flagNotes": {
@@ -2209,11 +2249,11 @@
         "colorsSwap": "Die Hälften tauschen die Farben.",
         "cellsSwap": "Die Felder tauschen die Plätze.",
         "stripesSwap": "Die roten und gelben Streifen tauschen die Plätze.",
-        "lettersBarBlinks": "Die Buchstaben SC. Der Balken darunter blinkt.",
-        "lettersAndBar": "Die Buchstaben SC und ein gelber Balken.",
+        "lettersBarBlinks": "Die Buchstaben {letters}. Der Balken darunter blinkt.",
+        "lettersAndBar": "Die Buchstaben {letters} und ein gelber Balken.",
         "lettersBarFlashesTwice": "Die Buchstaben bleiben, der Balken blitzt zweimal auf.",
         "lettersBarBreathes": "Die Buchstaben bleiben, der Balken atmet.",
-        "lettersLampsInTurn": "Die Buchstaben SC. Die Lichter darunter wechseln sich ab.",
+        "lettersLampsInTurn": "Die Buchstaben {letters}. Die Lichter darunter wechseln sich ab.",
         "lettersBarCloses": "Die Buchstaben bleiben, der Balken schließt sich zur Mitte.",
         "lettersBarRuns": "Die Buchstaben bleiben, der Balken läuft.",
         "roofLights": "Bernsteinfarbene Lichter wechseln sich ab, wie auf dem Autodach.",
@@ -2403,7 +2443,8 @@
         "speedingUp": "Beschleunigen",
         "driving": "Fahren",
         "braking": "Bremsen",
-        "cornerExit": "Kurvenausgang"
+        "cornerExit": "Kurvenausgang",
+        "carOnLeft": "Auto links"
       },
       "window": {
         "open": "Ebene hinzufügen…",
@@ -5740,7 +5781,7 @@
       },
       "session.flag.black_white": {
         "title": "Schwarz-weiße Flagge",
-        "description": "Ob eine schwarz-weiße Verwarnungsflagge gezeigt wird; bisher sendet sie kein Spiel, das das Plugin ausliest (iRacing nicht geprüft)."
+        "description": "Ob eine schwarz-weiße Verwarnungsflagge gezeigt wird (AC EVO, AMS2, RaceRoom; nicht geprüft)."
       },
       "session.flag.black_orange": {
         "title": "Schwarz-orange Flagge",
@@ -5760,23 +5801,55 @@
       },
       "session.flag.debris": {
         "title": "Trümmerflagge",
-        "description": "Ob die Trümmerflagge gezeigt wird (iRacing)."
+        "description": "Ob die Trümmerflagge gezeigt wird (iRacing; AC EVO nicht geprüft)."
       },
       "session.flag.slow_car": {
         "title": "Langsames Auto voraus",
-        "description": "Ob die weiße Flagge vor einem langsamen Auto voraus warnt (ACC)."
+        "description": "Ob die weiße Flagge vor einem langsamen Auto voraus warnt (ACC; AMS2 nicht geprüft)."
       },
       "session.flag.final_lap": {
         "title": "Flagge für die letzte Runde",
-        "description": "Ob die weiße Flagge die letzte Runde anzeigt (ACC)."
+        "description": "Ob die weiße Flagge die letzte Runde anzeigt (ACC; AMS2 nicht geprüft)."
       },
       "session.flag.double_yellow": {
         "title": "Doppelte gelbe Flagge",
-        "description": "Ob die gelbe Flagge doppelt gezeigt wird; ACC sendet das nicht."
+        "description": "Ob die gelbe Flagge doppelt gezeigt wird (AMS2, nicht geprüft); ACC sendet das nicht."
       },
       "session.flag.sector_yellow": {
         "title": "Gelbe Flagge in einem beliebigen Sektor",
         "description": "Ob in irgendeinem Sektor eine gelbe Flagge gezeigt wird (ACC, LMU)."
+      },
+      "session.flag.full_course_yellow": {
+        "title": "Gelb auf der ganzen Strecke",
+        "description": "Ob auf der ganzen Strecke Gelb gilt (iRacing, LMU, AMS2; nicht geprüft)."
+      },
+      "session.flag.one_to_green": {
+        "title": "Noch eine Runde bis Grün",
+        "description": "Ob Gelb nach dieser Runde endet (iRacing, LMU, AMS2; nicht geprüft)."
+      },
+      "session.flag.furled_black": {
+        "title": "Eingerollte schwarze Flagge",
+        "description": "Ob die eingerollte schwarze Flagge vor einer Strafe warnt (iRacing, nicht geprüft)."
+      },
+      "session.flag.disqualified": {
+        "title": "Disqualifikation",
+        "description": "Ob der Spieler disqualifiziert ist (ACC, iRacing, LMU, AMS2; nicht geprüft)."
+      },
+      "session.spotter.left": {
+        "title": "Auto links",
+        "description": "Ob links daneben ein Auto fährt."
+      },
+      "session.spotter.right": {
+        "title": "Auto rechts",
+        "description": "Ob rechts daneben ein Auto fährt."
+      },
+      "session.spotter.either": {
+        "title": "Auto daneben",
+        "description": "Ob auf einer der beiden Seiten ein Auto daneben fährt."
+      },
+      "session.start_lights": {
+        "title": "Startampel",
+        "description": "Die Startampel: 0 aus, 1 bereit, 2 Achtung, 3 los für fünf Sekunden (iRacing, RaceRoom; nicht geprüft)."
       },
       "session.local_yellow": {
         "title": "Lokales Gelb",
@@ -5984,7 +6057,11 @@
       },
       "session.flag.bits": {
         "title": "Alle Flaggen als Bits",
-        "description": "Die gerade gezeigten Flaggen als eine Zahl, ein Bit pro Flagge: 1 grün, 2 gelb, 3 blau, 4 weiß, 5 rot, 6 schwarz, 7 Zielflagge, 8 schwarz-weiß, 9 schwarz-orange, 10 bis 12 Gelb in Sektor 1 bis 3, 13 Trümmer, 14 langsames Auto, 15 letzte Runde, 16 doppelt Gelb, 17 Gelb in einem beliebigen Sektor (ADR 0049)."
+        "description": "Die gerade gezeigten Flaggen als eine Zahl, ein Bit pro Flagge: 1 grün, 2 gelb, 3 blau, 4 weiß, 5 rot, 6 schwarz, 7 Zielflagge, 8 schwarz-weiß, 9 schwarz-orange, 10 bis 12 Gelb in Sektor 1 bis 3, 13 Trümmer, 14 langsames Auto, 15 letzte Runde, 16 doppelt Gelb, 17 Gelb in einem beliebigen Sektor, 18 Gelb auf der ganzen Strecke, 19 noch eine Runde bis Grün, 20 eingerollte schwarze, 21 Disqualifikation (ADR 0049)."
+      },
+      "session.spotter.bits": {
+        "title": "Autos daneben als Bits",
+        "description": "Die Autos daneben als eine Zahl, ein Bit pro Fall: 1 ein Auto links, 2 ein Auto rechts, 3 ein Auto auf einer der beiden Seiten."
       },
       "session.standings.leader_row": {
         "title": "Gesamtführender: ganze Zeile",

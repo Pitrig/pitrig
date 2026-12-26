@@ -77,6 +77,10 @@ namespace Pitrig.SimHub
                     return state.Hits.Shown(state.Now);
                 case FieldComputation.FlagBits:
                     return FlagBits.Value(state);
+                case FieldComputation.CarsAlongside:
+                    return CarsAlongside.Bits(state);
+                case FieldComputation.StartLights:
+                    return state.Status == null ? null : state.Lights.Code;
                 case FieldComputation.TrackCondition:
                     return ConditionComputations.TrackCondition(state);
                 case FieldComputation.TrackConditionLevel:
@@ -235,6 +239,11 @@ namespace Pitrig.SimHub
             {
                 return null;
             }
+        }
+
+        public static bool? Switch(object value)
+        {
+            return value == null ? (bool?)null : Number(value) is double number && Math.Abs(number) > 0;
         }
 
         public static double? Positive(double? value)

@@ -9,6 +9,7 @@ import {
   sway,
   swing
 } from '../demo-values'
+import { CAR_ON_LEFT } from '../../combined-fields'
 import type { SetFlag } from '../flag-looks'
 import { FLAG_BINDINGS } from '../flag-signs'
 import { flagName } from '../flag-texts'
@@ -35,6 +36,7 @@ export type SceneId =
   | 'rain'
   | 'delta'
   | 'badlap'
+  | 'carOnLeft'
   | 'idle'
 
 export interface Scene {
@@ -167,6 +169,7 @@ export const SCENES: Readonly<Record<SceneId, Scene>> = {
     'session.lap.delta_best': 300,
     'session.lap.valid': at > 0.3 ? 0 : 1
   })),
+  carOnLeft: shows(t('modules.library.scenes.carOnLeft'), 4, CAR_ON_LEFT),
   idle: {
     name: t('modules.library.groups.idle'),
     seconds: 5,
@@ -186,6 +189,10 @@ export const SCENES: Readonly<Record<SceneId, Scene>> = {
   debris: flagScene('debris'),
   safetycar: flagScene('safetycar'),
   lastlap: flagScene('lastlap'),
+  fullcourse: flagScene('fullcourse'),
+  onetogreen: flagScene('onetogreen'),
+  furled: flagScene('furled'),
+  disqualified: flagScene('disqualified'),
   sectors: scene(flagName('sectors'), FLAG_SECONDS, (at) => ({
     'session.flag.sector_yellow': during(at, 0.2, 3.7),
     'session.flag.sector_2_yellow': during(at, 0.2, 3.7)

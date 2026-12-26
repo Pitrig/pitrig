@@ -10,7 +10,7 @@ export interface Box {
 
 const CLEAR_DIGIT = 'f'
 const NAME_LENGTH = 13
-const PIECE = /^(.+?) [1-4]( \d+)?$/
+const PIECE = /^(.+) \d\/\d( \d+)?$/
 
 export function areCutFromOne(one = '', two = ''): boolean {
   const name = PIECE.exec(one)?.[1]
@@ -21,7 +21,7 @@ export function doubledPicture(
   sprite: LedSpriteConfiguration,
   area: Box,
   shown: Box,
-  piece: number
+  mark: string
 ): LedSpriteConfiguration {
   const { width, height, frames } = spriteGeometry(sprite)
   const drawn = pixelsOf(sprite)
@@ -43,10 +43,9 @@ export function doubledPicture(
       }
     }
   }
-  const name = (sprite.id ?? 'picture').slice(0, NAME_LENGTH)
   return {
     ...sprite,
-    id: piece > 0 ? `${name} ${piece}` : name,
+    id: (sprite.id ?? 'picture').slice(0, NAME_LENGTH) + mark,
     width: shown.width * 2,
     height: shown.height * 2,
     frame_count: frames,

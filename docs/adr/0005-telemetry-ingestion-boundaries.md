@@ -28,7 +28,7 @@ Transport -> Protocol -> TelemetryProvider -> TelemetryState
 The checked-in `telemetry/telemetry_catalog.json` manifest is the source of
 truth for field names, value types and wire ids. The plugin's field table, the
 configurator's data, the documentation and the firmware's ten system fields are
-generated from it and must agree with it. The catalog contains 334 fields and
+generated from it and must agree with it. The catalog contains 336 fields and
 allows at most 350. Generic SimHub property mappings live in the separate
 source-specific `telemetry/simhub_generic_mappings.json` manifest.
 

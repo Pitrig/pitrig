@@ -66,6 +66,8 @@ namespace Pitrig.SimHub
 
         public Penalties Penalties { get; } = new Penalties();
 
+        public StartLights Lights { get; } = new StartLights();
+
         public PitStopTimer PitStops { get; } = new PitStopTimer();
 
         public StintTracker Stint { get; } = new StintTracker();
@@ -106,6 +108,7 @@ namespace Pitrig.SimHub
             {
                 Stint.Suspend();
                 PitStops.Suspend();
+                Lights.Reset();
                 return;
             }
             Maps.Update(this);
@@ -126,6 +129,7 @@ namespace Pitrig.SimHub
                 Averages.Reset();
                 Energy.Reset();
                 Hits.Reset(now);
+                Lights.Reset();
                 PitStops.Reset();
                 Stint.Reset(Status.CompletedLaps);
                 Result.Reset();
@@ -142,6 +146,7 @@ namespace Pitrig.SimHub
             SectorBests.Update(this);
             Hits.Update(this);
             Penalties.Update(this);
+            Lights.Update(this);
             var inPit = Status.IsInPitLane > 0 || Status.IsInPit > 0;
             Laps.TrackCleanLap(Status, inPit, Validity.LastLapInvalid);
             PitStops.Update(Status.IsInPitLane > 0, paused, now);

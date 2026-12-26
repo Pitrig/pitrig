@@ -21,6 +21,10 @@ function integerCode(value: TelemetryValue): number | undefined {
   return undefined
 }
 
+export function labelCodes(field: string): number[] {
+  return Object.keys(TELEMETRY_LABEL_SETS[LABELS_OF_FIELD.get(field) ?? ''] ?? {}).map(Number)
+}
+
 export function labelText(
   sets: readonly FieldLabelSet[] | undefined,
   binding: string | undefined,

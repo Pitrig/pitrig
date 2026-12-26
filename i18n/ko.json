@@ -1608,7 +1608,7 @@
         "flags": "깃발",
         "race": "레이스",
         "tyres": "타이어, 브레이크, 손상",
-        "near": "날씨와 라이트",
+        "near": "옆 차량, 날씨, 라이트",
         "idle": "게임을 하지 않을 때"
       },
       "panel": {
@@ -1623,6 +1623,10 @@
         "sectorNumber": {
           "name": "섹터별 황색기: 번호",
           "note": "황색기가 나온 섹터의 번호입니다. 여러 섹터이면 가장 최근 섹터를 표시합니다. ACC, LMU."
+        },
+        "startLights": {
+          "name": "스타트 라이트",
+          "note": "윗줄은 준비, 두 줄은 대기, 녹색은 출발입니다."
         },
         "gearFlash": {
           "name": "번쩍이는 기어",
@@ -1744,6 +1748,14 @@
           "name": "펑크",
           "note": "펑크 난 바퀴가 깜박입니다."
         },
+        "spotter": {
+          "name": "옆 차량",
+          "note": "차량이 있는 쪽 가장자리가 분홍색입니다. 차량이 있는 동안 꺼지지 않습니다."
+        },
+        "spotterCar": {
+          "name": "옆 차량: 그림",
+          "note": "가운데가 내 차량이고 옆이 상대 차량입니다."
+        },
         "turns": {
           "name": "방향지시등",
           "note": "화살표가 도는 방향으로 흘러갑니다."
@@ -1861,6 +1873,10 @@
         "flash": {
           "name": "번쩍임만",
           "note": "변속할 순간까지 꺼져 있습니다."
+        },
+        "startLights": {
+          "name": "스타트 라이트",
+          "note": "양 끝은 준비, 스트립 전체는 대기, 녹색은 출발입니다."
         },
         "throttle": {
           "name": "스로틀",
@@ -2005,6 +2021,14 @@
         "puncture": {
           "name": "펑크",
           "note": "펑크 난 바퀴의 구역이 깜박입니다."
+        },
+        "spotter": {
+          "name": "옆 차량",
+          "note": "차량이 있는 쪽 끝이 분홍색입니다. 차량이 있는 동안 꺼지지 않습니다."
+        },
+        "spotterRun": {
+          "name": "옆 차량: 물결",
+          "note": "빛이 차량 쪽으로 흘러갑니다."
         },
         "turns": {
           "name": "방향지시등",
@@ -2185,6 +2209,22 @@
         "lastlap": {
           "name": "최종 랩",
           "meaning": "이번 랩이 끝나면 피니시입니다."
+        },
+        "fullcourse": {
+          "name": "풀 코스 옐로",
+          "meaning": "서행하고 추월하지 마십시오."
+        },
+        "onetogreen": {
+          "name": "녹색기까지 한 랩",
+          "meaning": "이번 랩이 끝나면 레이스가 이어집니다."
+        },
+        "furled": {
+          "name": "말아 든 흑색기",
+          "meaning": "페널티 전의 경고입니다."
+        },
+        "disqualified": {
+          "name": "실격",
+          "meaning": "레이스에서 제외되었습니다."
         }
       },
       "flagNotes": {
@@ -2195,11 +2235,11 @@
         "colorsSwap": "양쪽 절반이 색을 맞바꿉니다.",
         "cellsSwap": "체크무늬 칸이 자리를 바꿉니다.",
         "stripesSwap": "빨간색과 노란색 줄무늬가 자리를 바꿉니다.",
-        "lettersBarBlinks": "글자 SC입니다. 아래의 바가 깜박입니다.",
-        "lettersAndBar": "글자 SC와 노란색 바입니다.",
+        "lettersBarBlinks": "글자 {letters}입니다. 아래의 바가 깜박입니다.",
+        "lettersAndBar": "글자 {letters}와 노란색 바입니다.",
         "lettersBarFlashesTwice": "글자는 그대로 있고 바가 두 번 번쩍입니다.",
         "lettersBarBreathes": "글자는 그대로 있고 바가 숨 쉬듯 빛납니다.",
-        "lettersLampsInTurn": "글자 SC입니다. 아래의 불빛이 번갈아 켜집니다.",
+        "lettersLampsInTurn": "글자 {letters}입니다. 아래의 불빛이 번갈아 켜집니다.",
         "lettersBarCloses": "글자는 그대로 있고 바가 가운데로 모입니다.",
         "lettersBarRuns": "글자는 그대로 있고 바가 흘러갑니다.",
         "roofLights": "차량 지붕의 경광등처럼 호박색 불빛이 번갈아 켜집니다.",
@@ -2389,7 +2429,8 @@
         "speedingUp": "가속",
         "driving": "주행",
         "braking": "제동",
-        "cornerExit": "코너 탈출"
+        "cornerExit": "코너 탈출",
+        "carOnLeft": "왼쪽 차량"
       },
       "window": {
         "open": "레이어 추가…",
@@ -5702,7 +5743,7 @@
       },
       "session.flag.black_white": {
         "title": "흑백 깃발",
-        "description": "흑백 경고 깃발가 나와 있는지 여부. 플러그인이 읽는 게임 중 이 깃발을 보내는 게임은 아직 없습니다(iRacing은 확인하지 않음)."
+        "description": "흑백 경고 깃발이 나와 있는지 여부(AC EVO, AMS2, RaceRoom. 확인하지 않음)."
       },
       "session.flag.black_orange": {
         "title": "검정·주황 깃발",
@@ -5722,23 +5763,55 @@
       },
       "session.flag.debris": {
         "title": "잔해물 깃발",
-        "description": "잔해물 깃발이 나와 있는지 여부(iRacing)."
+        "description": "잔해물 깃발이 나와 있는지 여부(iRacing. AC EVO는 확인하지 않음)."
       },
       "session.flag.slow_car": {
         "title": "앞에 느린 차량",
-        "description": "백색기가 앞의 느린 차량을 경고하는지 여부(ACC)."
+        "description": "백색기가 앞의 느린 차량을 경고하는지 여부(ACC. AMS2는 확인하지 않음)."
       },
       "session.flag.final_lap": {
         "title": "최종 랩 깃발",
-        "description": "백색기가 최종 랩을 알리는지 여부(ACC)."
+        "description": "백색기가 최종 랩을 알리는지 여부(ACC. AMS2는 확인하지 않음)."
       },
       "session.flag.double_yellow": {
         "title": "이중 황색기",
-        "description": "황색기가 이중 황색기인지 여부. ACC는 보내지 않습니다."
+        "description": "황색기가 이중 황색기인지 여부(AMS2. 확인하지 않음). ACC는 보내지 않습니다."
       },
       "session.flag.sector_yellow": {
         "title": "섹터 황색기(하나 이상)",
         "description": "어느 섹터에든 황색기가 나와 있는지 여부(ACC, LMU)."
+      },
+      "session.flag.full_course_yellow": {
+        "title": "풀 코스 옐로",
+        "description": "트랙 전체에 황색기가 적용 중인지 여부(iRacing, LMU, AMS2. 확인하지 않음)."
+      },
+      "session.flag.one_to_green": {
+        "title": "녹색기까지 한 랩",
+        "description": "이번 랩이 끝나면 황색기가 해제되는지 여부(iRacing, LMU, AMS2. 확인하지 않음)."
+      },
+      "session.flag.furled_black": {
+        "title": "말아 든 흑색기",
+        "description": "말아 든 흑색기가 페널티를 경고하는지 여부(iRacing. 확인하지 않음)."
+      },
+      "session.flag.disqualified": {
+        "title": "실격",
+        "description": "플레이어가 실격되었는지 여부(ACC, iRacing, LMU, AMS2. 확인하지 않음)."
+      },
+      "session.spotter.left": {
+        "title": "왼쪽 차량",
+        "description": "바로 왼쪽 옆에 차량이 있는지 여부."
+      },
+      "session.spotter.right": {
+        "title": "오른쪽 차량",
+        "description": "바로 오른쪽 옆에 차량이 있는지 여부."
+      },
+      "session.spotter.either": {
+        "title": "옆 차량",
+        "description": "어느 쪽이든 바로 옆에 차량이 있는지 여부."
+      },
+      "session.start_lights": {
+        "title": "스타트 라이트",
+        "description": "스타트 라이트: 0 꺼짐, 1 준비, 2 대기, 3 출발, 5초 동안(iRacing, RaceRoom. 확인하지 않음)."
       },
       "session.local_yellow": {
         "title": "로컬 황색기",
@@ -5946,7 +6019,11 @@
       },
       "session.flag.bits": {
         "title": "모든 깃발의 비트 값",
-        "description": "지금 나와 있는 깃발을 깃발마다 비트 하나씩 써서 나타낸 숫자 하나: 1 녹색기, 2 황색기, 3 청색기, 4 백색기, 5 적색기, 6 흑색기, 7 체커기, 8 흑백 깃발, 9 검정·주황 깃발, 10~12 섹터 1~3의 황색기, 13 잔해물, 14 느린 차량, 15 최종 랩, 16 이중 황색기, 17 섹터 황색기(하나 이상)(ADR 0049)."
+        "description": "지금 나와 있는 깃발을 깃발마다 비트 하나씩 써서 나타낸 숫자 하나: 1 녹색기, 2 황색기, 3 청색기, 4 백색기, 5 적색기, 6 흑색기, 7 체커기, 8 흑백 깃발, 9 검정·주황 깃발, 10~12 섹터 1~3의 황색기, 13 잔해물, 14 느린 차량, 15 최종 랩, 16 이중 황색기, 17 섹터 황색기(하나 이상), 18 풀 코스 옐로, 19 녹색기까지 한 랩, 20 말아 든 흑색기, 21 실격(ADR 0049)."
+      },
+      "session.spotter.bits": {
+        "title": "옆 차량의 비트 값",
+        "description": "옆에 있는 차량을 경우마다 비트 하나씩 써서 나타낸 숫자 하나: 1 왼쪽 차량, 2 오른쪽 차량, 3 어느 쪽이든 차량."
       },
       "session.standings.leader_row": {
         "title": "전체 순위 선두: 전체 행",

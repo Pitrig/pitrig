@@ -1636,7 +1636,7 @@
         "flags": "Banderas",
         "race": "Carrera",
         "tyres": "Neumáticos, frenos, daños",
-        "near": "Clima y luces",
+        "near": "Auto al lado, clima, luces",
         "idle": "Sin juego en marcha"
       },
       "panel": {
@@ -1651,6 +1651,10 @@
         "sectorNumber": {
           "name": "Amarilla por sector: número",
           "note": "El número del sector con bandera amarilla. Si hay varios, el más reciente. ACC, LMU."
+        },
+        "startLights": {
+          "name": "Semáforo de salida",
+          "note": "Fila de arriba: preparados. Dos filas: listos. Verde: salida."
         },
         "gearFlash": {
           "name": "Marcha con destello",
@@ -1772,6 +1776,14 @@
           "name": "Pinchazo",
           "note": "Parpadea la rueda pinchada."
         },
+        "spotter": {
+          "name": "Auto al lado",
+          "note": "Un borde rosa en el lado del auto. No se apaga mientras el auto está ahí."
+        },
+        "spotterCar": {
+          "name": "Auto al lado: dibujo",
+          "note": "Tu auto en el centro, el otro al lado."
+        },
         "turns": {
           "name": "Luces de giro",
           "note": "La flecha corre hacia el lado del giro."
@@ -1889,6 +1901,10 @@
         "flash": {
           "name": "Solo destello",
           "note": "Sin luz hasta el momento de cambiar."
+        },
+        "startLights": {
+          "name": "Semáforo de salida",
+          "note": "Los extremos: preparados. Toda la fila de luces: listos. Verde: salida."
         },
         "throttle": {
           "name": "Acelerador",
@@ -2033,6 +2049,14 @@
         "puncture": {
           "name": "Pinchazo",
           "note": "Parpadea la zona de la rueda pinchada."
+        },
+        "spotter": {
+          "name": "Auto al lado",
+          "note": "Un extremo rosa en el lado del auto. No se apaga mientras el auto está ahí."
+        },
+        "spotterRun": {
+          "name": "Auto al lado: onda",
+          "note": "La luz corre hacia el auto."
         },
         "turns": {
           "name": "Luces de giro",
@@ -2213,6 +2237,22 @@
         "lastlap": {
           "name": "Última vuelta",
           "meaning": "Después viene la meta."
+        },
+        "fullcourse": {
+          "name": "Amarilla en toda la pista",
+          "meaning": "Reduce la velocidad, prohibido adelantar."
+        },
+        "onetogreen": {
+          "name": "Una vuelta para la verde",
+          "meaning": "Tras esta vuelta, la carrera continúa."
+        },
+        "furled": {
+          "name": "Negra enrollada",
+          "meaning": "Un aviso antes de una penalización."
+        },
+        "disqualified": {
+          "name": "Descalificación",
+          "meaning": "Tu carrera ha terminado."
         }
       },
       "flagNotes": {
@@ -2223,11 +2263,11 @@
         "colorsSwap": "Las mitades alternan sus colores.",
         "cellsSwap": "Los cuadros se alternan.",
         "stripesSwap": "Las franjas rojas y amarillas se alternan.",
-        "lettersBarBlinks": "Las letras SC. La barra de abajo parpadea.",
-        "lettersAndBar": "Las letras SC y una barra amarilla.",
+        "lettersBarBlinks": "Las letras {letters}. La barra de abajo parpadea.",
+        "lettersAndBar": "Las letras {letters} y una barra amarilla.",
         "lettersBarFlashesTwice": "Las letras quedan fijas, la barra destella dos veces.",
         "lettersBarBreathes": "Las letras quedan fijas, la barra respira.",
-        "lettersLampsInTurn": "Las letras SC. Las luces de abajo se alternan.",
+        "lettersLampsInTurn": "Las letras {letters}. Las luces de abajo se alternan.",
         "lettersBarCloses": "Las letras quedan fijas, la barra se cierra hacia el centro.",
         "lettersBarRuns": "Las letras quedan fijas, la barra corre.",
         "roofLights": "Luces ámbar que se alternan, como en el techo del auto.",
@@ -2417,7 +2457,8 @@
         "speedingUp": "Acelerando",
         "driving": "Rodando",
         "braking": "Frenando",
-        "cornerExit": "Salida de curva"
+        "cornerExit": "Salida de curva",
+        "carOnLeft": "Auto a la izquierda"
       },
       "window": {
         "open": "Añadir capa…",
@@ -5778,7 +5819,7 @@
       },
       "session.flag.black_white": {
         "title": "Bandera blanca y negra",
-        "description": "Indica si hay una bandera blanca y negra de advertencia activa; ninguno de los juegos compatibles con el plugin la envía todavía (iRacing sin comprobar)."
+        "description": "Indica si hay una bandera blanca y negra de advertencia activa (AC EVO, AMS2, RaceRoom; sin comprobar)."
       },
       "session.flag.black_orange": {
         "title": "Bandera negra y naranja",
@@ -5798,23 +5839,55 @@
       },
       "session.flag.debris": {
         "title": "Bandera de restos en pista",
-        "description": "Indica si se muestra la bandera de restos en pista (iRacing)."
+        "description": "Indica si se muestra la bandera de restos en pista (iRacing; AC EVO sin comprobar)."
       },
       "session.flag.slow_car": {
         "title": "Auto lento delante",
-        "description": "Indica si la bandera blanca avisa de un auto lento delante (ACC)."
+        "description": "Indica si la bandera blanca avisa de un auto lento delante (ACC; AMS2 sin comprobar)."
       },
       "session.flag.final_lap": {
         "title": "Bandera de última vuelta",
-        "description": "Indica si la bandera blanca señala la última vuelta (ACC)."
+        "description": "Indica si la bandera blanca señala la última vuelta (ACC; AMS2 sin comprobar)."
       },
       "session.flag.double_yellow": {
         "title": "Doble bandera amarilla",
-        "description": "Indica si la bandera amarilla es doble; ACC no la envía."
+        "description": "Indica si la bandera amarilla es doble (AMS2, sin comprobar); ACC no la envía."
       },
       "session.flag.sector_yellow": {
         "title": "Bandera amarilla en algún sector",
         "description": "Indica si hay una bandera amarilla en algún sector (ACC, LMU)."
+      },
+      "session.flag.full_course_yellow": {
+        "title": "Amarilla en toda la pista",
+        "description": "Indica si hay amarilla en toda la pista (iRacing, LMU, AMS2; sin comprobar)."
+      },
+      "session.flag.one_to_green": {
+        "title": "Una vuelta para la verde",
+        "description": "Indica si la amarilla termina después de esta vuelta (iRacing, LMU, AMS2; sin comprobar)."
+      },
+      "session.flag.furled_black": {
+        "title": "Bandera negra enrollada",
+        "description": "Indica si la bandera negra enrollada avisa de una penalización (iRacing, sin comprobar)."
+      },
+      "session.flag.disqualified": {
+        "title": "Descalificación",
+        "description": "Indica si se ha descalificado al jugador (ACC, iRacing, LMU, AMS2; sin comprobar)."
+      },
+      "session.spotter.left": {
+        "title": "Auto a la izquierda",
+        "description": "Indica si hay un auto al lado, a la izquierda."
+      },
+      "session.spotter.right": {
+        "title": "Auto a la derecha",
+        "description": "Indica si hay un auto al lado, a la derecha."
+      },
+      "session.spotter.either": {
+        "title": "Auto al lado",
+        "description": "Indica si hay un auto al lado, en cualquiera de los dos lados."
+      },
+      "session.start_lights": {
+        "title": "Semáforo de salida",
+        "description": "El semáforo de salida: 0 apagado, 1 preparados, 2 listos, 3 salida durante cinco segundos (iRacing, RaceRoom; sin comprobar)."
       },
       "session.local_yellow": {
         "title": "Amarilla local",
@@ -6022,7 +6095,11 @@
       },
       "session.flag.bits": {
         "title": "Todas las banderas como bits",
-        "description": "Las banderas que se muestran ahora como un solo número, con un bit cada una: 1 verde, 2 amarilla, 3 azul, 4 blanca, 5 roja, 6 negra, 7 a cuadros, 8 blanca y negra, 9 negra y naranja, 10 a 12 una amarilla en los sectores 1 a 3, 13 restos en pista, 14 auto lento, 15 última vuelta, 16 doble amarilla, 17 una amarilla en algún sector (ADR 0049)."
+        "description": "Las banderas que se muestran ahora como un solo número, con un bit cada una: 1 verde, 2 amarilla, 3 azul, 4 blanca, 5 roja, 6 negra, 7 a cuadros, 8 blanca y negra, 9 negra y naranja, 10 a 12 una amarilla en los sectores 1 a 3, 13 restos en pista, 14 auto lento, 15 última vuelta, 16 doble amarilla, 17 una amarilla en algún sector, 18 amarilla en toda la pista, 19 una vuelta para la verde, 20 negra enrollada, 21 descalificación (ADR 0049)."
+      },
+      "session.spotter.bits": {
+        "title": "Autos al lado como bits",
+        "description": "Los autos al lado como un solo número, con un bit cada caso: 1 un auto a la izquierda, 2 un auto a la derecha, 3 un auto en cualquiera de los dos lados."
       },
       "session.standings.leader_row": {
         "title": "Líder general: fila completa",

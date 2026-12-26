@@ -1,6 +1,8 @@
+import { PANEL_SPOTTERS } from '../cars-alongside'
 import { PANEL_FLAG_ITEMS } from '../flag-items'
 import type { ItemGroup, PanelItem } from '../library-item'
 import { BAR_ITEMS } from '../rev-bar/bar-items'
+import { PANEL_START_LIGHTS } from '../start-lights'
 import { AID_ITEMS } from './aid-items'
 import { GEAR_ITEMS, PEDAL_ITEMS } from './gear-items'
 import { IDLE_ITEMS } from './idle-items'
@@ -28,11 +30,13 @@ export const PANEL_ITEMS: readonly PanelItem[] = [
   ...PEDAL_ITEMS,
   ...BAR_ITEMS,
   ...PANEL_FLAG_ITEMS,
+  PANEL_START_LIGHTS,
   ...SECTOR_ITEMS,
   ...AID_ITEMS,
   ...PIT_ITEMS,
   ...RACE_ITEMS,
   ...TYRE_ITEMS,
+  ...PANEL_SPOTTERS,
   ...NEAR_ITEMS,
   ...IDLE_ITEMS
 ]

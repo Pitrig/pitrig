@@ -144,8 +144,8 @@ function doubledLayer(effect: LedEffect, { sprites }: LayerParts, panel: PanelSi
     ...pieces.flatMap((piece, index): LayerParts[] => {
       const lit = chosen.map((held, lamp) => held && within(piece, lamp))
       if (!lit.some(Boolean)) return []
-      const number = pieces.length > 1 ? index + 1 : 0
-      const picture = doubledPicture(sprite, boxAround(chosen), boxAround(lit), number)
+      const mark = pieces.length > 1 ? ` ${index + 1}/${pieces.length}` : ''
+      const picture = doubledPicture(sprite, boxAround(chosen), boxAround(lit), mark)
       const layer = withArea(effect, areaIn(lit, panel, place))
       return [{ effects: [{ ...layer, sprite: picture.id ?? '' }], sprites: [picture] }]
     })

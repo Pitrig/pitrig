@@ -28,8 +28,9 @@ export interface SetCost {
 }
 
 const SELDOM_SHOWN: readonly SetFlag[] = [
-  'black', 'blackwhite', 'debris', 'lastlap', 'meatball', 'sectors', 'white',
-  'green', 'dyellow', 'safetycar', 'chequer', 'red', 'blue', 'yellow'
+  'disqualified', 'furled', 'onetogreen', 'black', 'blackwhite', 'debris',
+  'lastlap', 'meatball', 'sectors', 'white', 'green', 'dyellow', 'fullcourse',
+  'safetycar', 'chequer', 'red', 'blue', 'yellow'
 ]
 
 function eachFlag<Value>(value: (flag: SetFlag) => Value): Record<SetFlag, Value> {

@@ -10,17 +10,17 @@ import {
 } from './flag-looks'
 import {
   blinkingBlackFrame,
+  boardBanner,
+  breathes,
   breathingDebris,
-  breathingLastLap,
   breathingMeatball,
-  breathingWarning,
-  safetyCarBanner,
+  breathingSign,
   stopSign,
   wavingChequer,
   wavingCloth
 } from './flag-panel-art'
 import { panelFlagLook } from './flag-panel-looks'
-import { FLAG_BINDINGS, isPlain, type FlagId } from './flag-signs'
+import { FLAG_BINDINGS, isBoard, isPlain, type FlagId } from './flag-signs'
 import { stripFlagLook } from './flag-strip-looks'
 import { flagName, flagNote } from './flag-texts'
 import type { LibraryItem, PanelItem, StripItem } from './library-item'
@@ -60,12 +60,11 @@ function drawnPanelFlag(flag: FlagId, look: SetLook): LayerParts | undefined {
     return flag !== 'sectors' && isPlain(flag) ? wavingCloth(flag) : undefined
   }
   if (look === 'pulse') {
-    if (flag === 'blackwhite') return breathingWarning()
     if (flag === 'meatball') return breathingMeatball()
     if (flag === 'debris') return breathingDebris()
-    return flag === 'lastlap' ? breathingLastLap() : undefined
+    return breathes(flag) ? breathingSign(flag) : undefined
   }
-  if (look === 'halves' && flag === 'safetycar') return safetyCarBanner()
+  if (look === 'halves' && isBoard(flag)) return boardBanner(flag)
   if (look === 'classic' && flag === 'black') return blinkingBlackFrame()
   const basic = look === 'classic' || look === 'steady'
   return basic && flag !== 'sectors' ? panelFlag(flag, look) : undefined

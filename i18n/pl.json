@@ -1650,7 +1650,7 @@
         "flags": "Flagi",
         "race": "Wyścig",
         "tyres": "Opony, hamulce, szkody",
-        "near": "Pogoda i światła",
+        "near": "Samochód obok, pogoda, światła",
         "idle": "Gdy gra jest wyłączona"
       },
       "panel": {
@@ -1665,6 +1665,10 @@
         "sectorNumber": {
           "name": "Żółta flaga wg sektorów: numer",
           "note": "Numer sektora z żółtą flagą. Przy kilku sektorach widać najnowszy. ACC, LMU."
+        },
+        "startLights": {
+          "name": "Światła startowe",
+          "note": "Górny rząd: gotowość. Dwa rzędy: uwaga. Zielone: start."
         },
         "gearFlash": {
           "name": "Bieg z błyskiem",
@@ -1786,6 +1790,14 @@
           "name": "Przebita opona",
           "note": "Miga koło bez powietrza."
         },
+        "spotter": {
+          "name": "Samochód obok",
+          "note": "Różowa krawędź po stronie samochodu. Nie gaśnie, dopóki samochód tam jest."
+        },
+        "spotterCar": {
+          "name": "Samochód obok: obrazek",
+          "note": "Twój samochód pośrodku, drugi z boku."
+        },
         "turns": {
           "name": "Kierunkowskazy",
           "note": "Strzałka biegnie w stronę skrętu."
@@ -1903,6 +1915,10 @@
         "flash": {
           "name": "Tylko błysk",
           "note": "Ciemno aż do momentu zmiany biegu."
+        },
+        "startLights": {
+          "name": "Światła startowe",
+          "note": "Końce: gotowość. Cały rząd lampek: uwaga. Zielone: start."
         },
         "throttle": {
           "name": "Gaz",
@@ -2047,6 +2063,14 @@
         "puncture": {
           "name": "Przebita opona",
           "note": "Miga strefa koła bez powietrza."
+        },
+        "spotter": {
+          "name": "Samochód obok",
+          "note": "Różowy koniec po stronie samochodu. Nie gaśnie, dopóki samochód tam jest."
+        },
+        "spotterRun": {
+          "name": "Samochód obok: fala",
+          "note": "Światło biegnie w stronę samochodu."
         },
         "turns": {
           "name": "Kierunkowskazy",
@@ -2227,6 +2251,22 @@
         "lastlap": {
           "name": "Ostatnie okrążenie",
           "meaning": "Potem już meta."
+        },
+        "fullcourse": {
+          "name": "Żółta na całym torze",
+          "meaning": "Jedź wolno, zakaz wyprzedzania."
+        },
+        "onetogreen": {
+          "name": "Jedno okrążenie do zielonej",
+          "meaning": "Po tym okrążeniu wyścig rusza dalej."
+        },
+        "furled": {
+          "name": "Zwinięta czarna",
+          "meaning": "Ostrzeżenie przed karą."
+        },
+        "disqualified": {
+          "name": "Dyskwalifikacja",
+          "meaning": "To koniec twojego wyścigu."
         }
       },
       "flagNotes": {
@@ -2237,11 +2277,11 @@
         "colorsSwap": "Połowy zamieniają się kolorami.",
         "cellsSwap": "Pola zamieniają się miejscami.",
         "stripesSwap": "Czerwone i żółte pasy zamieniają się miejscami.",
-        "lettersBarBlinks": "Litery SC. Pasek pod nimi miga.",
-        "lettersAndBar": "Litery SC i żółty pasek.",
+        "lettersBarBlinks": "Litery {letters}. Pasek pod nimi miga.",
+        "lettersAndBar": "Litery {letters} i żółty pasek.",
         "lettersBarFlashesTwice": "Litery świecą stale, pasek błyska dwa razy.",
         "lettersBarBreathes": "Litery świecą stale, pasek pulsuje.",
-        "lettersLampsInTurn": "Litery SC. Światła pod nimi świecą na zmianę.",
+        "lettersLampsInTurn": "Litery {letters}. Światła pod nimi świecą na zmianę.",
         "lettersBarCloses": "Litery świecą stale, pasek schodzi się do środka.",
         "lettersBarRuns": "Litery świecą stale, pasek biegnie.",
         "roofLights": "Bursztynowe światła błyskają na zmianę, jak na dachu samochodu.",
@@ -2431,7 +2471,8 @@
         "speedingUp": "Przyspieszanie",
         "driving": "Jazda",
         "braking": "Hamowanie",
-        "cornerExit": "Wyjście z zakrętu"
+        "cornerExit": "Wyjście z zakrętu",
+        "carOnLeft": "Samochód po lewej"
       },
       "window": {
         "open": "Dodaj warstwę…",
@@ -5816,7 +5857,7 @@
       },
       "session.flag.black_white": {
         "title": "Czarno-biała flaga",
-        "description": "Czy obowiązuje czarno-biała flaga ostrzegawcza; żadna gra odczytywana przez wtyczkę jeszcze jej nie wysyła (w iRacing nie sprawdzono)."
+        "description": "Czy obowiązuje czarno-biała flaga ostrzegawcza (AC EVO, AMS2, RaceRoom; nie sprawdzono)."
       },
       "session.flag.black_orange": {
         "title": "Czarno-pomarańczowa flaga",
@@ -5836,23 +5877,55 @@
       },
       "session.flag.debris": {
         "title": "Flaga zanieczyszczenia toru",
-        "description": "Czy obowiązuje flaga ostrzegająca o zanieczyszczeniu toru (iRacing)."
+        "description": "Czy obowiązuje flaga ostrzegająca o zanieczyszczeniu toru (iRacing; w AC EVO nie sprawdzono)."
       },
       "session.flag.slow_car": {
         "title": "Wolno jadący samochód z przodu",
-        "description": "Czy biała flaga ostrzega o wolno jadącym samochodzie z przodu (ACC)."
+        "description": "Czy biała flaga ostrzega o wolno jadącym samochodzie z przodu (ACC; w AMS2 nie sprawdzono)."
       },
       "session.flag.final_lap": {
         "title": "Flaga ostatniego okrążenia",
-        "description": "Czy biała flaga oznacza ostatnie okrążenie (ACC)."
+        "description": "Czy biała flaga oznacza ostatnie okrążenie (ACC; w AMS2 nie sprawdzono)."
       },
       "session.flag.double_yellow": {
         "title": "Podwójna żółta flaga",
-        "description": "Czy żółta flaga jest podwójna; ACC tego nie wysyła."
+        "description": "Czy żółta flaga jest podwójna (AMS2, nie sprawdzono); ACC tego nie wysyła."
       },
       "session.flag.sector_yellow": {
         "title": "Żółta flaga w dowolnym sektorze",
         "description": "Czy w którymkolwiek sektorze obowiązuje żółta flaga (ACC, LMU)."
+      },
+      "session.flag.full_course_yellow": {
+        "title": "Żółta flaga na całym torze",
+        "description": "Czy na całym torze obowiązuje żółta flaga (iRacing, LMU, AMS2; nie sprawdzono)."
+      },
+      "session.flag.one_to_green": {
+        "title": "Jedno okrążenie do zielonej",
+        "description": "Czy żółta flaga skończy się po tym okrążeniu (iRacing, LMU, AMS2; nie sprawdzono)."
+      },
+      "session.flag.furled_black": {
+        "title": "Zwinięta czarna flaga",
+        "description": "Czy zwinięta czarna flaga ostrzega przed karą (iRacing, nie sprawdzono)."
+      },
+      "session.flag.disqualified": {
+        "title": "Dyskwalifikacja",
+        "description": "Czy gracz został zdyskwalifikowany (ACC, iRacing, LMU, AMS2; nie sprawdzono)."
+      },
+      "session.spotter.left": {
+        "title": "Samochód po lewej",
+        "description": "Czy obok po lewej stronie jest samochód."
+      },
+      "session.spotter.right": {
+        "title": "Samochód po prawej",
+        "description": "Czy obok po prawej stronie jest samochód."
+      },
+      "session.spotter.either": {
+        "title": "Samochód obok",
+        "description": "Czy po którejkolwiek stronie jest obok samochód."
+      },
+      "session.start_lights": {
+        "title": "Światła startowe",
+        "description": "Światła startowe: 0 wyłączone, 1 gotowość, 2 uwaga, 3 start przez pięć sekund (iRacing, RaceRoom; nie sprawdzono)."
       },
       "session.local_yellow": {
         "title": "Lokalna żółta flaga",
@@ -6060,7 +6133,11 @@
       },
       "session.flag.bits": {
         "title": "Wszystkie flagi jako bity",
-        "description": "Flagi pokazywane teraz jako jedna liczba, po jednym bicie na każdą: 1 zielona, 2 żółta, 3 niebieska, 4 biała, 5 czerwona, 6 czarna, 7 w szachownicę, 8 czarno-biała, 9 czarno-pomarańczowa, od 10 do 12 żółta w sektorach od 1 do 3, 13 zanieczyszczenie toru, 14 wolno jadący samochód, 15 ostatnie okrążenie, 16 podwójna żółta, 17 żółta w dowolnym sektorze (ADR 0049)."
+        "description": "Flagi pokazywane teraz jako jedna liczba, po jednym bicie na każdą: 1 zielona, 2 żółta, 3 niebieska, 4 biała, 5 czerwona, 6 czarna, 7 w szachownicę, 8 czarno-biała, 9 czarno-pomarańczowa, od 10 do 12 żółta w sektorach od 1 do 3, 13 zanieczyszczenie toru, 14 wolno jadący samochód, 15 ostatnie okrążenie, 16 podwójna żółta, 17 żółta w dowolnym sektorze, 18 żółta na całym torze, 19 jedno okrążenie do zielonej, 20 zwinięta czarna, 21 dyskwalifikacja (ADR 0049)."
+      },
+      "session.spotter.bits": {
+        "title": "Samochody obok jako bity",
+        "description": "Samochody obok jako jedna liczba, po jednym bicie na każdy przypadek: 1 samochód po lewej, 2 samochód po prawej, 3 samochód po którejkolwiek stronie."
       },
       "session.standings.leader_row": {
         "title": "Lider klasyfikacji generalnej: pełny wiersz",

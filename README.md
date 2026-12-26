@@ -68,7 +68,7 @@ first time the configurator connects to it.
 
 - **Widgets** — text, arcs, bars, indicator strips, graphs, images, tables, a
   track map and shaped containers, composed freely on the screen.
-- **334 telemetry fields** from SimHub: RPM, speed, gear, deltas, fuel, tyres,
+- **336 telemetry fields** from SimHub: RPM, speed, gear, deltas, fuel, tyres,
   flags, session state and the rest of the catalogue, with damage, weather,
   electronics, energy and penalties read per game for ACC, AC, iRacing and LMU,
   and the fields AC EVO sends.

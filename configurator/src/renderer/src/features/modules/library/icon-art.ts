@@ -84,6 +84,7 @@ export type IconName = keyof typeof ICON_ART
 const LETTERS: Readonly<Record<string, Rows>> = {
   S: ['XXX', 'X..', 'XXX', '..X', 'XXX'],
   C: ['XXX', 'X..', 'X..', 'X..', 'XXX'],
+  F: ['XXX', 'X..', 'XX.', 'X..', 'X..'],
   1: ['.X.', 'XX.', '.X.', '.X.', 'XXX']
 }
 const LETTER_WIDTH = 4

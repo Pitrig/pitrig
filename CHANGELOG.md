@@ -24,18 +24,23 @@ a release says when either applies.
 
 ## Unreleased
 
-With this firmware a display board refuses a damaged font file. Configurator 0.6.5 and older do not name the font, and the board then has no fonts until a good set is saved; this configurator names it. The new notice about newer firmware on a board's screen needs this firmware, so it first appears with the next release. Once the game closes, the idle screens of the Endurance and Race templates show the class place only with this SimHub plugin, not with an older one. The same goes for the lap colours on the idle screens of the Endurance, Race, Rally and T-Display lap timer templates. With an older SimHub plugin the yellow flag of Race flags can cover the new yellow flag by sector in LMU.
+With this firmware a display board refuses a damaged font file. Configurator 0.6.5 and older do not name the font, and the board then has no fonts until a good set is saved; this configurator names it. The new notice about newer firmware on a board's screen needs this firmware, so it first appears with the next release. Once the game closes, the idle screens of the Endurance and Race templates show the class place only with this SimHub plugin, not with an older one. The same goes for the lap colours on the idle screens of the Endurance, Race, Rally and T-Display lap timer templates. With an older SimHub plugin the yellow flag of Race flags can cover the new yellow flag by sector in LMU. The four new flags, the car alongside and the start lights need this SimHub plugin; with an older one their lamps stay dark. An older configurator does not change a board that uses them and asks for an update.
 
 **Added**
 
 - **Display boards.** Once after connecting, or after the game if one runs, the screen says for 15 seconds that SimHub or Pitrig on the PC has newer firmware for the board.
 - **SimHub plugin.** The new Car controls tab gives a wheel knob exact positions: traction control, ABS, brake bias and more in LMU and Assetto Corsa, brake bias in AC EVO and ACC.
+- **SimHub plugin.** Four new flags: full course yellow, one lap to green, furled black and disqualified (not checked in games yet).
+- **SimHub plugin.** AMS2, AC EVO and RaceRoom send more flags, such as double yellow (not checked yet).
+- **SimHub plugin.** New fields tell of a car beside you and show the start lights (not checked in games yet).
+- **SimHub plugin.** Turn signals come from every game SimHub reads them in (not checked yet).
 - **SimHub plugin.** The anonymous usage statistics say why no board gets data while a game runs, such as a busy port.
 - **SimHub plugin.** Status lists a USB port that may hold a Guition ESP32-4848S040, with a button that checks it.
 - **Configurator.** Add layer opens a window with over 300 ready-made items for LED strips and matrices, shown as they move.
 - **Configurator.** Lamp sets fill a whole device: leave out what you do not need and choose a look for each flag.
 - **Configurator.** A rev bar for an LED matrix can be set up freely, or drawn lamp by lamp.
 - **Configurator.** Four colour schemes repaint everything a lamp device got from Add layer.
+- **Configurator.** Add layer has the four new flags, the start lights and a car alongside.
 - **Configurator.** The Pictures tab has ready pictures to add.
 - **Configurator.** An LED matrix can show which sector a yellow flag is in (ACC, LMU).
 - **Configurator.** The T-Display lap timer, Round dial 480, Retro cluster and GF Rally Mode templates have a screen for when no game runs.

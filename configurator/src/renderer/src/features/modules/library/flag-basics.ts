@@ -5,9 +5,10 @@ import {
   FLAG_INKS,
   FLAG_LAYER_IDS,
   HALF_MS,
+  hasSecondSign,
   isPlain,
   LOWER_HALF,
-  SAFETY_CAR_DARK,
+  SECOND_SIGNS,
   signFrames,
   SIGNS,
   UPPER_HALF,
@@ -17,7 +18,15 @@ import {
 import { BLACK, COVER, layers, line, run, solid, still } from './layer-parts'
 import type { LayerParts } from './library-types'
 import { drawnRows, picture } from './picture-parts'
-import { pictureWidth, rowEnds, share, spread, wholeRow } from './strip-moves'
+import {
+  FEWEST_FOR_A_MARK,
+  marked,
+  pictureWidth,
+  rowEnds,
+  share,
+  spread,
+  wholeRow
+} from './strip-moves'
 
 export type BasicLook = 'classic' | 'steady'
 
@@ -32,8 +41,8 @@ export function panelFlag(flag: DrawnFlag, look: BasicLook): LayerParts {
   if (look === 'classic' && flag === 'dyellow') {
     return signFrames(flag, id, HALF_MS, [UPPER_HALF, LOWER_HALF], base)
   }
-  if (look === 'classic' && flag === 'safetycar') {
-    return signFrames(flag, id, BEAT_MS / 2, [SIGNS.safetycar, SAFETY_CAR_DARK], base)
+  if (look === 'classic' && hasSecondSign(flag)) {
+    return signFrames(flag, id, BEAT_MS / 2, [SIGNS[flag], SECOND_SIGNS[flag]], base)
   }
   const beat = flag === 'debris' ? {} : beatOf(look)
   return {
@@ -47,7 +56,6 @@ function middle(lamps: number, part: number): LedEffect {
   const even = (lamps - size) % 2 ? size + 1 : size
   return line(run((lamps - even) / 2, even))
 }
-
 
 function rowOf(lamps: number, letter: (x: number) => string): string[] {
   return drawnRows(pictureWidth(lamps), 1, letter)
@@ -124,26 +132,33 @@ export function stripFlag(
       return layers(solid(id, FLAG_COLORS.yellow, COVER, rowEnds(lamps, size), watch))
     }
     case 'bluestripe':
-      return layers(
+      return marked(
+        lamps,
         solid(id, FLAG_COLORS.blue, all, base),
         solid('Stripe', FLAG_COLORS.yellow, middle(lamps, 0.2), watch, beat)
       )
+    case 'fullcourse':
+      return marked(
+        lamps,
+        solid(id, FLAG_COLORS.yellow, all, base),
+        solid('White middle', white, middle(lamps, 0.2), watch, beat)
+      )
     case 'chequer': {
-      const cells = rowOf(lamps, (x) => (x % 4 === 1 || x % 4 === 2 ? 'W' : 'K'))
+      const cells = lamps === 1 ? ['W'] : rowOf(lamps, (x) => ('KWWK'[x % 4] ?? 'K'))
       return {
         effects: [still(flag, { id, ...spread(lamps), ...base })],
         sprites: [picture(flag, [cells], FLAG_INKS)]
       }
     }
-    case 'blackwhite':
-      return layers(
-        solid(id, white, line(run(half, lamps - half)), base),
-        solid('Dark half', BLACK, line(run(0, Math.max(1, half))), watch)
-      )
+    case 'blackwhite': {
+      const dark = half > 0 ? [solid('Dark half', BLACK, line(run(0, half)), watch)] : []
+      return layers(solid(id, white, line(run(half, lamps - half)), base), ...dark)
+    }
     case 'meatball': {
-      const edge = share(lamps, 0.25)
-      return layers(
-        solid(id, FLAG_COLORS.orange, line(run(edge, Math.max(1, lamps - edge * 2))), base),
+      const edge = lamps < FEWEST_FOR_A_MARK ? 0 : share(lamps, 0.25)
+      return marked(
+        lamps,
+        solid(id, FLAG_COLORS.orange, line(run(edge, lamps - edge * 2)), base),
         solid('Dark ends', BLACK, rowEnds(lamps, edge), watch)
       )
     }
@@ -151,6 +166,22 @@ export function stripFlag(
       return safetyCarRow(look, lamps, side)
     case 'lastlap':
       return layers(solid(id, white, middle(lamps, 0.3), base))
+    case 'onetogreen':
+      return layers(solid(id, FLAG_COLORS.green, middle(lamps, 0.3), base))
+    case 'furled':
+      return marked(
+        lamps,
+        solid(id, white, all, base),
+        solid('Dark middle', BLACK, middle(lamps, 0.3), watch)
+      )
+    case 'disqualified': {
+      const edge = Math.min(2, share(lamps, 0.2))
+      const { parts = [] } = lamps > 4 ? middle(lamps, 0.2) : {}
+      return layers(
+        solid('Dark field', BLACK, all, watch),
+        solid(id, white, line(run(0, edge), ...parts, run(lamps - edge, edge)), base)
+      )
+    }
     case 'black': {
       const field = solid('Dark field', BLACK, line(run(2, lamps - 4)), watch)
       const ends = rowEnds(lamps, Math.min(2, share(lamps, 0.2)))

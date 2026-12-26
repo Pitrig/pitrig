@@ -7,6 +7,7 @@ from .constants import UNAVAILABLE_OPERATORS
 from .csharp_types import csharp_types
 from .csharp_values import csharp_value, flag_codes, flag_words, has_offsets, pascal, unit_table
 from .formats import csharp_steps, default_format
+from .game_sources import ANY_GAME
 from .implied import implied_fields
 
 CONVERSIONS = {
@@ -108,10 +109,13 @@ def comparable(mapping: dict[str, Any], *ignored: str) -> str:
     return repr(sorted((key, value) for key, value in mapping.items() if key not in ("teamlinq", *ignored)))
 
 
+def per_game(mapping: dict[str, Any]) -> str:
+    games = {game: source for game, source in mapping.get("games", {}).items() if game != ANY_GAME}
+    return comparable({**mapping, "games": games}, "property", "computed")
+
+
 def with_provider(v1_mapping: dict[str, Any], mapping: dict[str, Any] | None) -> dict[str, Any]:
-    if mapping is None or "teamlinq" not in mapping:
-        return v1_mapping
-    if comparable(v1_mapping, "property", "computed") != comparable(mapping, "property", "computed"):
+    if mapping is None or "teamlinq" not in mapping or per_game(v1_mapping) != per_game(mapping):
         return v1_mapping
     return {**v1_mapping, "teamlinq": mapping["teamlinq"]}
 

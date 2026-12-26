@@ -1,7 +1,8 @@
 import type { LedEffect } from '@shared/configuration-schema'
 import { t } from '@shared/ui-text'
+import { blinkingSides } from '../cars-alongside'
 import type { Scheme } from '../color-schemes'
-import { FLAG_STACK, SET_FLAGS, type SetFlag } from '../flag-looks'
+import { COMMON_FLAGS, FLAG_STACK, type SetFlag } from '../flag-looks'
 import { panelFlagLook } from '../flag-panel-looks'
 import { layers, solid, when } from '../layer-parts'
 import type { NamedId } from '../library-item'
@@ -95,6 +96,13 @@ const corners = part(
   (scheme) => ({ effects: basic('corners')(scheme).effects.slice(1) })
 )
 
+const spotter = part(
+  'spotter',
+  t('modules.library.panel.spotter.name'),
+  ['carOnLeft'],
+  blinkingSides
+)
+
 function sign(id: SetSign, name: string, scene: SceneId, more: More = {}): SetPart {
   return part(id, name, [scene], (_scheme, { shared }) => signLayer(id, shared), more)
 }
@@ -171,7 +179,7 @@ export const PANEL_SETS: readonly LampSet[] = [
       penalty,
       limiter,
       pitBox({ off: true }),
-      flags(SET_FLAGS.filter((flag) => flag !== 'debris')),
+      flags(COMMON_FLAGS.filter((flag) => flag !== 'debris' && flag !== 'fullcourse')),
       idle('plasma')
     ],
     tour: ['gear', 'brake', 'yellow', 'blue', 'limiter', 'fuel', 'chequer', 'idle']
@@ -181,8 +189,10 @@ export const PANEL_SETS: readonly LampSet[] = [
     kind: 'panel',
     name: t('modules.library.sets.flagbox.name'),
     note: t('modules.library.sets.flagbox.note'),
-    parts: [flags(SET_FLAGS), idle('plasma')],
-    tour: ['yellow', 'dyellow', 'blue', 'sectors', 'safetycar', 'red', 'chequer', 'idle']
+    parts: [flags(COMMON_FLAGS), spotter, idle('plasma')],
+    tour: [
+      'yellow', 'dyellow', 'blue', 'carOnLeft', 'sectors', 'safetycar', 'red', 'chequer', 'idle'
+    ]
   },
   {
     id: 'endurance',

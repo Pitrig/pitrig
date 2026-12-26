@@ -148,6 +148,14 @@ SimHub's reader structures and want a live session to confirm. AC EVO reads each
 tread left to right, so a left wheel's inner edge is its right one and a right
 wheel's its left one.
 
+Flags SimHub's generic data does not carry come from the same raw data, and none of them was seen
+in a running game yet: full course yellow and one lap to green in iRacing, LMU and AMS2, the
+disqualification there and in ACC, the furled black flag in iRacing, black and white in AMS2, AC EVO
+and RaceRoom, red in AMS2 and AC EVO, debris in AC EVO, the double yellow, slow car and last lap in
+AMS2. iRacing and RaceRoom give the start lights; green is sent for five seconds only, since a game
+may hold it all race, and not at all to who joins later. The cars alongside are iRacing's own
+value, in other games SimHub's `SpotterCarLeft` and `SpotterCarRight`.
+
 A field with no single property is computed in `Telemetry/Computed.cs` and the
 classes in the folders beside it, named by the mapping's `computed` key: the gaps come from
 SimHub's leaderboard, and so do the class position, the class position of the

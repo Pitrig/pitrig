@@ -1,11 +1,20 @@
 import type { LedEffect } from '@shared/configuration-schema'
-import { SECTOR_YELLOWS, ANY_SECTOR_YELLOW } from '../sector-yellows'
+import { SECTOR_YELLOWS, ANY_SECTOR_YELLOW } from '../combined-fields'
 import { FLAG_COLORS } from './color-schemes'
-import { BEAT_MS, FLAG_LAYER_IDS, whileFlag, type PlainFlag } from './flag-signs'
+import {
+  BEAT_MS,
+  BOARD_LETTERS,
+  FLAG_INKS,
+  FLAG_LAYER_IDS,
+  SIGNS,
+  whileFlag,
+  type BoardFlag,
+  type PlainFlag
+} from './flag-signs'
 import { ICON_ART, letteredRows } from './icon-art'
 import { BLACK, COVER, fade, layers, looped, solid, whenOn } from './layer-parts'
 import type { LayerParts, PanelSize } from './library-types'
-import { cloth, drawnRows, maskOf, picture, shaded, TURN, wave } from './picture-parts'
+import { cloth, maskOf, picture, shaded, TURN, wave } from './picture-parts'
 
 const { white, red, orange, yellow } = FLAG_COLORS
 const FAINT_YELLOW = '#403A00'
@@ -63,15 +72,25 @@ export function blinkingBlackFrame(): LayerParts {
   )
 }
 
-export function breathingWarning(): LayerParts {
-  const frame = (lit: string): string[] =>
-    drawnRows(8, 8, (x, y) => (x + y > 7 ? lit : x + y === 7 ? 'g' : 'K'))
-  const inks = { W: white, w: fade(white, 0.45), g: fade(white, 0.3), K: BLACK }
+const BREATHS = {
+  blackwhite: { speed: 900, low: 0.45 },
+  lastlap: { speed: 800, low: 0.5 },
+  furled: { speed: 700, low: 0.4 },
+  disqualified: { speed: 450, low: 0.3 }
+} as const
+
+export type BreathingSign = keyof typeof BREATHS
+
+export function breathes(flag: string): flag is BreathingSign {
+  return flag in BREATHS
+}
+
+export function breathingSign(flag: BreathingSign): LayerParts {
+  const { speed, low } = BREATHS[flag]
+  const dimmed = SIGNS[flag].map((row) => row.replaceAll('W', 'w'))
   return {
-    effects: [
-      looped('bw', 900, { id: FLAG_LAYER_IDS.blackwhite, ...COVER, ...whileFlag('blackwhite') })
-    ],
-    sprites: [picture('bw', [frame('W'), frame('w')], inks)]
+    effects: [looped(flag, speed, { id: FLAG_LAYER_IDS[flag], ...COVER, ...whileFlag(flag) })],
+    sprites: [picture(flag, [SIGNS[flag], dimmed], { ...FLAG_INKS, w: fade(white, low) })]
   }
 }
 
@@ -99,30 +118,12 @@ export function breathingDebris(): LayerParts {
   }
 }
 
-export function safetyCarBanner(): LayerParts {
-  const letters = letteredRows('SC', '.', 'W').slice(1, 6)
+export function boardBanner(flag: BoardFlag): LayerParts {
+  const letters = letteredRows(BOARD_LETTERS[flag], '.', 'W').slice(1, 6)
   const roof = (row: string): string[] => [...letters, '........', row, row]
   return {
-    effects: [
-      looped('safetycar', 280, {
-        id: FLAG_LAYER_IDS.safetycar,
-        ...COVER,
-        ...whileFlag('safetycar')
-      })
-    ],
-    sprites: [
-      picture('safetycar', [roof('XXXX....'), roof('....XXXX')], { W: white, X: yellow })
-    ]
-  }
-}
-
-export function breathingLastLap(): LayerParts {
-  const inks = { X: white, x: fade(white, 0.5), K: BLACK }
-  return {
-    effects: [
-      looped('lastlap', 800, { id: FLAG_LAYER_IDS.lastlap, ...COVER, ...whileFlag('lastlap') })
-    ],
-    sprites: [picture('lastlap', [letteredRows('1', 'X', 'K'), letteredRows('1', 'x', 'K')], inks)]
+    effects: [looped(flag, 280, { id: FLAG_LAYER_IDS[flag], ...COVER, ...whileFlag(flag) })],
+    sprites: [picture(flag, [roof('XXXX....'), roof('....XXXX')], { W: white, X: yellow })]
   }
 }
 
