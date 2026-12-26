@@ -204,7 +204,7 @@ inline constexpr std::array<std::string_view, 2> kLedSegmentConfigurationKeys{{
     "direction",
 }};
 
-inline constexpr std::array<std::string_view, 18> kHardwareDeviceConfigurationKeys{{
+inline constexpr std::array<std::string_view, 17> kHardwareDeviceConfigurationKeys{{
     "type",
     "id",
     "pin",
@@ -221,7 +221,6 @@ inline constexpr std::array<std::string_view, 18> kHardwareDeviceConfigurationKe
     "origin",
     "rotation_deg",
     "effects",
-    "more_effects",
     "sprites",
 }};
 
@@ -807,9 +806,10 @@ inline constexpr std::array<std::string_view, 2> kInputsConfigurationKeys{{
     "switch",
 }};
 
-inline constexpr std::array<std::string_view, 9> kApplicationConfigurationKeys{{
+inline constexpr std::array<std::string_view, 10> kApplicationConfigurationKeys{{
     "board",
     "hardware",
+    "more_hardware",
     "led_groups",
     "led_profiles",
     "inputs",
@@ -824,9 +824,10 @@ inline constexpr std::array<std::string_view, 2> kDashboardDocumentKeys{{
     "dashboard",
 }};
 
-inline constexpr std::array<std::string_view, 7> kModulesDocumentKeys{{
+inline constexpr std::array<std::string_view, 8> kModulesDocumentKeys{{
     "board",
     "hardware",
+    "more_hardware",
     "led_groups",
     "led_profiles",
     "inputs",

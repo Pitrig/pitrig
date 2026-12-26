@@ -11,14 +11,14 @@ The configuration is transferred and stored as three independent documents. Each
 | Document | Carries | Maximum payload | Restart to take effect | Purpose |
 | --- | --- | --- | --- | --- |
 | `dashboard` | `board`, `dashboard` | 196608 bytes | no | The screens and every widget on them. The one document large enough to need the full payload bound, and the only one a live apply rebuilds in place. |
-| `modules` | `board`, `hardware`, `led_groups`, `led_profiles`, `inputs`, `module_fields`, `module_label_sets` | 32768 bytes | no | Peripherals beyond the display: the addressable LED outputs, and which PC inputs press the logical buttons the dashboard's controls act on. Separate from the dashboard so that adding one costs neither its bytes nor its restarts, and sized to carry a matrix's artwork inline rather than as an uploaded asset. |
+| `modules` | `board`, `hardware`, `more_hardware`, `led_groups`, `led_profiles`, `inputs`, `module_fields`, `module_label_sets` | 65536 bytes | no | Peripherals beyond the display: the addressable LED outputs, and which PC inputs press the logical buttons the dashboard's controls act on. Separate from the dashboard so that adding one costs neither its bytes nor its restarts, and sized to carry a matrix's artwork inline rather than as an uploaded asset. |
 | `protocol` | `board`, `telemetry_transport` | 1024 bytes | yes | Which link carries telemetry and how it is configured. The transport is bound once at startup, so writing this document stores a setting that is not yet in force — which is why it is the one document whose save asks for a restart. |
 
 ## Limits
 
 | Constant | Value | Meaning |
 | --- | --- | --- |
-| `kMaximumPayloadSize` | 196608 | Largest compact JSON payload in bytes any one document may carry, for both the wire and NVS. It is the dashboard's bound — the widest of the three — so it is what sizes the shared line, record and reply buffers; each document is held to its own `max_payload` below. At the ~350 bytes of compact JSON a widget measures it carries around 560 widgets, which is what a document can actually instantiate — fewer than the per-type pools below add up to, and already past what one screen can address. Two of these, while a record is being replaced, and the other two documents take 110 of the 127 usable 4 KB pages of the 512 KB configuration partition; 224 KB would take 126 and leave the partition no page to collect into, which is why it stops here. The buffers it sizes and the parser's document both live in external memory. |
+| `kMaximumPayloadSize` | 196608 | Largest compact JSON payload in bytes any one document may carry, for both the wire and NVS. It is the dashboard's bound — the widest of the three — so it is what sizes the shared line, record and reply buffers; each document is held to its own `max_payload` below. At the ~350 bytes of compact JSON a widget measures it carries around 560 widgets, which is what a document can actually instantiate — fewer than the per-type pools below add up to, and already past what one screen can address. Two of these, while a record is being replaced, and the other two documents take 118 of the 127 usable 4 KB pages of the 512 KB configuration partition; 224 KB would take 134, which is why it stops here. The buffers it sizes and the parser's document both live in external memory. |
 | `kMaximumScreens` | 4 | Dashboard screens the driver swipes between. Widget storage is a dashboard-wide pool, so a screen costs only its reference table; what bounds the count is how many screens are reachable mid-corner rather than RAM. |
 | `kMaximumWidgetsPerScreen` | 255 | Ordered widget references per screen, and the largest a uint8 count can address — which is what sets it. It is no longer the sum of the per-type caps below: the pool is dashboard-wide and deliberately larger than one screen, so four screens share it instead of each being able to hold all of it. What bounds the widgets across every screen is the pool itself, and what bounds a document is kMaximumPayloadSize, which at the ~350 bytes of compact JSON a widget measures carries fewer widgets than the pools could hold. |
 | `kMaximumSharedLayers` | 4 | Shared layers one dashboard may hold (ADR 0048, shared layers). Each is one widget tree drawn above every screen it names, so a widget shown on several screens costs its pools and its payload once. |
@@ -69,13 +69,15 @@ The configuration is transferred and stored as three independent documents. Each
 | `kValueAffixCapacity` | 16 | Transform prefix and suffix storage including the terminator (15 usable bytes). |
 | `kMaximumHardwareDevices` | 4 | Peripherals one board may declare. It is the number of LED outputs a board can drive: each one owns an RMT transmit channel, and four is what both the ESP32-S3 and the ESP32-P4 have. |
 | `kMaximumLedEffects` | 48 | Layers one output composes its picture from. Effects overwrite rather than resolve, so the count is how many things may be true at once about one chain, not how many rules describe one lamp. |
-| `kMoreLedEffects` | 16 | How many of those layers a board's document and a saved file carry in more_effects: the ones past the 32nd. A configurator up to 0.6.5 takes a longer effects list for damaged, and a key it does not know for the work of a newer Pitrig. |
+| `kFirstLedEffects` | 32 | Layers of one output a configurator up to 0.6.5 reads. It takes a longer list for damaged and a key it does not know for the work of a newer Pitrig, so a board's document and a saved file with more of them carry the outputs in more_hardware. |
 | `kMaximumLedsPerOutput` | 512 | Lamps on one data line. What sets it is time rather than memory: 512 lamps take 12 ms to clock out at 800 kHz, which is already most of a frame at 60 Hz, and an RGBW chain takes a third longer again. |
 | `kMaximumLedsTotal` | 1024 | Lamps across every output. Outputs transmit on their own channels at the same time, so what this bounds is the frame buffer and the current the board can plausibly be asked to switch, not the frame time. |
 | `kMaximumLedSegments` | 8 | Straight runs one strip's physical arrangement may describe. A wheel rim is three runs and a halo around a screen is four, so eight covers every mounting anyone has asked for while keeping the description readable. |
 | `kMaximumLedParts` | 16 | Runs of lamps one strip layer may cover. Two cover the flags at both ends of a wheel, four its corners, and sixteen leave room for a layer whose lamps light in an order of their own, one part a lamp. |
 | `kMaximumMatrixSide` | 16 | Columns or rows one matrix panel may have, and the same ceiling on a matrix picture's geometry; a strip's picture is one row as long as the strip. Sixteen is where the panels stop rather than where the lamp budget does - a square panel at this bound is 256 lamps, half of what one output may drive - and eight by eight, the default above, is what nearly everyone mounts. It is also what keeps a layer's panel mask to sixty-four digits. |
-| `kMaximumLedSprites` | 8 | Pictures one output may carry. They travel inside the document, so this and the pixel capacity below are what keep a matrix's artwork inside the payload bound. |
+| `kMaximumLedSprites` | 20 | Pictures one output may carry. They travel inside the document, so this and the pixel capacity below are what keep a matrix's artwork inside the payload bound. |
+| `kFirstLedSprites` | 8 | Pictures of one output a configurator up to 0.6.5 reads, for the reason kFirstLedEffects gives. |
+| `kFirstModulesPayload` | 28672 | Bytes of hardware, inputs and labels up to which a document stays readable for a configurator up to 0.6.5, whose bound is 32768: it may know a field by a longer name. A longer one carries the outputs in more_hardware, for the reason kFirstLedEffects gives. |
 | `kMaximumLedSpriteFrames` | 16 | Frames one sprite may hold. Frames share a geometry and a palette and are stored back to back, so a frame is an offset rather than an entry. |
 | `kLedPaletteSize` | 16 | Colours one sprite names. Sixteen is what one hexadecimal digit addresses, which is why a pixel costs half a byte. |
 | `kLedSpritePixelCapacity` | 1025 | Pixel digit storage for one sprite including the terminator (1024 usable). Sixteen frames of eight by eight, or four of sixteen by sixteen, and the same budget however it is spent. |
@@ -340,8 +342,7 @@ One peripheral beyond the display, on its own data pin. A strip is a line of lam
 | `origin` | `MatrixOrigin` | `top_left` |
 | `rotation_deg` | integer, 0..270 | `0` |
 | `effects` | array of [`LedEffect`](#ledeffect), max 48 | absent |
-| `more_effects` | array of [`LedEffect`](#ledeffect), max 16 | absent |
-| `sprites` | array of [`LedSpriteConfiguration`](#ledspriteconfiguration), max 8 | absent |
+| `sprites` | array of [`LedSpriteConfiguration`](#ledspriteconfiguration), max 20 | absent |
 
 ### UartTelemetryConfiguration
 
@@ -992,6 +993,7 @@ Also carries the properties of [`BoardConfiguration`](#boardconfiguration), flat
 | Property | Type | Default |
 | --- | --- | --- |
 | `hardware` | array of [`HardwareDeviceConfiguration`](#hardwaredeviceconfiguration), max 4 | absent |
+| `more_hardware` | array of [`HardwareDeviceConfiguration`](#hardwaredeviceconfiguration), max 4 | absent |
 | `led_groups` | array of [`LedGroup`](#ledgroup), max 16 | absent |
 | `led_profiles` | [`LedProfilesConfiguration`](#ledprofilesconfiguration) | absent |
 | `inputs` | [`InputsConfiguration`](#inputsconfiguration) | absent |

@@ -1,14 +1,15 @@
 import {
-  MAXIMUM_LED_EFFECTS,
-  MORE_LED_EFFECTS,
+  FIRST_LED_EFFECTS,
+  FIRST_LED_SPRITES,
+  FIRST_MODULES_PAYLOAD,
   type ControlAction,
   type ControlBinding,
   type ControlsConfiguration,
   type HardwareDeviceConfiguration
 } from './configuration-schema'
 
-const FIRST_LAYERS = MAXIMUM_LED_EFFECTS - MORE_LED_EFFECTS
 const LATER_ACTIONS: ReadonlySet<ControlAction> = new Set(['next_led_profile'])
+const FIRST_SECTIONS = ['board', 'hardware', 'inputs', 'labels'] as const
 
 interface ListHolder {
   hardware?: HardwareDeviceConfiguration[]
@@ -29,14 +30,22 @@ export function laterActionsLast(bindings: readonly ControlBinding[]): ControlBi
   return [...bindings.filter((binding) => !isLater(binding)), ...bindings.filter(isLater)]
 }
 
-function splitLayers(device: HardwareDeviceConfiguration): HardwareDeviceConfiguration {
-  const { effects } = device
-  if (!Array.isArray(effects) || effects.length <= FIRST_LAYERS) return device
-  return {
-    ...device,
-    effects: effects.slice(0, FIRST_LAYERS),
-    more_effects: effects.slice(FIRST_LAYERS)
-  }
+function isFirstOutput(device: HardwareDeviceConfiguration | null): boolean {
+  const { effects, sprites } = device ?? {}
+  return (effects?.length ?? 0) <= FIRST_LED_EFFECTS && (sprites?.length ?? 0) <= FIRST_LED_SPRITES
+}
+
+function fitsFirstReaders(holder: ListHolder): boolean {
+  if (!holder.hardware?.every(isFirstOutput)) return false
+  const sections = holder as JsonObject
+  const known = Object.fromEntries(FIRST_SECTIONS.map((key) => [key, sections[key]]))
+  return new TextEncoder().encode(JSON.stringify(known)).length <= FIRST_MODULES_PAYLOAD
+}
+
+function splitHardware<Holder extends ListHolder>(holder: Holder): Holder {
+  if (!Array.isArray(holder.hardware) || fitsFirstReaders(holder)) return holder
+  const { hardware, ...rest } = holder
+  return { ...rest, more_hardware: hardware } as unknown as Holder
 }
 
 function splitBindings(controls: ControlsConfiguration): ControlsConfiguration {
@@ -50,13 +59,9 @@ function splitBindings(controls: ControlsConfiguration): ControlsConfiguration {
 }
 
 export function withSplitLists<Holder extends ListHolder>(holder: Holder): Holder {
-  const { hardware, dashboard } = holder
-  const controls = dashboard?.controls
-  return {
-    ...holder,
-    ...(Array.isArray(hardware) ? { hardware: hardware.map(splitLayers) } : {}),
-    ...(controls ? { dashboard: { ...dashboard, controls: splitBindings(controls) } } : {})
-  }
+  const controls = holder.dashboard?.controls
+  if (!controls) return splitHardware(holder)
+  return { ...splitHardware(holder), dashboard: { ...holder.dashboard, controls: splitBindings(controls) } }
 }
 
 function join(holder: JsonObject, key: string, moreKey: string): void {
@@ -67,11 +72,7 @@ function join(holder: JsonObject, key: string, moreKey: string): void {
 }
 
 export function joinLists(document: JsonObject): void {
-  if (Array.isArray(document.hardware)) {
-    for (const device of document.hardware) {
-      if (isObject(device)) join(device, 'effects', 'more_effects')
-    }
-  }
+  join(document, 'hardware', 'more_hardware')
   const controls = isObject(document.dashboard) ? document.dashboard.controls : undefined
   if (!isObject(controls)) return
   join(controls, 'bindings', 'more_bindings')

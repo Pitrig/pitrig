@@ -30,8 +30,7 @@ function findListError(device: HardwareDeviceConfiguration, label: string): stri
   return (
     badList(device.segments, MAXIMUM_LED_SEGMENTS, label, 'runs') ??
     badList(device.sprites, MAXIMUM_LED_SPRITES, label, 'sprites') ??
-    badList(device.effects, MAXIMUM_LED_EFFECTS, label, 'layers') ??
-    badList(device.more_effects, MAXIMUM_LED_EFFECTS, label, 'layers')
+    badList(device.effects, MAXIMUM_LED_EFFECTS, label, 'layers')
   )
 }
 
@@ -134,9 +133,10 @@ export function findHardwareError(
   configuration: ApplicationConfiguration,
   unknownNames: UnknownNames
 ): string | undefined {
-  const devices = configuration.hardware
-  if (devices === undefined) return undefined
-  if (!Array.isArray(devices)) return t('validation.hardware.theHardwareSectionMustBe')
+  const devices = configuration.hardware ?? []
+  if (!Array.isArray(devices) || configuration.more_hardware !== undefined) {
+    return t('validation.hardware.theHardwareSectionMustBe')
+  }
   const profile = BOARD_PROFILES[configuration.board]
   const outputs = Math.min(profile?.led.outputs ?? MAXIMUM_HARDWARE_DEVICES, MAXIMUM_HARDWARE_DEVICES)
   if (devices.length > outputs) {

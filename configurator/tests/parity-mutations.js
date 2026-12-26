@@ -9,9 +9,9 @@ const ROOT = 'ApplicationConfiguration'
 const IDENTITY = 'BoardConfiguration.board'
 const DERIVED = new Set([
   'ApplicationConfiguration.fields',
+  'ApplicationConfiguration.more_hardware',
   'DashboardConfiguration.fields',
   'DashboardConfiguration.units',
-  'HardwareDeviceConfiguration.more_effects',
   'ControlsConfiguration.more_bindings'
 ])
 const PER_BOARD = new Set([

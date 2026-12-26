@@ -55,13 +55,15 @@ export const MAXIMUM_UNIT_CHOICES = 4
 export const VALUE_AFFIX_CAPACITY = 16
 export const MAXIMUM_HARDWARE_DEVICES = 4
 export const MAXIMUM_LED_EFFECTS = 48
-export const MORE_LED_EFFECTS = 16
+export const FIRST_LED_EFFECTS = 32
 export const MAXIMUM_LEDS_PER_OUTPUT = 512
 export const MAXIMUM_LEDS_TOTAL = 1024
 export const MAXIMUM_LED_SEGMENTS = 8
 export const MAXIMUM_LED_PARTS = 16
 export const MAXIMUM_MATRIX_SIDE = 16
-export const MAXIMUM_LED_SPRITES = 8
+export const MAXIMUM_LED_SPRITES = 20
+export const FIRST_LED_SPRITES = 8
+export const FIRST_MODULES_PAYLOAD = 28672
 export const MAXIMUM_LED_SPRITE_FRAMES = 16
 export const LED_PALETTE_SIZE = 16
 export const LED_SPRITE_PIXEL_CAPACITY = 1025
@@ -318,7 +320,7 @@ export const SCHEMA_FIELDS: Record<string, Readonly<Record<string, FieldShape>>>
   LedProfilesConfiguration: { fallback: { kind: 'integer', minimum: 1, maximum: 8 }, profiles: { kind: 'list', capacity: 8 }, choices: { kind: 'list', capacity: 32, hostOnly: true } },
   LedEffect: { type: { kind: 'choice', values: LED_EFFECT_TYPE_VALUES }, id: { kind: 'text', capacity: 16 }, parts: { kind: 'list', capacity: 16 }, layout: { kind: 'choice', values: LED_PART_LAYOUT_VALUES }, panel_mask: { kind: 'text', capacity: 65 }, source: { kind: 'object' }, minimum: { kind: 'real' }, maximum: { kind: 'real' }, gate: { kind: 'choice', values: LED_GATE_VALUES }, condition_source: { kind: 'object' }, group: { kind: 'text', capacity: 32 }, conditions: { kind: 'list', capacity: 4 }, condition_match: { kind: 'choice', values: LED_CONDITION_MATCH_VALUES }, hysteresis: { kind: 'real' }, hold_ms: { kind: 'integer', minimum: 0, maximum: 10000 }, fade_ms: { kind: 'integer', minimum: 0, maximum: 5000 }, blink_ms: { kind: 'integer', minimum: 100, maximum: 5000, zeroMeansOff: true }, mirrored: { kind: 'boolean' }, inverted: { kind: 'boolean' }, color_rules: { kind: 'list', capacity: 4 }, stops: { kind: 'list', capacity: 4 }, steps: { kind: 'list', capacity: 16 }, partial_lamp: { kind: 'boolean' }, animation: { kind: 'choice', values: LED_ANIMATION_KIND_VALUES }, speed_ms: { kind: 'integer', minimum: 50, maximum: 60000 }, span: { kind: 'integer', minimum: 1, maximum: 64 }, sprite: { kind: 'text', capacity: 32 }, sprite_frame: { kind: 'integer', minimum: 0, maximum: 16 }, sprite_scaled: { kind: 'boolean' }, sprite_loop: { kind: 'boolean' }, sprite_blend: { kind: 'boolean' }, text: { kind: 'text', capacity: 32 }, font: { kind: 'choice', values: LED_FONT_VALUES }, lettering: { kind: 'choice', values: LED_LETTERING_VALUES } },
   LedSegmentConfiguration: { count: { kind: 'integer', minimum: 1, maximum: 512 }, direction: { kind: 'choice', values: LED_SEGMENT_DIRECTION_VALUES } },
-  HardwareDeviceConfiguration: { type: { kind: 'choice', values: HARDWARE_DEVICE_TYPE_VALUES }, id: { kind: 'text', capacity: 16 }, pin: { kind: 'integer', minimum: -2147483648, maximum: 2147483647 }, chip: { kind: 'choice', values: LED_CHIP_VALUES }, color_order: { kind: 'choice', values: LED_COLOR_ORDER_VALUES }, brightness: { kind: 'integer', minimum: 0, maximum: 255 }, gamma: { kind: 'boolean' }, current_limit_ma: { kind: 'integer', minimum: 100, maximum: 20000, zeroMeansOff: true }, count: { kind: 'integer', minimum: 1, maximum: 512 }, segments: { kind: 'list', capacity: 8 }, width: { kind: 'integer', minimum: 1, maximum: 16 }, height: { kind: 'integer', minimum: 1, maximum: 16 }, order: { kind: 'choice', values: MATRIX_ORDER_VALUES }, origin: { kind: 'choice', values: MATRIX_ORIGIN_VALUES }, rotation_deg: { kind: 'integer', minimum: 0, maximum: 270 }, effects: { kind: 'list', capacity: 48 }, more_effects: { kind: 'list', capacity: 16, hostOnly: true }, sprites: { kind: 'list', capacity: 8 } },
+  HardwareDeviceConfiguration: { type: { kind: 'choice', values: HARDWARE_DEVICE_TYPE_VALUES }, id: { kind: 'text', capacity: 16 }, pin: { kind: 'integer', minimum: -2147483648, maximum: 2147483647 }, chip: { kind: 'choice', values: LED_CHIP_VALUES }, color_order: { kind: 'choice', values: LED_COLOR_ORDER_VALUES }, brightness: { kind: 'integer', minimum: 0, maximum: 255 }, gamma: { kind: 'boolean' }, current_limit_ma: { kind: 'integer', minimum: 100, maximum: 20000, zeroMeansOff: true }, count: { kind: 'integer', minimum: 1, maximum: 512 }, segments: { kind: 'list', capacity: 8 }, width: { kind: 'integer', minimum: 1, maximum: 16 }, height: { kind: 'integer', minimum: 1, maximum: 16 }, order: { kind: 'choice', values: MATRIX_ORDER_VALUES }, origin: { kind: 'choice', values: MATRIX_ORIGIN_VALUES }, rotation_deg: { kind: 'integer', minimum: 0, maximum: 270 }, effects: { kind: 'list', capacity: 48 }, sprites: { kind: 'list', capacity: 20 } },
   UartTelemetryConfiguration: { port: { kind: 'integer', minimum: -2147483648, maximum: 2147483647 }, tx_pin: { kind: 'integer', minimum: -2147483648, maximum: 2147483647 }, rx_pin: { kind: 'integer', minimum: -2147483648, maximum: 2147483647 }, baud_rate: { kind: 'integer', minimum: 9600, maximum: 2000000 }, silence_esp_logs: { kind: 'boolean' } },
   TelemetryTransportConfiguration: { id: { kind: 'choice', values: TELEMETRY_TRANSPORT_ID_VALUES }, uart: { kind: 'object' } },
   WidgetPlacement: { x: { kind: 'integer', minimum: -2147483648, maximum: 2147483647 }, y: { kind: 'integer', minimum: -2147483648, maximum: 2147483647 }, width: { kind: 'integer', minimum: -2147483648, maximum: 2147483647 }, height: { kind: 'integer', minimum: -2147483648, maximum: 2147483647 } },
@@ -369,7 +371,7 @@ export const SCHEMA_FIELDS: Record<string, Readonly<Record<string, FieldShape>>>
   InputButton: { name: { kind: 'text', capacity: 24, hostOnly: true }, sources: { kind: 'list', capacity: 4 } },
   InputSwitch: { positions: { kind: 'list', capacity: 12, hostOnly: true } },
   InputsConfiguration: { buttons: { kind: 'list', capacity: 16 }, switch: { kind: 'object' } },
-  ApplicationConfiguration: { board: { kind: 'choice', values: BOARD_ID_VALUES }, hardware: { kind: 'list', capacity: 4 }, led_groups: { kind: 'list', capacity: 16 }, led_profiles: { kind: 'object' }, inputs: { kind: 'object' }, fields: { kind: 'list', capacity: 64 }, labels: { kind: 'list', capacity: 8 }, telemetry_transport: { kind: 'object' }, dashboard: { kind: 'object' } },
+  ApplicationConfiguration: { board: { kind: 'choice', values: BOARD_ID_VALUES }, hardware: { kind: 'list', capacity: 4 }, more_hardware: { kind: 'list', capacity: 4, hostOnly: true }, led_groups: { kind: 'list', capacity: 16 }, led_profiles: { kind: 'object' }, inputs: { kind: 'object' }, fields: { kind: 'list', capacity: 64 }, labels: { kind: 'list', capacity: 8 }, telemetry_transport: { kind: 'object' }, dashboard: { kind: 'object' } },
 }
 
 export type ValidationErrorToken = 'none' | 'malformed' | 'unsupported_schema' | 'invalid_board' | 'board_mismatch' | 'invalid_hardware' | 'invalid_led_pin' | 'invalid_led_sprite' | 'invalid_transport' | 'invalid_uart' | 'invalid_module' | 'invalid_screen' | 'invalid_dashboard' | 'invalid_widget' | 'invalid_slot' | 'invalid_slot_page' | 'unknown_property' | 'duplicate_property' | 'out_of_range' | 'unknown_value' | 'invalid_control'
@@ -549,7 +551,6 @@ export interface HardwareDeviceConfiguration {
   origin?: MatrixOrigin
   rotation_deg?: number
   effects?: LedEffect[]
-  more_effects?: LedEffect[]
   sprites?: LedSpriteConfiguration[]
 }
 
@@ -1116,6 +1117,7 @@ export interface InputsConfiguration {
 export interface ApplicationConfiguration {
   board: BoardId
   hardware?: HardwareDeviceConfiguration[]
+  more_hardware?: HardwareDeviceConfiguration[]
   led_groups?: LedGroup[]
   led_profiles?: LedProfilesConfiguration
   inputs?: InputsConfiguration
@@ -1136,6 +1138,7 @@ export interface DashboardDocument {
 export interface ModulesDocument {
   board: BoardId
   hardware?: HardwareDeviceConfiguration[]
+  more_hardware?: HardwareDeviceConfiguration[]
   led_groups?: LedGroup[]
   led_profiles?: LedProfilesConfiguration
   inputs?: InputsConfiguration
@@ -1163,7 +1166,7 @@ export const CONFIGURATION_DOCUMENTS: Record<
   ConfigurationDocumentDescriptor
 > = {
   dashboard: { id: 'dashboard', sections: ['dashboard'], keys: ['board', 'dashboard'], maxPayload: 196608, rebootRequired: false },
-  modules: { id: 'modules', sections: ['hardware', 'led_groups', 'led_profiles', 'inputs', 'fields', 'labels'], keys: ['board', 'hardware', 'led_groups', 'led_profiles', 'inputs', 'fields', 'labels'], maxPayload: 32768, rebootRequired: false },
+  modules: { id: 'modules', sections: ['hardware', 'more_hardware', 'led_groups', 'led_profiles', 'inputs', 'fields', 'labels'], keys: ['board', 'hardware', 'more_hardware', 'led_groups', 'led_profiles', 'inputs', 'fields', 'labels'], maxPayload: 65536, rebootRequired: false },
   protocol: { id: 'protocol', sections: ['telemetry_transport'], keys: ['board', 'telemetry_transport'], maxPayload: 1024, rebootRequired: true },
 }
 
@@ -1189,7 +1192,7 @@ export const SCHEMA_OBJECT_KEYS: Record<string, readonly string[]> = {
   LedProfilesConfiguration: ['fallback', 'profiles', 'choices'],
   LedEffect: ['type', 'id', 'parts', 'layout', 'panel_mask', 'source', 'minimum', 'maximum', 'gate', 'condition_source', 'group', 'conditions', 'condition_match', 'hysteresis', 'hold_ms', 'fade_ms', 'blink_ms', 'mirrored', 'inverted', 'color', 'background_color', 'color_rules', 'stops', 'steps', 'partial_lamp', 'animation', 'speed_ms', 'span', 'sprite', 'sprite_frame', 'sprite_scaled', 'sprite_loop', 'sprite_blend', 'text', 'font', 'lettering'],
   LedSegmentConfiguration: ['count', 'direction'],
-  HardwareDeviceConfiguration: ['type', 'id', 'pin', 'chip', 'color_order', 'brightness', 'gamma', 'current_limit_ma', 'count', 'segments', 'width', 'height', 'order', 'origin', 'rotation_deg', 'effects', 'more_effects', 'sprites'],
+  HardwareDeviceConfiguration: ['type', 'id', 'pin', 'chip', 'color_order', 'brightness', 'gamma', 'current_limit_ma', 'count', 'segments', 'width', 'height', 'order', 'origin', 'rotation_deg', 'effects', 'sprites'],
   UartTelemetryConfiguration: ['port', 'tx_pin', 'rx_pin', 'baud_rate', 'silence_esp_logs'],
   TelemetryTransportConfiguration: ['id', 'uart'],
   WidgetPlacement: ['x', 'y', 'width', 'height'],
@@ -1240,7 +1243,7 @@ export const SCHEMA_OBJECT_KEYS: Record<string, readonly string[]> = {
   InputButton: ['name', 'sources'],
   InputSwitch: ['positions'],
   InputsConfiguration: ['buttons', 'switch'],
-  ApplicationConfiguration: ['board', 'hardware', 'led_groups', 'led_profiles', 'inputs', 'fields', 'labels', 'telemetry_transport', 'dashboard'],
+  ApplicationConfiguration: ['board', 'hardware', 'more_hardware', 'led_groups', 'led_profiles', 'inputs', 'fields', 'labels', 'telemetry_transport', 'dashboard'],
 }
 
 export const SCHEMA_WIDGET_STRUCTS: Record<string, string> = { text: 'TextWidgetConfiguration', bar: 'BarWidgetConfiguration', arc: 'ArcWidgetConfiguration', indicator: 'IndicatorWidgetConfiguration', graph: 'GraphWidgetConfiguration', image: 'ImageWidgetConfiguration', table: 'TableWidgetConfiguration', track_map: 'TrackMapWidgetConfiguration', shape: 'ShapeWidgetConfiguration', slot: 'SlotWidgetConfiguration' }
@@ -1257,7 +1260,7 @@ export const SCHEMA_CHILD_TYPES: Record<string, Record<string, string>> = {
   LedGroup: { conditions: 'LedCondition' },
   LedProfilesConfiguration: { profiles: 'LedProfile', choices: 'LedProfileChoice' },
   LedEffect: { parts: 'LedPart', source: 'ValueSourceConfiguration', condition_source: 'ValueSourceConfiguration', conditions: 'LedCondition', color_rules: 'LedColorRule', stops: 'ColorStop', steps: 'IndicatorSegment' },
-  HardwareDeviceConfiguration: { segments: 'LedSegmentConfiguration', effects: 'LedEffect', more_effects: 'LedEffect', sprites: 'LedSpriteConfiguration' },
+  HardwareDeviceConfiguration: { segments: 'LedSegmentConfiguration', effects: 'LedEffect', sprites: 'LedSpriteConfiguration' },
   TelemetryTransportConfiguration: { uart: 'UartTelemetryConfiguration' },
   WidgetValueStyle: { font: 'FontSpec' },
   ValueSourceConfiguration: { modifiers: 'ValueModifier' },
@@ -1287,7 +1290,7 @@ export const SCHEMA_CHILD_TYPES: Record<string, Record<string, string>> = {
   InputButton: { sources: 'InputSource' },
   InputSwitch: { positions: 'InputSource' },
   InputsConfiguration: { buttons: 'InputButton', switch: 'InputSwitch' },
-  ApplicationConfiguration: { hardware: 'HardwareDeviceConfiguration', led_groups: 'LedGroup', led_profiles: 'LedProfilesConfiguration', inputs: 'InputsConfiguration', fields: 'TelemetryFieldEntry', labels: 'FieldLabelSet', telemetry_transport: 'TelemetryTransportConfiguration', dashboard: 'DashboardConfiguration' },
+  ApplicationConfiguration: { hardware: 'HardwareDeviceConfiguration', more_hardware: 'HardwareDeviceConfiguration', led_groups: 'LedGroup', led_profiles: 'LedProfilesConfiguration', inputs: 'InputsConfiguration', fields: 'TelemetryFieldEntry', labels: 'FieldLabelSet', telemetry_transport: 'TelemetryTransportConfiguration', dashboard: 'DashboardConfiguration' },
 }
 
 export const TEXT_CAPACITIES: Record<string, number> = {

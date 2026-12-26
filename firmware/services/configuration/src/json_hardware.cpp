@@ -49,15 +49,22 @@ constexpr std::string_view kSegmentName = "hardware.segments";
              "frame_times");
 }
 
+[[nodiscard]] bool parse_sprites(const cJSON* const object, HardwareDeviceConfiguration& config,
+                                 ValidationFailure& failure) {
+  const auto parse = [&](const cJSON* const entry, LedSpriteConfiguration& parsed) {
+    return parse_sprite(entry, parsed, failure);
+  };
+  return read_array(object, "sprites", config.sprites, config.sprite_count, kDeviceName,
+                    ValidationError::invalid_led_sprite, failure, parse, "sprites");
+}
+
 [[nodiscard]] bool parse_layers(const cJSON* const object, HardwareDeviceConfiguration& config,
                                 ValidationFailure& failure) {
   const auto parse = [&](const cJSON* const entry, LedEffect& parsed) {
     return parse_led_effect(entry, parsed, failure);
   };
   return read_array(object, "effects", config.effects, config.effect_count, kDeviceName,
-                    ValidationError::invalid_module, failure, parse, "effects") &&
-         append_array(object, "more_effects", config.effects, config.effect_count, kDeviceName,
-                      ValidationError::invalid_module, failure, parse, "more_effects");
+                    ValidationError::invalid_module, failure, parse, "effects");
 }
 
 [[nodiscard]] bool parse_device(const cJSON* const object, HardwareDeviceConfiguration& config,
@@ -93,30 +100,25 @@ constexpr std::string_view kSegmentName = "hardware.segments";
       !read_integer(object, "current_limit_ma", config.current_limit_ma, kDeviceName, failure)) {
     return false;
   }
-  return read_array(
-             object, "sprites", config.sprites, config.sprite_count, kDeviceName,
-             ValidationError::invalid_led_sprite, failure,
-             [&](const cJSON* const entry, LedSpriteConfiguration& parsed) {
-               return parse_sprite(entry, parsed, failure);
-             },
-             "sprites") &&
-         parse_layers(object, config, failure);
+  return parse_sprites(object, config, failure) && parse_layers(object, config, failure);
 }
 
 }
 
 bool parse_hardware(const cJSON* const array, ApplicationConfiguration& configuration,
                     ValidationFailure& failure) {
+  const int held = configuration.device_count;
   const int size = cJSON_IsArray(array) ? cJSON_GetArraySize(array) : -1;
-  if (size < 0 || size > static_cast<int>(configuration.hardware.size())) {
+  if (size < 0 || held + size > static_cast<int>(configuration.hardware.size())) {
     return reject(failure, ValidationError::invalid_hardware, kDeviceName);
   }
   for (int index = 0; index < size; ++index) {
-    if (!parse_device(cJSON_GetArrayItem(array, index), configuration.hardware[index], failure)) {
+    if (!parse_device(cJSON_GetArrayItem(array, index), configuration.hardware[held + index],
+                      failure)) {
       return false;
     }
   }
-  configuration.device_count = static_cast<std::uint8_t>(size);
+  configuration.device_count = static_cast<std::uint8_t>(held + size);
   return true;
 }
 

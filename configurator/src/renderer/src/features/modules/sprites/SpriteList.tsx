@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Images, Copy, Pause, Play, Plus } from 'lucide-react'
 
@@ -74,6 +74,11 @@ export function SpriteList({
   const scheme = useScheme(device)
   const [choosing, setChoosing] = useState(false)
   const [refused, setRefused] = useState(false)
+  const selectedRow = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    selectedRow.current?.scrollIntoView({ block: 'nearest' })
+  }, [selected])
 
   const create = (built: number, inks: number): void => {
     if (built >= 0) selectSprite(built, inks)
@@ -160,62 +165,65 @@ export function SpriteList({
         <Hint>
           {t('modules.spriteList.noneYetDrawOneOr')}</Hint>
       ) : (
-        sprites.map((sprite, at) => {
-          const { width, height, frames } = spriteGeometry(sprite)
-          const playing = preview.some(playingSprite(output, sprite.id ?? ''))
-          return (
-            <div
-              key={at}
-              className={`flex items-center gap-1 rounded px-1 py-0.5 text-xs ${
-                at === selected ? 'bg-sky-500/15' : 'hover:bg-white/5'
-              }`}
-            >
-              <button
-                type="button"
-                className="min-w-0 flex-1 truncate text-left"
-                onClick={() => selectSprite(at, paletteOf(sprite).length)}
+        <div className="max-h-80 space-y-1 overflow-y-auto">
+          {sprites.map((sprite, at) => {
+            const { width, height, frames } = spriteGeometry(sprite)
+            const playing = preview.some(playingSprite(output, sprite.id ?? ''))
+            return (
+              <div
+                key={at}
+                ref={at === selected ? selectedRow : undefined}
+                className={`flex items-center gap-1 rounded px-1 py-0.5 text-xs ${
+                  at === selected ? 'bg-sky-500/15' : 'hover:bg-white/5'
+                }`}
               >
-                {sprite.id}
-                <span className="ml-2 text-[10px] text-muted-foreground">
-                  {t('modules.spriteList.sizeFramesDigits', { width, height, count: frames, digits: spriteDigits(sprite) })}
-                </span>
-              </button>
-              {used.has(sprite.id) ? (
-                <span className="flex-none text-[10px] text-sky-300/80">{t('modules.spriteList.inUse')}</span>
-              ) : null}
-              <button
-                type="button"
-                aria-pressed={playing}
-                aria-label={playing ? t('modules.spriteList.stopShowingId', { id: sprite.id }) : t('modules.spriteList.showIdOnItsOwn', { id: sprite.id })}
-                title={t('modules.spriteList.playsThisPictureInThe')}
-                className={`flex size-7 items-center justify-center rounded ${playing ? 'bg-sky-500/25 text-sky-300' : 'text-muted-foreground hover:bg-white/5'}`}
-                onClick={() => toggleSpritePreview(output, sprite.id, 120)}
-              >
-                {playing ? <Pause className="size-3.5" /> : <Play className="size-3.5" />}
-              </button>
-              <button
-                type="button"
-                aria-label={t('modules.spriteList.duplicateId', { id: sprite.id })}
-                disabled={!room}
-                className="flex size-7 items-center justify-center rounded text-muted-foreground hover:bg-white/5 disabled:opacity-30"
-                onClick={() =>
-                  create(duplicateSprite(output, device, at), paletteOf(sprite).length)
-                }
-              >
-                <Copy className="size-3.5" />
-              </button>
-              <RemoveButton
-                label={t('modules.spriteList.removePictureId', { id: sprite.id })}
-                disabled={used.has(sprite.id)}
-                onClick={() => {
-                  removeSprite(output, at)
-                  clearPreview(output)
-                  selectSprite(at === selected ? -1 : selected > at ? selected - 1 : selected)
-                }}
-              />
-            </div>
-          )
-        })
+                <button
+                  type="button"
+                  className="min-w-0 flex-1 truncate text-left"
+                  onClick={() => selectSprite(at, paletteOf(sprite).length)}
+                >
+                  {sprite.id}
+                  <span className="ml-2 text-[10px] text-muted-foreground">
+                    {t('modules.spriteList.sizeFramesDigits', { width, height, count: frames, digits: spriteDigits(sprite) })}
+                  </span>
+                </button>
+                {used.has(sprite.id) ? (
+                  <span className="flex-none text-[10px] text-sky-300/80">{t('modules.spriteList.inUse')}</span>
+                ) : null}
+                <button
+                  type="button"
+                  aria-pressed={playing}
+                  aria-label={playing ? t('modules.spriteList.stopShowingId', { id: sprite.id }) : t('modules.spriteList.showIdOnItsOwn', { id: sprite.id })}
+                  title={t('modules.spriteList.playsThisPictureInThe')}
+                  className={`flex size-7 items-center justify-center rounded ${playing ? 'bg-sky-500/25 text-sky-300' : 'text-muted-foreground hover:bg-white/5'}`}
+                  onClick={() => toggleSpritePreview(output, sprite.id, 120)}
+                >
+                  {playing ? <Pause className="size-3.5" /> : <Play className="size-3.5" />}
+                </button>
+                <button
+                  type="button"
+                  aria-label={t('modules.spriteList.duplicateId', { id: sprite.id })}
+                  disabled={!room}
+                  className="flex size-7 items-center justify-center rounded text-muted-foreground hover:bg-white/5 disabled:opacity-30"
+                  onClick={() =>
+                    create(duplicateSprite(output, device, at), paletteOf(sprite).length)
+                  }
+                >
+                  <Copy className="size-3.5" />
+                </button>
+                <RemoveButton
+                  label={t('modules.spriteList.removePictureId', { id: sprite.id })}
+                  disabled={used.has(sprite.id)}
+                  onClick={() => {
+                    removeSprite(output, at)
+                    clearPreview(output)
+                    selectSprite(at === selected ? -1 : selected > at ? selected - 1 : selected)
+                  }}
+                />
+              </div>
+            )
+          })}
+        </div>
       )}
     </Group>
   )

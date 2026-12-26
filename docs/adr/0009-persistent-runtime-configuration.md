@@ -71,8 +71,8 @@ for storing several configurations rather than one. ADR 0022 later cut it to 512
 KiB (`0x80000`), when the three documents of ADR 0024 came to 66 KiB and half
 the partition bought the same headroom, and gave the other half to flash a board
 can be given assets in. Since the `modules` bound of ADR 0030 the three
-documents come to 225 KiB at their bounds, and replacing the dashboard at its
-bound needs 417 KiB while NVS keeps the old copy, so the partition holds one
+documents come to 257 KiB at their bounds, and replacing the dashboard at its
+bound needs 449 KiB while NVS keeps the old copy, so the partition holds one
 configuration at its bounds, not several.
 
 The partition was 256 KiB at `0x210000` until ADR 0022 rebuilt the table around

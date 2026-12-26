@@ -56,13 +56,15 @@ namespace Pitrig.SimHub
         public const int ValueAffixCapacity = 16;
         public const int MaximumHardwareDevices = 4;
         public const int MaximumLedEffects = 48;
-        public const int MoreLedEffects = 16;
+        public const int FirstLedEffects = 32;
         public const int MaximumLedsPerOutput = 512;
         public const int MaximumLedsTotal = 1024;
         public const int MaximumLedSegments = 8;
         public const int MaximumLedParts = 16;
         public const int MaximumMatrixSide = 16;
-        public const int MaximumLedSprites = 8;
+        public const int MaximumLedSprites = 20;
+        public const int FirstLedSprites = 8;
+        public const int FirstModulesPayload = 28672;
         public const int MaximumLedSpriteFrames = 16;
         public const int LedPaletteSize = 16;
         public const int LedSpritePixelCapacity = 1025;
@@ -91,7 +93,7 @@ namespace Pitrig.SimHub
         public const int TelemetryIdleMs = 2000;
         public const int MaximumRealMagnitude = 1000000000;
         public const int DashboardPayloadBytes = 196608;
-        public const int ModulesPayloadBytes = 32768;
+        public const int ModulesPayloadBytes = 65536;
         public const int ProtocolPayloadBytes = 1024;
     }
 }

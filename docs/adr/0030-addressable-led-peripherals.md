@@ -137,7 +137,7 @@ resolves from inside `pitrig::dashboard`.
 **Artwork travels in the document, and is drawn in the configurator.** A sprite
 is palette-indexed at four bits a pixel — an eight-by-eight frame is sixty-four
 digits — so a whole icon set is a few kilobytes and fits inside the `modules`
-payload, raised from 1 KB to 32 KB: no new partition, no `erase-flash` over a
+payload, raised from 1 KB to 32 KB and later to 64 KB: no new partition, no `erase-flash` over a
 cable, no fourth asset kind, and a saved configuration that carries its own
 artwork. The last palette digit is the clear ink, so a picture leaves the layers
 under it visible. The Pictures page draws them — pixels, frames, palette,
@@ -354,15 +354,24 @@ letter, where it used to be left out.
 
 **Schema 29, version kept — forty-eight layers.** A full set of flags and warnings
 beside a rev bar took all thirty-two. An earlier configurator takes a longer
-`effects` list for damage too, so a board's document and a saved file keep
-thirty-two layers there and carry the rest in `more_effects`; the configurator
-and the board read both lists into one. The sixteen more layers take about
-144 KB of external RAM, because the active and the scratch configuration and
-the module's own copy each hold them for four devices.
+`effects` list for damage too, so a board's document and a saved file with one
+carry the outputs in `more_hardware` instead of `hardware`; the configurator and
+the board read both lists into one. The sixteen more layers take about 144 KB of
+external RAM, because the active and the scratch configuration and the module's
+own copy each hold them for four devices.
+
+**Schema 29, version kept — twenty pictures.** Eight were too few for a set of
+animated flags on a sixteen-by-sixteen panel, which takes all twenty. They take
+about 164 KB of external RAM. Such a set is 37 KB of JSON, so the `modules` bound
+went from 32 KB to 64 KB, which takes 32 KB more for the buffer that holds every
+document at once; the partition still holds each at its bound. An earlier
+configurator takes a document past its bound for damage, but counts only the keys
+it knows, so more than eight pictures or a long document move the outputs to
+`more_hardware` too. An earlier firmware refuses such a document, and the
+configurator offers the update.
 
 **Schema 29, version kept — profiles.** Showing other lamps in another game meant
 saving another configuration. `led_profiles` and a group's `hidden_profiles` are
 new optional properties. The button action is a new value of a property an
 earlier configurator knows, so its bindings travel in
-`dashboard.controls.more_bindings`, as the layers past the thirty-second do in
-`more_effects`.
+`dashboard.controls.more_bindings`, for the reason `more_hardware` exists.

@@ -501,7 +501,7 @@ other:
 | Document | Top-level properties | Maximum payload |
 | --- | --- | --- |
 | `dashboard` | `board`, `dashboard.transition`, `dashboard.smoothing`, `dashboard.controls`, `dashboard.screens` | 196608 bytes |
-| `modules` | `board`, `hardware`, `led_groups`, `led_profiles`, `inputs`, `fields`, `labels` | 32768 bytes |
+| `modules` | `board`, `hardware`, `more_hardware`, `led_groups`, `led_profiles`, `inputs`, `fields`, `labels` | 65536 bytes |
 | `protocol` | `board`, `telemetry_transport` | 1024 bytes |
 
 The shape of every root property is in the generated
@@ -628,8 +628,10 @@ what the document must satisfy:
   **lit most recently**; layers that came up in the same frame keep authored
   order. That is the opposite of a widget's styling rules, because a device
   composes a picture out of several things being true at once.
-- A device holds up to 48 layers. The first 32 stand in `effects` and the rest in
-  `more_effects`, which only a board's document and a saved file have.
+- A device holds up to 48 layers and 20 pictures. With more than 32 layers or 8
+  pictures on one, or more than 28 KB in `hardware`, `inputs` and `labels`, a
+  board's document and a saved file name the devices `more_hardware` instead of
+  `hardware`, so that a configurator up to 0.6.5 takes them for newer, not damaged.
 - A gate's `conditions` compare the layer's `condition_source`, or the `binding`
   a rule names for itself, which may carry its own `hysteresis`; `condition_match`
   asks for any of them or for `all`. A rule with an `event` — `changed`,
@@ -669,7 +671,7 @@ and the configurator types, and the current values are listed in
 [configuration-schema.md](configuration-schema.md). The widest payload bound is
 196608 bytes of compact JSON — the dashboard's, which at the ~350 bytes a widget
 measures carries around 560 of them; it is what sizes the shared line, record and
-reply buffers, while the `modules` document is held to 32 KB — enough for a
+reply buffers, while the `modules` document is held to 64 KB — enough for a
 matrix's artwork to travel inline — and `protocol` to a kilobyte. That is
 the tighter of the two bounds a dense dashboard meets: the per-type widget pools
 add up to more widgets than one payload can carry, and a single screen addresses

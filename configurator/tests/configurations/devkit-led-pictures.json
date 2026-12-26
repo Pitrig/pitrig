@@ -1,0 +1,44 @@
+{
+  "format": "pitrig-dashboard-template",
+  "format_version": 1,
+  "name": "Test: ESP32-S3 DevKitC-1 with 12 pictures",
+  "description": "Test data for configurator/tests: more pictures on one output than the 8 a Pitrig up to 0.6.5 holds.",
+  "configuration": {
+    "board": "esp32s3_devkit",
+    "hardware": [
+      {
+        "type": "rgb_matrix",
+        "id": "panel",
+        "pin": 4,
+        "sprites": [
+          { "id": "dot 1", "width": 2, "height": 2, "palette": [{ "color": "#000000" }, { "color": "#00FFFF" }], "pixels": "0110" },
+          { "id": "dot 2", "width": 2, "height": 2, "palette": [{ "color": "#000000" }, { "color": "#14EBFF" }], "pixels": "1001" },
+          { "id": "dot 3", "width": 2, "height": 2, "palette": [{ "color": "#000000" }, { "color": "#28D7FF" }], "pixels": "0110" },
+          { "id": "dot 4", "width": 2, "height": 2, "palette": [{ "color": "#000000" }, { "color": "#3CC3FF" }], "pixels": "1001" },
+          { "id": "dot 5", "width": 2, "height": 2, "palette": [{ "color": "#000000" }, { "color": "#50AFFF" }], "pixels": "0110" },
+          { "id": "dot 6", "width": 2, "height": 2, "palette": [{ "color": "#000000" }, { "color": "#649BFF" }], "pixels": "1001" },
+          { "id": "dot 7", "width": 2, "height": 2, "palette": [{ "color": "#000000" }, { "color": "#7887FF" }], "pixels": "0110" },
+          { "id": "dot 8", "width": 2, "height": 2, "palette": [{ "color": "#000000" }, { "color": "#8C73FF" }], "pixels": "1001" },
+          { "id": "dot 9", "width": 2, "height": 2, "palette": [{ "color": "#000000" }, { "color": "#A05FFF" }], "pixels": "0110" },
+          { "id": "dot 10", "width": 2, "height": 2, "palette": [{ "color": "#000000" }, { "color": "#B44BFF" }], "pixels": "1001" },
+          { "id": "dot 11", "width": 2, "height": 2, "palette": [{ "color": "#000000" }, { "color": "#C837FF" }], "pixels": "0110" },
+          { "id": "dot 12", "width": 2, "height": 2, "palette": [{ "color": "#000000" }, { "color": "#DC23FF" }], "pixels": "1001" }
+        ],
+        "effects": [
+          { "type": "sprite", "id": "dot 1", "sprite": "dot 1" },
+          { "type": "sprite", "id": "dot 2", "sprite": "dot 2" },
+          { "type": "sprite", "id": "dot 3", "sprite": "dot 3" },
+          { "type": "sprite", "id": "dot 4", "sprite": "dot 4" },
+          { "type": "sprite", "id": "dot 5", "sprite": "dot 5" },
+          { "type": "sprite", "id": "dot 6", "sprite": "dot 6" },
+          { "type": "sprite", "id": "dot 7", "sprite": "dot 7" },
+          { "type": "sprite", "id": "dot 8", "sprite": "dot 8" },
+          { "type": "sprite", "id": "dot 9", "sprite": "dot 9" },
+          { "type": "sprite", "id": "dot 10", "sprite": "dot 10" },
+          { "type": "sprite", "id": "dot 11", "sprite": "dot 11" },
+          { "type": "sprite", "id": "dot 12", "sprite": "dot 12" }
+        ]
+      }
+    ]
+  }
+}

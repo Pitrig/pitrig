@@ -7,7 +7,7 @@ transaction of [ADR 0016](0016-runtime-configuration-ownership.md) and the
 control command set of [ADR 0006](0006-simhub-custom-serial-line-protocol.md).
 Amended by [ADR 0030](0030-addressable-led-peripherals.md): the `hardware`
 section this ADR reserved now carries addressable LED outputs, its payload bound
-rose from 1 KB to 32 KB so a matrix's artwork travels inside the document, and
+rose from 1 KB to 64 KB so a matrix's artwork travels inside the document, and
 applying the `modules` document restarts `rgb_leds`, and the controls when their
 plan changed, without rebuilding the dashboard.
 
@@ -52,7 +52,7 @@ generator emits them for both readers:
 | Document | Carries | Maximum payload | Restart to take effect |
 | --- | --- | --- | --- |
 | `dashboard` | `board`, `dashboard` | 196608 bytes | no |
-| `modules` | `board`, `hardware`, `led_groups`, `led_profiles`, `inputs`, `fields`, `labels` | 32768 bytes | no |
+| `modules` | `board`, `hardware`, `more_hardware`, `led_groups`, `led_profiles`, `inputs`, `fields`, `labels` | 65536 bytes | no |
 | `protocol` | `board`, `telemetry_transport` | 1024 bytes | yes |
 
 The block must partition every serialized root section: a section in two

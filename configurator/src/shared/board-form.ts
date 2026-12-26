@@ -81,7 +81,7 @@ function holderOf(value: JsonObject, document: ConfigurationDocumentId): JsonObj
 }
 
 function boundParts(holder: JsonObject, document: ConfigurationDocumentId): unknown {
-  return document === 'modules' ? [holder.hardware, holder.led_groups] : holder
+  return document === 'modules' ? [holder.hardware, holder.more_hardware, holder.led_groups] : holder
 }
 
 function entryFor(entry: TelemetryCatalogEntry): BoardFieldEntry {

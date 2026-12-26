@@ -2,7 +2,7 @@ import type { LedEffect, RgbColor } from '@shared/configuration-schema'
 import { t } from '@shared/ui-text'
 import { endsOfStrip } from '../cars-alongside'
 import type { Scheme } from '../color-schemes'
-import { COMMON_FLAGS, FLAG_STACK, type SetFlag, type SetLook } from '../flag-looks'
+import { FLAG_STACK, SET_FLAGS, type SetFlag, type SetLook } from '../flag-looks'
 import { sideFlagLook, stripFlagLook } from '../flag-strip-looks'
 import { COVER, layers, motion, whenOn } from '../layer-parts'
 import type { NamedId } from '../library-item'
@@ -147,7 +147,7 @@ export const STRIP_SETS: readonly LampSet[] = [
   ),
   stripSet(
     'flagline',
-    [flags(COMMON_FLAGS), part('spotter', 'spotter', ['carOnLeft']), idle('rainbow')],
+    [flags(SET_FLAGS), part('spotter', 'spotter', ['carOnLeft']), idle('rainbow')],
     ['yellow', 'dyellow', 'blue', 'carOnLeft', 'sectors', 'safetycar', 'red', 'chequer', 'idle']
   ),
   stripSet(

@@ -68,13 +68,15 @@ inline constexpr std::size_t kMaximumUnitChoices = 4;
 inline constexpr std::size_t kValueAffixCapacity = 16;
 inline constexpr std::size_t kMaximumHardwareDevices = 4;
 inline constexpr std::size_t kMaximumLedEffects = 48;
-inline constexpr std::size_t kMoreLedEffects = 16;
+inline constexpr std::size_t kFirstLedEffects = 32;
 inline constexpr std::size_t kMaximumLedsPerOutput = 512;
 inline constexpr std::size_t kMaximumLedsTotal = 1024;
 inline constexpr std::size_t kMaximumLedSegments = 8;
 inline constexpr std::size_t kMaximumLedParts = 16;
 inline constexpr std::size_t kMaximumMatrixSide = 16;
-inline constexpr std::size_t kMaximumLedSprites = 8;
+inline constexpr std::size_t kMaximumLedSprites = 20;
+inline constexpr std::size_t kFirstLedSprites = 8;
+inline constexpr std::size_t kFirstModulesPayload = 28672;
 inline constexpr std::size_t kMaximumLedSpriteFrames = 16;
 inline constexpr std::size_t kLedPaletteSize = 16;
 inline constexpr std::size_t kLedSpritePixelCapacity = 1025;
@@ -139,7 +141,7 @@ inline constexpr std::array<std::string_view, 3> kConfigurationDocumentNames{{
 
 inline constexpr std::array<std::size_t, 3> kConfigurationDocumentPayloadSizes{{
     196608,
-    32768,
+    65536,
     1024,
 }};
 

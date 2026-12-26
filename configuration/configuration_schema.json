@@ -10,8 +10,8 @@
       "doc": "The screens and every widget on them. The one document large enough to need the full payload bound, and the only one a live apply rebuilds in place."
     },
     "modules": {
-      "sections": ["hardware", "led_groups", "led_profiles", "inputs", "module_fields", "module_label_sets"],
-      "max_payload": 32768,
+      "sections": ["hardware", "more_hardware", "led_groups", "led_profiles", "inputs", "module_fields", "module_label_sets"],
+      "max_payload": 65536,
       "reboot_required": false,
       "doc": "Peripherals beyond the display: the addressable LED outputs, and which PC inputs press the logical buttons the dashboard's controls act on. Separate from the dashboard so that adding one costs neither its bytes nor its restarts, and sized to carry a matrix's artwork inline rather than as an uploaded asset."
     },
@@ -26,7 +26,7 @@
   "limits": {
     "kMaximumPayloadSize": {
       "value": 196608,
-      "doc": "Largest compact JSON payload in bytes any one document may carry, for both the wire and NVS. It is the dashboard's bound — the widest of the three — so it is what sizes the shared line, record and reply buffers; each document is held to its own `max_payload` below. At the ~350 bytes of compact JSON a widget measures it carries around 560 widgets, which is what a document can actually instantiate — fewer than the per-type pools below add up to, and already past what one screen can address. Two of these, while a record is being replaced, and the other two documents take 110 of the 127 usable 4 KB pages of the 512 KB configuration partition; 224 KB would take 126 and leave the partition no page to collect into, which is why it stops here. The buffers it sizes and the parser's document both live in external memory."
+      "doc": "Largest compact JSON payload in bytes any one document may carry, for both the wire and NVS. It is the dashboard's bound — the widest of the three — so it is what sizes the shared line, record and reply buffers; each document is held to its own `max_payload` below. At the ~350 bytes of compact JSON a widget measures it carries around 560 widgets, which is what a document can actually instantiate — fewer than the per-type pools below add up to, and already past what one screen can address. Two of these, while a record is being replaced, and the other two documents take 118 of the 127 usable 4 KB pages of the 512 KB configuration partition; 224 KB would take 134, which is why it stops here. The buffers it sizes and the parser's document both live in external memory."
     },
     "kMaximumScreens": {
       "value": 4,
@@ -229,9 +229,9 @@
       "value": 48,
       "doc": "Layers one output composes its picture from. Effects overwrite rather than resolve, so the count is how many things may be true at once about one chain, not how many rules describe one lamp."
     },
-    "kMoreLedEffects": {
-      "value": 16,
-      "doc": "How many of those layers a board's document and a saved file carry in more_effects: the ones past the 32nd. A configurator up to 0.6.5 takes a longer effects list for damaged, and a key it does not know for the work of a newer Pitrig."
+    "kFirstLedEffects": {
+      "value": 32,
+      "doc": "Layers of one output a configurator up to 0.6.5 reads. It takes a longer list for damaged and a key it does not know for the work of a newer Pitrig, so a board's document and a saved file with more of them carry the outputs in more_hardware."
     },
     "kMaximumLedsPerOutput": {
       "value": 512,
@@ -254,8 +254,16 @@
       "doc": "Columns or rows one matrix panel may have, and the same ceiling on a matrix picture's geometry; a strip's picture is one row as long as the strip. Sixteen is where the panels stop rather than where the lamp budget does - a square panel at this bound is 256 lamps, half of what one output may drive - and eight by eight, the default above, is what nearly everyone mounts. It is also what keeps a layer's panel mask to sixty-four digits."
     },
     "kMaximumLedSprites": {
-      "value": 8,
+      "value": 20,
       "doc": "Pictures one output may carry. They travel inside the document, so this and the pixel capacity below are what keep a matrix's artwork inside the payload bound."
+    },
+    "kFirstLedSprites": {
+      "value": 8,
+      "doc": "Pictures of one output a configurator up to 0.6.5 reads, for the reason kFirstLedEffects gives."
+    },
+    "kFirstModulesPayload": {
+      "value": 28672,
+      "doc": "Bytes of hardware, inputs and labels up to which a document stays readable for a configurator up to 0.6.5, whose bound is 32768: it may know a field by a longer name. A longer one carries the outputs in more_hardware, for the reason kFirstLedEffects gives."
     },
     "kMaximumLedSpriteFrames": {
       "value": 16,
@@ -799,7 +807,6 @@
         { "name": "rotation_deg", "kind": "uint16", "default": 0, "maximum": 270, "doc": "Quarter turn applied to everything drawn on this panel, so one mounted on its side still reads upright. Accepts 0, 90, 180 and 270; any other multiple is rejected rather than rounded. Ignored by a strip." },
         { "name": "effect_count", "kind": "uint8", "default": 0, "serialized": false },
         { "name": "effects", "kind": "array", "struct": "LedEffect", "capacity": "kMaximumLedEffects", "count_field": "effect_count", "doc": "Layers painted together; where two cover the same lamp the one whose gate lit most recently wins it, and layers that lit in the same frame keep the order they are authored in." },
-        { "name": "more_effects", "kind": "array", "struct": "LedEffect", "capacity": "kMoreLedEffects", "count_field": "effect_count", "host_only": true, "doc": "The layers past the 32nd, painted after those of effects. Only a board's document and a saved file have it: the configurator and the board read both lists into one." },
         { "name": "sprite_count", "kind": "uint8", "default": 0, "serialized": false },
         { "name": "sprites", "kind": "array", "struct": "LedSpriteConfiguration", "capacity": "kMaximumLedSprites", "count_field": "sprite_count", "doc": "Pictures this device draws, named by id: a grid on a matrix, one row of lamps on a strip, which is how a strip plays an animation drawn by hand." }
       ]
@@ -1545,6 +1552,7 @@
         { "name": "board", "kind": "struct", "struct": "BoardConfiguration", "flatten": true },
         { "name": "device_count", "kind": "uint8", "default": 0, "serialized": false },
         { "name": "hardware", "kind": "array", "struct": "HardwareDeviceConfiguration", "capacity": "kMaximumHardwareDevices", "count_field": "device_count" },
+        { "name": "more_hardware", "kind": "array", "struct": "HardwareDeviceConfiguration", "capacity": "kMaximumHardwareDevices", "count_field": "device_count", "host_only": true, "doc": "The outputs, in place of hardware, when an earlier configurator could not read them: more than kFirstLedEffects layers or kFirstLedSprites pictures on one, or more than kFirstModulesPayload bytes. Only a board's document and a saved file have it: the configurator and the board read both lists into one." },
         { "name": "led_group_count", "kind": "uint8", "default": 0, "serialized": false },
         { "name": "led_groups", "kind": "array", "struct": "LedGroup", "capacity": "kMaximumLedGroups", "count_field": "led_group_count" },
         { "name": "led_profiles", "kind": "struct", "struct": "LedProfilesConfiguration" },

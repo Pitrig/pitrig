@@ -33,11 +33,6 @@ export const SET_FLAGS: readonly SetFlag[] = [
   'fullcourse', 'onetogreen', 'furled', 'disqualified'
 ]
 
-const RARE_FLAGS: readonly SetFlag[] = ['onetogreen', 'furled', 'disqualified']
-export const COMMON_FLAGS: readonly SetFlag[] = SET_FLAGS.filter(
-  (flag) => !RARE_FLAGS.includes(flag)
-)
-
 export const FLAG_STACK: readonly SetFlag[] = [
   'green', 'white', 'blue', 'yellow', 'dyellow', 'debris', 'sectors',
   'lastlap', 'blackwhite', 'furled', 'meatball', 'black', 'disqualified',

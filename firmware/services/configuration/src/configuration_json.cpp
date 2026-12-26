@@ -158,9 +158,11 @@ void reset_section(Section& section) {
   if (owns(keys, "hardware")) {
     reset_section(configuration.hardware);
     configuration.device_count = 0;
-    const cJSON* const hardware = member(root, "hardware");
-    if (hardware != nullptr && !parse_hardware(hardware, configuration, failure)) {
-      return failure;
+    for (const char* const key : {"hardware", "more_hardware"}) {
+      const cJSON* const outputs = member(root, key);
+      if (outputs != nullptr && !parse_hardware(outputs, configuration, failure)) {
+        return failure;
+      }
     }
   }
 
