@@ -33,6 +33,8 @@ namespace Pitrig.SimHub
         private const string CspAbsModes = "DataCorePlugin.GameRawData.CSP.Car.AbsModes";
         private const string AccGame = TelemetryCatalog.GameAcc;
         private const string AccFlashingLights = "FlashingLights";
+        private const string FlashingLightsProperty = "DataCorePlugin.GameData.NewData.HeadlightFlashActive";
+        private const string SharedFlashingLights = "Info.FlashingLights";
         private const string SharedDrs = "DRS.Status";
         private const string SharedEngineMap = "Vehicle.EngineMap";
         private const int DrsNone = 0;
@@ -163,9 +165,10 @@ namespace Pitrig.SimHub
 
         public static bool? FlashingLights(TelemetryState state)
         {
-            if (state.Status == null || state.GameName != AccGame) return null;
-            var value = Computed.Number(AccGraphics.Read(state, AccFlashingLights));
-            return value.HasValue ? value.Value > 0 : (bool?)null;
+            if (state.Status == null) return null;
+            if (state.GameName == AccGame) return Computed.Reported(AccGraphics.Read(state, AccFlashingLights));
+            var generic = Computed.Reported(state.Manager.GetPropertyValue(FlashingLightsProperty));
+            return generic == true ? generic : TeamLinq.Switch(state, SharedFlashingLights) ?? generic;
         }
 
         private static double? AidLevel(TelemetryState state, string level, string mode, string modes)

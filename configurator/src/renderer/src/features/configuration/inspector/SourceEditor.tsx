@@ -1,6 +1,7 @@
 import { Trash2 } from 'lucide-react'
 import { type TextSourceConfiguration, type TimeTransform, VALUE_AFFIX_CAPACITY, type ValueTransform } from '@shared/configuration-schema'
-import { TELEMETRY_CATALOG, type TelemetryCatalogEntry } from '@shared/telemetry-catalog'
+import { type TelemetryCatalogEntry } from '@shared/telemetry-catalog'
+import { fieldOfName } from '@shared/telemetry-fields'
 import { applyUnit, defaultUnit, MAXIMUM_TRANSFORM_DECIMALS, selectedUnit, unitPresetsFor } from '@shared/value-transform'
 import { DEFAULT_TEXT_BINDING } from '@shared/validate/values'
 import { authored } from '@/components/form/authored'
@@ -18,7 +19,7 @@ export function SourceEditor({ source, index, removable, onChange, onRemove }: {
   onRemove: () => void
 }): React.JSX.Element {
   const effective = source.binding ?? DEFAULT_TEXT_BINDING
-  const binding = TELEMETRY_CATALOG.find(({ name }) => name === effective)
+  const binding = fieldOfName(effective)
   const transforms = transformOptions(binding)
   const presets = unitPresetsFor(binding)
   const affix = (key: 'prefix' | 'suffix') => (value: string): void => onChange((next) => {
@@ -48,7 +49,7 @@ export function SourceEditor({ source, index, removable, onChange, onRemove }: {
         onReset={() => onChange((next) => { next.binding = DEFAULT_TEXT_BINDING })}
         onChange={(value) => onChange((next) => {
         next.binding = value
-        const selected = TELEMETRY_CATALOG.find(({ name }) => name === value)
+        const selected = fieldOfName(value)
         if (selected && next.transform && !transformOptions(selected).includes(transformSelection(next.transform))) {
           clearTransformType(next.transform)
           pruneTransform(next)

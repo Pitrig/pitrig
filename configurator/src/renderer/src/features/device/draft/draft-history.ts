@@ -1,12 +1,15 @@
 import { documentsDiffering } from '@shared/configuration-documents'
 import type { DeviceConfiguration } from '@shared/device'
+import { sameValue } from '@shared/template-settings'
 import {
   baseOf,
   focusKey,
   settingsSnapshot,
   settingsUnsaved,
   useTemplateSettingsStore,
-  type SettingsSnapshot
+  type FocusHistory,
+  type SettingsSnapshot,
+  type WholeTemplate
 } from '@/features/configuration/editor/template-settings'
 
 const MAXIMUM_HISTORY_ENTRIES = 100
@@ -45,6 +48,20 @@ export function withPast(
   draft: DeviceConfiguration
 ): DeviceConfiguration[] {
   return [...past, draft].slice(-MAXIMUM_HISTORY_ENTRIES)
+}
+
+export function stepsStillValid(
+  { past, future, left }: FocusHistory,
+  now: WholeTemplate
+): FocusHistory {
+  if (sameValue(left, now)) return { past, future }
+  const fields = now.base?.own_fields
+  const differs = (step: DeviceConfiguration): boolean => !sameValue(step.own_fields, fields)
+  const next = future.findIndex(differs)
+  return {
+    past: past.slice(past.map(differs).lastIndexOf(true) + 1),
+    future: next < 0 ? future : future.slice(0, next)
+  }
 }
 
 export function isUnsaved(state: SavedState): boolean {
@@ -102,7 +119,9 @@ function contextOf(state: DraftState): DraftContext {
 function underChoice(current: DraftState): DraftState {
   const draft = baseOf(current.draft)
   if (draft === current.draft) return current
-  const { past } = useTemplateSettingsStore.getState().histories[focusKey(undefined)] ?? { past: [] }
+  const { histories, options } = useTemplateSettingsStore.getState()
+  const kept = histories[focusKey(undefined)]
+  const past = kept && draft ? stepsStillValid(kept, { base: draft, options }).past : []
   return { ...current, draft, past, future: [] }
 }
 

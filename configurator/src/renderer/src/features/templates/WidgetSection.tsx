@@ -38,14 +38,15 @@ export function WidgetSection({
         setError(result.error.message)
         return
       }
-      const widget = widgetsOf(screensOf(result.value.configuration)[0])[0]
+      const { configuration } = result.value
+      const widget = widgetsOf(screensOf(configuration)[0])[0]
       if (!widget) {
         setError(t('templates.templateService.theTemplateIsUnreadable'))
         return
       }
       void useImageLibraryStore.getState().refresh()
       void usePreviewAssetStore.getState().refresh()
-      beginInsert({ widget, label: entry.name })
+      beginInsert({ widget, own_fields: configuration.own_fields, label: entry.name })
       setDashboardView('canvas')
     } catch (error) {
       setError(

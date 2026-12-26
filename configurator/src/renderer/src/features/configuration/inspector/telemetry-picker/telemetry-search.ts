@@ -1,4 +1,5 @@
 import { TELEMETRY_CATALOG, type TelemetryCatalogEntry, type TelemetryGame } from '@shared/telemetry-catalog'
+import { OWN_FIELD_CATEGORY } from '@shared/telemetry-fields'
 import {
   searchable,
   telemetryCategory,
@@ -52,32 +53,35 @@ export function unitSymbol(entry: TelemetryCatalogEntry): string | undefined {
   return UNIT_SYMBOLS[entry.unit]
 }
 
-const HAYSTACKS = new Map<string, string>(
-  CATALOG.map((entry) => [
+function haystackOf(entry: TelemetryCatalogEntry): string {
+  return searchable([
     entry.name,
-    searchable([
-      entry.name,
-      entry.name.replace(/[._]/g, ' '),
-      entry.categoryLabel,
-      entry.title,
-      entry.description,
-      telemetryCategory(entry),
-      telemetryTitle(entry),
-      telemetryDescription(entry)
-    ].join(' '))
-  ])
-)
+    entry.name.replace(/[._]/g, ' '),
+    entry.categoryLabel,
+    entry.title,
+    entry.description,
+    telemetryCategory(entry),
+    telemetryTitle(entry),
+    telemetryDescription(entry)
+  ].join(' '))
+}
+
+const HAYSTACKS = new Map(CATALOG.map((entry) => [entry.name, haystackOf(entry)]))
 
 export function optionId(listId: string, name: string): string {
   return `${listId}-${name}`
 }
 
-export function searchCatalog(query: string, { category, game }: CatalogFilter = {}): readonly TelemetryCatalogEntry[] {
+export function searchCatalog(
+  query: string,
+  { category, game }: CatalogFilter = {},
+  own: readonly TelemetryCatalogEntry[] = []
+): readonly TelemetryCatalogEntry[] {
   const words = searchable(query).split(/\s+/).filter((word) => word !== '')
-  return CATALOG.filter((entry) => {
+  return [...own, ...CATALOG].filter((entry) => {
     if (category && entry.category !== category) return false
     if (game && entry.games && !entry.games.includes(game)) return false
-    const haystack = HAYSTACKS.get(entry.name) ?? ''
+    const haystack = HAYSTACKS.get(entry.name) ?? haystackOf(entry)
     return words.every((word) => haystack.includes(word))
   })
 }
@@ -108,8 +112,11 @@ function groupBy(
   return [...groups.values()]
 }
 
-export function groupCatalog(entries: readonly TelemetryCatalogEntry[], byTopic: boolean): CatalogGroup[] {
-  if (!byTopic) {
+export function groupCatalog(
+  entries: readonly TelemetryCatalogEntry[],
+  category: CatalogCategory | undefined
+): CatalogGroup[] {
+  if (category === undefined || category === OWN_FIELD_CATEGORY) {
     return groupBy(entries, ({ category }) => category, telemetryCategory).map(({ entries: members, ...group }) => ({
       ...group,
       entries: [...members].sort(byTitle)

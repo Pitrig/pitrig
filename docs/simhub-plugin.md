@@ -148,13 +148,17 @@ SimHub's reader structures and want a live session to confirm. AC EVO reads each
 tread left to right, so a left wheel's inner edge is its right one and a right
 wheel's its left one.
 
-Flags SimHub's generic data does not carry come from the same raw data, and none of them was seen
-in a running game yet: full course yellow and one lap to green in iRacing, LMU and AMS2, the
-disqualification there and in ACC, the furled black flag in iRacing, black and white in AMS2, AC EVO
-and RaceRoom, red in AMS2 and AC EVO, debris in AC EVO, the double yellow, slow car and last lap in
-AMS2. iRacing and RaceRoom give the start lights; green is sent for five seconds only, since a game
-may hold it all race, and not at all to who joins later. The cars alongside are iRacing's own
-value, in other games SimHub's `SpotterCarLeft` and `SpotterCarRight`.
+SimHub's generic data gives a number below zero for what a game does not report, and zero for what is
+off: the plugin sends no value for the first. LMU gave that for the rain light, the flashing
+headlights and the start lights.
+
+A flag comes from SimHub's generic data and from the raw data of the games above, whichever shows it.
+Seen in LMU: the yellow flag and its sector. Not seen in a running game yet: full course yellow, one
+lap to green, red, debris, furled black, disqualified, black and white, and in AMS2 the double yellow,
+slow car and last lap. iRacing and RaceRoom give the start lights
+themselves, other games through SimHub; green is sent for five seconds only, since a game may hold it
+all race, and not at all to who joins later. The cars alongside are iRacing's own value, in other
+games SimHub's `SpotterCarLeft` and `SpotterCarRight`.
 
 A field with no single property is computed in `Telemetry/Computed.cs` and the
 classes in the folders beside it, named by the mapping's `computed` key: the gaps come from
@@ -275,6 +279,23 @@ race the fuel figures stay empty until the player's first lap is done, as the fu
 SimHub and from TeamLINQ alike is far off right after the start. The Settings tab's fuel margin and
 averages start from the defaults the mapping's `parameters` name.
 
+## Own fields
+
+The `own_fields` of a board's modules document
+([ADR 0055](adr/0055-own-fields-from-simhub.md)) are read with its wiring and stream
+under their own ids, each at its rate and only while a board or the configurator asks
+for it; boards with the same definition share one reading. A property comes from
+SimHub by its name, a formula from the engine of SimHub's dashboards, whose methods the
+plugin looks up when the first formula is read. A time is milliseconds in a number and
+`hh:mm:ss.fff` in a text. A value that does not fit the type leaves the field empty.
+SimHub keeps the last values under `DataCorePlugin.GameData` and `GameRawData` after a
+game closes, so a property there is empty while no game runs; a formula over one gives
+what SimHub gives. SimHub's engine sets a formula no time limit, so the formulas have a
+thread of their own, and each rests ten times as long as it took. One that runs for
+three seconds is stopped with the thread, reported as `slow` and tried again after a
+minute, then after two, four and so on up to an hour; what formulas keep in `root`
+starts again then.
+
 ## Buttons
 
 The plugin adds `Button1` to `Button16` and `SwitchPosition1` to
@@ -345,9 +366,11 @@ of `key=value`.
 | `turns` | the name of the block the switch turns |
 | `profiles` | the LED profile for everything the `profile` lines leave out, `0` for a board without profiles; follows the wiring |
 | `profile` | `<n>:<game><TAB><car>`, the LED profile of a game or, with a car, of that car in it; one line each |
+| `own` | empty from a configurator that knows own fields, then the JSON of one definition a line, without its name |
+| `find` | words to look for in the names of SimHub's properties |
 
 `hold`, `release`, `inputs`, `wiring` and the lines that follow the wiring count
-only from `127.0.0.1`. While the
+only from `127.0.0.1`, and so does a formula in `own`. While the
 configurator on this machine holds a port, a request from any other machine is
 ignored. A port
 missing from the latest request is free again, and so is every port after three
@@ -357,8 +380,14 @@ its board stores until it is handed back and read again.
 The plugin answers with telemetry — at most 1200 bytes of whole `<id>;<value>`
 lines, which the configurator forwards byte for byte — and once a second, or as
 soon as a port is let go, with a status datagram: the line `@PT:STATUS`, then
-`version`, `ack`, `boards` (`<port>@<baud>:<board>` each), `released`, `busy`, and
+`version`, `ack`, `boards` (`<port>@<baud>:<board>` each), `released`, `busy`,
+`own=1` for a plugin that knows own fields, `playing`, and
 `game`, `car` and `car_name`, empty while no game runs.
+A request with `own` also gets `@PT:OWN`, a line `<id>=<problem>` for each
+definition: nothing when the field is well, `missing`, `refused`, `engine`, `failed`,
+`slow`, `type:<value>` or `formula:<message>`. While it has `find` it gets `@PT:FOUND`:
+`query`, `total` and up to 60 lines
+`row=<place><TAB><name><TAB><type letter><TAB><value>`. Both may take several datagrams.
 While `inputs` is asked for, each input change sends `@PT:INPUT`, then
 `input=<SimHub input>` or `action=<button>` with `down=1` or `0` (neither for a
 switch action), `actions` and `buttons` as bitmasks, `switch`, and a

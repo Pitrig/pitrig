@@ -1,7 +1,7 @@
 import type { LedEffect } from '@shared/configuration-schema'
 import { LED_EFFECT_READS_VALUE } from '@shared/led-render'
 import { gateRules } from '@shared/led-rules'
-import { TELEMETRY_CATALOG } from '@shared/telemetry-catalog'
+import { fieldOfName } from '@shared/telemetry-fields'
 import { telemetryCategory } from '@shared/telemetry-text'
 import { t } from '@shared/ui-text'
 
@@ -17,7 +17,7 @@ export interface LayerSection extends Heading {
 
 function categoryOfBinding(binding: string | undefined): Heading | undefined {
   if (!binding) return undefined
-  const entry = TELEMETRY_CATALOG.find(({ name }) => name === binding)
+  const entry = fieldOfName(binding)
   return entry ? { key: entry.category, label: telemetryCategory(entry) } : undefined
 }
 

@@ -1196,7 +1196,7 @@
         "sprite": "이 레이어가 그릴 장치의 그림입니다. 그림은 “그림” 탭에서 그립니다. 프로필은 자체 그림을 가져오며, 예를 들어 깃발에는 깃발 그림이 함께 들어 있습니다. 패널에 없는 그림을 쓰는 레이어는 빈 패널로 표시되지 않고 합성 오류가 됩니다.",
         "loop": "이 레이어 자체의 시계에 따라 “프레임 유지” 간격마다 그림의 프레임을 하나씩 넘깁니다. 텔레메트리 없이 그림을 움직이는 방법입니다. 끄면 레이어는 아래에서 지정한 프레임 하나를 계속 표시합니다.",
         "blend": "“프레임 유지” 간격 동안 각 프레임을 다음 프레임으로 서서히 바꿉니다. 그래서 프레임마다 램프 하나씩 움직이는 그림이 튀지 않고 부드럽게 움직입니다. 프레임이 뚜렷하게 바뀌어야 하는 프레임 단위 그림에는 끄세요.",
-        "gate": "이 레이어가 언제 칠할지 정합니다. “always”는 모든 프레임에서 칠합니다. “conditions”는 규칙이 성립하는 동안, 또는 값이 바뀐 뒤 일정 시간 동안 칠합니다. “telemetry_idle”은 텔레메트리가 2초 동안 들어오지 않은 뒤에만 칠하며, 대기 애니메이션과 연결 끊김 경고에 알맞습니다.",
+        "gate": "이 레이어가 언제 칠할지 정합니다. “always”는 모든 프레임에서 칠합니다. “conditions”는 규칙이 성립하는 동안, 또는 값이 바뀐 뒤 일정 시간 동안 칠합니다. “telemetry_idle”은 SimHub를 닫은 뒤처럼 텔레메트리가 2초 동안 들어오지 않은 뒤에만 칠하며, 연결 끊김 경고에 알맞습니다. SimHub는 열려 있는 동안 계속 전송하므로, 게임이 없을 때의 애니메이션에는 “conditions”와 “게임 실행 중” 필드를 사용하세요.",
         "hold": "활성 조건이 성립하지 않게 된 뒤에도 이 시간 동안 레이어가 계속 칠합니다. 그래서 트랙션 컨트롤 개입처럼 잠깐 일어나는 이벤트도 눈에 보이게 깜박입니다.",
         "background": "그리기 전에 이 레이어의 램프를 채우고, 깜박이는 동안에도 계속 채워 두어 아래 레이어가 비쳐 보이지 않게 합니다. 검은색은 아래 레이어를 가리고, 다른 색상은 레이어가 그 위에 그리는 바탕이 됩니다. 끄면 이 레이어가 아무것도 그리지 않는 곳에서 아래 레이어가 보입니다. 깜박임 사이, 애니메이션의 점과 점 사이, 아직 켜지지 않은 단계가 그런 곳입니다.",
         "ruleTiming": "“깜박임”은 이 규칙이 성립하는 동안 레이어 전체가 깜박이는 주기입니다. 그래서 두 번째 레이어를 겹치지 않고도 값이 특정 범위에 있을 때만 깜박이게 할 수 있으며, 레이어 자체의 깜박임보다 우선합니다. “유지”는 규칙이 더 이상 일치하지 않아도 그 시간 동안 규칙을 계속 적용하므로, 순간적인 트리거도 눈에 보이는 색상 변화를 남깁니다.",
@@ -1302,7 +1302,7 @@
       "simHubIsSendingTelemetry": "SimHub가 텔레메트리를 보내고 있지만, 미리 보기에는 대신 이 값이 쓰입니다.",
       "noTelemetryFromSimHub": "SimHub에서 텔레메트리가 오지 않으므로 미리 보기에 이 값이 쓰입니다.",
       "simHubSendsNoValues": "SimHub는 게임이나 리플레이가 실행될 때까지 값을 보내지 않으므로 미리 보기에 이 값이 쓰입니다.",
-      "simHubSendsNoValuesDark": "SimHub는 게임이나 리플레이가 실행될 때까지 값을 보내지 않으므로 램프가 꺼진 채로 있습니다.",
+      "simHubSendsNoValuesDark": "SimHub는 게임이나 리플레이가 실행될 때까지 값을 보내지 않으므로, 게임이 필요한 레이어는 꺼진 채로 있습니다.",
       "startAGameOrA": "여기서 따라가려면 SimHub에서 게임이나 리플레이를 시작하십시오",
       "reset": "초기화",
       "resetEveryValue": "모든 값을 처음 상태로 되돌립니다",
@@ -4399,6 +4399,10 @@
       "ownerNamesAMissingProfile": "{owner}이(가) 프로필 {number}을(를) 가리키지만, 구성에 이 프로필이 없습니다.",
       "profileNumberHasNoName": "LED 프로필 {number}에 이름이 없습니다.",
       "theChoiceOfGame": "프로필 행 “{game}”"
+    },
+    "ownFields": {
+      "theList": "내 필드",
+      "notUsable": "내 필드의 \"{name}\"을(를) 쓸 수 없습니다. 고유한 ID, {nameBytes}바이트 이하의 이름, {expressionBytes}바이트 이하의 속성 또는 수식이 필요합니다."
     }
   },
   "misc": {
@@ -5772,7 +5776,7 @@
       },
       "vehicle.lights.beam": {
         "title": "전조등",
-        "description": "전조등 상태 번호: 0 꺼짐, 1 하향등, 2 상향등. LMU는 0 또는 1만 보냅니다."
+        "description": "전조등 상태 번호: 0 꺼짐, 1 켜짐, 2 상향등. 많은 게임이 0 또는 1만 보냅니다."
       },
       "vehicle.lights.turn_left": {
         "title": "왼쪽 방향지시등",
@@ -5788,7 +5792,7 @@
       },
       "vehicle.lights.flashing": {
         "title": "전조등 점멸 중",
-        "description": "전조등이 점멸하고 있는지 여부(ACC)."
+        "description": "전조등이 점멸하고 있는지 여부."
       },
       "vehicle.wiper_level": {
         "title": "와이퍼",
@@ -5908,19 +5912,19 @@
       },
       "session.flag.full_course_yellow": {
         "title": "풀 코스 옐로",
-        "description": "트랙 전체에 황색기가 적용 중인지 여부(iRacing, LMU, AMS2. 확인하지 않음)."
+        "description": "트랙 전체에 황색기가 적용 중인지 여부(확인하지 않음)."
       },
       "session.flag.one_to_green": {
         "title": "녹색기까지 한 랩",
-        "description": "이번 랩이 끝나면 황색기가 해제되는지 여부(iRacing, LMU, AMS2. 확인하지 않음)."
+        "description": "이번 랩이 끝나면 황색기가 해제되는지 여부(확인하지 않음)."
       },
       "session.flag.furled_black": {
         "title": "말아 든 흑색기",
-        "description": "말아 든 흑색기가 페널티를 경고하는지 여부(iRacing. 확인하지 않음)."
+        "description": "말아 든 흑색기가 페널티를 경고하는지 여부(확인하지 않음)."
       },
       "session.flag.disqualified": {
         "title": "실격",
-        "description": "플레이어가 실격되었는지 여부(ACC, iRacing, LMU, AMS2. 확인하지 않음)."
+        "description": "플레이어가 실격되었는지 여부(확인하지 않음)."
       },
       "session.spotter.left": {
         "title": "왼쪽 차량",
@@ -5936,7 +5940,7 @@
       },
       "session.start_lights": {
         "title": "스타트 라이트",
-        "description": "스타트 라이트: 0 꺼짐, 1 준비, 2 대기, 3 출발, 5초 동안(iRacing, RaceRoom. 확인하지 않음)."
+        "description": "스타트 라이트: 0 꺼짐, 1 준비, 2 대기, 3 출발, 5초 동안(확인하지 않음)."
       },
       "session.local_yellow": {
         "title": "로컬 황색기",
@@ -6525,6 +6529,74 @@
       "tyre.{wheel}.pressure_state": {
         "title": "타이어 공기압 상태 · {wheel_label}",
         "description": "{wheel_label} 타이어 공기압 값의 상태: 0 실시간, 1 제동 중 잠김, 2 가속 중 헛돎, 3 Lovely Plugin의 유지된 값. 잠김과 헛돎은 그 바퀴의 슬립 상태를 따릅니다."
+      }
+    }
+  },
+  "ownFields": {
+    "category": "내 필드",
+    "brought": "SimHub에서 읽는 필드를 내 필드에 추가했습니다: {fields}.",
+    "tooMany": "구성 하나에 직접 만든 필드는 최대 {count}개입니다. 내 필드에서 쓰이지 않는 필드를 삭제하십시오.",
+    "intro": "SimHub의 속성이나 수식이 필드가 됩니다. 램프, 위젯, 규칙이 다른 필드와 똑같이 읽습니다.",
+    "add": "SimHub에서 새 필드 만들기",
+    "edit": "\"{name}\" 편집",
+    "remove": "\"{name}\" 삭제",
+    "emptyTitle": "아직 직접 만든 필드가 없습니다",
+    "emptyText": "다른 플러그인의 속성을 포함해 SimHub의 어떤 속성으로든, 또는 직접 쓴 수식으로 만드십시오.",
+    "from": "SimHub에서 읽는 값",
+    "use": "사용",
+    "unused": "사용 안 함",
+    "removeUsed": "\"{name}\"을(를) 삭제하시겠습니까? 이 필드를 읽는 항목에는 값이 표시되지 않습니다.",
+    "undefined": "직접 만든 이 필드가 삭제되어 값이 없습니다.",
+    "dialog": {
+      "new": "새 필드",
+      "edit": "필드",
+      "name": "이름",
+      "source": "값을 가져올 곳",
+      "kind": "값의 종류",
+      "rate": "갱신 빈도",
+      "property": "SimHub 속성",
+      "formula": "수식",
+      "formulaHint": "SimHub 대시보드에서처럼 쓰십시오. SimHub가 계산하고 보드는 완성된 값을 받습니다.",
+      "find": "SimHub 속성 검색",
+      "now": "현재",
+      "add": "필드 추가",
+      "save": "필드 저장",
+      "returnHint": "JavaScript 수식은 return으로 값을 돌려줍니다."
+    },
+    "source": {
+      "property": "속성",
+      "ncalc": "NCalc 수식",
+      "javascript": "JavaScript 수식"
+    },
+    "kind": {
+      "number": "숫자",
+      "whole": "정수",
+      "onOff": "켜짐 또는 꺼짐",
+      "text": "텍스트"
+    },
+    "rate": "초당 {hertz}회",
+    "search": {
+      "shown": "{total}개 중 {shown}개. 글자를 더 입력하면 목록이 짧아집니다.",
+      "choose": "목록에서 속성을 고르거나 전체 이름을 입력하십시오."
+    },
+    "state": {
+      "offline": "SimHub를 시작하면 속성을 검색하고 여기서 값을 볼 수 있습니다. 이름을 직접 입력해도 됩니다.",
+      "older": "SimHub의 Pitrig 플러그인이 오래되어 직접 만든 필드를 모릅니다. 플러그인을 업데이트하십시오.",
+      "noValue": "지금은 값 없음"
+    },
+    "problem": {
+      "missing": "지금 SimHub에 그런 속성이 없습니다. 해당 게임이나 플러그인이 실행되면 나타날 수 있습니다.",
+      "refused": "SimHub가 다른 컴퓨터에서 실행 중입니다. 수식은 이 컴퓨터에서 실행될 때만 작동합니다.",
+      "engine": "플러그인이 이 SimHub 버전의 수식을 쓸 수 없습니다. 속성은 계속 작동합니다.",
+      "type": "SimHub가 \"{value}\"을(를) 보내는데, 이 종류의 값과 맞지 않습니다.",
+      "formula": "SimHub 메시지: {text}",
+      "tooLong": "필드가 담을 수 있는 {bytes}바이트보다 깁니다.",
+      "failed": "SimHub가 이 수식을 계산하지 못했습니다. 수식을 확인하십시오.",
+      "slow": "이 수식이 3초 넘게 실행되어 플러그인이 중지했습니다. 나중에 다시 시도합니다."
+    },
+    "used": {
+      "$plural": {
+        "other": "{count}곳에서 사용"
       }
     }
   }

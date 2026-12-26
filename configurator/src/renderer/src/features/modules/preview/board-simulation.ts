@@ -1,8 +1,8 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
 
 import { PROFILE_BINDING } from '@shared/led-profiles'
-import { TELEMETRY_CATALOG } from '@shared/telemetry-catalog'
 import { sourceNameOf, sourceTexts } from '@shared/telemetry-derived'
+import { fieldOfName } from '@shared/telemetry-fields'
 import { telemetryBridge } from '@/features/telemetry/bridge-store'
 import {
   GEAR_BINDING,
@@ -15,13 +15,9 @@ import { useSimulatorStore } from './simulator-store'
 const SEND_MS = 50
 const DECIMALS = 3
 
-function entryOf(binding: string): (typeof TELEMETRY_CATALOG)[number] | undefined {
-  return TELEMETRY_CATALOG.find(({ name }) => name === binding)
-}
-
 function textOf(binding: string, value: number): string {
   if (binding === GEAR_BINDING) return gearText(value)
-  const type = entryOf(binding)?.type
+  const type = fieldOfName(binding)?.type
   if (type === 'boolean') return value >= 1 ? '1' : '0'
   if (type === 'uint32' || type === 'int32') return String(Math.round(value))
   return String(Number(value.toFixed(DECIMALS)))
@@ -30,7 +26,7 @@ function textOf(binding: string, value: number): string {
 function payloadOf(texts: Iterable<readonly [string, string]>): string {
   return [...texts]
     .flatMap(([binding, text]) => {
-      const wire = entryOf(binding)?.wireId
+      const wire = fieldOfName(binding)?.wireId
       return wire ? [`${wire};${text}\n`] : []
     })
     .join('')

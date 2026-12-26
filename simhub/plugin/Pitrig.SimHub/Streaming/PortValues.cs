@@ -17,6 +17,7 @@ namespace Pitrig.SimHub
         private readonly FieldValues values;
         private readonly InputState inputs;
         private readonly string port;
+        private readonly Func<OwnFieldSet> own;
         private uint buttons;
         private string buttonsText = Text(0);
         private int position;
@@ -24,11 +25,12 @@ namespace Pitrig.SimHub
         private int profile;
         private string profileText = string.Empty;
 
-        public PortValues(FieldValues values, InputState inputs, string port)
+        public PortValues(FieldValues values, InputState inputs, string port, Func<OwnFieldSet> own = null)
         {
             this.values = values;
             this.inputs = inputs;
             this.port = port;
+            this.own = own ?? (() => inputs.Own(port));
         }
 
         public string Get(int index)
@@ -36,6 +38,7 @@ namespace Pitrig.SimHub
             if (index == ButtonsIndex) return Buttons();
             if (index == SwitchIndex) return Switch();
             if (index == ProfileIndex) return Profile();
+            if (OwnSlots.Holds(index)) return values.Own.Text(own()?.At(index));
             return values.Get(index);
         }
 

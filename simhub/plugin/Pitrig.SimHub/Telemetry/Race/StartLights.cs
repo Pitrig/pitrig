@@ -3,6 +3,7 @@ namespace Pitrig.SimHub
     internal sealed class StartLights
     {
         private const string RaceRoomLights = "DataCorePlugin.GameRawData.StartLights";
+        private const string SimHubLights = "DataCorePlugin.GameData.NewData.StartLights";
         private const int RaceRoomReds = 5;
         private const int Off = 0;
         private const int Ready = 1;
@@ -37,7 +38,7 @@ namespace Pitrig.SimHub
                 case TelemetryCatalog.GameRrre:
                     return RaceRoom(Computed.Number(state.Manager.GetPropertyValue(RaceRoomLights)));
                 default:
-                    return null;
+                    return Generic(state);
             }
         }
 
@@ -47,6 +48,19 @@ namespace Pitrig.SimHub
             if (IracingFlags.Has(bits, IracingFlags.StartGo)) return Go;
             if (IracingFlags.Has(bits, IracingFlags.StartSet)) return Set;
             return IracingFlags.Has(bits, IracingFlags.StartReady) ? Ready : Off;
+        }
+
+        private static double? Generic(TelemetryState state)
+        {
+            if (!(Computed.Number(state.Manager.GetPropertyValue(SimHubLights + "State")) >= 0)) return null;
+            if (Shown(state, "Go")) return Go;
+            if (Shown(state, "Set")) return Set;
+            return Shown(state, "Ready") ? Ready : Off;
+        }
+
+        private static bool Shown(TelemetryState state, string light)
+        {
+            return Computed.Reported(state.Manager.GetPropertyValue(SimHubLights + light)) == true;
         }
 
         private static double? RaceRoom(double? lights)

@@ -8,7 +8,8 @@ import type {
   LedGroup
 } from '@shared/configuration-schema'
 import { gateRules, waitsForChange } from '@shared/led-rules'
-import { TELEMETRY_CATALOG, type TelemetryCatalogEntry } from '@shared/telemetry-catalog'
+import type { TelemetryCatalogEntry } from '@shared/telemetry-catalog'
+import { fieldOfName } from '@shared/telemetry-fields'
 import { defaultRule, fitRule, operatorsFor } from '@shared/widget-conditions'
 import { wholeValue } from '../field-values'
 
@@ -27,10 +28,6 @@ export const DEFAULT_FIELD = 'engine.rpm_percent'
 const DEFAULT_THRESHOLD = 1
 const DEFAULT_SHOW_MS = 3000
 
-export function watchedField(binding: string | undefined): TelemetryCatalogEntry | undefined {
-  return TELEMETRY_CATALOG.find(({ name }) => name === binding)
-}
-
 export function shownUnit(field: TelemetryCatalogEntry | undefined): string | undefined {
   return field?.unit && field.unit !== 'source' ? field.unit : undefined
 }
@@ -44,7 +41,7 @@ export function choiceOf({ event = 'none', op = 'at_or_above' }: LedCondition): 
 }
 
 export function choicesFor(binding: string | undefined): readonly RuleChoice[] {
-  const isText = watchedField(binding)?.type === 'text'
+  const isText = fieldOfName(binding)?.type === 'text'
   return isText ? operatorsFor(binding) : [...operatorsFor(binding), ...EVENTS]
 }
 

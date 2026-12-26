@@ -197,6 +197,7 @@ def generate_csharp(
     mappings: dict[str, dict[str, Any]],
     v1: dict[str, Any],
     label_sets: dict[str, dict[str, str]],
+    own_fields: str,
 ) -> str:
     derived_entries = "".join(
         f'            {{ "{field["name"]}", "{field["derived"]["from"]}" }},\n'
@@ -265,7 +266,7 @@ namespace Pitrig.SimHub
 
         public const int SlowHertz = {frequencies["slow"]};
 
-{parameters}{implied}{units}        public static readonly System.Collections.Generic.Dictionary<string, string> DerivedSources =
+{own_fields}{parameters}{implied}{units}        public static readonly System.Collections.Generic.Dictionary<string, string> DerivedSources =
             new System.Collections.Generic.Dictionary<string, string>(System.StringComparer.Ordinal)
         {{
 {derived_entries}        }};

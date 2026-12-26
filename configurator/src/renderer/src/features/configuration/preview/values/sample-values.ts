@@ -1,6 +1,7 @@
 import { deviceFloat } from '@shared/contract-number'
-import { TELEMETRY_CATALOG, type TelemetryCatalogEntry } from '@shared/telemetry-catalog'
+import type { TelemetryCatalogEntry } from '@shared/telemetry-catalog'
 import { deriveValue } from '@shared/telemetry-derived'
+import { fieldOfName } from '@shared/telemetry-fields'
 import { UNAVAILABLE, type TelemetryValue } from '@shared/telemetry-value'
 import {
   SAMPLE_BY_UNIT,
@@ -18,10 +19,6 @@ const WHEEL_INDEX: Readonly<Record<string, number>> = {
   rear_left: 2,
   rear_right: 3
 }
-
-const ENTRIES = new Map<string, TelemetryCatalogEntry>(
-  TELEMETRY_CATALOG.map((entry) => [entry.name, entry])
-)
 
 function wheelSample(name: string): number | undefined {
   const match = WHEEL_NAME.exec(name)
@@ -59,7 +56,7 @@ export function readSampleValue(binding: string | undefined): TelemetryValue {
   if (binding === undefined) return UNAVAILABLE
   const cached = cache.get(binding)
   if (cached) return cached
-  const entry = ENTRIES.get(binding)
+  const entry = fieldOfName(binding)
   let value = UNAVAILABLE
   if (entry?.derived) {
     value = deriveValue(entry, readSampleValue(entry.derived.from))

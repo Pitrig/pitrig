@@ -1,18 +1,15 @@
-import { TELEMETRY_CATALOG, type TelemetryCatalogEntry } from './telemetry-catalog'
+import type { TelemetryCatalogEntry } from './telemetry-catalog'
+import { fieldOfName } from './telemetry-fields'
 import { UNAVAILABLE, parseSourceNumber, type TelemetryValue } from './telemetry-value'
 
 const SEPARATOR = '|'
 
-const ENTRY_OF_NAME = new Map<string, TelemetryCatalogEntry>(
-  TELEMETRY_CATALOG.map((entry) => [entry.name, entry])
-)
-
 export function sourceNameOf(name: string): string {
-  return ENTRY_OF_NAME.get(name)?.derived?.from ?? name
+  return fieldOfName(name)?.derived?.from ?? name
 }
 
 export function derivedEntryOf(name: string): TelemetryCatalogEntry | undefined {
-  const entry = ENTRY_OF_NAME.get(name)
+  const entry = fieldOfName(name)
   return entry?.derived ? entry : undefined
 }
 

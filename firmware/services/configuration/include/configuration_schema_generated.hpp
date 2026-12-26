@@ -806,13 +806,14 @@ inline constexpr std::array<std::string_view, 2> kInputsConfigurationKeys{{
     "switch",
 }};
 
-inline constexpr std::array<std::string_view, 10> kApplicationConfigurationKeys{{
+inline constexpr std::array<std::string_view, 11> kApplicationConfigurationKeys{{
     "board",
     "hardware",
     "more_hardware",
     "led_groups",
     "led_profiles",
     "inputs",
+    "own_fields",
     "fields",
     "labels",
     "telemetry_transport",
@@ -824,13 +825,14 @@ inline constexpr std::array<std::string_view, 2> kDashboardDocumentKeys{{
     "dashboard",
 }};
 
-inline constexpr std::array<std::string_view, 8> kModulesDocumentKeys{{
+inline constexpr std::array<std::string_view, 9> kModulesDocumentKeys{{
     "board",
     "hardware",
     "more_hardware",
     "led_groups",
     "led_profiles",
     "inputs",
+    "own_fields",
     "fields",
     "labels",
 }};

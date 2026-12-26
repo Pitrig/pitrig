@@ -64,7 +64,7 @@ namespace Pitrig.SimHub
         public const int MaximumMatrixSide = 16;
         public const int MaximumLedSprites = 20;
         public const int FirstLedSprites = 8;
-        public const int FirstModulesPayload = 28672;
+        public const int FirstModulesPayload = 32768;
         public const int MaximumLedSpriteFrames = 16;
         public const int LedPaletteSize = 16;
         public const int LedSpritePixelCapacity = 1025;
@@ -77,6 +77,10 @@ namespace Pitrig.SimHub
         public const int MaximumLedProfiles = 8;
         public const int LedProfileNameCapacity = 32;
         public const int MaximumLedProfileChoices = 32;
+        public const int MaximumOwnFields = 32;
+        public const int OwnFieldIdCapacity = 3;
+        public const int OwnFieldNameCapacity = 48;
+        public const int OwnFieldExpressionCapacity = 1024;
         public const int GameIdCapacity = 48;
         public const int CarIdCapacity = 96;
         public const int MaximumInputButtons = 16;

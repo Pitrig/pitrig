@@ -1,7 +1,8 @@
 import { Plus, Trash2 } from 'lucide-react'
 import type { FramedWidgetConfiguration } from '@shared/configuration-access'
 import { MAXIMUM_WIDGET_CONDITIONS, type WidgetCondition } from '@shared/configuration-schema'
-import { TELEMETRY_CATALOG, type TelemetryCatalogEntry } from '@shared/telemetry-catalog'
+import { type TelemetryCatalogEntry } from '@shared/telemetry-catalog'
+import { fieldOfName } from '@shared/telemetry-fields'
 import { defaultRule, fitRule, MAXIMUM_BLINK_MS, MAXIMUM_HOLD_MS, MINIMUM_BLINK_MS } from '@shared/widget-conditions'
 import { TelemetryBindingField } from './telemetry-picker/TelemetryBindingField'
 import { ConditionOperatorInput } from '@/components/form/ConditionOperatorInput'
@@ -212,7 +213,7 @@ export function ConditionsEditor({ widget, update }: {
   update: Update
 }): React.JSX.Element {
   const watched = widget.condition_source?.binding ?? ''
-  const field = TELEMETRY_CATALOG.find(({ name }) => name === watched)
+  const field = fieldOfName(watched)
   const rules = widget.conditions ?? []
   const styled = Boolean(watched) || rules.length > 0 || (widget.color_ramp?.stops?.length ?? 0) > 0
   const changeRule = (index: number, mutation: (rule: WidgetCondition) => void): void => update((next) => {

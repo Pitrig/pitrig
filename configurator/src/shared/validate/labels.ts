@@ -6,16 +6,12 @@ import {
   type ApplicationConfiguration,
   type FieldLabelSet
 } from '../configuration-schema'
-import { TELEMETRY_CATALOG } from '../telemetry-catalog'
+import { fieldOfName } from '../telemetry-fields'
 import { textBytes } from '../value-format'
 import { t } from '../ui-text'
 import type { UnknownNames } from './values'
 
 const CODED_TYPES: ReadonlySet<string> = new Set(['int32', 'uint32', 'boolean'])
-const KNOWN_FIELDS: ReadonlySet<string> = new Set(TELEMETRY_CATALOG.map((entry) => entry.name))
-const CODED_FIELDS: ReadonlySet<string> = new Set(
-  TELEMETRY_CATALOG.filter((entry) => CODED_TYPES.has(entry.type)).map((entry) => entry.name)
-)
 
 function badWords(set: FieldLabelSet): boolean {
   const labels = set.labels ?? []
@@ -34,10 +30,9 @@ function badWords(set: FieldLabelSet): boolean {
 }
 
 function badSet(set: FieldLabelSet, unknownNames: UnknownNames): boolean {
-  if (set.field !== undefined && !KNOWN_FIELDS.has(set.field) && unknownNames === 'accept') {
-    return false
-  }
-  return set.field === undefined || !CODED_FIELDS.has(set.field) || badWords(set)
+  const field = fieldOfName(set.field)
+  if (set.field !== undefined && !field && unknownNames === 'accept') return false
+  return !field || !CODED_TYPES.has(field.type) || badWords(set)
 }
 
 function setsError(

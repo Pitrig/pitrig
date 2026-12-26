@@ -246,6 +246,11 @@ namespace Pitrig.SimHub
             return value == null ? (bool?)null : Number(value) is double number && Math.Abs(number) > 0;
         }
 
+        public static bool? Reported(object value)
+        {
+            return Number(value) is double number && number >= 0 ? number > 0 : (bool?)null;
+        }
+
         public static double? Positive(double? value)
         {
             return value > 0 ? value : null;

@@ -3,7 +3,7 @@ import {
   type ConditionOperator,
   type ValueCondition
 } from './configuration-schema'
-import { TELEMETRY_CATALOG } from './telemetry-catalog'
+import { fieldOfName } from './telemetry-fields'
 
 export {
   MINIMUM_BLINK_MS,
@@ -29,7 +29,7 @@ const HIGHEST_BIT = 32
 const BITMASK_LIMIT = 2 ** 32
 
 function watchedKind(binding: string | undefined): WatchedKind {
-  const field = TELEMETRY_CATALOG.find(({ name }) => name === binding)
+  const field = fieldOfName(binding)
   if (field?.type === 'boolean') return 'boolean'
   return field?.unit === 'bitmask' ? 'bitmask' : 'number'
 }

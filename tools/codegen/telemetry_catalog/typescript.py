@@ -6,6 +6,7 @@ from typing import Any
 from .constants import CATEGORY_LABELS
 from .game_sources import tracked_games
 from .implied import IMPLIED_FEATURES, implied_fields
+from .own_fields import own_fields_typescript
 
 
 def generate_typescript(
@@ -101,6 +102,7 @@ export type ImpliedFeature = {features}
 
 export const IMPLIED_FIELDS: Readonly<Record<ImpliedFeature, readonly string[]>> = {implied_names}
 
+{own_fields_typescript(document)}
 export const TELEMETRY_CATALOG = [
 {body}
 ] as const satisfies readonly TelemetryCatalogEntry[]

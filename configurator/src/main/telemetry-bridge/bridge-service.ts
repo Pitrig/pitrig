@@ -7,6 +7,7 @@ import {
   idleBridgeStatus,
   wireIdsOf,
   type PluginInput,
+  type PluginOwnAnswer,
   type TelemetryBridgeStartRequest,
   type TelemetryBridgeStatus,
   type TelemetryInterest,
@@ -53,7 +54,8 @@ export class TelemetryBridgeService {
     private readonly deviceService: DeviceService,
     private readonly onStatus: (status: TelemetryBridgeStatus) => void,
     private readonly onSnapshot: (snapshot: TelemetrySnapshot) => void,
-    private readonly onInput: (input: PluginInput) => void
+    private readonly onInput: (input: PluginInput) => void,
+    private readonly onOwnAnswer: (answer: PluginOwnAnswer) => void
   ) {}
 
   getStatus(): TelemetryBridgeStatus {
@@ -96,6 +98,7 @@ export class TelemetryBridgeService {
       this.listener.onPacket(this.receive)
       this.listener.onStatus((status) => this.handover.receive(status))
       this.listener.onInput(this.onInput)
+      this.listener.onOwnAnswer(this.onOwnAnswer)
       this.listener.onClose(this.closed)
       this.snapshotTimer = setInterval(this.publishSnapshot, SNAPSHOT_INTERVAL_MS)
       this.statusTimer = setInterval(this.publishStatus, STATUS_INTERVAL_MS)
@@ -119,7 +122,8 @@ export class TelemetryBridgeService {
         : wireIdsOf([...interest.running, ...interest.draft]).join(',')
     const fieldsChanged = this.handover.setInterest(fields, running, schema)
     const inputsChanged = this.handover.setInputs(interest)
-    if (fieldsChanged || inputsChanged) void this.listener?.requestNow()
+    const ownChanged = this.handover.setOwn(interest)
+    if (fieldsChanged || inputsChanged || ownChanged) void this.listener?.requestNow()
   }
 
   simulate(simulation: TelemetrySimulation): void {

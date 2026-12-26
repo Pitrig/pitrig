@@ -40,6 +40,7 @@ def generate_simhub_typescript(
         if source is not None
     )
     link_json = json.dumps(link, ensure_ascii=False, separators=(",", ":"))
+    hertz = json.dumps(profile["frequencies"], separators=(",", ":"))
     games = ",\n".join(
         f"  {{ id: {json.dumps(game['simhub'])}, label: {json.dumps(game['label'])} }}"
         for game in profile["games"].values()
@@ -49,6 +50,8 @@ def generate_simhub_typescript(
 export const SIMHUB_BAUD_RATE = {profile["baud_rate"]}
 
 export const SIMHUB_LINK = {link_json} as const
+
+export const SIMHUB_RATE_HERTZ = {hertz} as const
 
 export const SIMHUB_GAMES: readonly {{ id: string; label: string }}[] = [
 {games}

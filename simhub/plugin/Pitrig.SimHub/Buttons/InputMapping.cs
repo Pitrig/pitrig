@@ -21,6 +21,7 @@ namespace Pitrig.SimHub
             Actions = source.Actions ?? previous.Actions;
             Turns = source.Turns ?? previous.Turns;
             Profiles = source.Profiles ?? previous.Profiles;
+            Own = source.Own ?? previous.Own;
         }
 
         public Dictionary<string, uint> Buttons { get; }
@@ -35,11 +36,13 @@ namespace Pitrig.SimHub
 
         public ProfileChoices Profiles { get; private set; }
 
+        public OwnFieldSet Own { get; private set; }
+
         public static InputMapping Of(IEnumerable<KeyValuePair<int, string>> buttons,
             IEnumerable<KeyValuePair<int, string>> positions, IEnumerable<KeyValuePair<int, string>> names,
-            IEnumerable<KeyValuePair<int, string>> does, string turns, ProfileChoices profiles)
+            IEnumerable<KeyValuePair<int, string>> does, string turns, ProfileChoices profiles, OwnFieldSet own)
         {
-            var mapping = new InputMapping { Profiles = profiles };
+            var mapping = new InputMapping { Profiles = profiles, Own = own };
             foreach (var pair in buttons) mapping.Press(pair.Key, pair.Value);
             foreach (var pair in positions) mapping.Place(pair.Key, pair.Value);
             if (names == null) return mapping;
@@ -64,6 +67,7 @@ namespace Pitrig.SimHub
             var root = JsonParts.Root(modules);
             var mapping = ReadInputs(JsonParts.Child(root, "inputs"));
             mapping.Profiles = ProfileChoices.Read(root);
+            mapping.Own = OwnFieldSet.Read(root);
             if (dashboard == null) return mapping;
             var texts = ButtonActions.Parse(dashboard);
             mapping.Actions = texts.Actions;
@@ -73,7 +77,8 @@ namespace Pitrig.SimHub
 
         public InputMapping Inherit(InputMapping previous)
         {
-            if (previous == null || (Names != null && Actions != null && Turns != null && Profiles != null)) return this;
+            var complete = Names != null && Actions != null && Turns != null && Profiles != null && Own != null;
+            if (previous == null || complete) return this;
             return new InputMapping(this, previous);
         }
 

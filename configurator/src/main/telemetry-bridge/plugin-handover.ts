@@ -12,6 +12,7 @@ import {
 import {
   BUTTON_TEXT_LIMIT,
   PLUGIN_SILENCE_MS,
+  PROPERTY_QUERY_LIMIT,
   type ButtonAction,
   type PluginBoard,
   type PluginStatus,
@@ -19,6 +20,7 @@ import {
   type TelemetryInterest
 } from '@shared/telemetry-bridge'
 import { samePort, type PortClaims, type PortHandback } from '../device/serial/port-leases'
+import { ownFieldLines, withOwnFieldLines } from './plugin-own'
 
 const ACQUIRE_TIMEOUT_MS = 3_000
 const RELEASE_REPEAT_MS = 3_000
@@ -42,6 +44,8 @@ export class PluginHandover implements PortClaims {
   private running: string | null = ''
   private inputs = false
   private wiring: string[] = []
+  private own: string[] = []
+  private find = ''
   private control = true
 
   constructor(private readonly requestNow: () => void) {}
@@ -66,6 +70,15 @@ export class PluginHandover implements PortClaims {
     return changed
   }
 
+  setOwn({ own, find }: Pick<TelemetryInterest, 'own' | 'find'>): boolean {
+    const lines = ownFieldLines(own)
+    const query = lineText(find, PROPERTY_QUERY_LIMIT).trim()
+    const changed = query !== this.find || lines.join('\n') !== this.own.join('\n')
+    this.own = lines
+    this.find = query
+    return changed
+  }
+
   payload(): string {
     const now = performance.now()
     const lines = [`seq=${this.sequence}`, `fields=${this.fields}`]
@@ -79,7 +92,8 @@ export class PluginHandover implements PortClaims {
         else lines.push(release.line)
       }
     }
-    return `${lines.join('\n')}\n`
+    if (this.find) lines.push(`find=${this.find}`)
+    return `${withOwnFieldLines(lines, this.own).join('\n')}\n`
   }
 
   receive(status: PluginStatus): void {
@@ -195,10 +209,8 @@ function profileLines(profiles: ProfileTable | null): string[] {
   return [`profiles=${profiles.fallback ?? 1}`, ...rows]
 }
 
-function lineText(value: unknown): string {
-  return typeof value === 'string'
-    ? value.replace(/[\r\n]/g, '').slice(0, BUTTON_TEXT_LIMIT)
-    : ''
+function lineText(value: unknown, limit = BUTTON_TEXT_LIMIT): string {
+  return typeof value === 'string' ? value.replace(/[\r\n]/g, '').slice(0, limit) : ''
 }
 
 function sourceIds(sources: InputSource[] | undefined, limit: number): string[] {

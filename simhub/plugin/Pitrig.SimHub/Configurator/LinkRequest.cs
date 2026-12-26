@@ -37,7 +37,11 @@ namespace Pitrig.SimHub
 
         public InputMapping Wiring { get; private set; }
 
-        public static LinkRequest Parse(byte[] buffer, int offset, int count)
+        public OwnFieldSet Own { get; private set; }
+
+        public string Find { get; private set; }
+
+        public static LinkRequest Parse(byte[] buffer, int offset, int count, bool formulasAllowed)
         {
             var request = new LinkRequest();
             var wired = false;
@@ -50,6 +54,7 @@ namespace Pitrig.SimHub
             var positions = new List<KeyValuePair<int, string>>();
             var names = new List<KeyValuePair<int, string>>();
             var does = new List<KeyValuePair<int, string>>();
+            List<string> own = null;
             foreach (var raw in Encoding.UTF8.GetString(buffer, offset, count).Split('\n'))
             {
                 var separator = raw.IndexOf('=');
@@ -106,15 +111,23 @@ namespace Pitrig.SimHub
                     case "profile":
                         Choose(value, profiles);
                         break;
+                    case "own":
+                        own = own ?? new List<string>();
+                        if (value.Length > 0) own.Add(value);
+                        break;
+                    case "find":
+                        request.Find = value;
+                        break;
                     case "release":
                         var release = Release(value);
                         if (release != null) request.Releases.Add(release);
                         break;
                 }
             }
+            if (own != null) request.Own = OwnFieldSet.Read(own, formulasAllowed);
             if (wired) request.Wiring = InputMapping.Of(buttons, positions, described ? names : null, described ? does : null, turns,
-                profiles);
-            if (fields != null) request.Fields = CatalogIndex.OfWireIds(fields, catalog);
+                profiles, request.Own);
+            if (fields != null) request.Fields = CatalogIndex.OfWireIds(fields, catalog, request.Own);
             return request;
         }
 

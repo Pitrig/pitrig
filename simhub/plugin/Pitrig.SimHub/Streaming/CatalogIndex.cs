@@ -13,7 +13,7 @@ namespace Pitrig.SimHub
 
         private static readonly int[] AllReleased = Served(FieldBoards.V1);
         private static readonly Dictionary<string, int> ByName = Build(FieldBoards.V1, field => field.V1Name);
-        private static readonly Dictionary<string, int> ByWireId = Build(FieldBoards.V2, field => field.WireId);
+        private static readonly Dictionary<string, int> ByWireId = WithOwn(Build(FieldBoards.V2, field => field.WireId));
         private static readonly Dictionary<string, int> ByReleasedWireId = Build(FieldBoards.V1, field => field.WireId);
 
         public static int[] OfNames(IEnumerable<string> names)
@@ -26,17 +26,19 @@ namespace Pitrig.SimHub
             return name != null && TelemetryCatalog.DerivedSources.TryGetValue(name, out var source) ? source : name;
         }
 
-        public static int[] OfWireIds(string list, FieldBoards board = FieldBoards.V2)
+        public static int[] OfWireIds(string list, FieldBoards board = FieldBoards.V2, OwnFieldSet own = null)
         {
             var trimmed = list.Trim();
             var released = board == FieldBoards.V1;
-            if (trimmed == Everything) return released ? AllReleased : All;
+            if (trimmed == Everything) return released ? AllReleased : own == null ? All : All.Concat(own.Slots).ToArray();
             return Resolve(trimmed.Split(','), released ? ByReleasedWireId : ByWireId);
         }
 
         public static int[] ServedTo(int[] indices, FieldBoards catalog)
         {
-            return indices.Where(index => Serves(TelemetryCatalog.Fields[index], catalog)).ToArray();
+            return indices.Where(index => OwnSlots.Holds(index)
+                ? catalog == FieldBoards.V2
+                : Serves(TelemetryCatalog.Fields[index], catalog)).ToArray();
         }
 
         private static int[] Resolve(IEnumerable<string> keys, Dictionary<string, int> map)
@@ -67,6 +69,12 @@ namespace Pitrig.SimHub
         {
             var fields = TelemetryCatalog.Fields;
             return Enumerable.Range(0, fields.Length).Where(index => Serves(fields[index], board)).ToArray();
+        }
+
+        private static Dictionary<string, int> WithOwn(Dictionary<string, int> map)
+        {
+            for (var slot = OwnSlots.First; slot < OwnSlots.Total; slot += 1) map[OwnSlots.WireId(slot)] = slot;
+            return map;
         }
 
         private static Dictionary<string, int> Build(FieldBoards board, Func<TelemetryField, string> key)

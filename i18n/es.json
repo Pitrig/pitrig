@@ -1216,7 +1216,7 @@
         "sprite": "Qué dibujo del dispositivo muestra esta capa. Los dibujos se crean en la pestaña «Dibujos», y un perfil trae los suyos (las banderas llevan consigo sus dibujos); una capa cuyo dibujo no está en el panel es un error de composición, no un panel en blanco.",
         "loop": "Recorre los fotogramas del dibujo con el reloj propio de esta capa, uno por cada intervalo de «Duración de fotograma»; así los dibujos se mueven sin que los controle la telemetría. Si se deja desactivado, la capa mantiene fijo el fotograma indicado abajo.",
         "blend": "Funde cada fotograma con el siguiente durante la «Duración de fotograma»; así un dibujo que avanza una luz por fotograma se desliza en vez de saltar. Desactívalo para animaciones fotograma a fotograma que deban cambiar de golpe.",
-        "gate": "Cuándo pinta esta capa. Con «always» pinta en cada fotograma; con «conditions», mientras se cumplen sus reglas o durante un tiempo tras cambiar un valor; con «telemetry_idle», solo tras dos segundos de silencio, que es lo que necesitan tanto una animación de reposo como un aviso de conexión perdida.",
+        "gate": "Cuándo pinta esta capa. Con «always» pinta en cada fotograma; con «conditions», mientras se cumplen sus reglas o durante un tiempo tras cambiar un valor; con «telemetry_idle», solo tras dos segundos de silencio, por ejemplo al cerrar SimHub, que es lo que necesita un aviso de conexión perdida. Mientras está abierto, SimHub sigue enviando, así que una animación para cuando no hay juego necesita «conditions» con el campo «Juego en marcha».",
         "hold": "Mantiene la capa pintando durante este tiempo después de que su condición de activación deje de cumplirse, para que un evento momentáneo, como el control de tracción, siga produciendo un destello visible.",
         "background": "Rellena las luces de esta capa antes de que dibuje y las mantiene rellenas mientras parpadea, para que nunca se vean a través de ella las capas de debajo. El negro las oculta; otro color pasa a ser el fondo sobre el que dibuja la capa. Si está desactivado, se ven las capas de debajo allí donde esta capa no dibuja nada: entre parpadeos, entre los puntos de una animación, en los pasos aún no encendidos.",
         "ruleTiming": "«Parpadeo» es el periodo con el que parpadea toda la capa mientras se cumple esta regla, para que una franja de valores pueda parpadear sin otra capa encima; sustituye al parpadeo propio de la capa. «Retención» mantiene la regla aplicada durante ese tiempo después de que deje de coincidir, para que un disparo momentáneo siga dejando un destello de color visible.",
@@ -1326,7 +1326,7 @@
       "simHubIsSendingTelemetry": "SimHub está enviando telemetría, pero la vista previa usa estos valores en su lugar.",
       "noTelemetryFromSimHub": "No llega telemetría de SimHub, así que la vista previa usa estos valores.",
       "simHubSendsNoValues": "SimHub no envía valores hasta que se ejecuta un juego o una repetición, así que la vista previa usa estos valores.",
-      "simHubSendsNoValuesDark": "SimHub no envía valores hasta que se ejecuta un juego o una repetición, así que las luces siguen apagadas.",
+      "simHubSendsNoValuesDark": "SimHub no envía valores hasta que se ejecuta un juego o una repetición, así que las capas que necesitan un juego siguen apagadas.",
       "startAGameOrA": "Inicia un juego o una repetición en SimHub para seguirlo aquí",
       "reset": "Restablecer",
       "resetEveryValue": "Devuelve todos los valores a su punto de partida",
@@ -4475,6 +4475,10 @@
       "ownerNamesAMissingProfile": "{owner} señala el perfil {number}, que no existe en la configuración.",
       "profileNumberHasNoName": "El perfil de LED {number} no tiene nombre.",
       "theChoiceOfGame": "La fila de perfiles «{game}»"
+    },
+    "ownFields": {
+      "theList": "Mis campos",
+      "notUsable": "No se puede usar \"{name}\" en Mis campos: necesita un identificador propio, un nombre de hasta {nameBytes} bytes y una propiedad o fórmula de hasta {expressionBytes} bytes."
     }
   },
   "misc": {
@@ -5850,7 +5854,7 @@
       },
       "vehicle.lights.beam": {
         "title": "Faros",
-        "description": "Los faros como número: 0 apagados, 1 luces de cruce, 2 luces de carretera; LMU solo indica 0 o 1."
+        "description": "Los faros como número: 0 apagados, 1 encendidos, 2 luces de carretera; muchos juegos solo indican 0 o 1."
       },
       "vehicle.lights.turn_left": {
         "title": "Intermitente izquierdo",
@@ -5866,7 +5870,7 @@
       },
       "vehicle.lights.flashing": {
         "title": "Ráfagas de faros",
-        "description": "Indica si los faros están dando ráfagas (ACC)."
+        "description": "Indica si los faros están dando ráfagas."
       },
       "vehicle.wiper_level": {
         "title": "Limpiaparabrisas",
@@ -5986,19 +5990,19 @@
       },
       "session.flag.full_course_yellow": {
         "title": "Amarilla en toda la pista",
-        "description": "Indica si hay amarilla en toda la pista (iRacing, LMU, AMS2; sin comprobar)."
+        "description": "Indica si hay amarilla en toda la pista (sin comprobar)."
       },
       "session.flag.one_to_green": {
         "title": "Una vuelta para la verde",
-        "description": "Indica si la amarilla termina después de esta vuelta (iRacing, LMU, AMS2; sin comprobar)."
+        "description": "Indica si la amarilla termina después de esta vuelta (sin comprobar)."
       },
       "session.flag.furled_black": {
         "title": "Bandera negra enrollada",
-        "description": "Indica si la bandera negra enrollada avisa de una penalización (iRacing, sin comprobar)."
+        "description": "Indica si la bandera negra enrollada avisa de una penalización (sin comprobar)."
       },
       "session.flag.disqualified": {
         "title": "Descalificación",
-        "description": "Indica si se ha descalificado al jugador (ACC, iRacing, LMU, AMS2; sin comprobar)."
+        "description": "Indica si se ha descalificado al jugador (sin comprobar)."
       },
       "session.spotter.left": {
         "title": "Auto a la izquierda",
@@ -6014,7 +6018,7 @@
       },
       "session.start_lights": {
         "title": "Semáforo de salida",
-        "description": "El semáforo de salida: 0 apagado, 1 preparados, 2 listos, 3 salida durante cinco segundos (iRacing, RaceRoom; sin comprobar)."
+        "description": "El semáforo de salida: 0 apagado, 1 preparados, 2 listos, 3 salida durante cinco segundos (sin comprobar)."
       },
       "session.local_yellow": {
         "title": "Amarilla local",
@@ -6603,6 +6607,76 @@
       "tyre.{wheel}.pressure_state": {
         "title": "Estado de presión del neumático · {wheel_label}",
         "description": "Cómo se lee la presión del neumático de la {wheel_label}: 0 en vivo, 1 bloqueo al frenar, 2 patinaje al acelerar, 3 un valor retenido del Lovely Plugin; el bloqueo y el patinaje son los que indica el campo «Bloqueo o patinaje» de la rueda."
+      }
+    }
+  },
+  "ownFields": {
+    "category": "Mis campos",
+    "brought": "Los campos que lee de SimHub están ahora en Mis campos: {fields}.",
+    "tooMany": "Una configuración admite como máximo {count} campos propios. Elimina en Mis campos los que nada usa.",
+    "intro": "Una propiedad o una fórmula de SimHub se convierte en un campo. Las luces, los widgets y las reglas lo leen como cualquier otro campo.",
+    "add": "Nuevo campo de SimHub",
+    "edit": "Editar \"{name}\"",
+    "remove": "Eliminar \"{name}\"",
+    "emptyTitle": "Todavía no hay campos propios",
+    "emptyText": "Crea uno con cualquier propiedad de SimHub, también de otro plugin, o con tu propia fórmula.",
+    "from": "De SimHub",
+    "use": "Uso",
+    "unused": "Sin usar",
+    "removeUsed": "¿Eliminar \"{name}\"? Lo que lo lee dejará de mostrar un valor.",
+    "undefined": "Este campo propio se eliminó, así que no tiene valor.",
+    "dialog": {
+      "new": "Campo nuevo",
+      "edit": "Campo",
+      "name": "Nombre",
+      "source": "Tomar el valor de",
+      "kind": "Tipo de valor",
+      "rate": "Con qué frecuencia",
+      "property": "Propiedad de SimHub",
+      "formula": "Fórmula",
+      "formulaHint": "Escríbela como en un dashboard de SimHub. SimHub la calcula y la placa recibe el valor ya listo.",
+      "find": "Buscar propiedades de SimHub",
+      "now": "Ahora",
+      "add": "Añadir campo",
+      "save": "Guardar campo",
+      "returnHint": "Una fórmula de JavaScript devuelve su valor con return."
+    },
+    "source": {
+      "property": "Propiedad",
+      "ncalc": "Fórmula NCalc",
+      "javascript": "Fórmula JavaScript"
+    },
+    "kind": {
+      "number": "Número",
+      "whole": "Número entero",
+      "onOff": "Activado o no",
+      "text": "Texto"
+    },
+    "rate": "{hertz} veces por segundo",
+    "search": {
+      "shown": "{shown} de {total}. Con más letras la lista es más corta.",
+      "choose": "Elige una propiedad de la lista o escribe su nombre completo."
+    },
+    "state": {
+      "offline": "Inicia SimHub para buscar sus propiedades y ver aquí el valor. También puedes escribir el nombre.",
+      "older": "El plugin de Pitrig en SimHub es anterior y no conoce los campos propios. Actualiza el plugin.",
+      "noValue": "Sin valor ahora"
+    },
+    "problem": {
+      "missing": "SimHub no tiene ahora esa propiedad. Puede aparecer cuando su juego o plugin esté en marcha.",
+      "refused": "SimHub está en otro equipo. Las fórmulas solo funcionan si está en este.",
+      "engine": "El plugin no puede usar las fórmulas de esta versión de SimHub. Las propiedades siguen funcionando.",
+      "type": "SimHub devuelve \"{value}\", que no encaja con este tipo de valor.",
+      "formula": "SimHub indica: {text}",
+      "tooLong": "Es más largo que los {bytes} bytes que admite un campo.",
+      "failed": "SimHub no pudo calcular esta fórmula. Comprueba cómo está escrita.",
+      "slow": "Esta fórmula tardó más de 3 segundos y el plugin la detuvo. Lo intentará de nuevo más tarde."
+    },
+    "used": {
+      "$plural": {
+        "one": "En {count} lugar",
+        "many": "En {count} lugares",
+        "other": "En {count} lugares"
       }
     }
   }

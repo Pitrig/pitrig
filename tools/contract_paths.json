@@ -37,6 +37,7 @@
   "configurator/src/shared/indicator-lamps.ts",
   "configurator/src/shared/led-profiles.ts",
   "configurator/src/shared/newer-documents.ts",
+  "configurator/src/shared/own-fields.ts",
   "configurator/src/shared/save-to-board.ts",
   "configurator/src/shared/simhub-data.ts",
   "configurator/src/shared/split-lists.ts",
@@ -46,6 +47,7 @@
   "configurator/src/shared/telemetry-catalog.ts",
   "configurator/src/shared/telemetry-conversion",
   "configurator/src/shared/telemetry-derived.ts",
+  "configurator/src/shared/telemetry-fields.ts",
   "configurator/src/shared/telemetry-value.ts",
   "configurator/src/shared/track-map-codec.ts",
   "configurator/src/shared/validate/"
@@ -85,6 +87,7 @@
   "simhub/plugin/Pitrig.SimHub/Generated/ConfigurationContract.g.cs",
   "simhub/plugin/Pitrig.SimHub/Generated/ControlProtocol.g.cs",
   "simhub/plugin/Pitrig.SimHub/Generated/TelemetryCatalog.g.cs",
+  "simhub/plugin/Pitrig.SimHub/OwnFields/",
   "simhub/plugin/Pitrig.SimHub/Streaming/",
   "simhub/plugin/Pitrig.SimHub/Telemetry/",
   "simhub/plugin/Pitrig.SimHub/Updates/FirmwareVersion.cs"

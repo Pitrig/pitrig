@@ -22,6 +22,7 @@ from .validate import (
 )
 from .titles import validate_titles
 from .derived import validate_derived
+from .own_fields import validate_own_fields
 from .released import validate_released_identifiers
 
 
@@ -29,6 +30,7 @@ def load_catalog() -> tuple[dict[str, Any], list[dict[str, str]]]:
     document, sent = read_catalog(SOURCE)
     v1_document, _ = read_catalog(V1_SOURCE)
     validate_released_identifiers(document["_all"], v1_document["_all"])
+    validate_own_fields(document, v1_document)
     validate_labels(document)
     validate_titles(document["_all"])
     document["_v1"] = v1_document

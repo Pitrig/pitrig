@@ -56,6 +56,11 @@ namespace Pitrig.SimHub
             lock (gate) return driven.Playing ? Entry(port).Mapping.Profiles?.Of(driven.Game, driven.Id) ?? 0 : 0;
         }
 
+        public OwnFieldSet Own(string port)
+        {
+            lock (gate) return Entry(port).Mapping.Own;
+        }
+
         public void Listen(Action<string> report)
         {
             listener = report;

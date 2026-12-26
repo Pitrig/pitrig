@@ -19,7 +19,8 @@ import {
   parseDeviceConfigurationJson
 } from '../device/protocol/configuration-json'
 import type { RecentConfigurations } from '../configs/recent-configurations'
-import { isDashboardFile, type DashboardFileService } from '../dashboard-files/dashboard-file-service'
+import { isDashboardFile } from '../dashboard-files/dashboard-file-content'
+import type { DashboardFileService } from '../dashboard-files/dashboard-file-service'
 import { writeFileAtomic } from '../write-file-atomic'
 import { writeErrorText } from './write-error-text'
 import { t } from '@shared/ui-text'

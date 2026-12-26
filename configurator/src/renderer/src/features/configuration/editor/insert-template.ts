@@ -1,5 +1,6 @@
 import type { WidgetConfiguration } from '@shared/configuration-schema'
 import { scaleWidgetPixels } from '@shared/layout-transfer'
+import { bringWidgets } from './bring-widgets'
 import { clamp } from './placement'
 import { mutateDraftConfiguration } from '@/features/device/draft/mutate-draft'
 import { completePlacement } from './document-geometry'
@@ -52,7 +53,9 @@ export function placeTemplateWidget(
 
   let added: WidgetSelection | undefined
   mutateDraftConfiguration((configuration) => {
-    added = insertWidget(configuration, placed)
+    const [widget] = bringWidgets(configuration, { widgets: [placed], own_fields: insert.own_fields })
+    if (widget) added = insertWidget(configuration, widget)
+    return added !== undefined
   })
   return added
 }

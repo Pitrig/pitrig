@@ -1,12 +1,3 @@
-import { MAXIMUM_CONTROL_BINDINGS, MAXIMUM_INPUT_BUTTONS } from '@shared/configuration-schema'
-import {
-  BUTTON_TEXT_LIMIT,
-  SIMULATION_PAYLOAD_LIMIT,
-  type ButtonAction,
-  type TelemetryBridgeStartRequest,
-  type TelemetryInterest,
-  type TelemetrySimulation
-} from '../../shared/telemetry-bridge'
 import {
   MAXIMUM_CONFIGURATION_TEXT_SIZE,
   isConfigurationDocumentId
@@ -43,8 +34,6 @@ import { PITRIG_BOARD_IDS, type PitrigBoardId } from '@shared/device'
 import type { DeviceDisplayPanelRequest } from '@shared/display-panel'
 import { isDisplayRotation, type DeviceDisplayRotationRequest } from '@shared/display-rotation'
 import { t } from '@shared/ui-text'
-
-const MAXIMUM_WIRING_TEXT = 16_384
 
 export function isConnectRequest(value: unknown): value is ConnectDeviceRequest {
   if (!value || typeof value !== 'object') {
@@ -92,7 +81,8 @@ export function isTemplateSaveRequest(value: unknown): value is TemplateSaveRequ
   }
   if (
     request.kind === 'widget' &&
-    !PITRIG_BOARD_IDS.includes(request.board as PitrigBoardId)
+    (!PITRIG_BOARD_IDS.includes(request.board as PitrigBoardId) ||
+      !(request.own_fields === undefined || Array.isArray(request.own_fields)))
   ) {
     return false
   }
@@ -200,81 +190,4 @@ function isFirmwareUploadRequest(value: unknown): value is FirmwareUploadRequest
     request.sourceId.length > 0 &&
     request.sourceId.length <= 128
   )
-}
-
-export function isTelemetryBridgeStartRequest(
-  value: unknown
-): value is TelemetryBridgeStartRequest {
-  if (!value || typeof value !== 'object') return false
-  const request = value as Partial<TelemetryBridgeStartRequest>
-  if (typeof request.simhubHost !== 'string' || request.simhubHost.length > 255) return false
-  return isLinkPort(request.port) && isLinkPort(request.simhubPort)
-}
-
-export function isTelemetrySimulation(value: unknown): value is TelemetrySimulation {
-  if (!value || typeof value !== 'object') return false
-  const simulation = value as Partial<TelemetrySimulation>
-  return (
-    typeof simulation.active === 'boolean' &&
-    typeof simulation.payload === 'string' &&
-    simulation.payload.length <= SIMULATION_PAYLOAD_LIMIT
-  )
-}
-
-export function isTelemetryInterest(value: unknown): value is TelemetryInterest {
-  if (!value || typeof value !== 'object') return false
-  const interest = value as Partial<TelemetryInterest>
-  return (
-    typeof interest.all === 'boolean' &&
-    typeof interest.inputs === 'boolean' &&
-    (interest.running === null || isBindingList(interest.running)) &&
-    isBindingList(interest.draft) &&
-    isJsonObject(interest.wiring) &&
-    isJsonObject(interest.profiles) &&
-    isButtonActions(interest.does) &&
-    (interest.turns === null || isButtonText(interest.turns))
-  )
-}
-
-function isButtonText(value: unknown): value is string {
-  return typeof value === 'string' && value.length <= BUTTON_TEXT_LIMIT
-}
-
-function isButtonActions(value: unknown): boolean {
-  return (
-    Array.isArray(value) &&
-    value.length <= MAXIMUM_CONTROL_BINDINGS &&
-    value.every((entry: Partial<ButtonAction> | null) => {
-      const button = entry?.button
-      return (
-        typeof button === 'number' &&
-        Number.isInteger(button) &&
-        button >= 1 &&
-        button <= MAXIMUM_INPUT_BUTTONS &&
-        isButtonText(entry?.text)
-      )
-    })
-  )
-}
-
-function isJsonObject(value: unknown): boolean {
-  if (value === null) return true
-  if (typeof value !== 'object' || Array.isArray(value)) return false
-  try {
-    return JSON.stringify(value).length <= MAXIMUM_WIRING_TEXT
-  } catch {
-    return false
-  }
-}
-
-function isBindingList(value: unknown): value is string[] {
-  return (
-    Array.isArray(value) &&
-    value.length <= 1_024 &&
-    value.every((entry) => typeof entry === 'string' && entry.length <= 64)
-  )
-}
-
-function isLinkPort(value: unknown): boolean {
-  return typeof value === 'number' && Number.isInteger(value) && value >= 1_024 && value <= 65_535
 }

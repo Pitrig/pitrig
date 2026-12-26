@@ -9,7 +9,7 @@ import {
 } from './configuration-schema'
 
 const LATER_ACTIONS: ReadonlySet<ControlAction> = new Set(['next_led_profile'])
-const FIRST_SECTIONS = ['board', 'hardware', 'inputs', 'labels'] as const
+const FIRST_SECTIONS = ['board', 'hardware', 'inputs', 'labels', 'fields'] as const
 
 interface ListHolder {
   hardware?: HardwareDeviceConfiguration[]
@@ -35,16 +35,16 @@ function isFirstOutput(device: HardwareDeviceConfiguration | null): boolean {
   return (effects?.length ?? 0) <= FIRST_LED_EFFECTS && (sprites?.length ?? 0) <= FIRST_LED_SPRITES
 }
 
-function fitsFirstReaders(holder: ListHolder): boolean {
-  if (!holder.hardware?.every(isFirstOutput)) return false
-  const sections = holder as JsonObject
+function fitsFirstReaders(form: object): boolean {
+  const sections = form as JsonObject
   const known = Object.fromEntries(FIRST_SECTIONS.map((key) => [key, sections[key]]))
   return new TextEncoder().encode(JSON.stringify(known)).length <= FIRST_MODULES_PAYLOAD
 }
 
-function splitHardware<Holder extends ListHolder>(holder: Holder): Holder {
-  if (!Array.isArray(holder.hardware) || fitsFirstReaders(holder)) return holder
+function splitHardware<Holder extends ListHolder>(holder: Holder, forms: readonly object[]): Holder {
   const { hardware, ...rest } = holder
+  if (!Array.isArray(hardware)) return holder
+  if (hardware.every(isFirstOutput) && forms.every(fitsFirstReaders)) return holder
   return { ...rest, more_hardware: hardware } as unknown as Holder
 }
 
@@ -58,10 +58,14 @@ function splitBindings(controls: ControlsConfiguration): ControlsConfiguration {
   }
 }
 
-export function withSplitLists<Holder extends ListHolder>(holder: Holder): Holder {
+export function withSplitLists<Holder extends ListHolder>(
+  holder: Holder,
+  forms: readonly object[] = [holder]
+): Holder {
+  const split = splitHardware(holder, forms)
   const controls = holder.dashboard?.controls
-  if (!controls) return splitHardware(holder)
-  return { ...splitHardware(holder), dashboard: { ...holder.dashboard, controls: splitBindings(controls) } }
+  if (!controls) return split
+  return { ...split, dashboard: { ...holder.dashboard, controls: splitBindings(controls) } }
 }
 
 function join(holder: JsonObject, key: string, moreKey: string): void {

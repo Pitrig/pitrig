@@ -1,7 +1,8 @@
-import type { InputsConfiguration, LedProfilesConfiguration } from './configuration-schema'
+import type { InputsConfiguration, LedProfilesConfiguration, OwnField } from './configuration-schema'
 import { SIMHUB_LINK } from './simhub-data'
-import { TELEMETRY_CATALOG, type TelemetryValueType } from './telemetry-catalog'
+import type { TelemetryValueType } from './telemetry-catalog'
 import { sourceNameOf } from './telemetry-derived'
+import { TELEMETRY_FIELDS, fieldOfName } from './telemetry-fields'
 import type { TelemetryValue } from './telemetry-value'
 import { PLUGIN_PREFIX } from './control-protocol'
 
@@ -12,6 +13,7 @@ export const TELEMETRY_BRIDGE_SNAPSHOT_CHANNEL = 'telemetry-bridge:snapshot' as 
 export const TELEMETRY_BRIDGE_INTEREST_CHANNEL = 'telemetry-bridge:interest' as const
 export const TELEMETRY_BRIDGE_SIMULATE_CHANNEL = 'telemetry-bridge:simulate' as const
 export const TELEMETRY_BRIDGE_INPUT_CHANNEL = 'telemetry-bridge:input' as const
+export const TELEMETRY_BRIDGE_OWN_CHANNEL = 'telemetry-bridge:own' as const
 
 export const SIMULATION_LAPSE_MS = 1_500
 export const SIMULATION_PAYLOAD_LIMIT = 16_384
@@ -25,6 +27,8 @@ export const SNAPSHOT_INTERVAL_MS = 16
 
 export const PLUGIN_STATUS_MARKER = `${PLUGIN_PREFIX}STATUS`
 export const PLUGIN_INPUT_MARKER = `${PLUGIN_PREFIX}INPUT`
+export const PLUGIN_OWN_MARKER = `${PLUGIN_PREFIX}OWN`
+export const PLUGIN_FOUND_MARKER = `${PLUGIN_PREFIX}FOUND`
 export const PLUGIN_SILENCE_MS = SIMHUB_LINK.silenceMs
 
 export const LINK_MAGIC = SIMHUB_LINK.magic
@@ -48,6 +52,7 @@ export interface TelemetryBridgeStartRequest {
 }
 
 export const BUTTON_TEXT_LIMIT = 80
+export const PROPERTY_QUERY_LIMIT = 120
 
 export interface ButtonAction {
   button: number
@@ -65,6 +70,26 @@ export interface TelemetryInterest {
   does: ButtonAction[]
   turns: string | null
   profiles: ProfileTable | null
+  own: OwnField[]
+  find: string
+}
+
+export interface FoundProperty {
+  place: number
+  name: string
+  letter: string
+  value: string
+}
+
+export interface FoundProperties {
+  query: string
+  total: number
+  rows: FoundProperty[]
+}
+
+export interface PluginOwnAnswer {
+  problems?: Record<string, string>
+  found?: FoundProperties
 }
 
 export interface PluginInput {
@@ -93,6 +118,7 @@ export interface PluginStatus {
   game: string
   car: string
   carName: string
+  ownFields: boolean
 }
 
 export interface TelemetryBridgeStatus {
@@ -113,12 +139,10 @@ export interface TelemetrySnapshot {
   texts: (string | null)[]
 }
 
-export const TELEMETRY_SLOT_COUNT = TELEMETRY_CATALOG.length
+export const TELEMETRY_SLOT_COUNT = TELEMETRY_FIELDS.length
 
-const SLOT_OF_NAME = new Map(TELEMETRY_CATALOG.map((entry, slot) => [entry.name as string, slot]))
-const SLOT_OF_WIRE_ID = new Map(
-  TELEMETRY_CATALOG.map((entry, slot) => [entry.wireId as string, slot])
-)
+const SLOT_OF_NAME = new Map(TELEMETRY_FIELDS.map((entry, slot) => [entry.name, slot]))
+const SLOT_OF_WIRE_ID = new Map(TELEMETRY_FIELDS.map((entry, slot) => [entry.wireId, slot]))
 
 export function slotOfName(name: string): number | undefined {
   return SLOT_OF_NAME.get(name)
@@ -131,15 +155,14 @@ export function slotOfWireId(wireId: string): number | undefined {
 export function wireIdsOf(names: Iterable<string>): string[] {
   const ids = new Set<string>()
   for (const name of names) {
-    const slot = SLOT_OF_NAME.get(sourceNameOf(name))
-    const entry = slot === undefined ? undefined : TELEMETRY_CATALOG[slot]
+    const entry = fieldOfName(sourceNameOf(name))
     if (entry) ids.add(entry.wireId)
   }
   return [...ids].sort()
 }
 
 export function slotType(slot: number): TelemetryValueType {
-  return TELEMETRY_CATALOG[slot]?.type ?? 'float32'
+  return TELEMETRY_FIELDS[slot]?.type ?? 'float32'
 }
 
 export function idleBridgeStatus(): TelemetryBridgeStatus {

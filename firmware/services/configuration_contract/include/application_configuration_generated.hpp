@@ -76,7 +76,7 @@ inline constexpr std::size_t kMaximumLedParts = 16;
 inline constexpr std::size_t kMaximumMatrixSide = 16;
 inline constexpr std::size_t kMaximumLedSprites = 20;
 inline constexpr std::size_t kFirstLedSprites = 8;
-inline constexpr std::size_t kFirstModulesPayload = 28672;
+inline constexpr std::size_t kFirstModulesPayload = 32768;
 inline constexpr std::size_t kMaximumLedSpriteFrames = 16;
 inline constexpr std::size_t kLedPaletteSize = 16;
 inline constexpr std::size_t kLedSpritePixelCapacity = 1025;
@@ -89,6 +89,10 @@ inline constexpr std::size_t kLedGroupIdCapacity = 32;
 inline constexpr std::size_t kMaximumLedProfiles = 8;
 inline constexpr std::size_t kLedProfileNameCapacity = 32;
 inline constexpr std::size_t kMaximumLedProfileChoices = 32;
+inline constexpr std::size_t kMaximumOwnFields = 32;
+inline constexpr std::size_t kOwnFieldIdCapacity = 3;
+inline constexpr std::size_t kOwnFieldNameCapacity = 48;
+inline constexpr std::size_t kOwnFieldExpressionCapacity = 1024;
 inline constexpr std::size_t kGameIdCapacity = 48;
 inline constexpr std::size_t kCarIdCapacity = 96;
 inline constexpr std::size_t kMaximumInputButtons = 16;
@@ -269,6 +273,18 @@ enum class LedFont : std::uint8_t {
   bold_4x6,
   regular_6x8,
   bold_6x8,
+};
+
+enum class OwnFieldSource : std::uint8_t {
+  property,
+  ncalc,
+  javascript,
+};
+
+enum class OwnFieldRate : std::uint8_t {
+  fast,
+  normal,
+  slow,
 };
 
 enum class LedLettering : std::uint8_t {
@@ -1559,6 +1575,50 @@ inline constexpr std::array<std::string_view, 4> kLedFontNames{{
   for (std::size_t index = 0; index < kLedFontNames.size(); ++index) {
     if (kLedFontNames[index] == name) {
       value = static_cast<LedFont>(index);
+      return true;
+    }
+  }
+  return false;
+}
+
+inline constexpr std::array<std::string_view, 3> kOwnFieldSourceNames{{
+    "property",
+    "ncalc",
+    "javascript",
+}};
+
+[[nodiscard]] inline std::string_view own_field_source_name(const OwnFieldSource value) {
+  const auto index = static_cast<std::size_t>(value);
+  return index < kOwnFieldSourceNames.size() ? kOwnFieldSourceNames[index] : std::string_view{};
+}
+
+[[nodiscard]] inline bool own_field_source_from_name(const std::string_view name,
+                                                  OwnFieldSource& value) {
+  for (std::size_t index = 0; index < kOwnFieldSourceNames.size(); ++index) {
+    if (kOwnFieldSourceNames[index] == name) {
+      value = static_cast<OwnFieldSource>(index);
+      return true;
+    }
+  }
+  return false;
+}
+
+inline constexpr std::array<std::string_view, 3> kOwnFieldRateNames{{
+    "fast",
+    "normal",
+    "slow",
+}};
+
+[[nodiscard]] inline std::string_view own_field_rate_name(const OwnFieldRate value) {
+  const auto index = static_cast<std::size_t>(value);
+  return index < kOwnFieldRateNames.size() ? kOwnFieldRateNames[index] : std::string_view{};
+}
+
+[[nodiscard]] inline bool own_field_rate_from_name(const std::string_view name,
+                                                  OwnFieldRate& value) {
+  for (std::size_t index = 0; index < kOwnFieldRateNames.size(); ++index) {
+    if (kOwnFieldRateNames[index] == name) {
+      value = static_cast<OwnFieldRate>(index);
       return true;
     }
   }

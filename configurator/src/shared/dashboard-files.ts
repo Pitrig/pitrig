@@ -52,6 +52,7 @@ export interface DashboardOpenReport {
   fontsMissing: string[]
   fieldsRemoved: string[]
   fieldsToCheck: string[]
+  ownFields: string[]
   failures: string[]
 }
 
@@ -82,6 +83,7 @@ export function emptyOpenReport(): DashboardOpenReport {
     fontsMissing: [],
     fieldsRemoved: [],
     fieldsToCheck: [],
+    ownFields: [],
     failures: []
   }
 }

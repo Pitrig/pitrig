@@ -242,7 +242,7 @@ export function screenMenuEntries(
                   refused ??
                   t('canvas.menuEntries.widthHeight', { width: entry.width, height: entry.height }),
                 disabled: refused !== undefined,
-                run: () => editor.beginInsert({ widget: entry.widget, label: entry.name })
+                run: () => editor.beginInsert({ widget: entry.widget, own_fields: entry.own_fields, label: entry.name })
               }
             })
           : [{ kind: 'item' as const, label: t('canvas.menuEntries.theWidgetLibraryIsEmpty'), disabled: true, run: () => {} }]

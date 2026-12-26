@@ -24,7 +24,7 @@ a release says when either applies.
 
 ## Unreleased
 
-With this firmware a display board refuses a damaged font file. Configurator 0.6.5 and older do not name the font, and the board then has no fonts until a good set is saved; this configurator names it. The new notice about newer firmware on a board's screen needs this firmware, so it first appears with the next release. Once the game closes, the idle screens of the Endurance and Race templates show the class place only with this SimHub plugin, not with an older one. The same goes for the lap colours on the idle screens of the Endurance, Race, Rally and T-Display lap timer templates. With an older SimHub plugin the yellow flag of Race flags can cover the new yellow flag by sector in LMU. The four new flags, the car alongside and the start lights need this SimHub plugin; with an older one their lamps stay dark. With an older SimHub plugin the game and the car do not change the LED profile, while a button still does. A board with older firmware refuses lamp layers that use the new rules, groups, profiles, fades, letters, frame times or colour order, more than 32 layers or 8 pictures on one output, and more than 32 KB of LED settings; the configurator offers to update it. An older configurator does not change a board that uses any of these and asks for an update.
+With this firmware a display board refuses a damaged font file. Configurator 0.6.5 and older do not name the font, and the board then has no fonts until a good set is saved; this configurator names it. The new notice about newer firmware on a board's screen needs this firmware, so it first appears with the next release. Once the game closes, the idle screens of the Endurance and Race templates show the class place only with this SimHub plugin, not with an older one. The same goes for the lap colours on the idle screens of the Endurance, Race, Rally and T-Display lap timer templates. With an older SimHub plugin the yellow flag of Race flags can cover the new yellow flag by sector in LMU. The four new flags, the car alongside and the start lights need this SimHub plugin; with an older one their lamps stay dark. With an older SimHub plugin the game and the car do not change the LED profile, while a button still does. With an older SimHub plugin the fields made from SimHub's properties and formulas have no value. A board with older firmware refuses these fields, lamp layers that use the new rules, groups, profiles, fades, letters, frame times or colour order, more than 32 layers or 8 pictures on one output, and more than 32 KB of LED settings; the configurator offers to update it. An older configurator does not change a board that uses any of these and asks for an update.
 
 **Added**
 
@@ -33,7 +33,7 @@ With this firmware a display board refuses a damaged font file. Configurator 0.6
 - **SimHub plugin.** Four new flags: full course yellow, one lap to green, furled black and disqualified (not checked in games yet).
 - **SimHub plugin.** AMS2, AC EVO and RaceRoom send more flags, such as double yellow (not checked yet).
 - **SimHub plugin.** New fields tell of a car beside you and show the start lights (not checked in games yet).
-- **SimHub plugin.** Turn signals come from every game SimHub reads them in (not checked yet).
+- **SimHub plugin.** Turn signals, headlights, the rain light, wipers and the starter come from every game SimHub reads them in (not checked yet).
 - **SimHub plugin.** The anonymous usage statistics say why no board gets data while a game runs, such as a busy port.
 - **SimHub plugin.** Status lists a USB port that may hold a Guition ESP32-4848S040, with a button that checks it.
 - **Configurator.** Add layer opens a window with over 300 ready-made items for LED strips and matrices, shown as they move.
@@ -51,6 +51,7 @@ With this firmware a display board refuses a damaged font file. Configurator 0.6
 - **All boards, Configurator.** Each frame of a lamp picture can have its own time.
 - **All boards, Configurator.** The colour order of an LED strip or matrix can be chosen.
 - **All boards, Configurator.** An LED strip or matrix holds up to 48 lamp layers instead of 32, and 20 pictures instead of 8.
+- **All boards, Configurator, SimHub plugin.** Any SimHub property, or an NCalc or JavaScript formula, can be a field for lamps and screens.
 - **Configurator.** The Pictures tab has ready pictures to add.
 - **Configurator.** An LED matrix can show which sector a yellow flag is in (ACC, LMU).
 - **Configurator.** The T-Display lap timer, Round dial 480, Retro cluster and GF Rally Mode templates have a screen for when no game runs.

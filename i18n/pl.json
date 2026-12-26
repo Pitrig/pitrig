@@ -1226,7 +1226,7 @@
         "sprite": "Który z obrazków urządzenia rysuje ta warstwa. Obrazki rysuje się na karcie „Obrazki”, a profil wnosi własne — flagi mają swoje grafiki; warstwa, której obrazka nie ma na panelu, to błąd kompozycji, a nie pusty panel.",
         "loop": "Przechodzi przez klatki obrazka według własnego zegara warstwy, po jednej klatce co odstęp z pola „Czas klatki” — tak grafika porusza się bez udziału telemetrii. Gdy ta opcja jest wyłączona, warstwa pokazuje stale jedną klatkę wskazaną poniżej.",
         "blend": "Płynnie przenika każdą klatkę w następną w odstępie z pola „Czas klatki”, więc obrazek, który przesuwa się o lampkę na klatkę, sunie zamiast skakać. Wyłącz dla animacji poklatkowej, która ma zmieniać się ostro.",
-        "gate": "Kiedy ta warstwa w ogóle maluje. Opcja „always” maluje w każdej klatce; „conditions” maluje, gdy spełnione są jej reguły, albo przez pewien czas po zmianie wartości; „telemetry_idle” maluje dopiero po dwóch sekundach ciszy — tego potrzebują zarówno animacja bezczynności, jak i ostrzeżenie o utracie połączenia.",
+        "gate": "Kiedy ta warstwa w ogóle maluje. Opcja „always” maluje w każdej klatce; „conditions” maluje, gdy spełnione są jej reguły, albo przez pewien czas po zmianie wartości; „telemetry_idle” maluje dopiero po dwóch sekundach ciszy, na przykład po zamknięciu SimHub — tego potrzebuje ostrzeżenie o utracie połączenia. Otwarty SimHub nie milczy, więc animacja na czas bez gry potrzebuje „conditions” z polem „Gra uruchomiona”.",
         "hold": "Utrzymuje malowanie warstwy przez tyle czasu po tym, jak jej warunek włączenia przestanie być spełniony, więc nawet chwilowe zdarzenie, np. zadziałanie kontroli trakcji, daje widoczny błysk.",
         "background": "Wypełnia lampki tej warstwy, zanim zacznie ona rysować, i utrzymuje to wypełnienie podczas migania, więc warstwy poniżej nigdy przez nią nie prześwitują. Czarny je ukrywa; inny kolor staje się podkładem, na którym rysuje warstwa. Gdy tło jest wyłączone, warstwy poniżej prześwitują wszędzie tam, gdzie ta warstwa nic nie rysuje — między mignięciami, między kropkami animacji, na jeszcze niezapalonych krokach.",
         "ruleTiming": "„Miganie” to okres, z jakim miga cała warstwa, gdy ta reguła jest spełniona, więc jeden przedział wartości może migać bez drugiej warstwy na wierzchu; zastępuje ono własne miganie warstwy. „Podtrzymanie” utrzymuje regułę przez tyle czasu po tym, jak przestanie pasować, więc chwilowy wyzwalacz nadal daje widoczny błysk koloru.",
@@ -1338,7 +1338,7 @@
       "simHubIsSendingTelemetry": "SimHub wysyła telemetrię, ale podglądem sterują te wartości.",
       "noTelemetryFromSimHub": "SimHub nie wysyła telemetrii, więc podglądem sterują te wartości.",
       "simHubSendsNoValues": "SimHub nie wysyła wartości, dopóki nie działa gra lub powtórka, więc podglądem sterują te wartości.",
-      "simHubSendsNoValuesDark": "SimHub nie wysyła wartości, dopóki nie działa gra lub powtórka, więc lampki pozostają ciemne.",
+      "simHubSendsNoValuesDark": "SimHub nie wysyła wartości, dopóki nie działa gra lub powtórka, więc warstwy wymagające gry pozostają ciemne.",
       "startAGameOrA": "Uruchom grę lub powtórkę w SimHub, aby śledzić ją tutaj",
       "reset": "Resetuj",
       "resetEveryValue": "Przywraca wszystkie wartości do stanu początkowego",
@@ -4513,6 +4513,10 @@
       "ownerNamesAMissingProfile": "{owner} wskazuje profil {number}, którego nie ma w konfiguracji.",
       "profileNumberHasNoName": "Profil LED {number} nie ma nazwy.",
       "theChoiceOfGame": "Wiersz profili „{game}”"
+    },
+    "ownFields": {
+      "theList": "Moje pola",
+      "notUsable": "Nie można użyć „{name}” w „Moich polach”: pole potrzebuje własnego identyfikatora, nazwy do {nameBytes} bajtów oraz właściwości lub formuły do {expressionBytes} bajtów."
     }
   },
   "misc": {
@@ -5889,7 +5893,7 @@
       },
       "vehicle.lights.beam": {
         "title": "Reflektory",
-        "description": "Reflektory jako liczba: 0 wyłączone, 1 światła mijania, 2 światła drogowe; LMU podaje tylko 0 lub 1."
+        "description": "Reflektory jako liczba: 0 wyłączone, 1 włączone, 2 światła drogowe; wiele gier podaje tylko 0 lub 1."
       },
       "vehicle.lights.turn_left": {
         "title": "Lewy kierunkowskaz",
@@ -5905,7 +5909,7 @@
       },
       "vehicle.lights.flashing": {
         "title": "Miganie reflektorami",
-        "description": "Czy reflektory migają (ACC)."
+        "description": "Czy reflektory migają."
       },
       "vehicle.wiper_level": {
         "title": "Wycieraczki",
@@ -6025,19 +6029,19 @@
       },
       "session.flag.full_course_yellow": {
         "title": "Żółta flaga na całym torze",
-        "description": "Czy na całym torze obowiązuje żółta flaga (iRacing, LMU, AMS2; nie sprawdzono)."
+        "description": "Czy na całym torze obowiązuje żółta flaga (nie sprawdzono)."
       },
       "session.flag.one_to_green": {
         "title": "Jedno okrążenie do zielonej",
-        "description": "Czy żółta flaga skończy się po tym okrążeniu (iRacing, LMU, AMS2; nie sprawdzono)."
+        "description": "Czy żółta flaga skończy się po tym okrążeniu (nie sprawdzono)."
       },
       "session.flag.furled_black": {
         "title": "Zwinięta czarna flaga",
-        "description": "Czy zwinięta czarna flaga ostrzega przed karą (iRacing, nie sprawdzono)."
+        "description": "Czy zwinięta czarna flaga ostrzega przed karą (nie sprawdzono)."
       },
       "session.flag.disqualified": {
         "title": "Dyskwalifikacja",
-        "description": "Czy gracz został zdyskwalifikowany (ACC, iRacing, LMU, AMS2; nie sprawdzono)."
+        "description": "Czy gracz został zdyskwalifikowany (nie sprawdzono)."
       },
       "session.spotter.left": {
         "title": "Samochód po lewej",
@@ -6053,7 +6057,7 @@
       },
       "session.start_lights": {
         "title": "Światła startowe",
-        "description": "Światła startowe: 0 wyłączone, 1 gotowość, 2 uwaga, 3 start przez pięć sekund (iRacing, RaceRoom; nie sprawdzono)."
+        "description": "Światła startowe: 0 wyłączone, 1 gotowość, 2 uwaga, 3 start przez pięć sekund (nie sprawdzono)."
       },
       "session.local_yellow": {
         "title": "Lokalna żółta flaga",
@@ -6642,6 +6646,77 @@
       "tyre.{wheel}.pressure_state": {
         "title": "Stan ciśnienia opony · {wheel_label}",
         "description": "Jak odczytywać ciśnienie opony {wheel_label}: 0 na żywo, 1 blokowanie przy hamowaniu, 2 buksowanie przy dodawaniu gazu, 3 wartość podtrzymana z Lovely Plugin; blokowanie i buksowanie według pola stanu poślizgu tego koła."
+      }
+    }
+  },
+  "ownFields": {
+    "category": "Moje pola",
+    "brought": "Pola, które czyta z SimHub, dodano do „Moich pól”: {fields}.",
+    "tooMany": "Konfiguracja mieści najwyżej {count} własnych pól. Usuń w „Moich polach” te, których nic nie używa.",
+    "intro": "Właściwość lub formuła SimHub staje się polem. Lampki, widżety i warunki czytają je jak każde inne pole.",
+    "add": "Nowe pole z SimHub",
+    "edit": "Edytuj „{name}”",
+    "remove": "Usuń „{name}”",
+    "emptyTitle": "Nie masz jeszcze własnych pól",
+    "emptyText": "Utwórz pole z dowolnej właściwości SimHub, także z innej wtyczki, albo z własnej formuły.",
+    "from": "Z SimHub",
+    "use": "Użycie",
+    "unused": "Nieużywane",
+    "removeUsed": "Usunąć „{name}”? Elementy, które czytają to pole, nie będą pokazywać wartości.",
+    "undefined": "To własne pole zostało usunięte, więc nie ma wartości.",
+    "dialog": {
+      "new": "Nowe pole",
+      "edit": "Pole",
+      "name": "Nazwa",
+      "source": "Skąd brać wartość",
+      "kind": "Rodzaj wartości",
+      "rate": "Jak często",
+      "property": "Właściwość SimHub",
+      "formula": "Formuła",
+      "formulaHint": "Napisz ją tak jak w dashboardzie SimHub. SimHub ją oblicza, a płytka dostaje gotową wartość.",
+      "find": "Szukaj właściwości SimHub",
+      "now": "Teraz",
+      "add": "Dodaj pole",
+      "save": "Zapisz pole",
+      "returnHint": "Formuła JavaScript zwraca wartość przez return."
+    },
+    "source": {
+      "property": "Właściwość",
+      "ncalc": "Formuła NCalc",
+      "javascript": "Formuła JavaScript"
+    },
+    "kind": {
+      "number": "Liczba",
+      "whole": "Liczba całkowita",
+      "onOff": "Włączone lub nie",
+      "text": "Tekst"
+    },
+    "rate": "{hertz} razy na sekundę",
+    "search": {
+      "shown": "{shown} z {total}. Im więcej liter, tym krótsza lista.",
+      "choose": "Wybierz właściwość z listy lub wpisz jej pełną nazwę."
+    },
+    "state": {
+      "offline": "Uruchom SimHub, aby szukać jego właściwości i widzieć tu wartość. Nazwę można też wpisać samodzielnie.",
+      "older": "Wtyczka Pitrig w SimHub jest starsza i nie zna własnych pól. Zaktualizuj wtyczkę.",
+      "noValue": "Teraz brak wartości"
+    },
+    "problem": {
+      "missing": "SimHub nie ma teraz takiej właściwości. Może się pojawić, gdy działa jej gra lub wtyczka.",
+      "refused": "SimHub działa na innym komputerze. Formuły działają tylko wtedy, gdy działa na tym.",
+      "engine": "Wtyczka nie może użyć formuł tej wersji SimHub. Właściwości nadal działają.",
+      "type": "SimHub zwraca „{value}”, a to nie pasuje do tego rodzaju wartości.",
+      "formula": "SimHub zgłasza: {text}",
+      "tooLong": "To dłuższe niż {bytes} bajtów, które mieści pole.",
+      "failed": "SimHub nie obliczył tej formuły. Sprawdź jej zapis.",
+      "slow": "Ta formuła działała dłużej niż 3 sekundy, więc wtyczka ją zatrzymała. Później spróbuje ponownie."
+    },
+    "used": {
+      "$plural": {
+        "one": "W {count} miejscu",
+        "few": "W {count} miejscach",
+        "many": "W {count} miejscach",
+        "other": "W {count} miejsca"
       }
     }
   }

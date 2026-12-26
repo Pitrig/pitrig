@@ -10,6 +10,7 @@ import {
 } from '@shared/configuration-schema'
 import { waitsForChange } from '@shared/led-rules'
 import type { TelemetryCatalogEntry } from '@shared/telemetry-catalog'
+import { fieldOfName } from '@shared/telemetry-fields'
 import { t } from '@shared/ui-text'
 import { authored } from '@/components/form/authored'
 import { AddButton, RemoveButton } from '@/components/form/edit-buttons'
@@ -25,7 +26,6 @@ import {
   freshRule,
   shownUnit,
   takesMargin,
-  watchedField,
   withChoice,
   withField,
   type RuleChoice,
@@ -64,7 +64,7 @@ function GateRule({
   onChange: (change: (rule: LedCondition) => LedCondition) => void
   onRemove: () => void
 }): React.JSX.Element {
-  const field = watchedField(rule.binding)
+  const field = fieldOfName(rule.binding)
   const choice = choiceOf(rule)
   const offered = choicesFor(rule.binding)
   const compares = comparesValue(rule)

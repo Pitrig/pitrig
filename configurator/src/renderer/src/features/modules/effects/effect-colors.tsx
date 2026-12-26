@@ -4,6 +4,7 @@ import {
   type LedEffect
 } from '@shared/configuration-schema'
 import type { TelemetryCatalogEntry } from '@shared/telemetry-catalog'
+import { fieldOfName } from '@shared/telemetry-fields'
 import {
   defaultRule,
   MAXIMUM_BLINK_MS,
@@ -20,7 +21,7 @@ import { AddButton } from '@/components/form/edit-buttons'
 import { t } from '@shared/ui-text'
 import { Subsection } from '../Subsection'
 import { EffectRuleRow } from './effect-rule-row'
-import { applyColorField, DEFAULT_FIELD, releaseColorField, watchedField } from './gate-rules'
+import { applyColorField, DEFAULT_FIELD, releaseColorField } from './gate-rules'
 
 const DEFAULT_THRESHOLD = 90
 const DEFAULT_RULE_COLOR = '#D50000'
@@ -124,7 +125,7 @@ export function EffectColors({
 }): React.JSX.Element {
   const rules = effect.color_rules ?? []
   const watched = effect.condition_source?.binding ?? ''
-  const field = watchedField(watched)
+  const field = fieldOfName(watched)
 
   const changeRule = (position: number, mutation: (rule: LedColorRule) => void): void =>
     update((next) => {

@@ -11,7 +11,9 @@ namespace Pitrig.SimHub
         {
             { "Flag_Green", RaceFlags.Green }, { "Flag_Yellow", RaceFlags.Yellow }, { "Flag_Blue", RaceFlags.Blue },
             { "Flag_White", RaceFlags.White }, { "Flag_Black", RaceFlags.Black }, { "Flag_Checkered", RaceFlags.Checkered },
-            { "Flag_Orange", RaceFlags.BlackOrange }
+            { "Flag_Orange", RaceFlags.BlackOrange }, { "Flag_Red", RaceFlags.Red }, { "Flag_Debris", RaceFlags.Debris },
+            { "Flag_FullCourseCaution", RaceFlags.FullCourseYellow }, { "Flag_OneLapToGreen", RaceFlags.OneToGreen },
+            { "Flag_FurledBlack", RaceFlags.FurledBlack }, { "Flag_Disqualified", RaceFlags.Disqualified }
         };
 
         public static double? Value(TelemetryState state)
@@ -36,7 +38,7 @@ namespace Pitrig.SimHub
         private static bool Shown(TelemetryState state, string flag)
         {
             return TeamLinq.First(state, flag, (shared, name) => TeamLinq.Switch(shared, name.Replace('_', '.')),
-                (own, name) => Computed.Switch(own.Manager.GetPropertyValue(NewData + name))) == true;
+                (own, name) => Computed.Reported(own.Manager.GetPropertyValue(NewData + name))) == true;
         }
     }
 }

@@ -2706,6 +2706,56 @@ export type UiStringKey =
   | 'notices.saveError.storage'
   | 'notices.saveError.unsupported'
   | 'notices.tryAgain'
+  | 'ownFields.add'
+  | 'ownFields.brought'
+  | 'ownFields.category'
+  | 'ownFields.dialog.add'
+  | 'ownFields.dialog.edit'
+  | 'ownFields.dialog.find'
+  | 'ownFields.dialog.formula'
+  | 'ownFields.dialog.formulaHint'
+  | 'ownFields.dialog.kind'
+  | 'ownFields.dialog.name'
+  | 'ownFields.dialog.new'
+  | 'ownFields.dialog.now'
+  | 'ownFields.dialog.property'
+  | 'ownFields.dialog.rate'
+  | 'ownFields.dialog.returnHint'
+  | 'ownFields.dialog.save'
+  | 'ownFields.dialog.source'
+  | 'ownFields.edit'
+  | 'ownFields.emptyText'
+  | 'ownFields.emptyTitle'
+  | 'ownFields.from'
+  | 'ownFields.intro'
+  | 'ownFields.kind.number'
+  | 'ownFields.kind.onOff'
+  | 'ownFields.kind.text'
+  | 'ownFields.kind.whole'
+  | 'ownFields.problem.engine'
+  | 'ownFields.problem.failed'
+  | 'ownFields.problem.formula'
+  | 'ownFields.problem.missing'
+  | 'ownFields.problem.refused'
+  | 'ownFields.problem.slow'
+  | 'ownFields.problem.tooLong'
+  | 'ownFields.problem.type'
+  | 'ownFields.rate'
+  | 'ownFields.remove'
+  | 'ownFields.removeUsed'
+  | 'ownFields.search.choose'
+  | 'ownFields.search.shown'
+  | 'ownFields.source.javascript'
+  | 'ownFields.source.ncalc'
+  | 'ownFields.source.property'
+  | 'ownFields.state.noValue'
+  | 'ownFields.state.offline'
+  | 'ownFields.state.older'
+  | 'ownFields.tooMany'
+  | 'ownFields.undefined'
+  | 'ownFields.unused'
+  | 'ownFields.use'
+  | 'ownFields.used'
   | 'problems.name.empty'
   | 'problems.name.rejected'
   | 'problems.name.taken'
@@ -3323,6 +3373,8 @@ export type UiStringKey =
   | 'validation.lists.switchPositions.notAList'
   | 'validation.lists.switchPositions.stray'
   | 'validation.lists.switchPositions.tooMany'
+  | 'validation.ownFields.notUsable'
+  | 'validation.ownFields.theList'
   | 'validation.ranges.minimumToMaximum'
   | 'validation.ranges.ownerSetsKeyToSomething'
   | 'validation.ranges.ownerSetsKeyToValue'
@@ -3958,6 +4010,17 @@ export interface UiStringParameters {
   'notices.moreCount': { count: number }
   'notices.save.savingPercent': { percent: string | number }
   'notices.save.stagePercent': { percent: string | number, stage: string | number }
+  'ownFields.brought': { fields: string | number }
+  'ownFields.edit': { name: string | number }
+  'ownFields.problem.formula': { text: string | number }
+  'ownFields.problem.tooLong': { bytes: string | number }
+  'ownFields.problem.type': { value: string | number }
+  'ownFields.rate': { hertz: string | number }
+  'ownFields.remove': { name: string | number }
+  'ownFields.removeUsed': { name: string | number }
+  'ownFields.search.shown': { shown: string | number, total: string | number }
+  'ownFields.tooMany': { count: number }
+  'ownFields.used': { count: number }
   'problems.name.taken': { name: string | number }
   'problems.name.tooLong': { maximum: string | number }
   'protocol.bridgeSection.pluginVersion': { version: string | number }
@@ -4221,6 +4284,7 @@ export interface UiStringParameters {
   'validation.lists.switchPositions.notAList': { label: string | number }
   'validation.lists.switchPositions.stray': { label: string | number, stray: string | number }
   'validation.lists.switchPositions.tooMany': { capacity: string | number, label: string | number, length: string | number }
+  'validation.ownFields.notUsable': { expressionBytes: string | number, name: string | number, nameBytes: string | number }
   'validation.ranges.minimumToMaximum': { maximum: string | number, minimum: string | number }
   'validation.ranges.ownerSetsKeyToSomething': { key: string | number, owner: string | number }
   'validation.ranges.ownerSetsKeyToValue': { key: string | number, owner: string | number, range: string | number, value: string | number }

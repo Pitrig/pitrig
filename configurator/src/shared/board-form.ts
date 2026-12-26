@@ -2,10 +2,10 @@ import type { ConfigurationDocumentId } from './configuration-schema'
 import { withSplitLists } from './split-lists'
 import {
   IMPLIED_FIELDS,
-  TELEMETRY_CATALOG,
   TELEMETRY_QUANTITIES,
   type TelemetryCatalogEntry
 } from './telemetry-catalog'
+import { fieldOfName, fieldOfWireId } from './telemetry-fields'
 
 type Rename = (value: string) => string
 type JsonObject = Record<string, unknown>
@@ -19,12 +19,6 @@ interface BoardFieldEntry {
   binding: string
 }
 
-const BY_NAME: ReadonlyMap<string, TelemetryCatalogEntry> = new Map(
-  TELEMETRY_CATALOG.map((entry) => [entry.name, entry])
-)
-const BY_WIRE: ReadonlyMap<string, TelemetryCatalogEntry> = new Map(
-  TELEMETRY_CATALOG.map((entry) => [entry.wireId, entry])
-)
 const QUANTITY_OF_FIELD: ReadonlyMap<string, (typeof TELEMETRY_QUANTITIES)[string]> = new Map(
   Object.values(TELEMETRY_QUANTITIES).map((quantity) => [quantity.field, quantity])
 )
@@ -91,7 +85,7 @@ function entryFor(entry: TelemetryCatalogEntry): BoardFieldEntry {
     binding: entry.releasedAs ?? entry.name
   }
   if (!entry.derived) return field
-  const source = BY_NAME.get(entry.derived.from)
+  const source = fieldOfName(entry.derived.from)
   return {
     ...field,
     derived: entry.derived.bit !== undefined ? 'bit' : 'column',
@@ -109,7 +103,7 @@ function byWire<T extends { wire?: string; field?: string }>(left: T, right: T):
 function entriesFor(names: ReadonlySet<string>): TelemetryCatalogEntry[] {
   const entries = new Map<string, TelemetryCatalogEntry>()
   const add = (name: string): void => {
-    const entry = BY_NAME.get(name)
+    const entry = fieldOfName(name)
     if (!entry || entries.has(name)) return
     entries.set(name, entry)
     if (entry.derived) add(entry.derived.from)
@@ -129,14 +123,14 @@ function unitSetsFor(units: ReadonlySet<string>): JsonObject[] {
   return [...units]
     .flatMap((name) => {
       const quantity = QUANTITY_OF_FIELD.get(name)
-      const entry = BY_NAME.get(name)
+      const entry = fieldOfName(name)
       return quantity && entry ? [{ field: entry.wireId, choices: quantity.choices }] : []
     })
     .sort(byWire)
 }
 
 function toWire(name: string): string {
-  const entry = BY_NAME.get(name)
+  const entry = fieldOfName(name)
   if (!entry) throw new Error(`The field ${name} is not in this configurator's telemetry catalog.`)
   return entry.wireId
 }
@@ -162,16 +156,17 @@ export function boardFieldCount(value: object, document: ConfigurationDocumentId
 }
 
 export function toBoardDocument(json: string, document: ConfigurationDocumentId): string {
-  const value = withSplitLists(JSON.parse(json) as JsonObject)
+  const value = JSON.parse(json) as JsonObject
   const holder = holderOf(value, document)
   if (!holder) return json
   for (const key of DERIVED_KEYS) delete holder[key]
+  const forms = document === 'modules' ? [value, structuredClone(value)] : []
   const uses = usesIn(holder, document, toWire)
   const table = entriesFor(uses.names).map(entryFor).sort(byWire)
   if (table.length > 0) holder.fields = table
   const units = document === 'dashboard' ? unitSetsFor(uses.units) : []
   if (units.length > 0) holder.units = units
-  return JSON.stringify(value)
+  return JSON.stringify(withSplitLists(value, forms))
 }
 
 function boardFormNames(holder: JsonObject): ReadonlyMap<string, string> | undefined {
@@ -179,10 +174,26 @@ function boardFormNames(holder: JsonObject): ReadonlyMap<string, string> | undef
   const names = new Map<string, string>()
   for (const field of holder.fields) {
     if (!isObject(field) || typeof field.wire !== 'string') continue
-    const known = BY_WIRE.get(field.wire)?.name
+    const known = fieldOfWireId(field.wire)?.name
     names.set(field.wire, known ?? (typeof field.binding === 'string' ? field.binding : field.wire))
   }
   return names
+}
+
+export function withRenamedFields<Part extends object>(
+  part: Part,
+  names: ReadonlyMap<string, string>
+): Part {
+  if (names.size === 0) return part
+  const copy = structuredClone(part)
+  const rename: Rename = (name) => names.get(name) ?? name
+  for (const document of ['dashboard', 'modules'] as const) {
+    const holder = holderOf(copy as JsonObject, document)
+    if (!holder) continue
+    walk(boundParts(holder, document), rename, usesOf())
+    renameLabelSets(holder, rename, new Set())
+  }
+  return copy
 }
 
 export function fromBoardDocument(json: string): string {
@@ -194,7 +205,7 @@ export function fromBoardDocument(json: string): string {
     if (!holder) continue
     const names = boardFormNames(holder)
     if (!names) continue
-    const toName: Rename = (wire) => names.get(wire) ?? BY_WIRE.get(wire)?.name ?? wire
+    const toName: Rename = (wire) => names.get(wire) ?? fieldOfWireId(wire)?.name ?? wire
     walk(boundParts(holder, document), toName, usesOf())
     renameLabelSets(holder, toName, new Set())
     for (const key of DERIVED_KEYS) delete holder[key]

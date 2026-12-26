@@ -14,7 +14,7 @@ import { boardFieldCount } from '../board-form'
 import { allWidgetsOf, arrayOf, pagesOf } from '../configuration-access'
 import { documentFonts } from '../document-fonts'
 import { lampArea, lampsFit } from '../indicator-lamps'
-import { TELEMETRY_CATALOG } from '../telemetry-catalog'
+import { fieldOfName } from '../telemetry-fields'
 import { t } from '../ui-text'
 import { MINIMUM_GRAPH_PLOT_WIDTH_PX, graphPlotReserve } from '../widget-box'
 import { findBoardKeyDraftError, findInputsDraftError } from './controls'
@@ -22,6 +22,7 @@ import { findFieldShapeError } from './field-shapes'
 import { findFontBudgetError } from './fonts'
 import { labelOfDevice, labelOfEffect } from './hardware'
 import { findLedProfileDraftError } from './led-profiles'
+import { findOwnFieldDraftError } from './own-fields'
 import { findTransportDraftError } from './transport'
 import { findUnsetColorError } from './unset-colors'
 import { findRealError, widgetLabel } from './values'
@@ -62,7 +63,7 @@ function findLampError(widget: IndicatorWidgetConfiguration, label: string): str
 
 function findTableRowError(widget: TableWidgetConfiguration, label: string): string | undefined {
   for (const [index, row] of arrayOf(widget.rows).entries()) {
-    const type = TELEMETRY_CATALOG.find(({ name }) => name === row.binding)?.type
+    const type = fieldOfName(row.binding)?.type
     if (type !== undefined && type !== 'text') {
       const what = t('inspector.tableEditor.rowNumber', { number: index + 1 })
       return t('validation.widgetValues.whatOfLabelReadsNameNotText', { what, label, name: row.binding ?? '' })
@@ -174,6 +175,7 @@ export function findDraftError(
     findDashboardDraftError(configuration, site) ??
     findHardwareDraftError(configuration) ??
     findLedProfileDraftError(configuration) ??
+    findOwnFieldDraftError(configuration) ??
     findFieldCountError(configuration) ??
     findUnsetColorError(configuration, site) ??
     findTransportDraftError(configuration) ??

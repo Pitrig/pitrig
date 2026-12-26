@@ -12,10 +12,24 @@ import {
   type LayoutFit,
   type LayoutTransferResult
 } from '@shared/layout-transfer'
+import {
+  bringOwnFields,
+  dashboardPartOf,
+  withOwnFields,
+  withRenamedReads
+} from '@shared/own-fields'
+import { MAXIMUM_OWN_FIELDS } from '@shared/configuration-schema'
+import type { TemplateParts } from '@shared/template-parts'
+import { t } from '@shared/ui-text'
 import { carryControls } from './carry-controls'
 
 type AdoptedDashboard =
-  | { ok: true; configuration: DeviceConfiguration; report: LayoutTransferResult }
+  | {
+      ok: true
+      configuration: DeviceConfiguration
+      settings?: TemplateParts
+      report: LayoutTransferResult
+    }
   | { ok: false; error: string }
 
 export function adoptDashboard(
@@ -25,7 +39,8 @@ export function adoptDashboard(
     board?: PitrigBoardId
     display?: { width: number; height: number }
     fit: LayoutFit
-  }
+  },
+  settings?: TemplateParts
 ): AdoptedDashboard {
   const board = target.board ?? target.draft?.board ?? source.board
   const transferred = transferConfiguration(source, {
@@ -33,9 +48,13 @@ export function adoptDashboard(
     display: target.display,
     fit: target.fit
   })
+  const dashboard = dashboardPartOf(transferred.configuration, settings)
+  const brought = bringOwnFields(target.draft, dashboard, { settings })
+  if (!brought) return { ok: false, error: t('ownFields.tooMany', { count: MAXIMUM_OWN_FIELDS }) }
+  const { part, names } = brought
   const merged = withWidgetIds(
     target.draft
-      ? mergeDocument(target.draft, 'dashboard', transferred.configuration)
+      ? withOwnFields(mergeDocument(target.draft, 'dashboard', part), part.own_fields ?? [])
       : transferred.configuration
   )
   const adopted = applyBoardTransportDefaults(
@@ -43,5 +62,10 @@ export function adoptDashboard(
   )
   const validated = validateConfigurationDocument(adopted, { supportedBoards: PITRIG_BOARD_IDS, rules: 'stored' })
   if (!validated.ok) return { ok: false, error: validated.error }
-  return { ok: true, configuration: validated.configuration, report: transferred }
+  return {
+    ok: true,
+    configuration: validated.configuration,
+    settings: withRenamedReads(settings, names),
+    report: transferred
+  }
 }

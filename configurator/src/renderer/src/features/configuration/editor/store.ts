@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 
-import type { WidgetConfiguration } from '@shared/configuration-schema'
+import type { OwnField, WidgetConfiguration } from '@shared/configuration-schema'
 import { useTemplateSettingsStore } from './template-settings'
 
 export type WidgetSelection =
@@ -11,6 +11,7 @@ export type CanvasTool = 'select' | WidgetConfiguration['type'] | 'tap_zone'
 
 export interface PendingInsert {
   widget: WidgetConfiguration
+  own_fields?: OwnField[]
   label: string
 }
 

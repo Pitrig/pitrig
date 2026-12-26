@@ -11,7 +11,7 @@ The configuration is transferred and stored as three independent documents. Each
 | Document | Carries | Maximum payload | Restart to take effect | Purpose |
 | --- | --- | --- | --- | --- |
 | `dashboard` | `board`, `dashboard` | 196608 bytes | no | The screens and every widget on them. The one document large enough to need the full payload bound, and the only one a live apply rebuilds in place. |
-| `modules` | `board`, `hardware`, `more_hardware`, `led_groups`, `led_profiles`, `inputs`, `module_fields`, `module_label_sets` | 65536 bytes | no | Peripherals beyond the display: the addressable LED outputs, and which PC inputs press the logical buttons the dashboard's controls act on. Separate from the dashboard so that adding one costs neither its bytes nor its restarts, and sized to carry a matrix's artwork inline rather than as an uploaded asset. |
+| `modules` | `board`, `hardware`, `more_hardware`, `led_groups`, `led_profiles`, `inputs`, `own_fields`, `module_fields`, `module_label_sets` | 65536 bytes | no | Peripherals beyond the display: the addressable LED outputs, and which PC inputs press the logical buttons the dashboard's controls act on. Separate from the dashboard so that adding one costs neither its bytes nor its restarts, and sized to carry a matrix's artwork inline rather than as an uploaded asset. |
 | `protocol` | `board`, `telemetry_transport` | 1024 bytes | yes | Which link carries telemetry and how it is configured. The transport is bound once at startup, so writing this document stores a setting that is not yet in force — which is why it is the one document whose save asks for a restart. |
 
 ## Limits
@@ -77,7 +77,7 @@ The configuration is transferred and stored as three independent documents. Each
 | `kMaximumMatrixSide` | 16 | Columns or rows one matrix panel may have, and the same ceiling on a matrix picture's geometry; a strip's picture is one row as long as the strip. Sixteen is where the panels stop rather than where the lamp budget does - a square panel at this bound is 256 lamps, half of what one output may drive - and eight by eight, the default above, is what nearly everyone mounts. It is also what keeps a layer's panel mask to sixty-four digits. |
 | `kMaximumLedSprites` | 20 | Pictures one output may carry. They travel inside the document, so this and the pixel capacity below are what keep a matrix's artwork inside the payload bound. |
 | `kFirstLedSprites` | 8 | Pictures of one output a configurator up to 0.6.5 reads, for the reason kFirstLedEffects gives. |
-| `kFirstModulesPayload` | 28672 | Bytes of hardware, inputs and labels up to which a document stays readable for a configurator up to 0.6.5, whose bound is 32768: it may know a field by a longer name. A longer one carries the outputs in more_hardware, for the reason kFirstLedEffects gives. |
+| `kFirstModulesPayload` | 32768 | Bytes of hardware, inputs, labels and the field table that a configurator and a board up to 0.6.5 take in one modules document. A longer one carries the outputs in more_hardware, for the reason kFirstLedEffects gives. |
 | `kMaximumLedSpriteFrames` | 16 | Frames one sprite may hold. Frames share a geometry and a palette and are stored back to back, so a frame is an offset rather than an entry. |
 | `kLedPaletteSize` | 16 | Colours one sprite names. Sixteen is what one hexadecimal digit addresses, which is why a pixel costs half a byte. |
 | `kLedSpritePixelCapacity` | 1025 | Pixel digit storage for one sprite including the terminator (1024 usable). Sixteen frames of eight by eight, or four of sixteen by sixteen, and the same budget however it is spent. |
@@ -90,6 +90,10 @@ The configuration is transferred and stored as three independent documents. Each
 | `kMaximumLedProfiles` | 8 | Profiles the modules document may name. A profile is a choice among the layer groups, so there are never more useful ones than groups. |
 | `kLedProfileNameCapacity` | 32 | Profile name storage including the terminator (31 usable bytes). |
 | `kMaximumLedProfileChoices` | 32 | Rows that give a game or one of its cars a profile. The board never reads them. |
+| `kMaximumOwnFields` | 32 | Fields an author may make out of SimHub properties and formulas. The board never reads their definitions, only their values. |
+| `kOwnFieldIdCapacity` | 3 | Own field identifier storage including the terminator: a letter for the type and one more character. |
+| `kOwnFieldNameCapacity` | 48 | Own field name storage including the terminator (47 usable bytes). |
+| `kOwnFieldExpressionCapacity` | 1024 | Storage of an own field's property name or formula including the terminator (1023 usable bytes). |
 | `kGameIdCapacity` | 48 | Bytes for a game as SimHub names it, terminator included. |
 | `kCarIdCapacity` | 96 | Bytes for a car as SimHub names it in one game, terminator included. A car somebody added to a game carries the name of its folder, which is what sizes this. |
 | `kMaximumInputButtons` | 16 | Logical buttons PC inputs and board keys can drive. PC inputs reach the board as the bits of input.buttons, so this is also how many of that field's bits mean anything. |
@@ -121,10 +125,12 @@ The configuration is transferred and stored as three independent documents. Each
 | `LedEffectType` | `solid`, `gradient`, `steps`, `gauge`, `animation`, `sprite`, `text` | What an effect paints over the lamps it covers. The order of these values indexes the generated painter table, so a new kind is appended rather than inserted. |
 | `LedAnimationKind` | `rainbow`, `scan`, `pulse`, `wipe`, `chase`, `comet`, `theater`, `sparkle`, `strobe`, `bounce` | Motion an animation effect draws. Read only by that kind. comet trails span lamps of fading tail behind its head, theater lights every span-th lamp and steps them along, sparkle flashes span lamps at random spots each pass, strobe flashes the whole layer briefly once a pass, and bounce runs a block of span lamps to the end and back. A new kind is appended rather than inserted. |
 | `LedPartLayout` | `joined`, `each` | How a strip layer spreads what it paints over its parts. joined lays them end to end in the order they are listed, so a fill runs from the first part into the next; each paints the whole effect in every part at once, so the flags at both ends of a wheel flash as one. |
-| `LedGate` | `always`, `conditions`, `telemetry_idle` | When an effect paints at all. always paints on every frame; conditions paints while its rules hold; telemetry_idle paints only after kTelemetryIdleMs of silence, which is what an idle animation and a lost-link warning both want. |
+| `LedGate` | `always`, `conditions`, `telemetry_idle` | When an effect paints at all. always paints on every frame; conditions paints while its rules hold; telemetry_idle paints only after kTelemetryIdleMs of silence, which is what a lost-link warning wants. SimHub keeps sending while it is open, so an animation for when no game runs wants conditions on session.game_running. |
 | `LedEvent` | `none`, `changed`, `increased`, `decreased` | Moment a layer's rule waits for instead of comparing. none compares through op and value; changed, increased and decreased hold on the one frame the value moves that way, so the layer's hold_ms is how long it shows. The first value of a field is where it starts rather than a change, and so is the first after the field was absent. |
 | `LedConditionMatch` | `any`, `all` | How the rules of a layer or of a group add up. any holds while one of them does; all needs every one at once. |
 | `LedFont` | `regular_4x6`, `bold_4x6`, `regular_6x8`, `bold_6x8` | Built-in bitmap face a text effect draws with, named by the pixels one glyph occupies and its weight. Compiled into the firmware, so text on a matrix needs no uploaded font and works on a board with no display to install a font package for. Each face carries only the digits, N and R, which is what a gear readout spells and all a panel this small can spell legibly. |
+| `OwnFieldSource` | `property`, `ncalc`, `javascript` | What an own field's expression is: the name of a SimHub property, or a formula in one of the two languages of SimHub's own engine. |
+| `OwnFieldRate` | `fast`, `normal`, `slow` | How often the plugin reads an own field: 60, 20 or 5 times a second, as the catalog's fields of that rate. Only a changed value is sent. |
 | `LedLettering` | `digits`, `capitals_3x5`, `capitals_5x7` | Alphabet a text effect draws with. digits leaves the face to font, which holds the digits, N and R; the other two carry the capitals, the digits and the common signs in one weight, and set font aside. Small letters draw as capitals and an accented Latin letter as its plain one; a sign outside the face leaves a gap. |
 | `BoardId` | `t_display_s3`, `guition_esp32_4848s040`, `guition_jc1060p470c`, `esp32s3_devkit` | Immutable hardware identity. Must match the firmware build or the configuration is rejected. A board that declares no display carries no dashboard either: a dashboard section on one is rejected rather than quietly ignored, because an author who wrote it meant it to be drawn somewhere. |
 | `TelemetryTransportId` | `board_default`, `native_usb_cdc`, `uart` | Telemetry transport selection. board_default defers to the immutable board descriptor. |
@@ -246,6 +252,18 @@ One choice among the layer groups, for a game, a car or a taste. Its number is i
 | Property | Type | Default |
 | --- | --- | --- |
 | `name` | string, max 31 bytes | empty |
+
+### OwnField
+
+A field the author made out of SimHub (ADR 0055). The SimHub plugin reads the definition and sends the value under the id; the board knows only the entry of its field table.
+
+| Property | Type | Default |
+| --- | --- | --- |
+| `id` | string, max 2 bytes | empty |
+| `name` | string, max 47 bytes | empty |
+| `source` | `OwnFieldSource` | `property` |
+| `expression` | string, max 1023 bytes | empty |
+| `rate` | `OwnFieldRate` | `normal` |
 
 ### LedProfileChoice
 
@@ -997,6 +1015,7 @@ Also carries the properties of [`BoardConfiguration`](#boardconfiguration), flat
 | `led_groups` | array of [`LedGroup`](#ledgroup), max 16 | absent |
 | `led_profiles` | [`LedProfilesConfiguration`](#ledprofilesconfiguration) | absent |
 | `inputs` | [`InputsConfiguration`](#inputsconfiguration) | absent |
+| `own_fields` | array of [`OwnField`](#ownfield), max 32 | absent |
 | `fields` | array of [`TelemetryFieldEntry`](#telemetryfieldentry), max 64 | absent |
 | `labels` | array of [`FieldLabelSet`](#fieldlabelset), max 8 | absent |
 | `telemetry_transport` | [`TelemetryTransportConfiguration`](#telemetrytransportconfiguration) | absent |

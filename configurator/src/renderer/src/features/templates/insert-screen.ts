@@ -1,12 +1,14 @@
 import { freshWidgetIds, layersOf, screensOf, screenWidgetsOf, widgetsOf } from '@shared/configuration-access'
-import { MAXIMUM_SCREENS } from '@shared/configuration-schema'
+import { MAXIMUM_OWN_FIELDS, MAXIMUM_SCREENS } from '@shared/configuration-schema'
 import type { ScreenConfiguration } from '@shared/configuration-schema'
 import { validateConfigurationDocument } from '@shared/configuration-validate'
 import { PITRIG_BOARD_IDS, type DeviceConfiguration } from '@shared/device'
 import { transferConfiguration, type LayoutFit } from '@shared/layout-transfer'
+import { bringOwnFields, withOwnFields, withOwnFieldsRead } from '@shared/own-fields'
 import { freeScreenId } from '@/features/configuration/dashboard-editor'
 import { redirectScreenActions } from '@/features/configuration/editor/references'
 import { useDraftStore } from '@/features/device/draft/draft-store'
+import { closedOwnIds } from '@/features/own-fields/own-field-draft'
 import { t } from '@shared/ui-text'
 import { importedLayers } from './insert-layers'
 
@@ -55,16 +57,25 @@ export function insertScreensFromDocument(
   redirectScreenActions([...added, ...layers].flatMap(screenWidgetsOf), (screen) =>
     screen === undefined ? undefined : renamed.get(screen)
   )
-  const sharedLayers = [...existingLayers, ...layers]
+  const { labels: offeredLabels = [] } = transferred.configuration.dashboard ?? {}
+  const insertion = withOwnFieldsRead<DeviceConfiguration>(
+    { board: draft.board, dashboard: { screens: added, shared_layers: layers, labels: offeredLabels } },
+    source.own_fields
+  )
+  const brought = bringOwnFields(draft, insertion, { held: closedOwnIds(draft) })?.part
+  if (!brought) {
+    return { ok: false, error: t('ownFields.tooMany', { count: MAXIMUM_OWN_FIELDS }) }
+  }
+  const sharedLayers = [...existingLayers, ...(brought.dashboard?.shared_layers ?? [])]
   const labels = [...(draft.dashboard?.labels ?? [])]
-  for (const set of transferred.configuration.dashboard?.labels ?? []) {
+  for (const set of brought.dashboard?.labels ?? []) {
     if (!labels.some((own) => own.field === set.field)) labels.push(set)
   }
   const candidate: DeviceConfiguration = {
-    ...draft,
+    ...withOwnFields(draft, brought.own_fields ?? []),
     dashboard: {
       ...draft.dashboard,
-      screens: [...screens, ...added],
+      screens: [...screens, ...screensOf(brought)],
       ...(sharedLayers.length > 0 ? { shared_layers: sharedLayers } : {}),
       ...(labels.length > 0 ? { labels } : {})
     }

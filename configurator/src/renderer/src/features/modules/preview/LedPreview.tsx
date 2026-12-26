@@ -33,6 +33,7 @@ import { useLampPicking } from './use-lamp-picking'
 import { useBoardSimulation } from './board-simulation'
 import { useConnectionStore } from '@/features/device/connection-store'
 import { useDraftStore } from '@/features/device/draft/draft-store'
+import { useOwnFields } from '@/features/own-fields/own-entries'
 
 const PREVIEW_SLOT =
   'sticky top-0 z-10 max-h-[40vh] overflow-auto bg-background @[760px]:static @[760px]:max-h-none @[760px]:overflow-visible'
@@ -168,7 +169,8 @@ function LivePreview({
   const following = followsSimHub(source, telemetry)
   const onBoard = useSimulatorStore((state) => state.onBoard)
   const connected = useConnectionStore((state) => state.status === 'connected' && state.session !== undefined)
-  const controls = useMemo(() => simulatorControls(device, groups), [device, groups])
+  const fields = useOwnFields()
+  const controls = useMemo(() => simulatorControls(device, groups, fields), [device, groups, fields])
   useBoardSimulation(controls, profile, onBoard && connected && !following && played.length === 0)
   const coverage = useMemo(() => coverageOf(device), [device])
   const [composer] = useState<Composer>(() => ({ state: newComposerState() }))

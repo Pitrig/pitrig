@@ -83,7 +83,8 @@ export function SaveToTemplatesDialog({ onClose }: { onClose: () => void }): Rea
               name: name.trim(),
               ...(trimmed ? { description: trimmed } : {}),
               board: draft.board,
-              json: JSON.stringify({ ...widget, placement: box })
+              json: JSON.stringify({ ...widget, placement: box }),
+              own_fields: draft.own_fields
             }
       )
       if (!result.ok) {

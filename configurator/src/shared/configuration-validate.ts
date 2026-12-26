@@ -11,6 +11,7 @@ import { findHardwareError } from './validate/hardware'
 import { findLabelSetError } from './validate/labels'
 import { findLedGroupError } from './validate/led-groups'
 import { findLedProfileError } from './validate/led-profiles'
+import { findOwnFieldError } from './validate/own-fields'
 import { findRangeError } from './validate/ranges'
 import { findUnknownProperty } from './validate/schema-keys'
 import { findScreenError, type ProblemSite } from './validate/structure'
@@ -105,7 +106,9 @@ function validate(
   if (hardwareError) return { ok: false, error: hardwareError }
 
   const groupError =
-    findLedGroupError(configuration, unknownNames) ?? findLedProfileError(configuration)
+    findOwnFieldError(configuration) ??
+    findLedGroupError(configuration, unknownNames) ??
+    findLedProfileError(configuration)
   if (groupError) return { ok: false, error: groupError }
 
   const site: ProblemSite = {}

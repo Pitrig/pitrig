@@ -11,6 +11,7 @@ from .cpp import generate_system_fields
 from .csharp import generate_csharp
 from .errors import LABEL, fail
 from .markdown import generate_markdown
+from .own_fields import own_fields_csharp
 from .released import validate_released_forms
 from .simhub import generate_simhub_typescript
 from .typescript import generate_typescript
@@ -38,7 +39,12 @@ def expected_outputs(
                 "mappings": load_v1_mappings(document),
             }
             outputs[path] = generate_csharp(
-                simhub_profile, fields, simhub_mappings, v1, document["label_sets"]
+                simhub_profile,
+                fields,
+                simhub_mappings,
+                v1,
+                document["label_sets"],
+                own_fields_csharp(document),
             )
         elif kind == "simhub_typescript":
             outputs[path] = generate_simhub_typescript(

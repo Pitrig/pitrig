@@ -32,13 +32,15 @@ twenty-car tower is the price.
 
 Linear arithmetic and multi-field composition are covered by the `number`
 transform and the ordered `sources` array
-([ADR 0012](adr/0012-value-bindings-and-time-transforms.md)). Missing:
-conditional expressions.
+([ADR 0012](adr/0012-value-bindings-and-time-transforms.md)). An NCalc or
+JavaScript formula on any property is a field of the author's own: SimHub
+evaluates it and the board gets the finished value
+([ADR 0055](adr/0055-own-fields-from-simhub.md)). Missing: conditional
+expressions without SimHub.
 
-SimHub solves this with NCalc and JavaScript formulas on any property. An
-interpreter in the firmware contradicts the "no allocation in the periodic path"
-rule, so the direction is the one that produced `number`: declarative bounded
-transforms. The shape is decided and owed an ADR — a fixed set of stateless
+An interpreter in the firmware contradicts the "no allocation in the periodic
+path" rule, so the direction there is the one that produced `number`:
+declarative bounded transforms. The shape is decided and owed an ADR — a fixed set of stateless
 nodes (`min`, `max`, `clamp`, `abs`, two sources combined, and a threshold that
 selects between two values), evaluated identically by the configurator so the
 canvas agrees with the board.

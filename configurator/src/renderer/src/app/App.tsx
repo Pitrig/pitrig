@@ -31,6 +31,7 @@ import { subscribeToImageLibrary } from '@/features/image-assets/image-library-s
 import { ModulesPage } from '@/features/modules/ModulesPage'
 import { ControlsPage } from '@/features/controls/ControlsPage'
 import { ProtocolPage } from '@/features/protocol/ProtocolPage'
+import { subscribeToOwnAnswers } from '@/features/own-fields/own-answers'
 import { subscribeToTelemetryBridge } from '@/features/telemetry/bridge-store'
 import { startLiveTelemetry } from '@/features/telemetry/live-telemetry'
 import { t } from '@shared/ui-text'
@@ -46,6 +47,7 @@ export function App(): React.JSX.Element {
   useEffect(() => subscribeToUpdateAll(), [])
   useEffect(() => subscribeToImageLibrary(), [])
   useEffect(() => subscribeToTelemetryBridge(), [])
+  useEffect(() => subscribeToOwnAnswers(), [])
   useEffect(() => startLiveTelemetry(), [])
   useDraftKeeper()
 

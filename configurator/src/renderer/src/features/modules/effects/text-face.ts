@@ -1,8 +1,8 @@
 import { LED_FONT_VALUES, LED_LETTERING_VALUES, type LedEffect } from '@shared/configuration-schema'
 import { drawsCharacter, LED_FACES, type LedFontName } from '@shared/led-font'
 import { fontOf } from '@shared/led-matrix-paint'
+import { fieldOfName } from '@shared/telemetry-fields'
 import { t } from '@shared/ui-text'
-import { watchedField } from './gate-rules'
 
 type DigitFace = NonNullable<LedEffect['font']>
 type LetterFace = Exclude<NonNullable<LedEffect['lettering']>, 'digits'>
@@ -38,7 +38,7 @@ export function applyFace(effect: LedEffect, face: LedFontName): void {
 
 export function faceNote(effect: LedEffect): string | undefined {
   const face = fontOf(effect)
-  if (isDigitFace(face) && watchedField(effect.source?.binding)?.type === 'text') {
+  if (isDigitFace(face) && fieldOfName(effect.source?.binding)?.type === 'text') {
     return t('modules.textFace.needsLetters')
   }
   const missing = [...new Set(effect.text ?? '')].filter((letter) => !drawsCharacter(face, letter))

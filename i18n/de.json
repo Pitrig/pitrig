@@ -1206,7 +1206,7 @@
         "sprite": "Welches Motiv des Geräts diese Ebene zeichnet. Motive entstehen auf dem Tab „Motive“, und ein Profil bringt seine eigenen mit – die Flaggen haben ihre Grafiken dabei; eine Ebene, deren Motiv das Panel nicht enthält, führt zu einem Fehler beim Zusammensetzen statt zu einem leeren Panel.",
         "loop": "Durchläuft die Frames des Motivs im eigenen Takt dieser Ebene, jeweils einen für die unter „Frame-Dauer“ eingestellte Zeit – so bewegt sich eine Grafik, ohne dass Telemetrie sie antreibt. Ausgeschaltet hält die Ebene den einen unten angegebenen Frame.",
         "blend": "Blendet jeden Frame während der „Frame-Dauer“ in den nächsten über, sodass ein Motiv, das pro Frame um eine Leuchte wandert, gleitet statt zu springen. Für Bild-für-Bild-Animationen, die hart wechseln sollen, ausschalten.",
-        "gate": "Wann diese Ebene überhaupt zeichnet. „always“ zeichnet in jedem Frame; „conditions“ zeichnet, solange ihre Regeln zutreffen, oder eine Zeit lang nach einer Wertänderung; „telemetry_idle“ zeichnet erst nach zwei Sekunden ohne Daten – genau das brauchen eine Leerlauf-Animation und eine Warnung bei Verbindungsverlust.",
+        "gate": "Wann diese Ebene überhaupt zeichnet. „always“ zeichnet in jedem Frame; „conditions“ zeichnet, solange ihre Regeln zutreffen, oder eine Zeit lang nach einer Wertänderung; „telemetry_idle“ zeichnet erst nach zwei Sekunden ohne Daten, etwa nach dem Schließen von SimHub – genau das braucht eine Warnung bei Verbindungsverlust. Solange SimHub offen ist, sendet es weiter; eine Animation für die Zeit ohne Spiel braucht daher „conditions“ mit dem Feld „Spiel läuft“.",
         "hold": "Lässt die Ebene noch so lange weiterzeichnen, nachdem ihre Einschaltbedingung nicht mehr erfüllt ist, sodass auch ein kurzes Ereignis wie ein Eingriff der Traktionskontrolle sichtbar aufblitzt.",
         "background": "Füllt die Leuchten dieser Ebene, bevor sie zeichnet, und hält sie gefüllt, während sie blinkt, sodass die Ebenen darunter nie durchscheinen. Schwarz verdeckt sie; eine andere Farbe wird zum Untergrund, auf dem die Ebene zeichnet. Bei „Aus“ scheinen die Ebenen darunter überall dort durch, wo diese Ebene nichts zeichnet – in den Blinkpausen, zwischen den Punkten einer Animation, auf den noch nicht leuchtenden Stufen.",
         "ruleTiming": "„Blinken“ ist die Periode, mit der die ganze Ebene blinkt, solange diese Regel zutrifft – so kann ein Wertebereich blinken, ohne dass eine zweite Ebene darüberliegt; das ersetzt das eigene Blinken der Ebene. „Halten“ hält die Regel so lange aktiv, nachdem sie nicht mehr zutrifft, sodass auch ein kurzer Auslöser einen sichtbaren Farbblitz hinterlässt.",
@@ -1314,7 +1314,7 @@
       "simHubIsSendingTelemetry": "SimHub sendet Telemetrie, aber die Vorschau folgt stattdessen diesen Werten.",
       "noTelemetryFromSimHub": "Keine Telemetrie von SimHub, daher steuern diese Werte die Vorschau.",
       "simHubSendsNoValues": "SimHub sendet erst Werte, wenn ein Spiel oder ein Replay läuft, daher steuern diese Werte die Vorschau.",
-      "simHubSendsNoValuesDark": "SimHub sendet erst Werte, wenn ein Spiel oder ein Replay läuft, daher bleiben die Leuchten dunkel.",
+      "simHubSendsNoValuesDark": "SimHub sendet erst Werte, wenn ein Spiel oder ein Replay läuft, daher bleiben Ebenen, die ein Spiel brauchen, dunkel.",
       "startAGameOrA": "Starten Sie in SimHub ein Spiel oder ein Replay, um es hier zu verfolgen",
       "reset": "Zurücksetzen",
       "resetEveryValue": "Setzt jeden Wert auf seinen Anfangswert zurück",
@@ -4437,6 +4437,10 @@
       "ownerNamesAMissingProfile": "{owner} verweist auf Profil {number}, das es in der Konfiguration nicht gibt.",
       "profileNumberHasNoName": "LED-Profil {number} hat keinen Namen.",
       "theChoiceOfGame": "Die Profilzeile „{game}“"
+    },
+    "ownFields": {
+      "theList": "Meine Felder",
+      "notUsable": "„{name}“ unter „Meine Felder“ ist nicht verwendbar: Es braucht eine eigene ID, einen Namen mit bis zu {nameBytes} Byte und eine Eigenschaft oder Formel mit bis zu {expressionBytes} Byte."
     }
   },
   "misc": {
@@ -5811,7 +5815,7 @@
       },
       "vehicle.lights.beam": {
         "title": "Scheinwerfer",
-        "description": "Scheinwerfer als Zahl: 0 aus, 1 Abblendlicht, 2 Fernlicht; LMU meldet nur 0 oder 1."
+        "description": "Scheinwerfer als Zahl: 0 aus, 1 an, 2 Fernlicht; viele Spiele melden nur 0 oder 1."
       },
       "vehicle.lights.turn_left": {
         "title": "Blinker links",
@@ -5827,7 +5831,7 @@
       },
       "vehicle.lights.flashing": {
         "title": "Lichthupe",
-        "description": "Ob die Scheinwerfer aufblinken (ACC)."
+        "description": "Ob die Scheinwerfer aufblinken."
       },
       "vehicle.wiper_level": {
         "title": "Scheibenwischer",
@@ -5947,19 +5951,19 @@
       },
       "session.flag.full_course_yellow": {
         "title": "Gelb auf der ganzen Strecke",
-        "description": "Ob auf der ganzen Strecke Gelb gilt (iRacing, LMU, AMS2; nicht geprüft)."
+        "description": "Ob auf der ganzen Strecke Gelb gilt (nicht geprüft)."
       },
       "session.flag.one_to_green": {
         "title": "Noch eine Runde bis Grün",
-        "description": "Ob Gelb nach dieser Runde endet (iRacing, LMU, AMS2; nicht geprüft)."
+        "description": "Ob Gelb nach dieser Runde endet (nicht geprüft)."
       },
       "session.flag.furled_black": {
         "title": "Eingerollte schwarze Flagge",
-        "description": "Ob die eingerollte schwarze Flagge vor einer Strafe warnt (iRacing, nicht geprüft)."
+        "description": "Ob die eingerollte schwarze Flagge vor einer Strafe warnt (nicht geprüft)."
       },
       "session.flag.disqualified": {
         "title": "Disqualifikation",
-        "description": "Ob der Spieler disqualifiziert ist (ACC, iRacing, LMU, AMS2; nicht geprüft)."
+        "description": "Ob der Spieler disqualifiziert ist (nicht geprüft)."
       },
       "session.spotter.left": {
         "title": "Auto links",
@@ -5975,7 +5979,7 @@
       },
       "session.start_lights": {
         "title": "Startampel",
-        "description": "Die Startampel: 0 aus, 1 bereit, 2 Achtung, 3 los für fünf Sekunden (iRacing, RaceRoom; nicht geprüft)."
+        "description": "Die Startampel: 0 aus, 1 bereit, 2 Achtung, 3 los für fünf Sekunden (nicht geprüft)."
       },
       "session.local_yellow": {
         "title": "Lokales Gelb",
@@ -6564,6 +6568,75 @@
       "tyre.{wheel}.pressure_state": {
         "title": "Reifendruckstatus · {wheel_label}",
         "description": "Wie der Reifendruck am Rad {wheel_label} zu lesen ist: 0 aktuell, 1 Blockieren beim Bremsen, 2 Durchdrehen beim Gasgeben, 3 ein gehaltener Wert vom Lovely Plugin; Blockieren und Durchdrehen so, wie das Feld für Blockieren oder Durchdrehen des Rads sie meldet."
+      }
+    }
+  },
+  "ownFields": {
+    "category": "Meine Felder",
+    "brought": "Felder, die es aus SimHub liest, stehen jetzt unter „Meine Felder“: {fields}.",
+    "tooMany": "Eine Konfiguration fasst höchstens {count} eigene Felder. Löschen Sie unter „Meine Felder“ die, die nichts verwendet.",
+    "intro": "Eine Eigenschaft oder Formel von SimHub wird zu einem Feld. Leuchten, Widgets und Regeln lesen es wie jedes andere Feld.",
+    "add": "Neues Feld aus SimHub",
+    "edit": "„{name}“ bearbeiten",
+    "remove": "„{name}“ löschen",
+    "emptyTitle": "Noch keine eigenen Felder",
+    "emptyText": "Machen Sie eines aus einer beliebigen Eigenschaft von SimHub, auch der eines anderen Plugins, oder aus einer eigenen Formel.",
+    "from": "Aus SimHub",
+    "use": "Verwendung",
+    "unused": "Nicht verwendet",
+    "removeUsed": "„{name}“ löschen? Was es liest, zeigt dann keinen Wert mehr.",
+    "undefined": "Dieses eigene Feld wurde gelöscht und hat daher keinen Wert.",
+    "dialog": {
+      "new": "Neues Feld",
+      "edit": "Feld",
+      "name": "Name",
+      "source": "Wert nehmen aus",
+      "kind": "Art des Werts",
+      "rate": "Wie oft",
+      "property": "SimHub-Eigenschaft",
+      "formula": "Formel",
+      "formulaHint": "Schreiben Sie sie wie in einem SimHub-Dashboard. SimHub berechnet sie, und das Board bekommt den fertigen Wert.",
+      "find": "SimHub-Eigenschaften suchen",
+      "now": "Jetzt",
+      "add": "Feld hinzufügen",
+      "save": "Feld speichern",
+      "returnHint": "Eine JavaScript-Formel gibt ihren Wert mit return zurück."
+    },
+    "source": {
+      "property": "Eigenschaft",
+      "ncalc": "NCalc-Formel",
+      "javascript": "JavaScript-Formel"
+    },
+    "kind": {
+      "number": "Zahl",
+      "whole": "Ganze Zahl",
+      "onOff": "An oder aus",
+      "text": "Text"
+    },
+    "rate": "{hertz}-mal pro Sekunde",
+    "search": {
+      "shown": "{shown} von {total}. Mehr Buchstaben machen die Liste kürzer.",
+      "choose": "Wählen Sie eine Eigenschaft aus der Liste oder geben Sie ihren ganzen Namen ein."
+    },
+    "state": {
+      "offline": "Starten Sie SimHub, um seine Eigenschaften zu suchen und den Wert hier zu sehen. Den Namen können Sie auch selbst eingeben.",
+      "older": "Das Pitrig-Plugin in SimHub ist älter und kennt keine eigenen Felder. Aktualisieren Sie das Plugin.",
+      "noValue": "Zurzeit kein Wert"
+    },
+    "problem": {
+      "missing": "SimHub hat gerade keine solche Eigenschaft. Sie kann erscheinen, wenn ihr Spiel oder Plugin läuft.",
+      "refused": "SimHub läuft auf einem anderen PC. Formeln funktionieren nur, wenn es auf diesem läuft.",
+      "engine": "Das Plugin kann die Formeln dieser SimHub-Version nicht verwenden. Eigenschaften funktionieren weiterhin.",
+      "type": "SimHub liefert „{value}“, das passt nicht zu dieser Art von Wert.",
+      "formula": "SimHub meldet: {text}",
+      "tooLong": "Das ist länger als die {bytes} Byte, die ein Feld fasst.",
+      "failed": "SimHub konnte diese Formel nicht berechnen. Prüfen Sie die Schreibweise.",
+      "slow": "Diese Formel lief länger als 3 Sekunden, deshalb hat das Plugin sie angehalten. Es versucht es später erneut."
+    },
+    "used": {
+      "$plural": {
+        "one": "An {count} Stelle",
+        "other": "An {count} Stellen"
       }
     }
   }

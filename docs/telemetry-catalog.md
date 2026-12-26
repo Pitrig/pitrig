@@ -1,10 +1,12 @@
 # Telemetry catalog
 
-This file is generated from `telemetry/telemetry_catalog.json`. It documents the bounded, protocol-neutral fields accepted by Pitrig. It does not define SimHub property formulas or game-specific source mappings.
+This file is generated from `telemetry/telemetry_catalog.json`. It documents the bounded, protocol-neutral fields accepted by Pitrig. It does not define game-specific source mappings, or the fields an author makes from SimHub's properties and formulas ([ADR 0055](adr/0055-own-fields-from-simhub.md)).
 
 Catalog version: 1. Fields: 337. Static limit: 350.
 
 Games lists which of the games the SimHub plugin reads per game send a field; `any` is every game SimHub reports it for.
+
+An id of two characters that starts with one of these letters belongs to a field an author made, never to the catalog ([ADR 0055](adr/0055-own-fields-from-simhub.md)): `n` `float32`, `i` `int32`, `b` `boolean`, `t` `text`.
 
 ## Speed and controls
 
@@ -31,7 +33,7 @@ Games lists which of the games the SimHub plugin reads per game send a field; `a
 | `engine.shift_progress` | `SP` | `float32` | `percent` | `fast` | `computed` | any | How far the current gear has gone from the car's first shift light to its full shift-light bar. |
 | `engine.running` | `09` | `boolean` | `boolean` | `normal` | `optional` | ACC, AC, AC EVO, LMU | Whether the engine is running. |
 | `engine.ignition` | `0a` | `boolean` | `boolean` | `normal` | `optional` | ACC, AC, LMU | Whether ignition is enabled. |
-| `engine.starter` | `0b` | `boolean` | `boolean` | `normal` | `game_specific` | ACC, LMU | Whether the starter is active. |
+| `engine.starter` | `0b` | `boolean` | `boolean` | `normal` | `game_specific` | any | Whether the starter is active. |
 | `engine.water_temperature` | `0c` | `float32` | `celsius` | `slow` | `optional` | any | Engine coolant temperature. |
 | `engine.oil_temperature` | `0d` | `float32` | `celsius` | `slow` | `optional` | any | Engine oil temperature. |
 | `engine.oil_pressure` | `0e` | `float32` | `kilopascal` | `slow` | `optional` | any | Engine oil pressure. |
@@ -181,12 +183,12 @@ Games lists which of the games the SimHub plugin reads per game send a field; `a
 | `vehicle.drs.active` | `28` | `boolean` | `boolean` | `fast` | `optional` | AC, iRacing | Whether DRS is active. |
 | `vehicle.drs.state` | `Ds` | `uint32` | `code` | `changes` | `game_specific` | AC, iRacing | DRS as one code: 0 the car has none, 1 closed, 2 available, 3 open (AC, iRacing); empty in other games. |
 | `vehicle.push_to_pass.active` | `2a` | `boolean` | `boolean` | `fast` | `optional` | any | Whether push-to-pass is active. |
-| `vehicle.lights.beam` | `HL` | `uint32` | `position` | `changes` | `game_specific` | ACC, AC EVO, LMU | Headlights as a number: 0 off, 1 low beam, 2 high beam; LMU reports only 0 or 1. |
+| `vehicle.lights.beam` | `HL` | `uint32` | `position` | `changes` | `game_specific` | any | Headlights as a number: 0 off, 1 on, 2 high beam; many games report only 0 or 1. |
 | `vehicle.lights.turn_left` | `TL` | `boolean` | `boolean` | `changes` | `optional` | any | Whether the left direction indicator is on. |
 | `vehicle.lights.turn_right` | `TR` | `boolean` | `boolean` | `changes` | `optional` | any | Whether the right direction indicator is on. |
-| `vehicle.lights.rain` | `RN` | `boolean` | `boolean` | `changes` | `game_specific` | ACC, AC EVO | Whether the rear rain light is on. |
-| `vehicle.lights.flashing` | `Lf` | `boolean` | `boolean` | `changes` | `game_specific` | ACC | Whether the headlights are flashing (ACC). |
-| `vehicle.wiper_level` | `WP` | `uint32` | `position` | `changes` | `game_specific` | ACC, AC EVO, LMU | Wiper speed as a number: 0 off, then the game's steps upward; ACC and LMU go to 3, AC EVO to 4. |
+| `vehicle.lights.rain` | `RN` | `boolean` | `boolean` | `changes` | `game_specific` | any | Whether the rear rain light is on. |
+| `vehicle.lights.flashing` | `Lf` | `boolean` | `boolean` | `changes` | `game_specific` | any | Whether the headlights are flashing. |
+| `vehicle.wiper_level` | `WP` | `uint32` | `position` | `changes` | `game_specific` | any | Wiper speed as a number: 0 off, then the game's steps upward; ACC and LMU go to 3, AC EVO to 4. |
 | `vehicle.damage.aero` | `2f` | `float32` | `percent` | `slow` | `game_specific` | ACC, AC, LMU | Aerodynamic damage level. |
 | `vehicle.damage.front_grade` | `DF` | `uint32` | `count` | `slow` | `game_specific` | ACC, AC | Front damage grade the game reports, 0 for none. |
 | `vehicle.damage.rear_grade` | `DB` | `uint32` | `count` | `slow` | `game_specific` | ACC, AC | Rear damage grade the game reports, 0 for none. |
@@ -219,14 +221,14 @@ Games lists which of the games the SimHub plugin reads per game send a field; `a
 | `session.flag.final_lap` | `Fl` | `boolean` | `boolean` | `normal` | `game_specific` | any | Whether the white flag marks the final lap (ACC; AMS2 not checked). Derived from `session.flag.bits`, bit 15; never sent. |
 | `session.flag.double_yellow` | `Fy` | `boolean` | `boolean` | `normal` | `game_specific` | any | Whether the yellow flag is a double yellow (AMS2, not checked); ACC does not send it. Derived from `session.flag.bits`, bit 16; never sent. |
 | `session.flag.sector_yellow` | `Fe` | `boolean` | `boolean` | `normal` | `game_specific` | any | Whether a yellow flag is out in any sector (ACC, LMU). Derived from `session.flag.bits`, bit 17; never sent. |
-| `session.flag.full_course_yellow` | `Ff` | `boolean` | `boolean` | `normal` | `game_specific` | any | Whether the whole track is under yellow (iRacing, LMU, AMS2; not checked). Derived from `session.flag.bits`, bit 18; never sent. |
-| `session.flag.one_to_green` | `Fg` | `boolean` | `boolean` | `normal` | `game_specific` | any | Whether the yellow ends after this lap (iRacing, LMU, AMS2; not checked). Derived from `session.flag.bits`, bit 19; never sent. |
-| `session.flag.furled_black` | `Fk` | `boolean` | `boolean` | `normal` | `game_specific` | any | Whether the furled black flag warns of a penalty (iRacing, not checked). Derived from `session.flag.bits`, bit 20; never sent. |
-| `session.flag.disqualified` | `Fq` | `boolean` | `boolean` | `normal` | `game_specific` | any | Whether the player is disqualified (ACC, iRacing, LMU, AMS2; not checked). Derived from `session.flag.bits`, bit 21; never sent. |
+| `session.flag.full_course_yellow` | `Ff` | `boolean` | `boolean` | `normal` | `game_specific` | any | Whether the whole track is under yellow (not checked). Derived from `session.flag.bits`, bit 18; never sent. |
+| `session.flag.one_to_green` | `Fg` | `boolean` | `boolean` | `normal` | `game_specific` | any | Whether the yellow ends after this lap (not checked). Derived from `session.flag.bits`, bit 19; never sent. |
+| `session.flag.furled_black` | `Fk` | `boolean` | `boolean` | `normal` | `game_specific` | any | Whether the furled black flag warns of a penalty (not checked). Derived from `session.flag.bits`, bit 20; never sent. |
+| `session.flag.disqualified` | `Fq` | `boolean` | `boolean` | `normal` | `game_specific` | any | Whether the player is disqualified (not checked). Derived from `session.flag.bits`, bit 21; never sent. |
 | `session.spotter.left` | `Sb` | `boolean` | `boolean` | `normal` | `optional` | any | Whether a car is alongside on the left. Derived from `session.spotter.bits`, bit 1; never sent. |
 | `session.spotter.right` | `Sc` | `boolean` | `boolean` | `normal` | `optional` | any | Whether a car is alongside on the right. Derived from `session.spotter.bits`, bit 2; never sent. |
 | `session.spotter.either` | `Sd` | `boolean` | `boolean` | `normal` | `optional` | any | Whether a car is alongside on either side. Derived from `session.spotter.bits`, bit 3; never sent. |
-| `session.start_lights` | `Se` | `uint32` | `code` | `normal` | `game_specific` | iRacing, RaceRoom | The start lights: 0 off, 1 ready, 2 set, 3 go for five seconds (iRacing, RaceRoom; not checked). |
+| `session.start_lights` | `Se` | `uint32` | `code` | `normal` | `game_specific` | any | The start lights: 0 off, 1 ready, 2 set, 3 go for five seconds (not checked). |
 | `session.local_yellow` | `2s` | `boolean` | `boolean` | `normal` | `game_specific` | iRacing, LMU | Whether a local yellow is active. |
 | `session.safety_car` | `2t` | `boolean` | `boolean` | `normal` | `game_specific` | iRacing, LMU | Whether the safety car is active. |
 | `session.penalty.active` | `2v` | `boolean` | `boolean` | `normal` | `game_specific` | ACC, AC, iRacing, LMU | Whether the player has an active penalty. |

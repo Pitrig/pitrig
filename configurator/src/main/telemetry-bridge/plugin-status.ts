@@ -59,7 +59,8 @@ export function parsePluginStatus(text: string): PluginStatus {
     playing: values.get('playing') === '1',
     game: values.get('game') ?? '',
     car: values.get('car') ?? '',
-    carName: values.get('car_name') ?? ''
+    carName: values.get('car_name') ?? '',
+    ownFields: values.get('own') === '1'
   }
 }
 

@@ -15,6 +15,7 @@
     <Compile Include="../plugin/Pitrig.SimHub/PluginSettings.cs" Link="Plugin/PluginSettings.cs" />
     <Compile Include="../plugin/Pitrig.SimHub/Ui/UiText.cs;../plugin/Pitrig.SimHub/Diagnostics/PluginTrace.cs;../plugin/Pitrig.SimHub/Buttons/ButtonActions.cs" Link="Plugin/%(Filename)%(Extension)" />
     <Compile Include="../plugin/Pitrig.SimHub/Buttons/InputState.cs;../plugin/Pitrig.SimHub/Buttons/PortInputs.cs;../plugin/Pitrig.SimHub/Buttons/InputMapping.cs;../plugin/Pitrig.SimHub/Buttons/DrivenCar.cs;../plugin/Pitrig.SimHub/Buttons/JsonParts.cs;../plugin/Pitrig.SimHub/Buttons/ProfileChoices.cs" Link="Plugin/Buttons/%(Filename)%(Extension)" />
+    <Compile Include="../plugin/Pitrig.SimHub/OwnFields/OwnField.cs;../plugin/Pitrig.SimHub/OwnFields/OwnFieldSet.cs;../plugin/Pitrig.SimHub/OwnFields/OwnSlots.cs" Link="Plugin/OwnFields/%(Filename)%(Extension)" />
   </ItemGroup>
 
 </Project>

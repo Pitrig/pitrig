@@ -3,6 +3,7 @@ import { Badge } from '@/components/ui/badge'
 import { PageSection, PageShell } from '@/app/workspace/PageShell'
 import { DocumentStatusChip } from '@/features/device/document-status'
 import { SaveToBoardButton } from '@/features/device/save/save-to-board-ui'
+import { OwnFieldsSection } from '@/features/own-fields/OwnFieldsSection'
 import { BridgeSection } from './BridgeSection'
 import { CatalogSection } from './CatalogSection'
 import { TransportSection } from './TransportSection'
@@ -22,6 +23,7 @@ export function ProtocolPage(): React.JSX.Element {
     >
       <TelemetrySourceSection />
       <BridgeSection />
+      <OwnFieldsSection />
       <CatalogSection />
       <TransportSection />
     </PageShell>

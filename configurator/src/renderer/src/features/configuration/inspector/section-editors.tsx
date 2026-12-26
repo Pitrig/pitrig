@@ -1,5 +1,5 @@
 import { type ValueSourceConfiguration, type WidgetConfiguration, type WidgetPlacement } from '@shared/configuration-schema'
-import { TELEMETRY_CATALOG } from '@shared/telemetry-catalog'
+import { fieldOfName } from '@shared/telemetry-fields'
 import { NEW_WIDGET_SIZE, type WidgetSelection, mutateSelectedWidget } from '../dashboard-editor'
 import { TelemetryBindingField } from './telemetry-picker/TelemetryBindingField'
 import { unitSymbol } from './telemetry-picker/telemetry-search'
@@ -72,7 +72,7 @@ export function RangeRow<T extends RangedWidget>({
   widget: T
   update: (mutation: (next: T) => void) => void
 }): React.JSX.Element {
-  const binding = TELEMETRY_CATALOG.find(({ name }) => name === widget.source?.binding)
+  const binding = fieldOfName(widget.source?.binding)
   const symbol = binding ? unitSymbol(binding) : undefined
   const unit = symbol ? ` (${symbol})` : ''
   return (

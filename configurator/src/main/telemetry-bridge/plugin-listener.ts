@@ -13,8 +13,10 @@ import {
   SOURCE_IDLE_MS,
   SUBSCRIBE_INTERVAL_MS,
   type PluginInput,
+  type PluginOwnAnswer,
   type PluginStatus
 } from '@shared/telemetry-bridge'
+import { pluginOwnAnswer } from './plugin-own'
 import { isPluginInput, isPluginStatus, parsePluginInput, parsePluginStatus } from './plugin-status'
 
 const NEWLINE = 10
@@ -44,6 +46,7 @@ export interface PluginListener {
   onPacket: (listener: (packet: LinkPacket) => void) => void
   onStatus: (listener: (status: PluginStatus) => void) => void
   onInput: (listener: (input: PluginInput) => void) => void
+  onOwnAnswer: (listener: (answer: PluginOwnAnswer) => void) => void
   onClose: (listener: (error?: Error) => void) => void
   requestNow: () => Promise<void>
   close: () => Promise<void>
@@ -78,6 +81,7 @@ export async function openPluginListener(request: PluginListenerRequest): Promis
   let packetListener: ((packet: LinkPacket) => void) | undefined
   let statusListener: ((status: PluginStatus) => void) | undefined
   let inputListener: ((input: PluginInput) => void) | undefined
+  let ownListener: ((answer: PluginOwnAnswer) => void) | undefined
   let expected: number | undefined
   let previousAt = Number.NEGATIVE_INFINITY
   socket.on('message', (datagram, remote) => {
@@ -91,6 +95,11 @@ export async function openPluginListener(request: PluginListenerRequest): Promis
     }
     if (isPluginInput(payload)) {
       inputListener?.(parsePluginInput(payload.toString('utf8')))
+      return
+    }
+    const ownAnswer = pluginOwnAnswer(payload)
+    if (ownAnswer) {
+      ownListener?.(ownAnswer)
       return
     }
     const sequence = datagram.readUInt32LE(LINK_SEQUENCE_OFFSET)
@@ -115,6 +124,9 @@ export async function openPluginListener(request: PluginListenerRequest): Promis
     },
     onInput: (listener) => {
       inputListener = listener
+    },
+    onOwnAnswer: (listener) => {
+      ownListener = listener
     },
     onClose: (listener) => {
       socket.once('close', () => listener())

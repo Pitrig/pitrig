@@ -2,13 +2,15 @@ import type {
   HardwareDeviceConfiguration,
   LedCondition,
   LedEffect,
-  LedGroup
+  LedGroup,
+  OwnField
 } from '@shared/configuration-schema'
 import { deviceFloat } from '@shared/contract-number'
 import type { ComposeInput, ShownValue } from '@shared/led-compose'
 import { LED_EFFECT_READS_VALUE } from '@shared/led-render'
 import { gateRules, groupOf } from '@shared/led-rules'
-import { TELEMETRY_CATALOG } from '@shared/telemetry-catalog'
+import { ownFieldOf } from '@shared/own-fields'
+import { fieldOfName } from '@shared/telemetry-fields'
 import { telemetryDescription } from '@shared/telemetry-text'
 import { labelCodes } from '@shared/value-labels'
 import { layerName } from '../layers/layer-name'
@@ -90,13 +92,18 @@ function labelOf(names: readonly string[]): string {
   return names.length > SHOWN_NAMES ? `${shown} +${names.length - SHOWN_NAMES}` : shown
 }
 
-function controlOf(binding: string, usage: Usage): SimulatorControl | undefined {
-  const entry = TELEMETRY_CATALOG.find(({ name }) => name === binding)
+function controlOf(
+  binding: string,
+  usage: Usage,
+  fields: readonly OwnField[] | undefined
+): SimulatorControl | undefined {
+  const entry = fieldOfName(binding)
   if (!entry) return undefined
+  const { name = binding, expression = telemetryDescription(entry) } = ownFieldOf(fields, binding) ?? {}
   const base = {
     binding,
     label: labelOf(usage.names),
-    title: `${binding} — ${telemetryDescription(entry)}`,
+    title: `${name} — ${expression}`,
     unit: entry.unit
   }
   if (binding === GEAR_BINDING) {
@@ -137,14 +144,15 @@ function controlOf(binding: string, usage: Usage): SimulatorControl | undefined 
 
 export function simulatorControls(
   device: HardwareDeviceConfiguration,
-  groups?: readonly LedGroup[]
+  groups?: readonly LedGroup[],
+  fields?: readonly OwnField[]
 ): SimulatorControl[] {
   const usages = usagesOf(device.effects ?? [], groups)
   for (const [combined, parts] of Object.entries(COMBINED_FIELDS)) {
     if (parts.some((binding) => usages.has(binding))) usages.delete(combined)
   }
   return [...usages.entries()].flatMap(([binding, usage]) => {
-    const control = controlOf(binding, usage)
+    const control = controlOf(binding, usage, fields)
     return control ? [control] : []
   })
 }

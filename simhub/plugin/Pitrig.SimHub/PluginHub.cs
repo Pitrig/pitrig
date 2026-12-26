@@ -11,7 +11,6 @@ namespace Pitrig.SimHub
 {
     internal sealed partial class PluginHub
     {
-        private const double ChangesIntervalMs = 100;
         private const double CostWeight = 0.02;
         private const double SecondMs = 1000;
         private const int ForgetAfterSilentRuns = 3;
@@ -23,7 +22,7 @@ namespace Pitrig.SimHub
         private readonly FieldValues values = new FieldValues();
         private readonly TelemetryState state = new TelemetryState();
         private readonly double[] due = new double[TelemetryCatalog.Fields.Length];
-        private readonly bool[] wanted = new bool[TelemetryCatalog.Fields.Length];
+        private readonly bool[] wanted = new bool[OwnSlots.Total];
         private readonly object settingsGate = new object();
         private readonly ConfiguratorLink link;
         private readonly BoardManager boards;
@@ -164,9 +163,10 @@ namespace Pitrig.SimHub
         public void Update(PluginManager pluginManager, GameData data)
         {
             playing = data != null && data.GameRunning;
-            if (!running) return;
             var started = clock.ElapsedTicks;
             var now = clock.Elapsed.TotalMilliseconds;
+            values.Own.Watch(now);
+            if (!running) return;
             if (Interlocked.Exchange(ref settingsDirty, 0) == 1) owner?.SaveSettings();
             if (Interlocked.Exchange(ref stateStale, 0) == 1) state.Reset();
             PluginSettings current;
@@ -182,10 +182,12 @@ namespace Pitrig.SimHub
             for (var index = 0; index < fields.Length; index += 1)
             {
                 if (!wanted[index] || now < due[index]) continue;
-                due[index] = Math.Max(due[index] + IntervalOf(fields[index].Rate), now);
+                due[index] = Math.Max(due[index] + FieldIntervals.Of(fields[index].Rate), now);
                 values.Set(index, ReadField(fields[index]));
             }
+            values.Own.Update(pluginManager, now, state.Status != null);
             link.Publish(values, state.Inputs);
+            link.AnswerOwn(pluginManager, values.Own);
             boards.Playing = playing;
             boards.WakeAll();
             Measure(started, now);
@@ -241,21 +243,6 @@ namespace Pitrig.SimHub
             Volatile.Write(ref updatesPerSecond, updates);
             updates = 0;
             secondStartedAt = now;
-        }
-
-        private static double IntervalOf(FieldRate rate)
-        {
-            switch (rate)
-            {
-                case FieldRate.Fast:
-                    return 1000.0 / TelemetryCatalog.FastHertz;
-                case FieldRate.Normal:
-                    return 1000.0 / TelemetryCatalog.NormalHertz;
-                case FieldRate.Slow:
-                    return 1000.0 / TelemetryCatalog.SlowHertz;
-                default:
-                    return ChangesIntervalMs;
-            }
         }
     }
 }

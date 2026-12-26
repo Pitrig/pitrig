@@ -19,12 +19,13 @@ interface OpenFeedback {
 export function adoptOpenedDashboard(opened: OpenedDashboard, fileName: string): OpenFeedback {
   const { draft, replaceLocalDraft } = useDraftStore.getState()
   const { session } = useConnectionStore.getState()
-  const adopted = adoptDashboard(opened.configuration, {
+  const target = {
     draft,
     board: session?.info.boardId,
     display: session?.info.display,
     fit: useEditorPanelStore.getState().transferFit
-  })
+  }
+  const adopted = adoptDashboard(opened.configuration, target, opened.parts)
   if (!adopted.ok) {
     return {
       kind: 'error',
@@ -38,7 +39,7 @@ export function adoptOpenedDashboard(opened: OpenedDashboard, fileName: string):
     unsaved: hasUnsavedWorkOutsideDashboard()
   })
   useDashboardEditorStore.getState().resetEditorState()
-  useTemplateSettingsStore.getState().load(opened.parts)
+  useTemplateSettingsStore.getState().load(adopted.settings)
   void useImageLibraryStore.getState().refresh()
   void usePreviewAssetStore.getState().refresh()
   const { from, to } = adopted.report
@@ -78,6 +79,9 @@ export function describeAssets(report: DashboardOpenReport): string[] {
   }
   if (report.fieldsToCheck.length > 0) {
     parts.push(t('share.open.fieldsToCheck', { fields: report.fieldsToCheck.join(', ') }))
+  }
+  if (report.ownFields.length > 0) {
+    parts.push(t('ownFields.brought', { fields: report.ownFields.join(', ') }))
   }
   parts.push(...report.failures)
   return parts

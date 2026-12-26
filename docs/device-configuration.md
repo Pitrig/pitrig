@@ -501,7 +501,7 @@ other:
 | Document | Top-level properties | Maximum payload |
 | --- | --- | --- |
 | `dashboard` | `board`, `dashboard.transition`, `dashboard.smoothing`, `dashboard.controls`, `dashboard.screens` | 196608 bytes |
-| `modules` | `board`, `hardware`, `more_hardware`, `led_groups`, `led_profiles`, `inputs`, `fields`, `labels` | 65536 bytes |
+| `modules` | `board`, `hardware`, `more_hardware`, `led_groups`, `led_profiles`, `inputs`, `own_fields`, `fields`, `labels` | 65536 bytes |
 | `protocol` | `board`, `telemetry_transport` | 1024 bytes |
 
 The shape of every root property is in the generated
@@ -649,6 +649,13 @@ what the document must satisfy:
   profile whose bit is set; a bit without a profile is rejected. A button's
   `next_led_profile` stands in `dashboard.controls.more_bindings`, which only a
   board's document and a saved file have.
+- `own_fields` name values of SimHub the catalog does not have
+  ([ADR 0055](adr/0055-own-fields-from-simhub.md)): an `id` — the letter of its
+  type and one more character — a `name`, a `source` (`property` when absent,
+  `ncalc` or `javascript`), the `expression` and a `rate`. The plugin reads them
+  and the firmware passes over them. The draft, a saved file and a template bind
+  `own.<id>` and a board's document the bare id; a binding whose definition is
+  gone is valid and stays without a value.
 - `color_rules` are the exception and are first-match: each compares
   `condition_source` and sets any of `color`, `background_color`, `blink_ms`
   and `hold_ms`; a rule that sets none is rejected, as is a `condition_source`
