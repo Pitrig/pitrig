@@ -131,6 +131,6 @@ nothing an author would recognise.
   activates from a `lap_timer` modifier inside a dashboard widget's source, and
   that binding stays inside one document.
 - The `pitrig_cfg` partition is unchanged by this decision. The three records
-  come to 225 KiB of payload at their bounds, and replacing the dashboard record
-  at its bound, while NVS still holds the old one, needs 417 KiB of the 512 KiB
+  come to 257 KiB of payload at their bounds, and replacing the dashboard record
+  at its bound, while NVS still holds the old one, needs 449 KiB of the 512 KiB
   it holds since ADR 0022, before NVS's own page overhead.

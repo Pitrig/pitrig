@@ -141,9 +141,9 @@ running and the one it would fall back to, and neither is erasable on request.
   new service cost. At 0.95 MiB in a 2.5 MiB slot, every board keeps well over
   half of its slot free.
 - `pitrig_cfg` at 512 KiB was cut while the three documents came to 66 KiB.
-  Since the `modules` bound of ADR 0030 they come to 225 KiB, so it holds one
+  Since the `modules` bound of ADR 0030 they come to 257 KiB, so it holds one
   configuration at its bounds: and replacing the dashboard at its bound needs
-  417 KiB while NVS keeps the old copy, so a second configuration that size
+  449 KiB while NVS keeps the old copy, so a second configuration that size
   would not fit.
 - The upload frame at 4 KiB cuts an upload's round trips by four. Measured on
   the T-Display-S3 build, sharing one buffer instead of three returns 8 208
