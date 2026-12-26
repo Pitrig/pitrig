@@ -13,7 +13,7 @@ import { barInScheme } from './rev-bar/bar-scheme'
 import { eachColor, rolesIn, schemesIn, type Painted } from './scheme-colors'
 
 const FADED_LAYER =
-  /^(Battery|Centre|DRS available|Pit box|Ready|Tank|Track|Wet|Rev track|Revs [2-4]|.+ (base|tail|track))( \d+)?$/
+  /^(Battery|Centre|DRS available|Own car|Pit box|Ready|Tank|Track|Wet|Rev track|Revs [2-4]|.+ (base|tail|track))( \d+)?$/
 
 interface Owned {
   effects: readonly LedEffect[]

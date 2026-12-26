@@ -113,6 +113,7 @@ export function movedColor(
   const scheme = SCHEMES[from]
   const shade =
     shadeOf(color, scheme, inside) ??
+    shadeOf(color, scheme, fadesOf(['ink'])) ??
     shadeOf(color, scheme, inside, TWICE) ??
     shadeOf(color, scheme, outside)
   return moved(color, shade, to)
