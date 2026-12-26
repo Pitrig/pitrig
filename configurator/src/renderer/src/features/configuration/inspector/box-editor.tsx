@@ -35,6 +35,7 @@ export function BoxEditor({ widget, update }: {
         label={t('modules.effectColors.background')}
         hint={t('inspector.hints.box.background')}
         value={widget.background_color}
+        unsetIsClear
         onChange={(value) => update((next) => {
         if (value) {
           next.background_color = value

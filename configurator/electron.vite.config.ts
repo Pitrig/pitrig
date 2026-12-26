@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'electron-vite'
 import { resolve } from 'node:path'
 
+import { thirdPartyNotices } from './electron.vite.notices'
 import {
   developmentCspPlugin,
   releaseDefine,
@@ -11,8 +12,11 @@ import {
   sharedAlias
 } from './electron.vite.shared'
 
+const notices = thirdPartyNotices()
+
 export default defineConfig(({ command }) => ({
   main: {
+    plugins: [notices],
     resolve: { alias: sharedAlias },
     define: { ...releaseDefine, __PITRIG_APP_NAME__: JSON.stringify('Pitrig') },
     build: {
@@ -27,6 +31,7 @@ export default defineConfig(({ command }) => ({
     }
   },
   preload: {
+    plugins: [notices],
     resolve: { alias: sharedAlias },
     build: {
       lib: {
@@ -41,7 +46,7 @@ export default defineConfig(({ command }) => ({
     }
   },
   renderer: {
-    plugins: [developmentCspPlugin(command === 'serve'), react(), tailwindcss()],
+    plugins: [developmentCspPlugin(command === 'serve'), react(), tailwindcss(), notices],
     define: rendererDefine,
     resolve: { alias: rendererAlias }
   }

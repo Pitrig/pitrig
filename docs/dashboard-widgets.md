@@ -474,14 +474,16 @@ the table cannot state.
 - `shape` and `image` bind no telemetry of their own, except that an image
   whose asset is a **sprite sheet** draws one frame: `sprite_frame` picks it
   outright, or `sprite_frame_source` picks it from telemetry, rounded and
-  clamped to the frames the sheet holds. `sprite_loop` plays the frames in turn
+  clamped to the frames the sheet holds; while that value is unavailable the
+  board draws `sprite_frame`. `sprite_loop` plays the frames in turn
   instead, one every `speed_ms`, and is ignored with a source or a single
   frame. Each change redraws the whole picture, so a playing picture is kept
   small. `sprite_frame` is the only widget property whose valid range comes from
   an uploaded asset rather than from the contract, and a frame past the sheet is
   a composition error, except while `sprite_loop` plays it. An `alpha8` asset
   carries coverage and no colour, so there `recolor` *is* the colour: omitted it
-  draws white, and `recolor_opa` does not apply.
+  draws white, and `recolor_opa` does not apply. The alpha of `recolor`, or of a
+  rule's `color`, fades the whole picture; only `recolor_opa` weakens the tint.
 - `track_map` binds nothing: the SimHub plugin sends the outline and every
   car's place on the lap ([ADR 0043](adr/0043-track-map.md)). The track is
   fitted inside the inner box less a margin of half the widest of the line,
@@ -503,10 +505,10 @@ the table cannot state.
   lap, changes between the track and the pit lane or returns after a 250 ms pause
   is placed at once. Dots sit to a quarter of a pixel. The cars are redrawn at
   most once per `refresh_ms`, 25 ms by default. A styling rule's `color` repaints
-  the whole track. The map is painted
-  opaque in `background_color`, or the colour behind it, inside the corner
-  reserve a rounded frame needs, so a gradient or a rule's background shows only
-  around it; a map area under 16 pixels draws nothing.
+  the whole track. The map, like a graph's plot, is painted opaque in the
+  widget's background, as its rules and ramp leave it and laid over the colour
+  behind it, inside the corner reserve a rounded frame needs, so a gradient
+  shows only around it; a map area under 16 pixels draws nothing.
   `view: follow` keeps the player's dot in the middle and draws the track
   `follow_zoom_percent` closer than the whole-track fit, the line and the dots
   at their own size; a `source` speed pulls it out by up to `zoom_out_percent`
@@ -514,7 +516,8 @@ the table cannot state.
   redraws the whole map once per `refresh_ms`: on the JC1060P470C a 460 px map
   cost 12 to 13 ms a frame at 25 ms and about 6 ms at 50 ms, so a follow map
   wants 50. `position_color` writes each car's overall position in its dot in
-  `position_font`, only while the plugin reports `track.map.cars_by_position`.
+  `position_font`, only while the plugin reports `track.map.cars_by_position`: no numbers
+  while a car is left out ahead of another, such as one in its garage.
 
 - `table` draws up to twelve rows, each a packed text field whose cells are
   separated by `|` ([ADR 0050](adr/0050-table-widget.md)), in up to eight
@@ -708,10 +711,14 @@ one a rule paints, and the inset area shows whatever is behind the widget.
 default, gives the background and a bar's value fill the box radius less
 whatever they sit inside, which is what a filled widget has always drawn — and
 what makes a half-filled bar round off its leading edge in the middle of the
-track. `square` leaves them square and clips the widget to its own outline
-instead, so the fill runs straight where it stops and still follows the rounding
-where it meets the ends of the box. Only the corners are clipped, and only while
-the radius is non-zero, so a square box pays nothing for the property.
+track. `square` leaves them square and clips what sits inside the widget to its
+outline instead, so the fill runs straight where it stops and still follows the
+rounding where it meets the ends of the box. Text and an indicator's lamps are
+clipped only with a `background_inset_px`; without one they can reach over the
+rounded corners. Only the corners are clipped, and only while the radius is
+non-zero, so a square box pays nothing for the property. With
+`square` a container also clips the widgets inside it to that outline, whatever
+`clip_children` says, and draws its border over them.
 
 ## Colour ramps and gradients
 
@@ -746,10 +753,11 @@ gradient over the whole track, `fill_color` at the minimum end,
 maximum, and the fill uncovers it as it grows rather than stretching it between
 its own ends, so a half-full bar shows the first half of the ramp and `inverted`
 carries the ramp with the minimum. A background
-gradient needs a background to run over, so it is drawn only where a background
-colour is authored, and a rule or a ramp that repaints the background or a bar's
+gradient needs a background to run over, so it is drawn only while the
+background has a colour, authored or from a rule, and a rule or a ramp that repaints the background or a bar's
 fill replaces the near colour while the authored gradient stays. An arc's
-gradient is a bitmap the size of its ring, prepared in external RAM when the
-dashboard is applied: a rule or a ramp that recolours the fill paints it flat
-until the authored colour returns, a needle ignores it, and a ring with a radius
-of its own must not be wider than the display.
+gradient is a bitmap the size of its ring, larger by half when one of its
+colours is see-through, prepared in external RAM when the dashboard is applied:
+a rule or a ramp that recolours the fill paints it flat until the authored
+colour returns, a needle ignores it, and a ring with a radius of its own must
+not be wider than the display.

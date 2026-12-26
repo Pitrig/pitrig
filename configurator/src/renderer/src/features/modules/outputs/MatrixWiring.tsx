@@ -28,9 +28,8 @@ const ORIGIN_LABELS: Record<MatrixOrigin, () => string> = {
 function rotateGeometry(index: number, degrees: number): void {
   mutateDevice(index, (next) => {
     const before = drawnOf(next)
-    const turns = ((((degrees - (next.rotation_deg ?? 0)) / 90) % 4) + 4) % 4
     next.rotation_deg = degrees
-    carryGeometry(next, before, turns)
+    carryGeometry(next, before)
   })
 }
 

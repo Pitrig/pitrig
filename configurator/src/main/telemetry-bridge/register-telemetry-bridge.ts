@@ -7,7 +7,7 @@ import {
   isTelemetryBridgeStartRequest,
   isTelemetryInterest,
   isTelemetrySimulation
-} from '../ipc/request-guards'
+} from '../ipc/telemetry-guards'
 import type { DeviceResult } from '../../shared/device'
 import {
   LINK_DEFAULT_PORT,
@@ -15,6 +15,7 @@ import {
   LINK_SOURCE_PORT,
   TELEMETRY_BRIDGE_INPUT_CHANNEL,
   TELEMETRY_BRIDGE_INTEREST_CHANNEL,
+  TELEMETRY_BRIDGE_OWN_CHANNEL,
   TELEMETRY_BRIDGE_SIMULATE_CHANNEL,
   TELEMETRY_BRIDGE_SNAPSHOT_CHANNEL,
   TELEMETRY_BRIDGE_START_CHANNEL,
@@ -29,7 +30,8 @@ export function registerTelemetryBridge(deviceService: DeviceService): Telemetry
     deviceService,
     (status) => broadcastToWindows(TELEMETRY_BRIDGE_STATUS_CHANGED_CHANNEL, status),
     (snapshot) => broadcastToWindows(TELEMETRY_BRIDGE_SNAPSHOT_CHANNEL, snapshot),
-    (input) => broadcastToWindows(TELEMETRY_BRIDGE_INPUT_CHANNEL, input)
+    (input) => broadcastToWindows(TELEMETRY_BRIDGE_INPUT_CHANNEL, input),
+    (answer) => broadcastToWindows(TELEMETRY_BRIDGE_OWN_CHANNEL, answer)
   )
   deviceService.attachPortClaims(service.handover)
   ipcMain.handle(TELEMETRY_BRIDGE_STATUS_CHANNEL, () => service.getStatus())

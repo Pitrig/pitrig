@@ -38,88 +38,6 @@ export function TextInput({
   />
 }
 
-function SliderInput({
-  id,
-  value,
-  min,
-  max,
-  step,
-  title,
-  onChange
-}: {
-  id?: string
-  value: number
-  min: number
-  max: number
-  step?: number
-  title?: string
-  onChange: (value: number) => void
-}): React.JSX.Element {
-  const [local, change, flush] = useLiveCommit(value, onChange)
-  return <input
-    id={id}
-    type="range"
-    title={title}
-    className="h-7 min-w-0 flex-1 accent-sky-400"
-    value={Math.min(Math.max(local, min), max)}
-    min={min}
-    max={max}
-    step={step ?? 1}
-    onChange={(event) => change(Number(event.target.value))}
-    onPointerUp={flush}
-    onKeyUp={flush}
-    onBlur={flush}
-  />
-}
-
-export function SliderField({
-  label,
-  value,
-  min,
-  max,
-  softMin,
-  softMax,
-  step,
-  suffix,
-  onChange,
-  ...meta
-}: PropertyMeta & {
-  label: string
-  value: number
-  min: number
-  max: number
-  softMin?: number
-  softMax?: number
-  step?: number
-  suffix?: string
-  onChange: (value: number) => void
-}): React.JSX.Element {
-  return (
-    <PropertyRow label={label} {...meta}>
-      <div className="flex items-center gap-1.5">
-        <SliderInput
-          title={suffix ? t('inspector.fields.labelInSuffix', { label: label, suffix: suffix }) : label}
-          value={value}
-          min={softMin ?? min}
-          max={softMax ?? max}
-          step={step}
-          onChange={onChange}
-        />
-        <div className="w-16 flex-none">
-          <NumberInput
-            title={suffix ? t('inspector.fields.labelInSuffix', { label: label, suffix: suffix }) : label}
-            value={value}
-            min={min}
-            max={max}
-            step={step}
-            onChange={onChange}
-          />
-        </div>
-      </div>
-    </PropertyRow>
-  )
-}
-
 export function SelectInput<T extends string>({
   id,
   value,
@@ -179,6 +97,7 @@ export function NumberField({
   step,
   suffix,
   allowZero,
+  commitOnEnter,
   onChange,
   ...meta
 }: PropertyMeta & {
@@ -189,18 +108,31 @@ export function NumberField({
   step?: number | 'any'
   suffix?: string
   allowZero?: boolean
+  commitOnEnter?: boolean
   onChange: (value: number) => void
 }): React.JSX.Element {
   const id = useId()
+  const input = (
+    <NumberInput
+      id={id}
+      value={value}
+      min={min}
+      max={max}
+      step={step}
+      allowZero={allowZero}
+      commitOnEnter={commitOnEnter}
+      onChange={onChange}
+    />
+  )
   return (
     <PropertyRow label={label} controlId={id} {...meta}>
       {suffix ? (
         <div className="flex items-center gap-1">
-          <NumberInput id={id} value={value} min={min} max={max} step={step} allowZero={allowZero} onChange={onChange} />
+          {input}
           <span className="flex-none text-[10px] text-muted-foreground">{suffix}</span>
         </div>
       ) : (
-        <NumberInput id={id} value={value} min={min} max={max} step={step} allowZero={allowZero} onChange={onChange} />
+        input
       )}
     </PropertyRow>
   )
@@ -250,6 +182,53 @@ export function CheckboxField({
   )
 }
 
+export function NameInput({
+  id,
+  value,
+  capacity,
+  onCommit,
+  'aria-label': ariaLabel
+}: {
+  id?: string
+  value: string
+  capacity: number
+  onCommit: (name: string) => boolean
+  'aria-label'?: string
+}): React.JSX.Element {
+  const [draft, setDraft] = useState(value)
+  const [shown, setShown] = useState(value)
+  const [rejected, setRejected] = useState(false)
+  if (shown !== value) {
+    setShown(value)
+    setDraft(value)
+    setRejected(false)
+  }
+  const commit = (): void => {
+    if (draft === value) return
+    if (!onCommit(draft)) {
+      setRejected(true)
+      setDraft(value)
+    }
+  }
+  return (
+    <input
+      id={id}
+      aria-label={ariaLabel}
+      value={draft}
+      maxLength={capacity - 1}
+      className={`${CONTROL} ${rejected ? 'border-red-500' : ''}`}
+      onChange={(event) => {
+        setDraft(event.target.value)
+        setRejected(false)
+      }}
+      onBlur={commit}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter') commit()
+      }}
+    />
+  )
+}
+
 export function IdField({
   label,
   value,
@@ -264,33 +243,12 @@ export function IdField({
   onCommit: (name: string) => boolean
 }): React.JSX.Element {
   const id = useId()
-  const [draft, setDraft] = useState(value)
-  const [rejected, setRejected] = useState(false)
-  const commit = (): void => {
-    if (draft === value) return
-    if (!onCommit(draft)) {
-      setRejected(true)
-      setDraft(value)
-    }
-  }
   return (
     <PropertyRow label={label} controlId={id} hint={hint}>
-      <input
-        id={id}
-        value={draft}
-        maxLength={capacity - 1}
-        className={`${CONTROL} ${rejected ? 'border-red-500' : ''}`}
-        onChange={(event) => {
-          setDraft(event.target.value)
-          setRejected(false)
-        }}
-        onBlur={commit}
-        onKeyDown={(event) => {
-          if (event.key === 'Enter') commit()
-        }}
-      />
+      <NameInput id={id} value={value} capacity={capacity} onCommit={onCommit} />
     </PropertyRow>
   )
 }
 
 export { ColorField, ColorSwatchInput, OptionalColorField } from './color-fields'
+export { SliderField } from './slider-field'

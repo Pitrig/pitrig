@@ -1,8 +1,9 @@
 import { WIDGET_POOL_CAPACITIES, allWidgetsOf, createWidgetId, stackOrder, subtreeHeight, widgetsOf } from '@shared/configuration-access'
-import { MAXIMUM_NESTING_DEPTH, MAXIMUM_WIDGETS_PER_CONTAINER, MAXIMUM_WIDGETS_PER_SCREEN, type WidgetConfiguration } from '@shared/configuration-schema'
+import { MAXIMUM_NESTING_DEPTH, MAXIMUM_WIDGETS_PER_CONTAINER, type WidgetConfiguration } from '@shared/configuration-schema'
 import type { WidgetPlacement } from '@shared/configuration-schema'
 import { type WidgetLocation, ancestorsOf, findWidget, widgetArrayOf } from './document'
 import { mutateDraftConfiguration } from '@/features/device/draft/mutate-draft'
+import { capacityOf } from './capacity'
 import { completePlacement } from './document-geometry'
 import { useDraftStore } from '@/features/device/draft/draft-store'
 
@@ -93,9 +94,7 @@ export function unwrapShape(id: string): string[] {
     if (!box) return false
     const children = stackOrder(widgetsOf(container)).map(({ widget }) => widget)
     if (children.length === 0) return false
-    const depth = ancestorsOf(configuration, location).length
-    const capacity = depth === 0 ? MAXIMUM_WIDGETS_PER_SCREEN : MAXIMUM_WIDGETS_PER_CONTAINER
-    if (siblings.length - 1 + children.length > capacity) return false
+    if (siblings.length - 1 + children.length > capacityOf(configuration, location)) return false
     const members = children.map((member) => {
       const memberBox = completePlacement(member.placement)
       if (member.id) released.push(member.id)

@@ -20,7 +20,7 @@ field's wire id, and a `dashboard` or `modules` document that reads telemetry
 holds `fields`: one entry per field with its wire id and type, for a derived
 field the rule of [ADR 0049](0049-derived-telemetry-fields.md) and its source's
 wire id, and, host-only, the name the wire id was released under. The firmware
-gives a slot to the union of both tables and ten system fields it reads itself
+gives a slot to the union of both tables and eleven system fields it reads itself
 (the lap timer, controls, the track map), which keep a permanent slot; it knows
 no field names. An `APPLY` keeps a slot only for a field whose definition it
 does not change (ADR 0005 gives the rule), and a handle carries a generation, so
@@ -44,9 +44,10 @@ board, and `smooth: false` keeps one text source on the value as received.
 **The schema is exact.** A document of an earlier schema, or one in the name
 form, is refused and kept: the board starts its factory dashboard and erases
 nothing. `@PR:STORED:<doc>` reads such a record back, and the configurator
-converts it when it connects, after saving the original text in Configs. Update
-board saves the original text as well before it restores the converted
-documents.
+converts it when it connects, after saving the original text in Configs. A
+document it cannot convert stays as it is and is named once, and the other ones
+are still converted. Update board saves the original text as well before it
+restores the converted documents.
 
 **Conversion goes by name, so it can run on every open.** A field whose meaning
 changed got a new name or was retired, and the configurator converts the old

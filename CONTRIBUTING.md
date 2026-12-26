@@ -109,8 +109,9 @@ use. Questions before that:
 ## Releasing
 
 `python3 tools/release.py prepare X.Y.Z` readies a release on `main`. It raises the versions of the
-configurator, the plugin and the bug report form, and the firmware's when `firmware/` changed since
-the last release; it dates the `Unreleased` heading and records the configuration schema, every new
-telemetry wire id with its type, unit and text, and every new code of a coded field. Review it,
-commit it as `chore(release): X.Y.Z` and merge `main` into `release`. CI builds nothing there until
-`python3 tools/release.py check` passes, and leaves the release a draft to publish by hand.
+configurator, the plugin and the bug report form, and the firmware's when `firmware/` or its build
+container changed since the last release; it dates the `Unreleased` heading and records the
+configuration schema, every new telemetry wire id with its type, unit and text, and every new code
+of a coded field. Review it, commit it as `chore(release): X.Y.Z` and merge `main` into `release`.
+CI builds nothing there until `python3 tools/release.py check` passes, and leaves the release a
+draft to publish by hand.

@@ -100,6 +100,11 @@ bool Collection::build(State& state, const Layout& layout, const Config& config,
     state.thresholds[index] = config.segments[index].threshold;
     state.colors[index] = config.segments[index].color;
   }
+  const lv_event_code_t draw_phase =
+      box.background_fill != nullptr ? LV_EVENT_DRAW_POST_END : LV_EVENT_DRAW_MAIN_END;
+  lv_obj_add_event_cb(state.container, &draw_lamps, draw_phase, &state);
+
+  state.painter.configure(config.frame, box, state.colors[0], nullptr, nullptr);
 
   const InnerBox inner = inner_box(config.frame, bounds);
   state.horizontal = config.orientation == configuration::BarOrientation::horizontal;
@@ -133,11 +138,6 @@ bool Collection::build(State& state, const Layout& layout, const Config& config,
   }
   state.drawn_mask = 0;
   state.drawn_blink_visible = true;
-  const lv_event_code_t draw_phase =
-      box.background_fill != nullptr ? LV_EVENT_DRAW_POST_END : LV_EVENT_DRAW_MAIN_END;
-  lv_obj_add_event_cb(state.container, &draw_lamps, draw_phase, &state);
-
-  state.painter.configure(config.frame, box, state.colors[0], nullptr, nullptr);
   state.painter.bind(binding.condition_read, binding.condition_context);
   state.painter.bind_caption(binding.caption_read, binding.caption_context);
   return true;

@@ -6,6 +6,11 @@ import type { CanvasTool } from '../editor/store'
 import type { WidgetSelection } from '../dashboard-editor'
 import { t } from '@shared/ui-text'
 
+export interface Outline extends Placement {
+  rx: number
+  ry: number
+}
+
 export interface PreviewLayer {
   configuration: WidgetConfiguration
   zIndex: number
@@ -15,6 +20,7 @@ export interface PreviewLayer {
   offsetX: number
   offsetY: number
   clip?: Placement
+  outlines: readonly Outline[]
   behind: string
 }
 

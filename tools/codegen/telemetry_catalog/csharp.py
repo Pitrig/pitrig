@@ -7,6 +7,7 @@ from .constants import UNAVAILABLE_OPERATORS
 from .csharp_types import csharp_types
 from .csharp_values import csharp_value, flag_codes, flag_words, has_offsets, pascal, unit_table
 from .formats import csharp_steps, default_format
+from .game_sources import ANY_GAME
 from .implied import implied_fields
 
 CONVERSIONS = {
@@ -104,8 +105,19 @@ def entry(
     return f"            new TelemetryField({', '.join(parts)}),"
 
 
-def comparable(mapping: dict[str, Any]) -> str:
-    return repr(sorted((key, value) for key, value in mapping.items() if key != "teamlinq"))
+def comparable(mapping: dict[str, Any], *ignored: str) -> str:
+    return repr(sorted((key, value) for key, value in mapping.items() if key not in ("teamlinq", *ignored)))
+
+
+def per_game(mapping: dict[str, Any]) -> str:
+    games = {game: source for game, source in mapping.get("games", {}).items() if game != ANY_GAME}
+    return comparable({**mapping, "games": games}, "property", "computed")
+
+
+def with_provider(v1_mapping: dict[str, Any], mapping: dict[str, Any] | None) -> dict[str, Any]:
+    if mapping is None or "teamlinq" not in mapping or per_game(v1_mapping) != per_game(mapping):
+        return v1_mapping
+    return {**v1_mapping, "teamlinq": mapping["teamlinq"]}
 
 
 def provider_source(source: dict[str, Any], games: dict[str, Any]) -> str:
@@ -157,12 +169,12 @@ def board_entries(
         for field in fields
     ]
     only_v1 = {
-        field["name"]: v1_mappings[field["name"]]
+        field["name"]: with_provider(v1_mappings[field["name"]], mappings.get(field["name"]))
         for field in v1_fields
         if field["wire_id"] not in shared
     }
     lines.extend(
-        entry(field, v1_mappings[field["name"]], games, "V1", field["name"])
+        entry(field, only_v1[field["name"]], games, "V1", field["name"])
         for field in v1_fields
         if field["name"] in only_v1
     )
@@ -174,7 +186,8 @@ def released_implied(fields: list[dict[str, str]], v1_fields: list[dict[str, str
     text = ""
     for feature, members in implied_fields(fields).items():
         names = ", ".join(csharp_literal(released[field["wire_id"]]) for field in members if field["wire_id"] in released)
-        text += f"        public static readonly string[] Implied{pascal(feature)} = {{ {names} }};\n\n"
+        if names:
+            text += f"        public static readonly string[] Implied{pascal(feature)} = {{ {names} }};\n\n"
     return text
 
 
@@ -184,6 +197,7 @@ def generate_csharp(
     mappings: dict[str, dict[str, Any]],
     v1: dict[str, Any],
     label_sets: dict[str, dict[str, str]],
+    own_fields: str,
 ) -> str:
     derived_entries = "".join(
         f'            {{ "{field["name"]}", "{field["derived"]["from"]}" }},\n'
@@ -252,7 +266,7 @@ namespace Pitrig.SimHub
 
         public const int SlowHertz = {frequencies["slow"]};
 
-{parameters}{implied}{units}        public static readonly System.Collections.Generic.Dictionary<string, string> DerivedSources =
+{own_fields}{parameters}{implied}{units}        public static readonly System.Collections.Generic.Dictionary<string, string> DerivedSources =
             new System.Collections.Generic.Dictionary<string, string>(System.StringComparer.Ordinal)
         {{
 {derived_entries}        }};

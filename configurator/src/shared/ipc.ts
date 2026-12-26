@@ -86,6 +86,7 @@ import type {
 } from './config-library'
 import type {
   PluginInput,
+  PluginOwnAnswer,
   TelemetryBridgeStartRequest,
   TelemetryBridgeStatus,
   TelemetryInterest,
@@ -224,4 +225,5 @@ export interface TelemetryBridgeApi {
   onStatus: (listener: (status: TelemetryBridgeStatus) => void) => () => void
   onSnapshot: (listener: (snapshot: TelemetrySnapshot) => void) => () => void
   onInput: (listener: (input: PluginInput) => void) => () => void
+  onOwnAnswer: (listener: (answer: PluginOwnAnswer) => void) => () => void
 }

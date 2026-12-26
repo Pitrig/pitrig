@@ -25,9 +25,22 @@ namespace Pitrig.SimHub
 
         public bool Trying { get; set; }
 
+        public bool Failed { get; set; }
+
         public double RetryAt { get; set; }
 
         public int RetrySeconds { get; set; }
+    }
+
+    internal sealed class UnknownPort
+    {
+        public string Port { get; set; }
+
+        public bool Checking { get; set; }
+
+        public bool Foreign { get; set; }
+
+        public bool Occupied { get; set; }
     }
 
     internal sealed class ByteRate

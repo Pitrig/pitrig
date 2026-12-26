@@ -67,19 +67,34 @@ inline constexpr std::size_t kMaximumUnitSets = 8;
 inline constexpr std::size_t kMaximumUnitChoices = 4;
 inline constexpr std::size_t kValueAffixCapacity = 16;
 inline constexpr std::size_t kMaximumHardwareDevices = 4;
-inline constexpr std::size_t kMaximumLedEffects = 32;
+inline constexpr std::size_t kMaximumLedEffects = 48;
+inline constexpr std::size_t kFirstLedEffects = 32;
 inline constexpr std::size_t kMaximumLedsPerOutput = 512;
 inline constexpr std::size_t kMaximumLedsTotal = 1024;
 inline constexpr std::size_t kMaximumLedSegments = 8;
 inline constexpr std::size_t kMaximumLedParts = 16;
 inline constexpr std::size_t kMaximumMatrixSide = 16;
-inline constexpr std::size_t kMaximumLedSprites = 8;
+inline constexpr std::size_t kMaximumLedSprites = 20;
+inline constexpr std::size_t kFirstLedSprites = 8;
+inline constexpr std::size_t kFirstModulesPayload = 32768;
 inline constexpr std::size_t kMaximumLedSpriteFrames = 16;
 inline constexpr std::size_t kLedPaletteSize = 16;
 inline constexpr std::size_t kLedSpritePixelCapacity = 1025;
 inline constexpr std::size_t kLedPanelMaskCapacity = 65;
 inline constexpr std::size_t kMaximumLedColorRules = 4;
 inline constexpr std::size_t kLedTextCapacity = 32;
+inline constexpr std::size_t kMaximumLedFadeMs = 5000;
+inline constexpr std::size_t kMaximumLedGroups = 16;
+inline constexpr std::size_t kLedGroupIdCapacity = 32;
+inline constexpr std::size_t kMaximumLedProfiles = 8;
+inline constexpr std::size_t kLedProfileNameCapacity = 32;
+inline constexpr std::size_t kMaximumLedProfileChoices = 32;
+inline constexpr std::size_t kMaximumOwnFields = 32;
+inline constexpr std::size_t kOwnFieldIdCapacity = 3;
+inline constexpr std::size_t kOwnFieldNameCapacity = 48;
+inline constexpr std::size_t kOwnFieldExpressionCapacity = 1024;
+inline constexpr std::size_t kGameIdCapacity = 48;
+inline constexpr std::size_t kCarIdCapacity = 96;
 inline constexpr std::size_t kMaximumInputButtons = 16;
 inline constexpr std::size_t kMaximumInputSources = 4;
 inline constexpr std::size_t kMaximumBoardKeys = 32;
@@ -87,6 +102,7 @@ inline constexpr std::size_t kMaximumSwitchPositions = 12;
 inline constexpr std::size_t kInputNameCapacity = 24;
 inline constexpr std::size_t kInputSourceCapacity = 96;
 inline constexpr std::size_t kMaximumControlBindings = 32;
+inline constexpr std::size_t kMoreControlBindings = 32;
 inline constexpr std::size_t kMaximumControlRules = 4;
 inline constexpr std::size_t kMaximumIdleReturnMs = 600000;
 inline constexpr std::size_t kMaximumDismissMs = 600000;
@@ -129,7 +145,7 @@ inline constexpr std::array<std::string_view, 3> kConfigurationDocumentNames{{
 
 inline constexpr std::array<std::size_t, 3> kConfigurationDocumentPayloadSizes{{
     196608,
-    32768,
+    65536,
     1024,
 }};
 
@@ -176,6 +192,15 @@ enum class HardwareDeviceType : std::uint8_t {
 enum class LedChip : std::uint8_t {
   ws2812b,
   sk6812_rgbw,
+};
+
+enum class LedColorOrder : std::uint8_t {
+  grb,
+  rgb,
+  brg,
+  rbg,
+  gbr,
+  bgr,
 };
 
 enum class MatrixOrder : std::uint8_t {
@@ -231,11 +256,41 @@ enum class LedGate : std::uint8_t {
   telemetry_idle,
 };
 
+enum class LedEvent : std::uint8_t {
+  none,
+  changed,
+  increased,
+  decreased,
+};
+
+enum class LedConditionMatch : std::uint8_t {
+  any,
+  all,
+};
+
 enum class LedFont : std::uint8_t {
   regular_4x6,
   bold_4x6,
   regular_6x8,
   bold_6x8,
+};
+
+enum class OwnFieldSource : std::uint8_t {
+  property,
+  ncalc,
+  javascript,
+};
+
+enum class OwnFieldRate : std::uint8_t {
+  fast,
+  normal,
+  slow,
+};
+
+enum class LedLettering : std::uint8_t {
+  digits,
+  capitals_3x5,
+  capitals_5x7,
 };
 
 enum class BoardId : std::uint8_t {
@@ -378,6 +433,7 @@ enum class ControlAction : std::uint8_t {
   leds_brighter,
   leds_dimmer,
   leds_toggle,
+  next_led_profile,
 };
 
 enum class SlotDismiss : std::uint8_t {
@@ -433,6 +489,12 @@ struct LedPaletteEntry {
   bool operator==(const LedPaletteEntry&) const = default;
 };
 
+struct LedFrameTime {
+  std::uint16_t ms{};
+
+  bool operator==(const LedFrameTime&) const = default;
+};
+
 struct LedSpriteConfiguration {
   std::array<char, kImageIdCapacity> id{};
   std::uint16_t width{8};
@@ -441,6 +503,8 @@ struct LedSpriteConfiguration {
   std::uint8_t palette_count{};
   std::array<LedPaletteEntry, kLedPaletteSize> palette{};
   std::array<char, kLedSpritePixelCapacity> pixels{};
+  std::uint8_t frame_time_count{};
+  std::array<LedFrameTime, kMaximumLedSpriteFrames> frame_times{};
 
   bool operator==(const LedSpriteConfiguration&) const = default;
 };
@@ -464,6 +528,42 @@ struct LedColorRule {
   bool operator==(const LedColorRule&) const = default;
 };
 
+struct LedCondition {
+  std::array<char, kValueBindingCapacity> binding{};
+  float hysteresis{};
+  LedEvent event{LedEvent::none};
+  ConditionOperator op{ConditionOperator::at_or_above};
+  float value{};
+
+  bool operator==(const LedCondition&) const = default;
+};
+
+struct LedGroup {
+  std::array<char, kLedGroupIdCapacity> id{};
+  bool enabled{true};
+  LedConditionMatch condition_match{LedConditionMatch::any};
+  std::uint8_t condition_count{};
+  std::array<LedCondition, kMaximumWidgetConditions> conditions{};
+  std::uint16_t hold_ms{};
+  std::uint8_t hidden_profiles{};
+
+  bool operator==(const LedGroup&) const = default;
+};
+
+struct LedProfile {
+  std::array<char, kLedProfileNameCapacity> name{};
+
+  bool operator==(const LedProfile&) const = default;
+};
+
+struct LedProfilesConfiguration {
+  std::uint8_t fallback{1};
+  std::uint8_t profile_count{};
+  std::array<LedProfile, kMaximumLedProfiles> profiles{};
+
+  bool operator==(const LedProfilesConfiguration&) const = default;
+};
+
 struct ValueModifier {
   ValueModifierType type{ValueModifierType::lap_timer};
 
@@ -483,13 +583,6 @@ struct ValueRange {
   float maximum{1.0F};
 
   bool operator==(const ValueRange&) const = default;
-};
-
-struct ValueCondition {
-  ConditionOperator op{ConditionOperator::at_or_above};
-  float value{};
-
-  bool operator==(const ValueCondition&) const = default;
 };
 
 struct ColorStop {
@@ -517,10 +610,13 @@ struct LedEffect {
   ValueRange range{};
   LedGate gate{LedGate::always};
   ValueSourceConfiguration condition_source{};
+  std::array<char, kLedGroupIdCapacity> group{};
   std::uint8_t condition_count{};
-  std::array<ValueCondition, kMaximumWidgetConditions> conditions{};
+  std::array<LedCondition, kMaximumWidgetConditions> conditions{};
+  LedConditionMatch condition_match{LedConditionMatch::any};
   float hysteresis{};
   std::uint16_t hold_ms{};
+  std::uint16_t fade_ms{};
   std::uint16_t blink_ms{};
   bool mirrored{false};
   bool inverted{false};
@@ -532,6 +628,7 @@ struct LedEffect {
   std::array<ColorStop, kMaximumColorStops> stops{};
   std::uint8_t step_count{};
   std::array<IndicatorSegment, kMaximumIndicatorSegments> steps{};
+  bool partial_lamp{false};
   LedAnimationKind animation{LedAnimationKind::rainbow};
   std::uint16_t speed_ms{1000};
   std::uint8_t span{3};
@@ -542,6 +639,7 @@ struct LedEffect {
   bool sprite_blend{true};
   std::array<char, kLedTextCapacity> text{};
   LedFont font{LedFont::regular_4x6};
+  LedLettering lettering{LedLettering::digits};
 
   bool operator==(const LedEffect&) const = default;
 };
@@ -558,6 +656,7 @@ struct HardwareDeviceConfiguration {
   std::array<char, kWidgetIdCapacity> id{};
   int pin{-1};
   LedChip chip{LedChip::ws2812b};
+  LedColorOrder color_order{LedColorOrder::grb};
   std::uint8_t brightness{128};
   bool gamma{true};
   std::uint16_t current_limit_ma{};
@@ -682,6 +781,13 @@ struct WidgetCondition {
   std::uint16_t hold_ms{};
 
   bool operator==(const WidgetCondition&) const = default;
+};
+
+struct ValueCondition {
+  ConditionOperator op{ConditionOperator::at_or_above};
+  float value{};
+
+  bool operator==(const ValueCondition&) const = default;
 };
 
 struct WidgetReference {
@@ -1115,6 +1221,9 @@ struct ApplicationConfiguration {
   BoardConfiguration board{};
   std::uint8_t device_count{};
   std::array<HardwareDeviceConfiguration, kMaximumHardwareDevices> hardware{};
+  std::uint8_t led_group_count{};
+  std::array<LedGroup, kMaximumLedGroups> led_groups{};
+  LedProfilesConfiguration led_profiles{};
   InputsConfiguration inputs{};
   std::uint8_t module_field_count{};
   std::array<TelemetryFieldEntry, kMaximumModuleFields> module_fields{};
@@ -1209,6 +1318,31 @@ inline constexpr std::array<std::string_view, 2> kLedChipNames{{
   for (std::size_t index = 0; index < kLedChipNames.size(); ++index) {
     if (kLedChipNames[index] == name) {
       value = static_cast<LedChip>(index);
+      return true;
+    }
+  }
+  return false;
+}
+
+inline constexpr std::array<std::string_view, 6> kLedColorOrderNames{{
+    "grb",
+    "rgb",
+    "brg",
+    "rbg",
+    "gbr",
+    "bgr",
+}};
+
+[[nodiscard]] inline std::string_view led_color_order_name(const LedColorOrder value) {
+  const auto index = static_cast<std::size_t>(value);
+  return index < kLedColorOrderNames.size() ? kLedColorOrderNames[index] : std::string_view{};
+}
+
+[[nodiscard]] inline bool led_color_order_from_name(const std::string_view name,
+                                                  LedColorOrder& value) {
+  for (std::size_t index = 0; index < kLedColorOrderNames.size(); ++index) {
+    if (kLedColorOrderNames[index] == name) {
+      value = static_cast<LedColorOrder>(index);
       return true;
     }
   }
@@ -1380,6 +1514,50 @@ inline constexpr std::array<std::string_view, 3> kLedGateNames{{
   return false;
 }
 
+inline constexpr std::array<std::string_view, 4> kLedEventNames{{
+    "none",
+    "changed",
+    "increased",
+    "decreased",
+}};
+
+[[nodiscard]] inline std::string_view led_event_name(const LedEvent value) {
+  const auto index = static_cast<std::size_t>(value);
+  return index < kLedEventNames.size() ? kLedEventNames[index] : std::string_view{};
+}
+
+[[nodiscard]] inline bool led_event_from_name(const std::string_view name,
+                                                  LedEvent& value) {
+  for (std::size_t index = 0; index < kLedEventNames.size(); ++index) {
+    if (kLedEventNames[index] == name) {
+      value = static_cast<LedEvent>(index);
+      return true;
+    }
+  }
+  return false;
+}
+
+inline constexpr std::array<std::string_view, 2> kLedConditionMatchNames{{
+    "any",
+    "all",
+}};
+
+[[nodiscard]] inline std::string_view led_condition_match_name(const LedConditionMatch value) {
+  const auto index = static_cast<std::size_t>(value);
+  return index < kLedConditionMatchNames.size() ? kLedConditionMatchNames[index] : std::string_view{};
+}
+
+[[nodiscard]] inline bool led_condition_match_from_name(const std::string_view name,
+                                                  LedConditionMatch& value) {
+  for (std::size_t index = 0; index < kLedConditionMatchNames.size(); ++index) {
+    if (kLedConditionMatchNames[index] == name) {
+      value = static_cast<LedConditionMatch>(index);
+      return true;
+    }
+  }
+  return false;
+}
+
 inline constexpr std::array<std::string_view, 4> kLedFontNames{{
     "regular_4x6",
     "bold_4x6",
@@ -1397,6 +1575,72 @@ inline constexpr std::array<std::string_view, 4> kLedFontNames{{
   for (std::size_t index = 0; index < kLedFontNames.size(); ++index) {
     if (kLedFontNames[index] == name) {
       value = static_cast<LedFont>(index);
+      return true;
+    }
+  }
+  return false;
+}
+
+inline constexpr std::array<std::string_view, 3> kOwnFieldSourceNames{{
+    "property",
+    "ncalc",
+    "javascript",
+}};
+
+[[nodiscard]] inline std::string_view own_field_source_name(const OwnFieldSource value) {
+  const auto index = static_cast<std::size_t>(value);
+  return index < kOwnFieldSourceNames.size() ? kOwnFieldSourceNames[index] : std::string_view{};
+}
+
+[[nodiscard]] inline bool own_field_source_from_name(const std::string_view name,
+                                                  OwnFieldSource& value) {
+  for (std::size_t index = 0; index < kOwnFieldSourceNames.size(); ++index) {
+    if (kOwnFieldSourceNames[index] == name) {
+      value = static_cast<OwnFieldSource>(index);
+      return true;
+    }
+  }
+  return false;
+}
+
+inline constexpr std::array<std::string_view, 3> kOwnFieldRateNames{{
+    "fast",
+    "normal",
+    "slow",
+}};
+
+[[nodiscard]] inline std::string_view own_field_rate_name(const OwnFieldRate value) {
+  const auto index = static_cast<std::size_t>(value);
+  return index < kOwnFieldRateNames.size() ? kOwnFieldRateNames[index] : std::string_view{};
+}
+
+[[nodiscard]] inline bool own_field_rate_from_name(const std::string_view name,
+                                                  OwnFieldRate& value) {
+  for (std::size_t index = 0; index < kOwnFieldRateNames.size(); ++index) {
+    if (kOwnFieldRateNames[index] == name) {
+      value = static_cast<OwnFieldRate>(index);
+      return true;
+    }
+  }
+  return false;
+}
+
+inline constexpr std::array<std::string_view, 3> kLedLetteringNames{{
+    "digits",
+    "capitals_3x5",
+    "capitals_5x7",
+}};
+
+[[nodiscard]] inline std::string_view led_lettering_name(const LedLettering value) {
+  const auto index = static_cast<std::size_t>(value);
+  return index < kLedLetteringNames.size() ? kLedLetteringNames[index] : std::string_view{};
+}
+
+[[nodiscard]] inline bool led_lettering_from_name(const std::string_view name,
+                                                  LedLettering& value) {
+  for (std::size_t index = 0; index < kLedLetteringNames.size(); ++index) {
+    if (kLedLetteringNames[index] == name) {
+      value = static_cast<LedLettering>(index);
       return true;
     }
   }
@@ -1831,7 +2075,7 @@ inline constexpr std::array<std::string_view, 2> kIndicatorShapeNames{{
   return false;
 }
 
-inline constexpr std::array<std::string_view, 15> kControlActionNames{{
+inline constexpr std::array<std::string_view, 16> kControlActionNames{{
     "next_screen",
     "previous_screen",
     "show_screen",
@@ -1847,6 +2091,7 @@ inline constexpr std::array<std::string_view, 15> kControlActionNames{{
     "leds_brighter",
     "leds_dimmer",
     "leds_toggle",
+    "next_led_profile",
 }};
 
 [[nodiscard]] inline std::string_view control_action_name(const ControlAction value) {

@@ -1,7 +1,6 @@
 import {
   LED_ANIMATION_KIND_VALUES,
   LED_EFFECT_TYPE_VALUES,
-  LED_FONT_VALUES,
   type HardwareDeviceConfiguration,
   type LedEffect
 } from '@shared/configuration-schema'
@@ -38,7 +37,10 @@ import { mutateEffects } from '../modules-document'
 import { EffectColors } from './effect-colors'
 import { EffectGate } from './effect-gate'
 import { EffectPayload } from './effect-payload'
+import { PictureFields } from './PictureFields'
+import { TextFields } from './TextFields'
 import { layerWarnings } from '../layers/layer-warnings'
+import { GroupField } from '../layers/GroupField'
 
 const SPANNED: ReadonlySet<string> = new Set(['comet', 'theater', 'sparkle', 'bounce'])
 
@@ -78,7 +80,7 @@ export function EffectEditor({
         id="LedLayer"
         title={layerName(effect, index)}
         icon={SlidersHorizontal}
-        summary={type}
+        summary={t(`modules.layerTypes.${type}`)}
         defaultOpen
       >
         <SelectField
@@ -86,6 +88,7 @@ export function EffectEditor({
           hint={t('modules.hints.effect.type')}
           value={type}
           options={offered}
+          labelOf={(option) => t(`modules.layerTypes.${option}`)}
           modified={authored(effect.type, 'solid')}
           onChange={(value) => update((next) => applyEffectType(next, value, pictures))}
         />
@@ -94,6 +97,7 @@ export function EffectEditor({
           value={effect.id ?? ''}
           onChange={(id) => update((next) => { if (id) next.id = id; else delete next.id })}
         />
+        <GroupField output={output} indices={[index]} group={effect.group} />
         {matrix ? (
           <PanelAreaField device={device} effect={effect} update={update} />
         ) : (
@@ -127,113 +131,30 @@ export function EffectEditor({
             onChange={(color) => update((next) => { next.color = color })}
           />
         ) : null}
+        {type === 'gauge' ? (
+          <CheckboxField
+            label={t('modules.effectEditor.partialLamp')}
+            hint={t('modules.hints.effect.partialLamp')}
+            checked={effect.partial_lamp ?? false}
+            modified={authored(effect.partial_lamp, false)}
+            onChange={(checked) => update((next) => {
+              if (checked) next.partial_lamp = true
+              else delete next.partial_lamp
+            })}
+          />
+        ) : null}
         {type === 'sprite' ? (
-          <>
-            <SelectField
-              label={t('modules.effectEditor.picture')}
-              hint={t('modules.hints.effect.sprite')}
-              value={effect.sprite ?? ''}
-              options={effect.sprite && !pictures.includes(effect.sprite)
-                ? [effect.sprite, ...pictures]
-                : ['', ...pictures]}
-              onChange={(sprite) => update((next) => {
-                if (sprite) next.sprite = sprite
-                else delete next.sprite
-              })}
-            />
-            {effect.source?.binding ? (
-              <CheckboxField
-                label={t('modules.effectEditor.framesFollowTheRange')}
-                hint={t('modules.hints.effect.scaled')}
-                checked={effect.sprite_scaled ?? false}
-                modified={authored(effect.sprite_scaled, false)}
-                onChange={(checked) => update((next) => {
-                  if (checked) next.sprite_scaled = true
-                  else delete next.sprite_scaled
-                })}
-              />
-            ) : null}
-            <CheckboxField
-              label={t('modules.effectEditor.playFrames')}
-              hint={t('modules.hints.effect.loop')}
-              checked={effect.sprite_loop ?? false}
-              modified={authored(effect.sprite_loop, false)}
-              onChange={(checked) => update((next) => {
-                if (checked) next.sprite_loop = true
-                else {
-                  delete next.sprite_loop
-                  delete next.sprite_blend
-                }
-              })}
-            />
-            {effect.sprite_loop ? (
-              <>
-                <NumberField
-                  label={t('modules.effectEditor.frameHolds')}
-                  suffix="ms"
-                  value={effect.speed_ms ?? 1000}
-                  {...fieldBounds('LedEffect', 'speed_ms')}
-                  onChange={(value) => update((next) => { next.speed_ms = wholeValue('LedEffect', 'speed_ms', value) })}
-                />
-                <CheckboxField
-                  label={t('modules.effectEditor.blendFrames')}
-                  hint={t('modules.hints.effect.blend')}
-                  checked={effect.sprite_blend ?? true}
-                  modified={authored(effect.sprite_blend, true)}
-                  onChange={(checked) => update((next) => {
-                    if (checked) delete next.sprite_blend
-                    else next.sprite_blend = false
-                  })}
-                />
-              </>
-            ) : (
-              <NumberField
-                label={t('modules.effectEditor.frame')}
-                hint={t('modules.effectEditor.whichFrameToHoldStill')}
-                value={effect.sprite_frame ?? 0}
-                {...fieldBounds('LedEffect', 'sprite_frame')}
-                onChange={(value) =>
-                  update((next) => {
-                    next.sprite_frame = wholeValue('LedEffect', 'sprite_frame', value)
-                  })
-                }
-              />
-            )}
-          </>
+          <PictureFields effect={effect} pictures={pictures} update={update} />
         ) : null}
-        {type === 'text' ? (
-          <>
-            <TextField
-              label={t('modules.effectEditor.text')}
-              hint={t('modules.effectEditor.drawnAsAuthoredWithA')}
-              value={effect.text ?? ''}
-              onChange={(value) => update((next) => {
-                if (value) next.text = value
-                else delete next.text
-              })}
-            />
-            <SelectField
-              label={t('modules.effectEditor.face')}
-              value={effect.font ?? 'regular_4x6'}
-              options={LED_FONT_VALUES}
-              onChange={(font) => update((next) => { next.font = font })}
-            />
-            <NumberField
-              label={t('modules.effectEditor.scrollStep')}
-              suffix="ms"
-              hint={t('modules.effectEditor.howLongOneColumnOf')}
-              value={effect.speed_ms ?? 1000}
-              {...fieldBounds('LedEffect', 'speed_ms')}
-              onChange={(value) => update((next) => { next.speed_ms = wholeValue('LedEffect', 'speed_ms', value) })}
-            />
-          </>
-        ) : null}
+        {type === 'text' ? <TextFields effect={effect} update={update} /> : null}
         {type === 'animation' ? (
           <>
             <SelectField
               label={t('modules.effectEditor.motion')}
+              hint={t('modules.hints.effect.motion')}
               value={effect.animation ?? 'rainbow'}
               options={LED_ANIMATION_KIND_VALUES}
+              labelOf={(kind) => t(`modules.motions.${kind}`)}
               onChange={(value) => update((next) => { next.animation = value })}
             />
             <NumberField

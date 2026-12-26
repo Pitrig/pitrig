@@ -9,7 +9,7 @@ import { ConfigsPage } from '@/features/configuration/ConfigsPage'
 import { DashboardWorkspace } from '@/features/configuration/DashboardWorkspace'
 import { saveFileWithNotice } from '@/features/notices/file-save'
 import { NoticeBar } from '@/features/notices/NoticeBar'
-import { isTextEntry } from '@/features/configuration/editor/keyboard'
+import { isTextEntry, shortcutKey } from '@/features/configuration/editor/keyboard'
 import { BoardSyncDialog } from '@/features/device/save/BoardSyncDialog'
 import { DeviceConnection } from '@/features/device/DeviceConnection'
 import { useAppInfo } from '@/features/device/app-info'
@@ -21,6 +21,7 @@ import { FirmwareBehindGate, UnresolvedFontsGate } from '@/features/device/save/
 import { useDraftKeeper } from '@/features/device/draft/use-draft-keeper'
 import { usePageRevision } from '@/features/device/use-held-session'
 import { FirmwarePage } from '@/features/firmware-update/FirmwarePage'
+import { FirstInstallDialog } from '@/features/firmware-update/first-install/FirstInstallDialog'
 import { UpdatesButton } from '@/features/updates/UpdatesButton'
 import { UpdateAllDialog } from '@/features/updates/UpdateAllDialog'
 import { subscribeToUpdateAll } from '@/features/updates/update-all-store'
@@ -30,6 +31,7 @@ import { subscribeToImageLibrary } from '@/features/image-assets/image-library-s
 import { ModulesPage } from '@/features/modules/ModulesPage'
 import { ControlsPage } from '@/features/controls/ControlsPage'
 import { ProtocolPage } from '@/features/protocol/ProtocolPage'
+import { subscribeToOwnAnswers } from '@/features/own-fields/own-answers'
 import { subscribeToTelemetryBridge } from '@/features/telemetry/bridge-store'
 import { startLiveTelemetry } from '@/features/telemetry/live-telemetry'
 import { t } from '@shared/ui-text'
@@ -45,12 +47,13 @@ export function App(): React.JSX.Element {
   useEffect(() => subscribeToUpdateAll(), [])
   useEffect(() => subscribeToImageLibrary(), [])
   useEffect(() => subscribeToTelemetryBridge(), [])
+  useEffect(() => subscribeToOwnAnswers(), [])
   useEffect(() => startLiveTelemetry(), [])
   useDraftKeeper()
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent): void => {
-      if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 's') return
+      if (!(event.metaKey || event.ctrlKey) || shortcutKey(event) !== 's') return
       if (isTextEntry(event.target)) return
       event.preventDefault()
       void saveFileWithNotice()
@@ -80,6 +83,7 @@ export function App(): React.JSX.Element {
         <WorkspacePage key={`${tab}-${pageRevision}`} />
       </main>
 
+      <FirstInstallDialog />
       <UnresolvedFontsGate />
       <FirmwareBehindGate />
       <BoardSyncDialog />

@@ -1,33 +1,84 @@
-import { allWidgetsOf } from './configuration-access'
+import { isSetColor } from './color-alpha'
+import { allWidgetsOf, arrayOf } from './configuration-access'
 import type {
   ApplicationConfiguration,
   FontSpec,
   WidgetConfiguration
 } from './configuration-schema'
 
-function widgetFonts(widget: WidgetConfiguration): (FontSpec | undefined)[] {
-  const caption = widget.title?.text ? [widget.title.font] : []
+export interface FontPlace {
+  path: string
+  font: FontSpec | undefined
+  drawn: boolean
+  replace: (font: FontSpec) => void
+}
+
+function tableFontPlaces(widget: Extract<WidgetConfiguration, { type: 'table' }>): FontPlace[] {
+  let copied: typeof widget.columns
+  return arrayOf(widget.columns).map((column, index) => ({
+    path: `columns.${index}.font`,
+    font: column?.font,
+    drawn: true,
+    replace: (font) => {
+      if (!copied || widget.columns !== copied) copied = [...arrayOf(widget.columns)]
+      copied[index] = { ...copied[index], font }
+      widget.columns = copied
+    }
+  }))
+}
+
+function contentFontPlaces(widget: WidgetConfiguration): FontPlace[] {
   switch (widget.type) {
     case 'text':
-      return [...caption, widget.value?.font]
+      return [
+        {
+          path: 'value.font',
+          font: widget.value?.font,
+          drawn: true,
+          replace: (font) => (widget.value = { ...widget.value, font })
+        }
+      ]
+    case 'track_map':
+      return [
+        {
+          path: 'position_font',
+          font: widget.position_font,
+          drawn: isSetColor(widget.position_color),
+          replace: (font) => (widget.position_font = font)
+        }
+      ]
+    case 'table':
+      return tableFontPlaces(widget)
     case 'shape':
     case 'bar':
     case 'arc':
     case 'indicator':
     case 'graph':
     case 'image':
-      return caption
-    case 'track_map':
-      return widget.position_color !== undefined ? [...caption, widget.position_font] : caption
-    case 'table':
-      return [...caption, ...(widget.columns ?? []).map((column) => column.font)]
     case 'slot':
       return []
-    default: {
-      const exhaustive: never = widget
-      return [exhaustive]
-    }
+    default:
+      widget satisfies never
+      return []
   }
+}
+
+export function fontPlacesOf(widget: WidgetConfiguration): FontPlace[] {
+  return [
+    {
+      path: 'title.font',
+      font: widget.title?.font,
+      drawn: widget.type !== 'slot' && Boolean(widget.title?.text),
+      replace: (font) => (widget.title = { ...widget.title, font })
+    },
+    ...contentFontPlaces(widget)
+  ]
+}
+
+function widgetFonts(widget: WidgetConfiguration): (FontSpec | undefined)[] {
+  return fontPlacesOf(widget)
+    .filter(({ drawn }) => drawn)
+    .map(({ font }) => font)
 }
 
 export function primaryFonts(
@@ -51,17 +102,7 @@ export function documentFonts(
 }
 
 export function applyFontFamily(widget: WidgetConfiguration, family: string): void {
-  if (widget.type === 'slot') return
-  if (widget.title?.font) {
-    widget.title = { ...widget.title, font: { ...widget.title.font, family } }
-  }
-  if (widget.type === 'text' && widget.value?.font) {
-    widget.value = { ...widget.value, font: { ...widget.value.font, family } }
-  }
-  if (widget.type === 'table' && widget.columns) {
-    widget.columns = widget.columns.map((column) => (column.font ? { ...column, font: { ...column.font, family } } : column))
-  }
-  if (widget.type === 'track_map' && widget.position_font) {
-    widget.position_font = { ...widget.position_font, family }
+  for (const { font, replace } of fontPlacesOf(widget)) {
+    if (font) replace({ ...font, family })
   }
 }

@@ -68,11 +68,24 @@ function named(value: unknown): value is Record<string, unknown> & { id: string;
 export const MAXIMUM_SETTINGS = 32
 export const MAXIMUM_CHOICES = 16
 
+const FORBIDDEN_STEPS: readonly string[] = ['__proto__', 'prototype', 'constructor', 'length']
+const MAXIMUM_PATH_STEPS = 16
+const OVERSIZED_INDEX = /^\d{4,}$/
+
+function validPath(path: unknown): boolean {
+  if (typeof path !== 'string') return false
+  const steps = path.split('.')
+  return (
+    steps.length <= MAXIMUM_PATH_STEPS &&
+    !steps.some((step) => FORBIDDEN_STEPS.includes(step) || OVERSIZED_INDEX.test(step))
+  )
+}
+
 function validPatch(patch: unknown): boolean {
   return (
     isRecord(patch) &&
     typeof patch.widget === 'string' &&
-    (patch.path === undefined || typeof patch.path === 'string') &&
+    (patch.path === undefined || validPath(patch.path)) &&
     (patch.first_loop_page === undefined || Number.isInteger(patch.first_loop_page))
   )
 }

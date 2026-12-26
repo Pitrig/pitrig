@@ -1,8 +1,8 @@
 import { allWidgetsOf } from './configuration-access'
-import type { ApplicationConfiguration, FontSpec } from './configuration-schema'
-import { documentFonts } from './document-fonts'
+import type { ApplicationConfiguration, FontSpec, WidgetConfiguration } from './configuration-schema'
+import { documentFonts, fontPlacesOf } from './document-fonts'
 
-interface AssetRenames {
+export interface AssetRenames {
   images: ReadonlyMap<string, string>
   fonts: ReadonlyMap<string, string>
 }
@@ -27,16 +27,17 @@ export function renameDocumentAssets<T extends ApplicationConfiguration>(
 ): T {
   if (renames.images.size === 0 && renames.fonts.size === 0) return configuration
   const copy = structuredClone(configuration)
-  for (const widget of allWidgetsOf(copy)) {
-    if (widget.type === 'image' && widget.image) {
-      widget.image = renames.images.get(widget.image) ?? widget.image
-    }
-    if (widget.title?.font) widget.title.font = renamedFont(widget.title.font, renames.fonts)
-    if (widget.type === 'text' && widget.value?.font) {
-      widget.value.font = renamedFont(widget.value.font, renames.fonts)
-    }
-  }
+  for (const widget of allWidgetsOf(copy)) renameWidgetAssets(widget, renames)
   return copy
+}
+
+export function renameWidgetAssets(widget: WidgetConfiguration, renames: AssetRenames): void {
+  if (widget.type === 'image' && widget.image) {
+    widget.image = renames.images.get(widget.image) ?? widget.image
+  }
+  for (const { font, replace } of fontPlacesOf(widget)) {
+    if (typeof font === 'object' && font !== null) replace(renamedFont(font, renames.fonts))
+  }
 }
 
 function renamedFont(font: FontSpec, renames: ReadonlyMap<string, string>): FontSpec {

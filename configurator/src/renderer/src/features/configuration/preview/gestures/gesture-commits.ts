@@ -12,7 +12,14 @@ import {
   drawnBox,
   minimumDrawnSize
 } from './canvas-gesture-context'
-import { containerUnder, excludedFrom, landingLevel, preferences, snapField } from './gesture-fields'
+import {
+  containerUnder,
+  excludedFrom,
+  landingLevel,
+  moveLead,
+  preferences,
+  snapField
+} from './gesture-fields'
 
 function heldAxis(modifiers: Modifiers, dx: number, dy: number): 'x' | 'y' | undefined {
   if (!modifiers.shiftKey) return undefined
@@ -32,19 +39,15 @@ export function commitMove(
   const held = heldAxis(modifiers, pulledX, pulledY)
   const dx = held === 'x' ? 0 : pulledX
   const dy = held === 'y' ? 0 : pulledY
-  const movedId = gesture.target.type === 'widget' ? gesture.target.id : ''
-  const excluded = excludedFrom(movedId, gesture.followers)
+  const lead = moveLead(gesture)
+  const excluded = excludedFrom(lead.id, lead.followers)
   const keeping = modifiers.metaKey || modifiers.ctrlKey
-  const loose = {
-    ...gesture.placement,
-    x: gesture.placement.x + dx,
-    y: gesture.placement.y + dy
-  }
+  const loose = { ...lead.placement, x: lead.placement.x + dx, y: lead.placement.y + dy }
   const level = keeping
-    ? gesture.level
-    : landingLevel(context, gesture.placement, loose, excluded, gesture.followers.length, gesture.level, pointer)
+    ? lead.level
+    : landingLevel(context, lead.placement, loose, excluded, lead.followers.length, lead.level, pointer)
   const resolved = resolveMove(
-    gesture.placement,
+    lead.placement,
     dx,
     dy,
     snapField(context, level, excluded),
@@ -58,15 +61,15 @@ export function commitMove(
     highlighted: resolved.highlighted,
     badge: { placement: resolved.placement, mode: 'move' }
   })
-  setDropContainer(level === gesture.level ? undefined : level)
+  setDropContainer(level === lead.level ? undefined : level)
   moveSelection(
-    movedId,
+    lead.id,
     resolved.placement,
     {
-      x: resolved.placement.x - gesture.placement.x,
-      y: resolved.placement.y - gesture.placement.y
+      x: resolved.placement.x - lead.placement.x,
+      y: resolved.placement.y - lead.placement.y
     },
-    gesture.followers,
+    lead.followers,
     context.display
   )
 }

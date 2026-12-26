@@ -11,14 +11,14 @@ The configuration is transferred and stored as three independent documents. Each
 | Document | Carries | Maximum payload | Restart to take effect | Purpose |
 | --- | --- | --- | --- | --- |
 | `dashboard` | `board`, `dashboard` | 196608 bytes | no | The screens and every widget on them. The one document large enough to need the full payload bound, and the only one a live apply rebuilds in place. |
-| `modules` | `board`, `hardware`, `inputs`, `module_fields`, `module_label_sets` | 32768 bytes | no | Peripherals beyond the display: the addressable LED outputs, and which PC inputs press the logical buttons the dashboard's controls act on. Separate from the dashboard so that adding one costs neither its bytes nor its restarts, and sized to carry a matrix's artwork inline rather than as an uploaded asset. |
+| `modules` | `board`, `hardware`, `more_hardware`, `led_groups`, `led_profiles`, `inputs`, `own_fields`, `module_fields`, `module_label_sets` | 65536 bytes | no | Peripherals beyond the display: the addressable LED outputs, and which PC inputs press the logical buttons the dashboard's controls act on. Separate from the dashboard so that adding one costs neither its bytes nor its restarts, and sized to carry a matrix's artwork inline rather than as an uploaded asset. |
 | `protocol` | `board`, `telemetry_transport` | 1024 bytes | yes | Which link carries telemetry and how it is configured. The transport is bound once at startup, so writing this document stores a setting that is not yet in force — which is why it is the one document whose save asks for a restart. |
 
 ## Limits
 
 | Constant | Value | Meaning |
 | --- | --- | --- |
-| `kMaximumPayloadSize` | 196608 | Largest compact JSON payload in bytes any one document may carry, for both the wire and NVS. It is the dashboard's bound — the widest of the three — so it is what sizes the shared line, record and reply buffers; each document is held to its own `max_payload` below. At the ~350 bytes of compact JSON a widget measures it carries around 560 widgets, which is what a document can actually instantiate — fewer than the per-type pools below add up to, and already past what one screen can address. Two of these, while a record is being replaced, and the other two documents take 110 of the 127 usable 4 KB pages of the 512 KB configuration partition; 224 KB would take 126 and leave the partition no page to collect into, which is why it stops here. The buffers it sizes and the parser's document both live in external memory. |
+| `kMaximumPayloadSize` | 196608 | Largest compact JSON payload in bytes any one document may carry, for both the wire and NVS. It is the dashboard's bound — the widest of the three — so it is what sizes the shared line, record and reply buffers; each document is held to its own `max_payload` below. At the ~350 bytes of compact JSON a widget measures it carries around 560 widgets, which is what a document can actually instantiate — fewer than the per-type pools below add up to, and already past what one screen can address. Two of these, while a record is being replaced, and the other two documents take 118 of the 127 usable 4 KB pages of the 512 KB configuration partition; 224 KB would take 134, which is why it stops here. The buffers it sizes and the parser's document both live in external memory. |
 | `kMaximumScreens` | 4 | Dashboard screens the driver swipes between. Widget storage is a dashboard-wide pool, so a screen costs only its reference table; what bounds the count is how many screens are reachable mid-corner rather than RAM. |
 | `kMaximumWidgetsPerScreen` | 255 | Ordered widget references per screen, and the largest a uint8 count can address — which is what sets it. It is no longer the sum of the per-type caps below: the pool is dashboard-wide and deliberately larger than one screen, so four screens share it instead of each being able to hold all of it. What bounds the widgets across every screen is the pool itself, and what bounds a document is kMaximumPayloadSize, which at the ~350 bytes of compact JSON a widget measures carries fewer widgets than the pools could hold. |
 | `kMaximumSharedLayers` | 4 | Shared layers one dashboard may hold (ADR 0048, shared layers). Each is one widget tree drawn above every screen it names, so a widget shown on several screens costs its pools and its payload once. |
@@ -68,19 +68,34 @@ The configuration is transferred and stored as three independent documents. Each
 | `kMaximumUnitChoices` | 4 | Conversions one unit set offers, one per value of its units field. |
 | `kValueAffixCapacity` | 16 | Transform prefix and suffix storage including the terminator (15 usable bytes). |
 | `kMaximumHardwareDevices` | 4 | Peripherals one board may declare. It is the number of LED outputs a board can drive: each one owns an RMT transmit channel, and four is what both the ESP32-S3 and the ESP32-P4 have. |
-| `kMaximumLedEffects` | 32 | Layers one output composes its picture from. Effects overwrite rather than resolve, so the count is how many things may be true at once about one chain, not how many rules describe one lamp. |
+| `kMaximumLedEffects` | 48 | Layers one output composes its picture from. Effects overwrite rather than resolve, so the count is how many things may be true at once about one chain, not how many rules describe one lamp. |
+| `kFirstLedEffects` | 32 | Layers of one output a configurator up to 0.6.5 reads. It takes a longer list for damaged and a key it does not know for the work of a newer Pitrig, so a board's document and a saved file with more of them carry the outputs in more_hardware. |
 | `kMaximumLedsPerOutput` | 512 | Lamps on one data line. What sets it is time rather than memory: 512 lamps take 12 ms to clock out at 800 kHz, which is already most of a frame at 60 Hz, and an RGBW chain takes a third longer again. |
 | `kMaximumLedsTotal` | 1024 | Lamps across every output. Outputs transmit on their own channels at the same time, so what this bounds is the frame buffer and the current the board can plausibly be asked to switch, not the frame time. |
 | `kMaximumLedSegments` | 8 | Straight runs one strip's physical arrangement may describe. A wheel rim is three runs and a halo around a screen is four, so eight covers every mounting anyone has asked for while keeping the description readable. |
 | `kMaximumLedParts` | 16 | Runs of lamps one strip layer may cover. Two cover the flags at both ends of a wheel, four its corners, and sixteen leave room for a layer whose lamps light in an order of their own, one part a lamp. |
 | `kMaximumMatrixSide` | 16 | Columns or rows one matrix panel may have, and the same ceiling on a matrix picture's geometry; a strip's picture is one row as long as the strip. Sixteen is where the panels stop rather than where the lamp budget does - a square panel at this bound is 256 lamps, half of what one output may drive - and eight by eight, the default above, is what nearly everyone mounts. It is also what keeps a layer's panel mask to sixty-four digits. |
-| `kMaximumLedSprites` | 8 | Pictures one output may carry. They travel inside the document, so this and the pixel capacity below are what keep a matrix's artwork inside the payload bound. |
+| `kMaximumLedSprites` | 20 | Pictures one output may carry. They travel inside the document, so this and the pixel capacity below are what keep a matrix's artwork inside the payload bound. |
+| `kFirstLedSprites` | 8 | Pictures of one output a configurator up to 0.6.5 reads, for the reason kFirstLedEffects gives. |
+| `kFirstModulesPayload` | 32768 | Bytes of hardware, inputs, labels and the field table that a configurator and a board up to 0.6.5 take in one modules document. A longer one carries the outputs in more_hardware, for the reason kFirstLedEffects gives. |
 | `kMaximumLedSpriteFrames` | 16 | Frames one sprite may hold. Frames share a geometry and a palette and are stored back to back, so a frame is an offset rather than an entry. |
 | `kLedPaletteSize` | 16 | Colours one sprite names. Sixteen is what one hexadecimal digit addresses, which is why a pixel costs half a byte. |
 | `kLedSpritePixelCapacity` | 1025 | Pixel digit storage for one sprite including the terminator (1024 usable). Sixteen frames of eight by eight, or four of sixteen by sixteen, and the same budget however it is spent. |
 | `kLedPanelMaskCapacity` | 65 | Panel mask storage including the terminator (64 usable digits). Four pixels to a digit covers the whole 16 by 16 panel a matrix may have, and an eight by eight one spends sixteen characters on saying where a layer shows. |
 | `kMaximumLedColorRules` | 4 | Colour rules one layer may carry. Four is the normal, caution, warning and limit band kMaximumWidgetConditions covers for a widget, and a rule costs every layer of every device the room to hold one, which is why it is stated separately rather than shared. |
 | `kLedTextCapacity` | 32 | Static text a text effect may carry including the terminator (31 usable bytes). |
+| `kMaximumLedFadeMs` | 5000 | Slowest a layer may appear or go. Past this it reads as a lamp that failed to follow its gate. |
+| `kMaximumLedGroups` | 16 | Groups of layers the modules document names, shared by every output. |
+| `kLedGroupIdCapacity` | 32 | Layer group identifier storage including the terminator (31 usable bytes). |
+| `kMaximumLedProfiles` | 8 | Profiles the modules document may name. A profile is a choice among the layer groups, so there are never more useful ones than groups. |
+| `kLedProfileNameCapacity` | 32 | Profile name storage including the terminator (31 usable bytes). |
+| `kMaximumLedProfileChoices` | 32 | Rows that give a game or one of its cars a profile. The board never reads them. |
+| `kMaximumOwnFields` | 32 | Fields an author may make out of SimHub properties and formulas. The board never reads their definitions, only their values. |
+| `kOwnFieldIdCapacity` | 3 | Own field identifier storage including the terminator: a letter for the type and one more character. |
+| `kOwnFieldNameCapacity` | 48 | Own field name storage including the terminator (47 usable bytes). |
+| `kOwnFieldExpressionCapacity` | 1024 | Storage of an own field's property name or formula including the terminator (1023 usable bytes). |
+| `kGameIdCapacity` | 48 | Bytes for a game as SimHub names it, terminator included. |
+| `kCarIdCapacity` | 96 | Bytes for a car as SimHub names it in one game, terminator included. A car somebody added to a game carries the name of its folder, which is what sizes this. |
 | `kMaximumInputButtons` | 16 | Logical buttons PC inputs and board keys can drive. PC inputs reach the board as the bits of input.buttons, so this is also how many of that field's bits mean anything. |
 | `kMaximumInputSources` | 4 | Inputs one logical button answers to, PC inputs and board keys together, so a wheel button and a key on the board can press the same one. |
 | `kMaximumBoardKeys` | 32 | Keys a board may carry itself, such as the two beside the T-Display-S3's USB connector. Key N is also button N of the board's USB gamepad, whose 32 buttons set this bound. |
@@ -88,10 +103,11 @@ The configuration is transferred and stored as three independent documents. Each
 | `kInputNameCapacity` | 24 | Bytes for a logical button's name, terminator included. |
 | `kInputSourceCapacity` | 96 | Bytes for one PC input as SimHub names it, terminator included. A joystick button carries the device's whole product name, which is what sizes this. |
 | `kMaximumControlBindings` | 32 | Actions the buttons of one dashboard perform: one for every logical button, with room for as many again for a button that does two things. |
+| `kMoreControlBindings` | 32 | Actions a board's document and a saved file carry in more_bindings: the ones a configurator up to 0.6.5 does not know, which it would take for damage among bindings. The board counts both lists against kMaximumControlBindings. |
 | `kMaximumControlRules` | 4 | Rules that bring a screen forward on a game event, one per screen a dashboard can have. |
 | `kMaximumIdleReturnMs` | 600000 | Longest wait without a press before a dashboard or a slot goes back home: ten minutes. |
 | `kMaximumDismissMs` | 600000 | Longest a dismissed slot page stays away when its dismissal is timed: ten minutes. |
-| `kTelemetryIdleMs` | 2000 | Silence after which the telemetry_idle gate of a lamp effect and the telemetry_idle trigger of a screen rule start holding. Long enough that a pause between lines is not an outage, short enough that a closed game is noticed before the lamps or the screen look stuck. |
+| `kTelemetryIdleMs` | 2000 | Silence after which the telemetry_idle gate of a lamp effect and the telemetry_idle trigger of a screen rule start holding. Long enough that a pause between lines is not an outage, short enough that a closed SimHub or an unplugged PC is noticed before the lamps or the screen look stuck. |
 | `kMaximumRealMagnitude` | 1000000000 | Largest magnitude a real number in a document may carry; a larger one is refused as out of range. |
 
 ## Enumerations
@@ -102,14 +118,20 @@ The configuration is transferred and stored as three independent documents. Each
 | `DerivedFieldRule` | `none`, `bit`, `column` | none for a field the plugin sends; bit reads one bit of source as a boolean; column reads one |-separated column of a text source (ADR 0049). |
 | `HardwareDeviceType` | `rgb_strip`, `rgb_matrix` | Peripheral kind discriminator for an entry of the hardware list. A strip and a matrix are separate devices on separate pins rather than segments of one chain: each owns its data line and, on the wire, its own transmit channel. Buttons and encoders become further values of this rather than further sections. |
 | `LedChip` | `ws2812b`, `sk6812_rgbw` | Addressable LED family on an output. ws2812b also covers WS2812, WS2813 and WS2815, which differ in supply and redundancy rather than in the three bytes they read. sk6812_rgbw adds a fourth white byte, so the same chain costs a third more time on the wire. |
+| `LedColorOrder` | `grb`, `rgb`, `brg`, `rbg`, `gbr`, `bgr` | Order in which a lamp reads its colour bytes. WS2812B and SK6812 read green first; some strips sold under those names, and most WS2811 ones, do not, and show red as green. The white byte of sk6812_rgbw stays last. |
 | `MatrixOrder` | `progressive`, `serpentine` | How a matrix panel's rows are wired. progressive starts every row at the same side; serpentine reverses alternate rows, which is what most ready-made panels do. Ignored by a strip. |
 | `MatrixOrigin` | `top_left`, `top_right`, `bottom_left`, `bottom_right` | Corner the first lamp of a matrix sits in. Ignored by a strip. |
 | `LedSegmentDirection` | `right`, `left`, `up`, `down` | Way a run of a strip's arrangement extends across the mounting, read while drawing the strip rather than while driving it. Each run starts one step from where the previous one ended, in its own direction, which is how a chain bends around a corner. |
 | `LedEffectType` | `solid`, `gradient`, `steps`, `gauge`, `animation`, `sprite`, `text` | What an effect paints over the lamps it covers. The order of these values indexes the generated painter table, so a new kind is appended rather than inserted. |
 | `LedAnimationKind` | `rainbow`, `scan`, `pulse`, `wipe`, `chase`, `comet`, `theater`, `sparkle`, `strobe`, `bounce` | Motion an animation effect draws. Read only by that kind. comet trails span lamps of fading tail behind its head, theater lights every span-th lamp and steps them along, sparkle flashes span lamps at random spots each pass, strobe flashes the whole layer briefly once a pass, and bounce runs a block of span lamps to the end and back. A new kind is appended rather than inserted. |
 | `LedPartLayout` | `joined`, `each` | How a strip layer spreads what it paints over its parts. joined lays them end to end in the order they are listed, so a fill runs from the first part into the next; each paints the whole effect in every part at once, so the flags at both ends of a wheel flash as one. |
-| `LedGate` | `always`, `conditions`, `telemetry_idle` | When an effect paints at all. always paints on every frame; conditions paints while a rule over condition_source holds; telemetry_idle paints only after kTelemetryIdleMs of silence, which is what an idle animation and a lost-link warning both want. |
+| `LedGate` | `always`, `conditions`, `telemetry_idle` | When an effect paints at all. always paints on every frame; conditions paints while its rules hold; telemetry_idle paints only after kTelemetryIdleMs of silence, which is what a lost-link warning wants. SimHub keeps sending while it is open, so an animation for when no game runs wants conditions on session.game_running. |
+| `LedEvent` | `none`, `changed`, `increased`, `decreased` | Moment a layer's rule waits for instead of comparing. none compares through op and value; changed, increased and decreased hold on the one frame the value moves that way, so the layer's hold_ms is how long it shows. The first value of a field is where it starts rather than a change, and so is the first after the field was absent. |
+| `LedConditionMatch` | `any`, `all` | How the rules of a layer or of a group add up. any holds while one of them does; all needs every one at once. |
 | `LedFont` | `regular_4x6`, `bold_4x6`, `regular_6x8`, `bold_6x8` | Built-in bitmap face a text effect draws with, named by the pixels one glyph occupies and its weight. Compiled into the firmware, so text on a matrix needs no uploaded font and works on a board with no display to install a font package for. Each face carries only the digits, N and R, which is what a gear readout spells and all a panel this small can spell legibly. |
+| `OwnFieldSource` | `property`, `ncalc`, `javascript` | What an own field's expression is: the name of a SimHub property, or a formula in one of the two languages of SimHub's own engine. |
+| `OwnFieldRate` | `fast`, `normal`, `slow` | How often the plugin reads an own field: 60, 20 or 5 times a second, as the catalog's fields of that rate. Only a changed value is sent. |
+| `LedLettering` | `digits`, `capitals_3x5`, `capitals_5x7` | Alphabet a text effect draws with. digits leaves the face to font, which holds the digits, N and R; the other two carry the capitals, the digits and the common signs in one weight, and set font aside. Small letters draw as capitals and an accented Latin letter as its plain one; a sign outside the face leaves a gap. |
 | `BoardId` | `t_display_s3`, `guition_esp32_4848s040`, `guition_jc1060p470c`, `esp32s3_devkit` | Immutable hardware identity. Must match the firmware build or the configuration is rejected. A board that declares no display carries no dashboard either: a dashboard section on one is rejected rather than quietly ignored, because an author who wrote it meant it to be drawn somewhere. |
 | `TelemetryTransportId` | `board_default`, `native_usb_cdc`, `uart` | Telemetry transport selection. board_default defers to the immutable board descriptor. |
 | `TextAlignment` | `top_left`, `top_center`, `top_right`, `left`, `center`, `right`, `bottom_left`, `bottom_center`, `bottom_right` | Which point of a box the text is anchored to, on both axes. The unprefixed names are the middle row, so left, center and right sit vertically centred. Used for a text widget's value inside its content area and for a frame caption on its outer box. |
@@ -129,10 +151,10 @@ The configuration is transferred and stored as three independent documents. Each
 | `ArcMark` | `ring`, `needle` | What an arc draws at the angle its value maps to. ring fills the sector up to it; needle points a line from the centre at it, over the same track. The mark changes, the mapping does not, so a needle needs no geometry of its own: it spans the radius the ring would occupy and takes its width from thickness_px. |
 | `RingCentering` | `circle`, `figure` | What the box centres. circle puts the middle of the ring's circle in the middle of the box, which is what a gauge filling its box wants. figure centres what is actually drawn instead — the band between the sector's ends, thickness included — so a radius larger than the box keeps the band in the middle and drives the circle's centre out of the box rather than the band off it. The offsets move whichever of the two lands there. |
 | `IndicatorShape` | `strip`, `arc` | How the lamps are laid out. strip runs them along the widget's orientation; arc spaces them around a sector, which is the rev ring a round dashboard is built on. A strip reads orientation, an arc reads the ring geometry, and each ignores the other's. |
-| `ControlAction` | `next_screen`, `previous_screen`, `show_screen`, `hold_screen`, `home_screen`, `next_page`, `previous_page`, `show_page`, `hold_page`, `dismiss_page`, `display_brighter`, `display_dimmer`, `leds_brighter`, `leds_dimmer`, `leds_toggle` | What a logical button does. The screen actions move the dashboard, hold_screen only while the button stays down, and home_screen returns to the controls' home screen. The page actions work on one named slot the same way, and dismiss_page sends away the page an event raised there. The display steps its backlight by a tenth between 10 and 100 % and remembers it across restarts; the LED actions scale every output by a tenth or switch them all off and on again until the next restart. |
+| `ControlAction` | `next_screen`, `previous_screen`, `show_screen`, `hold_screen`, `home_screen`, `next_page`, `previous_page`, `show_page`, `hold_page`, `dismiss_page`, `display_brighter`, `display_dimmer`, `leds_brighter`, `leds_dimmer`, `leds_toggle`, `next_led_profile` | What a logical button does. The screen actions move the dashboard, hold_screen only while the button stays down, and home_screen returns to the controls' home screen. The page actions work on one named slot the same way, and dismiss_page sends away the page an event raised there. The display steps its backlight by a tenth between 10 and 100 % and remembers it across restarts; the brightness and toggle actions of the LEDs scale every output by a tenth or switch them all off and on again until the next restart, and next_led_profile goes to the next of the LED profiles, from the last to the first. |
 | `SlotDismiss` | `next_event`, `timed`, `session` | How long a raised page stays away once a button dismisses it. next_event brings it back the next time its trigger fires anew: a value that changes again, or a comparison that stops holding and then holds again. timed keeps it away for dismiss_ms whatever happens. session keeps it away until the board restarts or the game starts a new session. |
 | `SlotDurationFrom` | `rule_end`, `rule_start` | Where duration_ms of a conditions page starts to count. rule_end keeps the page up while a rule holds and for duration_ms after it stops. rule_start keeps it up for duration_ms from the moment a rule starts to hold, takes it down then even if the rule still holds, and raises it again only after the rules stop holding and then hold again, which is what a popup over a lap or a penalty wants. |
-| `ControlTrigger` | `conditions`, `telemetry_idle` | What holds a screen rule. conditions holds while one of its comparisons over the source holds. telemetry_idle holds while no telemetry has arrived for kTelemetryIdleMs, or none since the board started, which is what an idle screen for a closed game or an unplugged PC wants. |
+| `ControlTrigger` | `conditions`, `telemetry_idle` | What holds a screen rule. conditions holds while one of its comparisons over the source holds. telemetry_idle holds while no telemetry has arrived for kTelemetryIdleMs, or none since the board started, which is what an idle screen for a closed SimHub or an unplugged PC wants. SimHub keeps sending while it is open, so a screen for when no game runs wants conditions on session.game_running. |
 | `SlotTrigger` | `none`, `value_changed`, `conditions` | How telemetry raises a slot page over the ones the tap cycles. none is a plain page reached only by tapping. value_changed raises it whenever the watched value differs from the last one seen, which is what makes a momentary aid such as ABS visible without naming a threshold. conditions raises it while one of its comparisons holds. |
 | `WidgetParentKind` | `screen`, `shape`, `slot_page` | Which table parent_index addresses. Written by the parser, never authored: a widget names its parent by the index of the object that owns its coordinate space, and that object is a screen, a container shape, or one page of a slot. |
 | `WidgetType` | `text`, `shape`, `bar`, `arc`, `indicator`, `graph`, `image`, `slot`, `track_map`, `table` | Widget kind discriminator. Selects the compile-time widget descriptor used to build the widget. The order of these values indexes the generated traits table and the parser table, so a new type is appended rather than inserted. |
@@ -153,6 +175,14 @@ One colour a sprite's pixel digits name.
 | --- | --- | --- |
 | `color` | string `#RRGGBB`, or `#AARRGGBB` with alpha first as SimHub writes it | `#000000` |
 
+### LedFrameTime
+
+How long one frame of a looping picture stays.
+
+| Property | Type | Default |
+| --- | --- | --- |
+| `ms` | integer, 0 or 50..60000 | `0` |
+
 ### LedSpriteConfiguration
 
 A picture, or several frames of one, drawn on a matrix or along a strip. Stored palette-indexed at four bits a pixel and carried inside this document rather than uploaded, because a whole icon set is a few kilobytes: nothing to install, nothing to claim the serial link while it installs, no partition to add, and a template carries its artwork with it.
@@ -165,6 +195,7 @@ A picture, or several frames of one, drawn on a matrix or along a strip. Stored 
 | `frame_count` | integer, 1..16 | `1` |
 | `palette` | array of [`LedPaletteEntry`](#ledpaletteentry), max 16 | absent |
 | `pixels` | string, max 1024 bytes | empty |
+| `frame_times` | array of [`LedFrameTime`](#ledframetime), max 16 | absent |
 
 ### LedPart
 
@@ -189,6 +220,72 @@ One colour a layer takes while its watched value matches, and how long and how s
 | `blink_ms` | integer, 0 or 100..5000 | `0` |
 | `hold_ms` | integer, 0..10000 | `0` |
 
+### LedCondition
+
+One rule of a layer's gate or of a group: a comparison over a value, or the moment a value moves. Each may read a field of its own, so one layer can wait for the brake and the speed together.
+
+| Property | Type | Default |
+| --- | --- | --- |
+| `binding` | string, max 3 bytes on the board and 39 in files | empty |
+| `hysteresis` | number | `0` |
+| `event` | `LedEvent` | `none` |
+| `op` | `ConditionOperator` | `at_or_above` |
+| `value` | number | `0` |
+
+### LedGroup
+
+Layers that light together, on every output that names the group. A layer paints while its own gate and its group both hold.
+
+| Property | Type | Default |
+| --- | --- | --- |
+| `id` | string, max 31 bytes | empty |
+| `enabled` | boolean | `true` |
+| `condition_match` | `LedConditionMatch` | `any` |
+| `conditions` | array of [`LedCondition`](#ledcondition), max 4 | absent |
+| `hold_ms` | integer, 0..10000 | `0` |
+| `hidden_profiles` | integer, 0..255 | `0` |
+
+### LedProfile
+
+One choice among the layer groups, for a game, a car or a taste. Its number is its place in the list, counted from 1.
+
+| Property | Type | Default |
+| --- | --- | --- |
+| `name` | string, max 31 bytes | empty |
+
+### OwnField
+
+A field the author made out of SimHub (ADR 0055). The SimHub plugin reads the definition and sends the value under the id; the board knows only the entry of its field table.
+
+| Property | Type | Default |
+| --- | --- | --- |
+| `id` | string, max 2 bytes | empty |
+| `name` | string, max 47 bytes | empty |
+| `source` | `OwnFieldSource` | `property` |
+| `expression` | string, max 1023 bytes | empty |
+| `rate` | `OwnFieldRate` | `normal` |
+
+### LedProfileChoice
+
+The profile of one game, or of one car in it. A row that names the car is asked before the row of its game.
+
+| Property | Type | Default |
+| --- | --- | --- |
+| `game` | string, max 47 bytes | empty |
+| `car` | string, max 95 bytes | empty |
+| `car_name` | string, max 95 bytes | empty |
+| `profile` | integer, 1..8 | `1` |
+
+### LedProfilesConfiguration
+
+Which layer groups show, chosen by the game and the car or by a button. The SimHub plugin reads the choices and sends the number they give as input.led_profile; the board shows that profile until the number changes, and the next_led_profile action moves on from it.
+
+| Property | Type | Default |
+| --- | --- | --- |
+| `fallback` | integer, 1..8 | `1` |
+| `profiles` | array of [`LedProfile`](#ledprofile), max 8 | absent |
+| `choices` | array of [`LedProfileChoice`](#ledprofilechoice), max 32 | absent |
+
 ### LedEffect
 
 One layer of an output's picture. Every layer whose gate holds paints, and where two cover the same lamp the one that lit most recently wins it, so a flag comes up over shift lights whatever order the two were authored in. This is deliberately the opposite of a widget's styling rules, where the first match wins and the rest are skipped: a widget resolves one appearance for one object, while an output composes a picture out of many independent things being true at once.
@@ -205,9 +302,12 @@ Also carries the properties of [`ValueRange`](#valuerange), flattened: they are 
 | `source` | [`ValueSourceConfiguration`](#valuesourceconfiguration) | absent |
 | `gate` | `LedGate` | `always` |
 | `condition_source` | [`ValueSourceConfiguration`](#valuesourceconfiguration) | absent |
-| `conditions` | array of [`ValueCondition`](#valuecondition), max 4 | absent |
+| `group` | string, max 31 bytes | empty |
+| `conditions` | array of [`LedCondition`](#ledcondition), max 4 | absent |
+| `condition_match` | `LedConditionMatch` | `any` |
 | `hysteresis` | number | `0` |
 | `hold_ms` | integer, 0..10000 | `0` |
+| `fade_ms` | integer, 0..5000 | `0` |
 | `blink_ms` | integer, 0 or 100..5000 | `0` |
 | `mirrored` | boolean | `false` |
 | `inverted` | boolean | `false` |
@@ -216,6 +316,7 @@ Also carries the properties of [`ValueRange`](#valuerange), flattened: they are 
 | `color_rules` | array of [`LedColorRule`](#ledcolorrule), max 4 | absent |
 | `stops` | array of [`ColorStop`](#colorstop), max 4 | absent |
 | `steps` | array of [`IndicatorSegment`](#indicatorsegment), max 16 | absent |
+| `partial_lamp` | boolean | `false` |
 | `animation` | `LedAnimationKind` | `rainbow` |
 | `speed_ms` | integer, 50..60000 | `1000` |
 | `span` | integer, 1..64 | `3` |
@@ -226,6 +327,7 @@ Also carries the properties of [`ValueRange`](#valuerange), flattened: they are 
 | `sprite_blend` | boolean | `true` |
 | `text` | string, max 31 bytes | empty |
 | `font` | `LedFont` | `regular_4x6` |
+| `lettering` | `LedLettering` | `digits` |
 
 ### LedSegmentConfiguration
 
@@ -246,6 +348,7 @@ One peripheral beyond the display, on its own data pin. A strip is a line of lam
 | `id` | string, max 15 bytes | empty |
 | `pin` | integer | `-1` |
 | `chip` | `LedChip` | `ws2812b` |
+| `color_order` | `LedColorOrder` | `grb` |
 | `brightness` | integer, 0..255 | `128` |
 | `gamma` | boolean | `true` |
 | `current_limit_ma` | integer, 0 or 100..20000 | `0` |
@@ -256,8 +359,8 @@ One peripheral beyond the display, on its own data pin. A strip is a line of lam
 | `order` | `MatrixOrder` | `serpentine` |
 | `origin` | `MatrixOrigin` | `top_left` |
 | `rotation_deg` | integer, 0..270 | `0` |
-| `effects` | array of [`LedEffect`](#ledeffect), max 32 | absent |
-| `sprites` | array of [`LedSpriteConfiguration`](#ledspriteconfiguration), max 8 | absent |
+| `effects` | array of [`LedEffect`](#ledeffect), max 48 | absent |
+| `sprites` | array of [`LedSpriteConfiguration`](#ledspriteconfiguration), max 20 | absent |
 
 ### UartTelemetryConfiguration
 
@@ -797,6 +900,7 @@ What the logical buttons do on this dashboard, the rules that switch screens on 
 | Property | Type | Default |
 | --- | --- | --- |
 | `bindings` | array of [`ControlBinding`](#controlbinding), max 32 | absent |
+| `more_bindings` | array of [`ControlBinding`](#controlbinding), max 32 | absent |
 | `switch` | [`ControlSwitch`](#controlswitch) | absent |
 | `rules` | array of [`ControlRule`](#controlrule), max 4 | absent |
 | `home_screen` | string, max 15 bytes | empty |
@@ -907,7 +1011,11 @@ Also carries the properties of [`BoardConfiguration`](#boardconfiguration), flat
 | Property | Type | Default |
 | --- | --- | --- |
 | `hardware` | array of [`HardwareDeviceConfiguration`](#hardwaredeviceconfiguration), max 4 | absent |
+| `more_hardware` | array of [`HardwareDeviceConfiguration`](#hardwaredeviceconfiguration), max 4 | absent |
+| `led_groups` | array of [`LedGroup`](#ledgroup), max 16 | absent |
+| `led_profiles` | [`LedProfilesConfiguration`](#ledprofilesconfiguration) | absent |
 | `inputs` | [`InputsConfiguration`](#inputsconfiguration) | absent |
+| `own_fields` | array of [`OwnField`](#ownfield), max 32 | absent |
 | `fields` | array of [`TelemetryFieldEntry`](#telemetryfieldentry), max 64 | absent |
 | `labels` | array of [`FieldLabelSet`](#fieldlabelset), max 8 | absent |
 | `telemetry_transport` | [`TelemetryTransportConfiguration`](#telemetrytransportconfiguration) | absent |

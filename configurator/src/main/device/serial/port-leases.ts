@@ -11,7 +11,6 @@ const OPEN_ATTEMPTS = 5
 const OPEN_RETRY_MS = 200
 const PROBE_ATTEMPTS = 3
 const PROBE_RETRY_MS = 1_000
-const HOLD_RETRY_MS = 250
 const HANDOVER_FAULTS: readonly DeviceErrorCode[] = [
   'not_pitrig',
   'no_answer',
@@ -21,11 +20,13 @@ const HANDOVER_FAULTS: readonly DeviceErrorCode[] = [
 
 export interface PortHandback {
   baudRate: number
+  fields: string | null
 }
 
 export interface PortClaims {
   acquire: (path: string) => Promise<boolean>
   release: (path: string, handback?: PortHandback) => void
+  runningFields: () => string | null
   pluginBoards: () => PluginBoard[]
 }
 
@@ -52,9 +53,13 @@ export class PortLeases {
     }
   }
 
-  handBack(path: string | undefined, baudRate: number | undefined): void {
-    if (path !== undefined && baudRate !== undefined && this.held.delete(path)) {
-      this.claims?.release(path, { baudRate })
+  runningFields(): string | null {
+    return this.claims?.runningFields() ?? null
+  }
+
+  handBack(path: string | undefined, handback: PortHandback | undefined): void {
+    if (path !== undefined && handback !== undefined && this.held.delete(path)) {
+      this.claims?.release(path, handback)
     }
     this.dropAll()
   }
@@ -82,21 +87,6 @@ export async function openWhenFree(port: SerialPort, fromPlugin: boolean): Promi
         throw error
       }
       await sleep(OPEN_RETRY_MS)
-    }
-  }
-}
-
-export async function probeWhileHeld<T>(
-  probe: () => Promise<T>,
-  port: SerialPort,
-  holdUntil: number | undefined
-): Promise<T> {
-  for (;;) {
-    try {
-      return await probe()
-    } catch (error) {
-      if (holdUntil === undefined || !port.isOpen || Date.now() >= holdUntil) throw error
-      await sleep(HOLD_RETRY_MS)
     }
   }
 }

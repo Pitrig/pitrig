@@ -1,7 +1,7 @@
 import { mkdir, readFile, readdir, rm, stat } from 'node:fs/promises'
 import { basename, join } from 'node:path'
 
-import { allWidgetsOf, screensOf } from '../../shared/configuration-access'
+import { allWidgetsOf, canonicalSectionJson, screensOf } from '../../shared/configuration-access'
 import {
   CONFIGURATION_ID_PATTERN,
   MAXIMUM_CONFIGURATION_NAME,
@@ -17,7 +17,10 @@ import {
 } from '../../shared/config-library'
 import { MAXIMUM_CONFIGURATION_TEXT_SIZE } from '../../shared/configuration-documents'
 import type { DeviceConfiguration } from '../../shared/device'
-import { parseDeviceConfigurationJson } from '../device/protocol/configuration-json'
+import {
+  configurationFileText,
+  parseDeviceConfigurationJson
+} from '../device/protocol/configuration-json'
 import type { RecentConfigurations } from './recent-configurations'
 import { writeFileAtomic } from '../write-file-atomic'
 import { t } from '@shared/ui-text'
@@ -93,7 +96,9 @@ export class ConfigLibraryService {
     let content: string
     try {
       const parsed = parseDeviceConfigurationJson(request.json, 'stored')
-      content = `${JSON.stringify(keepOriginal ? JSON.parse(request.json) : parsed, null, 2)}\n`
+      content = keepOriginal
+        ? `${JSON.stringify(JSON.parse(request.json), null, 2)}\n`
+        : configurationFileText(parsed)
     } catch (error) {
       return failure(
         'invalid_configuration',
@@ -116,6 +121,15 @@ export class ConfigLibraryService {
     } catch (error) {
       return failure('write_failed', messageOf(error, t('configs.configLibraryService.failedToWriteTheConfiguration')))
     }
+  }
+
+  async nameHolding(texts: readonly string[]): Promise<string | undefined> {
+    const wanted = texts.flatMap((text) => Object.entries(JSON.parse(text) as object))
+    for (const id of await this.savedIds()) {
+      const saved = await this.savedText(id).catch(() => undefined)
+      if (saved !== undefined && holdsSections(saved, wanted)) return (await this.savedName(id)) ?? id
+    }
+    return undefined
   }
 
   async remove(id: string): Promise<ConfigLibraryResult<void>> {
@@ -178,6 +192,10 @@ export class ConfigLibraryService {
   }
 
   private async readSaved(id: string): Promise<DeviceConfiguration> {
+    return parseDeviceConfigurationJson(await this.savedText(id), 'stored')
+  }
+
+  private async savedText(id: string): Promise<string> {
     const path = this.pathFor(id)
     const metadata = await stat(path)
     if (!metadata.isFile() || metadata.size > MAXIMUM_CONFIGURATION_TEXT_SIZE) {
@@ -187,7 +205,7 @@ export class ConfigLibraryService {
         })
       )
     }
-    return parseDeviceConfigurationJson(await readFile(path, 'utf8'), 'stored')
+    return readFile(path, 'utf8')
   }
 
   private async savedName(id: string): Promise<string | undefined> {
@@ -210,6 +228,19 @@ export class ConfigLibraryService {
       throw new Error(t('configs.configLibraryService.idIsNotAValid', { id }))
     }
     return path
+  }
+}
+
+function holdsSections(json: string, wanted: readonly [string, unknown][]): boolean {
+  try {
+    const saved = JSON.parse(json) as Record<string, unknown>
+    if (!wanted.every(([key, value]) => canonicalSectionJson(saved[key]) === canonicalSectionJson(value))) {
+      return false
+    }
+    parseDeviceConfigurationJson(json, 'stored')
+    return true
+  } catch {
+    return false
   }
 }
 

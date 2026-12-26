@@ -1,10 +1,12 @@
 # Telemetry catalog
 
-This file is generated from `telemetry/telemetry_catalog.json`. It documents the bounded, protocol-neutral fields accepted by Pitrig. It does not define SimHub property formulas or game-specific source mappings.
+This file is generated from `telemetry/telemetry_catalog.json`. It documents the bounded, protocol-neutral fields accepted by Pitrig. It does not define game-specific source mappings, or the fields an author makes from SimHub's properties and formulas ([ADR 0055](adr/0055-own-fields-from-simhub.md)).
 
-Catalog version: 1. Fields: 334. Static limit: 350.
+Catalog version: 1. Fields: 337. Static limit: 350.
 
 Games lists which of the games the SimHub plugin reads per game send a field; `any` is every game SimHub reports it for.
+
+An id of two characters that starts with one of these letters belongs to a field an author made, never to the catalog ([ADR 0055](adr/0055-own-fields-from-simhub.md)): `n` `float32`, `i` `int32`, `b` `boolean`, `t` `text`.
 
 ## Speed and controls
 
@@ -31,7 +33,7 @@ Games lists which of the games the SimHub plugin reads per game send a field; `a
 | `engine.shift_progress` | `SP` | `float32` | `percent` | `fast` | `computed` | any | How far the current gear has gone from the car's first shift light to its full shift-light bar. |
 | `engine.running` | `09` | `boolean` | `boolean` | `normal` | `optional` | ACC, AC, AC EVO, LMU | Whether the engine is running. |
 | `engine.ignition` | `0a` | `boolean` | `boolean` | `normal` | `optional` | ACC, AC, LMU | Whether ignition is enabled. |
-| `engine.starter` | `0b` | `boolean` | `boolean` | `normal` | `game_specific` | ACC, LMU | Whether the starter is active. |
+| `engine.starter` | `0b` | `boolean` | `boolean` | `normal` | `game_specific` | any | Whether the starter is active. |
 | `engine.water_temperature` | `0c` | `float32` | `celsius` | `slow` | `optional` | any | Engine coolant temperature. |
 | `engine.oil_temperature` | `0d` | `float32` | `celsius` | `slow` | `optional` | any | Engine oil temperature. |
 | `engine.oil_pressure` | `0e` | `float32` | `kilopascal` | `slow` | `optional` | any | Engine oil pressure. |
@@ -93,7 +95,7 @@ Games lists which of the games the SimHub plugin reads per game send a field; `a
 | `session.class_participants` | `1d` | `uint32` | `count` | `changes` | `optional` | any | Participant count within the vehicle class. |
 | `session.time_elapsed` | `1e` | `uint32` | `millisecond` | `normal` | `common` | any | Elapsed session time. |
 | `session.time_remaining` | `1f` | `uint32` | `millisecond` | `normal` | `common` | any | Remaining session time. |
-| `session.laps_remaining` | `1g` | `uint32` | `count` | `normal` | `computed` | any | Laps left, the one in progress included: in a race over laps the lap limit less the laps done (iRacing's own count); in a timed session the laps to the player's finish, from the leader's laps and best lap while another car leads with two laps done, else from the time left and the best lap (else the last lap clear of the pit lane, else the all-time best), one lap more in a race unless the player leads; 1 once the leader has finished or the chequered flag shows, 0 once the player has finished; empty with neither a time nor a lap limit, and before a timed race starts while the lap timer already runs. |
+| `session.laps_remaining` | `1g` | `uint32` | `count` | `normal` | `computed` | any | Laps left, the one in progress included: in a race over laps the lap limit less the laps done (iRacing's own count), in a timed session the laps to the player's finish; while another car leads a race with two laps done, less the laps it has gained and will still gain on the player, by both cars' best laps; else in a timed session from the time left and the best lap (else the last lap clear of the pit lane, else the all-time best), one lap more in a race unless the player leads; 1 once the leader has finished or the chequered flag shows, 0 once the player has finished; empty with neither a time nor a lap limit, and before a timed race starts while the lap timer already runs. |
 | `session.is_timed` | `1h` | `boolean` | `boolean` | `changes` | `computed` | any | Whether the session runs on time: iRacing's own time-limit flag, elsewhere false with a lap limit, and true with time left or in practice or qualifying without one; empty otherwise. |
 | `session.finished` | `1i` | `boolean` | `boolean` | `changes` | `game_specific` | LMU | Whether the player has finished. |
 | `session.checkered` | `1j` | `boolean` | `boolean` | `changes` | `computed` | any | Whether the checkered flag has turned on in this session, in a race only after the first completed lap; it stays on until the session changes. |
@@ -181,12 +183,12 @@ Games lists which of the games the SimHub plugin reads per game send a field; `a
 | `vehicle.drs.active` | `28` | `boolean` | `boolean` | `fast` | `optional` | AC, iRacing | Whether DRS is active. |
 | `vehicle.drs.state` | `Ds` | `uint32` | `code` | `changes` | `game_specific` | AC, iRacing | DRS as one code: 0 the car has none, 1 closed, 2 available, 3 open (AC, iRacing); empty in other games. |
 | `vehicle.push_to_pass.active` | `2a` | `boolean` | `boolean` | `fast` | `optional` | any | Whether push-to-pass is active. |
-| `vehicle.lights.beam` | `HL` | `uint32` | `position` | `changes` | `game_specific` | ACC, AC EVO, LMU | Headlights as a number: 0 off, 1 low beam, 2 high beam; LMU reports only 0 or 1. |
-| `vehicle.lights.turn_left` | `TL` | `boolean` | `boolean` | `changes` | `game_specific` | ACC, AC EVO | Whether the left direction indicator is on. |
-| `vehicle.lights.turn_right` | `TR` | `boolean` | `boolean` | `changes` | `game_specific` | ACC, AC EVO | Whether the right direction indicator is on. |
-| `vehicle.lights.rain` | `RN` | `boolean` | `boolean` | `changes` | `game_specific` | ACC, AC EVO | Whether the rear rain light is on. |
-| `vehicle.lights.flashing` | `Lf` | `boolean` | `boolean` | `changes` | `game_specific` | ACC | Whether the headlights are flashing (ACC). |
-| `vehicle.wiper_level` | `WP` | `uint32` | `position` | `changes` | `game_specific` | ACC, AC EVO, LMU | Wiper speed as a number: 0 off, then the game's steps upward; ACC and LMU go to 3, AC EVO to 4. |
+| `vehicle.lights.beam` | `HL` | `uint32` | `position` | `changes` | `game_specific` | any | Headlights as a number: 0 off, 1 on, 2 high beam; many games report only 0 or 1. |
+| `vehicle.lights.turn_left` | `TL` | `boolean` | `boolean` | `changes` | `optional` | any | Whether the left direction indicator is on. |
+| `vehicle.lights.turn_right` | `TR` | `boolean` | `boolean` | `changes` | `optional` | any | Whether the right direction indicator is on. |
+| `vehicle.lights.rain` | `RN` | `boolean` | `boolean` | `changes` | `game_specific` | any | Whether the rear rain light is on. |
+| `vehicle.lights.flashing` | `Lf` | `boolean` | `boolean` | `changes` | `game_specific` | any | Whether the headlights are flashing. |
+| `vehicle.wiper_level` | `WP` | `uint32` | `position` | `changes` | `game_specific` | any | Wiper speed as a number: 0 off, then the game's steps upward; ACC and LMU go to 3, AC EVO to 4. |
 | `vehicle.damage.aero` | `2f` | `float32` | `percent` | `slow` | `game_specific` | ACC, AC, LMU | Aerodynamic damage level. |
 | `vehicle.damage.front_grade` | `DF` | `uint32` | `count` | `slow` | `game_specific` | ACC, AC | Front damage grade the game reports, 0 for none. |
 | `vehicle.damage.rear_grade` | `DB` | `uint32` | `count` | `slow` | `game_specific` | ACC, AC | Rear damage grade the game reports, 0 for none. |
@@ -209,16 +211,24 @@ Games lists which of the games the SimHub plugin reads per game send a field; `a
 | `session.flag.red` | `2n` | `boolean` | `boolean` | `normal` | `game_specific` | any | Whether a red flag is active. Derived from `session.flag.bits`, bit 5; never sent. |
 | `session.flag.black` | `2o` | `boolean` | `boolean` | `normal` | `optional` | any | Whether a black flag is active. Derived from `session.flag.bits`, bit 6; never sent. |
 | `session.flag.checkered` | `2p` | `boolean` | `boolean` | `normal` | `common` | any | Whether a checkered flag is active. Derived from `session.flag.bits`, bit 7; never sent. |
-| `session.flag.black_white` | `2q` | `boolean` | `boolean` | `normal` | `game_specific` | any | Whether a black-and-white warning flag is active; no game the plugin reads sends it yet (iRacing not checked). Derived from `session.flag.bits`, bit 8; never sent. |
+| `session.flag.black_white` | `2q` | `boolean` | `boolean` | `normal` | `game_specific` | any | Whether a black-and-white warning flag is active (AC EVO, AMS2, RaceRoom; not checked). Derived from `session.flag.bits`, bit 8; never sent. |
 | `session.flag.black_orange` | `2r` | `boolean` | `boolean` | `normal` | `optional` | any | Whether a black-and-orange mechanical flag is active. Derived from `session.flag.bits`, bit 9; never sent. |
 | `session.flag.sector_1_yellow` | `Fa` | `boolean` | `boolean` | `normal` | `game_specific` | any | Whether a yellow flag is out in sector 1 (ACC, LMU). Derived from `session.flag.bits`, bit 10; never sent. |
 | `session.flag.sector_2_yellow` | `Fb` | `boolean` | `boolean` | `normal` | `game_specific` | any | Whether a yellow flag is out in sector 2 (ACC, LMU). Derived from `session.flag.bits`, bit 11; never sent. |
 | `session.flag.sector_3_yellow` | `Fc` | `boolean` | `boolean` | `normal` | `game_specific` | any | Whether a yellow flag is out in sector 3 (ACC, LMU). Derived from `session.flag.bits`, bit 12; never sent. |
-| `session.flag.debris` | `Fd` | `boolean` | `boolean` | `normal` | `game_specific` | any | Whether the debris flag is out (iRacing). Derived from `session.flag.bits`, bit 13; never sent. |
-| `session.flag.slow_car` | `Fs` | `boolean` | `boolean` | `normal` | `game_specific` | any | Whether the white flag warns of a slow car ahead (ACC). Derived from `session.flag.bits`, bit 14; never sent. |
-| `session.flag.final_lap` | `Fl` | `boolean` | `boolean` | `normal` | `game_specific` | any | Whether the white flag marks the final lap (ACC). Derived from `session.flag.bits`, bit 15; never sent. |
-| `session.flag.double_yellow` | `Fy` | `boolean` | `boolean` | `normal` | `game_specific` | any | Whether the yellow flag is a double yellow; ACC does not send it. Derived from `session.flag.bits`, bit 16; never sent. |
+| `session.flag.debris` | `Fd` | `boolean` | `boolean` | `normal` | `game_specific` | any | Whether the debris flag is out (iRacing; AC EVO not checked). Derived from `session.flag.bits`, bit 13; never sent. |
+| `session.flag.slow_car` | `Fs` | `boolean` | `boolean` | `normal` | `game_specific` | any | Whether the white flag warns of a slow car ahead (ACC; AMS2 not checked). Derived from `session.flag.bits`, bit 14; never sent. |
+| `session.flag.final_lap` | `Fl` | `boolean` | `boolean` | `normal` | `game_specific` | any | Whether the white flag marks the final lap (ACC; AMS2 not checked). Derived from `session.flag.bits`, bit 15; never sent. |
+| `session.flag.double_yellow` | `Fy` | `boolean` | `boolean` | `normal` | `game_specific` | any | Whether the yellow flag is a double yellow (AMS2, not checked); ACC does not send it. Derived from `session.flag.bits`, bit 16; never sent. |
 | `session.flag.sector_yellow` | `Fe` | `boolean` | `boolean` | `normal` | `game_specific` | any | Whether a yellow flag is out in any sector (ACC, LMU). Derived from `session.flag.bits`, bit 17; never sent. |
+| `session.flag.full_course_yellow` | `Ff` | `boolean` | `boolean` | `normal` | `game_specific` | any | Whether the whole track is under yellow (not checked). Derived from `session.flag.bits`, bit 18; never sent. |
+| `session.flag.one_to_green` | `Fg` | `boolean` | `boolean` | `normal` | `game_specific` | any | Whether the yellow ends after this lap (not checked). Derived from `session.flag.bits`, bit 19; never sent. |
+| `session.flag.furled_black` | `Fk` | `boolean` | `boolean` | `normal` | `game_specific` | any | Whether the furled black flag warns of a penalty (not checked). Derived from `session.flag.bits`, bit 20; never sent. |
+| `session.flag.disqualified` | `Fq` | `boolean` | `boolean` | `normal` | `game_specific` | any | Whether the player is disqualified (not checked). Derived from `session.flag.bits`, bit 21; never sent. |
+| `session.spotter.left` | `Sb` | `boolean` | `boolean` | `normal` | `optional` | any | Whether a car is alongside on the left. Derived from `session.spotter.bits`, bit 1; never sent. |
+| `session.spotter.right` | `Sc` | `boolean` | `boolean` | `normal` | `optional` | any | Whether a car is alongside on the right. Derived from `session.spotter.bits`, bit 2; never sent. |
+| `session.spotter.either` | `Sd` | `boolean` | `boolean` | `normal` | `optional` | any | Whether a car is alongside on either side. Derived from `session.spotter.bits`, bit 3; never sent. |
+| `session.start_lights` | `Se` | `uint32` | `code` | `normal` | `game_specific` | any | The start lights: 0 off, 1 ready, 2 set, 3 go for five seconds (not checked). |
 | `session.local_yellow` | `2s` | `boolean` | `boolean` | `normal` | `game_specific` | iRacing, LMU | Whether a local yellow is active. |
 | `session.safety_car` | `2t` | `boolean` | `boolean` | `normal` | `game_specific` | iRacing, LMU | Whether the safety car is active. |
 | `session.penalty.active` | `2v` | `boolean` | `boolean` | `normal` | `game_specific` | ACC, AC, iRacing, LMU | Whether the player has an active penalty. |
@@ -239,7 +249,7 @@ Games lists which of the games the SimHub plugin reads per game send a field; `a
 | `track.map.cars_2` | `MB` | `text` | `source` | `normal` | `computed` | ACC, AC, AC EVO, iRacing, LMU | Cars 22 to 42 of the track map, three characters each: the lap fraction, the role and the class (ADR 0043). |
 | `track.map.cars_3` | `MC` | `text` | `source` | `normal` | `computed` | ACC, AC, AC EVO, iRacing, LMU | Cars 43 to 63 of the track map, three characters each: the lap fraction, the role and the class (ADR 0043). |
 | `track.map.cars_4` | `MD` | `text` | `source` | `normal` | `computed` | ACC, AC, AC EVO, iRacing, LMU | Cars 64 to 84 of the track map, three characters each: the lap fraction, the role and the class (ADR 0043). |
-| `track.map.cars_by_position` | `MP` | `boolean` | `boolean` | `changes` | `computed` | ACC, AC, AC EVO, iRacing, LMU | Whether the track map's cars arrive in the order of the overall standings, so the board can write each car's position on its dot; empty from a plugin that sends them in another order. |
+| `track.map.cars_by_position` | `MP` | `boolean` | `boolean` | `changes` | `computed` | ACC, AC, AC EVO, iRacing, LMU | Whether each car's place among the track map's cars is its overall position, so the board can write it on the car's dot; 0 while a car is left out ahead of another, such as one in its garage, and empty from a plugin that sends them in another order. |
 | `environment.air_temperature` | `34` | `float32` | `celsius` | `slow` | `optional` | ACC, AC, AC EVO, iRacing, LMU | Ambient air temperature. |
 | `environment.rain_level` | `35` | `float32` | `percent` | `slow` | `game_specific` | ACC, iRacing, LMU | Rain intensity. |
 | `environment.wind_speed` | `36` | `float32` | `meter_per_second` | `slow` | `game_specific` | ACC, iRacing | Wind speed. |
@@ -266,6 +276,7 @@ Games lists which of the games the SimHub plugin reads per game send a field; `a
 |---|---:|---|---|---|---|---|---|
 | `input.buttons` | `IB` | `uint32` | `bitmask` | `fast` | `computed` | any | Logical buttons held down, bit 0 being button 1. Set by the SimHub plugin from the PC inputs the modules document names and from its ButtonN actions; 0 when nothing is pressed. |
 | `input.switch` | `IS` | `uint32` | `position` | `fast` | `computed` | any | Position of the multi-position switch, counted from 1, as the SimHub plugin reads it from the PC inputs the modules document names or its SwitchPositionN actions; 0 while no position is known. |
+| `input.led_profile` | `IP` | `uint32` | `position` | `changes` | `computed` | any | The LED profile the game and the car call for, counted from 1, by the choices of the modules document. Set by the SimHub plugin; empty without a game. |
 ## Tyres
 
 | Canonical name | ID | Type | Unit | Rate | Availability | Games | Meaning |
@@ -310,7 +321,8 @@ Games lists which of the games the SimHub plugin reads per game send a field; `a
 
 | Canonical name | ID | Type | Unit | Rate | Availability | Games | Meaning |
 |---|---:|---|---|---|---|---|---|
-| `session.flag.bits` | `FB` | `uint32` | `bitmask` | `normal` | `common` | any | The flags shown now as one number, one bit each: 1 green, 2 yellow, 3 blue, 4 white, 5 red, 6 black, 7 chequered, 8 black and white, 9 black and orange, 10 to 12 a yellow in sector 1 to 3, 13 debris, 14 slow car, 15 final lap, 16 double yellow, 17 a yellow in any sector (ADR 0049). |
+| `session.flag.bits` | `FB` | `uint32` | `bitmask` | `normal` | `common` | any | The flags shown now as one number, one bit each: 1 green, 2 yellow, 3 blue, 4 white, 5 red, 6 black, 7 chequered, 8 black and white, 9 black and orange, 10 to 12 a yellow in sector 1 to 3, 13 debris, 14 slow car, 15 final lap, 16 double yellow, 17 a yellow in any sector, 18 full course yellow, 19 one lap to green, 20 furled black, 21 disqualified (ADR 0049). |
+| `session.spotter.bits` | `Sa` | `uint32` | `bitmask` | `normal` | `optional` | any | The cars alongside as one number, one bit each: 1 a car on the left, 2 a car on the right, 3 a car on either side. |
 ## Session and position
 
 | Canonical name | ID | Type | Unit | Rate | Availability | Games | Meaning |
@@ -323,9 +335,9 @@ Games lists which of the games the SimHub plugin reads per game send a field; `a
 | `session.class_standings.ahead_row` | `Z6` | `text` | `source` | `normal` | `computed` | any | The car one place ahead in the player's class as one row of \|-separated columns: position, name, car, gap, interval; read through the derived session.class_standings.ahead.* fields (ADR 0049). |
 | `session.class_standings.player_row` | `Z7` | `text` | `source` | `normal` | `computed` | any | The player in the class standings as one row of \|-separated columns: gap; read through the derived session.class_standings.player.* fields (ADR 0049). |
 | `session.class_standings.behind_row` | `Z8` | `text` | `source` | `normal` | `computed` | any | The car one place behind in the player's class as one row of \|-separated columns: position, name, car, gap, interval; read through the derived session.class_standings.behind.* fields (ADR 0049). |
-| `session.class_rival.ahead_row` | `C0` | `text` | `source` | `normal` | `computed` | any | The car one class place ahead, the class leader included in the player's class as one row of \|-separated columns: class position, class, name, gap, laps, last lap, best lap, last lap status, best lap status, class colour index; read through the derived session.class_rival.ahead.* fields (ADR 0049). |
+| `session.class_rival.ahead_row` | `C0` | `text` | `source` | `normal` | `computed` | any | The car one class place ahead, the class leader included, as one row of \|-separated columns: class position, class, name, gap, laps, last lap, best lap, last lap status, best lap status, class colour index; read through the derived session.class_rival.ahead.* fields (ADR 0049). |
 | `session.class_rival.behind_row` | `C1` | `text` | `source` | `normal` | `computed` | any | The car one class place behind in the player's class as one row of \|-separated columns: class position, class, name, gap, laps, last lap, best lap, last lap status, best lap status, class colour index; read through the derived session.class_rival.behind.* fields (ADR 0049). |
-| `session.class_rival.trend` | `C2` | `int32` | `code` | `normal` | `computed` | any | Whether the player gains on the class neighbours: 1 closing on the car ahead or pulling away from the car behind, -1 the opposite, 0 no change; empty without both neighbours. |
+| `session.class_rival.trend` | `C2` | `int32` | `code` | `normal` | `computed` | any | Whether the player gains on the class neighbours: 1 closing on the car ahead or pulling away from the car behind, -1 the opposite, 0 no change; empty unless both neighbours are there. |
 | `session.class_rival.ahead.position` | `C3` | `uint32` | `count` | `normal` | `computed` | any | Class position of the car one class place ahead. Derived from `session.class_rival.ahead_row`, column 0; never sent. |
 | `session.class_rival.ahead.class` | `C4` | `text` | `source` | `normal` | `computed` | any | Short class name of the car one class place ahead. Derived from `session.class_rival.ahead_row`, column 1; never sent. |
 | `session.class_rival.ahead.name` | `C5` | `text` | `source` | `normal` | `computed` | any | Name of the driver one class place ahead, as the first initial and the surname. Derived from `session.class_rival.ahead_row`, column 2; never sent. |

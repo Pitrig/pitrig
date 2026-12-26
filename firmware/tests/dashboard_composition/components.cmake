@@ -60,7 +60,7 @@ function(pitrig_embed file out)
     file(READ "${file}" bytes HEX)
     string(REGEX REPLACE "([0-9a-f][0-9a-f])" "0x\\1," bytes "${bytes}")
     file(CONFIGURE OUTPUT "${source}" CONTENT
-         "#include <cstdint>\nextern \"C\" const std::uint8_t ${symbol}[] asm(\"_binary_${symbol}_start\") = {${bytes}};\n"
+         "#include <cstdint>\nextern \"C\" const std::uint8_t ${symbol}[] asm(\"_binary_${symbol}_start\") = {${bytes}};\nextern \"C\" const std::uint32_t ${symbol}_length asm(\"${symbol}_length\") = sizeof(${symbol});\n"
          @ONLY)
     set(${out} "${source}" PARENT_SCOPE)
 endfunction()

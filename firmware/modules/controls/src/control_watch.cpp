@@ -24,9 +24,8 @@ void Controls::follow_switch() {
 }
 
 bool Controls::telemetry_idle(const std::uint64_t now_us) const {
-  const auto last = static_cast<std::uint64_t>(reader_->last_arrival_us());
-  return last == 0 ||
-         (now_us > last && now_us - last > configuration::kTelemetryIdleMs * 1000ULL);
+  return telemetry::silent_longer_than(*reader_, configuration::kTelemetryIdleMs * 1000ULL,
+                                       now_us);
 }
 
 void Controls::follow_rules(const std::uint64_t now_us) {

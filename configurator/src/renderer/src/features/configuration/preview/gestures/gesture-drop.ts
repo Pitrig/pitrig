@@ -8,6 +8,7 @@ import {
   parentContainerId,
   useDashboardEditorStore
 } from '../../dashboard-editor'
+import { copyOrderOf } from '../../editor/selection-tree'
 import { copyWidgetAt } from '../../editor/widgets'
 import type { Interaction } from '../canvas-geometry'
 import type { CanvasContext } from './canvas-gesture-context'
@@ -66,7 +67,8 @@ export function settleMove(
 export function dropAsCopy(mark: DocumentMark | undefined, interaction: Interaction): void {
   if (interaction.target.type !== 'widget') return
   const draft = useDraftStore.getState().draft
-  const ids = [interaction.target.id, ...interaction.followers.map((follower) => follower.id)]
+  const moved = [interaction.target.id, ...interaction.followers.map((follower) => follower.id)]
+  const ids = copyOrderOf(draft, moved)
   const boxes = ids.map((id) => absolutePlacement(draft, id))
   restoreDocument(mark)
   const added: string[] = []

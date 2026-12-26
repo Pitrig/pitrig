@@ -58,7 +58,7 @@ constexpr std::size_t kAbsent = SIZE_MAX;
 [[nodiscard]] bool binding_valid(const DashboardConfiguration& dashboard,
                                  const ControlBinding& binding) {
   if (!schema::range_error(binding).empty() || !terminated(binding.screen) ||
-      !terminated(binding.slot) || binding.action > ControlAction::leds_toggle) {
+      !terminated(binding.slot) || binding.action > ControlAction::next_led_profile) {
     return false;
   }
   const std::string_view screen = text_view(binding.screen);

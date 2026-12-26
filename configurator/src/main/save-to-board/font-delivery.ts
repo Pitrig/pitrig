@@ -6,6 +6,7 @@ import type { FontAssetService } from '../font-assets/font-asset-service'
 import type { BuiltFontPackage } from '../font-assets/font-package'
 import type { FontCatalogService } from '../font-library/font-catalog-service'
 import type { FontLibraryService } from '../font-library/font-library-service'
+import { watchPackage } from './lost-package'
 import { stepFailure, uploadFailure, type RestartOutcome, type SaveStep } from './save-results'
 import { t } from '@shared/ui-text'
 
@@ -76,6 +77,7 @@ export async function plannedFontPackage(input: {
 export async function deliverFonts(input: {
   fontPackage: BuiltFontPackage | undefined
   session: DeviceSession
+  currentSession: () => DeviceSession | undefined
   fontAssets: FontAssetService
   restart: () => Promise<RestartOutcome>
   onProgress: (progress: AssetUploadProgress) => void
@@ -85,12 +87,13 @@ export async function deliverFonts(input: {
     const restarted = await input.restart()
     if (!restarted.ok) return { ok: false, result: restarted.error }
   }
+  const watch = watchPackage('fonts', input.currentSession, input.onProgress)
   const uploaded = await input.fontAssets.upload(
     { families: [...input.fontPackage.families] },
-    input.onProgress,
+    watch.onProgress,
     input.fontPackage
   )
-  if (!uploaded.ok) return uploadFailure('font_upload_failed', uploaded.error)
+  if (!uploaded.ok) return uploadFailure('font_upload_failed', uploaded.error, watch)
   return { ok: true, value: true }
 }
 

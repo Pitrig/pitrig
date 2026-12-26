@@ -1,0 +1,81 @@
+{
+  "format": "pitrig-dashboard-template",
+  "format_version": 1,
+  "name": "Test: T-Display-S3 with fields from SimHub",
+  "description": "Test data for configurator/tests: own fields of every type and source, read by widgets, a screen rule and lamps, and one nothing reads.",
+  "configuration": {
+    "board": "t_display_s3",
+    "own_fields": [
+      { "id": "n0", "name": "Water", "expression": "DataCorePlugin.GameData.NewData.WaterTemperature", "rate": "slow" },
+      { "id": "iV", "name": "Laps twice", "source": "ncalc", "expression": "[DataCorePlugin.GameData.NewData.CompletedLaps] * 2" },
+      { "id": "bA", "name": "Дощ", "source": "javascript", "expression": "return $prop('RainLightsActive') === 1\n  ? 1\n  : 0;", "rate": "fast" },
+      { "id": "t5", "name": "Session", "source": "property", "expression": "SessionTypeName", "rate": "normal" },
+      { "id": "n1", "name": "Spare", "expression": "DataCorePlugin.GameData.NewData.OilTemperature" }
+    ],
+    "hardware": [
+      {
+        "type": "rgb_strip",
+        "id": "rev",
+        "pin": 10,
+        "count": 12,
+        "effects": [
+          {
+            "type": "gauge",
+            "id": "water",
+            "source": { "binding": "own.n0" },
+            "minimum": 60,
+            "maximum": 120,
+            "color": "#2962FF"
+          },
+          {
+            "type": "solid",
+            "id": "rain",
+            "color": "#FF0000",
+            "gate": "conditions",
+            "condition_source": { "binding": "own.bA" },
+            "conditions": [
+              { "op": "equal", "value": 1 },
+              { "binding": "own.iV", "op": "at_or_above", "value": 4 }
+            ],
+            "condition_match": "all"
+          }
+        ]
+      }
+    ],
+    "dashboard": {
+      "screens": [
+        {
+          "id": "main",
+          "background_color": "#000000",
+          "widgets": [
+            {
+              "type": "text",
+              "id": "water",
+              "placement": { "x": 0, "y": 0, "width": 160, "height": 80 },
+              "sources": [{ "binding": "own.n0" }],
+              "value": { "font": { "family": "roboto_bold", "size_px": 48 }, "color": "#FFFFFF" }
+            },
+            {
+              "type": "text",
+              "id": "session",
+              "placement": { "x": 0, "y": 90, "width": 320, "height": 60 },
+              "sources": [{ "binding": "own.t5" }, { "binding": "vehicle.speed" }],
+              "value": { "font": { "family": "roboto_bold", "size_px": 48 }, "color": "#FFBF00" }
+            }
+          ]
+        },
+        { "id": "rain", "background_color": "#2962FF", "widgets": [] }
+      ],
+      "controls": {
+        "rules": [
+          {
+            "screen": "rain",
+            "trigger": "conditions",
+            "source": { "binding": "own.bA" },
+            "conditions": [{ "op": "equal", "value": 1 }]
+          }
+        ]
+      }
+    }
+  }
+}

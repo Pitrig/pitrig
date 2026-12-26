@@ -282,12 +282,31 @@ whose colour it shows; with **Pick lamps** on, a click adds a strip's lamp to
 the selected layer or takes it away, dragging does the same for a run, and each
 change has an Undo notice;
 the inspector writes the same set as text, `3-6, 30-27`, a run written high to
-low running backwards. While `Add layer…` asks where a new layer goes, the
-clicks choose its lamps instead, the first one starting afresh; on a matrix they
-paint the selected layer's pixels. `Cmd`/`Ctrl`- or `Shift`-click in the layer
+low running backwards; on a matrix the clicks paint the selected layer's pixels.
+`Cmd`/`Ctrl`- or `Shift`-click in the layer
 list picks several layers to edit together, `Cmd`/`Ctrl` with `Z` and `Shift+Z`
 undo and redo on every tab, and `D`, `Delete` and `Escape` duplicate, remove and
-deselect on Layers.
+deselect on Layers. Layers of one group stand together under its header, which
+switches them all and opens the rules they share; a layer takes the group of the
+place it is moved to, and a group without layers disappears.
+
+**Profiles…** above the layers opens a table of the groups each profile shows and
+a list that gives a profile to a game or to a car, which can be picked once SimHub
+has reported it. The preview shows the profile chosen above the layers and, while
+a game runs, follows the one the game calls for. With SimHub on another computer
+only the preview follows the game: a board the configurator holds keeps its
+profile. A board that shows the preview keeps the profile shown last until a game
+or a button changes it, or it restarts.
+
+**Add layer…** opens the library: single items, sets whose parts can be left out,
+and a rev bar builder for a matrix, all drawn by the same painter as the preview.
+What it adds is plain layers and pictures, in place of those that show the same
+thing on the chosen lamps. The document does not say where they came from: a flag
+and a gear digit are recognised by the field they watch, a rev bar by its layers'
+names and an `engine` field, and a colour scheme finds the layers to repaint by
+their colours, because no two roles of any two schemes share one, nor does a
+flag. Where two would look alike they differ by a few steps, so keep that when a
+scheme changes.
 
 The **Controls** workspace works like a game's controls screen: the actions of
 the open dashboard on the left, the button that does each on the right. **Assign**
@@ -390,7 +409,8 @@ That last one is the whole reason the document is separate: the link is selected
 once at startup, so a transport written without a restart would be a setting
 that is stored and not in force, and the firmware says so by answering
 `reboot_required=1` for that document alone. A changed speed also means the
-board comes back at the new one, which is the case the reconnect can fail on.
+board comes back at the new one, so on a UART link the reconnect asks at the
+stored speed, the old one and the board's own in turn.
 A protocol that names no speed is compared and written with the board's own, as
 under [Sparse authoring format](#sparse-authoring-format), so it costs no write
 and no restart on a board already at that speed.
@@ -481,7 +501,7 @@ other:
 | Document | Top-level properties | Maximum payload |
 | --- | --- | --- |
 | `dashboard` | `board`, `dashboard.transition`, `dashboard.smoothing`, `dashboard.controls`, `dashboard.screens` | 196608 bytes |
-| `modules` | `board`, `hardware`, `inputs`, `fields`, `labels` | 32768 bytes |
+| `modules` | `board`, `hardware`, `more_hardware`, `led_groups`, `led_profiles`, `inputs`, `own_fields`, `fields`, `labels` | 65536 bytes |
 | `protocol` | `board`, `telemetry_transport` | 1024 bytes |
 
 The shape of every root property is in the generated
@@ -608,9 +628,36 @@ what the document must satisfy:
   **lit most recently**; layers that came up in the same frame keep authored
   order. That is the opposite of a widget's styling rules, because a device
   composes a picture out of several things being true at once.
+- A device holds up to 48 layers and 20 pictures. With more than 32 layers or 8
+  pictures on one, or more than 28 KB in `hardware`, `inputs` and `labels`, a
+  board's document and a saved file name the devices `more_hardware` instead of
+  `hardware`, so that a configurator up to 0.6.5 takes them for newer, not damaged.
+- A gate's `conditions` compare the layer's `condition_source`, or the `binding`
+  a rule names for itself, which may carry its own `hysteresis`; `condition_match`
+  asks for any of them or for `all`. A rule with an `event` — `changed`,
+  `increased`, `decreased` — waits for the moment its value moves and is rejected
+  without a `hold_ms`. A `conditions` gate names a `condition_source` even when
+  every rule has a field of its own.
+- `led_groups` hold the same rules for many layers of any output, each rule with
+  its own `binding`. A layer names its `group`, which must exist, and paints
+  while its own gate and its group both hold; `enabled: false` darkens the group.
+- `led_profiles` names up to eight `profiles`, the `fallback` the board starts
+  with, and `choices`, which give a `profile` to a `game` or, with a `car`, to one
+  car of it; profiles are counted from 1. The plugin reads the choices, with the
+  row of a car before the row of its game and `fallback` for the rest. A group's
+  `hidden_profiles` has bit 0 for the first profile and hides the group in every
+  profile whose bit is set; a bit without a profile is rejected. A button's
+  `next_led_profile` stands in `dashboard.controls.more_bindings`, which only a
+  board's document and a saved file have.
+- `own_fields` name values of SimHub the catalog does not have
+  ([ADR 0055](adr/0055-own-fields-from-simhub.md)): an `id` — the letter of its
+  type and one more character — a `name`, a `source` (`property` when absent,
+  `ncalc` or `javascript`), the `expression` and a `rate`. The plugin reads them
+  and the firmware passes over them. The draft, a saved file and a template bind
+  `own.<id>` and a board's document the bare id; a binding whose definition is
+  gone is valid and stays without a value.
 - `color_rules` are the exception and are first-match: each compares
-  `condition_source` — the one value a layer watches, shared with its
-  `conditions` gate — and sets any of `color`, `background_color`, `blink_ms`
+  `condition_source` and sets any of `color`, `background_color`, `blink_ms`
   and `hold_ms`; a rule that sets none is rejected, as is a `condition_source`
   nothing reads or a gate or rule without one. `color` repaints what the layer
   draws, black pixels of a sprite excepted; `background_color` fills the lamps
@@ -631,7 +678,7 @@ and the configurator types, and the current values are listed in
 [configuration-schema.md](configuration-schema.md). The widest payload bound is
 196608 bytes of compact JSON — the dashboard's, which at the ~350 bytes a widget
 measures carries around 560 of them; it is what sizes the shared line, record and
-reply buffers, while the `modules` document is held to 32 KB — enough for a
+reply buffers, while the `modules` document is held to 64 KB — enough for a
 matrix's artwork to travel inline — and `protocol` to a kilobyte. That is
 the tighter of the two bounds a dense dashboard meets: the per-type widget pools
 add up to more widgets than one payload can carry, and a single screen addresses

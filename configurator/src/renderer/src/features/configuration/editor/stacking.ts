@@ -7,6 +7,13 @@ import { mutateDraftConfiguration } from '@/features/device/draft/mutate-draft'
 
 export type StackMove = 'front' | 'forward' | 'backward' | 'back'
 
+export function pushOnTop(widgets: WidgetConfiguration[], widget: WidgetConfiguration): void {
+  const top = Math.max(0, ...widgets.map(({ z_index }) => z_index ?? 0))
+  if (top > 0) widget.z_index = top
+  else delete widget.z_index
+  widgets.push(widget)
+}
+
 export function stackRankOf(
   configuration: DeviceConfiguration | undefined,
   id: string

@@ -9,7 +9,7 @@ namespace Pitrig.SimHub
         private const string IracingLapsRemaining = "DataCorePlugin.GameRawData.Telemetry.SessionLapsRemain";
         private const double IracingUnlimitedLaps = 32767;
         private const double TimerAtZero = 0.05;
-        private const int SlowStartLaps = 1;
+        internal const int SlowStartLaps = 1;
 
         private readonly JumpFilter fuelLaps = new JumpFilter();
 
@@ -58,7 +58,7 @@ namespace Pitrig.SimHub
                 return count + iracingLaps;
             }
             var total = SessionComputations.TotalLaps(state.Status);
-            return total > 0 ? total : (double?)null;
+            return total > 0 ? state.Leader.Target ?? total : (double?)null;
         }
 
         private static double? Own(TelemetryState state, bool race, int count)

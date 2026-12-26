@@ -113,7 +113,7 @@ export function SegmentEditor({
       }
       next.segments = list
       next.count = list.reduce((total, run) => total + Math.max(1, run.count ?? 1), 0)
-      carryGeometry(next, before, 0)
+      carryGeometry(next, before)
     })
 
   return (
@@ -137,6 +137,7 @@ export function SegmentEditor({
                   title={t('modules.segmentEditor.lampsInThisRun')}
                   value={run.count ?? 1}
                   {...limitsOf(SEGMENT_FIELDS, 'count')}
+                  commitOnEnter
                   onChange={(count) =>
                     apply((list) => {
                       list[position] = { ...list[position], count }

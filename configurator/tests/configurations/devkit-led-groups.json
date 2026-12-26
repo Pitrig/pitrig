@@ -1,0 +1,96 @@
+{
+  "format": "pitrig-dashboard-template",
+  "format_version": 1,
+  "name": "Test: ESP32-S3 DevKitC-1 with layer groups",
+  "description": "Test data for configurator/tests: LED layers in groups, rules over fields of their own, events, fades, frame times and lettering.",
+  "configuration": {
+    "board": "esp32s3_devkit",
+    "hardware": [
+      {
+        "type": "rgb_strip",
+        "id": "pedals",
+        "pin": 4,
+        "color_order": "rgb",
+        "count": 12,
+        "effects": [
+          {
+            "type": "gauge",
+            "id": "brake",
+            "group": "Pedals",
+            "source": { "binding": "vehicle.brake" },
+            "maximum": 100,
+            "gate": "conditions",
+            "condition_source": { "binding": "vehicle.brake" },
+            "conditions": [
+              { "op": "above", "value": 50 },
+              { "binding": "vehicle.speed", "hysteresis": 5, "op": "above", "value": 80 }
+            ],
+            "condition_match": "all",
+            "hysteresis": 2,
+            "fade_ms": 200,
+            "partial_lamp": true,
+            "color": "#D50000"
+          }
+        ]
+      },
+      {
+        "type": "rgb_matrix",
+        "id": "news",
+        "pin": 5,
+        "width": 16,
+        "height": 16,
+        "effects": [
+          {
+            "type": "sprite",
+            "id": "place_won",
+            "group": "Race",
+            "gate": "conditions",
+            "condition_source": { "binding": "session.position" },
+            "conditions": [{ "event": "decreased" }],
+            "hold_ms": 3000,
+            "sprite": "arrow",
+            "sprite_loop": true
+          },
+          {
+            "type": "text",
+            "id": "best_lap",
+            "group": "Race",
+            "gate": "conditions",
+            "condition_source": { "binding": "session.position" },
+            "conditions": [{ "binding": "session.lap.best_time", "event": "changed" }],
+            "hold_ms": 5000,
+            "text": "BEST",
+            "lettering": "capitals_3x5",
+            "color": "#AA00FF"
+          }
+        ],
+        "sprites": [
+          {
+            "id": "arrow",
+            "width": 3,
+            "height": 3,
+            "frame_count": 2,
+            "palette": [{ "color": "#000000" }, { "color": "#00C853" }],
+            "pixels": "010111010000010111",
+            "frame_times": [{ "ms": 150 }, { "ms": 600 }]
+          }
+        ]
+      }
+    ],
+    "led_groups": [
+      {
+        "id": "Pedals",
+        "enabled": false
+      },
+      {
+        "id": "Race",
+        "condition_match": "all",
+        "conditions": [
+          { "binding": "vehicle.speed", "hysteresis": 3, "op": "above", "value": 10 },
+          { "binding": "session.incidents", "event": "increased" }
+        ],
+        "hold_ms": 1500
+      }
+    ]
+  }
+}

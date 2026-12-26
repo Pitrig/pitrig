@@ -1,15 +1,24 @@
 import { TELEMETRY_GAMES, type TelemetryGame } from '@shared/telemetry-catalog'
+import { OWN_FIELD_CATEGORY } from '@shared/telemetry-fields'
 import { t } from '@shared/ui-text'
 import { cn } from '@/lib/utils'
 import { CATALOG_CATEGORIES, type CatalogFilter } from './telemetry-search'
 
 const GAMES = Object.keys(TELEMETRY_GAMES) as TelemetryGame[]
 
+const OWN_CATEGORY = {
+  id: OWN_FIELD_CATEGORY,
+  label: t('ownFields.category'),
+  title: t('ownFields.category')
+}
+
 export function TelemetryPickerFilters({
   filter,
+  hasOwn,
   onChange
 }: {
   filter: CatalogFilter
+  hasOwn: boolean
   onChange: (filter: CatalogFilter) => void
 }): React.JSX.Element {
   return (
@@ -20,7 +29,7 @@ export function TelemetryPickerFilters({
           on={filter.category === undefined}
           onClick={() => onChange({ ...filter, category: undefined })}
         />
-        {CATALOG_CATEGORIES.map(({ id, label, title }) => (
+        {[...(hasOwn ? [OWN_CATEGORY] : []), ...CATALOG_CATEGORIES].map(({ id, label, title }) => (
           <Chip
             key={id}
             label={label}

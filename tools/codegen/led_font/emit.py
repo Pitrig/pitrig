@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import Any
 
 from . import BANNER
-from .faces import FACES, glyph_count, rows_of
+from .faces import FACES, rows_of
 
 
 def _table(rows: list[int], stride: int, indent: str, radix: str) -> str:
@@ -14,6 +14,10 @@ def _table(rows: list[int], stride: int, indent: str, radix: str) -> str:
     return "\n".join(lines)
 
 
+def _wrapped(text: str, width: int) -> list[str]:
+    return [text[start : start + width] for start in range(0, len(text), width)]
+
+
 def cpp(document: dict[str, Any]) -> str:
     parts = [
         f"// {BANNER}",
@@ -21,12 +25,12 @@ def cpp(document: dict[str, Any]) -> str:
         "",
         "#include <array>",
         "#include <cstdint>",
+        "#include <string_view>",
         "",
         "namespace pitrig::led {",
         "",
-        f"inline constexpr char kFirstGlyph = '{document['first']}';",
-        f"inline constexpr char kLastGlyph = '{document['last']}';",
-        f"inline constexpr std::size_t kGlyphCount = {glyph_count(document)};",
+        "inline constexpr std::string_view kLatinLetters{",
+        "\n".join(f'    "{line}"' for line in _wrapped(document["latin"], 64)) + "};",
         "",
     ]
     for name in FACES:
@@ -45,6 +49,8 @@ def cpp(document: dict[str, Any]) -> str:
         "struct FaceData {",
         "  std::uint8_t width;",
         "  std::uint8_t height;",
+        "  char first;",
+        "  char last;",
         "  const std::uint16_t* rows;",
         "};",
         "",
@@ -54,7 +60,8 @@ def cpp(document: dict[str, Any]) -> str:
         face = document["faces"][name]
         title = name.capitalize()
         parts.append(
-            f"    {{{face['width']}, {face['height']}, k{title}Glyphs.data()}},"
+            f"    {{{face['width']}, {face['height']}, '{face['first']}', '{face['last']}', "
+            f"k{title}Glyphs.data()}},"
         )
     parts += ["}};", "", "}"]
     return "\n".join(parts) + "\n"
@@ -64,14 +71,18 @@ def typescript(document: dict[str, Any]) -> str:
     parts = [
         f"// {BANNER}",
         "",
-        "export type LedFontName = " + " | ".join(f"'{name}'" for name in FACES),
+        "export type LedFontName =",
+        *(f"  | '{name}'" for name in FACES),
         "",
-        f"export const LED_FIRST_GLYPH = {document['first']!r}".replace("'", "'"),
-        f"export const LED_LAST_GLYPH = '{document['last']}'",
+        "const FIRST_LATIN_LETTER = 0xc0",
+        "const LATIN_LETTERS =",
+        " +\n".join(f"  '{line}'" for line in _wrapped(document["latin"], 64)),
         "",
         "export interface LedFace {",
         "  readonly width: number",
         "  readonly height: number",
+        "  readonly first: string",
+        "  readonly last: string",
         "  readonly rows: readonly number[]",
         "}",
         "",
@@ -84,6 +95,8 @@ def typescript(document: dict[str, Any]) -> str:
             f"  {name}: {{",
             f"    width: {face['width']},",
             f"    height: {face['height']},",
+            f"    first: '{face['first']}',",
+            f"    last: '{face['last']}',",
             "    rows: [",
             _table(rows, face["height"], "      ", "0x%04X"),
             "    ]",
@@ -92,13 +105,26 @@ def typescript(document: dict[str, Any]) -> str:
     parts += [
         "}",
         "",
+        "function plainCharacter(character: string): string {",
+        "  if (character >= 'a' && character <= 'z') return character.toUpperCase()",
+        "  const letter = (character.codePointAt(0) ?? 0) - FIRST_LATIN_LETTER",
+        "  return LATIN_LETTERS[letter] ?? character",
+        "}",
+        "",
         "export function glyphRow(font: LedFontName, character: string, row: number): number {",
         "  const face = LED_FACES[font]",
-        "  const code = character.toUpperCase().charCodeAt(0)",
-        "  const first = LED_FIRST_GLYPH.charCodeAt(0)",
-        "  const last = LED_LAST_GLYPH.charCodeAt(0)",
-        "  if (Number.isNaN(code) || code < first || code > last || row >= face.height) return 0",
-        "  return face.rows[(code - first) * face.height + row] ?? 0",
+        "  const plain = plainCharacter(character)",
+        "  if (plain < face.first || plain > face.last || row >= face.height) return 0",
+        "  const glyph = plain.charCodeAt(0) - face.first.charCodeAt(0)",
+        "  return face.rows[glyph * face.height + row] ?? 0",
+        "}",
+        "",
+        "export function drawsCharacter(font: LedFontName, character: string): boolean {",
+        "  const { height } = LED_FACES[font]",
+        "  return (",
+        "    character === ' ' ||",
+        "    Array.from({ length: height }, (_, row) => glyphRow(font, character, row)).some(Boolean)",
+        "  )",
         "}",
         "",
         "export function textWidth(font: LedFontName, characters: number): number {",

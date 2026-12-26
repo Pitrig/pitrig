@@ -14,9 +14,13 @@ import {
   MAXIMUM_DASHBOARD_FILE_SIZE
 } from '../../shared/dashboard-files'
 import type { DeviceConfiguration } from '../../shared/device'
-import { parseDeviceConfigurationJson } from '../device/protocol/configuration-json'
+import {
+  configurationFileText,
+  parseDeviceConfigurationJson
+} from '../device/protocol/configuration-json'
 import type { RecentConfigurations } from '../configs/recent-configurations'
-import { isDashboardFile, type DashboardFileService } from '../dashboard-files/dashboard-file-service'
+import { isDashboardFile } from '../dashboard-files/dashboard-file-content'
+import type { DashboardFileService } from '../dashboard-files/dashboard-file-service'
 import { writeFileAtomic } from '../write-file-atomic'
 import { writeErrorText } from './write-error-text'
 import { t } from '@shared/ui-text'
@@ -93,8 +97,7 @@ export class ConfigurationFileService {
   ): Promise<ConfigurationFileResult<ConfigurationFileSaveValue>> {
     let content: string
     try {
-      const configuration = parseDeviceConfigurationJson(json, 'stored')
-      content = `${JSON.stringify(configuration, null, 2)}\n`
+      content = configurationFileText(parseDeviceConfigurationJson(json, 'stored'))
     } catch (error) {
       return failure(
         'invalid_configuration',

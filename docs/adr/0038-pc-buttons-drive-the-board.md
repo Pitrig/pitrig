@@ -29,10 +29,12 @@ all. A tap shorter than 60 ms still lasts 60 ms, and an
 action SimHub fires with no input held — an event, the web API — is a tap,
 since no release follows it. While the configurator holds a board it sends the
 draft's wiring with its request and the plugin uses that for the board, the
-way live apply shows the draft's dashboard. The request also carries the button
-names and the actions in the user's language, for the plugin's Buttons tab;
-without them the plugin keeps the last ones it was told or reads both from the
-board's documents. A condition's `bit_set` reads one logical button out of
+way live apply shows the draft's dashboard. The choices of an LED profile
+(ADR 0030) come from what the board is running instead, since a profile's number
+means its place in that list. The request also carries the button names and the
+actions in the user's language, for the plugin's Board controls tab; without them
+the plugin keeps the last ones it was told or reads both from the board's
+documents. A condition's `bit_set` reads one logical button out of
 `input.buttons`, so a widget or a lamp can follow one.
 
 **The wiring and the actions live apart.** Which inputs press logical button N,
@@ -78,14 +80,16 @@ instead. With no rule holding and no button down, a screen that only rules show 
 that a rule opened goes back to the screen before the rule, or home, once; a
 screen opened by a button or a touch stays. A rule with `trigger: telemetry_idle` holds
 while no telemetry has arrived for `kTelemetryIdleMs` (2 s, the lamps' idle gate)
-or none since start, which is the idle screen of a closed game; the dashboard returns home after its idle time,
+or none since start, which is the idle screen of a closed SimHub; SimHub keeps
+sending while it is open, so the idle screen of a closed game compares
+`session.game_running` instead. The dashboard returns home after its idle time,
 where any screen change counts as activity; a session that starts again, seen as
 `session.time_elapsed` running backwards, clears session dismissals.
 
 **The module never touches LVGL.** Screens and slots are driven through
 `controls::DashboardTarget`, which the dashboard composition implements with a
 queue an LVGL timer drains, and LED commands are a `LedControl` event the
-`rgb_leds` module scales its output by. The backlight dims through LEDC on the
+`rgb_leds` module scales its output by, or goes to the next LED profile on. The backlight dims through LEDC on the
 pin each display driver names; its level is a two-byte settings record beside
 the documents, written two seconds after the last step and read before the
 display comes up, so a dimmed board never flashes at full brightness on boot.

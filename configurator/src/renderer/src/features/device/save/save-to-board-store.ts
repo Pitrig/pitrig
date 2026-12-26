@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 
-import { isUnresolvedFonts, type SaveProgress } from '@shared/save-to-board'
+import { isUnresolvedFonts, lostAssetsText, type SaveProgress } from '@shared/save-to-board'
 import type { ConfigurationDocumentId } from '@shared/configuration-schema'
 import type { DeviceConfiguration } from '@shared/device'
 import { writeEventLog } from '@/lib/event-log'
@@ -58,31 +58,43 @@ function showProgress(progress?: SaveProgress): void {
   })
 }
 
-function showCancelled(): void {
+function sentences(...parts: (string | undefined)[]): string {
+  return parts.filter(Boolean).join(' ')
+}
+
+function showCancelled(lost?: string): void {
   showNotice({
     source: SOURCE,
     kind: 'info',
     title: t('notices.save.cancelled'),
-    detail: t('notices.save.workIsHere')
+    detail: sentences(lost, t('notices.save.workIsHere'))
   })
 }
 
-function showFailure(message: string, documents?: ConfigurationDocumentId[]): void {
+function showFailure(
+  message: string,
+  documents?: ConfigurationDocumentId[],
+  lost?: string
+): void {
   useSaveToBoardStore.setState({ failed: true })
   showNotice({
     source: SOURCE,
     kind: 'error',
     title: t('notices.save.notSaved'),
-    detail: `${saveErrorText(message)} ${t('notices.save.workIsHere')}`,
+    detail: sentences(lost, saveErrorText(message), t('notices.save.workIsHere')),
     actions: [
       { label: t('notices.tryAgain'), run: () => void saveDraftToBoard(documents), primary: true }
     ]
   })
 }
 
-function showSaveFailure(message: string, documents?: ConfigurationDocumentId[]): void {
+function showSaveFailure(
+  message: string,
+  documents?: ConfigurationDocumentId[],
+  lost?: string
+): void {
   if (useConnectionStore.getState().status === 'connected') {
-    showFailure(message, documents)
+    showFailure(message, documents, lost)
     return
   }
   useSaveToBoardStore.setState({ failed: true })
@@ -90,7 +102,7 @@ function showSaveFailure(message: string, documents?: ConfigurationDocumentId[])
     source: SOURCE,
     kind: 'error',
     title: t('notices.save.notSaved'),
-    detail: t('notices.save.boardDisconnected')
+    detail: sentences(t('notices.save.boardDisconnected'), lost)
   })
 }
 
@@ -131,10 +143,12 @@ export async function saveDraftToBoard(
       } else if (result.error.code === 'firmware_behind') {
         useSaveToBoardStore.setState({ firmwareBehind: result.error.message })
         clearNotice(SOURCE)
-      } else if (result.error.code === 'cancelled') {
-        showCancelled()
       } else {
-        showSaveFailure(result.error.message, documents)
+        const { code, message } = result.error
+        const missing = lostAssetsText(result.error)
+        const lost = missing && sentences(missing, t('save.lostAssets.remedy'))
+        if (code === 'cancelled') showCancelled(lost)
+        else showSaveFailure(message, documents, lost)
       }
       return
     }

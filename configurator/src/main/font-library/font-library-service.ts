@@ -1,5 +1,5 @@
 import type { BrowserWindow } from 'electron'
-import { mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, rm, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 
 import { FONT_FAMILY_PATTERN } from '../../shared/font-assets'
@@ -15,11 +15,7 @@ import {
 import { FONT_FILE_CHOICE, chooseFile } from '../assets/choose-file'
 import { BUNDLED_FACES } from './bundled-faces'
 import { BundledFaceFacts } from './font-library-bundled'
-import {
-  adoptLegacyCache,
-  backfillTabularDigits,
-  dropMissingFaces
-} from './font-library-maintenance'
+import { backfillTabularDigits, dropMissingFaces } from './font-library-maintenance'
 import {
   FACE_EXTENSION,
   faceProblem,
@@ -39,6 +35,7 @@ import {
   writeStoredIndex
 } from './font-library-index'
 import { hasTabularDigits, missingCharacters } from './font-metrics'
+import { writeFileAtomic } from '../write-file-atomic'
 import { t } from '@shared/ui-text'
 
 const INDEX_FILE = 'library.json'
@@ -51,12 +48,10 @@ export class FontLibraryService {
   private index: StoredIndex = emptyIndex()
   private unreadable = 0
   private loading: Promise<void> | undefined
+  private indexWrites: Promise<void> = Promise.resolve()
   private readonly bundled = new BundledFaceFacts((id) => this.readFace(id))
 
-  constructor(
-    directory: string,
-    private readonly legacyFontCacheDirectory?: string
-  ) {
+  constructor(directory: string) {
     this.facesDirectory = join(directory, FACES_DIRECTORY)
     this.indexPath = join(directory, INDEX_FILE)
   }
@@ -253,7 +248,7 @@ export class FontLibraryService {
   ): Promise<FontLibraryResult<FontLibraryEntry>> {
     try {
       await mkdir(this.facesDirectory, { recursive: true })
-      await writeFile(join(this.facesDirectory, stored.file), bytes)
+      await writeFileAtomic(join(this.facesDirectory, stored.file), bytes)
       this.index.entries.push(stored)
       sortEntries(this.index)
       await this.writeIndex()
@@ -274,8 +269,12 @@ export class FontLibraryService {
     }
   }
 
-  private async writeIndex(): Promise<void> {
-    await writeStoredIndex(this.indexPath, this.index, this.facesDirectory)
+  private writeIndex(): Promise<void> {
+    const written = this.indexWrites.then(() =>
+      writeStoredIndex(this.indexPath, this.index, this.facesDirectory)
+    )
+    this.indexWrites = written.catch(() => undefined)
+    return written
   }
 
   private async load(): Promise<void> {
@@ -287,11 +286,6 @@ export class FontLibraryService {
     const loaded = await loadStoredIndex(this.indexPath, this.facesDirectory)
     this.index = loaded.index
     this.unreadable += await dropMissingFaces(this.index, this.facesDirectory)
-    await adoptLegacyCache(
-      this.legacyFontCacheDirectory,
-      (id) => this.has(id),
-      (entry, bytes) => this.store(entry, bytes)
-    )
     const backfilled = await backfillTabularDigits(this.index, this.facesDirectory)
     if (loaded.changed || backfilled) {
       await this.writeIndex().catch(() => undefined)

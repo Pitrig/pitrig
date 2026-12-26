@@ -146,11 +146,17 @@ holds a document from a newer Pitrig — and with
 it whether the Controls page (`features/controls/`) wants the plugin's
 `@PT:INPUT` reports and the draft's `inputs`, which `PluginHandover` sends as
 `button`/`position` lines while it holds a board, with `described`, `name`,
-`does` and `turns` lines for the plugin's Buttons tab.
+`does` and `turns` lines for the plugin's Board controls tab, and `profiles` and `profile`
+lines with the choices of an LED profile the board is running. The draft's `own_fields`
+go the same way as `own` lines (`plugin-own.ts`), with the search of the field dialog
+(`features/own-fields/`) as `find`; `shared/own-fields.ts` carries the definitions a
+dashboard reads into files and templates and renumbers them on the way back
+(ADR 0055), and `shared/telemetry-fields.ts` is the catalog with every id a field of the
+author's own can have.
 
 In the renderer the table lives outside React in
 `features/telemetry/live-telemetry.ts`; a snapshot bumps a revision at most once
-per animation frame (and a slower one at 10 Hz for the 334-row catalog table),
+per animation frame (and a slower one at 10 Hz for the 337-row catalog table),
 so nothing re-renders while the bridge is stopped. `PreviewCanvas` reads live
 values per frame and the lamp preview (`features/modules/preview/LedPreview.tsx` over
 `preview-values.ts`) with it, while the catalog table in

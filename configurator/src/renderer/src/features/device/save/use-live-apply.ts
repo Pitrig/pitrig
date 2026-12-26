@@ -43,7 +43,7 @@ export function useLiveApply(enabled: boolean, onState: (state: LiveApplyState) 
   const draft = useDraftStore((state) => state.draft)
   const running = useDraftStore((state) => state.runningConfiguration)
   const inFlight = useRef(false)
-  const queued = useRef<DeviceConfiguration | undefined>(undefined)
+  const sendQueued = useRef<(() => void) | undefined>(undefined)
   const report = useRef(onState)
   useEffect(() => {
     report.current = onState
@@ -54,8 +54,10 @@ export function useLiveApply(enabled: boolean, onState: (state: LiveApplyState) 
     let cancelled = false
     let attempts = 0
 
+    const sendWaiting = (): void => sendQueued.current?.()
+
     const send = async (configuration: DeviceConfiguration): Promise<void> => {
-      queued.current = undefined
+      sendQueued.current = undefined
       const changed = liveDocumentsDiffering(configuration)
       if (changed.length === 0) return
       inFlight.current = true
@@ -65,32 +67,32 @@ export function useLiveApply(enabled: boolean, onState: (state: LiveApplyState) 
         documents: changed
       })
       inFlight.current = false
+      const known = useDraftStore.getState().runningConfiguration
       if (result.ok) recordRunningConfiguration(configuration, result.value.documents)
       else if (!RUNNING_HELD.includes(result.error.code)) recordRunningConfiguration(undefined)
       report.current({
         pending: false,
         error: result.ok || cancelled ? undefined : result.error.message
       })
-      if (cancelled) return
-      if (!result.ok && result.error.code === 'busy' && ++attempts <= BUSY_RETRIES) {
+      if (!cancelled && !result.ok && result.error.code === 'busy' && ++attempts <= BUSY_RETRIES) {
         window.setTimeout(() => {
           if (!cancelled && !inFlight.current) void send(configuration)
         }, BUSY_RETRY_DELAY_MS)
         return
       }
-      const next = queued.current
-      if (next) void send(next)
+      if (useDraftStore.getState().runningConfiguration === known) sendWaiting()
     }
 
     const timer = window.setTimeout(() => {
       if (inFlight.current) {
-        queued.current = draft
+        sendQueued.current = () => void send(draft)
         return
       }
       void send(draft)
     }, APPLY_DELAY_MS)
     return () => {
       cancelled = true
+      sendQueued.current = undefined
       window.clearTimeout(timer)
     }
   }, [draft, enabled, running])

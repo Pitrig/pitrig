@@ -9,19 +9,23 @@
 #include "widget_frame_internal.hpp"
 
 namespace pitrig::dashboard::frame {
-namespace {
+namespace internal {
 
-bool square_fill(const Config& config) {
-  return config.fill_corners == configuration::FillCorners::square && config.border.radius_px != 0;
-}
-
-void apply_background_gradient(const Config& config, lv_obj_t* const object) {
+void paint_background(const Config& config, const std::uint32_t color, lv_obj_t* const object) {
+  if (color == configuration::kTransparentColor) {
+    lv_obj_set_style_bg_opa(object, LV_OPA_TRANSP, LV_PART_MAIN);
+    return;
+  }
+  lv_obj_set_style_bg_color(object, lv_color_hex(color), LV_PART_MAIN);
   if (config.background_grad_color == configuration::kTransparentColor) {
+    if (lv_obj_get_style_bg_grad_dir(object, LV_PART_MAIN) != LV_GRAD_DIR_NONE) {
+      lv_obj_set_style_bg_grad_dir(object, LV_GRAD_DIR_NONE, LV_PART_MAIN);
+    }
+    lv_obj_set_style_bg_opa(object, configuration::color_alpha(color), LV_PART_MAIN);
     return;
   }
   lv_obj_set_style_bg_grad_color(object, lv_color_hex(config.background_grad_color), LV_PART_MAIN);
-  lv_obj_set_style_bg_main_opa(object, configuration::color_alpha(config.background_color),
-                               LV_PART_MAIN);
+  lv_obj_set_style_bg_main_opa(object, configuration::color_alpha(color), LV_PART_MAIN);
   lv_obj_set_style_bg_grad_opa(object, configuration::color_alpha(config.background_grad_color),
                                LV_PART_MAIN);
   lv_obj_set_style_bg_grad_dir(
@@ -29,30 +33,24 @@ void apply_background_gradient(const Config& config, lv_obj_t* const object) {
       config.background_grad_dir == configuration::GradientDirection::horizontal ? LV_GRAD_DIR_HOR
                                                                                  : LV_GRAD_DIR_VER,
       LV_PART_MAIN);
+  lv_obj_set_style_bg_opa(object, LV_OPA_COVER, LV_PART_MAIN);
 }
 
-std::uint8_t background_opa(const Config& config, const bool shown) {
-  if (!shown) {
-    return LV_OPA_TRANSP;
-  }
-  const bool gradient = config.background_grad_color != configuration::kTransparentColor;
-  if (gradient) {
-    return LV_OPA_COVER;
-  }
-  return configuration::color_alpha(config.background_color);
+}
+
+namespace {
+
+bool square_fill(const Config& config) {
+  return config.fill_corners == configuration::FillCorners::square && config.border.radius_px != 0;
 }
 
 void style_container(const Config& config, const Rect& bounds, lv_obj_t* const container) {
-  const bool has_background = config.background_color != configuration::kTransparentColor;
   const bool paints_container = config.background_inset_px == 0;
   lv_obj_set_pos(container, bounds.x, bounds.y);
   lv_obj_set_size(container, bounds.width, bounds.height);
-  if (has_background && paints_container) {
-    lv_obj_set_style_bg_color(container, lv_color_hex(config.background_color), LV_PART_MAIN);
-    apply_background_gradient(config, container);
-  }
-  lv_obj_set_style_bg_opa(container, background_opa(config, has_background && paints_container),
-                          LV_PART_MAIN);
+  internal::paint_background(
+      config, paints_container ? config.background_color : configuration::kTransparentColor,
+      container);
   lv_obj_set_style_border_color(container, lv_color_hex(config.border.color), LV_PART_MAIN);
   lv_obj_set_style_border_width(container, config.border.width_px, LV_PART_MAIN);
   const std::uint32_t border = config.border.width_px == 0 ? configuration::kTransparentColor
@@ -73,17 +71,12 @@ void style_container(const Config& config, const Rect& bounds, lv_obj_t* const c
 void style_background_fill(const Config& config, const Rect& bounds, lv_obj_t* const fill) {
   const std::int32_t inset = config.background_inset_px;
   const std::int32_t edge = config.border.width_px + inset;
-  const bool has_background = config.background_color != configuration::kTransparentColor;
   lv_obj_set_pos(fill, inset - static_cast<std::int32_t>(config.padding.left),
                  inset - static_cast<std::int32_t>(config.padding.top));
   lv_obj_set_size(fill, std::max<std::int32_t>(bounds.width - 2 * edge, 0),
                   std::max<std::int32_t>(bounds.height - 2 * edge, 0));
   lv_obj_set_style_radius(fill, fill_radius(config, inset), LV_PART_MAIN);
-  if (has_background) {
-    lv_obj_set_style_bg_color(fill, lv_color_hex(config.background_color), LV_PART_MAIN);
-    apply_background_gradient(config, fill);
-  }
-  lv_obj_set_style_bg_opa(fill, background_opa(config, has_background), LV_PART_MAIN);
+  internal::paint_background(config, config.background_color, fill);
   lv_obj_set_scrollable(fill, false);
   lv_obj_set_clickable(fill, false);
 }
@@ -104,12 +97,6 @@ std::int32_t fill_radius(const Config& config, const std::int32_t inset) {
     return 0;
   }
   return std::max<std::int32_t>(config.border.radius_px - inset, 0);
-}
-
-bool caption_mask_reads_parent(const Config& config) {
-  const bool paints_own_fill = config.background_color != configuration::kTransparentColor &&
-                               config.background_inset_px == 0;
-  return !paints_own_fill;
 }
 
 bool bind_source(const std::string_view name, const std::uint8_t modifier_count,

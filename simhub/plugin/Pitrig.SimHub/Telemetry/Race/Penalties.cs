@@ -12,23 +12,21 @@ namespace Pitrig.SimHub
         private const string Lmu = TelemetryCatalog.GameLmu;
         private const string Shared = "Session.Penalty";
         private const string AcFlags = "DataCorePlugin.GameRawData.Graphics.Flags";
-        private const string IracingFlags = "DataCorePlugin.GameRawData.Telemetry.SessionFlags";
         private const string LmuCount = "DataCorePlugin.GameRawData.CurrentPlayer.mNumPenalties";
         private const int AcPenaltyFlag = 6;
-        private const int IracingBlackBit = 16;
-        private const int IracingDisqualifyBit = 17;
         private const int BlackFlag = 1;
-        private const int Disqualified = 2;
+        private const int DisqualifiedFlag = 2;
+        private const string DisqualifiedType = "Disqualified";
         private const double RearmMs = 500;
 
         private static readonly Dictionary<int, string> AccTypes = new Dictionary<int, string>
         {
             { 1, "Drive-through" }, { 2, "Stop and go 10 s" }, { 3, "Stop and go 20 s" }, { 4, "Stop and go 30 s" },
-            { 5, "Disqualified" }, { 6, "Best lap removed" }, { 7, "Drive-through" }, { 8, "Stop and go 10 s" },
-            { 9, "Stop and go 20 s" }, { 10, "Stop and go 30 s" }, { 11, "Disqualified" }, { 12, "Best lap removed" },
-            { 13, "Disqualified" }, { 14, "Post-race time" }, { 15, "Disqualified" }, { 16, "Disqualified" },
-            { 17, "Disqualified" }, { 18, "Disqualified" }, { 19, "Drive-through" }, { 20, "Disqualified" },
-            { 21, "Disqualified" }
+            { 5, DisqualifiedType }, { 6, "Best lap removed" }, { 7, "Drive-through" }, { 8, "Stop and go 10 s" },
+            { 9, "Stop and go 20 s" }, { 10, "Stop and go 30 s" }, { 11, DisqualifiedType }, { 12, "Best lap removed" },
+            { 13, DisqualifiedType }, { 14, "Post-race time" }, { 15, DisqualifiedType }, { 16, DisqualifiedType },
+            { 17, DisqualifiedType }, { 18, DisqualifiedType }, { 19, "Drive-through" }, { 20, DisqualifiedType },
+            { 21, DisqualifiedType }
         };
 
         private string game;
@@ -59,10 +57,15 @@ namespace Pitrig.SimHub
                 case Lmu:
                     return string.Format(CultureInfo.InvariantCulture, "{0} to serve", code.Value);
                 case Iracing:
-                    return code == Disqualified ? "Disqualified" : "Black flag";
+                    return code == DisqualifiedFlag ? DisqualifiedType : "Black flag";
                 default:
                     return "Penalty";
             }
+        }
+
+        public bool Disqualified(TelemetryState state)
+        {
+            return Type(state) == DisqualifiedType;
         }
 
         private bool Renewed(int before, int after)
@@ -75,15 +78,15 @@ namespace Pitrig.SimHub
             switch (state.GameName)
             {
                 case Acc:
-                    return Reported(state, (own, name) => Computed.Number(FlagBits.AccGraphic(own, "Penalty")));
+                    return Reported(state, (own, name) => Computed.Number(AccGraphics.Read(own, "Penalty")));
                 case Lmu:
                     return Reported(state, (own, name) => Computed.Number(own.Manager.GetPropertyValue(LmuCount)));
                 case Ac:
                     return Whole(state.Manager.GetPropertyValue(AcFlags)) is int flag ? flag == AcPenaltyFlag ? 1 : 0 : (int?)null;
                 case Iracing:
-                    if (!(Computed.Number(state.Manager.GetPropertyValue(IracingFlags)) is double raw)) return null;
-                    var flags = (long)raw;
-                    return Bit(flags, IracingDisqualifyBit) ? Disqualified : Bit(flags, IracingBlackBit) ? BlackFlag : 0;
+                    if (!(IracingFlags.Read(state) is long flags)) return null;
+                    if (IracingFlags.Has(flags, IracingFlags.Disqualified)) return DisqualifiedFlag;
+                    return IracingFlags.Has(flags, IracingFlags.Black) ? BlackFlag : 0;
                 default:
                     return null;
             }
@@ -99,11 +102,6 @@ namespace Pitrig.SimHub
         private static int? Whole(object value)
         {
             return Computed.Number(value) is double number ? (int)number : (int?)null;
-        }
-
-        private static bool Bit(long flags, int bit)
-        {
-            return ((flags >> bit) & 1) == 1;
         }
     }
 }

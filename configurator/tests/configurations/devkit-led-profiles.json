@@ -1,0 +1,77 @@
+{
+  "format": "pitrig-dashboard-template",
+  "format_version": 1,
+  "name": "Test: ESP32-S3 DevKitC-1 with LED profiles",
+  "description": "Test data for configurator/tests: profiles that show layer groups by game and car, and a button that goes to the next one.",
+  "configuration": {
+    "board": "esp32s3_devkit",
+    "dashboard": {
+      "controls": {
+        "bindings": [{ "button": 1, "action": "leds_brighter" }],
+        "more_bindings": [{ "button": 2, "action": "next_led_profile" }]
+      }
+    },
+    "hardware": [
+      {
+        "type": "rgb_strip",
+        "id": "wheel",
+        "pin": 4,
+        "count": 16,
+        "effects": [
+          {
+            "type": "gauge",
+            "id": "revs",
+            "group": "Race",
+            "source": { "binding": "engine.rpm_percent" },
+            "maximum": 100,
+            "color": "#D50000"
+          },
+          {
+            "type": "animation",
+            "id": "parked",
+            "group": "Idle",
+            "gate": "telemetry_idle",
+            "animation": "rainbow"
+          },
+          {
+            "type": "solid",
+            "id": "yellow",
+            "gate": "conditions",
+            "condition_source": { "binding": "session.flag.yellow" },
+            "conditions": [{ "op": "equal", "value": 1 }],
+            "color": "#FFD600"
+          }
+        ]
+      }
+    ],
+    "led_groups": [
+      { "id": "Race", "hidden_profiles": 2 },
+      { "id": "Idle", "enabled": true, "hidden_profiles": 5 }
+    ],
+    "led_profiles": {
+      "fallback": 3,
+      "profiles": [
+        { "name": "Race" },
+        { "name": "Night" },
+        { "name": "Everything else" }
+      ],
+      "choices": [
+        { "game": "LMU", "profile": 1 },
+        { "game": "LMU", "car": "Porsche 963 #6:LM", "car_name": "Porsche 963", "profile": 2 },
+        { "game": "IRacing", "profile": 1 }
+      ]
+    },
+    "inputs": {
+      "buttons": [
+        {
+          "name": "Brighter",
+          "sources": [{ "id": "KeyboardReaderPlugin.F1" }]
+        },
+        {
+          "name": "Profile",
+          "sources": [{ "id": "KeyboardReaderPlugin.F2" }]
+        }
+      ]
+    }
+  }
+}

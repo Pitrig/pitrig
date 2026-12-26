@@ -128,6 +128,7 @@ function findDashboardControlsError(
   const label = t('validation.controls.theDashboardSControls')
   const listError =
     badList(controls.bindings, MAXIMUM_CONTROL_BINDINGS, label, 'actions') ??
+    badList(controls.more_bindings, MAXIMUM_CONTROL_BINDINGS, label, 'actions') ??
     badList(controls.rules, MAXIMUM_CONTROL_RULES, label, 'rules')
   if (listError) return listError
   const rangeError = findBoundError(controls, CONTROL_RANGES, label)

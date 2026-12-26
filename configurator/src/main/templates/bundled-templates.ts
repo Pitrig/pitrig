@@ -5,12 +5,12 @@ import endurance from './bundled/endurance.pitrigdash?asset'
 import endurance4 from './bundled/endurance-4.pitrigdash?asset'
 import endurance4Clean from './bundled/endurance-4-clean.pitrigdash?asset'
 import gfRallyMode from './bundled/gf-rally-mode.pitrigdash?asset'
-import lilygoLap from './bundled/lilygo-lap.json'
+import lilygoLap from './bundled/lilygo-lap.pitrigdash?asset'
 import race from './bundled/race.pitrigdash?asset'
 import rally from './bundled/rally.pitrigdash?asset'
 import rally4 from './bundled/rally-4.pitrigdash?asset'
 import retroCluster from './bundled/retro-cluster.json'
-import roundDial480 from './bundled/round-dial-480.json'
+import roundDial480 from './bundled/round-dial-480.pitrigdash?asset'
 
 interface BundledVariant {
   family: string
@@ -26,8 +26,8 @@ interface BundledEntry {
 export type BundledTemplateSource = BundledEntry & ({ source: unknown } | { file: string })
 
 export const BUNDLED_TEMPLATE_SOURCES: readonly BundledTemplateSource[] = [
-  { id: `${BUNDLED_TEMPLATE_PREFIX}lilygo-lap`, source: lilygoLap },
-  { id: `${BUNDLED_TEMPLATE_PREFIX}round-dial-480`, source: roundDial480 },
+  { id: `${BUNDLED_TEMPLATE_PREFIX}lilygo-lap`, file: lilygoLap },
+  { id: `${BUNDLED_TEMPLATE_PREFIX}round-dial-480`, file: roundDial480 },
   { id: `${BUNDLED_TEMPLATE_PREFIX}retro-cluster`, source: retroCluster },
   {
     id: `${BUNDLED_TEMPLATE_PREFIX}endurance`,

@@ -10,6 +10,7 @@ from .labels import validate_labels
 from .constants import UNSIGNED_UNAVAILABLE, VALID_RATES, WHEEL_LABELS
 from .errors import fail
 from .game_sources import validate_games_table
+from .mapping_keys import validate_mapping_keys
 from .validate import (
     report_key_mismatch,
     validate_field,
@@ -21,6 +22,7 @@ from .validate import (
 )
 from .titles import validate_titles
 from .derived import validate_derived
+from .own_fields import validate_own_fields
 from .released import validate_released_identifiers
 
 
@@ -28,6 +30,7 @@ def load_catalog() -> tuple[dict[str, Any], list[dict[str, str]]]:
     document, sent = read_catalog(SOURCE)
     v1_document, _ = read_catalog(V1_SOURCE)
     validate_released_identifiers(document["_all"], v1_document["_all"])
+    validate_own_fields(document, v1_document)
     validate_labels(document)
     validate_titles(document["_all"])
     document["_v1"] = v1_document
@@ -93,6 +96,7 @@ def load_simhub_mappings(
     document: dict[str, Any], fields: list[dict[str, str]], source: Path = SIMHUB_MAPPINGS_SOURCE
 ) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
     mappings = json.loads(source.read_text(encoding="utf-8"))
+    validate_mapping_keys(mappings)
     scalar_names = {field["name"] for field in document["fields"] if "derived" not in field}
     family_names = {family["name"] for family in document["wheel_families"]}
     if set(mappings["fields"]) != scalar_names:

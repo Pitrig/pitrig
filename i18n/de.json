@@ -200,7 +200,7 @@
         "board_mismatch": "Diese Konfiguration wurde für ein anderes Board erstellt als das verbundene Gerät.",
         "invalid_hardware": "Der Hardware-Abschnitt ist fehlerhaft, deklariert mehr Peripheriegeräte, als das Board ansteuert, oder nennt ein Peripheriegerät, für das diese Firmware keinen Treiber hat.",
         "invalid_led_pin": "Ein LED-Ausgang nennt einen Pin, den dieses Board nicht bietet, oder zwei Ausgänge sind an denselben Pin angeschlossen.",
-        "invalid_led_sprite": "Geometrie, Palette und Pixel eines LED-Sprites passen nicht zusammen, oder ein Effekt zeichnet ein Sprite, das der Ausgang nicht enthält.",
+        "invalid_led_sprite": "Größe, Palette und Pixel eines LED-Motivs passen nicht zusammen, oder eine Ebene zeichnet ein Motiv, das der Ausgang nicht enthält.",
         "invalid_transport": "Dieses Board unterstützt den gewählten Telemetrie-Transport nicht.",
         "invalid_uart": "Die UART-Pins oder die Baudrate sind für dieses Board ungültig.",
         "invalid_module": "Ein LED-Segment oder Effekt liegt außerhalb des zulässigen Bereichs, nennt ein Segment, das seine Kette nicht hat, oder enthält eine Eigenschaft, die seine Art nicht kennt.",
@@ -728,7 +728,7 @@
         "watch": "Der Telemetriewert, den die Regel beobachtet.",
         "homeScreen": "Der Bildschirm, den die Aktion „Startbildschirm“ und die automatische Rückkehr zeigen.",
         "homeAfter": "Wie lange kein Bildschirmwechsel erfolgen darf, bis das Dashboard zum Startbildschirm zurückkehrt. Bei 0 geschieht das nie.",
-        "trigger": "Was den Bildschirm nach vorn holt. „Ein Wert erfüllt die Bedingung“: solange der Vergleich unten zutrifft. „Telemetrie bleibt aus“: solange 2 Sekunden lang keine Telemetrie ankommt oder seit dem Start des Boards keine kam, etwa wenn das Spiel oder SimHub geschlossen oder der PC getrennt ist."
+        "trigger": "Was den Bildschirm nach vorn holt. „Ein Wert erfüllt die Bedingung“: solange der Vergleich unten zutrifft. „Telemetrie bleibt aus“: solange 2 Sekunden lang keine Telemetrie ankommt oder seit dem Start des Boards keine kam, etwa wenn SimHub geschlossen oder der PC getrennt ist. Solange SimHub offen ist, sendet es weiter; ein Bildschirm für die Zeit ohne Spiel braucht daher „Ein Wert erfüllt die Bedingung“ mit dem Feld „Spiel läuft“ gleich 0."
       },
       "sharedLayer": {
         "name": "Name der Ebene im Editor. Eine Ebene und ein Bildschirm haben nie denselben Namen.",
@@ -770,6 +770,16 @@
       "onThisDashboard": "In diesem Dashboard",
       "colorsAlreadyOnTheDashboard": "Farben, die das Dashboard bereits nutzt",
       "labelPicker": "Auswahl für {label}"
+    },
+    "conditionOperators": {
+      "above": "über",
+      "atOrAbove": "mindestens",
+      "below": "unter",
+      "atOrBelow": "höchstens",
+      "equal": "gleich",
+      "notEqual": "ungleich",
+      "bitSet": "Bit gesetzt",
+      "unavailable": "kein Wert"
     },
     "conditionsEditor": {
       "conditions": "Bedingungen",
@@ -1170,7 +1180,8 @@
         "chip": "Zu welcher Chipfamilie die Leuchten gehören. „ws2812b“ deckt auch WS2812, WS2813 und WS2815 ab, denn diese lesen dieselben drei Bytes und unterscheiden sich nur bei Stromversorgung und Redundanz. „sk6812_rgbw“ hat in jedem Gehäuse eine vierte, weiße Leuchte, daher wird ein neutraler Farbanteil auf sie verlagert, und die Kette braucht ein Drittel länger, bis alle Daten ausgegeben sind.",
         "brightness": "Skaliert jede Farbe dieses Ausgangs auf dem Weg zur Leitung, noch vor der Strombegrenzung. Das ist die einzige Helligkeitseinstellung des Geräts – Ebenen haben keine eigene.",
         "gamma": "Korrigiert die wahrgenommene Helligkeit der Leuchten. Ohne diese Korrektur besteht das untere Ende des Helligkeitsbereichs aus einer Handvoll sichtbar getrennter Stufen statt aus einem sanften Übergang.",
-        "current": "Obergrenze für den Strom, den dieser Ausgang ziehen darf. Überschreitet die Schätzung diesen Wert, wird der ganze Frame heruntergeregelt, sodass alles gleichmäßig dunkler wird, statt dass die Versorgung einbricht und die Farben verfälscht werden. Eine Leuchte zieht bei vollem Weiß etwa 60 mA, daher übersteigt schon ein einzelnes Panel mit 8 × 8 Leuchten, was ein USB-Port liefern kann. Lassen Sie den Wert nur auf 0, wenn Sie Ihre Stromversorgung kennen."
+        "current": "Obergrenze für den Strom, den dieser Ausgang ziehen darf. Überschreitet die Schätzung diesen Wert, wird der ganze Frame heruntergeregelt, sodass alles gleichmäßig dunkler wird, statt dass die Versorgung einbricht und die Farben verfälscht werden. Eine Leuchte zieht bei vollem Weiß etwa 60 mA, daher übersteigt schon ein einzelnes Panel mit 8 × 8 Leuchten, was ein USB-Port liefern kann. Lassen Sie den Wert nur auf 0, wenn Sie Ihre Stromversorgung kennen.",
+        "colourOrder": "In welcher Reihenfolge die Leuchten Rot, Grün und Blau lesen. Die meisten Streifen und Panels erwarten GRB. Beginnt „Alle Leuchten testen“ mit Grün oder Blau statt mit Rot, probieren Sie eine andere Reihenfolge."
       },
       "device": {
         "count": "Anzahl der Leuchten in diesem LED-Streifen. Ist unten eine Anordnung beschrieben, ist es die Summe ihrer Abschnitte.",
@@ -1183,29 +1194,37 @@
         "name": "Der Name, unter dem Ebenen dieses Motiv ansprechen. Eine Umbenennung wird in jede Ebene übernommen, die es zeichnet. Zwei Motive auf einem Panel dürfen nicht denselben Namen haben.",
         "size": "Spalten und Zeilen des Motivs selbst, die nicht zum Panel passen müssen: Ein kleineres Motiv erscheint mittig in dem Bereich, in dem die Ebene zeichnet. Je größer es ist, desto weniger Frames passen hinein, denn jedes Motiv hat ein eigenes Budget von 1024 Ziffern.",
         "palette": "Farben, aus denen dieses Motiv gezeichnet wird. Ein Motiv legt höchstens sechzehn Farben fest, eine pro Ziffer; hier lassen sich fünfzehn hinzufügen, weil die letzte Ziffer für „Transparent“ frei bleibt. Wählen Sie eine zum Malen oder „Transparent“, um ein Pixel unbemalt zu lassen, damit die Ebenen darunter sichtbar bleiben – das ist keine Farbe, sondern eine Ziffer hinter dem Ende der Palette. Eintrag 1 steht per Konvention, nicht per Regel, für die dunkle Leuchte: Er malt Schwarz über alles, was darunter liegt.",
-        "stripSize": "Wie viele Leuchten ein Frame dieser Animation umfasst. Eine Ebene spielt sie ab ihrer ersten abgedeckten Leuchte in ihrer eigenen Richtung ab, sodass dieselbe Zeichnung für beide Enden eines Lenkrads taugt. Je länger die Reihe, desto weniger Frames passen hinein, denn jedes Motiv hat ein eigenes Budget von 1024 Ziffern.",
-        "frames": "Frames der Animation, die eine Ebene mit eingeschaltetem „Frames abspielen“ der Reihe nach abspielt. Wie viele passen, hängt von der Größe ab: sechzehn bei 8 × 8, vier bei 16 × 16. Duplizieren Sie einen Frame, um daraus den nächsten zu zeichnen.",
-        "mirror": "Spielt dieses Motiv beim Zeichnen allein auf dem verbundenen Board ab, so wie die Vorschau einer Ebene. Erfordert ein verbundenes Board, das dem Entwurf folgt; wird dies ausgeschaltet, zeigt das Panel wieder die gesamte Konfiguration."
+        "stripSize": "Wie viele Leuchten ein Frame dieses Motivs umfasst. Eine Ebene spielt es ab ihrer ersten abgedeckten Leuchte in ihrer eigenen Richtung ab, sodass dieselbe Zeichnung für beide Enden eines Lenkrads taugt. Je länger die Reihe, desto weniger Frames passen hinein, denn jedes Motiv hat ein eigenes Budget von 1024 Ziffern.",
+        "frames": "Frames des Motivs, die eine Ebene mit eingeschaltetem „Frames abspielen“ der Reihe nach abspielt. Wie viele passen, hängt von der Größe ab: sechzehn bei 8 × 8, vier bei 16 × 16. Duplizieren Sie einen Frame, um daraus den nächsten zu zeichnen.",
+        "mirror": "Spielt dieses Motiv beim Zeichnen allein auf dem verbundenen Board ab, so wie die Vorschau einer Ebene. Erfordert ein verbundenes Board, das dem Entwurf folgt; wird dies ausgeschaltet, zeigt das Panel wieder die gesamte Konfiguration.",
+        "frameTime": "Wie lange dieser Frame stehen bleibt, wenn eine Ebene das Motiv abspielt. Bei 0 gilt die „Frame-Dauer“ der Ebene."
       },
       "effect": {
         "stack": "Alle Ebenen, deren Einschaltbedingung erfüllt ist, zeichnen gleichzeitig. Decken zwei dieselbe Leuchte ab, gewinnt die zuletzt aufgeleuchtete – so erscheint eine Flagge über den Shift-Lights, egal in welcher Reihenfolge die beiden aufgeführt sind –, und gleichzeitig aufgeleuchtete Ebenen behalten die Reihenfolge, die sie hier haben. Bei den Stilregeln eines Widgets ist es umgekehrt, dort gewinnt der erste Treffer: Ein Widget ermittelt ein einziges Aussehen, ein Ausgang setzt dagegen ein Gesamtbild aus vielen gleichzeitig zutreffenden Zuständen zusammen.",
-        "type": "Was diese Ebene zeichnet. „steps“ ist das typische Shift-Light-Muster: Schwellenwerte, verteilt auf die abgedeckten Leuchten. „gauge“ füllt proportional zum Wert. „gradient“ verteilt eine Farbskala über die Leuchten. „animation“ läuft in einem eigenen Zeittakt. „sprite“ spielt ein Motiv ab, ein Raster auf einer Matrix oder eine Reihe von Leuchten auf einem LED-Streifen, und „text“ zeichnet auf einer Matrix.",
+        "type": "Was diese Ebene zeichnet. „Einfarbig“ (solid) leuchtet in einer Farbe. „Verlauf“ (gradient) verteilt eine Farbskala über die Leuchten. „Stufen“ (steps) ist das typische Shift-Light-Muster: Schwellenwerte, verteilt auf die Leuchten. „Füllanzeige“ (gauge) füllt proportional zum Wert. „Eingebaute Bewegung“ (animation) macht das Board selbst, Leuchte für Leuchte, etwa einen Regenbogen oder einen Kometen. „Motiv“ (sprite) zeigt ein Motiv aus dem Tab „Motive“: einen Frame oder mehrere nacheinander. „Text“ (text) schreibt auf einer Matrix. In Klammern steht das Wort aus dem Moduldokument.",
         "panel": "Auf welchen Pixeln des Panels diese Ebene zeichnet. Klicken Sie auf ein Pixel, um es aus- oder einzuschalten, oder ziehen Sie über mehrere; „Alle“ und „Umkehren“ wirken auf das ganze Raster auf einmal. Standardmäßig sind alle Pixel gewählt, und das kostet im Dokument nichts. Die Ebene arbeitet im kleinsten Rahmen um Ihre Auswahl, sodass Text und Motive weiterhin mittig auf der gewählten Form sitzen statt auf dem Panel.",
         "sprite": "Welches Motiv des Geräts diese Ebene zeichnet. Motive entstehen auf dem Tab „Motive“, und ein Profil bringt seine eigenen mit – die Flaggen haben ihre Grafiken dabei; eine Ebene, deren Motiv das Panel nicht enthält, führt zu einem Fehler beim Zusammensetzen statt zu einem leeren Panel.",
         "loop": "Durchläuft die Frames des Motivs im eigenen Takt dieser Ebene, jeweils einen für die unter „Frame-Dauer“ eingestellte Zeit – so bewegt sich eine Grafik, ohne dass Telemetrie sie antreibt. Ausgeschaltet hält die Ebene den einen unten angegebenen Frame.",
         "blend": "Blendet jeden Frame während der „Frame-Dauer“ in den nächsten über, sodass ein Motiv, das pro Frame um eine Leuchte wandert, gleitet statt zu springen. Für Bild-für-Bild-Animationen, die hart wechseln sollen, ausschalten.",
-        "gate": "Wann diese Ebene überhaupt zeichnet. „always“ zeichnet in jedem Frame; „conditions“ zeichnet, solange eine Regel über ihren eigenen beobachteten Wert zutrifft; „telemetry_idle“ zeichnet erst nach zwei Sekunden ohne Daten – genau das brauchen eine Leerlauf-Animation und eine Warnung bei Verbindungsverlust.",
+        "gate": "Wann diese Ebene überhaupt zeichnet. „always“ zeichnet in jedem Frame; „conditions“ zeichnet, solange ihre Regeln zutreffen, oder eine Zeit lang nach einer Wertänderung; „telemetry_idle“ zeichnet erst nach zwei Sekunden ohne Daten, etwa nach dem Schließen von SimHub – genau das braucht eine Warnung bei Verbindungsverlust. Solange SimHub offen ist, sendet es weiter; eine Ebene für die Zeit ohne Spiel braucht daher „conditions“ mit dem Feld „Spiel läuft“.",
         "hold": "Lässt die Ebene noch so lange weiterzeichnen, nachdem ihre Einschaltbedingung nicht mehr erfüllt ist, sodass auch ein kurzes Ereignis wie ein Eingriff der Traktionskontrolle sichtbar aufblitzt.",
-        "background": "Füllt die Leuchten dieser Ebene, bevor sie zeichnet, und hält sie gefüllt, während sie blinkt, sodass die Ebenen darunter nie durchscheinen. Schwarz verdeckt sie; eine andere Farbe wird zum Untergrund, auf dem die Ebene zeichnet. Bei „Aus“ scheinen die Ebenen darunter überall dort durch, wo diese Ebene nichts zeichnet – in den Blinkpausen, zwischen den Punkten einer Animation, auf den noch nicht leuchtenden Stufen.",
+        "background": "Füllt die Leuchten dieser Ebene, bevor sie zeichnet, und hält sie gefüllt, während sie blinkt, sodass die Ebenen darunter nie durchscheinen. Schwarz verdeckt sie; eine andere Farbe wird zum Untergrund, auf dem die Ebene zeichnet. Bei „Aus“ scheinen die Ebenen darunter überall dort durch, wo diese Ebene nichts zeichnet – in den Blinkpausen, zwischen den Leuchten einer eingebauten Bewegung, auf den noch nicht leuchtenden Stufen.",
         "ruleTiming": "„Blinken“ ist die Periode, mit der die ganze Ebene blinkt, solange diese Regel zutrifft – so kann ein Wertebereich blinken, ohne dass eine zweite Ebene darüberliegt; das ersetzt das eigene Blinken der Ebene. „Halten“ hält die Regel so lange aktiv, nachdem sie nicht mehr zutrifft, sodass auch ein kurzer Auslöser einen sichtbaren Farbblitz hinterlässt.",
         "colors": "Farben, die diese Ebene annimmt, solange der beobachtete Wert passt; die erste passende Regel gewinnt – etwa ein Gang, der mit steigender Drehzahl erst bernsteinfarben und dann rot wird. Sie beschreiben, statt auszuwählen: Die Einschaltbedingung bestimmt, ob die Ebene überhaupt zeichnet, diese Regeln bestimmen die Farbe. Bei einem Motiv färbt die Farbe jedes leuchtende Pixel um, sodass eine Zeichnung für jeden Zustand reicht – schwarz gezeichnete Pixel bleiben schwarz.",
         "blink": "Volle Blinkperiode dessen, was diese Ebene zeichnet. Bei 0 leuchtet sie dauerhaft. In den Blinkpausen scheinen die Ebenen darunter durch, sofern „Deckend“ nicht angehakt ist.",
         "lamps": "Welche Leuchten diese Ebene abdeckt, ab 1 nach der Verdrahtung nummeriert. Trennen Sie Abschnitte mit Kommas; ein absteigend geschriebener Abschnitt wie 30-27 läuft rückwärts, und eine Füllung folgt der Reihenfolge, in der Sie die Abschnitte schreiben. Klicken Sie in der Vorschau auf Leuchten, um sie hinzuzufügen oder zu entfernen, oder ziehen Sie über einen Abschnitt.",
         "spread": "„Als eine Linie“ reiht die Abschnitte aneinander, sodass eine Füllung von einem in den nächsten läuft. „Jeder Abschnitt für sich“ zeichnet den ganzen Effekt gleichzeitig auf jedem Abschnitt, sodass die Flaggen an beiden Enden eines Lenkrads gemeinsam blinken.",
         "hysteresis": "Ist die Einschaltbedingung erfüllt, muss der beobachtete Wert um so viel hinter den Schwellenwert einer Regel zurückfallen, bevor die Ebene wieder ausgeht, sodass eine Drehzahl, die um einen Schaltpunkt pendelt, sie nicht in jedem Frame ein- und ausschalten kann. Bei 0 geht sie sofort aus.",
-        "span": "Wie viele Leuchten die Bewegung umfasst: der Schweif bei „comet“, die Lücke zwischen den eingeschalteten Leuchten bei „theater“, der Block bei „bounce“, die Funken eines Durchgangs bei „sparkle“.",
+        "span": "Wie viele Leuchten die Bewegung umfasst: der Schweif bei „Komet“, der Abstand von einer eingeschalteten Leuchte zur nächsten bei „Lauflichter“, die Länge des Blocks bei „Block hin und her“, die Funken eines Durchgangs bei „Funkeln“.",
         "scaled": "Bildet den verknüpften Wert über Minimum und Maximum auf die Frames des Motivs ab – der erste Frame beim Minimum, der letzte beim Maximum –, sodass ein als Abfolge gezeichnetes Motiv der Drehzahl folgt. Ausgeschaltet ist der Wert selbst die Frame-Nummer.",
-        "shape": "In welcher Richtung die Ebene ihre Leuchten füllt. Bei „vorwärts“ beginnt die Füllung bei der ersten Leuchte, bei „rückwärts“ bei der letzten. Bei „von der Mitte nach außen“ füllt die Ebene von der Mitte aus gleichzeitig in beide Richtungen – genau das braucht ein zentrierter Drehzahlbalken; bei „von den Enden nach innen“ ist es umgekehrt, und die Füllung schließt sich zur Mitte hin."
+        "shape": "In welcher Richtung die Ebene ihre Leuchten füllt. Bei „vorwärts“ beginnt die Füllung bei der ersten Leuchte, bei „rückwärts“ bei der letzten. Bei „von der Mitte nach außen“ füllt die Ebene von der Mitte aus gleichzeitig in beide Richtungen – genau das braucht ein zentrierter Drehzahlbalken; bei „von den Enden nach innen“ ist es umgekehrt, und die Füllung schließt sich zur Mitte hin.",
+        "showTime": "Wie lange die Ebene nach der Änderung an bleibt. Eine weitere Änderung in dieser Zeit startet die Dauer neu.",
+        "fade": "Wie lange die Ebene zum Ein- und Ausblenden braucht. Bei 0 schaltet sie sofort um.",
+        "partialLamp": "Die Leuchte an der Spitze der Leiste leuchtet so stark, wie der Wert in sie hineinreicht, sodass die Leiste gleichmäßig wächst. Ausgeschaltet ist jede Leuchte entweder an oder aus.",
+        "text": "Was die Ebene schreibt. Ist eine Quelle verknüpft, wird dies zum Präfix, und die Quelle liefert den Rest.",
+        "face": "Die Ziffernschnitte enthalten nur die Ziffern, N und R. Die Buchstabenschnitte enthalten auch lateinische Großbuchstaben und Satzzeichen: Kleinbuchstaben werden groß gezeichnet, Akzente entfallen. Andere Zeichen bleiben dunkel.",
+        "group": "Die Ebenen einer Gruppe teilen sich einen Schalter und einen Satz Regeln. Eine Ebene zeichnet nur, solange ihre eigene Einschaltbedingung und ihre Gruppe es erlauben.",
+        "motion": "Eine Bewegung, die das Board selbst macht, Leuchte für Leuchte, auf einer Reihe beliebiger Länge. Auf einer Matrix läuft sie Zeile für Zeile, daher ist eine Flagge, ein Pfeil oder ein Zeichen als Motiv besser. Im Moduldokument heißen die Bewegungen in der Reihenfolge dieser Liste: rainbow, scan, pulse, wipe, chase, comet, theater, sparkle, strobe, bounce."
       }
     },
     "effectEditor": {
@@ -1220,13 +1239,13 @@
       "span": "Länge",
       "whichFrameToHoldStill": "Welcher Frame stehen bleibt. Ist Telemetrie verknüpft, wählt stattdessen der Wert ihn aus.",
       "text": "Text",
-      "drawnAsAuthoredWithA": "Wird im eingebauten Schnitt gezeichnet, der nur die Ziffern, N und R enthält – andere Zeichen bleiben dunkel. Ist eine Quelle verknüpft, wird dies zum Präfix, und die Quelle liefert den Rest.",
       "face": "Schnitt",
       "scrollStep": "Scroll-Schritt",
       "howLongOneColumnOf": "Wie lange eine Spalte eines scrollenden Texts stehen bleibt. Text, der auf das Panel passt, wird zentriert und scrollt nicht.",
       "motion": "Bewegung",
       "pass": "Durchgang",
-      "direction": "Richtung"
+      "direction": "Richtung",
+      "partialLamp": "Letzte Leuchte teilweise an"
     },
     "effectList": {
       "layers": "Ebenen",
@@ -1257,7 +1276,23 @@
     },
     "layerGroups": {
       "whenTelemetryStops": "Wenn die Telemetrie ausbleibt",
-      "alwaysOn": "Immer an"
+      "alwaysOn": "Immer an",
+      "group": "Gruppe",
+      "none": "Keine Gruppe",
+      "new": "Neue Gruppe",
+      "on": "Eingeschaltet",
+      "switchNamed": "Schaltet die Gruppe {name} ein oder aus",
+      "moveUp": "Gruppe {name} nach oben verschieben",
+      "moveDown": "Gruppe {name} nach unten verschieben",
+      "ungroup": "Gruppe auflösen",
+      "ungroupNote": "Die Ebenen bleiben. Die Gruppe und ihre Regeln verschwinden.",
+      "noRules": "Noch keine Regeln: Die Ebenen der Gruppe zeichnen immer, wenn sie eingeschaltet ist.",
+      "ruleCount": {
+        "$plural": {
+          "one": "{count} Regel",
+          "other": "{count} Regeln"
+        }
+      }
     },
     "layerWarnings": {
       "coversNoLamps": "Deckt keine Leuchten ab: Die erste Leuchte der Ebene liegt hinter dem Ende des LED-Streifens.",
@@ -1280,7 +1315,7 @@
       "simHubIsSendingTelemetry": "SimHub sendet Telemetrie, aber die Vorschau folgt stattdessen diesen Werten.",
       "noTelemetryFromSimHub": "Keine Telemetrie von SimHub, daher steuern diese Werte die Vorschau.",
       "simHubSendsNoValues": "SimHub sendet erst Werte, wenn ein Spiel oder ein Replay läuft, daher steuern diese Werte die Vorschau.",
-      "simHubSendsNoValuesDark": "SimHub sendet erst Werte, wenn ein Spiel oder ein Replay läuft, daher bleiben die Leuchten dunkel.",
+      "simHubSendsNoValuesDark": "SimHub sendet erst Werte, wenn ein Spiel oder ein Replay läuft, daher bleiben Ebenen, die ein Spiel brauchen, dunkel.",
       "startAGameOrA": "Starten Sie in SimHub ein Spiel oder ein Replay, um es hier zu verfolgen",
       "reset": "Zurücksetzen",
       "resetEveryValue": "Setzt jeden Wert auf seinen Anfangswert zurück",
@@ -1299,8 +1334,6 @@
       "everyLampAsTheBoard": "Jede Leuchte ist nummeriert, so platziert, wie sie montiert ist, und leuchtet so, wie das Board sie ansteuert: von SimHub, solange es Telemetrie sendet, sonst vom Simulator unten. Die Wiedergabe-Schaltfläche einer Ebene zeigt diese allein.",
       "clickOrDragLamps": "Leuchten klicken oder ziehen. Esc beendet.",
       "clickALampToPick": "Ein Klick zeigt die Ebene der Leuchte.",
-      "newLayerLamps": "Leuchten der neuen Ebene wählen.",
-      "clickLampsForTheNewLayer": "Klicken Sie auf Leuchten, um festzulegen, wo die neue Ebene liegt, oder ziehen Sie über einen Abschnitt; der erste Klick beginnt von vorn. Alt-Klick wählt die oberste Ebene an dieser Stelle.",
       "clickOrDragPixels": "Pixel klicken oder ziehen. Esc beendet.",
       "lampNumberNoLayer": "Leuchte {number}: Keine Ebene deckt sie ab.",
       "lampNumberLayers": "Leuchte {number}: {names}. Keine davon leuchtet gerade.",
@@ -1319,12 +1352,10 @@
       "wiring": "Verdrahtung",
       "thePinTheShapeAnd": "Pin, Form und Grenzwerte dieses Geräts.",
       "whatItShows": "Was es zeigt",
-      "layersComposedOntoThisDevice": "Ebenen, die auf diesem Gerät zusammengesetzt werden, oder ein Profil, das eine fertige Ebene hinzufügt.",
+      "layersComposedOntoThisDevice": "Ebenen, die auf diesem Gerät zusammengesetzt werden: eigene und fertige.",
       "pickALayerToEdit": "Wählen Sie eine Ebene, um zu bearbeiten, was sie zeichnet.",
       "pictures": "Motive",
       "artworkThisPanelDrawsDrawn": "Grafiken, die dieses Panel zeichnet – hier gezeichnet und im Moduldokument mitgeführt.",
-      "animations": "Animationen",
-      "animationsThisStripPlays": "Animationen, die dieser LED-Streifen abspielt – hier Leuchte für Leuchte und Frame für Frame gezeichnet und im Moduldokument mitgeführt. Eine Ebene vom Typ „sprite“ spielt eine davon auf den Leuchten ab, die sie abdeckt.",
       "pickAPictureToDraw": "Wählen Sie ein Motiv zum Zeichnen oder erstellen Sie ein neues.",
       "lEDs": "LEDs",
       "matrix": "Matrix",
@@ -1340,7 +1371,8 @@
       "eachStripOwnsOneData": "Jeder LED-Streifen belegt einen Daten-Pin und einen Sendekanal; ein Board steuert ein Gerät pro LED-Pin, den es bereitstellt.",
       "eachMatrixOwnsOneData": "Jede Matrix belegt einen Daten-Pin und einen Sendekanal; ein Board steuert ein Gerät pro LED-Pin, den es bereitstellt.",
       "nothingIsWiredYetAddStrip": "Noch ist nichts verdrahtet. Fügen Sie einen LED-Streifen hinzu, um seinen Pin und seine Anzeige zu beschreiben.",
-      "nothingIsWiredYetAddMatrix": "Noch ist nichts verdrahtet. Fügen Sie eine Matrix hinzu, um ihren Pin und ihre Anzeige zu beschreiben."
+      "nothingIsWiredYetAddMatrix": "Noch ist nichts verdrahtet. Fügen Sie eine Matrix hinzu, um ihren Pin und ihre Anzeige zu beschreiben.",
+      "picturesThisStripPlays": "Motive, die dieser LED-Streifen zeigt: eine Reihe von Leuchten, hier Leuchte für Leuchte gezeichnet; mehrere Frames nacheinander ergeben Bewegung. Sie werden im Moduldokument mitgeführt. Eine Ebene vom Typ „Motiv“ zeigt eines davon auf den Leuchten, die sie abdeckt."
     },
     "noConfiguration": {
       "peripheralsLiveInTheSame": "Peripheriegeräte liegen im selben Entwurf wie das Dashboard, daher muss dafür kein Board angeschlossen sein.",
@@ -1367,7 +1399,8 @@
       "lampsSummedOverTheRuns": "{lamps}, summiert über die Abschnitte der Anordnung unten.",
       "theCapHoldsItTo": " Die Strombegrenzung hält den Strom auf {current_limit_ma} mA.",
       "currentEstimate": "Leuchten: {lamps}. Bei vollem Weiß und dieser Helligkeit könnten sie etwa {peak} mA ziehen.",
-      "pinPinLampsLamps": "Pin {pin} · Leuchten: {lamps}"
+      "pinPinLampsLamps": "Pin {pin} · Leuchten: {lamps}",
+      "colourOrder": "Farbreihenfolge"
     },
     "lampsField": {
       "lamps": "Leuchten",
@@ -1378,7 +1411,8 @@
       "addsTheMirrorImage": "Fügt dieselben Leuchten auf der anderen Seite des Streifens hinzu, in Gegenrichtung laufend",
       "spread": "Verteilung",
       "asOneLine": "Als eine Linie",
-      "eachPartOnItsOwn": "Jeder Abschnitt für sich"
+      "eachPartOnItsOwn": "Jeder Abschnitt für sich",
+      "runNumberRange": "Abschnitt {number} · {from}–{to}"
     },
     "panelArea": {
       "showsOn": "Fläche",
@@ -1389,16 +1423,6 @@
       "everyPixelIsChosenSo": "Alle Pixel sind gewählt, daher bliebe der Ebene nach dem Umkehren nichts zum Zeichnen",
       "choosesThePixelsThisLayer": "Wählt die Pixel, auf denen diese Ebene nicht erscheint",
       "aLayerKeepsAtLeast": "Eine Ebene behält mindestens ein Pixel"
-    },
-    "profilePicker": {
-      "addLayer": "Ebene hinzufügen…",
-      "closeTheLayerPicker": "Ebenenauswahl schließen",
-      "customLayer": "Eigene Ebene",
-      "aBlankLayerWithEvery": "Eine leere Ebene, alle Einstellungen frei zugänglich.",
-      "theCoveredLampsGlowIn": "Klicken Sie in der Vorschau oben auf Leuchten, um festzulegen, wo die neue Ebene liegt, oder ziehen Sie über einen Abschnitt; der erste Klick beginnt von vorn. Als Text legen mehrere Abschnitte wie 3-6, 27-30 sie gleichzeitig auf jeden davon.",
-      "addToThisDevice": "Zu diesem Gerät hinzufügen",
-      "whatShouldTheNewLayer": "Was soll die neue Ebene tun?",
-      "runNumberRange": "Abschnitt {number} · {from}–{to}"
     },
     "segmentEditor": {
       "arrangement": "Anordnung",
@@ -1459,7 +1483,8 @@
       "stopPlayingTheFrames": "Wiedergabe der Frames stoppen",
       "playTheFrames": "Frames abspielen",
       "aWidthByHeightPicture": "Höchstzahl der Frames bei einem Motiv mit {width} × {height}: {ceiling}",
-      "frameNumber": "Frame {number}"
+      "frameNumber": "Frame {number}",
+      "frameTime": "Dauer von Frame {number}"
     },
     "spriteList": {
       "sweep": "Durchlauf",
@@ -1522,7 +1547,9 @@
       "coversLayersBelow": "Deckend",
       "noTheyShowThrough": "Nein – die Ebenen darunter scheinen durch",
       "betweenFlashesNamesShowThrough": "In den Blinkpausen scheinen durch: {names}.",
-      "coverThem": "Verdecken"
+      "coverThem": "Verdecken",
+      "showTime": "Anzeigedauer",
+      "fade": "Ein- und Ausblenden"
     },
     "effectPayload": {
       "thresholds": "Schwellenwerte",
@@ -1537,30 +1564,6 @@
       "boardRefusedThePreview": "Board hat die Vorschau abgelehnt",
       "previewingHereOnly": "Vorschau nur hier",
       "previewingOnTheBoard": "Vorschau auf dem Board"
-    },
-    "flags": {
-      "raceFlags": "Rennflaggen",
-      "allEightFlagsAtOnce": "Alle acht Flaggen auf einmal. Auf einem Panel lässt die schwarz-weiße Flagge ein diagonales Band durchlaufen, die schwarze Flagge mit orangefarbener Scheibe lässt die Scheibe blinken, und die Zielflagge wogt als echtes Schachbrett; auf einem LED-Streifen werden daraus ein blinkender Fleck und eine laufende Leuchte. Teilen sich zwei Flaggen eine Leuchte, gewinnt die zuletzt gezeigte; gleichzeitig gezeigte Flaggen folgen der Liste, die mit der roten endet."
-    },
-    "profiles": {
-      "shiftLights": "Shift-Lights",
-      "oneStepPerLampFrom": "Bis zu sechzehn Stufen über die Leuchten, gefüllt nach den Schaltpunkten des Fahrzeugs im aktuellen Gang – aus dem Spiel, wenn es sie mitteilt, sonst aus den Fahrzeugeinstellungen von SimHub –, von Grün über Gelb bis Pink; wenn es Zeit zum Schalten ist, blinkt der ganze Abschnitt rot.",
-      "gear": "Gang",
-      "theSelectedGearDrawnIn": "Der eingelegte Gang, gezeichnet im größten eingebauten Schnitt, der auf das Panel passt; er wird bernsteinfarben und dann rot, wenn sich die Drehzahl dem Schaltpunkt des aktuellen Gangs nähert. Ändern Sie den Schnitt in der Ebene, wenn Sie die Anzeige kleiner möchten. Nur für ein Panel, da ein LED-Streifen kein Zeichen darstellen kann.",
-      "aBS": "ABS",
-      "redFlashWhileAbsIs": "Rotes Blinken, solange das ABS eingreift.",
-      "tractionControl": "Traktionskontrolle",
-      "orangeFlashWhileTractionControl": "Orangefarbenes Blinken, solange die Traktionskontrolle eingreift.",
-      "pitLimiter": "Pit-Limiter",
-      "steadyBlueWhileTheLimiter": "Dauerhaft blau, solange der Limiter aktiv ist, damit es nie wie eine blaue Flagge wirkt.",
-      "dRS": "DRS",
-      "dimGreenWhenAvailableBright": "Gedämpftes Grün, wenn verfügbar, helles Grün, solange offen.",
-      "linkLost": "Verbindung verloren",
-      "aSlowRainbowOnceTelemetry": "Ein langsamer Regenbogen, sobald zwei Sekunden lang keine Telemetrie gekommen ist.",
-      "lowFuel": "Wenig Sprit",
-      "lowFuelDescription": "Bernsteinfarben, solange der Sprit für weniger als zwei Runden reicht. Die Rundenzahl ändern Sie in der Ebene.",
-      "pitNow": "Jetzt in die Box",
-      "pitNowDescription": "Blinkt rot, wenn der Sprit eine Boxeneinfahrt am Ende dieser Runde verlangt."
     },
     "previewValues": {
       "liveValues": " Die Werte kommen aus der Live-Telemetrie.",
@@ -1636,6 +1639,1251 @@
       "backwards": "rückwärts",
       "outFromTheMiddle": "von der Mitte nach außen",
       "inFromTheEnds": "von den Enden nach innen"
+    },
+    "library": {
+      "groups": {
+        "gear": "Gang und Pedale",
+        "revs": "Motordrehzahl",
+        "pedals": "Pedale und Motor",
+        "aids": "Fahrhilfen",
+        "pit": "Boxen und Kraftstoff",
+        "flags": "Flaggen",
+        "race": "Rennen",
+        "tyres": "Reifen, Bremsen, Schäden",
+        "near": "Auto daneben, Wetter, Licht",
+        "idle": "Wenn kein Spiel läuft"
+      },
+      "panel": {
+        "gear": {
+          "name": "Gang",
+          "note": "Wechselt die Farbe mit der Drehzahl."
+        },
+        "sectorFlag": {
+          "name": "Gelb nach Sektor: Flagge und Blöcke",
+          "note": "Oben blinkt es wie eine Flagge. Die Blöcke unten zeigen den Sektor: links 1, Mitte 2, rechts 3. ACC, LMU."
+        },
+        "sectorNumber": {
+          "name": "Gelb nach Sektor: Nummer",
+          "note": "Die Nummer des Sektors mit gelber Flagge, bei mehreren die des neuesten. ACC, LMU."
+        },
+        "startLights": {
+          "name": "Startampel",
+          "note": "Obere Reihe: bereit. Zwei Reihen: Achtung. Grün: los."
+        },
+        "gearFlash": {
+          "name": "Gang mit Schaltblitz",
+          "note": "Am Limit wird die Ziffer dunkel und das Feld leuchtet auf."
+        },
+        "gearPedals": {
+          "name": "Gang mit Pedalen",
+          "note": "Links die Bremse, rechts das Gas."
+        },
+        "pedals": {
+          "name": "Pedale",
+          "note": "Bremse, Kupplung und Gas als Säulen."
+        },
+        "turbo": {
+          "name": "Turbo",
+          "note": "Die Säule wächst und wird weiß."
+        },
+        "abs": {
+          "name": "ABS",
+          "note": "Das bekannte Bremssymbol."
+        },
+        "tc": {
+          "name": "Traktionskontrolle",
+          "note": "Ein schleuderndes Auto."
+        },
+        "corners": {
+          "name": "ABS und Traktion in den Ecken",
+          "note": "Der Gang bleibt sichtbar."
+        },
+        "slip": {
+          "name": "Blockieren und Durchdrehen",
+          "note": "Zeigt, welches Rad rutscht."
+        },
+        "drs": {
+          "name": "DRS",
+          "note": "Die Pfeile atmen, wenn es verfügbar ist, und laufen, wenn es offen ist."
+        },
+        "boost": {
+          "name": "Push-to-Pass",
+          "note": "Ein Blitz in Pink."
+        },
+        "launch": {
+          "name": "Warten auf den Start",
+          "note": "Die Pfeile weisen nach vorn."
+        },
+        "limiter": {
+          "name": "Boxenlimiter",
+          "note": "Der Buchstabe P. Niemand hält ihn für eine blaue Flagge."
+        },
+        "pitNow": {
+          "name": "Ab in die Box",
+          "note": "Der Pfeil fährt auf den Boxenplatz."
+        },
+        "pitBox": {
+          "name": "Auf dem Boxenplatz",
+          "note": "Ein Schraubenschlüssel."
+        },
+        "lowFuel": {
+          "name": "Wenig Kraftstoff",
+          "note": "Die Zapfsäule atmet, wenn weniger als zwei Runden bleiben."
+        },
+        "tank": {
+          "name": "Tank",
+          "note": "Der Füllstand sinkt und wechselt die Farbe."
+        },
+        "fuelLaps": {
+          "name": "Kraftstoff in Runden",
+          "note": "Eine Ziffer. Rot, wenn wenig übrig ist."
+        },
+        "battery": {
+          "name": "Batterie",
+          "note": "Der Ladestand eines Hybrids."
+        },
+        "overheat": {
+          "name": "Motor überhitzt",
+          "note": "Ein Thermometer ab 110 °C."
+        },
+        "sectorTimes": {
+          "name": "Sektorzeiten",
+          "note": "Grün ist Ihre Bestzeit, Lila die Session-Bestzeit."
+        },
+        "delta": {
+          "name": "Delta zur besten Runde",
+          "note": "Grün wächst nach rechts, Rot nach links."
+        },
+        "place": {
+          "name": "Rennposition",
+          "note": "Gold, Silber und Bronze für die ersten drei."
+        },
+        "badLap": {
+          "name": "Ungültige Runde",
+          "note": "Rote Ecken. Der Rest bleibt sichtbar."
+        },
+        "penalty": {
+          "name": "Strafe",
+          "note": "Ein Warnzeichen."
+        },
+        "onLap": {
+          "name": "Position auf der Runde",
+          "note": "Ein Punkt läuft pro Runde einmal um den Rahmen."
+        },
+        "tyreTemp": {
+          "name": "Reifentemperatur",
+          "note": "Vier Räder von oben gesehen."
+        },
+        "brakeTemp": {
+          "name": "Bremsentemperatur",
+          "note": "Die Scheiben glühen."
+        },
+        "wheels": {
+          "name": "Reifen und Bremsen",
+          "note": "Der Ring ist der Reifen, die Mitte die Bremsscheibe."
+        },
+        "damage": {
+          "name": "Schäden",
+          "note": "Zeigt, welche Seite des Autos beschädigt ist."
+        },
+        "puncture": {
+          "name": "Reifenschaden",
+          "note": "Das platte Rad blinkt."
+        },
+        "spotter": {
+          "name": "Auto daneben",
+          "note": "Ein rosa Rand auf der Seite des Autos. Er geht nicht aus, solange das Auto da ist."
+        },
+        "spotterCar": {
+          "name": "Auto daneben: Motiv",
+          "note": "Das eigene Auto in der Mitte, das andere daneben."
+        },
+        "turns": {
+          "name": "Blinker",
+          "note": "Der Pfeil läuft in Abbiegerichtung."
+        },
+        "rain": {
+          "name": "Regen",
+          "note": "Tropfen fallen, solange es regnet."
+        },
+        "weather": {
+          "name": "Wetter",
+          "note": "Sonne, Wolke, Regen oder Gewitter."
+        },
+        "lights": {
+          "name": "Scheinwerfer",
+          "note": "Abblendlicht ist grün, Fernlicht blau."
+        },
+        "rainbow": {
+          "name": "Regenbogen",
+          "note": "Läuft über alle Leuchten."
+        },
+        "plasma": {
+          "name": "Pitrig-Plasma",
+          "note": "Die Farben des Logos schimmern."
+        },
+        "fire": {
+          "name": "Feuer",
+          "note": "Flammen steigen von unten auf."
+        },
+        "ripple": {
+          "name": "Wellenringe",
+          "note": "Breiten sich von der Mitte aus."
+        },
+        "digitalRain": {
+          "name": "Digitaler Regen",
+          "note": "Grüne Spuren laufen nach unten."
+        },
+        "equalizer": {
+          "name": "Equalizer",
+          "note": "Die Säulen tanzen."
+        },
+        "radar": {
+          "name": "Radar",
+          "note": "Der Strahl läuft im Kreis."
+        },
+        "starfield": {
+          "name": "Sterne",
+          "note": "Fliegen Ihnen entgegen."
+        },
+        "heart": {
+          "name": "Herz",
+          "note": "Schlägt, während Sie ruhen."
+        },
+        "purpleChequer": {
+          "name": "Pitrig-Karo",
+          "note": "Eine Zielflagge in Lila."
+        },
+        "placeWon": {
+          "name": "Platz gewonnen",
+          "note": "Drei Sekunden lang läuft Licht als Pfeil nach oben."
+        },
+        "placeLost": {
+          "name": "Platz verloren",
+          "note": "Drei Sekunden lang läuft Licht als Pfeil nach unten."
+        },
+        "bestLap": {
+          "name": "Beste Runde",
+          "note": "Fünf Sekunden lang lila Feuerwerk."
+        },
+        "incident": {
+          "name": "Neuer Incident",
+          "note": "Drei Sekunden lang ein rotes Kreuz. iRacing."
+        },
+        "finish": {
+          "name": "Pokal im Ziel",
+          "note": "Ein goldener Pokal, wenn Sie unter den ersten drei ins Ziel kommen. LMU."
+        }
+      },
+      "strip": {
+        "classic": {
+          "name": "Klassisch",
+          "note": "Grün, Gelb, Rot. Am Limit blinkt alles."
+        },
+        "smooth": {
+          "name": "Sanfter Übergang",
+          "note": "Die Farbe ändert sich von Leuchte zu Leuchte."
+        },
+        "formula": {
+          "name": "Formel",
+          "note": "Grün, Rot und Blau, je ein Drittel."
+        },
+        "blocks": {
+          "name": "Drei Blöcke",
+          "note": "Die Blöcke gehen nacheinander an."
+        },
+        "double": {
+          "name": "Zwei Durchgänge",
+          "note": "Erst Grün, dann Rot darüber."
+        },
+        "trails": {
+          "name": "Kometen",
+          "note": "Fliegen bis zum Limit und ziehen einen Schweif."
+        },
+        "dot": {
+          "name": "Punkt",
+          "note": "Ein heller Punkt wandert über eine schwach leuchtende Reihe zum Limit."
+        },
+        "comb": {
+          "name": "Jede zweite Leuchte",
+          "note": "Halb so viele Leuchten, also weniger Licht."
+        },
+        "violet": {
+          "name": "Pitrig",
+          "note": "Violett, Pink, Weiß."
+        },
+        "corners": {
+          "name": "Nur die Enden",
+          "note": "Drei Leuchten auf jeder Seite. Die Mitte bleibt frei."
+        },
+        "mono": {
+          "name": "Eine Farbe",
+          "note": "Alle Leuchten wechseln gemeinsam die Farbe."
+        },
+        "light": {
+          "name": "Ampel",
+          "note": "Der ganze Streifen: Grün, Gelb, Rot."
+        },
+        "beat": {
+          "name": "Puls",
+          "note": "Der ganze Streifen blinkt, kurz vor dem Limit schneller."
+        },
+        "halves": {
+          "name": "Hälften",
+          "note": "Am Limit blinken die Hälften abwechselnd."
+        },
+        "flash": {
+          "name": "Nur Schaltblitz",
+          "note": "Dunkel bis zum Schaltmoment."
+        },
+        "startLights": {
+          "name": "Startampel",
+          "note": "Die Enden: bereit. Die ganze Leuchtenreihe: Achtung. Grün: los."
+        },
+        "throttle": {
+          "name": "Gas",
+          "note": "Der grüne Balken wächst mit dem Pedalweg."
+        },
+        "brake": {
+          "name": "Bremse",
+          "note": "Von Orange bis Rot."
+        },
+        "both": {
+          "name": "Gas und Bremse",
+          "note": "Die Bremse wächst nach links, das Gas nach rechts."
+        },
+        "clutch": {
+          "name": "Kupplung",
+          "note": "Von beiden Enden zur Mitte."
+        },
+        "handbrake": {
+          "name": "Handbremse",
+          "note": "Ein Balken in Pink für Drift und Rallye."
+        },
+        "turbo": {
+          "name": "Turbo",
+          "note": "Von Hellblau bis Weiß."
+        },
+        "steering": {
+          "name": "Lenkung",
+          "note": "Ein Punkt zeigt den Lenkwinkel."
+        },
+        "gForce": {
+          "name": "G-Kraft in der Kurve",
+          "note": "Der Balken wächst in Richtung der Kraft."
+        },
+        "overheat": {
+          "name": "Motor überhitzt",
+          "note": "Ab 110 °C atmen die Enden langsam rot."
+        },
+        "abs": {
+          "name": "ABS",
+          "note": "Jede zweite Leuchte flackert bernsteinfarben."
+        },
+        "tc": {
+          "name": "Traktionskontrolle",
+          "note": "Eine hellblaue Welle läuft von der Mitte aus."
+        },
+        "absAndTc": {
+          "name": "ABS und Traktion an den Enden",
+          "note": "Links ABS, rechts die Traktionskontrolle."
+        },
+        "slip": {
+          "name": "Blockieren und Durchdrehen",
+          "note": "Vier Zonen für vier Räder."
+        },
+        "drs": {
+          "name": "DRS",
+          "note": "Verfügbar: Die Enden atmen. Offen: Alles ist grün."
+        },
+        "boost": {
+          "name": "Push-to-Pass",
+          "note": "Ein Komet in Pink von der Mitte zu den Enden."
+        },
+        "launch": {
+          "name": "Warten auf den Start",
+          "note": "Zwei Wellen treffen sich in der Mitte."
+        },
+        "limiter": {
+          "name": "Boxenlimiter",
+          "note": "Blaue Blöcke tauschen sanft die Plätze."
+        },
+        "limiterEnds": {
+          "name": "Boxenlimiter an den Enden",
+          "note": "Nur die Enden. Die Drehzahl bleibt sichtbar."
+        },
+        "pitNow": {
+          "name": "Ab in die Box",
+          "note": "Ein Komet in Pink rast zur Box."
+        },
+        "pitBox": {
+          "name": "Auf dem Boxenplatz",
+          "note": "Ein ruhiges weißes Licht wandert hin und her."
+        },
+        "fuel": {
+          "name": "Kraftstoffstand",
+          "note": "Der Balken schrumpft und wechselt die Farbe."
+        },
+        "lowFuel": {
+          "name": "Wenig Kraftstoff",
+          "note": "Weniger als zwei Runden: Drei Leuchten atmen."
+        },
+        "fuelLaps": {
+          "name": "Kraftstoff in Runden",
+          "note": "Eine Leuchte ist eine Runde."
+        },
+        "energy": {
+          "name": "Batterieladung",
+          "note": "Der hellblaue Balken eines Hybrids."
+        },
+        "delta": {
+          "name": "Delta zur besten Runde",
+          "note": "Grün rechts heißt schneller. Rot links heißt langsamer."
+        },
+        "sectorTimes": {
+          "name": "Sektorzeiten",
+          "note": "Grün ist Ihre Bestzeit, Lila die Session-Bestzeit."
+        },
+        "behind": {
+          "name": "Rivale hinten",
+          "note": "Je näher der Rivale, desto mehr Leuchten."
+        },
+        "gaps": {
+          "name": "Rivalen vorn und hinten",
+          "note": "Links das Auto hinter Ihnen, rechts das Auto vor Ihnen."
+        },
+        "places": {
+          "name": "Gewonnene Plätze",
+          "note": "Grün für gewonnene, Rot für verlorene."
+        },
+        "onLap": {
+          "name": "Position auf der Runde",
+          "note": "Ein Punkt läuft pro Runde einmal über den Streifen."
+        },
+        "lapsLeft": {
+          "name": "Runden bis ins Ziel",
+          "note": "Eine Leuchte ist eine Runde."
+        },
+        "penalty": {
+          "name": "Strafe",
+          "note": "Die Enden blinken weiß und orange."
+        },
+        "badLap": {
+          "name": "Ungültige Runde",
+          "note": "Zwei rote Leuchten auf jeder Seite."
+        },
+        "tyreTemp": {
+          "name": "Reifentemperatur",
+          "note": "Blau ist kalt, Grün ist gut, Rot ist heiß."
+        },
+        "brakeTemp": {
+          "name": "Bremsentemperatur",
+          "note": "Die Scheiben glühen wie echte."
+        },
+        "puncture": {
+          "name": "Reifenschaden",
+          "note": "Die Zone des platten Rads blinkt."
+        },
+        "spotter": {
+          "name": "Auto daneben",
+          "note": "Ein rosa Ende auf der Seite des Autos. Es geht nicht aus, solange das Auto da ist."
+        },
+        "spotterRun": {
+          "name": "Auto daneben: Welle",
+          "note": "Das Licht läuft zum Auto hin."
+        },
+        "turns": {
+          "name": "Blinker",
+          "note": "Ein bernsteinfarbener Balken läuft in Abbiegerichtung."
+        },
+        "rain": {
+          "name": "Regen",
+          "note": "Blaue Tropfen, solange es regnet."
+        },
+        "headlightFlash": {
+          "name": "Lichthupe",
+          "note": "Weiße Blitze auf beiden Seiten."
+        },
+        "rainbow": {
+          "name": "Regenbogen",
+          "note": "Läuft über den ganzen Streifen."
+        },
+        "aurora": {
+          "name": "Polarlicht",
+          "note": "Grün und Violett schimmern."
+        },
+        "pitrigWave": {
+          "name": "Pitrig-Welle",
+          "note": "Die Farben des Logos fließen langsam."
+        },
+        "breath": {
+          "name": "Atmen",
+          "note": "Der ganze Streifen wird langsam heller und dunkler."
+        },
+        "scanner": {
+          "name": "Scanner",
+          "note": "Ein rotes Auge wandert hin und her."
+        },
+        "fire": {
+          "name": "Feuer",
+          "note": "Die Glut flackert."
+        },
+        "stars": {
+          "name": "Sterne",
+          "note": "Einzelne Leuchten gehen an und verblassen."
+        },
+        "comets": {
+          "name": "Zwei Kometen",
+          "note": "Fliegen aufeinander zu und wieder auseinander."
+        },
+        "team": {
+          "name": "Teamfarben",
+          "note": "Drei eigene Farben mit sanftem Übergang."
+        },
+        "bestLap": {
+          "name": "Beste Runde",
+          "note": "Fünf Sekunden lang lila Feuerwerk."
+        }
+      },
+      "bars": {
+        "arc": {
+          "name": "Bogen",
+          "note": "Die Seiten wachsen gemeinsam und treffen sich oben."
+        },
+        "arcdown": {
+          "name": "Bogen von oben",
+          "note": "Das Licht läuft auf beiden Seiten herab."
+        },
+        "frame": {
+          "name": "Rahmen",
+          "note": "Wächst auf beiden Seiten von unten."
+        },
+        "pillars": {
+          "name": "Zwei Säulen",
+          "note": "Die Seiten wachsen gemeinsam. Oben bleibt frei."
+        },
+        "ends": {
+          "name": "Oben und unten",
+          "note": "Oben und unten von den Enden zur Mitte."
+        },
+        "rows": {
+          "name": "Reihen",
+          "note": "Das Panel füllt sich von unten."
+        },
+        "middle": {
+          "name": "Von der Mitte aus",
+          "note": "Reihen wachsen nach oben und unten."
+        },
+        "curtain": {
+          "name": "Vorhang",
+          "note": "Die Spalten schließen sich von den Seiten."
+        },
+        "squares": {
+          "name": "Quadrate",
+          "note": "Wachsen gleichmäßig von der Mitte aus."
+        },
+        "arrow": {
+          "name": "Pfeil",
+          "note": "Die Spitze steigt auf."
+        },
+        "comets": {
+          "name": "Zwei Kometen",
+          "note": "Steigen seitlich auf und treffen sich."
+        },
+        "whole": {
+          "name": "Alles auf einmal",
+          "note": "Der ganze Bogen leuchtet und wechselt die Farbe."
+        },
+        "blocks": {
+          "name": "Drei Blöcke",
+          "note": "Die Blöcke gehen nacheinander an."
+        },
+        "light": {
+          "name": "Ampel",
+          "note": "Unten Grün, in der Mitte Gelb, oben Rot. Es leuchtet immer nur eine Farbe."
+        },
+        "field": {
+          "name": "Ganzes Feld",
+          "note": "Das Feld um den Gang wechselt die Farbe."
+        },
+        "beat": {
+          "name": "Puls",
+          "note": "Der Bogen blinkt, kurz vor dem Limit schneller."
+        },
+        "swap": {
+          "name": "Hälften",
+          "note": "Am Limit blinken die Hälften abwechselnd."
+        }
+      },
+      "flags": {
+        "green": {
+          "name": "Grün",
+          "meaning": "Die Strecke ist frei."
+        },
+        "yellow": {
+          "name": "Gelb",
+          "meaning": "Überholverbot."
+        },
+        "dyellow": {
+          "name": "Doppelt Gelb",
+          "meaning": "Bereit sein anzuhalten."
+        },
+        "sectors": {
+          "name": "Gelb nach Sektor",
+          "meaning": "Zeigt, wo die Gefahr ist. ACC, LMU."
+        },
+        "blue": {
+          "name": "Blau",
+          "meaning": "Schnelleres Auto vorbeilassen."
+        },
+        "bluestripe": {
+          "name": "Blau mit Streifen",
+          "meaning": "Schnelleres Auto vorbeilassen. Eine Flagge aus US-Rennen."
+        },
+        "white": {
+          "name": "Weiß",
+          "meaning": "Langsames Auto voraus."
+        },
+        "red": {
+          "name": "Rot",
+          "meaning": "Das Rennen ist unterbrochen."
+        },
+        "chequer": {
+          "name": "Zielflagge",
+          "meaning": "Das Ziel."
+        },
+        "blackwhite": {
+          "name": "Schwarz-Weiß",
+          "meaning": "Eine Verwarnung."
+        },
+        "meatball": {
+          "name": "Schwarz mit orangem Punkt",
+          "meaning": "Das Auto ist beschädigt, an die Box fahren."
+        },
+        "black": {
+          "name": "Schwarz",
+          "meaning": "An die Box fahren."
+        },
+        "debris": {
+          "name": "Trümmer oder Öl",
+          "meaning": "Die Strecke ist rutschig."
+        },
+        "safetycar": {
+          "name": "Safety-Car",
+          "meaning": "Position halten."
+        },
+        "lastlap": {
+          "name": "Letzte Runde",
+          "meaning": "Danach kommt das Ziel."
+        },
+        "fullcourse": {
+          "name": "Gelb auf der ganzen Strecke",
+          "meaning": "Langsam fahren, Überholverbot."
+        },
+        "onetogreen": {
+          "name": "Noch eine Runde bis Grün",
+          "meaning": "Nach dieser Runde geht das Rennen weiter."
+        },
+        "furled": {
+          "name": "Schwarz, eingerollt",
+          "meaning": "Eine Warnung vor einer Strafe."
+        },
+        "disqualified": {
+          "name": "Disqualifikation",
+          "meaning": "Das eigene Rennen ist vorbei."
+        }
+      },
+      "flagNotes": {
+        "halvesInTurn": "Die Hälften blinken abwechselnd.",
+        "halvesFade": "Die Hälften wechseln sanft.",
+        "halvesFlashTwice": "Jede Hälfte blitzt zweimal auf.",
+        "twoHalves": "Zwei gelbe Hälften mit dunkler Linie.",
+        "colorsSwap": "Die Hälften tauschen die Farben.",
+        "cellsSwap": "Die Felder tauschen die Plätze.",
+        "stripesSwap": "Die roten und gelben Streifen tauschen die Plätze.",
+        "lettersBarBlinks": "Die Buchstaben {letters}. Der Balken darunter blinkt.",
+        "lettersAndBar": "Die Buchstaben {letters} und ein gelber Balken.",
+        "lettersBarFlashesTwice": "Die Buchstaben bleiben, der Balken blitzt zweimal auf.",
+        "lettersBarBreathes": "Die Buchstaben bleiben, der Balken atmet.",
+        "lettersLampsInTurn": "Die Buchstaben {letters}. Die Lichter darunter wechseln sich ab.",
+        "lettersBarCloses": "Die Buchstaben bleiben, der Balken schließt sich zur Mitte.",
+        "lettersBarRuns": "Die Buchstaben bleiben, der Balken läuft.",
+        "roofLights": "Bernsteinfarbene Lichter wechseln sich ab, wie auf dem Autodach.",
+        "roofLightsSoft": "Bernsteinfarbene Lichter wechseln sanft.",
+        "lightPasses": "Ein weißes Licht läuft über den Streifen."
+      },
+      "panelLooks": {
+        "classic": {
+          "name": "Klassisch",
+          "note": "Blinkt zweimal pro Sekunde."
+        },
+        "steady": {
+          "name": "Dauerlicht",
+          "note": "Leuchtet gleichmäßig."
+        },
+        "wave": {
+          "name": "Wellen",
+          "note": "Das Licht wogt."
+        },
+        "pole": {
+          "name": "Am Mast",
+          "note": "Das Tuch weht am Mast."
+        },
+        "double": {
+          "name": "Doppelblitz",
+          "note": "Zwei Blitze und eine Pause."
+        },
+        "pulse": {
+          "name": "Atmen",
+          "note": "Wird sanft heller und dunkler."
+        },
+        "halves": {
+          "name": "Hälften",
+          "note": "Die Hälften leuchten abwechselnd."
+        },
+        "curtain": {
+          "name": "Vorhang",
+          "note": "Das Licht schließt sich von den Seiten."
+        },
+        "rings": {
+          "name": "Quadrate",
+          "note": "Quadrate breiten sich von der Mitte aus."
+        },
+        "arrows": {
+          "name": "Pfeile",
+          "note": "Pfeile laufen nach oben."
+        },
+        "stripes": {
+          "name": "Streifen",
+          "note": "Schräge Streifen laufen."
+        },
+        "frame": {
+          "name": "Rahmen",
+          "note": "Der Rand läuft, die Mitte bleibt ruhig."
+        },
+        "beacon": {
+          "name": "Rundumleuchte",
+          "note": "Der Strahl dreht sich."
+        },
+        "stripe": {
+          "name": "Mit Streifen",
+          "note": "Ein schräger gelber Streifen, wie in den USA."
+        },
+        "sign": {
+          "name": "Stoppschild",
+          "note": "Das Stoppschild, dazu blitzt das ganze Feld."
+        }
+      },
+      "stripLooks": {
+        "classic": {
+          "name": "Klassisch",
+          "note": "Blinkt zweimal pro Sekunde."
+        },
+        "steady": {
+          "name": "Dauerlicht",
+          "note": "Leuchtet gleichmäßig."
+        },
+        "wave": {
+          "name": "Wellen",
+          "note": "Das Licht wogt."
+        },
+        "double": {
+          "name": "Doppelblitz",
+          "note": "Zwei Blitze und eine Pause."
+        },
+        "pulse": {
+          "name": "Atmen",
+          "note": "Wird sanft heller und dunkler."
+        },
+        "halves": {
+          "name": "Hälften",
+          "note": "Die Hälften leuchten abwechselnd."
+        },
+        "curtain": {
+          "name": "Vorhang",
+          "note": "Das Licht schließt sich von den Enden."
+        },
+        "rings": {
+          "name": "Von der Mitte aus",
+          "note": "Das Licht läuft von der Mitte zu den Enden."
+        },
+        "arrows": {
+          "name": "Zwei Kometen",
+          "note": "Zwei Kometen fliegen zur Mitte."
+        },
+        "stripes": {
+          "name": "Streifen",
+          "note": "Die Streifen laufen."
+        },
+        "frame": {
+          "name": "Enden",
+          "note": "Nur die Enden bewegen sich."
+        },
+        "beacon": {
+          "name": "Rundumleuchte",
+          "note": "Der Strahl wandert hin und her."
+        },
+        "stripe": {
+          "name": "Mit Streifen",
+          "note": "Ein gelber Streifen in der Mitte, wie in den USA."
+        }
+      },
+      "smallPanel": {
+        "everyFlag": "Alle Flaggen",
+        "note": "Das ganze Panel leuchtet."
+      },
+      "sets": {
+        "all": {
+          "name": "Alles auf einem Panel",
+          "note": "Der Gang in der Drehzahlleiste. Flaggen, Box, Kraftstoff und ABS darüber."
+        },
+        "flagbox": {
+          "name": "Flaggen",
+          "note": "Das Panel bleibt dunkel, bis etwas passiert."
+        },
+        "endurance": {
+          "name": "Langstrecke",
+          "note": "Reifen und Bremsen immer. Flaggen und Box bei Bedarf."
+        },
+        "formula": {
+          "name": "Formel",
+          "note": "Ein großer Gang, DRS und Push-to-Pass."
+        },
+        "rally": {
+          "name": "Rallye",
+          "note": "Gang mit Pedalen, ABS und Traktion, Handbremse, Motortemperatur."
+        },
+        "tiles": {
+          "name": "Vier Kacheln",
+          "note": "Jede Kachel zeigt ihr eigenes Element."
+        },
+        "line": {
+          "name": "Drehzahlreihe",
+          "note": "Die Drehzahl wächst von den Enden. Flaggen und Box nehmen die ganze Reihe ein."
+        },
+        "sides": {
+          "name": "Reihe mit Seitenleuchten",
+          "note": "Die Enden zeigen Flaggen, ABS und Traktion. Die Drehzahl bleibt in der Mitte."
+        },
+        "flagline": {
+          "name": "Flaggen",
+          "note": "Der Streifen bleibt dunkel, bis etwas passiert."
+        },
+        "formulaline": {
+          "name": "Formel",
+          "note": "Die Drehzahl in drei Farben von den Enden, DRS und Push-to-Pass."
+        },
+        "pedals": {
+          "name": "Pedale",
+          "note": "Gas und Bremse von der Mitte aus. ABS und Traktion darüber."
+        },
+        "time": {
+          "name": "Rundenzeit",
+          "note": "Das Delta zu Ihrer besten Runde. Die Enden zeigen, wenn die Runde nicht zählt."
+        },
+        "room": {
+          "name": "Licht im Raum",
+          "note": "Ein langer Streifen hinter dem Monitor. Der ganze Raum sieht die Flagge."
+        },
+        "parts": {
+          "revBar": "Drehzahlleiste",
+          "gearInBar": "Gang in der Drehzahlleiste",
+          "idle": "Lichtshow, wenn kein Spiel läuft"
+        }
+      },
+      "scenes": {
+        "speedingUp": "Beschleunigen",
+        "driving": "Fahren",
+        "braking": "Bremsen",
+        "cornerExit": "Kurvenausgang",
+        "carOnLeft": "Auto links"
+      },
+      "window": {
+        "open": "Ebene hinzufügen…",
+        "title": "Ebene hinzufügen",
+        "sections": "Bereiche des Fensters",
+        "items": "Fertige Elemente",
+        "sets": "Sets",
+        "bar": "Drehzahlleiste",
+        "editBar": "Drehzahlleiste ändern",
+        "groups": "Gruppen",
+        "all": "Alle",
+        "search": "Suche",
+        "look": "Stil",
+        "flow": "Richtung",
+        "flowIn": "Zur Mitte",
+        "flowOut": "Von der Mitte aus",
+        "flowOne": "Von links nach rechts",
+        "nothingFound": "Nichts gefunden",
+        "tryAnotherWord": "Anderes Wort oder andere Gruppe versuchen.",
+        "addNamed": "Hinzufügen: {name}",
+        "adjust": "Anpassen",
+        "adjustNamed": "Anpassen: {name}",
+        "custom": "Eigene Ebene",
+        "customNote": "Eine leere Ebene, alle Einstellungen frei zugänglich.",
+        "added": "Hinzugefügt: {name}",
+        "addedInstead": {
+          "$plural": {
+            "one": "Hinzugefügt: {name}. {count} Ebene, die dasselbe anzeigte, wurde ersetzt.",
+            "other": "Hinzugefügt: {name}. {count} Ebenen, die dasselbe anzeigten, wurden ersetzt."
+          }
+        },
+        "replacesSame": "Ersetzt die Ebenen, die dasselbe anzeigen.",
+        "capacity": "Ebenen: {layers} von {mostLayers} · Motive: {pictures} von {mostPictures}",
+        "done": "Fertig",
+        "stopMotion": "Bewegung anhalten",
+        "startMotion": "Bewegung starten",
+        "tooManyLayers": "Ein Gerät fasst bis zu {most} Ebenen. Entfernen Sie zuerst einige.",
+        "tooManyPictures": "Ein Gerät fasst bis zu {most} Motive. Entfernen Sie zuerst einige.",
+        "tooLarge": "Das Board hat keinen Platz für weitere Ebenen. Entfernen Sie zuerst einige Ebenen oder Motive."
+      },
+      "place": {
+        "title": "Anzeigeort",
+        "whole": "Ganzes Panel",
+        "centre": "In der Mitte",
+        "left": "Links",
+        "right": "Rechts",
+        "top": "Oben",
+        "bottom": "Unten",
+        "topLeft": "Oben links",
+        "topRight": "Oben rechts",
+        "bottomLeft": "Unten links",
+        "bottomRight": "Unten rechts",
+        "small": "Dieses Panel ist kleiner als 8×8. Es erscheinen nur Elemente, die darauf passen."
+      },
+      "lamps": {
+        "chosen": "Leuchten {lamps}",
+        "choose": "Leuchten wählen",
+        "hide": "Ausblenden",
+        "hint": "Klicken Sie auf Leuchten oder ziehen Sie darüber. Der erste Klick beginnt eine neue Auswahl.",
+        "severalRuns": "Mehrere Abschnitte",
+        "eachRun": "Jeder Abschnitt für sich",
+        "oneRow": "Alle als eine Reihe"
+      },
+      "schemes": {
+        "title": "Farben",
+        "classic": "Klassisch",
+        "pitrig": "Pitrig",
+        "safe": "Ohne Rot und Grün",
+        "night": "Nacht",
+        "hint": "Ändert die Farben aller Ebenen aus der Bibliothek. Flaggen und Ihre eigenen Farben bleiben.",
+        "painted": "Die Ebenen aus der Bibliothek haben neue Farben"
+      },
+      "setWindow": {
+        "choose": "Teile wählen",
+        "chooseNamed": "Teile wählen: {name}",
+        "needsLamps": {
+          "$plural": {
+            "one": "Braucht mindestens {count} Leuchte.",
+            "other": "Braucht mindestens {count} Leuchten."
+          }
+        },
+        "needsLampsEach": {
+          "$plural": {
+            "one": "Jeder Abschnitt braucht mindestens {count} Leuchte.",
+            "other": "Jeder Abschnitt braucht mindestens {count} Leuchten."
+          }
+        },
+        "needsPanel": "Braucht ein Panel mit {width}×{height}.",
+        "back": "Alle Sets",
+        "now": "Jetzt: {scene}",
+        "empty": "In diesem Set ist nichts mehr übrig.",
+        "playAll": "Ganzes Set abspielen",
+        "shows": "Was es zeigt",
+        "editBar": "Drehzahlleiste ändern",
+        "flagsOn": "An: {on} von {total}",
+        "allFlags": "Alle einschalten",
+        "noFlags": "Alle ausschalten",
+        "oneLook": "Ein Stil für alle Flaggen",
+        "changeLook": "Stil ändern",
+        "fold": "Einklappen",
+        "lookOf": "Stil: {flag}",
+        "panelNote": "Wenn sich eine Flagge Leuchten mit dem Gang teilt: „Dauerlicht“, „Atmen“ und „Rahmen“ lassen den Gang sichtbar. „Klassisch“ und „Doppelblitz“ zeigen ihn in den Blinkpausen. Die anderen Stile verdecken ihn. Die Zielflagge, die schwarze Flagge und andere Flaggen mit Zeichen zeigen den Gang nur bei „Klassisch“ und „Dauerlicht“.",
+        "stripNote": "Wenn sich eine Flagge Leuchten mit der Drehzahlleiste teilt: „Dauerlicht“, „Atmen“ und „Enden“ belegen nur die Enden der Reihe. „Klassisch“ und „Doppelblitz“ zeigen die Drehzahlleiste in den Blinkpausen. Die anderen Stile verdecken sie. Die Zielflagge und andere aufwendige Flaggen zeigen die Drehzahlleiste nur bei „Klassisch“.",
+        "cost": "Belegt Ebenen: {layers} von {mostLayers}, Motive: {pictures} von {mostPictures}.",
+        "simpler": "Einfacherer Stil, damit das Set passt: {flags}.",
+        "tooManyLayers": "Zu viele Ebenen: {count}. Das Board fasst {most}.",
+        "tooManyPictures": "Zu viele Motive: {count}. Das Board fasst {most}.",
+        "simplify": "Flaggen vereinfachen",
+        "makeLighter": "Nehmen Sie eine einfachere Drehzahlleiste oder wählen Sie etwas ab.",
+        "present": "Ebenen auf dem Gerät",
+        "keep": "Behalten",
+        "replace": "Alle ersetzen",
+        "replaces": {
+          "$plural": {
+            "one": "Ersetzt {count} Ebene, die dasselbe anzeigt.",
+            "other": "Ersetzt {count} Ebenen, die dasselbe anzeigen."
+          }
+        },
+        "add": "Zum Gerät hinzufügen",
+        "reset": "Set zurücksetzen",
+        "presentInGroup": "Ebenen der Gruppe"
+      },
+      "revBar": {
+        "level": "Drehzahl",
+        "play": "Abspielen",
+        "pause": "Pausieren",
+        "symmetrical": "Zur Auswahl: symmetrisch",
+        "together": "Zur Auswahl: alle zusammen",
+        "own": "Oder selbst einstellen",
+        "order": "Reihenfolge",
+        "even": "Symmetrisch: Die linke und die rechte Hälfte sind gleich",
+        "area": "Wo es leuchtet",
+        "way": "Richtung",
+        "size": "Geht an",
+        "fill": "Füllung",
+        "begin": "Beginnt bei",
+        "paint": "Farben",
+        "warn": "Zweite Farbe ab",
+        "stop": "Dritte Farbe ab",
+        "flash": "Blinken am Drehzahllimit",
+        "gear": "Gang anzeigen",
+        "numbers": "Stufennummern",
+        "reset": "Änderungen zurücksetzen",
+        "add": "Leiste hinzufügen",
+        "replace": "Leiste ersetzen",
+        "saved": "Die Drehzahlleiste ist auf dem Gerät",
+        "changedByHand": "Die Ebenen dieser Drehzahlleiste wurden von Hand geändert. Beim Speichern werden sie ersetzt.",
+        "several": "Auf dem Gerät sind mehrere Drehzahlleisten. Beim Speichern werden alle ersetzt.",
+        "losesGear": "Beim Speichern wird auch die Gang-Ebene entfernt.",
+        "ownOrderJoins": "Nach dem Speichern wird Ihre eigene Reihenfolge zu einer einzigen Stufe.",
+        "cost": {
+          "$plural": {
+            "one": "{count} Stufe. Ebenen: {layers} von {mostLayers}, Motive: {pictures} von {mostPictures}.",
+            "other": "{count} Stufen. Ebenen: {layers} von {mostLayers}, Motive: {pictures} von {mostPictures}."
+          }
+        },
+        "empty": "Die Drehzahlleiste ist leer.",
+        "areas": {
+          "arc": "Bogen",
+          "frame": "Rahmen",
+          "sides": "Seiten",
+          "ends": "Oben und unten",
+          "top": "Oberste Reihe",
+          "all": "Ganzes Panel"
+        },
+        "orders": {
+          "ring": "Ringsum",
+          "rows": "Reihenweise",
+          "columns": "Spaltenweise",
+          "centre": "In Quadraten",
+          "arrow": "Als Pfeil",
+          "slant": "Schräg",
+          "snake": "Als Schlange",
+          "spiral": "Als Spirale",
+          "own": "Selbst zeichnen"
+        },
+        "ways": {
+          "up": "Nach oben",
+          "down": "Nach unten",
+          "fromMiddle": "Von der Mitte aus",
+          "toMiddle": "Zur Mitte",
+          "fromSides": "Von den Seiten",
+          "toSides": "Zu den Seiten",
+          "fromEdges": "Vom Rand aus",
+          "fromCentre": "Vom Zentrum aus",
+          "toCentre": "Zum Zentrum",
+          "right": "Von links nach rechts",
+          "left": "Von rechts nach links",
+          "clockwise": "Im Uhrzeigersinn",
+          "counterclockwise": "Gegen den Uhrzeigersinn",
+          "forward": "Vorwärts",
+          "backward": "Rückwärts"
+        },
+        "sizes": {
+          "one": "Einzeln",
+          "two": "Je zwei",
+          "four": "Je vier",
+          "pair": "Paarweise",
+          "twoPairs": "Je zwei Paare",
+          "fourPairs": "Je vier Paare",
+          "part": "In Teilen",
+          "square": "Je ein ganzes Quadrat",
+          "line": "Je eine ganze Linie",
+          "third": "In Dritteln",
+          "all": "Alles auf einmal"
+        },
+        "fills": {
+          "bar": {
+            "name": "Balken",
+            "note": "Die Leuchten gehen an und bleiben an."
+          },
+          "track": {
+            "name": "Balken auf Hintergrund",
+            "note": "Leuchten, die noch warten, glimmen schwach."
+          },
+          "dot": {
+            "name": "Umschalten",
+            "note": "Nur die aktuelle Stufe leuchtet."
+          },
+          "tail": {
+            "name": "Komet",
+            "note": "Ein verblassender Schweif folgt der aktuellen Stufe."
+          },
+          "drain": {
+            "name": "Erlöschen",
+            "note": "Zuerst leuchtet alles. Mit steigender Drehzahl gehen die Leuchten aus."
+          },
+          "beat": {
+            "name": "Puls",
+            "note": "Die ganze Drehzahlleiste blinkt. Kurz vor dem Limit schneller."
+          }
+        },
+        "paints": {
+          "zones": {
+            "name": "In Zonen",
+            "note": "Jede Leuchte hat ihre eigene Farbe."
+          },
+          "together": {
+            "name": "Alle zusammen",
+            "note": "Die ganze Drehzahlleiste wechselt auf einmal die Farbe."
+          },
+          "blend": {
+            "name": "Sanft",
+            "note": "Die Farbe ändert sich von Stufe zu Stufe."
+          }
+        },
+        "flashes": {
+          "bar": {
+            "name": "Leuchten der Drehzahlleiste",
+            "note": "Alle Leuchten der Drehzahlleiste blinken zusammen."
+          },
+          "swap": {
+            "name": "Hälften abwechselnd",
+            "note": "Die linke und die rechte Hälfte blinken abwechselnd."
+          },
+          "all": {
+            "name": "Ganzes Panel",
+            "note": "Das ganze Feld blinkt. In den Blinkpausen ist der Gang zu sehen."
+          },
+          "none": {
+            "name": "Kein Blinken",
+            "note": "Die Drehzahlleiste bleibt voll."
+          }
+        }
+      },
+      "ownOrder": {
+        "draw": "Ziehen Sie in der Reihenfolge über die Leuchten, in der sie angehen sollen.",
+        "pick": "Klicken Sie auf eine Leuchte mit Nummer, um ihre Stufe zu ändern. Ziehen Sie über Leuchten ohne Nummer, um sie hinzuzufügen.",
+        "change": "Ändern Sie die Stufennummer oder wählen Sie eine Aktion.",
+        "takeOver": "Klicken Sie auf eine Leuchte, um die Reihenfolge von Hand zu ändern.",
+        "stroke": "Zeichnen",
+        "eachLamp": "Jede Leuchte ist eine Stufe",
+        "oneStep": "Der ganze Zug ist eine Stufe",
+        "mirror": "Gespiegelt",
+        "step": "Stufe",
+        "ofSteps": "von {total}",
+        "earlier": "Früher",
+        "later": "Später",
+        "merge": "Mit der vorigen zusammenlegen",
+        "split": "Als eigene Stufe",
+        "remove": "Leuchte entfernen",
+        "reverse": "Umkehren",
+        "clear": "Leeren",
+        "lampStep": "Reihe {row}, Leuchte {column}: Stufe {step}",
+        "lampGear": "Reihe {row}, Leuchte {column}: Gang",
+        "lampFree": "Reihe {row}, Leuchte {column}: keine Stufe"
+      },
+      "icons": {
+        "open": "Fertige Motive…",
+        "title": "Fertige Motive",
+        "hint": "Fügt das Motiv diesem Gerät hinzu. Danach kann eine Ebene es zeigen.",
+        "signs": "Zeichen",
+        "flags": "Flaggen",
+        "names": {
+          "abs": "ABS",
+          "tc": "Traktionskontrolle",
+          "pit": "Buchstabe P",
+          "fuel": "Kraftstoff",
+          "bolt": "Blitz",
+          "wrench": "Schraubenschlüssel",
+          "heat": "Thermometer",
+          "cross": "Kreuz",
+          "up": "Pfeil nach oben",
+          "warn": "Warnzeichen",
+          "cup": "Pokal",
+          "tyre": "Reifen",
+          "beam": "Scheinwerfer",
+          "left": "Pfeil nach links",
+          "right": "Pfeil nach rechts",
+          "heart": "Herz",
+          "stop": "Einfahrt verboten",
+          "car": "Auto",
+          "sun": "Sonne",
+          "cloud": "Wolke"
+        }
+      }
+    },
+    "gateRules": {
+      "paintsWhen": "Zeichnet, wenn",
+      "any": "eine der Regeln zutrifft",
+      "all": "alle Regeln zutreffen",
+      "changed": "hat sich gerade geändert",
+      "increased": "ist gerade gestiegen",
+      "decreased": "ist gerade gesunken",
+      "turnedOn": "wurde gerade eingeschaltet",
+      "turnedOff": "wurde gerade ausgeschaltet"
+    },
+    "textFace": {
+      "digits": "Ziffern {size}",
+      "boldDigits": "Fette Ziffern {size}",
+      "letters": "Buchstaben und Ziffern {size}",
+      "needsLetters": "Dieser Wert ist Text. Wählen Sie einen Schnitt mit Buchstaben.",
+      "notDrawn": "Nicht in diesem Schnitt: {characters}"
+    },
+    "profiles": {
+      "title": "Profile",
+      "open": "Profile…",
+      "openHint": "Zeigt für jedes Spiel und Auto andere Ebenengruppen.",
+      "intro": "Ein Profil legt fest, welche Ebenengruppen zu sehen sind, auf allen Streifen und Matrizen zugleich. Das Spiel, das Auto oder eine Taste wechselt das Profil.",
+      "profile": "Profil",
+      "shownHint": "Das Profil, das die Vorschau zeigt.",
+      "whatShows": "Was jedes Profil zeigt",
+      "layerGroup": "Ebenengruppe",
+      "add": "Profil hinzufügen",
+      "nameOf": "Name von Profil {number}",
+      "moveEarlier": "Profil {name} nach links verschieben",
+      "moveLater": "Profil {name} nach rechts verschieben",
+      "remove": "Profil {name} entfernen",
+      "groupInProfile": "{group} im Profil {name}",
+      "looseLayers": "Ebenen ohne Gruppe sind in jedem Profil zu sehen.",
+      "noGroups": "Es gibt noch keine Ebenengruppen, also haben die Profile nichts zu schalten. Legen Sie Ebenen in eine Gruppe oder fügen Sie ein Set in eine neue Gruppe ein.",
+      "whenEach": "Profil für jedes Spiel und Auto",
+      "pluginTells": "SimHub meldet Spiel und Auto. Eine Zeile für ein Auto geht der Zeile für das Spiel vor.",
+      "game": "Spiel",
+      "car": "Auto",
+      "anyCar": "Jedes Auto",
+      "everythingElse": "Alle anderen Spiele und Autos",
+      "addGame": "Spiel hinzufügen",
+      "addCurrent": "Aktuelles Auto hinzufügen: {car}",
+      "removeRow": "Zeile {game} entfernen",
+      "profileFor": "Profil für {game}",
+      "buttonNote": "Auch eine Taste kann zum nächsten Profil wechseln. Ihre Wahl gilt, bis Spiel oder Auto ein anderes Profil verlangen oder das Spiel neu startet.",
+      "toControls": "Taste wählen",
+      "showsIn": "Zu sehen in Profilen",
+      "hiddenIn": "Ausgeblendet im Profil {name}",
+      "driveToAdd": "Um ein Auto oder ein Spiel hinzuzufügen, das nicht in der Liste steht, fahren Sie los, während SimHub läuft."
+    },
+    "layerTypes": {
+      "solid": "Einfarbig",
+      "gradient": "Verlauf",
+      "steps": "Stufen",
+      "gauge": "Füllanzeige",
+      "animation": "Eingebaute Bewegung",
+      "sprite": "Motiv",
+      "text": "Text"
+    },
+    "motions": {
+      "rainbow": "Regenbogen",
+      "scan": "Scanner",
+      "pulse": "Atmen",
+      "wipe": "Auffüllen",
+      "chase": "Einzelnes Lauflicht",
+      "comet": "Komet",
+      "theater": "Lauflichter",
+      "sparkle": "Funkeln",
+      "strobe": "Stroboskop",
+      "bounce": "Block hin und her"
     }
   },
   "documents": {
@@ -1823,11 +3071,18 @@
       "tooMany": "Bilder in diesem Dashboard: {count}. Ein Board fasst höchstens {maximum}.",
       "tooLarge": "Die Bilder dieses Dashboards brauchen {size} KB, ein Board fasst {limit} KB an Bildern.",
       "boardOnly": "Nur das Board hat {images}, und dieser PC hat keine Kopie. Daher ist die Installation von {pending} nicht möglich, ohne diese Bilder vom Board zu entfernen. Fügen Sie zuerst {images} auf der Seite „Bilder“ hinzu.",
-      "fontsWithoutImages": "Die Schriftarten wurden installiert, die Bilder aber nicht: {error} Führen Sie „Auf Board speichern“ erneut aus, bevor das Board neu startet, sonst startet es ohne seine Bilder."
+      "fontsWithoutImages": "Die Schriftarten wurden installiert, die Bilder aber nicht: {error}"
     },
     "memoryCheck": {
       "tooLarge": "Die Schriftarten dieses Dashboards brauchen {fonts} KB und seine Bilder {images} KB Arbeitsspeicher, das Board hat dafür nur {available} KB. Verwenden Sie weniger Schriftarten oder kleinere Bilder.",
       "tooLargeBoardFonts": "Die Schriftarten, die ein früheres Dashboard auf dem Board hinterlassen hat, brauchen {fonts} KB und die Bilder dieses Dashboards {images} KB Arbeitsspeicher, das Board hat dafür nur {available} KB. Verwenden Sie weniger oder kleinere Bilder."
+    },
+    "lostAssets": {
+      "fonts": "Auf dem Board sind jetzt keine Schriftarten, daher können sie dem Dashboard darauf fehlen.",
+      "fontsMaybe": "Auf dem Board sind jetzt möglicherweise keine Schriftarten.",
+      "images": "Auf dem Board sind jetzt keine Bilder, daher können sie dem Dashboard darauf fehlen.",
+      "imagesMaybe": "Auf dem Board sind jetzt möglicherweise keine Bilder.",
+      "remedy": "„Auf Board speichern“ stellt sie wieder her."
     }
   },
   "common": {
@@ -1926,6 +3181,13 @@
         "verify": "Prüfen"
       }
     },
+    "storedConversion": {
+      "partly": "Das Setup, das ein früheres Pitrig auf diesem Board gespeichert hat, wurde nur teilweise konvertiert. Nicht konvertiert: {documents}. Das Original liegt unter „Setups“ als „{backup}“. Grund: {reason}",
+      "failed": "Das Setup, das ein früheres Pitrig auf diesem Board gespeichert hat, konnte nicht konvertiert werden. Nicht konvertiert: {documents}. Das Original liegt unter „Setups“ als „{backup}“. Grund: {reason}",
+      "notShown": "Das Setup, das ein früheres Pitrig auf diesem Board gespeichert hat, wurde konvertiert, aber das Board zeigt es noch nicht an. Das Original liegt unter „Setups“ als „{backup}“. Grund: {reason}",
+      "copyFailed": "Das Setup, das ein früheres Pitrig auf diesem Board gespeichert hat, wurde nicht konvertiert, weil seine Kopie nicht unter „Setups“ abgelegt werden konnte. Grund: {reason}",
+      "withoutCopy": "Das Setup, das ein früheres Pitrig auf diesem Board gespeichert hat, konnte nicht vollständig konvertiert werden. Nicht konvertiert: {documents}. Dieser Teil hat keine Kopie unter „Setups“ und bleibt auf dem Board, bis ein neues Setup gespeichert wird. Grund: {reason}"
+    },
     "firstInstall": {
       "open": "Pitrig installieren…",
       "factoryHint": "Ein Board mit Werksfirmware erhält Pitrig über das USB-Kabel.",
@@ -1961,6 +3223,7 @@
       "bootHint": "Das Board ist nicht in den Installationsmodus gewechselt. Halten Sie BOOT gedrückt, drücken Sie kurz RST und lassen Sie dann BOOT los. Wählen Sie den Port erneut, falls er sich geändert hat, und klicken Sie auf „Erneut versuchen“.",
       "alreadyPitrig": "Auf diesem Board läuft bereits Pitrig, und es aktualisiert sich selbst. Verbinden Sie es und aktualisieren Sie es auf der Seite „Firmware“.",
       "otherPort": "An diesem Port hat nichts geantwortet, aber die Pitrig-Verbindung dieses Boards liegt an seinem anderen USB-Anschluss, also läuft dort vielleicht schon Pitrig. Die Installation löscht den ganzen Chip mit Dashboard, Schriftarten und Bildern. Um sie zu behalten, schließen Sie den anderen Anschluss an und aktualisieren Sie das Board auf der Seite „Firmware“.",
+      "nothingAnswered": "An diesem Port hat nichts geantwortet. Auf dem Board läuft vielleicht noch die Werksfirmware oder ein Pitrig, das nicht antwortet. Die Installation löscht den ganzen Chip mit Dashboard, Schriftarten und Bildern, falls vorhanden, und es wird keine Kopie davon abgelegt.",
       "installAnyway": "Trotzdem installieren",
       "chipMismatch": "Dieses Board hat einen {found}-Chip, diese Firmware braucht aber einen {expected}.",
       "revisionUnsupported": "Dieser {chip} hat die Revision v{revision}. Diese Firmware läuft nur auf v{minimum} bis v{maximum}.",
@@ -2181,7 +3444,7 @@
     },
     "bridgeService": {
       "theLinkClosed": "Die Telemetrieverbindung wurde geschlossen.",
-      "portTaken": "Port {port} ist bereits belegt. Wählen Sie hier und im Plugin einen anderen.",
+      "portTaken": "Ein anderes Programm verwendet Port {port}, den Pitrig für die Telemetrie aus SimHub braucht. Schließen Sie dieses Programm. Pitrig versucht es alle paar Sekunden erneut.",
       "invalidRequest": "Ungültige Anfrage an die Telemetriebrücke."
     },
     "transportSection": {
@@ -2391,6 +3654,18 @@
       "loadingApplicationInfo": "Anwendungsinfos werden geladen…",
       "applicationReady": "Anwendung bereit"
     },
+    "quitGuard": {
+      "install": "Pitrig wird auf dem Board installiert.",
+      "installStopped": "Wenn Sie jetzt stoppen und der Chip schon gelöscht, Pitrig aber noch nicht vollständig geschrieben ist, funktioniert das Board erst wieder, wenn Sie Pitrig erneut darauf installieren.",
+      "update": "Das Board wird aktualisiert.",
+      "updateStopped": "Wenn Sie jetzt stoppen, bleibt die Aktualisierung unvollständig.",
+      "save": "Das Setup wird auf dem Board gespeichert.",
+      "saveStopped": "Wenn Sie jetzt stoppen, ist vielleicht nur ein Teil davon auf dem Board. Speichern Sie es danach erneut auf dem Board.",
+      "upload": "Eine Datei wird auf das Board übertragen.",
+      "uploadStopped": "Wenn Sie jetzt stoppen, erhält das Board sie nicht.",
+      "stop": "Stoppen und schließen",
+      "stay": "Bleiben"
+    },
     "panelResizer": {
       "resizeThePropertyPanel": "Größe des Eigenschaftenbereichs ändern",
       "resizeTheLayerList": "Größe der Ebenenliste ändern",
@@ -2507,6 +3782,7 @@
           "other": "{count} Eigenschaften passten nicht in den Bereich, den das Gerät annimmt, und wurden begrenzt: {list}."
         }
       },
+      "lampsDoNotFit": "Auf diesem Display ist zu wenig Platz für die Leuchten: {list}. Vergrößern Sie diese Widgets oder entfernen Sie Leuchten, sonst lässt sich die Konfiguration nicht auf dem Board speichern.",
       "arcsThinned": {
         "$plural": {
           "one": "{count} Bogen hat einen dünneren Ring erhalten, damit die doppelte Dicke noch hineinpasst: {list}.",
@@ -2864,8 +4140,8 @@
       "labelArrangesArrangedLampsOver": "Leuchten in den Abschnitten von {label}: {arranged}; der LED-Streifen steuert aber {lamps} an.",
       "ownerIsWiderThanAPanel": "{owner} ist breiter, als ein Panel sein kann: Ein Motiv für eine Matrix ist höchstens {side} breit.",
       "ownerOnAStripIsOneRow": "{owner} liegt auf einem LED-Streifen und ist daher nur eine Leuchte hoch.",
-      "labelCarriesASpriteWith": "{label} enthält ein Sprite ohne ID.",
-      "labelCarriesTwoSpritesNamed": "{label} enthält zwei Sprites namens „{id}“.",
+      "labelCarriesASpriteWith": "{label} enthält ein Motiv ohne ID.",
+      "labelCarriesTwoSpritesNamed": "{label} enthält zwei Motive namens „{id}“.",
       "ownerNamesNoPaletteColours": "{owner} nennt keine Palettenfarben.",
       "ownerCarriesLengthPixelDigits": "Pixelziffern in {owner}: {length}; die Geometrie verlangt {expected}.",
       "ownerCarriesDigitWhichIs": "{owner} enthält {digit}; das ist keine hexadezimale Pixelziffer.",
@@ -2878,16 +4154,18 @@
       "labelIsRotatedByRotation": "{label} ist um {rotation_deg}° gedreht; nur 0, 90, 180 und 270 sind Vierteldrehungen.",
       "labelDrivesLampsLampsOne": "{label} steuert zu viele Leuchten an: {lamps}; ein Gerät steuert höchstens {mAXIMUM_LEDS_PER_OUTPUT} an.",
       "theConfigurationDrivesTotalLamps": "Die Konfiguration steuert zu viele Leuchten an: {total}; ein Board steuert höchstens {mAXIMUM_LEDS_TOTAL} an.",
-      "spriteId": "Sprite „{id}“",
+      "spriteId": "Motiv „{id}“",
       "layerId": "Ebene „{id}“",
       "deviceId": "Gerät „{id}“",
       "labelNamesPinPinBut": "{label} nennt Pin {pin}, aber dieses Board stellt noch keine freien Pins für LEDs bereit.",
       "labelNamesPinPinThis": "{label} nennt Pin {pin}; dieses Board bietet {join}.",
-      "twoDevicesShareTheId": "Zwei Geräte haben dieselbe ID „{id}“; geben Sie jedem eine eigene."
+      "twoDevicesShareTheId": "Zwei Geräte haben dieselbe ID „{id}“; geben Sie jedem eine eigene.",
+      "ownerTimesMoreFrames": "{owner} gibt Zeiten für {length} Frames an, hat aber {frames}.",
+      "frameOfOwner": "Frame {number} von {owner}"
     },
     "ledValues": {
-      "labelDrawsASpriteNamed": "{label} zeichnet ein Sprite namens „{sprite}“, das dieses Gerät nicht enthält.",
-      "labelNamesFrameSpriteFrame": "{label} nennt Frame {sprite_frame}, das Sprite enthält aber nur {frames}.",
+      "labelDrawsASpriteNamed": "{label} zeichnet ein Motiv namens „{sprite}“, das dieses Gerät nicht enthält.",
+      "labelNamesFrameSpriteFrame": "{label} nennt Frame {sprite_frame}, das Motiv enthält aber nur {frames}.",
       "labelNamesPanelPixelsWhich": "{label} nennt Panel-Pixel, die nur eine Matrix hat.",
       "labelCarriesLengthMaskDigits": "Maskenziffern in {label}: {length}; ein Panel mit {width} × {height} braucht {expected}.",
       "labelCarriesDigitInIts": "Die Maske von {label} enthält {digit}; das ist keine Hexadezimalziffer.",
@@ -2899,9 +4177,9 @@
       "labelNeedsAWatchedSource": "{label} braucht eine beobachtete Quelle, wenn Einschaltbedingung oder Farbregeln sie nutzen, und darf sonst keine haben.",
       "labelSetsKeyToValue": "{label} setzt „{key}“ auf {value}; das Gerät kennt {join}.",
       "labelSetsKeyToSomething": "{label} setzt „{key}“ auf einen Wert, der keine Zahl ist.",
-      "labelIsAGradientWhich": "{label} ist eine Ebene vom Typ „gradient“ und braucht mindestens zwei Farbpunkte.",
-      "labelIsAStepsLayer": "{label} ist eine Ebene vom Typ „steps“ und braucht mindestens eine Stufe.",
-      "labelIsAGaugeWith": "{label} ist eine Ebene vom Typ „gauge“ mit nur einem Farbpunkt; geben Sie keinen oder mindestens zwei an.",
+      "labelIsAGradientWhich": "{label} ist eine Ebene vom Typ „Verlauf“ und braucht mindestens zwei Farbpunkte.",
+      "labelIsAStepsLayer": "{label} ist eine Ebene vom Typ „Stufen“ und braucht mindestens eine Stufe.",
+      "labelIsAGaugeWith": "{label} ist eine Ebene vom Typ „Füllanzeige“ mit nur einem Farbpunkt; geben Sie keinen oder mindestens zwei an.",
       "labelIsATextLayer": "{label} ist eine Ebene vom Typ „text“ ohne Text und ohne Quelle zum Darstellen.",
       "labelSelectsNoPixelsAt": "{label} wählt überhaupt keine Pixel aus.",
       "labelSetsKeyToValueWhole": "{label} setzt „{key}“ auf {value}; das Gerät liest den Wert als ganze Zahl.",
@@ -2912,7 +4190,9 @@
       "partNumberOfLabel": "Abschnitt {number} von {label}",
       "labelSetsANegativeSwitchOff": "{label} setzt einen negativen Ausschaltabstand; er kann nur 0 oder mehr betragen.",
       "colourRuleOfLabel": "Farbregel {number} von {label}",
-      "ownerPaintsNothingGiveIt": "{owner} zeichnet nichts: Legen Sie eine Farbe, einen Hintergrund oder ein Blinken fest."
+      "ownerPaintsNothingGiveIt": "{owner} zeichnet nichts: Legen Sie eine Farbe, einen Hintergrund oder ein Blinken fest.",
+      "labelHasAMarginButNoField": "{label} setzt einen eigenen Ausschaltabstand, liest aber kein eigenes Feld.",
+      "labelWaitsForAChange": "{label} wartet auf eine Änderung des Werts, daher muss die Anzeigedauer größer als 0 sein."
     },
     "ranges": {
       "ownerSetsKeyToSomething": "{owner} setzt „{key}“ auf einen Wert, der keine Zahl ist.",
@@ -3069,7 +4349,14 @@
     },
     "draftRules": {
       "labelLeavesNoRoomFor": "{label} ist {width} Pixel breit, aber Linienbreite, Kontur, Innenabstand und Eckenradius brauchen {used}, sodass dem Diagramm weniger als die nötigen {minimum} bleiben.",
-      "labelNamesFrameFrame": "{label} nennt Frame {frame}, die Frames eines Sprite-Sheets sind aber von 0 bis {last} nummeriert."
+      "labelHasTooLittleWidth": "{label} bietet {span} px Breite für die Leuchten, nötig sind {needed} px (Leuchten: {count}, Abstand: {gap} px). Vergrößern Sie die Breite, verringern Sie den Abstand oder entfernen Sie Leuchten.",
+      "labelHasTooLittleHeight": "{label} bietet {span} px Höhe für die Leuchten, nötig sind {needed} px (Leuchten: {count}, Abstand: {gap} px). Vergrößern Sie die Höhe, verringern Sie den Abstand oder entfernen Sie Leuchten.",
+      "labelHasAnArcToo": "{label} hat einen Bogen von {sector}°, der für die Leuchten zu kurz ist (Leuchten: {count}, Abstand: {gap} px). Vergrößern Sie den Sektor oder den Radius, verringern Sie den Abstand oder entfernen Sie Leuchten.",
+      "labelNamesFrameFrame": "{label} nennt Frame {frame}, die Frames eines Sprite-Sheets sind aber von 0 bis {last} nummeriert.",
+      "tooManyFields": {
+        "modules": "Die LED-Ebenen und -Gruppen lesen {count} verschiedene Telemetriefelder. Das Board fasst {limit}. Entfernen Sie einige Ebenen oder Regeln.",
+        "dashboard": "Das Dashboard liest {count} verschiedene Telemetriefelder. Das Board fasst {limit}. Entfernen Sie einige Widgets oder Regeln."
+      }
     },
     "sharedLayers": {
       "mustBeAnArray": "„dashboard.shared_layers“ muss ein Array gemeinsamer Ebenen sein.",
@@ -3139,9 +4426,9 @@
         "tooMany": "{label}: zu viele Quellen ({length}); das Gerät fasst höchstens {capacity}."
       },
       "sprites": {
-        "notAList": "{label}: Die Sprites müssen eine Liste sein.",
-        "stray": "{label}: {stray} unter den Sprites ist kein Sprite.",
-        "tooMany": "{label}: zu viele Sprites ({length}); das Gerät fasst höchstens {capacity}."
+        "notAList": "{label}: Die Motive (sprites) müssen eine Liste sein.",
+        "stray": "{label}: {stray} unter den Motiven (sprites) ist kein Motiv.",
+        "tooMany": "{label}: zu viele Motive ({length}); das Gerät fasst höchstens {capacity}."
       },
       "steps": {
         "notAList": "{label}: Die Stufen müssen eine Liste sein.",
@@ -3158,6 +4445,23 @@
         "stray": "{label}: {stray} in „{key}“ ist kein gültiger Eintrag.",
         "tooMany": "{label}: zu viele Einträge in „{key}“ ({length}); das Gerät fasst höchstens {capacity}."
       }
+    },
+    "ledGroups": {
+      "theLayerGroups": "Die Ebenengruppen",
+      "groupId": "Gruppe „{id}“",
+      "groupNumberHasNoName": "Ebenengruppe {number} hat keinen Namen.",
+      "twoGroupsShareTheName": "Zwei Ebenengruppen haben denselben Namen „{id}“; geben Sie jeder einen eigenen.",
+      "labelNamesAMissingGroup": "{label} gehört zur Gruppe „{id}“, die es in der Konfiguration nicht gibt."
+    },
+    "ledProfiles": {
+      "theLedProfiles": "Die LED-Profile",
+      "ownerNamesAMissingProfile": "{owner} verweist auf Profil {number}, das es in der Konfiguration nicht gibt.",
+      "profileNumberHasNoName": "LED-Profil {number} hat keinen Namen.",
+      "theChoiceOfGame": "Die Profilzeile „{game}“"
+    },
+    "ownFields": {
+      "theList": "Meine Felder",
+      "notUsable": "„{name}“ unter „Meine Felder“ ist nicht verwendbar: Es braucht eine eigene ID, einen Namen mit bis zu {nameBytes} Byte und eine Eigenschaft oder Formel mit bis zu {expressionBytes} Byte."
     }
   },
   "misc": {
@@ -3199,7 +4503,8 @@
       "display_dimmer": "Display dunkler",
       "leds_brighter": "LEDs heller",
       "leds_dimmer": "LEDs dunkler",
-      "leds_toggle": "LEDs ein/aus"
+      "leds_toggle": "LEDs ein/aus",
+      "next_led_profile": "Nächstes LED-Profil"
     },
     "inputParts": {
       "assign": "Zuweisen",
@@ -3339,7 +4644,7 @@
   "usage": {
     "section": {
       "title": "Anonyme Nutzungsstatistik",
-      "description": "Hilft bei der Entscheidung, was als Nächstes entwickelt wird. Der Konfigurator und das Pitrig-Plugin in SimHub senden eine zufällige Installationsnummer, ob Pitrig auf diesem Computer schon genutzt wurde, ihre Versionen, das System, das Board-Modell und die Firmware, das für ein 7-Zoll-Board gewählte Display, welches mitgelieferte Dashboard ein Board enthält oder dass es Ihr eigenes ist und ob es geändert wurde, die Anzahl der Bildschirme, Widgets, LEDs und Tasten, die Widget-Arten, aus festen Listen gewählte Einstellungen, die Sprache, die Spiele, die in SimHub laufen, und wann ein Speichervorgang endet oder die App abstürzt. Es werden keine Namen, Dateien oder Adressen und keine Texte, Bilder oder Werte aus Ihren Dashboards gesendet. Dieser Schalter gilt auch für das SimHub-Plugin auf diesem Computer.",
+      "description": "Hilft bei der Entscheidung, was als Nächstes entwickelt wird. Der Konfigurator und das Pitrig-Plugin in SimHub senden eine zufällige Installationsnummer, ob Pitrig auf diesem Computer schon genutzt wurde, ihre Versionen, das System, das Board-Modell und die Firmware, das für ein 7-Zoll-Board gewählte Display, welches mitgelieferte Dashboard ein Board enthält oder dass es Ihr eigenes ist und ob es geändert wurde, die Anzahl der Bildschirme, Widgets, LEDs und Tasten, die Widget-Arten, aus festen Listen gewählte Einstellungen, die Sprache, die Spiele, die in SimHub laufen, warum während eines Spiels kein Board Daten bekommt, und wann ein Speichervorgang endet oder die App abstürzt. Es werden keine Namen, Dateien oder Adressen und keine Texte, Bilder oder Werte aus Ihren Dashboards gesendet. Dieser Schalter gilt auch für das SimHub-Plugin auf diesem Computer.",
       "enabled": "Ein",
       "disabled": "Aus",
       "developmentBuild": "Entwicklungs-Build: keine Update-Prüfungen und keine Statistik.",
@@ -3383,6 +4688,7 @@
       "defaultName": "Mein Dashboard",
       "intro": "Eine Datei mit dem Dashboard, seinen Bildern und den Schriftarten, die ein anderer PC vielleicht nicht hat. Beim Öffnen ersetzt sie dort das Dashboard; LED- und Verbindungseinstellungen bleiben, wie sie sind.",
       "saved": "{fileName} gespeichert, {size}.",
+      "savedLeftOut": "Nicht in der Datei: {names}. Eine Datei fasst höchstens {fonts} Schriftfamilien und {images} Bilder, und ihre Größe ist begrenzt.",
       "savedWithout": "Nicht enthalten, weil dieser PC sie nicht hat: {names}."
     },
     "summary": {
@@ -3421,7 +4727,8 @@
     "tabs": {
       "status": "Status",
       "settings": "Einstellungen",
-      "buttons": "Tasten",
+      "buttons": "Board-Steuerung",
+      "knobs": "Auto-Steuerung",
       "about": "Über"
     },
     "parts": {
@@ -3429,10 +4736,6 @@
       "openConfigurator": "Pitrig-Konfigurator öffnen"
     },
     "status": {
-      "telemetry": "TELEMETRIE",
-      "boards": "BOARDS",
-      "configurator": "KONFIGURATOR",
-      "currentCar": "AKTUELLES FAHRZEUG",
       "sendTelemetry": "Telemetrie an Boards senden",
       "switchOffHint": "Schalten Sie die Option aus, um die Ports der Boards anderen Programmen zu überlassen.",
       "notListeningFor": "Empfang für den Konfigurator nicht aktiv: {error}",
@@ -3441,25 +4744,46 @@
       "inConfigurator": "Im Pitrig-Konfigurator, der diese Telemetrie weitergibt.",
       "portBusy": "Von einem anderen Programm belegt, vielleicht von einem „Custom Serial“-Gerät in SimHub. Entfernen Sie dieses Gerät.",
       "noBoard": "Kein Pitrig-Board gefunden",
-      "noBoardHint": "Verbinden Sie eines per USB. Ein Guition ESP32-4848S040 wird gefunden, nachdem sich der Konfigurator einmal mit ihm verbunden hat.",
+      "noBoardHint": "Verbinden Sie eines per USB. Ein Guition ESP32-4848S040, das an einen anderen USB-Anschluss gesteckt wurde, wird meist innerhalb einer Minute gefunden. Ein neues wird gefunden, nachdem sich der Konfigurator einmal mit ihm verbunden hat, oder mit „Port prüfen“.",
+      "unknownPort": "{port}: Das könnte ein Pitrig-Board sein",
+      "unknownPortHint": "Haben Sie Ihr Board hier angeschlossen? Prüfen Sie den Port. Ist es ein anderes Gerät, etwa ein Arduino, kann die Prüfung es neu starten.",
+      "foreignPort": "Dieses Gerät hat nicht als Pitrig-Board geantwortet. Wenn Ihr Board jetzt hier angeschlossen ist, prüfen Sie den Port erneut. Die Prüfung kann ein anderes Gerät neu starten.",
+      "unknownPortBusy": "Ein anderes Programm verwendet diesen Port, daher konnte er nicht geprüft werden.",
+      "checkPort": "Port prüfen",
       "safeMode": "Im abgesicherten Modus. Öffnen Sie den Konfigurator, um das Board zu reparieren.",
+      "oneLive": "Das Board zeigt Ihr Spiel",
+      "manyLive": "Die Boards zeigen Ihr Spiel",
+      "oneLiveHint": "Die Daten fließen vom Spiel zum Board.",
+      "manyLiveHint": "Die Daten fließen vom Spiel zu jedem Board.",
+      "oneReady": "Das Board ist bereit",
+      "manyReady": "Die Boards sind bereit",
+      "startGame": "Starten Sie ein Spiel, dann erscheinen die Werte.",
+      "trouble": "Ein Board braucht Aufmerksamkeit",
+      "held": "Das Board ist im Konfigurator geöffnet",
+      "noGame": "Kein Spiel läuft",
+      "gameRuns": "Spiel läuft",
+      "waits": "SimHub wartet",
+      "perSecond": "pro Sekunde",
+      "noData": "noch keine Daten",
+      "pluginPlace": "Plugin in SimHub",
+      "place": "{port} · Firmware {firmware}",
+      "values": "Werte",
+      "speed": "kB/s",
+      "wrong": "Funktioniert etwas nicht?",
+      "wrongHint": "Beschreiben Sie, was passiert ist. Die Meldung geht an den Entwickler.",
       "connecting": "Wird verbunden…",
       "notListening": "Kein Empfang",
       "cannotReach": "Der Konfigurator kann das Plugin nicht erreichen.",
       "notConnected": "Nicht verbunden",
       "openToChange": "Öffnen Sie ihn, um zu ändern, was ein Board zeigt. Solange er läuft, übernimmt er das Board.",
-      "connected": "Verbunden",
       "nothingToSend": "Noch nichts zu senden",
       "nothingToSendTo": "Noch nichts an {host} zu senden",
       "sending": "Werte werden gesendet: {count}",
       "sendingTo": "Werte werden an {host} gesendet: {count}",
       "shiftPoints": "Schaltpunkte",
-      "connectedFirmware": "Verbunden · Firmware {firmware}",
-      "ready": "Board bereit. Starte ein Spiel, dann erscheinen die Werte darauf.",
-      "playing": "{game}: sende {values} Werte, {speed} kB/s",
       "silent": "{port}: Das Board hat nicht geantwortet",
-      "retryIn": "Nächster Versuch in {seconds} s. Hilft das nicht? Ziehe das Kabel ab und stecke es wieder ein.",
-      "unplug": "Ziehe das Kabel ab und stecke es wieder ein, oder versuche es jetzt.",
+      "retryIn": "Nächster Versuch in {seconds} s. Hilft das nicht? Ziehen Sie das Kabel ab und stecken Sie es wieder ein.",
+      "unplug": "Ziehen Sie das Kabel ab und stecken Sie es wieder ein, oder versuchen Sie es jetzt.",
       "trying": "Versuche es jetzt…",
       "tryNow": "Jetzt versuchen",
       "firmwareOld": "Firmware {firmware} ist älter, als dieses Plugin erwartet ({expected}).",
@@ -3467,13 +4791,12 @@
       "portUsed": "Port {port} wird von einem anderen Programm benutzt. Neuer Versuch alle 5 s.",
       "portUsedHint": "Der Konfigurator erreicht das Plugin erst, wenn der Port frei ist.",
       "changePort": "Port ändern",
-      "updates": "UPDATES",
       "restartSimHub": "Das neue Plugin {version} ist da, aber SimHub nutzt noch das alte.",
-      "restartSimHubHint": "Starte SimHub neu, um es zu laden.",
+      "restartSimHubHint": "Starten Sie SimHub neu, um es zu laden.",
       "newRelease": "Pitrig {version} ist da.",
       "newReleaseHint": "Es aktualisiert den Konfigurator, dieses Plugin und das Board.",
       "settingsOld": "Das Board kann seine gespeicherten Einstellungen nicht lesen und zeigt das eingebaute Dashboard.",
-      "settingsOldHint": "Eine andere Pitrig-Version hat sie gespeichert. Öffne den Konfigurator, um sie zurückzuholen.",
+      "settingsOldHint": "Eine andere Pitrig-Version hat sie gespeichert. Öffnen Sie den Konfigurator, um sie zurückzuholen.",
       "updateEverything": "Alles aktualisieren",
       "afterTheGame": "Aktualisiere nach dem Spiel: SimHub und das Board starten neu."
     },
@@ -3491,47 +4814,165 @@
       "position": "Position {position}",
       "noPosition": "Noch keine Position.",
       "button": "Taste {number}",
-      "switchPosition": "Schalterposition {position}",
-      "test": "TEST",
-      "pressAny": "Drücke eine beliebige Taste am Lenkrad",
-      "doesNothing": "{button} → keine Funktion",
-      "yours": "DEINE TASTEN",
-      "none": "Noch keine Tasten. Öffne den Konfigurator und weise die erste zu.",
-      "change": "Tasten im Konfigurator ändern",
+      "pressAny": "Drücken Sie eine beliebige Taste am Lenkrad",
+      "justPressed": "Gerade gedrückt",
+      "boardDid": "Aktion des Boards",
+      "none": "Hier erscheinen die Tasten eines verbundenen Boards. So fügen Sie eine hinzu:",
       "noAction": "keine Funktion",
       "experts": "Für Fortgeschrittene: Controls and events",
-      "expertsText": "Eine Taste lässt sich auch in SimHub zuweisen: PitrigPlugin.Button1–16 und SwitchPosition1–12. Die Funktion wählst du im Konfigurator.",
-      "rotary": "DREHSCHALTER",
-      "turns": "blättert: {block}"
+      "expertsText": "Eine Taste lässt sich auch in SimHub zuweisen: PitrigPlugin.Button1–16 und SwitchPosition1–12. Die Funktion wählen Sie im Konfigurator.",
+      "rotary": "Drehschalter",
+      "turns": "blättert: {block}",
+      "strip": {
+        "title": "Tasten steuern das Board",
+        "what": "Bildschirme, Seiten, Helligkeit, LEDs.",
+        "car": "Das Auto im Spiel bleibt davon unberührt.",
+        "where": "Die Funktionen stehen auf der Seite „Steuerung“.",
+        "sample": "Seite 2"
+      },
+      "way": {
+        "open": "Konfigurator öffnen, Seite „Steuerung“",
+        "choose": "Funktion wählen",
+        "press": "Taste am Lenkrad drücken",
+        "save": "Auf Board speichern"
+      },
+      "rotaryHint": "Einen Drehregler für TC oder ABS fügen Sie im Tab „{tab}“ hinzu.",
+      "rotaryPages": "Er blättert Seiten auf dem Board."
+    },
+    "knobs": {
+      "off": "Aus. Das Plugin drückt keine Tasten.",
+      "otherGame": "SimHub zeigt ein Spiel, das diese Seite nicht kennt.",
+      "fromKnobs": "Drehregler beim Losfahren übernehmen",
+      "fromKnobsHint": "Beim Einsteigen übernimmt das Auto die Positionen der Drehregler, die seit dem Start von SimHub gedreht wurden.",
+      "native": "{game} stellt TC, ABS und Motorkennfeld selbst auf eine Position. Wählen Sie diese Drehregler in den Einstellungen des Spiels.",
+      "needsCsp": "In Assetto Corsa brauchen TC und ABS den Custom Shaders Patch.",
+      "add": "Drehregler hinzufügen",
+      "addHint": "und drehen",
+      "teach": "Neuer Drehregler",
+      "teachHint": "Drehen Sie den Regler am Lenkrad durch alle Positionen",
+      "relative": "Dieser Drehregler sendet nur zwei Signale. Geben Sie ihm in der Software des Lenkrads 12 Positionen.",
+      "known": "Dieser Drehregler ist schon da. Drehen Sie einen anderen.",
+      "turnIt": "drehen",
+      "done": "Fertig",
+      "cancel": "Abbrechen",
+      "changes": "Was dieser Drehregler ändert",
+      "taken": "Das ändert jetzt ein anderer Drehregler. Ein Klick tauscht die beiden.",
+      "unset": "Keine Einstellung",
+      "keys": "Tasten im Spiel",
+      "less": "weniger",
+      "more": "mehr",
+      "pressKey": "Hier klicken, dann eine Taste drücken. Esc behält die alte.",
+      "keysHint": "Weisen Sie dieselben zwei Tasten im Spiel zu.",
+      "takeKeys": "Tasten aus dem Spiel übernehmen",
+      "giveKeys": "Tasten im Spiel zuweisen",
+      "giveKeysHint": "Schreibt freie Tasten (F13–F24) in die Einstellungen des Spiels und behält eine Kopie der alten Datei. Eine Taste mit Ctrl, Shift oder Alt wird ersetzt.",
+      "ownKeysHint": "Oder wählen Sie hier zwei Tasten und weisen Sie dieselben im Spiel zu.",
+      "given": {
+        "done": "Fertig. Das Spiel kennt die Tasten.",
+        "gameRuns": "Schließen Sie das Spiel und klicken Sie erneut.",
+        "noFile": "Die Einstellungen des Spiels wurden nicht gefunden.",
+        "noFreeKeys": "Die Tasten F13–F24 sind im Spiel alle belegt.",
+        "failed": "Die Einstellungen des Spiels konnten nicht geändert werden."
+      },
+      "scale": "Werte am Drehregler",
+      "scaleHint": "In jedem Auto lässt die erste Drehung den jetzigen Wert stehen, und die Skala beginnt dort.",
+      "reverse": "Umkehren",
+      "again": "Neu anlernen",
+      "remove": "Entfernen",
+      "states": {
+        "unset": "Wählen Sie, was er ändert",
+        "noKeys": "Braucht zwei Tasten",
+        "unknownKeys": "Das Spiel kennt diese Tasten nicht",
+        "missing": "Dieses Auto hat das nicht",
+        "turning": "Wird geändert…",
+        "away": "Wartet auf das Spielfenster",
+        "waiting": "Wartet auf das Auto",
+        "limit": "Mehr lässt das Auto nicht zu",
+        "stuck": "Das Spiel reagiert nicht auf die Tasten",
+        "turnOnce": "Einmal drehen",
+        "ready": "Bereit",
+        "set": "Eingestellt",
+        "different": "Das Auto hat einen anderen Wert"
+      },
+      "names": {
+        "tc": "Traktionskontrolle",
+        "tcCut": "TC: Leistungskürzung",
+        "tcSlip": "TC: Schlupf",
+        "tc2": "Zweite TC",
+        "abs": "Antiblockiersystem",
+        "brakeBias": "Bremsbalance",
+        "brakeMigration": "Bremsmigration",
+        "frontBar": "Stabilisator vorn",
+        "rearBar": "Stabilisator hinten",
+        "engineMap": "Motorkennfeld",
+        "engineBrake": "Motorbremse",
+        "ersDeploy": "Batterieabgabe",
+        "ersRecovery": "Batterieladung",
+        "turbo": "Ladedruck",
+        "diffPower": "Differenzial: Zug",
+        "diffCoast": "Differenzial: Schub"
+      },
+      "strip": {
+        "title": "Drehregler steuern das Auto im Spiel",
+        "what": "TC, ABS, Bremsbalance und mehr.",
+        "example": "Position 7 ist TC 7. Ein Board ist nicht nötig.",
+        "where": "Alles stellen Sie hier ein. Das Spiel muss zwei Tasten kennen."
+      },
+      "shared": "Dasselbe Bedienelement am Lenkrad steuert Board und Auto: {names}.",
+      "here": "hier",
+      "inGame": "im Spiel",
+      "steps": {
+        "enable": "Drehregler einschalten",
+        "add": "Drehregler hinzufügen",
+        "choose": "Wählen, was er ändert",
+        "keys": "Dem Spiel zwei Tasten geben",
+        "try": "Im Auto ausprobieren"
+      },
+      "turnOn": "Einschalten",
+      "guide": {
+        "enable": "Solange die Drehregler aus sind, drückt das Plugin im Spiel keine Tasten.",
+        "add": "Klicken Sie auf die Schaltfläche und drehen Sie den Regler am Lenkrad durch alle Positionen.",
+        "choose": "Klicken Sie unten auf eine Kachel.",
+        "give": "Das Plugin drückt sie für Sie. Schließen Sie das Spiel und klicken Sie auf die Schaltfläche. Oder wählen Sie die Tasten unten selbst.",
+        "take": "Das Spiel hat dafür andere Tasten. Übernehmen Sie diese oder weisen Sie im Spiel die Tasten von unten zu.",
+        "same": "Das Plugin drückt sie für Sie, kann die Tasten dieses Spiels aber nicht lesen. Wählen Sie unten zwei Tasten und weisen Sie dieselben im Spiel zu.",
+        "try": "Fahren Sie los und drehen Sie den Regler. Das Auto muss den Wert der Position übernehmen.",
+        "tryMeasured": "Fahren Sie los und drehen Sie den Regler. In jedem Auto lässt die erste Drehung den jetzigen Wert stehen. Die nächsten müssen ihn ändern."
+      },
+      "keysKnown": "Das Spiel kennt diese Tasten",
+      "keysMissing": "Das Spiel kennt diese Tasten noch nicht",
+      "keysUnread": "Das Plugin kann die Tasten dieses Spiels nicht lesen. Wählen Sie hier zwei und weisen Sie dieselben im Spiel zu.",
+      "keysWhy": "Wenn Sie den Regler drehen, drückt das Plugin diese Tasten für Sie, bis das Auto den Wert hat.",
+      "first": "erste Position",
+      "last": "letzte Position"
     },
     "settings": {
-      "fuel": "KRAFTSTOFF",
-      "averages": "DURCHSCHNITTSWERTE",
-      "advanced": "ERWEITERT",
+      "fuel": "Kraftstoff",
+      "averages": "Durchschnittswerte",
       "fuelMargin": "Zusätzlicher Kraftstoff",
       "fuelMarginLaps": "Zusätzliche Runden",
       "averageLaps": "Runden im Durchschnitt",
       "fuelHint": "Wird zur Tankmenge addiert, in Litern oder Gallonen wie in SimHub. Ein Minus zieht ab.",
       "fuelLapsHint": "Fügt Kraftstoff für so viele weitere Runden hinzu.",
       "averagesHint": "Über wie viele Runden Reifen und Bremsen gemittelt werden.",
-      "temperatures": "TEMPERATURFENSTER",
       "temperaturesHint": "Unter der ersten Zahl gilt als zu kalt, über der zweiten als zu heiß.",
       "dryTyres": "Trockenreifen",
       "wetTyres": "Regenreifen (ACC)",
       "frontBrakes": "Bremsen vorne",
       "rearBrakes": "Bremsen hinten",
-      "guideHint": "Trockenreifen: Werte von Kunos für ACC (v1.9). Die übrigen sind Startwerte. Passe sie an dein Auto an.",
+      "guideHint": "Trockenreifen: Werte von Kunos für ACC (v1.9). Die übrigen sind Startwerte. Passen Sie sie an Ihr Auto an.",
+      "cold": "kalt",
+      "hot": "heiß",
       "listenPort": "Empfangsport",
       "listenPortHint": "Der Konfigurator sendet seine Anfragen an diesen Port; sein Plugin-Port muss übereinstimmen.",
       "thisMachine": "Dieser Rechner: {addresses}",
-      "dataSource": "DATENQUELLE",
+      "dataSource": "Datenquelle",
+      "swap": "Tauschen",
       "lovelyMissing": "Nicht installiert. Diese Werte kommen von SimHub.",
       "lovelyInstall": "Lovely Plugin herunterladen",
       "windowProblem": "Die erste Zahl muss kleiner sein als die zweite.",
       "restore": "{value} wiederherstellen",
-      "lovely": "Daten des Lovely Plugins",
       "lovelyHint": "Rundenprognose und Delta, Reifendruck und -temperatur sowie Kraftstoff.",
-      "lovelyPrimary": "Hauptquelle",
       "lovelyPrimaryPitrig": "Pitrig",
       "lovelyPrimaryLovely": "Lovely Plugin",
       "lovelyDisabled": "In SimHub unter Add/remove features ausgeschaltet. Diese Werte kommen von SimHub.",
@@ -3545,23 +4986,21 @@
     "about": {
       "title": "Pitrig-Telemetrie für SimHub",
       "version": "Version {version}",
+      "how": "So funktioniert es",
       "intro": "Pitrig findet seine Boards selbst und sendet jedem die Telemetrie, die sein Dashboard nutzt. Solange der Konfigurator mit einem Board verbunden ist, gibt er die Telemetrie weiter.",
-      "updates": "UPDATES",
       "updatesText": "Updates kommen mit dem Pitrig-Konfigurator. Das Plugin zeigt eine neue Version im Status-Tab, und sein Knopf startet das ganze Update.",
-      "links": "LINKS",
       "website": "Website",
       "guides": "Anleitungen",
       "sourceCode": "Quellcode",
-      "contact": "KONTAKT",
+      "contact": "An den Entwickler schreiben",
       "contactText": "Eine Frage, ein Board, das nicht startet, oder eine Idee – Ihre Nachricht geht direkt an den Entwickler.",
       "contactForm": "Kontaktformular",
       "discord": "Discord",
-      "statistics": "STATISTIK",
-      "statisticsText": "Pitrig sendet eine anonyme Nutzungsstatistik: eine zufällige Installationsnummer, ob Pitrig auf diesem Computer schon genutzt wurde, die Versionen von Plugin und SimHub, das Board-Modell und das laufende Spiel. Keine Namen oder Dateien. Der Schalter ist auf der Seite „Info“ des Pitrig-Konfigurators.",
-      "license": "LIZENZ",
+      "community": "Community und Hilfe",
+      "statistics": "Statistik",
+      "statisticsText": "Pitrig sendet eine anonyme Nutzungsstatistik: eine zufällige Installationsnummer, ob Pitrig auf diesem Computer schon genutzt wurde, die Versionen von Plugin und SimHub, das Board-Modell, das laufende Spiel und warum dabei kein Board Daten bekommt. Keine Namen oder Dateien. Der Schalter ist auf der Seite „Info“ des Pitrig-Konfigurators.",
       "licenseText": "Das Plugin ist Open Source unter der Apache License 2.0.",
       "readLicense": "Lizenz lesen",
-      "technical": "TECHNIK",
       "technicalText": "{cost} ms pro Aktualisierung, Aktualisierungen pro Sekunde: {rate}. Verbindung zum Konfigurator – Pakete: {packets}, Fehler: {errors}."
     },
     "actions": {
@@ -3579,7 +5018,8 @@
       "displayDimmer": "Display dunkler",
       "ledsBrighter": "LEDs heller",
       "ledsDimmer": "LEDs dunkler",
-      "ledsToggle": "LEDs ein/aus"
+      "ledsToggle": "LEDs ein/aus",
+      "nextLedProfile": "Nächstes LED-Profil"
     },
     "report": {
       "includePlugin": "Plugin, SimHub und PC",
@@ -3773,5 +5213,1452 @@
     "includeErrors": "Letzte Fehler und Warnungen",
     "includePicture": "Bild des Konfigurator-Fensters",
     "noBoard": "Kein Board verbunden."
+  },
+  "telemetry_catalog": {
+    "categories": {
+      "speed_control": "Geschwindigkeit und Steuerung",
+      "engine": "Motor",
+      "transmission": "Getriebe",
+      "laps_sectors": "Runden und Sektoren",
+      "session_position": "Session und Position",
+      "fuel_energy": "Kraftstoff und Energie",
+      "electronics_state": "Elektronik und Fahrzeugstatus",
+      "flags_messages": "Flaggen und Meldungen",
+      "tyres": "Reifen",
+      "brakes_suspension": "Bremsen und Fahrwerk",
+      "track_weather": "Strecke und Wetter",
+      "motion_physics": "Bewegung und Fahrphysik",
+      "inputs": "PC-Eingaben",
+      "units": "Anzeigeeinheiten"
+    },
+    "wheels": {
+      "title": {
+        "front_left": "vorne links",
+        "front_right": "vorne rechts",
+        "rear_left": "hinten links",
+        "rear_right": "hinten rechts"
+      },
+      "description": {
+        "front_left": "vorne links",
+        "front_right": "vorne rechts",
+        "rear_left": "hinten links",
+        "rear_right": "hinten rechts"
+      }
+    },
+    "fields": {
+      "vehicle.speed": {
+        "title": "Geschwindigkeit",
+        "description": "Fahrzeuggeschwindigkeit in km/h."
+      },
+      "vehicle.throttle": {
+        "title": "Gas",
+        "description": "Stellung des Gaspedals."
+      },
+      "vehicle.brake": {
+        "title": "Bremse",
+        "description": "Stellung des Bremspedals."
+      },
+      "vehicle.clutch": {
+        "title": "Kupplung",
+        "description": "Stellung des Kupplungspedals."
+      },
+      "vehicle.launch_state": {
+        "title": "Warten auf den Rennstart",
+        "description": "1, solange der Spieler auf einen Rennstart wartet: in einem Rennen vor dem Ende der ersten Runde, außerhalb der Boxengasse, bei laufendem Motor und mit Vorwärtsgang oder Leerlauf, bei höchstens 10 km/h und mehr als halb getretener Kupplung; sonst 0."
+      },
+      "vehicle.handbrake": {
+        "title": "Handbremse",
+        "description": "Stellung der Handbremse."
+      },
+      "vehicle.steering": {
+        "title": "Lenkposition",
+        "description": "Normierte Lenkposition."
+      },
+      "vehicle.steering_angle": {
+        "title": "Lenkwinkel",
+        "description": "Winkel des Lenkrads."
+      },
+      "vehicle.brake_bias": {
+        "title": "Bremsbalance",
+        "description": "Bremskraftanteil vorn in Prozent."
+      },
+      "engine.rpm": {
+        "title": "Drehzahl",
+        "description": "Motordrehzahl."
+      },
+      "engine.max_rpm": {
+        "title": "Maximale Drehzahl",
+        "description": "Maximale Motordrehzahl."
+      },
+      "engine.shift_rpm": {
+        "title": "Schaltdrehzahl",
+        "description": "Empfohlene Motordrehzahl zum Schalten."
+      },
+      "engine.rpm_percent": {
+        "title": "Drehzahl, Prozent des Maximums",
+        "description": "Motordrehzahl in Prozent der maximalen Drehzahl."
+      },
+      "engine.shift_percent": {
+        "title": "Drehzahl, Prozent des Schaltpunkts",
+        "description": "Motordrehzahl in Prozent des Schaltpunkts im aktuellen Gang."
+      },
+      "engine.shift_progress": {
+        "title": "Shift-Light-Fortschritt",
+        "description": "Wie weit die Drehzahl im aktuellen Gang vom ersten Shift-Light des Autos bis zur vollen Shift-Light-Leiste gestiegen ist."
+      },
+      "engine.running": {
+        "title": "Motor läuft",
+        "description": "Ob der Motor läuft."
+      },
+      "engine.ignition": {
+        "title": "Zündung",
+        "description": "Ob die Zündung eingeschaltet ist."
+      },
+      "engine.starter": {
+        "title": "Anlasser",
+        "description": "Ob der Anlasser aktiv ist."
+      },
+      "engine.water_temperature": {
+        "title": "Kühlmitteltemperatur",
+        "description": "Temperatur des Motorkühlmittels."
+      },
+      "engine.oil_temperature": {
+        "title": "Öltemperatur",
+        "description": "Temperatur des Motoröls."
+      },
+      "engine.oil_pressure": {
+        "title": "Öldruck",
+        "description": "Druck des Motoröls."
+      },
+      "engine.turbo_pressure": {
+        "title": "Ladedruck",
+        "description": "Ladedruck des Turboladers."
+      },
+      "engine.turbo_level": {
+        "title": "Ladedruckniveau",
+        "description": "Normiertes Ladedruckniveau des Turboladers."
+      },
+      "engine.torque": {
+        "title": "Motordrehmoment",
+        "description": "Aktuelles Drehmoment des Motors."
+      },
+      "engine.map": {
+        "title": "Motorkennfeld",
+        "description": "Gewähltes Motorkennfeld mit der Nummer, die das Spiel ihm gibt, leer, wenn das Spiel keines meldet."
+      },
+      "transmission.gear_number": {
+        "title": "Gang",
+        "description": "Aktueller Gang als Zahl."
+      },
+      "session.lap.current": {
+        "title": "Nummer der aktuellen Runde",
+        "description": "Nummer der aktuellen Runde."
+      },
+      "session.lap.total": {
+        "title": "Runden insgesamt",
+        "description": "Gesamtzahl der angesetzten Runden."
+      },
+      "session.lap.completed": {
+        "title": "Beendete Runden",
+        "description": "Anzahl der beendeten Runden."
+      },
+      "session.lap.current_time": {
+        "title": "Aktuelle Rundenzeit",
+        "description": "Bisher verstrichene Zeit der aktuellen Runde."
+      },
+      "session.lap.last_time": {
+        "title": "Letzte Rundenzeit",
+        "description": "Zeit der vorigen Runde."
+      },
+      "session.lap.best_time": {
+        "title": "Beste Rundenzeit",
+        "description": "Persönliche Bestzeit für eine Runde."
+      },
+      "session.lap.session_best_time": {
+        "title": "Session-Bestzeit",
+        "description": "Schnellste Runde der Session in der Klasse des Spielers."
+      },
+      "session.lap.all_time_best_time": {
+        "title": "Allzeit-Bestzeit",
+        "description": "Persönliche Allzeit-Bestzeit, die SimHub für dieses Auto und diese Strecke aufgezeichnet hat."
+      },
+      "session.lap.estimated_time": {
+        "title": "Prognostizierte Rundenzeit",
+        "description": "Prognostizierte Zeit der aktuellen Runde aus SimHubs Berechnung zur Session-Bestzeit, leer, solange sie keine hat."
+      },
+      "session.lap.delta_best": {
+        "title": "Delta zur besten Runde",
+        "description": "Delta der Rundenprognose zur persönlichen Bestzeit, mit Vorzeichen, leer, wenn eines von beiden fehlt."
+      },
+      "session.lap.delta_session_best": {
+        "title": "Delta zur Session-Bestzeit",
+        "description": "Prognostiziertes Delta der aktuellen Runde zur schnellsten Runde der Session in der Klasse des Spielers, mit Vorzeichen."
+      },
+      "session.lap.delta_all_time_best": {
+        "title": "Delta zur Allzeit-Bestzeit",
+        "description": "Laufendes Delta zur persönlichen Allzeit-Bestzeit, mit Vorzeichen, leer ohne eine solche."
+      },
+      "session.lap.optimal_time": {
+        "title": "Optimale Rundenzeit",
+        "description": "Summe der besten Sektoren des Spielers in dieser Session, leer, bis jeder Sektor eine Zeit hat."
+      },
+      "session.lap.last_delta_best": {
+        "title": "Delta der letzten Runde zur besten",
+        "description": "Delta der letzten Runde zur persönlichen Bestzeit, mit Vorzeichen; hat die letzte Runde diese Bestzeit aufgestellt, ihr Gewinn gegenüber der vorigen Bestzeit, leer ohne eine solche."
+      },
+      "session.lap.delta_status": {
+        "title": "Status der aktuellen Runde",
+        "description": "Prognose der aktuellen Runde, auf die Millisekunde verglichen mit der persönlichen Bestzeit und der schnellsten Runde in der Klasse des Spielers: 0 keiner, 1 langsamer als die persönliche Bestzeit, 2 gleich schnell oder schneller, 3 gleich schnell wie die schnellste Runde oder schneller, 4 ungültige Runde; leer, wenn es nichts zu vergleichen gibt."
+      },
+      "session.lap.last_status": {
+        "title": "Status der letzten Runde",
+        "description": "Die letzte Runde, verglichen mit der persönlichen Bestzeit und der schnellsten Runde in der Klasse des Spielers, Codes wie bei session.lap.delta_status, 4, wenn sie ungültig war."
+      },
+      "session.lap.best_status": {
+        "title": "Status der besten Runde",
+        "description": "Die persönlich beste Runde, verglichen mit der schnellsten Runde in der Klasse des Spielers, Codes wie bei session.lap.delta_status: 2 nur eine persönliche Bestzeit, 3 die schnellste Runde; leer ohne beste Runde."
+      },
+      "session.lap.estimate_basis": {
+        "title": "Quelle der angezeigten Prognose",
+        "description": "Was session.lap.estimate_display zeigt: 0 die laufende Runde, 1 eine Prognose aus der Session-Bestzeit, 2 eine Prognose aus der Allzeit-Bestzeit."
+      },
+      "session.lap.estimate_display": {
+        "title": "Angezeigte Rundenprognose",
+        "description": "Die Rundenzeit, die als Prognose angezeigt wird: die Prognose aus der Session-Bestzeit, sonst die Allzeit-Bestzeit plus das laufende Delta dazu, sonst die laufende Rundenzeit."
+      },
+      "session.lap.valid": {
+        "title": "Runde gültig",
+        "description": "Das Gegenteil von session.lap.invalid, leer, wenn jenes leer ist."
+      },
+      "session.sector.current": {
+        "title": "Nummer des aktuellen Sektors",
+        "description": "Nummer des aktuellen Sektors."
+      },
+      "session.sector.current_time": {
+        "title": "Aktuelle Sektorzeit",
+        "description": "Bisher verstrichene Zeit im aktuellen Sektor."
+      },
+      "session.sector.1_time": {
+        "title": "Sektor 1: Zeit",
+        "description": "Sektor 1: die Zeit dieser Runde, sobald er beendet ist, die laufende Zeit, solange der Spieler darin fährt, sonst die Zeit der letzten Runde; nach der Ziellinie fünf Sekunden lang die der beendeten Runde."
+      },
+      "session.sector.2_time": {
+        "title": "Sektor 2: Zeit",
+        "description": "Sektor 2: die Zeit dieser Runde, sobald er beendet ist, die laufende Zeit, solange der Spieler darin fährt, sonst die Zeit der letzten Runde; nach der Ziellinie fünf Sekunden lang die der beendeten Runde."
+      },
+      "session.sector.3_time": {
+        "title": "Sektor 3: Zeit",
+        "description": "Sektor 3: die Zeit dieser Runde, sobald er beendet ist, die laufende Zeit, solange der Spieler darin fährt, sonst die Zeit der letzten Runde; nach der Ziellinie fünf Sekunden lang die der beendeten Runde."
+      },
+      "session.sector.1_best": {
+        "title": "Sektor 1: beste Zeit",
+        "description": "Beste Zeit in Sektor 1."
+      },
+      "session.sector.2_best": {
+        "title": "Sektor 2: beste Zeit",
+        "description": "Beste Zeit in Sektor 2."
+      },
+      "session.sector.3_best": {
+        "title": "Sektor 3: beste Zeit",
+        "description": "Beste Zeit in Sektor 3."
+      },
+      "session.sector.1_status": {
+        "title": "Sektor 1: Status",
+        "description": "Sektor 1, verglichen mit dem persönlich besten Sektor und der besten Zwischenzeit der Session, Codes wie bei session.lap.delta_status; 0, solange er läuft oder die Zeit der letzten Runde zeigt, und nach der Ziellinie fünf Sekunden lang der Status der beendeten Runde."
+      },
+      "session.sector.2_status": {
+        "title": "Sektor 2: Status",
+        "description": "Sektor 2, verglichen mit dem persönlich besten Sektor und der besten Zwischenzeit der Session, Codes wie bei session.lap.delta_status; 0, solange er läuft oder die Zeit der letzten Runde zeigt, und nach der Ziellinie fünf Sekunden lang der Status der beendeten Runde."
+      },
+      "session.sector.3_status": {
+        "title": "Sektor 3: Status",
+        "description": "Sektor 3, verglichen mit dem persönlich besten Sektor und der besten Zwischenzeit der Session, Codes wie bei session.lap.delta_status; 0, solange er läuft oder die Zeit der letzten Runde zeigt, und nach der Ziellinie fünf Sekunden lang der Status der beendeten Runde."
+      },
+      "session.sector.delta": {
+        "title": "Delta im aktuellen Sektor",
+        "description": "Im aktuellen Sektor bisher gewonnene oder verlorene Zeit gegenüber der besten Runde, mit Vorzeichen."
+      },
+      "track.position": {
+        "title": "Rundenfortschritt",
+        "description": "Position des Fahrzeugs auf der Runde, von 0 bis 1."
+      },
+      "track.distance_remaining": {
+        "title": "Verbleibende Distanz",
+        "description": "Distanz vom Auto bis zum Ende der Runde, auf einer Rallye-Wertungsprüfung also bis zum Ziel."
+      },
+      "session.type": {
+        "title": "Session-Typ",
+        "description": "Session-Typ von SimHub in Großbuchstaben, mit Leerzeichen statt Unterstrichen und ohne ein erstes Wort aus den Initialen des Spiels, etwa AC_: RACE oder TIME ATTACK; leer, wenn das Spiel keinen nennt."
+      },
+      "session.position": {
+        "title": "Position",
+        "description": "Position in der Rangliste von SimHub."
+      },
+      "session.class_position": {
+        "title": "Position in der Klasse",
+        "description": "Klassenposition der Spielerzeile in der Rangliste von SimHub: eins mehr als die Zahl der Autos derselben Klasse darüber."
+      },
+      "session.participants": {
+        "title": "Autos in der Session",
+        "description": "Anzahl der Teilnehmer."
+      },
+      "session.class_participants": {
+        "title": "Autos in der Klasse",
+        "description": "Anzahl der Teilnehmer in der Fahrzeugklasse."
+      },
+      "session.time_elapsed": {
+        "title": "Verstrichene Session-Zeit",
+        "description": "Bisher verstrichene Zeit der Session."
+      },
+      "session.time_remaining": {
+        "title": "Verbleibende Session-Zeit",
+        "description": "Restzeit der Session."
+      },
+      "session.laps_remaining": {
+        "title": "Verbleibende Runden",
+        "description": "Verbleibende Runden einschließlich der laufenden: in einem Rennen über Runden das Rundenlimit abzüglich der gefahrenen Runden (bei iRacing dessen eigene Zählung), in einer Session auf Zeit die Runden bis zum Ziel des Spielers; solange in einem Rennen ein anderes Auto mit zwei gefahrenen Runden führt, abzüglich der Runden, die es auf den Spieler gewonnen hat und noch gewinnen wird, nach den besten Runden beider Autos; sonst in einer Session auf Zeit aus der Restzeit und der besten Runde (sonst der letzten Runde ohne Boxengasse, sonst der Allzeit-Bestzeit), im Rennen eine Runde mehr, außer wenn der Spieler führt; 1, sobald der Führende im Ziel ist oder die Zielflagge gezeigt wird, 0, sobald der Spieler im Ziel ist; leer ohne Zeit- und Rundenlimit sowie vor dem Start eines Rennens auf Zeit, während die Rundenzeit schon läuft."
+      },
+      "session.is_timed": {
+        "title": "Session auf Zeit",
+        "description": "Ob die Session auf Zeit läuft: bei iRacing dessen eigene Angabe zum Zeitlimit, sonst nein bei einem Rundenlimit und ja bei verbleibender Zeit oder in Training oder Qualifying ohne Rundenlimit; in allen anderen Fällen leer."
+      },
+      "session.finished": {
+        "title": "Spieler im Ziel",
+        "description": "Ob der Spieler im Ziel ist."
+      },
+      "session.checkered": {
+        "title": "Zielflagge wurde gezeigt",
+        "description": "Ob die Zielflagge in dieser Session schon gezeigt wurde, im Rennen erst nach der ersten beendeten Runde; der Wert bleibt bis zum Wechsel der Session."
+      },
+      "session.starting_grid_position": {
+        "title": "Startposition",
+        "description": "Position in der Startaufstellung."
+      },
+      "session.positions_gained": {
+        "title": "Gewonnene Plätze",
+        "description": "Seit dem Start gewonnene Plätze: Startposition minus aktuelle Position, negativ bei verlorenen Plätzen, leer, solange eine von beiden unbekannt ist."
+      },
+      "session.class_positions_gained": {
+        "title": "Gewonnene Plätze in der Klasse",
+        "description": "Seit dem Start in der Klasse des Spielers gewonnene Plätze: Startposition in der Klasse minus aktuelle Position in der Klasse, negativ bei verlorenen Plätzen, leer, solange eine von beiden unbekannt ist."
+      },
+      "session.incidents": {
+        "title": "Incident-Punkte",
+        "description": "Die Incident-Punkte des Spielers (iRacing)."
+      },
+      "session.incident_limit": {
+        "title": "Incident-Limit",
+        "description": "Incident-Punkte, bei denen die Session endet, leer, wenn es kein Limit gibt (iRacing)."
+      },
+      "session.gap_ahead": {
+        "title": "Abstand nach vorn",
+        "description": "Abstand zum Auto davor in Sekunden, leer, solange es keines gibt."
+      },
+      "session.gap_behind": {
+        "title": "Abstand nach hinten",
+        "description": "Abstand zum Auto dahinter in Sekunden, leer, solange es keines gibt."
+      },
+      "session.gap_leader": {
+        "title": "Abstand zur Spitze",
+        "description": "Abstand zum Führenden der Gesamtwertung in Sekunden, leer, solange es keinen gibt."
+      },
+      "session.standings.leader.name": {
+        "title": "Gesamtführender: Fahrer",
+        "description": "Nachname des Fahrers an der Spitze der Gesamtwertung in Großbuchstaben, für eine Rangliste."
+      },
+      "session.standings.leader.car": {
+        "title": "Gesamtführender: Auto",
+        "description": "Auto des Gesamtführenden, wie das Spiel es nennt."
+      },
+      "session.standings.leader.class": {
+        "title": "Gesamtführender: Klasse",
+        "description": "Klasse des Gesamtführenden, höchstens vier Zeichen, etwa HYP, LMP2 oder GT3."
+      },
+      "session.standings.leader.class_index": {
+        "title": "Gesamtführender: Klassennummer",
+        "description": "Klasse des Gesamtführenden, 1 bis 4: Klassen nach der besten Runde geordnet, sobald jede Klasse eine hat, bis dahin nach dem Platz des führenden Autos jeder Klasse."
+      },
+      "session.standings.leader.last_lap": {
+        "title": "Gesamtführender: letzte Runde",
+        "description": "Letzte Rundenzeit des Gesamtführenden."
+      },
+      "session.standings.ahead.position": {
+        "title": "Gesamtwertung, Vordermann: Position",
+        "description": "Gesamtposition des Autos einen Platz vor dem Spieler; leer, wenn der Spieler führt oder Zweiter ist."
+      },
+      "session.standings.ahead.name": {
+        "title": "Gesamtwertung, Vordermann: Fahrer",
+        "description": "Nachname des Fahrers im Auto einen Platz vor dem Spieler, in Großbuchstaben."
+      },
+      "session.standings.ahead.car": {
+        "title": "Gesamtwertung, Vordermann: Auto",
+        "description": "Auto einen Platz vor dem Spieler, wie das Spiel es nennt."
+      },
+      "session.standings.ahead.class": {
+        "title": "Gesamtwertung, Vordermann: Klasse",
+        "description": "Klasse des Autos einen Platz vor dem Spieler, höchstens vier Zeichen."
+      },
+      "session.standings.ahead.class_index": {
+        "title": "Gesamtwertung, Vordermann: Klassennummer",
+        "description": "Klasse des Autos einen Platz vor dem Spieler, 1 bis 4: Klassen nach der besten Runde geordnet, sobald jede Klasse eine hat, bis dahin nach dem Platz des führenden Autos jeder Klasse."
+      },
+      "session.standings.ahead.gap": {
+        "title": "Gesamtwertung, Vordermann: Abstand zur Spitze",
+        "description": "Abstand des Autos einen Platz vor dem Spieler zum Führenden, geschrieben als +12.408 in Sekunden oder nach einer Überrundung als +1 LAP und +2 LAPS; in anderen Sessions die Differenz der besten Runden."
+      },
+      "session.standings.player.class": {
+        "title": "Gesamtwertung, Spieler: Klasse",
+        "description": "Klasse des Spielers, höchstens vier Zeichen."
+      },
+      "session.standings.player.class_index": {
+        "title": "Gesamtwertung, Spieler: Klassennummer",
+        "description": "Klasse des Spielers, 1 bis 4: Klassen nach der besten Runde geordnet, sobald jede Klasse eine hat, bis dahin nach dem Platz des führenden Autos jeder Klasse."
+      },
+      "session.standings.player.car": {
+        "title": "Gesamtwertung, Spieler: Auto",
+        "description": "Auto des Spielers, wie das Spiel es nennt."
+      },
+      "session.standings.player.gap": {
+        "title": "Gesamtwertung, Spieler: Abstand zur Spitze",
+        "description": "Abstand des Spielers zum Gesamtführenden, geschrieben als +12.408 in Sekunden oder nach einer Überrundung als +1 LAP und +2 LAPS; in anderen Sessions die Differenz der besten Runden; leer, solange der Spieler führt."
+      },
+      "session.standings.behind.position": {
+        "title": "Gesamtwertung, Hintermann: Position",
+        "description": "Gesamtposition des Autos einen Platz hinter dem Spieler."
+      },
+      "session.standings.behind.name": {
+        "title": "Gesamtwertung, Hintermann: Fahrer",
+        "description": "Nachname des Fahrers im Auto einen Platz hinter dem Spieler, in Großbuchstaben."
+      },
+      "session.standings.behind.car": {
+        "title": "Gesamtwertung, Hintermann: Auto",
+        "description": "Auto einen Platz hinter dem Spieler, wie das Spiel es nennt."
+      },
+      "session.standings.behind.class": {
+        "title": "Gesamtwertung, Hintermann: Klasse",
+        "description": "Klasse des Autos einen Platz hinter dem Spieler, höchstens vier Zeichen."
+      },
+      "session.standings.behind.class_index": {
+        "title": "Gesamtwertung, Hintermann: Klassennummer",
+        "description": "Klasse des Autos einen Platz hinter dem Spieler, 1 bis 4: Klassen nach der besten Runde geordnet, sobald jede Klasse eine hat, bis dahin nach dem Platz des führenden Autos jeder Klasse."
+      },
+      "session.standings.behind.gap": {
+        "title": "Gesamtwertung, Hintermann: Abstand zur Spitze",
+        "description": "Abstand des Autos einen Platz hinter dem Spieler zum Führenden, geschrieben als +12.408 in Sekunden oder nach einer Überrundung als +1 LAP und +2 LAPS; in anderen Sessions die Differenz der besten Runden."
+      },
+      "session.class_standings.leader.name": {
+        "title": "Klassenführender: Fahrer",
+        "description": "Nachname des Fahrers an der Spitze der Klasse des Spielers in Großbuchstaben."
+      },
+      "session.class_standings.leader.car": {
+        "title": "Klassenführender: Auto",
+        "description": "Auto des Führenden in der Klasse des Spielers."
+      },
+      "session.class_standings.leader.last_lap": {
+        "title": "Klassenführender: letzte Runde",
+        "description": "Letzte Rundenzeit des Führenden in der Klasse des Spielers."
+      },
+      "session.class_standings.ahead.position": {
+        "title": "Klasse, Vordermann: Position",
+        "description": "Klassenposition des Autos einen Klassenplatz vor dem Spieler; leer, wenn der Spieler die Klasse anführt oder dort Zweiter ist."
+      },
+      "session.class_standings.ahead.name": {
+        "title": "Klasse, Vordermann: Fahrer",
+        "description": "Nachname des Fahrers im Auto einen Klassenplatz vor dem Spieler, in Großbuchstaben."
+      },
+      "session.class_standings.ahead.car": {
+        "title": "Klasse, Vordermann: Auto",
+        "description": "Auto einen Klassenplatz vor dem Spieler."
+      },
+      "session.class_standings.ahead.gap": {
+        "title": "Klasse, Vordermann: Abstand zur Spitze",
+        "description": "Abstand des Autos einen Klassenplatz vor dem Spieler zum Klassenführenden, geschrieben als +12.408 in Sekunden oder nach einer Überrundung als +1 LAP und +2 LAPS; in anderen Sessions die Differenz der besten Runden."
+      },
+      "session.class_standings.ahead.interval": {
+        "title": "Klasse, Vordermann: Abstand zum Spieler",
+        "description": "Abstand in Sekunden zwischen dem Spieler und dem Auto einen Klassenplatz vor dem Spieler: im Rennen auf der Strecke, in anderen Sessions zwischen den besten Runden."
+      },
+      "session.class_standings.player.gap": {
+        "title": "Klasse, Spieler: Abstand zur Spitze",
+        "description": "Abstand des Spielers zum Klassenführenden, geschrieben als +12.408 in Sekunden oder nach einer Überrundung als +1 LAP und +2 LAPS; in anderen Sessions die Differenz der besten Runden; leer, solange der Spieler die Klasse anführt."
+      },
+      "session.class_standings.behind.position": {
+        "title": "Klasse, Hintermann: Position",
+        "description": "Klassenposition des Autos einen Klassenplatz hinter dem Spieler."
+      },
+      "session.class_standings.behind.name": {
+        "title": "Klasse, Hintermann: Fahrer",
+        "description": "Nachname des Fahrers im Auto einen Klassenplatz hinter dem Spieler, in Großbuchstaben."
+      },
+      "session.class_standings.behind.car": {
+        "title": "Klasse, Hintermann: Auto",
+        "description": "Auto einen Klassenplatz hinter dem Spieler."
+      },
+      "session.class_standings.behind.gap": {
+        "title": "Klasse, Hintermann: Abstand zur Spitze",
+        "description": "Abstand des Autos einen Klassenplatz hinter dem Spieler zum Klassenführenden, geschrieben als +12.408 in Sekunden oder nach einer Überrundung als +1 LAP und +2 LAPS; in anderen Sessions die Differenz der besten Runden."
+      },
+      "session.class_standings.behind.interval": {
+        "title": "Klasse, Hintermann: Abstand zum Spieler",
+        "description": "Abstand in Sekunden zwischen dem Spieler und dem Auto einen Klassenplatz hinter dem Spieler: im Rennen auf der Strecke, in anderen Sessions zwischen den besten Runden."
+      },
+      "vehicle.fuel.level": {
+        "title": "Kraftstoffstand",
+        "description": "Kraftstoff im Tank in Litern."
+      },
+      "vehicle.fuel.percent": {
+        "title": "Kraftstoffstand, Prozent",
+        "description": "Füllstand des Tanks in Prozent, leer, solange das Spiel keinen meldet."
+      },
+      "vehicle.fuel.capacity": {
+        "title": "Tankvolumen",
+        "description": "Fassungsvermögen des Kraftstofftanks."
+      },
+      "vehicle.fuel.average_consumption": {
+        "title": "Kraftstoff pro Runde, Durchschnitt",
+        "description": "Durchschnittlicher Kraftstoffverbrauch pro Runde in Litern."
+      },
+      "vehicle.fuel.current_consumption": {
+        "title": "Kraftstoffverbrauch in dieser Runde",
+        "description": "In der aktuellen Runde verbrauchter Kraftstoff."
+      },
+      "vehicle.fuel.laps_remaining": {
+        "title": "Kraftstoffreichweite in Runden",
+        "description": "Runden, für die der Kraftstoff im Tank beim Durchschnittsverbrauch reicht."
+      },
+      "vehicle.fuel.time_remaining": {
+        "title": "Kraftstoffreichweite als Zeit",
+        "description": "Fahrzeit, für die der Kraftstoff noch reicht, laut Kraftstoffrechner von SimHub."
+      },
+      "vehicle.fuel.required_to_finish": {
+        "title": "Kraftstoff bis zum Ziel",
+        "description": "Kraftstoff bis zum Ziel: der Verbrauch pro Runde mal die Summe aus den Reserverunden und der Distanz bis zum Ziel des Spielers in Runden, also den verbleibenden Runden abzüglich des schon gefahrenen Teils der aktuellen Runde (in einem iRacing-Rennen über Runden die iRacing-eigene Zahl der verbleibenden Runden, unverändert); 0, sobald der Spieler im Ziel ist."
+      },
+      "vehicle.fuel.to_add": {
+        "title": "Nachzutankender Kraftstoff",
+        "description": "Nachzutankender Kraftstoff: der Bedarf bis zum Ziel plus die Kraftstoffreserve minus der Kraftstoff an Bord, höchstens so viel, wie noch in den Tank passt, 0, wenn nichts nötig ist."
+      },
+      "vehicle.fuel.at_finish": {
+        "title": "Kraftstoff im Ziel",
+        "description": "Im Ziel übriger Kraftstoff, 0, wenn er nicht reicht."
+      },
+      "vehicle.fuel.pit_now": {
+        "title": "Jetzt zum Tanken an die Box",
+        "description": "Ob am Ende dieser Runde ein Boxenstopp nötig ist: Der an der Ziellinie übrige Kraftstoff, abzüglich der Kraftstoffreserve, reicht nicht für eine weitere Runde plus die Reserverunden; nein vor der ersten beendeten Runde, in der Boxengasse oder wenn der Kraftstoff schon für den Rest des Rennens reicht, leer ohne Angabe zum Verbrauch pro Runde."
+      },
+      "vehicle.fuel.average_held": {
+        "title": "Durchschnittsverbrauch gehalten",
+        "description": "Ob der Durchschnittsverbrauch ein gehaltener Wert ist: Das Lovely Plugin behält den letzten guten Wert, solange das Spiel keinen sendet, etwa in der Garage. Ohne TeamLINQ immer nein."
+      },
+      "vehicle.fuel.last_lap_consumption": {
+        "title": "Kraftstoffverbrauch der letzten Runde",
+        "description": "In der vorigen Runde verbrauchter Kraftstoff."
+      },
+      "vehicle.energy.level": {
+        "title": "Elektrische Energie",
+        "description": "Verbleibende elektrische Energie."
+      },
+      "vehicle.energy.percent": {
+        "title": "Batterieladestand",
+        "description": "Ladestand der Batterie in ganzen Prozent, leer bei einem Auto ohne Hybridenergie."
+      },
+      "vehicle.energy.virtual": {
+        "title": "Virtuelle Energie",
+        "description": "Verbleibende virtuelle Energie, wie LMU sie für den Stint meldet."
+      },
+      "vehicle.energy.deployment_mode": {
+        "title": "Modus der Batterieabgabe",
+        "description": "Modus der Batterieabgabe beim Hybridantrieb: sein Name, wenn das Spiel einen dokumentiert, sonst MODE und die Nummer; leer bei einem Auto ohne Hybridenergie."
+      },
+      "vehicle.energy.deployment_index": {
+        "title": "Modusnummer der Batterieabgabe",
+        "description": "Modus der Batterieabgabe beim Hybridantrieb mit der Nummer aus dem Spiel, damit sich bei einer Änderung eine Seite öffnen kann; leer bei einem Auto ohne Hybridenergie."
+      },
+      "vehicle.energy.recovery_mode": {
+        "title": "Stufe der Energierückgewinnung",
+        "description": "Stufe der Energierückgewinnung, wie das Spiel sie meldet."
+      },
+      "vehicle.energy.laps_remaining": {
+        "title": "Energiereichweite in Runden",
+        "description": "Voraussichtliche Runden, für die die elektrische Energie noch reicht."
+      },
+      "vehicle.aids.traction_control_level": {
+        "title": "Stufe der Traktionskontrolle",
+        "description": "Stufe der Traktionskontrolle, leer, solange das Auto keine hat."
+      },
+      "vehicle.aids.traction_control_cut": {
+        "title": "Leistungskürzung durch die Traktionskontrolle",
+        "description": "Stufe der Leistungskürzung durch die Traktionskontrolle, leer, solange das Auto keine hat."
+      },
+      "vehicle.aids.traction_control_active": {
+        "title": "Traktionskontrolle aktiv",
+        "description": "Ob die Traktionskontrolle eingreift."
+      },
+      "vehicle.aids.abs_level": {
+        "title": "ABS-Stufe",
+        "description": "ABS-Stufe, leer, solange das Auto keine hat."
+      },
+      "vehicle.aids.abs_active": {
+        "title": "ABS aktiv",
+        "description": "Ob das ABS eingreift."
+      },
+      "vehicle.pit_limiter": {
+        "title": "Boxenlimiter",
+        "description": "Ob der Boxenlimiter eingeschaltet ist."
+      },
+      "vehicle.in_pit_lane": {
+        "title": "In der Boxengasse",
+        "description": "Ob das Fahrzeug in der Boxengasse ist."
+      },
+      "vehicle.in_pit_box": {
+        "title": "Auf dem Boxenplatz",
+        "description": "Ob das Fahrzeug auf seinem Boxenplatz steht."
+      },
+      "vehicle.pit_requested": {
+        "title": "Boxenstopp angefordert",
+        "description": "Ob ein Boxenstopp angefordert wurde."
+      },
+      "vehicle.drs.available": {
+        "title": "DRS verfügbar",
+        "description": "Ob DRS verfügbar ist."
+      },
+      "vehicle.drs.active": {
+        "title": "DRS aktiv",
+        "description": "Ob DRS aktiv ist."
+      },
+      "vehicle.drs.state": {
+        "title": "DRS-Status",
+        "description": "DRS als Code: 0 das Auto hat keines, 1 geschlossen, 2 verfügbar, 3 offen (AC, iRacing); leer in anderen Spielen."
+      },
+      "vehicle.push_to_pass.active": {
+        "title": "Push-to-Pass aktiv",
+        "description": "Ob Push-to-Pass aktiv ist."
+      },
+      "vehicle.lights.beam": {
+        "title": "Scheinwerfer",
+        "description": "Scheinwerfer als Zahl: 0 aus, 1 an, 2 Fernlicht; viele Spiele melden nur 0 oder 1."
+      },
+      "vehicle.lights.turn_left": {
+        "title": "Blinker links",
+        "description": "Ob der linke Blinker eingeschaltet ist."
+      },
+      "vehicle.lights.turn_right": {
+        "title": "Blinker rechts",
+        "description": "Ob der rechte Blinker eingeschaltet ist."
+      },
+      "vehicle.lights.rain": {
+        "title": "Regenlicht",
+        "description": "Ob das Regenlicht am Heck eingeschaltet ist."
+      },
+      "vehicle.lights.flashing": {
+        "title": "Lichthupe",
+        "description": "Ob die Scheinwerfer aufblinken."
+      },
+      "vehicle.wiper_level": {
+        "title": "Scheibenwischer",
+        "description": "Geschwindigkeit der Scheibenwischer als Zahl: 0 aus, dann die Stufen des Spiels aufwärts; ACC und LMU gehen bis 3, AC EVO bis 4."
+      },
+      "vehicle.damage.aero": {
+        "title": "Aerodynamikschaden",
+        "description": "Ausmaß des Aerodynamikschadens."
+      },
+      "vehicle.damage.front_grade": {
+        "title": "Schaden vorn",
+        "description": "Schadensstufe vorn, die das Spiel meldet, 0 für keinen Schaden."
+      },
+      "vehicle.damage.rear_grade": {
+        "title": "Schaden hinten",
+        "description": "Schadensstufe hinten, die das Spiel meldet, 0 für keinen Schaden."
+      },
+      "vehicle.damage.left_grade": {
+        "title": "Schaden links",
+        "description": "Schadensstufe links, die das Spiel meldet, 0 für keinen Schaden."
+      },
+      "vehicle.damage.right_grade": {
+        "title": "Schaden rechts",
+        "description": "Schadensstufe rechts, die das Spiel meldet, 0 für keinen Schaden."
+      },
+      "vehicle.damage.repair_time": {
+        "title": "Reparaturzeit",
+        "description": "Standzeit für Reparaturen an der Box: bei iRacing die vorgeschriebenen und die optionalen Reparaturen zusammen, wie gemeldet, bei ACC der gesamte Karosserieschaden mit ungefähr 0,284 s pro Einheit; leer bei anderen Spielen."
+      },
+      "vehicle.damage.front_repair_time": {
+        "title": "Reparaturzeit vorn",
+        "description": "Ungefähre Standzeit an der Box, um die Karosserie vorn zu reparieren: bei ACC der Schaden vorn mit 0,284 s pro Einheit; leer bei anderen Spielen."
+      },
+      "vehicle.damage.rear_repair_time": {
+        "title": "Reparaturzeit hinten",
+        "description": "Ungefähre Standzeit an der Box, um die Karosserie hinten zu reparieren: bei ACC der Schaden hinten mit 0,284 s pro Einheit; leer bei anderen Spielen."
+      },
+      "vehicle.damage.left_repair_time": {
+        "title": "Reparaturzeit links",
+        "description": "Ungefähre Standzeit an der Box, um die Karosserie links zu reparieren: bei ACC der Schaden links mit 0,284 s pro Einheit; leer bei anderen Spielen."
+      },
+      "vehicle.damage.right_repair_time": {
+        "title": "Reparaturzeit rechts",
+        "description": "Ungefähre Standzeit an der Box, um die Karosserie rechts zu reparieren: bei ACC der Schaden rechts mit 0,284 s pro Einheit; leer bei anderen Spielen."
+      },
+      "vehicle.damage.hits": {
+        "title": "Treffer am Auto",
+        "description": "Treffer am Auto in dieser Session: einer mehr bei jedem Anstieg von Karosserieschaden oder Reparaturzeit, wobei Anstiege im Abstand von weniger als einer Sekunde als einer zählen, damit ein Dashboard auf jeden Treffer reagieren kann; eine andere Bedeutung hat der Wert nicht."
+      },
+      "session.flag.green": {
+        "title": "Grüne Flagge",
+        "description": "Ob eine grüne Flagge gezeigt wird."
+      },
+      "session.flag.yellow": {
+        "title": "Gelbe Flagge",
+        "description": "Ob eine gelbe Flagge gezeigt wird."
+      },
+      "session.flag.blue": {
+        "title": "Blaue Flagge",
+        "description": "Ob eine blaue Flagge gezeigt wird."
+      },
+      "session.flag.white": {
+        "title": "Weiße Flagge",
+        "description": "Ob eine weiße Flagge gezeigt wird."
+      },
+      "session.flag.red": {
+        "title": "Rote Flagge",
+        "description": "Ob eine rote Flagge gezeigt wird."
+      },
+      "session.flag.black": {
+        "title": "Schwarze Flagge",
+        "description": "Ob eine schwarze Flagge gezeigt wird."
+      },
+      "session.flag.checkered": {
+        "title": "Zielflagge",
+        "description": "Ob eine Zielflagge gezeigt wird."
+      },
+      "session.flag.black_white": {
+        "title": "Schwarz-weiße Flagge",
+        "description": "Ob eine schwarz-weiße Verwarnungsflagge gezeigt wird (AC EVO, AMS2, RaceRoom; nicht geprüft)."
+      },
+      "session.flag.black_orange": {
+        "title": "Schwarz-orange Flagge",
+        "description": "Ob eine schwarz-orange Flagge wegen eines technischen Defekts gezeigt wird."
+      },
+      "session.flag.sector_1_yellow": {
+        "title": "Sektor 1: gelbe Flagge",
+        "description": "Ob in Sektor 1 eine gelbe Flagge gezeigt wird (ACC, LMU)."
+      },
+      "session.flag.sector_2_yellow": {
+        "title": "Sektor 2: gelbe Flagge",
+        "description": "Ob in Sektor 2 eine gelbe Flagge gezeigt wird (ACC, LMU)."
+      },
+      "session.flag.sector_3_yellow": {
+        "title": "Sektor 3: gelbe Flagge",
+        "description": "Ob in Sektor 3 eine gelbe Flagge gezeigt wird (ACC, LMU)."
+      },
+      "session.flag.debris": {
+        "title": "Trümmerflagge",
+        "description": "Ob die Trümmerflagge gezeigt wird (iRacing; AC EVO nicht geprüft)."
+      },
+      "session.flag.slow_car": {
+        "title": "Langsames Auto voraus",
+        "description": "Ob die weiße Flagge vor einem langsamen Auto voraus warnt (ACC; AMS2 nicht geprüft)."
+      },
+      "session.flag.final_lap": {
+        "title": "Flagge für die letzte Runde",
+        "description": "Ob die weiße Flagge die letzte Runde anzeigt (ACC; AMS2 nicht geprüft)."
+      },
+      "session.flag.double_yellow": {
+        "title": "Doppelte gelbe Flagge",
+        "description": "Ob die gelbe Flagge doppelt gezeigt wird (AMS2, nicht geprüft); ACC sendet das nicht."
+      },
+      "session.flag.sector_yellow": {
+        "title": "Gelbe Flagge in einem beliebigen Sektor",
+        "description": "Ob in irgendeinem Sektor eine gelbe Flagge gezeigt wird (ACC, LMU)."
+      },
+      "session.flag.full_course_yellow": {
+        "title": "Gelb auf der ganzen Strecke",
+        "description": "Ob auf der ganzen Strecke Gelb gilt (nicht geprüft)."
+      },
+      "session.flag.one_to_green": {
+        "title": "Noch eine Runde bis Grün",
+        "description": "Ob Gelb nach dieser Runde endet (nicht geprüft)."
+      },
+      "session.flag.furled_black": {
+        "title": "Eingerollte schwarze Flagge",
+        "description": "Ob die eingerollte schwarze Flagge vor einer Strafe warnt (nicht geprüft)."
+      },
+      "session.flag.disqualified": {
+        "title": "Disqualifikation",
+        "description": "Ob der Spieler disqualifiziert ist (nicht geprüft)."
+      },
+      "session.spotter.left": {
+        "title": "Auto links",
+        "description": "Ob links daneben ein Auto fährt."
+      },
+      "session.spotter.right": {
+        "title": "Auto rechts",
+        "description": "Ob rechts daneben ein Auto fährt."
+      },
+      "session.spotter.either": {
+        "title": "Auto daneben",
+        "description": "Ob auf einer der beiden Seiten ein Auto daneben fährt."
+      },
+      "session.start_lights": {
+        "title": "Startampel",
+        "description": "Die Startampel: 0 aus, 1 bereit, 2 Achtung, 3 los für fünf Sekunden (nicht geprüft)."
+      },
+      "session.local_yellow": {
+        "title": "Lokales Gelb",
+        "description": "Ob eine lokale Gelbphase aktiv ist."
+      },
+      "session.safety_car": {
+        "title": "Safety-Car",
+        "description": "Ob das Safety-Car im Einsatz ist."
+      },
+      "session.penalty.active": {
+        "title": "Strafe aktiv",
+        "description": "Ob der Spieler eine aktive Strafe hat."
+      },
+      "session.penalty.type": {
+        "title": "Art der Strafe",
+        "description": "Art der aktiven Strafe; LMU zeigt, wie viele Strafen noch abzuleisten sind."
+      },
+      "session.penalty.time": {
+        "title": "Strafzeit",
+        "description": "Strafzeit."
+      },
+      "track.name": {
+        "title": "Streckenname",
+        "description": "Name der Strecke."
+      },
+      "track.configuration": {
+        "title": "Streckenvariante",
+        "description": "Konfiguration oder Variante der Strecke."
+      },
+      "track.length": {
+        "title": "Streckenlänge",
+        "description": "Länge einer Runde auf der Strecke."
+      },
+      "track.temperature": {
+        "title": "Streckentemperatur",
+        "description": "Temperatur der Streckenoberfläche."
+      },
+      "track.wetness": {
+        "title": "Streckennässe",
+        "description": "Grad der Nässe auf der Strecke."
+      },
+      "track.condition": {
+        "title": "Streckenzustand",
+        "description": "Zustand der Strecke in drei Buchstaben, etwa GRN, OPT, DMP oder WET."
+      },
+      "track.map.outline": {
+        "title": "Umriss der Streckenkarte",
+        "description": "Ein Stück vom Umriss der aktuellen Strecke, den das Plugin für das Streckenkarten-Widget immer wieder sendet (ADR 0043)."
+      },
+      "track.map.cars_1": {
+        "title": "Streckenkarten-Autos 1–21",
+        "description": "Autos 1 bis 21 der Streckenkarte, je drei Zeichen: der Rundenanteil, die Rolle und die Klasse (ADR 0043)."
+      },
+      "track.map.cars_2": {
+        "title": "Streckenkarten-Autos 22–42",
+        "description": "Autos 22 bis 42 der Streckenkarte, je drei Zeichen: der Rundenanteil, die Rolle und die Klasse (ADR 0043)."
+      },
+      "track.map.cars_3": {
+        "title": "Streckenkarten-Autos 43–63",
+        "description": "Autos 43 bis 63 der Streckenkarte, je drei Zeichen: der Rundenanteil, die Rolle und die Klasse (ADR 0043)."
+      },
+      "track.map.cars_4": {
+        "title": "Streckenkarten-Autos 64–84",
+        "description": "Autos 64 bis 84 der Streckenkarte, je drei Zeichen: der Rundenanteil, die Rolle und die Klasse (ADR 0043)."
+      },
+      "track.map.cars_by_position": {
+        "title": "Streckenkarten-Autos nach Rangliste",
+        "description": "Ob der Platz jedes Autos unter den Autos der Streckenkarte seine Gesamtposition ist, sodass das Board sie in den Punkt des Autos schreiben kann; 0, solange vor einem anderen Auto eines ausgelassen ist, etwa eines in der Garage, und leer bei einem Plugin, das die Autos in anderer Reihenfolge sendet."
+      },
+      "environment.air_temperature": {
+        "title": "Lufttemperatur",
+        "description": "Temperatur der Umgebungsluft."
+      },
+      "environment.rain_level": {
+        "title": "Regenstärke",
+        "description": "Stärke des Regens."
+      },
+      "environment.wind_speed": {
+        "title": "Windgeschwindigkeit",
+        "description": "Geschwindigkeit des Windes."
+      },
+      "environment.wind_direction": {
+        "title": "Windrichtung",
+        "description": "Richtung des Windes."
+      },
+      "environment.time_of_day": {
+        "title": "Uhrzeit in der Session",
+        "description": "Uhrzeit in der Session als Millisekunden nach Mitternacht."
+      },
+      "environment.cloud_level": {
+        "title": "Bewölkung",
+        "description": "Grad der Bewölkung."
+      },
+      "environment.rain_forecast_10": {
+        "title": "Regen in 10 Minuten",
+        "description": "Vorhergesagte Regenstärke in 10 Minuten, auf der Skala von environment.rain_level."
+      },
+      "environment.rain_forecast_30": {
+        "title": "Regen in 30 Minuten",
+        "description": "Vorhergesagte Regenstärke in 30 Minuten, auf der Skala von environment.rain_level."
+      },
+      "motion.g_force_longitudinal": {
+        "title": "G-Kraft, längs",
+        "description": "G-Kraft in Längsrichtung."
+      },
+      "motion.g_force_lateral": {
+        "title": "G-Kraft, quer",
+        "description": "G-Kraft in Querrichtung."
+      },
+      "motion.g_force_vertical": {
+        "title": "G-Kraft, vertikal",
+        "description": "G-Kraft in vertikaler Richtung."
+      },
+      "motion.pitch": {
+        "title": "Nickwinkel",
+        "description": "Nickwinkel des Fahrzeugs."
+      },
+      "motion.roll": {
+        "title": "Wankwinkel",
+        "description": "Wankwinkel des Fahrzeugs."
+      },
+      "motion.yaw": {
+        "title": "Gierwinkel",
+        "description": "Gierwinkel des Fahrzeugs."
+      },
+      "motion.slip_angle": {
+        "title": "Schwimmwinkel",
+        "description": "Schwimmwinkel des Fahrzeugs aus der lokalen Geschwindigkeit."
+      },
+      "motion.ffb_force": {
+        "title": "Force Feedback",
+        "description": "Aktuelles Force-Feedback-Signal."
+      },
+      "input.buttons": {
+        "title": "PC-Tasten",
+        "description": "Gedrückt gehaltene logische Tasten, Bit 0 ist Taste 1. Das SimHub-Plugin setzt sie aus den PC-Eingaben, die das Moduldokument nennt, und aus seinen ButtonN-Aktionen; 0, wenn nichts gedrückt ist."
+      },
+      "input.switch": {
+        "title": "Position des PC-Schalters",
+        "description": "Position des Drehschalters, ab 1 gezählt, wie das SimHub-Plugin sie aus den PC-Eingaben, die das Moduldokument nennt, oder aus seinen SwitchPositionN-Aktionen liest; 0, solange keine Position bekannt ist."
+      },
+      "input.led_profile": {
+        "title": "LED-Profil für das Auto",
+        "description": "Das LED-Profil, das laut der Tabelle im Moduldokument zu Spiel und Auto gehört, ab 1 gezählt. Gesetzt vom SimHub-Plugin; leer, solange kein Spiel läuft."
+      },
+      "tyre.compound": {
+        "title": "Reifenmischung",
+        "description": "Reifenmischung in Großbuchstaben, mit dem Reifensatz, wenn das Spiel die Sätze nummeriert, etwa DRY 3 oder WET 1 in ACC; leer, wenn das Spiel keine nennt."
+      },
+      "tyre.held": {
+        "title": "Reifenwerte gehalten",
+        "description": "Ob die Reifenwerte gehaltene Werte sind: Das Lovely Plugin behält die letzten guten Werte, solange das Spiel keine sendet, etwa in der Garage. Ohne TeamLINQ immer nein."
+      },
+      "tyre.front.compound": {
+        "title": "Reifenmischung vorn",
+        "description": "Reifenmischung vorn in Großbuchstaben: die Mischung der Vorderreifen laut TeamLINQ, beide Namen mit / verbunden, wenn sie sich unterscheiden, sonst DRY oder WET, wenn das Spiel es meldet, etwa in ACC. Leer, wenn weder TeamLINQ noch das Spiel eine nennt."
+      },
+      "tyre.rear.compound": {
+        "title": "Reifenmischung hinten",
+        "description": "Reifenmischung hinten in Großbuchstaben: die Mischung der Hinterreifen laut TeamLINQ, beide Namen mit / verbunden, wenn sie sich unterscheiden, sonst DRY oder WET, wenn das Spiel es meldet, etwa in ACC. Leer, wenn weder TeamLINQ noch das Spiel eine nennt."
+      },
+      "environment.weather_code": {
+        "title": "Wetter jetzt",
+        "description": "Aktuelles Wetter als Code: 0 klar am Tag, 1 klar in der Nacht, 2 Nieselregen, 3 leichter Regen, 4 mittlerer Regen, 5 starker Regen, 6 Gewitter, 7 bewölkt, 8 stark bewölkt, 9 bedeckt am Tag, 10 bedeckt in der Nacht."
+      },
+      "environment.weather_code_10": {
+        "title": "Wetter in 10 Minuten",
+        "description": "Wetter in 10 Minuten, Codes wie bei environment.weather_code."
+      },
+      "environment.weather_code_30": {
+        "title": "Wetter in 30 Minuten",
+        "description": "Wetter in 30 Minuten, Codes wie bei environment.weather_code."
+      },
+      "track.condition_level": {
+        "title": "Stufe des Streckenzustands",
+        "description": "Streckenzustand als Stufe: 0 grün, 1 schnell, 2 optimal oder trocken, 3 schmierig, 4 feucht, 5 nass, 6 überflutet."
+      },
+      "vehicle.pit_stop_time": {
+        "title": "Dauer des letzten Boxenstopps",
+        "description": "Dauer des letzten Boxenstopps des Spielers, von der Einfahrt in die Boxengasse bis zur Ausfahrt; leer vor dem ersten Stopp der Session."
+      },
+      "session.stint.time": {
+        "title": "Stint-Zeit",
+        "description": "Fahrzeit seit der letzten Boxenausfahrt oder dem Beginn der Session; sie bleibt an der Box, in Menüs und bei pausiertem Spiel stehen."
+      },
+      "session.stint.lap": {
+        "title": "Stint-Runde",
+        "description": "Die Runde des aktuellen Stints, 1 in der Runde, in der der Spieler die Boxengasse verlässt oder die Session beginnt."
+      },
+      "vehicle.energy.virtual_last_lap": {
+        "title": "Verbrauch virtueller Energie in der letzten Runde",
+        "description": "In der letzten Runde ohne Boxengasse verbrauchte virtuelle Energie in Prozent des Tanks, wie LMU sie meldet."
+      },
+      "session.game_running": {
+        "title": "Spiel läuft",
+        "description": "Ob in SimHub ein Spiel läuft; 0, solange keines läuft."
+      },
+      "session.sector.1_gap": {
+        "title": "Sektor 1: Differenz",
+        "description": "Zwischenzeit von Sektor 1 gegenüber einem Bezugswert: im Rennen für diese Runde die Zwischenzeit der letzten Runde und für die Zeile der letzten Runde die persönliche Bestzeit, sonst die beste Zwischenzeit der Session, dann die persönliche Bestzeit. 0 ohne Bezugswert, leer, solange der Sektor läuft, und nach der Ziellinie fünf Sekunden lang der Wert der beendeten Runde."
+      },
+      "session.sector.2_gap": {
+        "title": "Sektor 2: Differenz",
+        "description": "Zwischenzeit von Sektor 2 gegenüber einem Bezugswert: im Rennen für diese Runde die Zwischenzeit der letzten Runde und für die Zeile der letzten Runde die persönliche Bestzeit, sonst die beste Zwischenzeit der Session, dann die persönliche Bestzeit. 0 ohne Bezugswert, leer, solange der Sektor läuft, und nach der Ziellinie fünf Sekunden lang der Wert der beendeten Runde."
+      },
+      "session.sector.3_gap": {
+        "title": "Sektor 3: Differenz",
+        "description": "Zwischenzeit von Sektor 3 gegenüber einem Bezugswert: im Rennen für diese Runde die Zwischenzeit der letzten Runde und für die Zeile der letzten Runde die persönliche Bestzeit, sonst die beste Zwischenzeit der Session, dann die persönliche Bestzeit. 0 ohne Bezugswert, leer, solange der Sektor läuft, und nach der Ziellinie fünf Sekunden lang der Wert der beendeten Runde."
+      },
+      "session.flag.bits": {
+        "title": "Alle Flaggen als Bits",
+        "description": "Die gerade gezeigten Flaggen als eine Zahl, ein Bit pro Flagge: 1 grün, 2 gelb, 3 blau, 4 weiß, 5 rot, 6 schwarz, 7 Zielflagge, 8 schwarz-weiß, 9 schwarz-orange, 10 bis 12 Gelb in Sektor 1 bis 3, 13 Trümmer, 14 langsames Auto, 15 letzte Runde, 16 doppelt Gelb, 17 Gelb in einem beliebigen Sektor, 18 Gelb auf der ganzen Strecke, 19 noch eine Runde bis Grün, 20 eingerollte schwarze, 21 Disqualifikation (ADR 0049)."
+      },
+      "session.spotter.bits": {
+        "title": "Autos daneben als Bits",
+        "description": "Die Autos daneben als eine Zahl, ein Bit pro Fall: 1 ein Auto links, 2 ein Auto rechts, 3 ein Auto auf einer der beiden Seiten."
+      },
+      "session.standings.leader_row": {
+        "title": "Gesamtführender: ganze Zeile",
+        "description": "Der Gesamtführende als eine Zeile mit durch | getrennten Spalten: name, car, class, class_index, last_lap; auszulesen über die abgeleiteten Felder session.standings.leader.* (ADR 0049)."
+      },
+      "session.standings.ahead_row": {
+        "title": "Gesamtwertung, Vordermann: ganze Zeile",
+        "description": "Das Auto einen Platz vor dem Spieler in der Gesamtwertung als eine Zeile mit durch | getrennten Spalten: position, name, car, class, class_index, gap; auszulesen über die abgeleiteten Felder session.standings.ahead.* (ADR 0049)."
+      },
+      "session.standings.player_row": {
+        "title": "Gesamtwertung, Spieler: ganze Zeile",
+        "description": "Der Spieler in der Gesamtwertung als eine Zeile mit durch | getrennten Spalten: class, class_index, car, gap; auszulesen über die abgeleiteten Felder session.standings.player.* (ADR 0049)."
+      },
+      "session.standings.behind_row": {
+        "title": "Gesamtwertung, Hintermann: ganze Zeile",
+        "description": "Das Auto einen Platz hinter dem Spieler in der Gesamtwertung als eine Zeile mit durch | getrennten Spalten: position, name, car, class, class_index, gap; auszulesen über die abgeleiteten Felder session.standings.behind.* (ADR 0049)."
+      },
+      "session.class_standings.leader_row": {
+        "title": "Klassenführender: ganze Zeile",
+        "description": "Der Führende in der Klasse des Spielers als eine Zeile mit durch | getrennten Spalten: name, car, last_lap; auszulesen über die abgeleiteten Felder session.class_standings.leader.* (ADR 0049)."
+      },
+      "session.class_standings.ahead_row": {
+        "title": "Klasse, Vordermann: ganze Zeile",
+        "description": "Das Auto einen Platz vor dem Spieler in seiner Klasse als eine Zeile mit durch | getrennten Spalten: position, name, car, gap, interval; auszulesen über die abgeleiteten Felder session.class_standings.ahead.* (ADR 0049)."
+      },
+      "session.class_standings.player_row": {
+        "title": "Klasse, Spieler: ganze Zeile",
+        "description": "Der Spieler in der Klassenwertung als eine Zeile mit durch | getrennten Spalten: gap; auszulesen über die abgeleiteten Felder session.class_standings.player.* (ADR 0049)."
+      },
+      "session.class_standings.behind_row": {
+        "title": "Klasse, Hintermann: ganze Zeile",
+        "description": "Das Auto einen Platz hinter dem Spieler in seiner Klasse als eine Zeile mit durch | getrennten Spalten: position, name, car, gap, interval; auszulesen über die abgeleiteten Felder session.class_standings.behind.* (ADR 0049)."
+      },
+      "session.class_rival.ahead_row": {
+        "title": "Klassenrivale vorn: ganze Zeile",
+        "description": "Das Auto einen Klassenplatz vor dem Spieler, auch der Klassenführende, als eine Zeile mit durch | getrennten Spalten: Klassenposition, Klasse, Name, Abstand, Runden, letzte Runde, beste Runde, Status der letzten Runde, Status der besten Runde, Farbnummer der Klasse; auszulesen über die abgeleiteten Felder session.class_rival.ahead.* (ADR 0049)."
+      },
+      "session.class_rival.behind_row": {
+        "title": "Klassenrivale hinten: ganze Zeile",
+        "description": "Das Auto einen Klassenplatz hinter dem Spieler als eine Zeile mit durch | getrennten Spalten: Klassenposition, Klasse, Name, Abstand, Runden, letzte Runde, beste Runde, Status der letzten Runde, Status der besten Runde, Farbnummer der Klasse; auszulesen über die abgeleiteten Felder session.class_rival.behind.* (ADR 0049)."
+      },
+      "session.class_rival.trend": {
+        "title": "Trend der Klassenrivalen",
+        "description": "Ob der Spieler gegenüber seinen Nachbarn in der Klasse Zeit gewinnt: 1 er holt auf das Auto davor auf oder setzt sich vom Auto dahinter ab, -1 das Gegenteil, 0 keine Änderung; leer, wenn einer der beiden Nachbarn fehlt."
+      },
+      "session.class_rival.ahead.position": {
+        "title": "Klassenrivale vorn: Position",
+        "description": "Klassenposition des Autos einen Klassenplatz vor dem Spieler."
+      },
+      "session.class_rival.ahead.class": {
+        "title": "Klassenrivale vorn: Klasse",
+        "description": "Kurzer Klassenname des Autos einen Klassenplatz vor dem Spieler."
+      },
+      "session.class_rival.ahead.name": {
+        "title": "Klassenrivale vorn: Fahrer",
+        "description": "Name des Fahrers einen Klassenplatz vor dem Spieler, als Initiale des Vornamens und Nachname."
+      },
+      "session.class_rival.ahead.gap": {
+        "title": "Klassenrivale vorn: Abstand",
+        "description": "Abstand zum Auto einen Klassenplatz vor dem Spieler, mit Vorzeichen und 2, 1 oder 0 Dezimalstellen: im Rennen auf der Strecke, in anderen Sessions zwischen den besten Runden."
+      },
+      "session.class_rival.ahead.laps": {
+        "title": "Klassenrivale vorn: Rundenabstand",
+        "description": "Rundenabstand zum Auto einen Klassenplatz vor dem Spieler im Rennen, etwa +1L; leer in anderen Sessions."
+      },
+      "session.class_rival.ahead.last_lap": {
+        "title": "Klassenrivale vorn: letzte Runde",
+        "description": "Letzte Rundenzeit des Autos einen Klassenplatz vor dem Spieler."
+      },
+      "session.class_rival.ahead.best_lap": {
+        "title": "Klassenrivale vorn: beste Runde",
+        "description": "Beste Rundenzeit des Autos einen Klassenplatz vor dem Spieler."
+      },
+      "session.class_rival.ahead.last_status": {
+        "title": "Klassenrivale vorn: Status letzte Runde",
+        "description": "1 für die letzte Runde des Autos einen Klassenplatz vor dem Spieler, 2, wenn sie gleich schnell wie die Session-Bestzeit oder schneller ist."
+      },
+      "session.class_rival.ahead.best_status": {
+        "title": "Klassenrivale vorn: Status beste Runde",
+        "description": "1 für die beste Runde des Autos einen Klassenplatz vor dem Spieler, 2, wenn sie die Session-Bestzeit ist."
+      },
+      "session.class_rival.ahead.class_index": {
+        "title": "Klassenrivale vorn: Klassennummer",
+        "description": "Klasse des Autos einen Klassenplatz vor dem Spieler, 1 bis 4: Klassen nach der besten Runde geordnet, sobald jede Klasse eine hat, bis dahin nach dem Platz des führenden Autos jeder Klasse; leer in einer Session mit nur einer Klasse."
+      },
+      "session.class_rival.behind.position": {
+        "title": "Klassenrivale hinten: Position",
+        "description": "Klassenposition des Autos einen Klassenplatz hinter dem Spieler."
+      },
+      "session.class_rival.behind.class": {
+        "title": "Klassenrivale hinten: Klasse",
+        "description": "Kurzer Klassenname des Autos einen Klassenplatz hinter dem Spieler."
+      },
+      "session.class_rival.behind.name": {
+        "title": "Klassenrivale hinten: Fahrer",
+        "description": "Name des Fahrers einen Klassenplatz hinter dem Spieler, als Initiale des Vornamens und Nachname."
+      },
+      "session.class_rival.behind.gap": {
+        "title": "Klassenrivale hinten: Abstand",
+        "description": "Abstand zum Auto einen Klassenplatz hinter dem Spieler, mit Vorzeichen und 2, 1 oder 0 Dezimalstellen: im Rennen auf der Strecke, in anderen Sessions zwischen den besten Runden."
+      },
+      "session.class_rival.behind.laps": {
+        "title": "Klassenrivale hinten: Rundenabstand",
+        "description": "Rundenabstand zum Auto einen Klassenplatz hinter dem Spieler im Rennen, etwa +1L; leer in anderen Sessions."
+      },
+      "session.class_rival.behind.last_lap": {
+        "title": "Klassenrivale hinten: letzte Runde",
+        "description": "Letzte Rundenzeit des Autos einen Klassenplatz hinter dem Spieler."
+      },
+      "session.class_rival.behind.best_lap": {
+        "title": "Klassenrivale hinten: beste Runde",
+        "description": "Beste Rundenzeit des Autos einen Klassenplatz hinter dem Spieler."
+      },
+      "session.class_rival.behind.last_status": {
+        "title": "Klassenrivale hinten: Status letzte Runde",
+        "description": "1 für die letzte Runde des Autos einen Klassenplatz hinter dem Spieler, 2, wenn sie gleich schnell wie die Session-Bestzeit oder schneller ist."
+      },
+      "session.class_rival.behind.best_status": {
+        "title": "Klassenrivale hinten: Status beste Runde",
+        "description": "1 für die beste Runde des Autos einen Klassenplatz hinter dem Spieler, 2, wenn sie die Session-Bestzeit ist."
+      },
+      "session.class_rival.behind.class_index": {
+        "title": "Klassenrivale hinten: Klassennummer",
+        "description": "Klasse des Autos einen Klassenplatz hinter dem Spieler, 1 bis 4: Klassen nach der besten Runde geordnet, sobald jede Klasse eine hat, bis dahin nach dem Platz des führenden Autos jeder Klasse; leer in einer Session mit nur einer Klasse."
+      },
+      "session.standings.table_1": {
+        "title": "Rangliste, Zeile 1",
+        "description": "Zeile 1 der Rangliste, der Gesamtführende, als durch | getrennte Zellen: Position, Klasse, Klassennummer, Name, Abstand (im Rennen das Intervall zur Zeile darüber, in der Zeile des Führenden L und die Runde; sonst der Rückstand der besten Runde auf den Führenden), letzte Runde und beste Runde als m:ss.fff, 1 in der Zeile des Spielers, dann der Status der letzten und der besten Runde: 0 keine Rundenzeit, 1 Rundenzeit vorhanden, 2 nicht langsamer als die bisher schnellste Runde der Session (ADR 0050)."
+      },
+      "session.standings.table_2": {
+        "title": "Rangliste, Zeile 2",
+        "description": "Zeile 2 der Rangliste, das nächste Auto im Ausschnitt um den Spieler, als durch | getrennte Zellen: Position, Klasse, Klassennummer, Name, Abstand (im Rennen das Intervall zur Zeile darüber, in der Zeile des Führenden L und die Runde; sonst der Rückstand der besten Runde auf den Führenden), letzte Runde und beste Runde als m:ss.fff, 1 in der Zeile des Spielers, dann der Status der letzten und der besten Runde: 0 keine Rundenzeit, 1 Rundenzeit vorhanden, 2 nicht langsamer als die bisher schnellste Runde der Session (ADR 0050)."
+      },
+      "session.standings.table_3": {
+        "title": "Rangliste, Zeile 3",
+        "description": "Zeile 3 der Rangliste, das nächste Auto im Ausschnitt um den Spieler, als durch | getrennte Zellen: Position, Klasse, Klassennummer, Name, Abstand (im Rennen das Intervall zur Zeile darüber, in der Zeile des Führenden L und die Runde; sonst der Rückstand der besten Runde auf den Führenden), letzte Runde und beste Runde als m:ss.fff, 1 in der Zeile des Spielers, dann der Status der letzten und der besten Runde: 0 keine Rundenzeit, 1 Rundenzeit vorhanden, 2 nicht langsamer als die bisher schnellste Runde der Session (ADR 0050)."
+      },
+      "session.standings.table_4": {
+        "title": "Rangliste, Zeile 4",
+        "description": "Zeile 4 der Rangliste, das nächste Auto im Ausschnitt um den Spieler, als durch | getrennte Zellen: Position, Klasse, Klassennummer, Name, Abstand (im Rennen das Intervall zur Zeile darüber, in der Zeile des Führenden L und die Runde; sonst der Rückstand der besten Runde auf den Führenden), letzte Runde und beste Runde als m:ss.fff, 1 in der Zeile des Spielers, dann der Status der letzten und der besten Runde: 0 keine Rundenzeit, 1 Rundenzeit vorhanden, 2 nicht langsamer als die bisher schnellste Runde der Session (ADR 0050)."
+      },
+      "session.standings.table_5": {
+        "title": "Rangliste, Zeile 5",
+        "description": "Zeile 5 der Rangliste, das nächste Auto im Ausschnitt um den Spieler, als durch | getrennte Zellen: Position, Klasse, Klassennummer, Name, Abstand (im Rennen das Intervall zur Zeile darüber, in der Zeile des Führenden L und die Runde; sonst der Rückstand der besten Runde auf den Führenden), letzte Runde und beste Runde als m:ss.fff, 1 in der Zeile des Spielers, dann der Status der letzten und der besten Runde: 0 keine Rundenzeit, 1 Rundenzeit vorhanden, 2 nicht langsamer als die bisher schnellste Runde der Session (ADR 0050)."
+      },
+      "session.standings.table_6": {
+        "title": "Rangliste, Zeile 6",
+        "description": "Zeile 6 der Rangliste, das nächste Auto im Ausschnitt um den Spieler, als durch | getrennte Zellen: Position, Klasse, Klassennummer, Name, Abstand (im Rennen das Intervall zur Zeile darüber, in der Zeile des Führenden L und die Runde; sonst der Rückstand der besten Runde auf den Führenden), letzte Runde und beste Runde als m:ss.fff, 1 in der Zeile des Spielers, dann der Status der letzten und der besten Runde: 0 keine Rundenzeit, 1 Rundenzeit vorhanden, 2 nicht langsamer als die bisher schnellste Runde der Session (ADR 0050)."
+      },
+      "session.standings.table_7": {
+        "title": "Rangliste, Zeile 7",
+        "description": "Zeile 7 der Rangliste, das nächste Auto im Ausschnitt um den Spieler, als durch | getrennte Zellen: Position, Klasse, Klassennummer, Name, Abstand (im Rennen das Intervall zur Zeile darüber, in der Zeile des Führenden L und die Runde; sonst der Rückstand der besten Runde auf den Führenden), letzte Runde und beste Runde als m:ss.fff, 1 in der Zeile des Spielers, dann der Status der letzten und der besten Runde: 0 keine Rundenzeit, 1 Rundenzeit vorhanden, 2 nicht langsamer als die bisher schnellste Runde der Session (ADR 0050)."
+      },
+      "session.standings.table_8": {
+        "title": "Rangliste, Zeile 8",
+        "description": "Zeile 8 der Rangliste, das nächste Auto im Ausschnitt um den Spieler, als durch | getrennte Zellen: Position, Klasse, Klassennummer, Name, Abstand (im Rennen das Intervall zur Zeile darüber, in der Zeile des Führenden L und die Runde; sonst der Rückstand der besten Runde auf den Führenden), letzte Runde und beste Runde als m:ss.fff, 1 in der Zeile des Spielers, dann der Status der letzten und der besten Runde: 0 keine Rundenzeit, 1 Rundenzeit vorhanden, 2 nicht langsamer als die bisher schnellste Runde der Session (ADR 0050)."
+      },
+      "session.standings.table_9": {
+        "title": "Rangliste, Zeile 9",
+        "description": "Zeile 9 der Rangliste, das nächste Auto im Ausschnitt um den Spieler, als durch | getrennte Zellen: Position, Klasse, Klassennummer, Name, Abstand (im Rennen das Intervall zur Zeile darüber, in der Zeile des Führenden L und die Runde; sonst der Rückstand der besten Runde auf den Führenden), letzte Runde und beste Runde als m:ss.fff, 1 in der Zeile des Spielers, dann der Status der letzten und der besten Runde: 0 keine Rundenzeit, 1 Rundenzeit vorhanden, 2 nicht langsamer als die bisher schnellste Runde der Session (ADR 0050)."
+      },
+      "session.standings.table_10": {
+        "title": "Rangliste, Zeile 10",
+        "description": "Zeile 10 der Rangliste, das nächste Auto im Ausschnitt um den Spieler, als durch | getrennte Zellen: Position, Klasse, Klassennummer, Name, Abstand (im Rennen das Intervall zur Zeile darüber, in der Zeile des Führenden L und die Runde; sonst der Rückstand der besten Runde auf den Führenden), letzte Runde und beste Runde als m:ss.fff, 1 in der Zeile des Spielers, dann der Status der letzten und der besten Runde: 0 keine Rundenzeit, 1 Rundenzeit vorhanden, 2 nicht langsamer als die bisher schnellste Runde der Session (ADR 0050)."
+      },
+      "session.standings.table_11": {
+        "title": "Rangliste, Zeile 11",
+        "description": "Zeile 11 der Rangliste, das nächste Auto im Ausschnitt um den Spieler, als durch | getrennte Zellen: Position, Klasse, Klassennummer, Name, Abstand (im Rennen das Intervall zur Zeile darüber, in der Zeile des Führenden L und die Runde; sonst der Rückstand der besten Runde auf den Führenden), letzte Runde und beste Runde als m:ss.fff, 1 in der Zeile des Spielers, dann der Status der letzten und der besten Runde: 0 keine Rundenzeit, 1 Rundenzeit vorhanden, 2 nicht langsamer als die bisher schnellste Runde der Session (ADR 0050); leer, solange session.standings.fastest_row eine Runde enthält, damit deren Fußzeile kein Auto verdeckt."
+      },
+      "session.relative.table_1": {
+        "title": "Relativtabelle, Zeile 1",
+        "description": "Zeile 1 der Relativtabelle um den Spieler auf der Strecke (Zeile 6 ist der Spieler, darüber 5 Autos davor, darunter 5 dahinter), mit den Spalten der Rangliste und dem Abstand zum Spieler auf der Strecke (ADR 0050)."
+      },
+      "session.relative.table_2": {
+        "title": "Relativtabelle, Zeile 2",
+        "description": "Zeile 2 der Relativtabelle um den Spieler auf der Strecke (Zeile 6 ist der Spieler, darüber 5 Autos davor, darunter 5 dahinter), mit den Spalten der Rangliste und dem Abstand zum Spieler auf der Strecke (ADR 0050)."
+      },
+      "session.relative.table_3": {
+        "title": "Relativtabelle, Zeile 3",
+        "description": "Zeile 3 der Relativtabelle um den Spieler auf der Strecke (Zeile 6 ist der Spieler, darüber 5 Autos davor, darunter 5 dahinter), mit den Spalten der Rangliste und dem Abstand zum Spieler auf der Strecke (ADR 0050)."
+      },
+      "session.relative.table_4": {
+        "title": "Relativtabelle, Zeile 4",
+        "description": "Zeile 4 der Relativtabelle um den Spieler auf der Strecke (Zeile 6 ist der Spieler, darüber 5 Autos davor, darunter 5 dahinter), mit den Spalten der Rangliste und dem Abstand zum Spieler auf der Strecke (ADR 0050)."
+      },
+      "session.relative.table_5": {
+        "title": "Relativtabelle, Zeile 5",
+        "description": "Zeile 5 der Relativtabelle um den Spieler auf der Strecke (Zeile 6 ist der Spieler, darüber 5 Autos davor, darunter 5 dahinter), mit den Spalten der Rangliste und dem Abstand zum Spieler auf der Strecke (ADR 0050)."
+      },
+      "session.relative.table_6": {
+        "title": "Relativtabelle, Zeile 6",
+        "description": "Zeile 6 der Relativtabelle um den Spieler auf der Strecke (Zeile 6 ist der Spieler, darüber 5 Autos davor, darunter 5 dahinter), mit den Spalten der Rangliste und dem Abstand zum Spieler auf der Strecke (ADR 0050)."
+      },
+      "session.relative.table_7": {
+        "title": "Relativtabelle, Zeile 7",
+        "description": "Zeile 7 der Relativtabelle um den Spieler auf der Strecke (Zeile 6 ist der Spieler, darüber 5 Autos davor, darunter 5 dahinter), mit den Spalten der Rangliste und dem Abstand zum Spieler auf der Strecke (ADR 0050)."
+      },
+      "session.relative.table_8": {
+        "title": "Relativtabelle, Zeile 8",
+        "description": "Zeile 8 der Relativtabelle um den Spieler auf der Strecke (Zeile 6 ist der Spieler, darüber 5 Autos davor, darunter 5 dahinter), mit den Spalten der Rangliste und dem Abstand zum Spieler auf der Strecke (ADR 0050)."
+      },
+      "session.relative.table_9": {
+        "title": "Relativtabelle, Zeile 9",
+        "description": "Zeile 9 der Relativtabelle um den Spieler auf der Strecke (Zeile 6 ist der Spieler, darüber 5 Autos davor, darunter 5 dahinter), mit den Spalten der Rangliste und dem Abstand zum Spieler auf der Strecke (ADR 0050)."
+      },
+      "session.relative.table_10": {
+        "title": "Relativtabelle, Zeile 10",
+        "description": "Zeile 10 der Relativtabelle um den Spieler auf der Strecke (Zeile 6 ist der Spieler, darüber 5 Autos davor, darunter 5 dahinter), mit den Spalten der Rangliste und dem Abstand zum Spieler auf der Strecke (ADR 0050)."
+      },
+      "session.relative.table_11": {
+        "title": "Relativtabelle, Zeile 11",
+        "description": "Zeile 11 der Relativtabelle um den Spieler auf der Strecke (Zeile 6 ist der Spieler, darüber 5 Autos davor, darunter 5 dahinter), mit den Spalten der Rangliste und dem Abstand zum Spieler auf der Strecke (ADR 0050); leer, solange session.standings.fastest_row eine Runde enthält, damit deren Fußzeile kein Auto verdeckt."
+      },
+      "session.standings.fastest_row": {
+        "title": "Schnellste Runde: ganze Zeile",
+        "description": "Die schnellste Runde der Session, bei mehreren Klassen die der Klasse des Spielers, als eine Zeile mit durch | getrennten Spalten: label, position, name, time; auszulesen über die abgeleiteten Felder session.standings.fastest.* (ADR 0049)."
+      },
+      "session.standings.fastest.label": {
+        "title": "Schnellste Runde: Beschriftung",
+        "description": "FASTEST LAP oder, wenn mehrere Klassen fahren, FASTEST IN CLASS."
+      },
+      "session.standings.fastest.position": {
+        "title": "Schnellste Runde: Position",
+        "description": "Position des Autos mit der schnellsten Runde, etwa P3."
+      },
+      "session.standings.fastest.name": {
+        "title": "Schnellste Runde: Fahrer",
+        "description": "Nachname des Fahrers mit der schnellsten Runde."
+      },
+      "session.standings.fastest.time": {
+        "title": "Schnellste Runde: Zeit",
+        "description": "Die Zeit der schnellsten Runde als m:ss.fff."
+      },
+      "units.speed": {
+        "title": "Geschwindigkeitseinheit",
+        "description": "Geschwindigkeitseinheit, die SimHub anzeigt: 0 km/h, 1 mph, 2 Knoten."
+      },
+      "units.pressure": {
+        "title": "Druckeinheit",
+        "description": "Druckeinheit, die SimHub anzeigt: 0 kPa, 1 bar, 2 psi."
+      },
+      "units.temperature": {
+        "title": "Temperatureinheit",
+        "description": "Temperatureinheit, die SimHub anzeigt: 0 °C, 1 °F, 2 K."
+      },
+      "units.volume": {
+        "title": "Volumeneinheit für Kraftstoff",
+        "description": "Volumeneinheit für Kraftstoff, die SimHub anzeigt: 0 Liter, 1 Gallonen."
+      },
+      "session.flag.primary": {
+        "title": "Code der Hauptflagge",
+        "description": "Die Flagge, die SimHub gerade nennt, als Code, 0 für keine."
+      },
+      "session.kind": {
+        "title": "Art der Session",
+        "description": "Art der Session: 0 unbekannt, 1 Training, 2 Qualifying, 3 Rennen, 4 Warm-up."
+      },
+      "session.game": {
+        "title": "Spiel",
+        "description": "Das laufende Spiel: 0 ein anderes Spiel, 1 ACC, 2 iRacing, 3 LMU, 4 AC, 5 AC EVO; leer ohne Spiel."
+      },
+      "tyre.{wheel}.pressure": {
+        "title": "Reifendruck · {wheel_label}",
+        "description": "Reifendruck am Rad {wheel_label}, leer, solange das Spiel keinen meldet."
+      },
+      "tyre.{wheel}.temperature": {
+        "title": "Reifentemperatur · {wheel_label}",
+        "description": "Durchschnittliche Reifentemperatur am Rad {wheel_label}; in LMU der Durchschnitt der inneren Schicht."
+      },
+      "tyre.{wheel}.temperature_inner": {
+        "title": "Reifentemperatur, innen · {wheel_label}",
+        "description": "Temperatur an der Reifeninnenseite am Rad {wheel_label}."
+      },
+      "tyre.{wheel}.temperature_middle": {
+        "title": "Reifentemperatur, Mitte · {wheel_label}",
+        "description": "Temperatur in der Reifenmitte am Rad {wheel_label}."
+      },
+      "tyre.{wheel}.temperature_outer": {
+        "title": "Reifentemperatur, außen · {wheel_label}",
+        "description": "Temperatur an der Reifenaußenseite am Rad {wheel_label}."
+      },
+      "tyre.{wheel}.temperature_surface": {
+        "title": "Reifentemperatur, Oberfläche · {wheel_label}",
+        "description": "Durchschnittliche Oberflächentemperatur über die Lauffläche am Reifen {wheel_label}."
+      },
+      "tyre.{wheel}.carcass_temperature": {
+        "title": "Reifenkarkassentemperatur · {wheel_label}",
+        "description": "Temperatur der Reifenkarkasse am Rad {wheel_label}."
+      },
+      "tyre.{wheel}.wear": {
+        "title": "Reifenverschleiß · {wheel_label}",
+        "description": "Reifenverschleiß am Rad {wheel_label}, leer, solange das Spiel keinen meldet."
+      },
+      "tyre.{wheel}.detached": {
+        "title": "Rad abgerissen · {wheel_label}",
+        "description": "Ob das Rad {wheel_label} abgerissen ist."
+      },
+      "tyre.{wheel}.punctured": {
+        "title": "Reifen platt · {wheel_label}",
+        "description": "Ob der Reifen {wheel_label} platt ist."
+      },
+      "tyre.{wheel}.slip": {
+        "title": "Radschlupf · {wheel_label}",
+        "description": "Schlupf am Rad {wheel_label}."
+      },
+      "tyre.{wheel}.load": {
+        "title": "Radlast · {wheel_label}",
+        "description": "Vertikale Radlast am Rad {wheel_label}."
+      },
+      "tyre.{wheel}.rotation_speed": {
+        "title": "Raddrehzahl · {wheel_label}",
+        "description": "Drehgeschwindigkeit am Rad {wheel_label}."
+      },
+      "brake.{wheel}.temperature": {
+        "title": "Bremstemperatur · {wheel_label}",
+        "description": "Bremstemperatur am Rad {wheel_label}, leer, solange das Spiel keine meldet."
+      },
+      "brake.{wheel}.temperature_grade": {
+        "title": "Bremstemperaturstufe · {wheel_label}",
+        "description": "Bremstemperatur am Rad {wheel_label} im Verhältnis zum Bremsen-Temperaturfenster des Plugins für die Vorder- oder Hinterachse, das für jedes Spiel gleich ist (300 bis 600 °C, wenn nicht anders eingestellt): 0,5 an der unteren Grenze, 1 in der Mitte, 1,5 an der oberen Grenze, linear und auf 0 bis 2 begrenzt, 3 ein gehaltener Wert vom Lovely Plugin; leer ohne Messwert."
+      },
+      "brake.{wheel}.pressure": {
+        "title": "Bremsdruck · {wheel_label}",
+        "description": "Bremsdruck am Rad {wheel_label}."
+      },
+      "suspension.{wheel}.travel": {
+        "title": "Federweg · {wheel_label}",
+        "description": "Federweg am Rad {wheel_label}."
+      },
+      "suspension.{wheel}.velocity": {
+        "title": "Federgeschwindigkeit · {wheel_label}",
+        "description": "Federgeschwindigkeit am Rad {wheel_label}."
+      },
+      "suspension.{wheel}.damage": {
+        "title": "Fahrwerksschaden · {wheel_label}",
+        "description": "Fahrwerksschaden am Rad {wheel_label}."
+      },
+      "tyre.{wheel}.pressure_average": {
+        "title": "Reifendruck, Durchschnitt · {wheel_label}",
+        "description": "Reifendruck am Rad {wheel_label}, gemittelt über die letzten Runden auf der Strecke, alle drei Sekunden außerhalb der Box gemessen."
+      },
+      "tyre.{wheel}.temperature_average": {
+        "title": "Reifentemperatur, Durchschnitt · {wheel_label}",
+        "description": "Reifentemperatur am Rad {wheel_label}, gemittelt über die letzten Runden auf der Strecke, alle drei Sekunden außerhalb der Box gemessen."
+      },
+      "brake.{wheel}.temperature_average": {
+        "title": "Bremstemperatur, Durchschnitt · {wheel_label}",
+        "description": "Bremstemperatur am Rad {wheel_label}, gemittelt über die letzten Runden auf der Strecke, alle drei Sekunden außerhalb der Box gemessen."
+      },
+      "tyre.{wheel}.temperature_working": {
+        "title": "Reifenarbeitstemperatur · {wheel_label}",
+        "description": "Arbeitstemperatur am Reifen {wheel_label}: die Mitte der Lauffläche, wenn das Spiel sie meldet, sonst die Temperatur, die es für den ganzen Reifen meldet, etwa die des Kerns in ACC."
+      },
+      "tyre.{wheel}.temperature_grade": {
+        "title": "Reifentemperaturstufe · {wheel_label}",
+        "description": "Reifentemperatur am Rad {wheel_label} im Verhältnis zum Reifen-Temperaturfenster des Plugins, das für jedes Spiel gleich ist (70 bis 100 °C, wenn nicht anders eingestellt; bei Regenreifen in ACC das Regenfenster, 40 bis 70 °C): 0,5 an der unteren Grenze, 1 in der Mitte, 1,5 an der oberen Grenze, linear und auf 0 bis 2 begrenzt, 3 ein gehaltener Wert vom Lovely Plugin; leer ohne Messwert."
+      },
+      "brake.{wheel}.pad_life": {
+        "title": "Bremsbelag-Lebensdauer · {wheel_label}",
+        "description": "Verbleibende Lebensdauer des Bremsbelags am Rad {wheel_label}: 100 im Neuzustand, 0, wenn er verschlissen ist."
+      },
+      "brake.{wheel}.disc_life": {
+        "title": "Bremsscheiben-Lebensdauer · {wheel_label}",
+        "description": "Verbleibende Lebensdauer der Bremsscheibe am Rad {wheel_label}: 100 im Neuzustand, 0, wenn sie verschlissen ist."
+      },
+      "tyre.{wheel}.slip_state": {
+        "title": "Blockieren oder Durchdrehen · {wheel_label}",
+        "description": "Ob das Rad {wheel_label} blockiert oder durchdreht: 0 keines von beiden, 1 blockiert (das Rad dreht sich mehr als 20 % langsamer, als das Auto fährt), 2 dreht durch (mehr als 20 % schneller), nach dem Schlupfwert des Spiels oder in LMU nach den Raddrehzahlen; 0 unter 10 km/h, leer, wenn das Spiel keines von beiden liefert."
+      },
+      "tyre.{wheel}.pressure_state": {
+        "title": "Reifendruckstatus · {wheel_label}",
+        "description": "Wie der Reifendruck am Rad {wheel_label} zu lesen ist: 0 aktuell, 1 Blockieren beim Bremsen, 2 Durchdrehen beim Gasgeben, 3 ein gehaltener Wert vom Lovely Plugin; Blockieren und Durchdrehen so, wie das Feld für Blockieren oder Durchdrehen des Rads sie meldet."
+      }
+    }
+  },
+  "ownFields": {
+    "category": "Meine Felder",
+    "brought": "Felder, die es aus SimHub liest, stehen jetzt unter „Meine Felder“: {fields}.",
+    "tooMany": "Eine Konfiguration fasst höchstens {count} eigene Felder. Löschen Sie unter „Meine Felder“ die, die nichts verwendet.",
+    "intro": "Eine Eigenschaft oder Formel von SimHub wird zu einem Feld. Leuchten, Widgets und Regeln lesen es wie jedes andere Feld.",
+    "add": "Neues Feld aus SimHub",
+    "edit": "„{name}“ bearbeiten",
+    "remove": "„{name}“ löschen",
+    "emptyTitle": "Noch keine eigenen Felder",
+    "emptyText": "Machen Sie eines aus einer beliebigen Eigenschaft von SimHub, auch der eines anderen Plugins, oder aus einer eigenen Formel.",
+    "from": "Aus SimHub",
+    "use": "Verwendung",
+    "unused": "Nicht verwendet",
+    "removeUsed": "„{name}“ löschen? Was es liest, zeigt dann keinen Wert mehr.",
+    "undefined": "Dieses eigene Feld wurde gelöscht und hat daher keinen Wert.",
+    "dialog": {
+      "new": "Neues Feld",
+      "edit": "Feld",
+      "name": "Name",
+      "source": "Wert nehmen aus",
+      "kind": "Art des Werts",
+      "rate": "Wie oft",
+      "property": "SimHub-Eigenschaft",
+      "formula": "Formel",
+      "formulaHint": "Schreiben Sie sie wie in einem SimHub-Dashboard. SimHub berechnet sie, und das Board bekommt den fertigen Wert.",
+      "find": "SimHub-Eigenschaften suchen",
+      "now": "Jetzt",
+      "add": "Feld hinzufügen",
+      "save": "Feld speichern",
+      "returnHint": "Eine JavaScript-Formel gibt ihren Wert mit return zurück."
+    },
+    "source": {
+      "property": "Eigenschaft",
+      "ncalc": "NCalc-Formel",
+      "javascript": "JavaScript-Formel"
+    },
+    "kind": {
+      "number": "Zahl",
+      "whole": "Ganze Zahl",
+      "onOff": "An oder aus",
+      "text": "Text"
+    },
+    "rate": "{hertz}-mal pro Sekunde",
+    "search": {
+      "shown": "{shown} von {total}. Mehr Buchstaben machen die Liste kürzer.",
+      "choose": "Wählen Sie eine Eigenschaft aus der Liste oder geben Sie ihren ganzen Namen ein."
+    },
+    "state": {
+      "offline": "Starten Sie SimHub, um seine Eigenschaften zu suchen und den Wert hier zu sehen. Den Namen können Sie auch selbst eingeben.",
+      "older": "Das Pitrig-Plugin in SimHub ist älter und kennt keine eigenen Felder. Aktualisieren Sie das Plugin.",
+      "noValue": "Zurzeit kein Wert"
+    },
+    "problem": {
+      "missing": "SimHub hat gerade keine solche Eigenschaft. Sie kann erscheinen, wenn ihr Spiel oder Plugin läuft.",
+      "refused": "SimHub läuft auf einem anderen PC. Formeln funktionieren nur, wenn es auf diesem läuft.",
+      "engine": "Das Plugin kann die Formeln dieser SimHub-Version nicht verwenden. Eigenschaften funktionieren weiterhin.",
+      "type": "SimHub liefert „{value}“, das passt nicht zu dieser Art von Wert.",
+      "formula": "SimHub meldet: {text}",
+      "tooLong": "Das ist länger als die {bytes} Byte, die ein Feld fasst.",
+      "failed": "SimHub konnte diese Formel nicht berechnen. Prüfen Sie die Schreibweise.",
+      "slow": "Diese Formel lief länger als 3 Sekunden, deshalb hat das Plugin sie angehalten. Es versucht es später erneut."
+    },
+    "used": {
+      "$plural": {
+        "one": "An {count} Stelle",
+        "other": "An {count} Stellen"
+      }
+    }
   }
 }

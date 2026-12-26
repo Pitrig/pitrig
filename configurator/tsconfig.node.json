@@ -32,6 +32,7 @@
     "electron.vite.debug.config.ts",
     "electron.vite.shared.ts",
     "electron.vite.changelog.ts",
+    "electron.vite.notices.ts",
     "src/main/**/*.ts",
     "src/main/**/*.json",
     "src/preload/**/*.ts",

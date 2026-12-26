@@ -9,9 +9,15 @@ export interface ChoiceFocus {
   choiceId: string
 }
 
-interface FocusHistory {
+export interface WholeTemplate {
+  base?: DeviceConfiguration
+  options: TemplateOption[]
+}
+
+export interface FocusHistory {
   past: DeviceConfiguration[]
   future: DeviceConfiguration[]
+  left?: WholeTemplate
 }
 
 type Carried = Omit<TemplateParts, 'options'>

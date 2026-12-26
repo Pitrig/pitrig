@@ -1,5 +1,5 @@
 import { COLOR_FIELD_NAMES, MAXIMUM_REAL_MAGNITUDE, REAL_FIELD_NAMES } from '../configuration-schema'
-import { TELEMETRY_CATALOG } from '../telemetry-catalog'
+import { fieldOfName } from '../telemetry-fields'
 import { t } from '../ui-text'
 
 const COLOR_PATTERN = /^#(?:[0-9a-fA-F]{2})?[0-9a-fA-F]{6}$/
@@ -7,8 +7,6 @@ const COLOR_PATTERN = /^#(?:[0-9a-fA-F]{2})?[0-9a-fA-F]{6}$/
 export const DEFAULT_TEXT_BINDING = 'vehicle.speed'
 
 const BOOLEAN_VALUES = 'true, false'
-
-const BINDINGS: ReadonlySet<string> = new Set<string>(TELEMETRY_CATALOG.map(({ name }) => name))
 
 export type UnknownNames = 'reject' | 'accept'
 
@@ -133,7 +131,7 @@ export function badBinding(
   unknownNames: UnknownNames = 'reject'
 ): string | undefined {
   const name = binding ?? fallback
-  if (BINDINGS.has(name)) return undefined
+  if (fieldOfName(name)) return undefined
   if (name === '') return t('validation.widgetValues.whatOfLabelHasNo', { what, label })
   return unknownNames === 'accept'
     ? undefined

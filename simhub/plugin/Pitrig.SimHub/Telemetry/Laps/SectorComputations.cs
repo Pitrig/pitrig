@@ -10,7 +10,6 @@ namespace Pitrig.SimHub
         private const string Scoring = "DataCorePlugin.GameRawData.PlayerNativeScoring.";
         private const double FinishedLapHoldMs = 6000;
         private const int LastSector = 3;
-        private const string RaceSession = "race";
 
         public static double? Running(TelemetryState state)
         {
@@ -64,7 +63,7 @@ namespace Pitrig.SimHub
         {
             var status = state.Status;
             if (status == null || sector < 1 || sector > LastSector) return null;
-            var racing = status.SessionTypeName?.IndexOf(RaceSession, StringComparison.OrdinalIgnoreCase) >= 0;
+            var racing = SessionComputations.Racing(state);
             if (HoldingFinishedLap(state)) return Difference(Last(state, sector), Reference(state, sector, racing, false));
             var current = status.CurrentSectorIndex;
             if (sector == current) return null;

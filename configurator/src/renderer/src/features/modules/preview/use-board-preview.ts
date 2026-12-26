@@ -18,7 +18,7 @@ export function useBoardPreview(enabled: boolean): void {
   useEffect(() => {
     if (!enabled || !draft || preview.length === 0) return undefined
     const configuration = previewConfiguration(draft, preview)
-    if (!configuration || documentsDiffering(configuration, running).length === 0) {
+    if (!configuration || !documentsDiffering(configuration, running).includes('modules')) {
       return undefined
     }
     let cancelled = false

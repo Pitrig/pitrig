@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 
 import { useDraftStore } from '@/features/device/draft/draft-store'
-import { isTextEntry } from '@/features/configuration/editor/keyboard'
+import { isTextEntry, shortcutKey } from '@/features/configuration/editor/keyboard'
 import { duplicateEffects, removeEffects } from './layers/layer-commands'
 import { useModulesStore } from './modules-store'
 
@@ -11,17 +11,17 @@ interface ShortcutScope {
 }
 
 function layerKey(output: number, event: KeyboardEvent, accelerator: boolean): void {
-  const key = event.key.toLowerCase()
+  const key = shortcutKey(event)
   const modules = useModulesStore.getState()
   if (key === 'escape' && modules.pickMode) {
     modules.setPickMode(false)
     return
   }
-  if (modules.picked.length === 0) return
   if (key === 'escape') {
     modules.selectEffect(-1)
     return
   }
+  if (modules.picked.length === 0) return
   if (key === 'delete' || key === 'backspace') {
     event.preventDefault()
     removeEffects(output, modules.picked)
@@ -38,7 +38,7 @@ function layerKey(output: number, event: KeyboardEvent, accelerator: boolean): v
 }
 
 function historyKey(event: KeyboardEvent, accelerator: boolean): boolean {
-  const key = event.key.toLowerCase()
+  const key = shortcutKey(event)
   const draft = useDraftStore.getState()
   if (accelerator && key === 'z') {
     event.preventDefault()

@@ -1,7 +1,9 @@
+import { deviceFloat } from './contract-number'
+import { mixed } from './led-blend'
 import { glyphRow, textWidth, LED_FACES, type LedFontName } from './led-font'
 import { areaOf, maskHolds, matrixLamp, shapeOf, type LampArea } from './led-render'
+import { frameTimeOf } from './led-sprite'
 import { place, surfaceSize, type Surface } from './led-surface'
-import { mixed } from './led-motion'
 import { wheel } from './led-rainbow'
 import { rangeFraction } from './telemetry-value'
 import type {
@@ -52,6 +54,25 @@ function held(frame: number): SpriteFrames {
   return { from: frame, to: frame, level: 0 }
 }
 
+function playedFrames(
+  sprite: LedSpriteConfiguration,
+  effect: LedEffect,
+  elapsedMs: number
+): SpriteFrames {
+  const frames = sprite.frame_count ?? 1
+  const speed = (effect.speed_ms ?? 1000) || 1000
+  const timeOf = (frame: number): number => frameTimeOf(sprite, frame) || speed
+  const times = Array.from({ length: frames }, (_, frame) => timeOf(frame))
+  let since = elapsedMs % times.reduce((total, time) => total + time, 0)
+  let from = 0
+  while (from < frames - 1 && since >= timeOf(from)) {
+    since -= timeOf(from)
+    ++from
+  }
+  if (effect.sprite_blend === false) return held(from)
+  return { from, to: (from + 1) % frames, level: Math.floor((since * 255) / timeOf(from)) }
+}
+
 function spriteFrames(
   sprite: LedSpriteConfiguration,
   effect: LedEffect,
@@ -61,18 +82,14 @@ function spriteFrames(
   const frames = sprite.frame_count ?? 1
   const last = frames - 1
   if (value !== undefined && effect.sprite_scaled) {
-    return held(Math.min(Math.trunc(rangeFraction(value, effect.minimum, effect.maximum) * frames), last))
+    const fraction = rangeFraction(value, effect.minimum, effect.maximum)
+    return held(Math.min(Math.trunc(deviceFloat(fraction * frames)), last))
   }
   if (value !== undefined) {
     const rounded = Math.round(value)
     return held(rounded <= 0 ? 0 : Math.min(rounded, last))
   }
-  if (effect.sprite_loop && frames > 1) {
-    const period = (effect.speed_ms ?? 1000) || 1000
-    const from = Math.floor(elapsedMs / period) % frames
-    if (effect.sprite_blend === false) return held(from)
-    return { from, to: (from + 1) % frames, level: Math.floor(((elapsedMs % period) * 255) / period) }
-  }
+  if (effect.sprite_loop && frames > 1) return playedFrames(sprite, effect, elapsedMs)
   return held(Math.min(effect.sprite_frame ?? 0, last))
 }
 
@@ -161,6 +178,11 @@ export function paintRainbow(panel: Panel, effect: LedEffect, elapsedMs: number)
   }
 }
 
+export function fontOf(effect: LedEffect): LedFontName {
+  const lettering = effect.lettering ?? 'digits'
+  return lettering === 'digits' ? (effect.font ?? 'regular_4x6') : lettering
+}
+
 export function paintText(
   panel: Panel,
   effect: LedEffect,
@@ -168,14 +190,12 @@ export function paintText(
   color: RgbColor,
   elapsedMs: number
 ): void {
-  if (text.length === 0) return
-  const font: LedFontName =
-    effect.font === 'bold_4x6' || effect.font === 'regular_6x8' || effect.font === 'bold_6x8'
-      ? effect.font
-      : 'regular_4x6'
+  const characters = [...text]
+  if (characters.length === 0) return
+  const font = fontOf(effect)
   const face = LED_FACES[font]
   const advance = face.width + 1
-  const width = textWidth(font, text.length)
+  const width = textWidth(font, characters.length)
   const drawn = { width: panel.area.width, height: panel.area.height }
   const top = Math.trunc((drawn.height - face.height) / 2)
 
@@ -186,11 +206,11 @@ export function paintText(
     left = drawn.width - (Math.floor(elapsedMs / step) % span)
   }
 
-  for (let index = 0; index < text.length; ++index) {
+  for (const [index, character] of characters.entries()) {
     const glyphLeft = left + index * advance
     if (glyphLeft >= drawn.width || glyphLeft + face.width <= 0) continue
     for (let row = 0; row < face.height; ++row) {
-      const bits = glyphRow(font, text[index] ?? ' ', row)
+      const bits = glyphRow(font, character, row)
       for (let column = 0; column < face.width; ++column) {
         if ((bits & (1 << (face.width - 1 - column))) !== 0) {
           put(panel, glyphLeft + column, top + row, color)

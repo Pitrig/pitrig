@@ -55,7 +55,7 @@ namespace Pitrig.SimHub
         private static string RelativeRow(Opponent car, string gap, Dictionary<string, int> indices, TimeSpan best)
         {
             var described = Describe(car, Place, indices);
-            return Join(described.Position, described.Class, described.ClassIndex ?? 1, described.Name, gap,
+            return Join(TableNameColumn, described.Position, described.Class, described.ClassIndex ?? 1, described.Name, gap,
                 LapText(car.LastLapTime), LapText(car.BestLapTime), car.IsPlayer ? 1 : 0, LastState(car, best),
                 BestState(car, best));
         }
@@ -65,7 +65,7 @@ namespace Pitrig.SimHub
             var field = indices.Count > 1 ? cars.Where(car => car.CarClass == player.CarClass).ToList() : cars;
             var best = field.Where(car => car.BestLapTime > TimeSpan.Zero).OrderBy(car => car.BestLapTime).FirstOrDefault();
             if (best == null) return null;
-            return Join(indices.Count > 1 ? FastestInClass : FastestLap,
+            return Join(FastestNameColumn, indices.Count > 1 ? FastestInClass : FastestLap,
                 Place(best) > 0 ? "P" + Place(best).ToString(CultureInfo.InvariantCulture) : null,
                 Describe(best, Place, indices).Name, LapText(best.BestLapTime));
         }

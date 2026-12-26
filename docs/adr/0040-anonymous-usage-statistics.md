@@ -27,7 +27,13 @@ free text never reaches the database.
 
 **The SimHub plugin posts to the same address**: `plugin` once a day while SimHub
 runs it, with SimHub's version from its uninstall entry; `game` when a game runs,
-by SimHub's game name; and `board` for a board it feeds while a game runs.
+by SimHub's game name; `board` for a board it feeds while a game runs; and, from
+the release after 0.6.5, `link` when a game runs and no board is fed: the first
+that fits of `safe_mode`, `busy`, `silent`, `lost`, `unknown_port` (a USB bridge
+port it does not remember, which may be another device), `unplugged` (it remembers
+a board and recognises no port) and `none`. It checks 30 seconds after a game starts
+and every ten minutes. A port the configurator holds sends no
+`link`, and no port name is sent.
 
 **Both share one install number and one switch** in `usage.json` under the
 configurator's `userData` (`%APPDATA%\Pitrig` on Windows): a random UUID and
@@ -64,7 +70,7 @@ visitor hash is stored on the report, with whether the network had a download or
 only a visit. An install that reports `existing` is not matched and `/stats` counts
 it as an upgrade, apart from new installs. The match is an estimate: another network or a shared address breaks or merges it. An
 install counts as active on a day it opened the configurator or raced with a
-board; the plugin's daily report and its game reports are not activity.
+board; the plugin's daily report and its game and `link` reports are not activity.
 
 ## Consequences
 

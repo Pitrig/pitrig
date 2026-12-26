@@ -4,6 +4,18 @@ export const SIMHUB_BAUD_RATE = 921600
 
 export const SIMHUB_LINK = {"magic":"PT","version":2,"port":45455,"sourcePort":45456,"maximumPayload":1200,"keyframeIntervalMs":1000,"fieldTablesSchema":29,"headerBytes":7,"sequenceOffset":3,"requestIntervalMs":1000,"silenceMs":3000} as const
 
+export const SIMHUB_RATE_HERTZ = {"fast":60,"normal":20,"slow":5,"changes":0} as const
+
+export const SIMHUB_GAMES: readonly { id: string; label: string }[] = [
+  { id: "AssettoCorsaCompetizione", label: "ACC" },
+  { id: "AssettoCorsa", label: "AC" },
+  { id: "AssettoCorsaEVO", label: "AC EVO" },
+  { id: "IRacing", label: "iRacing" },
+  { id: "LMU", label: "LMU" },
+  { id: "RRRE", label: "RaceRoom" },
+  { id: "Automobilista2", label: "AMS2" }
+]
+
 export const SIMHUB_PROPERTIES: Readonly<Record<string, string>> = {
   "vehicle.speed": "DataCorePlugin.GameData.NewData.SpeedKmh",
   "vehicle.throttle": "DataCorePlugin.GameData.NewData.Throttle",
@@ -16,7 +28,7 @@ export const SIMHUB_PROPERTIES: Readonly<Record<string, string>> = {
   "engine.max_rpm": "DataCorePlugin.GameData.NewData.MaxRpm",
   "engine.running": "DataCorePlugin.GameData.NewData.EngineStarted",
   "engine.ignition": "DataCorePlugin.GameData.NewData.EngineIgnitionOn",
-  "engine.starter": "DataCorePlugin.GameRawData.Physics.starterEngineOn",
+  "engine.starter": "DataCorePlugin.GameData.NewData.StarterActive",
   "engine.water_temperature": "DataCorePlugin.GameData.NewData.WaterTemperature",
   "engine.oil_temperature": "DataCorePlugin.GameData.NewData.OilTemperature",
   "engine.oil_pressure": "DataCorePlugin.GameData.NewData.OilPressure",
@@ -47,21 +59,19 @@ export const SIMHUB_PROPERTIES: Readonly<Record<string, string>> = {
   "vehicle.fuel.last_lap_consumption": "DataCorePlugin.Computed.Fuel_LastLapConsumption",
   "vehicle.energy.level": "DataCorePlugin.GameData.NewData.ERSStored",
   "vehicle.energy.virtual": "DataCorePlugin.GameRawData.PlayerNativeTelemetry.mVirtualEnergy",
-  "vehicle.aids.traction_control_level": "DataCorePlugin.GameData.TCLevel",
   "vehicle.aids.traction_control_cut": "DataCorePlugin.GameRawData.Graphics.TCCut",
   "vehicle.aids.traction_control_active": "DataCorePlugin.GameData.NewData.TCActive",
-  "vehicle.aids.abs_level": "DataCorePlugin.GameData.ABSLevel",
   "vehicle.aids.abs_active": "DataCorePlugin.GameData.NewData.ABSActive",
   "vehicle.pit_limiter": "DataCorePlugin.GameData.NewData.PitLimiterOn",
   "vehicle.in_pit_lane": "DataCorePlugin.GameData.NewData.IsInPitLane",
   "vehicle.in_pit_box": "DataCorePlugin.GameData.NewData.IsInPit",
   "vehicle.pit_requested": "DataCorePlugin.GameRawData.CurrentPlayer.mPitState",
   "vehicle.push_to_pass.active": "DataCorePlugin.GameData.NewData.PushToPassActive",
-  "vehicle.lights.beam": "DataCorePlugin.GameRawData.Graphics.LightsStage",
-  "vehicle.lights.turn_left": "DataCorePlugin.GameRawData.Graphics.directionLightsLeft",
-  "vehicle.lights.turn_right": "DataCorePlugin.GameRawData.Graphics.directionLightsRight",
-  "vehicle.lights.rain": "DataCorePlugin.GameRawData.Graphics.RainLights",
-  "vehicle.wiper_level": "DataCorePlugin.GameRawData.Graphics.WiperLV",
+  "vehicle.lights.beam": "DataCorePlugin.GameData.NewData.HeadlightsActive",
+  "vehicle.lights.turn_left": "DataCorePlugin.GameData.TurnIndicatorLeft",
+  "vehicle.lights.turn_right": "DataCorePlugin.GameData.TurnIndicatorRight",
+  "vehicle.lights.rain": "DataCorePlugin.GameData.NewData.RainLightsActive",
+  "vehicle.wiper_level": "DataCorePlugin.GameData.NewData.WiperLevel",
   "vehicle.damage.aero": "DataCorePlugin.GameData.NewData.CarDamagesMax",
   "session.local_yellow": "DataCorePlugin.GameRawData.Telemetry.SessionFlags",
   "session.safety_car": "DataCorePlugin.GameRawData.Telemetry.SessionFlags",

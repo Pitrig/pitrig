@@ -2,6 +2,7 @@ import { currentFiles, firstCommitAdding, releasedFiles } from './previous-relea
 
 export const BUNDLED = 'src/main/templates/bundled'
 export const TEST_CONFIGURATIONS = 'tests/configurations'
+const PICTURES = 'devkit-led-pictures.json'
 export const TEMPLATE_READING = [
   'parseDeviceConfigurationValue',
   'decodeDashboardFile',
@@ -22,8 +23,31 @@ export function releasedTemplates(tag) {
   return [...releasedFiles(tag, BUNDLED), ...releasedConfigurations(tag)]
 }
 
+function onFullPanels({ bytes }) {
+  const template = JSON.parse(bytes.toString('utf8'))
+  const [panel] = template.configuration.hardware
+  const sprites = panel.sprites.slice(0, 8).map((picture) => ({
+    ...picture,
+    width: 16,
+    height: 16,
+    frame_count: 4,
+    pixels: picture.pixels.repeat(256)
+  }))
+  template.configuration.hardware = [4, 5, 6, 7].map((pin) => ({
+    ...panel,
+    id: `panel ${pin}`,
+    pin,
+    width: 16,
+    height: 16,
+    sprites,
+    effects: panel.effects.slice(0, 8)
+  }))
+  return { name: 'four panels of full pictures', bytes: Buffer.from(JSON.stringify(template)) }
+}
+
 export function currentTemplates() {
-  return [BUNDLED, TEST_CONFIGURATIONS].flatMap((folder) => currentFiles(folder))
+  const files = [BUNDLED, TEST_CONFIGURATIONS].flatMap((folder) => currentFiles(folder))
+  return [...files, onFullPanels(files.find(({ name }) => name === PICTURES))]
 }
 
 export function openedContent(code, content) {

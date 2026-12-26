@@ -198,6 +198,15 @@ jobs:
         working-directory: configurator
         run: test -f dist/win-unpacked/resources/simhub-plugin/Pitrig.SimHub.dll
 
+      - name: The Windows package carries the licence notices
+        shell: bash
+        working-directory: configurator
+        run: |
+          test -s dist/win-unpacked/resources/licenses/pitrig.txt
+          for name in react lucide-react tailwindcss; do
+            grep -q "^$name [0-9]" dist/win-unpacked/resources/licenses/third-party.txt
+          done
+
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: configurator-windows
@@ -279,6 +288,8 @@ jobs:
           cp "$build/ota_data_initial.bin" "$out/"
           cp "$build/flasher_args.json" "$out/"
           cp "$build/pitrig.elf" "$out/"
+          cp LICENSE "$out/"
+          python3 tools/firmware_notices.py "$build" "$out/NOTICES.txt"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:

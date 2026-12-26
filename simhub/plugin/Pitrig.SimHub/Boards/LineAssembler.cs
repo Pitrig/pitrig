@@ -19,6 +19,15 @@ namespace Pitrig.SimHub
             this.capacity = capacity;
         }
 
+        public bool MayStart(string prefix)
+        {
+            for (var index = 0; index < length && index < prefix.Length; index += 1)
+            {
+                if (buffer[index] != prefix[index]) return false;
+            }
+            return true;
+        }
+
         public void Feed(byte[] data, int count, List<string> lines)
         {
             for (var index = 0; index < count; index += 1)

@@ -22,6 +22,133 @@ board** does that for you, and nothing is erased. A partition table change needs
 a cable flash and erases the configuration, fonts and images. The first line of
 a release says when either applies.
 
+## 0.7.0 — 2026-12-27 — firmware 0.7.0
+
+Update the configurator, the SimHub plugin and the boards together; the schema (29) and the partition table are the same, so a board keeps its configuration, fonts and images. With an older plugin the new flags, the car alongside, the start lights and the fields made from SimHub properties or formulas stay empty, the game and the car do not change the LED profile, idle screens miss the class place and the lap colours once the game closes, and in LMU a full yellow flag can cover the new yellow flag by sector. A board with older firmware refuses the new lamp features, more lamp layers, pictures or settings than before, and the fields made from SimHub properties or formulas; the configurator offers to update it. An older configurator does not change a board that uses any of these, the new flags, the car alongside or the start lights, and asks for an update. A display board now refuses a damaged font file: configurator 0.6.5 and older do not name it, and the board has no fonts until a good set is saved. The notice about newer firmware on a board's screen first appears with the next release.
+
+**Added**
+
+- **Display boards.** Once after connecting, or after the game if one runs, the screen says for 15 seconds that SimHub or Pitrig on the PC has newer firmware for the board.
+- **SimHub plugin.** The new Car controls tab gives a wheel knob exact positions: traction control, ABS, brake bias and more in LMU and Assetto Corsa, brake bias in AC EVO and ACC.
+- **SimHub plugin.** Four new flags: full course yellow, one lap to green, furled black and disqualified (not checked in games yet).
+- **SimHub plugin.** AMS2, AC EVO and RaceRoom send more flags, such as double yellow (not checked yet).
+- **SimHub plugin.** New fields tell of a car beside you and show the start lights (not checked in games yet).
+- **SimHub plugin.** Turn signals, headlights, the rain light, wipers and the starter come from every game SimHub reads them in (not checked yet).
+- **SimHub plugin.** The anonymous usage statistics say why no board gets data while a game runs, such as a busy port.
+- **SimHub plugin.** Status lists a USB port that may hold a Guition ESP32-4848S040, with a button that checks it.
+- **Configurator.** Add layer opens a window with over 300 ready-made items for LED strips and matrices, shown as they move.
+- **Configurator.** Lamp sets fill a whole device: leave out what you do not need and choose a look for each flag.
+- **Configurator.** A rev bar for an LED matrix can be set up freely, or drawn lamp by lamp.
+- **Configurator.** Four colour schemes repaint everything a lamp device got from Add layer.
+- **Configurator.** Add layer has the four new flags, the start lights and a car alongside.
+- **Configurator.** Add layer has a place won or lost, the best lap, a new incident and a cup at the finish.
+- **All boards, Configurator.** The rules of a lamp layer can watch different fields, and need any or all of them.
+- **All boards, Configurator.** A lamp layer can light for a while when a value changes, goes up or goes down.
+- **All boards, Configurator.** Lamp layers can stand in groups with a shared switch and shared rules.
+- **All boards, Configurator, SimHub plugin.** LED profiles show other lamp groups for each game and car, or at a button.
+- **All boards, Configurator.** Lamp layers can fade in and out, and a bar can light its last lamp partly.
+- **All boards, Configurator.** An LED matrix can show words and text fields in Latin capitals.
+- **All boards, Configurator.** Each frame of a lamp picture can have its own time.
+- **All boards, Configurator.** The colour order of an LED strip or matrix can be chosen.
+- **All boards, Configurator.** An LED strip or matrix holds up to 48 lamp layers instead of 32, and 20 pictures instead of 8.
+- **All boards, Configurator, SimHub plugin.** Any SimHub property, or an NCalc or JavaScript formula, can be a field for lamps and screens.
+- **Configurator.** The Pictures tab has ready pictures to add.
+- **Configurator.** An LED matrix can show which sector a yellow flag is in (ACC, LMU).
+- **Configurator.** The T-Display lap timer, Round dial 480, Retro cluster and GF Rally Mode templates have a screen for when no game runs.
+- **Configurator.** Closing Pitrig while it works on a board asks first.
+- **Configurator.** The installer and the firmware archives carry the licences of the third-party code in them.
+
+**Changed**
+
+- **All boards.** The thin digit 4 on an LED matrix has straight strokes.
+- **SimHub plugin.** The Buttons tab is now Board controls and says where its actions are set.
+- **SimHub plugin.** The Status, Settings, Board controls and About tabs are drawn: the way of the data from the game to each board, a car with its temperature windows, and each button with its action.
+- **SimHub plugin.** The class place, the places gained in class, the last pit stop and the colours of the last and best lap stay after the game closes, until a new session.
+- **Configurator.** Names and descriptions of telemetry fields are in the language of the interface; the search finds both languages.
+- **Configurator.** Widget, slot page, screen and lamp rules show comparisons in words, such as "at or above".
+- **Configurator.** New, duplicated and pasted widgets, and widgets moved to a layer, appear on top of the others.
+- **Configurator.** A lamp layer names what it paints and how it moves in words, such as "Built-in motion" or "Picture", and the drawings of an LED strip are called Pictures too.
+- **Configurator.** The idle screen of the Endurance and Race templates shows the class place first, or the overall place when the class place is not known.
+- **Configurator.** The 7-inch Endurance and Race templates hide the lamps whose data the game does not send.
+- **Configurator.** Electron is updated with security fixes.
+
+**Fixed**
+
+- **SimHub plugin.** When SimHub closes during a game, the boards show what they have for the time without a game (not checked on a board yet).
+- **SimHub plugin.** A Guition ESP32-4848S040 moved to another USB port is found again without opening the configurator.
+- **SimHub plugin, Guition ESP32-4848S040.** The numbers no longer freeze after the board is plugged in again while SimHub runs.
+- **Guition ESP32-4848S040.** A connected configurator no longer makes the board search all its memory every five seconds, which could lose incoming data.
+- **SimHub plugin.** Laps left and fuel to finish no longer read too high when the leader will lap you.
+- **SimHub plugin.** Tyre and brake averages leave out missing readings.
+- **SimHub plugin.** With Custom Shaders Patch, Assetto Corsa shows the chosen traction control and ABS steps on cars that only showed 0 or 1.
+- **SimHub plugin.** Weather icons match the cloud cover in iRacing and LMU.
+- **SimHub plugin.** The track map shows no position numbers while a car ahead is in the garage, instead of wrong ones.
+- **SimHub plugin.** A long driver name no longer cuts off the last columns of a row.
+- **SimHub plugin.** A board handed back by the configurator always gets its telemetry.
+- **SimHub plugin.** A board that restarts into or out of safe mode is noticed without replugging it.
+- **SimHub plugin.** A preview on another computer no longer interrupts telemetry to a connected board.
+- **SimHub plugin.** A button released while the game changes no longer stays pressed.
+- **SimHub plugin.** Status shows a port that cannot be opened, and a board moved to another port is then found.
+- **SimHub plugin.** A port the configurator holds no longer shows as used by another program.
+- **All boards.** A held button is no longer released for a moment while data keeps coming.
+- **All boards.** A lamp strip that lost power or caught a glitch shows the right picture again within a second.
+- **All boards.** Lamps go dark when the board restarts on request.
+- **All boards.** Lamp layers that watch the same field keep their order when they come on together.
+- **Display boards.** A failed touch reading no longer restarts the board or turns one press into two.
+- **Display boards.** A dashboard sent after one that failed to start is shown whole.
+- **Display boards.** Rules, captions and sprites follow the running lap timer.
+- **Display boards.** Graphs, track maps and captions with a clear or half-transparent background show the colour behind them, also on shared layers.
+- **Display boards.** Car numbers on the track map leave no traces.
+- **Display boards.** A rule colour keeps the background gradient, and a removed gradient disappears.
+- **Display boards.** A rule that recolours the background of a graph or track map recolours its plot too.
+- **Display boards.** A rule tints a picture also when its colour is the widget's border colour.
+- **Display boards.** An arc gradient with a see-through colour fades out instead of turning white.
+- **Display boards.** A sprite shows its chosen frame while its value is unavailable.
+- **Display boards.** With predicted smoothing, a value that stops shows its true reading, and readings close together no longer make it jump.
+- **Configurator, Display boards.** A damaged font file is refused when it is added or saved.
+- **Configurator.** A shared dashboard with a damaged font opens and lists the font as missing.
+- **Configurator.** A failed or cancelled save says when the board has lost its fonts or images, and how to restore them.
+- **Configurator.** A save refused by a busy board no longer shows the board as having lost its fonts or images.
+- **Configurator.** The table preview cuts rows that do not fit, as the board does.
+- **Configurator.** A board reconnects after its link speed is changed.
+- **Configurator.** Installing Pitrig finds a board with another link speed, and asks before erasing when nothing answers.
+- **Configurator.** An installation no longer hangs when the cable is pulled.
+- **Configurator.** The SimHub link starts by itself once its port is free.
+- **Configurator.** A setup from an earlier release is converted part by part, and a part that cannot be converted is reported once, with the reason.
+- **Configurator.** The SimHub plugin installs when the administrator question is answered late, or SimHub's folder has non-English letters.
+- **Configurator.** Adding several fonts at once no longer fails.
+- **Configurator.** An indicator without room for its lamps is reported before saving, with what to change.
+- **Configurator.** A dashboard moved to a smaller display keeps room for its lamps, or names the indicator that has none.
+- **Configurator.** A rule on a yes/no or flag field always shows its comparison.
+- **Configurator.** The lists of the screen change rules are no longer cut in longer languages.
+- **Configurator.** The hint of the screen change rules says that telemetry stops when SimHub closes, not when the game does.
+- **Configurator.** The list of boards shows the whole name and screen size.
+- **Configurator.** Lamp count, matrix size and picture size apply on Enter, so typing no longer cuts layers and drawings.
+- **Configurator.** Layers of an LED matrix keep their place in the picture when the matrix is turned.
+- **Configurator.** Show on the board lights the layers of flags too.
+- **Configurator.** The Install Pitrig window opens from every page and stays open when you change the page.
+- **Configurator.** A shared template carries the images and fonts of its settings and pages, and names what did not fit.
+- **Configurator.** Tables scale when a dashboard moves to another screen size.
+- **Configurator.** A fully transparent colour stays transparent instead of falling back to the default.
+- **Configurator.** The preview shows gradients, see-through backgrounds and tinted pictures as the board does.
+- **Configurator.** The preview draws a container's caption over its widgets, and a border with square fill corners over the content, as the board does.
+- **Configurator.** The lamp preview follows the same rules as the board.
+- **Configurator.** Live changes reach the board again after it refused one.
+- **Configurator.** Templates with non-Latin names no longer replace each other.
+- **Configurator.** Escape closes only the top window.
+- **Configurator.** Ctrl or Cmd with 1 to 7 no longer changes the workspace behind an open window.
+- **Configurator.** Renaming or deleting a screen or slot updates the buttons and rules that use it.
+- **Configurator.** Screen links from an inserted template lead to the right screen when shared layers run out.
+- **Configurator.** Duplicate and copy take the whole selection once, and Select all skips hidden and locked widgets.
+- **Configurator.** Pasting again places the copy beside the original, not inside it.
+- **Configurator.** A name or size being typed is kept when you click another widget.
+- **Configurator.** Undo returns to a screen that exists.
+- **Configurator.** Shortcuts work with a Cyrillic keyboard layout.
+- **Configurator.** Widgets keep their place inside a container when both are dragged, and the container snaps by its own edges.
+- **Configurator.** The preview shows repeated spaces.
+- **Development.** The release check stops on changed firmware under an old version and on a changelog the build cannot read.
+- **Development.** The generators stop on an unknown key in the configuration schema and the SimHub mappings.
+
 ## 0.6.5 — 2026-12-20 — firmware 0.6.5
 
 Boards need no update, but the configurator changes that say "with this firmware" need it. The new tyre surface temperature needs this SimHub plugin, an older one leaves it empty, and configurator 0.6.0 does not open a dashboard that shows it or save to a board that holds one. The tyre carcass temperature in Le Mans Ultimate needs this plugin too, an older one leaves it empty.

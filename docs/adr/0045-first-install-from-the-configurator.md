@@ -39,7 +39,8 @@ configurations library, as **Update board** keeps one.
 Where the board's link runs on another connector than the install port, a
 running Pitrig cannot answer there, so the configurator asks before it erases;
 the JC1060P470C's USB-Serial-JTAG port is probed first, because a
-`jtag-fallback` build answers on it.
+`jtag-fallback` build answers on it. On a UART bridge the board is asked at
+every speed the scan knows, and when none answers the user confirms the erase.
 
 **The board is connected afterwards** where its link runs: the same bridge port
 at the board's UART speed, or the new Pitrig USB port, found by the MAC the

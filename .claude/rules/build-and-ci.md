@@ -36,7 +36,9 @@ LED outputs like every other board.
 `configurator/package.json` versions the desktop application and names the release tag;
 `firmware/version.txt` is the board's own, read into `PROJECT_VER` and reported by `@PR:INFO` and
 the OTA status. `tools/release.py prepare X.Y.Z` raises both, the plugin's `<Version>` and the bug
-report form together, and records what the release sends (CONTRIBUTING.md, Releasing).
+report form together, and records what the release sends (CONTRIBUTING.md, Releasing). A release that
+keeps the last one's firmware version may not change `firmware/` (its `tests` aside) or the firmware
+container of `build.yml`: `tools/release.py check` compares both with that release's tag.
 
 `check_debug_isolation.py --check` records the lines production firmware keeps behind `#if
 PITRIG_DEBUG` hooks and fails when the set changes; run it without `--check` to accept a deliberate change (ADR 0028).
@@ -48,12 +50,14 @@ C, C++, C#, TypeScript, JavaScript, Python, shell, CMake, CSS or HTML file; it k
 output by its banner and vendored code by an SPDX or copyright comment in its first five lines.
 `check_copies.py` fails when a hand copy of the board list (the schema's `BoardId`, the CI matrix,
 Kconfig and the board's sdkconfig fragment, `memory_budget.json`, the VS Code tasks,
-`release_notes.py`, the changelog scopes, `first-install.ts`, `DISPLAY_BOARDS`), a board's facts in
+`release_notes.py`, the changelog scopes, the bug report form, `first-install.ts`, `DISPLAY_BOARDS`), a board's facts in
 `BOARD_PROFILES` and `transport.ts` against `board_registry.cpp` and its drivers, an asset limit or
 format version, a number transform limit, or the order of the firmware's time formats against the
 schema's `TimeFormat`, the configurator's hand-written colour defaults against the schema, or the
 ESP-IDF version of `tools/idf-env.sh` against the firmware container differs, or when it cannot read
 one. `check_doc_links.py` fails on a relative markdown link to a missing file or heading.
+`check_changelog.py` reads `CHANGELOG.md` with the configurator build's own reader, so it needs
+`node_modules`.
 `tools/check_all.py` runs every check above with the generators and the configurator's
 typecheck, lint and tests, fails when
 `tools/contract_paths.json` names a path that is gone, and notes, since the newest release whose tag
@@ -117,7 +121,10 @@ dashboard set to slide and without its controls, and, in a screen change away fr
 and in one back to it, each while the change waits for its animation (the composer holds LVGL's
 animation timer back) and 150 ms into it, the same with `smoothing` changed: the board must build
 its screens again, not update them, and leave no screen change pointing at a released screen. An
-answer other than `ok`, an LVGL assert or a crash fails it. LVGL's clock moves 5 ms a frame, so the
+answer other than `ok`, an LVGL assert or a crash fails it. `composition-cases.js` adds indicators
+around the limit of their lamps, which the draft check and the board must judge alike, and
+dashboards that do not compose at start, after which the next apply must build everything. LVGL's
+clock moves 5 ms a frame, so the
 outcome does not depend on the computer's speed; memory is not limited, the LEDs are not driven and
 the startup screen leaves without its two-second minimum. The last release's templates, as its
 configurator saves them, must start too, on this release's board facts. A face a
@@ -155,7 +162,10 @@ and blockmap the configurator updates itself from (ADR 0037), the DLL, four OTA 
 and the version's `CHANGELOG.md` entry. Packages are checked for debug traces (an `app.asar` grep);
 nothing is signed. Actions are pinned by commit
 SHA, runners by image version, and tool versions, Python's among them, are exact (ADR 0042); the
-token only reads, except in the release job.
+token only reads, except in the release job. Each package carries `LICENSE` and the licence texts of
+the third-party code in it, collected while it is built and never checked in:
+`electron.vite.notices.ts` takes the packages Vite bundles, not the ones kept whole in the asar, and `tools/firmware_notices.py` the components `pitrig.map` shows as linked and every `LICENSE.txt` inside our own, which stands beside a third-party file such as the embedded font. Both
+fail on code without a licence file.
 
 **VS Code** ([.vscode/tasks.json](../../.vscode/tasks.json)) carries eleven `Pitrig: Build …` tasks,
 `Pitrig: Build All Firmware` (sequential, esp32s3 first), `Pitrig: Flash` / `Monitor` /

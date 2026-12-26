@@ -1,5 +1,4 @@
 import type { TemplateKind } from '../../shared/templates'
-import { decodeDashboardFile } from '../dashboard-files/dashboard-file-format'
 import type {
   DashboardFileDraft,
   EncodedDashboardFile
@@ -27,7 +26,6 @@ export async function migrateLegacyTemplates(
         }
         const document = documentFromLegacy(await files.read(legacy, kind), kind)
         const { bytes } = await encode(draftOf(document))
-        await decodeDashboardFile(bytes)
         await files.write(legacy.id, kind, bytes)
       } catch {
         continue

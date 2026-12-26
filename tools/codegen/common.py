@@ -3,7 +3,7 @@ from __future__ import annotations
 import sys
 from collections.abc import Callable
 from pathlib import Path
-from typing import NoReturn
+from typing import Any, NoReturn
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -14,6 +14,10 @@ def fail_with(label: str) -> Callable[[str], NoReturn]:
         raise SystemExit(1)
 
     return fail
+
+
+def unknown_keys(body: dict[str, Any], allowed: set[str]) -> str:
+    return ", ".join(repr(key) for key in sorted(set(body) - allowed))
 
 
 def csharp_literal(text: str | None) -> str:

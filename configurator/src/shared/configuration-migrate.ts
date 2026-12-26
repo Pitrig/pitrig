@@ -1,4 +1,5 @@
 import { createWidgetId } from './configuration-access'
+import { joinLists } from './split-lists'
 import { convertTelemetryNames, type TelemetryConversionReport } from './telemetry-conversion'
 import { DEFAULT_TEXT_BINDING } from './validate/values'
 
@@ -28,6 +29,7 @@ export function migrateConfigurationDocument(
   report?: TelemetryConversionReport
 ): unknown {
   if (!isObject(document)) return document
+  joinLists(document)
   if (Array.isArray(document.hardware)) {
     for (const device of document.hardware) {
       if (!isObject(device) || !Array.isArray(device.effects)) continue

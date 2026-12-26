@@ -8,8 +8,7 @@ import { runLabel } from './layer-lamps'
 import { warningText, type LayerWarning } from './layer-warnings'
 import { layerColor } from './layer-color'
 import { LayerThumb } from './LayerThumb'
-
-const ICON_BUTTON = 'flex size-7 items-center justify-center rounded text-muted-foreground hover:bg-white/5 disabled:opacity-30'
+import { ICON_BUTTON } from './row-style'
 
 interface EffectRowProps {
   device: HardwareDeviceConfiguration

@@ -1,13 +1,10 @@
 using System;
 using System.Collections.Generic;
-using System.Web.Script.Serialization;
 
 namespace Pitrig.SimHub
 {
     internal sealed class InputMapping
     {
-        private const string Section = "\"inputs\"";
-
         public static readonly InputMapping Empty = new InputMapping();
 
         private InputMapping()
@@ -23,6 +20,8 @@ namespace Pitrig.SimHub
             Names = source.Names ?? previous.Names;
             Actions = source.Actions ?? previous.Actions;
             Turns = source.Turns ?? previous.Turns;
+            Profiles = source.Profiles ?? previous.Profiles;
+            Own = source.Own ?? previous.Own;
         }
 
         public Dictionary<string, uint> Buttons { get; }
@@ -35,11 +34,15 @@ namespace Pitrig.SimHub
 
         public string Turns { get; private set; }
 
+        public ProfileChoices Profiles { get; private set; }
+
+        public OwnFieldSet Own { get; private set; }
+
         public static InputMapping Of(IEnumerable<KeyValuePair<int, string>> buttons,
             IEnumerable<KeyValuePair<int, string>> positions, IEnumerable<KeyValuePair<int, string>> names,
-            IEnumerable<KeyValuePair<int, string>> does, string turns)
+            IEnumerable<KeyValuePair<int, string>> does, string turns, ProfileChoices profiles, OwnFieldSet own)
         {
-            var mapping = new InputMapping();
+            var mapping = new InputMapping { Profiles = profiles, Own = own };
             foreach (var pair in buttons) mapping.Press(pair.Key, pair.Value);
             foreach (var pair in positions) mapping.Place(pair.Key, pair.Value);
             if (names == null) return mapping;
@@ -61,9 +64,11 @@ namespace Pitrig.SimHub
 
         public static InputMapping Parse(string modules, string dashboard = null)
         {
-            var mapping = ReadInputs(modules);
-            if (dashboard == null) return mapping ?? Empty;
-            mapping = mapping ?? new InputMapping();
+            var root = JsonParts.Root(modules);
+            var mapping = ReadInputs(JsonParts.Child(root, "inputs"));
+            mapping.Profiles = ProfileChoices.Read(root);
+            mapping.Own = OwnFieldSet.Read(root);
+            if (dashboard == null) return mapping;
             var texts = ButtonActions.Parse(dashboard);
             mapping.Actions = texts.Actions;
             mapping.Turns = texts.Turns;
@@ -72,36 +77,25 @@ namespace Pitrig.SimHub
 
         public InputMapping Inherit(InputMapping previous)
         {
-            if (previous == null || (Names != null && Actions != null && Turns != null)) return this;
+            var complete = Names != null && Actions != null && Turns != null && Profiles != null && Own != null;
+            if (previous == null || complete) return this;
             return new InputMapping(this, previous);
         }
 
-        private static InputMapping ReadInputs(string modules)
+        private static InputMapping ReadInputs(Dictionary<string, object> inputs)
         {
-            if (string.IsNullOrEmpty(modules) || modules.IndexOf(Section, StringComparison.Ordinal) < 0) return null;
-            try
+            if (inputs == null) return new InputMapping();
+            var mapping = new InputMapping { Names = new Dictionary<int, string>() };
+            var buttons = JsonParts.Items(inputs, "buttons");
+            for (var button = 0; button < buttons.Length; button += 1)
             {
-                var root = new JavaScriptSerializer().DeserializeObject(modules) as Dictionary<string, object>;
-                if (root == null || !root.TryGetValue("inputs", out var section)) return null;
-                var inputs = section as Dictionary<string, object>;
-                if (inputs == null) return null;
-                var mapping = new InputMapping { Names = new Dictionary<int, string>() };
-                var buttons = Items(inputs, "buttons");
-                for (var button = 0; button < buttons.Length; button += 1)
-                {
-                    var entry = buttons[button] as Dictionary<string, object>;
-                    mapping.Name(button + 1, entry);
-                    foreach (var id in Ids(entry, "sources")) mapping.Press(button + 1, id);
-                }
-                var positions = Ids(inputs.TryGetValue("switch", out var control) ? control as Dictionary<string, object> : null,
-                    "positions");
-                for (var position = 0; position < positions.Count; position += 1) mapping.Place(position + 1, positions[position]);
-                return mapping;
+                var entry = buttons[button] as Dictionary<string, object>;
+                mapping.Name(button + 1, entry);
+                foreach (var id in Ids(entry, "sources")) mapping.Press(button + 1, id);
             }
-            catch (Exception exception) when (exception is ArgumentException || exception is InvalidOperationException)
-            {
-                return null;
-            }
+            var positions = Ids(JsonParts.Child(inputs, "switch"), "positions");
+            for (var position = 0; position < positions.Count; position += 1) mapping.Place(position + 1, positions[position]);
+            return mapping;
         }
 
         private void Press(int button, string id)
@@ -114,7 +108,8 @@ namespace Pitrig.SimHub
         private void Name(int button, Dictionary<string, object> entry)
         {
             if (button > InputState.ButtonCount || entry == null) return;
-            if (entry.TryGetValue("name", out var name) && name is string text && text.Length > 0) Names[button] = text;
+            var name = JsonParts.Text(entry, "name");
+            if (name.Length > 0) Names[button] = name;
         }
 
         private void Place(int position, string id)
@@ -123,21 +118,13 @@ namespace Pitrig.SimHub
             if (!Positions.ContainsKey(id)) Positions[id] = position;
         }
 
-        private static object[] Items(Dictionary<string, object> parent, string key)
-        {
-            return parent != null && parent.TryGetValue(key, out var value) && value is object[] items ? items : new object[0];
-        }
-
         private static List<string> Ids(Dictionary<string, object> parent, string key)
         {
             var ids = new List<string>();
-            foreach (var item in Items(parent, key))
+            foreach (var item in JsonParts.Items(parent, key))
             {
-                if (item is Dictionary<string, object> entry && entry.TryGetValue("id", out var id) && id is string text &&
-                    text.Length > 0)
-                {
-                    ids.Add(text);
-                }
+                var id = JsonParts.Text(item as Dictionary<string, object>, "id");
+                if (id.Length > 0) ids.Add(id);
             }
             return ids;
         }

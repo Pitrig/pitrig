@@ -1,13 +1,11 @@
-import { useCallback, useEffect, useRef } from 'react'
-
 import { isContainer } from '@shared/configuration-access'
 import { findWidget, selectionTarget, useDashboardEditorStore } from '../../dashboard-editor'
 import { type Interaction, type Marquee, type Placement, intersects, marqueeBounds } from '../canvas-geometry'
 import type { WidgetSelection } from '../../dashboard-editor'
-import type { CanvasContext, Press } from './canvas-gesture-context'
+import type { CanvasContext } from './canvas-gesture-context'
 import { unseenLayers } from '../canvas-layer-state'
 import { openedChain } from '../opened-chain'
-import { outermostOf } from '../selection-tree'
+import { outermostOf } from '../../editor/selection-tree'
 
 type Point = { x: number; y: number }
 
@@ -70,7 +68,12 @@ function layerUnder(context: CanvasContext, event: React.MouseEvent): string | u
   return unseen
 }
 
-function pressUnder(
+export interface Press {
+  widget: string
+  click?: string
+}
+
+export function pressUnder(
   context: CanvasContext,
   event: React.MouseEvent,
   id: string,
@@ -91,16 +94,6 @@ function pressUnder(
       openedChain(configuration, layer).includes(target)
   )
   return held === undefined ? { widget: target } : { widget: held, click: target }
-}
-
-export function usePressAt(
-  context: CanvasContext
-): (event: React.MouseEvent, id: string, deep: boolean) => Press | undefined {
-  const latest = useRef(context)
-  useEffect(() => {
-    latest.current = context
-  })
-  return useCallback((event, id, deep) => pressUnder(latest.current, event, id, deep), [])
 }
 
 export function settlePress(

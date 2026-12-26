@@ -24,7 +24,7 @@ every user of the port a turn, and nothing else writes to it:
 
 | Starts | Link free | Poll running | Command running | Operation running or waiting |
 | --- | --- | --- | --- | --- |
-| poll (`INFO`, `DIAG`) | runs | waits behind it | skips | skips |
+| poll (`INFO`, `DIAG`, `OFFER`) | runs | waits behind it | skips | skips |
 | command (one request, one answer) | runs | waits; the poll stops at its next request | waits its turn | refused, naming the operation |
 | operation (Save, Update board, install, upload, restart, connect, disconnect, bench pattern) | runs | waits; the poll stops | waits its turn | refused, naming the operation |
 | telemetry write | sent | dropped | dropped | dropped |

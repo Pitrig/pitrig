@@ -90,7 +90,7 @@ namespace Pitrig.SimHub
 
         private static bool FirstRaceLap(TelemetryState state)
         {
-            return state.Progress.Count == 0 && SessionComputations.Kind(state) == SessionComputations.Race;
+            return state.Progress.Count == 0 && SessionComputations.Racing(state);
         }
 
         private static bool TooSmall(TelemetryState state, double perLap)

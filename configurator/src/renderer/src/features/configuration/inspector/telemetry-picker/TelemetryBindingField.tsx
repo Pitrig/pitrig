@@ -1,8 +1,15 @@
 import { ChevronsUpDown } from 'lucide-react'
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { TELEMETRY_CATALOG } from '@shared/telemetry-catalog'
+import { arrayOf } from '@shared/configuration-access'
+import { MAXIMUM_OWN_FIELDS, type OwnField } from '@shared/configuration-schema'
+import { ownFieldOf } from '@shared/own-fields'
+import { OWN_FIELD_CATEGORY, fieldOfName } from '@shared/telemetry-fields'
+import { telemetryCategory, telemetryTitle } from '@shared/telemetry-text'
 import { usePopoverAnchor } from '@/components/ui/popover-anchor'
+import { OwnFieldDialog } from '@/features/own-fields/OwnFieldDialog'
+import { OwnFieldNote } from '@/features/own-fields/OwnFieldNote'
+import { useOwnEntries, useOwnFields } from '@/features/own-fields/own-entries'
 import { GameMarks } from '@/features/telemetry/GameMarks'
 import { t } from '@shared/ui-text'
 import { PropertyRow } from '@/components/form/PropertyRow'
@@ -14,6 +21,9 @@ import { type CatalogFilter, groupCatalog, optionId, searchCatalog } from './tel
 const MINIMUM_WIDTH_PX = 480
 const HEIGHT_PX = 560
 const DETAILS_MINIMUM_HEIGHT_PX = 400
+const FOOTER_BUTTON =
+  'min-h-7 flex-none border-t px-2 py-1 text-left text-xs text-muted-foreground enabled:hover:bg-muted'
+const NO_GROUPS: ReturnType<typeof groupCatalog> = []
 
 export function TelemetryBindingField({
   value,
@@ -36,11 +46,22 @@ export function TelemetryBindingField({
   const [filter, setFilter] = useState<CatalogFilter>({})
   const [active, setActive] = useState<string>()
   const [width, setWidth] = useState(MINIMUM_WIDTH_PX)
-  const selected = TELEMETRY_CATALOG.find(({ name }) => name === value)
+  const [defining, setDefining] = useState<{ field?: OwnField }>()
+  const own = useOwnEntries()
+  const ownFields = useOwnFields()
+  const ownField = ownFieldOf(ownFields, value)
+  const isFull = arrayOf(ownFields).length >= MAXIMUM_OWN_FIELDS
+  const known = fieldOfName(value)
+  const isOwn = known?.category === OWN_FIELD_CATEGORY
+  const selected = isOwn ? own.find(({ name }) => name === value) : known
+  const shownValue = selected ? telemetryTitle(selected) : value || t('inspector.telemetryBindingField.choose')
   const wasOpen = useRef(false)
   const close = useCallback(() => setOpen(false), [])
   const { trigger, popover, anchor } = usePopoverAnchor(open, width, close, HEIGHT_PX)
-  const groups = useMemo(() => groupCatalog(searchCatalog(query, filter), filter.category !== undefined), [query, filter])
+  const groups = useMemo(
+    () => (open ? groupCatalog(searchCatalog(query, filter, own), filter.category) : NO_GROUPS),
+    [open, query, filter, own]
+  )
   const matches = useMemo(() => groups.flatMap(({ entries }) => entries), [groups])
   const currentEntry = matches.find(({ name }) => name === active) ?? matches[0]
   const current = currentEntry?.name
@@ -74,6 +95,17 @@ export function TelemetryBindingField({
     if (name !== value) onChange(name)
   }
 
+  const define = (field?: OwnField): void => {
+    wasOpen.current = false
+    close()
+    setDefining({ field })
+  }
+
+  const defined = (): void => {
+    setDefining(undefined)
+    trigger.current?.focus()
+  }
+
   const step = (delta: number): void => {
     const index = matches.findIndex(({ name }) => name === current)
     const next = matches[Math.min(Math.max(index + delta, 0), matches.length - 1)]
@@ -93,9 +125,7 @@ export function TelemetryBindingField({
           onClick={() => (open ? close() : openPicker())}
         >
           <span className="min-w-0 flex-1">
-            <span className="block truncate text-xs">
-              {selected ? selected.title : value || t('inspector.telemetryBindingField.choose')}
-            </span>
+            <span className="block truncate text-xs" title={shownValue}>{shownValue}</span>
             {selected ? <span className="block truncate text-[10px] text-muted-foreground">{selected.name}</span> : null}
           </span>
           <ChevronsUpDown aria-hidden className="size-3 flex-none text-muted-foreground" />
@@ -131,15 +161,14 @@ export function TelemetryBindingField({
                     }
                   }}
                 />
-                <TelemetryPickerFilters filter={filter} onChange={setFilter} />
+                <TelemetryPickerFilters filter={filter} hasOwn={own.length > 0} onChange={setFilter} />
                 <TelemetryPickerList id={listId} groups={groups} value={value} active={current} onActive={setActive} onPick={pick} />
                 {currentEntry && anchor.maxHeight >= DETAILS_MINIMUM_HEIGHT_PX ? <TelemetryPickerDetails entry={currentEntry} /> : null}
+                <button type="button" className={FOOTER_BUTTON} disabled={isFull} onClick={() => define()}>
+                  {isFull ? t('ownFields.tooMany', { count: MAXIMUM_OWN_FIELDS }) : `${t('ownFields.add')}…`}
+                </button>
                 {value !== '' ? (
-                  <button
-                    type="button"
-                    className="min-h-7 flex-none border-t px-2 text-left text-xs text-muted-foreground hover:bg-muted"
-                    onClick={() => pick('')}
-                  >
+                  <button type="button" className={FOOTER_BUTTON} onClick={() => pick('')}>
                     {t('inspector.telemetryBindingField.noValue')}
                   </button>
                 ) : null}
@@ -147,9 +176,14 @@ export function TelemetryBindingField({
               document.body
             )
           : null}
-        {selected ? (
+        {defining ? (
+          <OwnFieldDialog field={defining.field} onClose={defined} onSaved={defining.field ? undefined : pick} />
+        ) : null}
+        {isOwn ? (
+          <OwnFieldNote field={ownField} onEdit={() => define(ownField)} />
+        ) : selected ? (
           <span className="block text-[11px] leading-4">
-            {t('inspector.telemetryBindingField.fieldSummary', { category: selected.categoryLabel, type: selected.type, unit: selected.unit, rate: selected.rate, wireId: selected.wireId })}
+            {t('inspector.telemetryBindingField.fieldSummary', { category: telemetryCategory(selected), type: selected.type, unit: selected.unit, rate: selected.rate, wireId: selected.wireId })}
             {' '}
             <GameMarks entry={selected} />
           </span>

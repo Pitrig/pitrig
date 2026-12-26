@@ -1,15 +1,17 @@
-import { layersOf, screensOf, widgetsOf, type WidgetSurface } from '@shared/configuration-access'
+import { layersOf, screensOf, surfacesOf, widgetsOf, type WidgetSurface } from '@shared/configuration-access'
 import {
   MAXIMUM_SHARED_LAYERS,
-  MAXIMUM_WIDGETS_PER_LAYER,
-  MAXIMUM_WIDGETS_PER_SCREEN,
   WIDGET_ID_CAPACITY,
   type LayerScreen,
   type SharedLayerConfiguration
 } from '@shared/configuration-schema'
 import { type DeviceConfiguration } from '@shared/device'
 import { mutateDraftConfiguration } from '@/features/device/draft/mutate-draft'
+import { capacityOf } from './capacity'
+import { forgetSlotsIn } from './references'
 import { ensureScreen } from './screens'
+import { copyOrderOf } from './selection-tree'
+import { pushOnTop } from './stacking'
 import { useDashboardEditorStore } from './store'
 import { useDraftStore } from '@/features/device/draft/draft-store'
 
@@ -36,9 +38,13 @@ export function ensureSurface(configuration: DeviceConfiguration): {
   const { activeLayerIndex } = useDashboardEditorStore.getState()
   const layer =
     activeLayerIndex === undefined ? undefined : configuration.dashboard?.shared_layers?.[activeLayerIndex]
-  return layer
-    ? { surface: layer, cap: MAXIMUM_WIDGETS_PER_LAYER }
-    : { surface: ensureScreen(configuration), cap: MAXIMUM_WIDGETS_PER_SCREEN }
+  const surface = layer ?? ensureScreen(configuration)
+  return { surface, cap: surfaceCapacity(configuration, surface) }
+}
+
+function surfaceCapacity(configuration: DeviceConfiguration, surface: WidgetSurface): number {
+  const screenIndex = surfacesOf(configuration).indexOf(surface)
+  return capacityOf(configuration, { screenIndex, path: [] })
 }
 
 export function addSharedLayer(): void {
@@ -57,8 +63,10 @@ export function addSharedLayer(): void {
 export function deleteSharedLayer(index: number): void {
   const deleted = mutateDraftConfiguration((configuration) => {
     const layers = configuration.dashboard?.shared_layers
-    if (!layers?.[index]) return false
+    const removed = layers?.[index]
+    if (!layers || !removed) return false
     layers.splice(index, 1)
+    forgetSlotsIn(configuration, widgetsOf(removed))
     if (layers.length === 0) delete configuration.dashboard?.shared_layers
     return true
   })
@@ -126,7 +134,8 @@ export function moveWidgetsToSurface(ids: readonly string[], layerIndex: number 
     const from = layerIndex === undefined ? layersOf(configuration) : screen ? [screen] : []
     const to: WidgetSurface | undefined = layerIndex === undefined ? screen : layer
     if (!to) return false
-    const cap = layerIndex === undefined ? MAXIMUM_WIDGETS_PER_SCREEN : MAXIMUM_WIDGETS_PER_LAYER
+    const cap = surfaceCapacity(configuration, to)
+    const order = copyOrderOf(configuration, ids)
     let moved = false
     for (const source of from) {
       const shared = layerIndex === undefined ? source : to
@@ -134,18 +143,19 @@ export function moveWidgetsToSurface(ids: readonly string[], layerIndex: number 
         (candidate) => candidate.screen === screen?.id
       )
       const sign = layerIndex === undefined ? 1 : -1
-      const kept = widgetsOf(source).filter((widget) => {
-        if (!widget.id || !ids.includes(widget.id)) return true
-        if (widgetsOf(to).length >= cap) return true
+      const leaving = order
+        .flatMap((id) => widgetsOf(source).filter((widget) => widget.id === id))
+        .slice(0, Math.max(0, cap - widgetsOf(to).length))
+      if (leaving.length === 0) continue
+      for (const widget of leaving) {
         if (widget.placement) {
           widget.placement.x = (widget.placement.x ?? 0) + sign * (entry?.x ?? 0)
           widget.placement.y = (widget.placement.y ?? 0) + sign * (entry?.y ?? 0)
         }
-        ;(to.widgets ??= []).push(widget)
-        moved = true
-        return false
-      })
-      source.widgets = kept
+        pushOnTop((to.widgets ??= []), widget)
+      }
+      source.widgets = widgetsOf(source).filter((widget) => !leaving.includes(widget))
+      moved = true
     }
     return moved
   })

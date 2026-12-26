@@ -7,9 +7,12 @@
 
 #include "esp_lvgl_port.h"
 #include "esp_random.h"
+#include "overlay_parts.hpp"
 
 namespace pitrig::dashboard::panel_check {
 namespace {
+
+using overlay_parts::add_box;
 
 constexpr std::uint32_t kTryMs = 25'000;
 constexpr std::uint32_t kHoldMs = 2'000;
@@ -40,21 +43,6 @@ lv_obj_t* add_text(lv_obj_t* const parent, const char* const text, const std::in
   lv_obj_set_style_transform_pivot_y(label, lv_pct(50), LV_PART_MAIN);
   lv_obj_align(label, LV_ALIGN_TOP_MID, 0, center_y - kGlyphPx / 2);
   return label;
-}
-
-lv_obj_t* add_box(lv_obj_t* const parent, const std::int32_t width, const std::int32_t height,
-                  const std::uint32_t color) {
-  lv_obj_t* const box = lv_obj_create(parent);
-  if (box == nullptr) {
-    return nullptr;
-  }
-  lv_obj_remove_style_all(box);
-  lv_obj_set_size(box, width, height);
-  lv_obj_set_style_bg_color(box, lv_color_hex(color), LV_PART_MAIN);
-  lv_obj_set_style_bg_opa(box, LV_OPA_COVER, LV_PART_MAIN);
-  lv_obj_set_clickable(box, false);
-  lv_obj_set_scrollable(box, false);
-  return box;
 }
 
 }

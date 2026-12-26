@@ -13,7 +13,7 @@ namespace Pitrig.SimHub
     {
         private static readonly string Unsent = new string('\u0000', 1);
 
-        private readonly string[] sent = new string[TelemetryCatalog.Fields.Length];
+        private readonly string[] sent = new string[OwnSlots.Total];
         private int[] indices = new int[0];
         private int[] requested;
         private bool restarted = true;
@@ -55,7 +55,7 @@ namespace Pitrig.SimHub
                 var value = values.Get(index);
                 if (ReferenceEquals(value, sent[index])) continue;
                 sent[index] = value;
-                sink.Add(TelemetryCatalog.Fields[index].WireId, value ?? string.Empty);
+                sink.Add(OwnSlots.WireId(index), value ?? string.Empty);
             }
             Refresh(fields, now, sink);
         }
@@ -79,7 +79,7 @@ namespace Pitrig.SimHub
                 var index = fields[refreshCursor];
                 var value = sent[index];
                 if (ReferenceEquals(value, Unsent)) continue;
-                sink.Add(TelemetryCatalog.Fields[index].WireId, value ?? string.Empty);
+                sink.Add(OwnSlots.WireId(index), value ?? string.Empty);
             }
         }
     }

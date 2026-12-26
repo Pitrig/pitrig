@@ -1,16 +1,10 @@
 import type { TimeTransform, ValueTransform } from '../configuration-schema'
-import { TELEMETRY_CATALOG, TELEMETRY_QUANTITIES, type TelemetryValueType } from '../telemetry-catalog'
+import { TELEMETRY_QUANTITIES, type TelemetryValueType } from '../telemetry-catalog'
+import { fieldOfName } from '../telemetry-fields'
 import { MAXIMUM_TRANSFORM_DECIMALS } from '../value-transform'
 import { t } from '../ui-text'
 import type { UnknownNames } from './values'
 
-const FIELD_TYPES: ReadonlyMap<string, TelemetryValueType> = new Map(
-  TELEMETRY_CATALOG.map(({ name, type }) => [name, type])
-)
-
-const FIELD_UNITS: ReadonlyMap<string, string> = new Map(
-  TELEMETRY_CATALOG.map(({ name, unit }) => [name, unit])
-)
 const QUANTITY_UNIT_OF_FIELD: ReadonlyMap<string, string> = new Map(
   Object.values(TELEMETRY_QUANTITIES).map((quantity) => [quantity.field, quantity.unit])
 )
@@ -26,10 +20,10 @@ function followedUnitError(
   if (!unit) return undefined
   const quantityUnit = QUANTITY_UNIT_OF_FIELD.get(unit)
   if (quantityUnit === undefined) {
-    if (unknownNames === 'accept' && !FIELD_UNITS.has(unit)) return undefined
+    if (unknownNames === 'accept' && !fieldOfName(unit)) return undefined
     return t('validation.transforms.unitIsNotAUnitsField', { ...names, unit })
   }
-  if (transform?.type !== 'number' || FIELD_UNITS.get(binding) !== quantityUnit) {
+  if (transform?.type !== 'number' || fieldOfName(binding)?.unit !== quantityUnit) {
     return t('validation.transforms.unitDoesNotFit', { ...names, unit, binding })
   }
   return undefined
@@ -56,7 +50,7 @@ export function transformError(
   what: string,
   unknownNames: UnknownNames = 'reject'
 ): string | undefined {
-  const type = FIELD_TYPES.get(binding)
+  const type = fieldOfName(binding)?.type
   if (type === undefined) return undefined
   const unitError = followedUnitError(transform, binding, { label, what }, unknownNames)
   if (unitError) return unitError

@@ -1,6 +1,7 @@
 import {
   FIELD_RANGES,
   LED_CHIP_VALUES,
+  LED_COLOR_ORDER_VALUES,
   LED_PALETTE_SIZE,
   LED_SEGMENT_DIRECTION_VALUES,
   MATRIX_ORDER_VALUES,
@@ -11,10 +12,12 @@ import {
   MAXIMUM_LED_EFFECTS,
   MAXIMUM_LED_SEGMENTS,
   MAXIMUM_LED_SPRITES,
+  MAXIMUM_LED_SPRITE_FRAMES,
   MAXIMUM_MATRIX_SIDE,
   type ApplicationConfiguration,
   type HardwareDeviceConfiguration,
-  type LedEffect
+  type LedEffect,
+  type LedSpriteConfiguration
 } from '../configuration-schema'
 import { BOARD_PROFILES } from '../device'
 import { isMatrix, lampsOf } from '../led-render'
@@ -34,6 +37,7 @@ function findListError(device: HardwareDeviceConfiguration, label: string): stri
 function findEnumError(device: HardwareDeviceConfiguration, label: string): string | undefined {
   return (
     badEnum(device.chip, LED_CHIP_VALUES, label, 'chip') ??
+    badEnum(device.color_order, LED_COLOR_ORDER_VALUES, label, 'color_order') ??
     badEnum(device.order, MATRIX_ORDER_VALUES, label, 'order') ??
     badEnum(device.origin, MATRIX_ORIGIN_VALUES, label, 'origin')
   )
@@ -61,6 +65,22 @@ function findSegmentError(device: HardwareDeviceConfiguration, label: string): s
   return undefined
 }
 
+function findFrameTimeError(sprite: LedSpriteConfiguration, owner: string): string | undefined {
+  const frames = sprite.frame_count ?? 1
+  const times = sprite.frame_times
+  const listError = badList(times, MAXIMUM_LED_SPRITE_FRAMES, owner, { field: 'frame_times' })
+  if (listError) return listError
+  if ((times ?? []).length > frames) {
+    return t('validation.hardware.ownerTimesMoreFrames', { owner, length: (times ?? []).length, frames })
+  }
+  for (const [index, time] of (times ?? []).entries()) {
+    const frame = t('validation.hardware.frameOfOwner', { number: index + 1, owner })
+    const boundError = findBoundError(time, FIELD_RANGES['LedFrameTime'], frame)
+    if (boundError) return boundError
+  }
+  return undefined
+}
+
 function findSpriteError(device: HardwareDeviceConfiguration, label: string): string | undefined {
   const sprites = device.sprites ?? []
   const seen = new Set<string>()
@@ -82,6 +102,8 @@ function findSpriteError(device: HardwareDeviceConfiguration, label: string): st
     if (listError) return listError
     const colorError = badColors(sprite, owner)
     if (colorError) return colorError
+    const timeError = findFrameTimeError(sprite, owner)
+    if (timeError) return timeError
     const palette = sprite.palette ?? []
     if (palette.length === 0) return t('validation.hardware.ownerNamesNoPaletteColours', { owner: owner })
     const pixels = sprite.pixels ?? ''
@@ -111,9 +133,10 @@ export function findHardwareError(
   configuration: ApplicationConfiguration,
   unknownNames: UnknownNames
 ): string | undefined {
-  const devices = configuration.hardware
-  if (devices === undefined) return undefined
-  if (!Array.isArray(devices)) return t('validation.hardware.theHardwareSectionMustBe')
+  const devices = configuration.hardware ?? []
+  if (!Array.isArray(devices) || configuration.more_hardware !== undefined) {
+    return t('validation.hardware.theHardwareSectionMustBe')
+  }
   const profile = BOARD_PROFILES[configuration.board]
   const outputs = Math.min(profile?.led.outputs ?? MAXIMUM_HARDWARE_DEVICES, MAXIMUM_HARDWARE_DEVICES)
   if (devices.length > outputs) {

@@ -1,4 +1,4 @@
-import { freshWidgetIds, layersOf, screenWidgetsOf, widgetsOf } from '@shared/configuration-access'
+import { freshWidgetIds, layersOf, widgetsOf } from '@shared/configuration-access'
 import {
   MAXIMUM_SHARED_LAYERS,
   type ScreenConfiguration,
@@ -52,14 +52,6 @@ export function importedLayers(
       if (!screen) continue
       const copies = widgetsOf(layer).map((widget) => shifted(widget, entry.x ?? 0, entry.y ?? 0))
       screen.widgets = [...widgetsOf(screen), ...copies]
-    }
-  }
-  for (const layer of layers) {
-    for (const widget of screenWidgetsOf(layer)) {
-      if (!('action' in widget) || widget.action?.type !== 'goto_screen') continue
-      const mapped = widget.action.screen === undefined ? undefined : renamed.get(widget.action.screen)
-      if (mapped) widget.action = { ...widget.action, screen: mapped }
-      else delete widget.action
     }
   }
   return layers

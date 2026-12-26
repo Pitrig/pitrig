@@ -5,6 +5,7 @@ import {
   LED_EFFECT_TYPE_VALUES,
   LED_FONT_VALUES,
   LED_GATE_VALUES,
+  LED_LETTERING_VALUES,
   LED_PART_LAYOUT_VALUES,
   MAXIMUM_COLOR_STOPS,
   MAXIMUM_INDICATOR_SEGMENTS,
@@ -23,6 +24,7 @@ import {
   lampsOf,
   shapeOf
 } from '../led-render'
+import { findRuleError, findRuleFieldError, findRuleShapeError } from './led-conditions'
 import { findBoundError } from './ranges'
 import { badBinding, badColors, badEnum, badList, shownId, type UnknownNames } from './values'
 import { t } from '../ui-text'
@@ -36,6 +38,7 @@ function badNumber(value: unknown, label: string, key: string): string | undefin
 
 const LED_EFFECT_WHOLE_KEYS: readonly string[] = [
   'hold_ms',
+  'fade_ms',
   'blink_ms',
   'speed_ms',
   'span',
@@ -165,12 +168,9 @@ function findEnumError(effect: LedEffect, label: string): string | undefined {
     badEnum(effect.gate, LED_GATE_VALUES, label, 'gate') ??
     badEnum(effect.layout, LED_PART_LAYOUT_VALUES, label, 'layout') ??
     badEnum(effect.animation, LED_ANIMATION_KIND_VALUES, label, 'animation') ??
-    badEnum(effect.font, LED_FONT_VALUES, label, 'font')
+    badEnum(effect.font, LED_FONT_VALUES, label, 'font') ??
+    badEnum(effect.lettering, LED_LETTERING_VALUES, label, 'lettering')
   if (error) return error
-  for (const [index, rule] of (effect.conditions ?? []).entries()) {
-    const ruleError = badEnum(rule.op, CONDITION_OPERATOR_VALUES, label, `conditions[${index}].op`)
-    if (ruleError) return ruleError
-  }
   for (const [index, rule] of (effect.color_rules ?? []).entries()) {
     const ruleError = badEnum(rule.op, CONDITION_OPERATOR_VALUES, label, `color_rules[${index}].op`)
     if (ruleError) return ruleError
@@ -186,11 +186,6 @@ function findNumberError(effect: LedEffect, label: string): string | undefined {
   for (const [index, step] of (effect.steps ?? []).entries()) {
     const error = badNumber(step?.threshold, label, `steps[${index}].threshold`)
     if (error) return error
-  }
-  for (const [index, rule] of (effect.conditions ?? []).entries()) {
-    if (!Number.isFinite(rule?.value ?? 0)) {
-      return t('validation.widgetValues.ruleOfLabelComparesAgainst', { number: index + 1, label })
-    }
   }
   for (const [index, rule] of (effect.color_rules ?? []).entries()) {
     if (!Number.isFinite(rule?.value ?? 0)) {
@@ -221,7 +216,8 @@ function findBindingError(
   const watched = effect.condition_source?.binding
   return (
     (source ? badBinding(source, '', label, t('validation.widgetValues.theSource'), unknownNames) : undefined) ??
-    (watched ? badBinding(watched, '', label, t('validation.widgetValues.theWatchedSource'), unknownNames) : undefined)
+    (watched ? badBinding(watched, '', label, t('validation.widgetValues.theWatchedSource'), unknownNames) : undefined) ??
+    findRuleFieldError(effect, label, unknownNames)
   )
 }
 
@@ -237,6 +233,8 @@ export function findEffectError(
   if (colorError) return colorError
   const enumError = findEnumError(effect, label)
   if (enumError) return enumError
+  const shapeError = findRuleShapeError(effect, label)
+  if (shapeError) return shapeError
   const numberError = findNumberError(effect, label)
   if (numberError) return numberError
   const wholeError = findWholeError(effect, LED_EFFECT_WHOLE_KEYS, label)
@@ -272,6 +270,8 @@ export function findEffectError(
   if (watched !== (gated || coloured) || (gated && (effect.conditions ?? []).length === 0)) {
     return t('validation.ledValues.labelNeedsAWatchedSource', { label: label })
   }
+  const gateError = gated ? findRuleError(effect, label) : undefined
+  if (gateError) return gateError
   for (const [index, rule] of (effect.color_rules ?? []).entries()) {
     const owner = t('validation.ledValues.colourRuleOfLabel', { number: index + 1, label })
     const ruleRange = findBoundError(rule, FIELD_RANGES['LedColorRule'], owner)

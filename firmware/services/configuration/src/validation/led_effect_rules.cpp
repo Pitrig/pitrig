@@ -1,3 +1,4 @@
+#include <span>
 #include <string_view>
 
 #include "validation/hardware_rules.hpp"
@@ -12,6 +13,11 @@ namespace {
   const bool watched = !text_view(effect.condition_source.binding).empty();
   if (watched != (gated || coloured) || (gated && effect.condition_count == 0)) {
     return reject(failure, ValidationError::invalid_module, "hardware.effects.condition_source");
+  }
+  if (gated &&
+      !validate_led_conditions(std::span(effect.conditions).first(effect.condition_count),
+                               effect.hold_ms, "hardware.effects.conditions", failure)) {
+    return false;
   }
   for (std::uint8_t index = 0; index < effect.color_rule_count; ++index) {
     const LedColorRule& rule = effect.color_rules[index];

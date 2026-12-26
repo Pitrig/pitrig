@@ -2078,11 +2078,41 @@
    "source": "FB"
   }
  },
+ "Ff": {
+  "name": "session.flag.full_course_yellow",
+  "since": "0.7.0",
+  "type": "boolean",
+  "unit": "boolean",
+  "derived": {
+   "bit": 18,
+   "source": "FB"
+  }
+ },
+ "Fg": {
+  "name": "session.flag.one_to_green",
+  "since": "0.7.0",
+  "type": "boolean",
+  "unit": "boolean",
+  "derived": {
+   "bit": 19,
+   "source": "FB"
+  }
+ },
  "Fh": {
   "name": "vehicle.fuel.average_held",
   "since": "0.6.0",
   "type": "boolean",
   "unit": "boolean"
+ },
+ "Fk": {
+  "name": "session.flag.furled_black",
+  "since": "0.7.0",
+  "type": "boolean",
+  "unit": "boolean",
+  "derived": {
+   "bit": 20,
+   "source": "FB"
+  }
  },
  "Fl": {
   "name": "session.flag.final_lap",
@@ -2110,6 +2140,16 @@
    "6": "CHECKERED",
    "7": "ORANGE",
    "8": "RED"
+  }
+ },
+ "Fq": {
+  "name": "session.flag.disqualified",
+  "since": "0.7.0",
+  "type": "boolean",
+  "unit": "boolean",
+  "derived": {
+   "bit": 21,
+   "source": "FB"
   }
  },
  "Fs": {
@@ -2289,6 +2329,13 @@
   "since": "0.3.0",
   "type": "uint32",
   "unit": "bitmask",
+  "format": "0"
+ },
+ "IP": {
+  "name": "input.led_profile",
+  "since": "0.7.0",
+  "type": "uint32",
+  "unit": "position",
   "format": "0"
  },
  "IS": {
@@ -2953,6 +3000,56 @@
   "type": "float32",
   "unit": "percent",
   "format": "0.#"
+ },
+ "Sa": {
+  "name": "session.spotter.bits",
+  "since": "0.7.0",
+  "type": "uint32",
+  "unit": "bitmask",
+  "format": "0"
+ },
+ "Sb": {
+  "name": "session.spotter.left",
+  "since": "0.7.0",
+  "type": "boolean",
+  "unit": "boolean",
+  "derived": {
+   "bit": 1,
+   "source": "Sa"
+  }
+ },
+ "Sc": {
+  "name": "session.spotter.right",
+  "since": "0.7.0",
+  "type": "boolean",
+  "unit": "boolean",
+  "derived": {
+   "bit": 2,
+   "source": "Sa"
+  }
+ },
+ "Sd": {
+  "name": "session.spotter.either",
+  "since": "0.7.0",
+  "type": "boolean",
+  "unit": "boolean",
+  "derived": {
+   "bit": 3,
+   "source": "Sa"
+  }
+ },
+ "Se": {
+  "name": "session.start_lights",
+  "since": "0.7.0",
+  "type": "uint32",
+  "unit": "code",
+  "format": "0",
+  "codes": {
+   "0": "Off",
+   "1": "Ready",
+   "2": "Set",
+   "3": "Go"
+  }
  },
  "Sk": {
   "name": "session.kind",

@@ -66,9 +66,13 @@ namespace Pitrig.SimHub
 
         public Penalties Penalties { get; } = new Penalties();
 
+        public StartLights Lights { get; } = new StartLights();
+
         public PitStopTimer PitStops { get; } = new PitStopTimer();
 
         public StintTracker Stint { get; } = new StintTracker();
+
+        public SessionResult Result { get; } = new SessionResult();
 
         public TrackMaps Maps { get; } = new TrackMaps();
 
@@ -80,6 +84,8 @@ namespace Pitrig.SimHub
             Finish.Reset();
             Laps.ForgetCleanLap();
             Sectors.Reset();
+            PitStops.Reset();
+            Result.Reset();
         }
 
         public void Update(PluginManager manager, GameData data, PluginSettings settings, double now)
@@ -102,6 +108,7 @@ namespace Pitrig.SimHub
             {
                 Stint.Suspend();
                 PitStops.Suspend();
+                Lights.Reset();
                 return;
             }
             Maps.Update(this);
@@ -122,8 +129,10 @@ namespace Pitrig.SimHub
                 Averages.Reset();
                 Energy.Reset();
                 Hits.Reset(now);
+                Lights.Reset();
                 PitStops.Reset();
                 Stint.Reset(Status.CompletedLaps);
+                Result.Reset();
             }
             else if (lapCompleted)
             {
@@ -137,6 +146,7 @@ namespace Pitrig.SimHub
             SectorBests.Update(this);
             Hits.Update(this);
             Penalties.Update(this);
+            Lights.Update(this);
             var inPit = Status.IsInPitLane > 0 || Status.IsInPit > 0;
             Laps.TrackCleanLap(Status, inPit, Validity.LastLapInvalid);
             PitStops.Update(Status.IsInPitLane > 0, paused, now);
@@ -144,11 +154,12 @@ namespace Pitrig.SimHub
             Energy.Update(this, lapCompleted, inPit);
             Sectors.Update(Status.CurrentSectorIndex, TimingComputations.LiveDeltaSeconds(this),
                 Computed.Seconds(Status.BestLapTime));
+            Result.Update(this);
         }
 
         private void TrackRace(bool newSession)
         {
-            var race = SessionComputations.Kind(this) == SessionComputations.Race;
+            var race = SessionComputations.Racing(this);
             var timed = SessionComputations.TimedSession(this);
             Clock.Observe(Status.SessionTimeLeft);
             Progress.Update(this, race, newSession);

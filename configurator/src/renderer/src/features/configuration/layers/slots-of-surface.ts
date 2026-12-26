@@ -1,7 +1,8 @@
-import { type WidgetSurface, screenWidgetsOf, screensOf, surfacesOf } from '@shared/configuration-access'
+import { type WidgetSurface, screenWidgetsOf } from '@shared/configuration-access'
 import type { SlotWidgetConfiguration } from '@shared/configuration-schema'
 import type { DeviceConfiguration } from '@shared/device'
 import { useDashboardEditorStore } from '../dashboard-editor'
+import { surfaceAt } from '../editor/document'
 
 export function slotsOf(
   surface: WidgetSurface | undefined
@@ -16,7 +17,5 @@ export function useActiveSurface(
 ): WidgetSurface | undefined {
   const screenIndex = useDashboardEditorStore((state) => state.activeScreenIndex)
   const layerIndex = useDashboardEditorStore((state) => state.activeLayerIndex)
-  return surfacesOf(configuration)[
-    layerIndex === undefined ? screenIndex : screensOf(configuration).length + layerIndex
-  ]
+  return surfaceAt(configuration, screenIndex, layerIndex)
 }

@@ -8,7 +8,7 @@ function setPath(target: Node, path: string, value: unknown): void {
   const keys = path.split('.')
   let node: Node = target
   for (const key of keys.slice(0, -1)) {
-    const next = (node as Record<string, unknown>)[key]
+    const next = Object.hasOwn(node, key) ? (node as Record<string, unknown>)[key] : undefined
     if (typeof next !== 'object' || next === null) {
       if (value === null) return
       ;(node as Record<string, unknown>)[key] = {}
@@ -34,7 +34,7 @@ function rotateLoop(pages: SlotPageConfiguration[], first: number): SlotPageConf
   return result
 }
 
-function applyPatch(widget: WidgetConfiguration, patch: TemplatePatch): void {
+export function applyPatch(widget: WidgetConfiguration, patch: TemplatePatch): void {
   if (patch.first_loop_page !== undefined && widget.type === 'slot' && widget.pages) {
     widget.pages = rotateLoop(widget.pages, patch.first_loop_page)
   }

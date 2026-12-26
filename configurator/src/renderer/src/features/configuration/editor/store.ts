@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 
-import type { WidgetConfiguration } from '@shared/configuration-schema'
+import type { OwnField, WidgetConfiguration } from '@shared/configuration-schema'
 import { useTemplateSettingsStore } from './template-settings'
 
 export type WidgetSelection =
@@ -11,6 +11,7 @@ export type CanvasTool = 'select' | WidgetConfiguration['type'] | 'tap_zone'
 
 export interface PendingInsert {
   widget: WidgetConfiguration
+  own_fields?: OwnField[]
   label: string
 }
 
@@ -54,6 +55,7 @@ interface DashboardEditorStore {
   selectMany: (ids: readonly string[]) => void
   setActiveScreen: (index: number) => void
   setActiveLayer: (index: number) => void
+  keepSurfaceWithin: (screens: number, layers: number) => void
   setSlotPage: (slotId: string, page: number) => void
   resetSlotPages: (ids: readonly string[]) => void
   setDrillIn: (containerId?: string) => void
@@ -118,6 +120,27 @@ export const useDashboardEditorStore = create<DashboardEditorStore>((set) => ({
       selection: { type: 'screen' },
       selectedIds: [],
       drillIn: undefined
+    }),
+  keepSurfaceWithin: (screens, layers) =>
+    set((current) => {
+      const activeScreenIndex = Math.max(Math.min(current.activeScreenIndex, screens - 1), 0)
+      const activeLayerIndex =
+        current.activeLayerIndex === undefined || layers === 0
+          ? undefined
+          : Math.min(current.activeLayerIndex, layers - 1)
+      if (
+        activeScreenIndex === current.activeScreenIndex &&
+        activeLayerIndex === current.activeLayerIndex
+      ) {
+        return current
+      }
+      return {
+        activeScreenIndex,
+        activeLayerIndex,
+        selection: activeLayerIndex === undefined ? undefined : { type: 'screen' },
+        selectedIds: [],
+        drillIn: undefined
+      }
     }),
   setSlotPage: (slotId, page) =>
     set((current) => ({

@@ -2,9 +2,10 @@ import { cssColor } from '@shared/color-alpha'
 import { useId } from 'react'
 import { type IndicatorWidgetConfiguration, WIDGET_DEFAULTS } from '@shared/configuration-schema'
 import { deviceFloat } from '@shared/contract-number'
+import { arcSlices, stripLampLength } from '@shared/indicator-lamps'
 import { rangeFraction } from '@shared/telemetry-value'
 import { completePlacement } from '../../dashboard-editor'
-import { arcPath, arcSlices, ringGeometry } from './arc-geometry'
+import { arcPath, ringGeometry } from './arc-geometry'
 import { WidgetFrameShape } from './frame-shape'
 import { markupId } from '../canvas-geometry'
 import { contentArea, cornerRadii } from '../preview-geometry-paint'
@@ -55,8 +56,7 @@ export function IndicatorPreview({
       radius
     )
     return (
-      <g>
-        <WidgetFrameShape placement={placement} configuration={configuration} style={style} />
+      <WidgetFrameShape placement={placement} configuration={configuration} style={style}>
         <clipPath id={clipId}>
           <rect x={placement.x} y={placement.y} width={placement.width} height={placement.height} />
         </clipPath>
@@ -77,18 +77,17 @@ export function IndicatorPreview({
             )
           })}
         </g>
-      </g>
+      </WidgetFrameShape>
     )
   }
 
   const horizontal = (configuration.orientation ?? 'horizontal') === 'horizontal'
   const span = horizontal ? strip.width : strip.height
-  const length = Math.floor((span - gap * (segments.length - 1)) / segments.length)
+  const length = stripLampLength(segments.length, gap, span)
   if (length <= 0) return null
 
   return (
-    <g>
-      <WidgetFrameShape placement={placement} configuration={configuration} style={style} />
+    <WidgetFrameShape placement={placement} configuration={configuration} style={style}>
       {segments.map((_, index) => {
         const color = lampColor(index)
         if (!color) return null
@@ -108,6 +107,6 @@ export function IndicatorPreview({
           />
         )
       })}
-    </g>
+    </WidgetFrameShape>
   )
 }

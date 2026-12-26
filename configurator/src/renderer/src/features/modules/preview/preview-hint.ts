@@ -26,20 +26,13 @@ export function hoverText(
 
 export function pickingHint(
   device: HardwareDeviceConfiguration,
-  zone: boolean,
   editing: boolean,
   effect: number
 ): string {
-  const strip = device.type === 'rgb_strip'
-  if (zone && strip) return t('modules.ledPreview.newLayerLamps')
   if (!editing || !(device.effects ?? [])[effect]) return t('modules.ledPreview.clickALampToPick')
-  return strip
+  return device.type === 'rgb_strip'
     ? t('modules.ledPreview.clickOrDragLamps')
     : t('modules.ledPreview.clickOrDragPixels')
-}
-
-export function hintHelp(device: HardwareDeviceConfiguration, zone: boolean, hint: string): string {
-  return zone && device.type === 'rgb_strip' ? t('modules.ledPreview.clickLampsForTheNewLayer') : hint
 }
 
 export function shownText(device: HardwareDeviceConfiguration, effect: number): string {

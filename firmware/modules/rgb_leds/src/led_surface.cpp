@@ -12,43 +12,49 @@ std::uint16_t Surface::lamps_in(const Parts parts) {
   return static_cast<std::uint16_t>(lamps);
 }
 
-void Surface::put(const std::size_t offset, const led::Color color) const {
+std::size_t Surface::lamp_at(const std::size_t offset) const {
   if (!parts_.empty()) {
     std::size_t remaining = offset;
     for (const configuration::LedPart& part : parts_) {
       if (remaining < part.count) {
-        output_->set(part.from + (part.reversed ? part.count - 1U - remaining : remaining), color);
-        return;
+        return part.from + (part.reversed ? part.count - 1U - remaining : remaining);
       }
       remaining -= part.count;
     }
-    return;
+    return led::kOffPanel;
   }
   if (area_.width == 0) {
-    return;
+    return led::kOffPanel;
   }
   const auto column = static_cast<std::uint16_t>(offset % area_.width);
   const auto row = static_cast<std::uint16_t>(offset / area_.width);
-  if (!area_.holds(column, row)) {
-    return;
-  }
-  const std::size_t lamp = led::matrix_lamp(*matrix_, area_.x + column, area_.y + row);
+  return area_.holds(column, row) ? led::matrix_lamp(*matrix_, area_.x + column, area_.y + row)
+                                  : led::kOffPanel;
+}
+
+void Surface::put(const std::size_t offset, const led::Color color,
+                  const std::uint8_t level) const {
+  const std::size_t lamp = lamp_at(offset);
   if (lamp != led::kOffPanel) {
-    output_->set(lamp, color);
+    output_->set(lamp, level == kFullLevel ? color : output_->at(lamp).mixed(color, level));
   }
 }
 
-void Surface::set(const std::size_t index, const led::Color color) const {
+void Surface::set(const std::size_t index, const led::Color color, const std::uint8_t level) const {
   if (index >= size()) {
     return;
   }
   if (!mirrored_) {
-    put(inverted_ ? count_ - 1 - index : index, color);
+    put(inverted_ ? count_ - 1 - index : index, color, level);
     return;
   }
   const std::size_t half = size();
-  put(inverted_ ? index : half - 1 - index, color);
-  put(inverted_ ? count_ - 1 - index : count_ - half + index, color);
+  const std::size_t near = inverted_ ? index : half - 1 - index;
+  const std::size_t far = inverted_ ? count_ - 1 - index : count_ - half + index;
+  put(near, color, level);
+  if (far != near) {
+    put(far, color, level);
+  }
 }
 
 bool Area::holds(const std::uint16_t column, const std::uint16_t row) const {

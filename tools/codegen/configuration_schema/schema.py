@@ -6,6 +6,7 @@ from typing import Any
 from ..common import ROOT
 from . import SOURCE
 from .errors import fail
+from .keys import validate_keys
 from .model import bound
 from .scalars import SCALAR_CPP, SCALAR_RANGES
 
@@ -37,16 +38,23 @@ def validate_schema(document: dict[str, Any]) -> None:
     if not isinstance(document["schema_version"], int):
         fail("schema_version must be an integer")
 
+    validate_keys(document)
+
+    roots = [name for name, body in document["structs"].items() if body.get("root")]
+    if len(roots) != 1:
+        fail(f"exactly one struct must be marked root, found {len(roots)}")
+
+    validate_fields(document)
+    validate_tables(document)
+    validate_documents(document, roots[0])
+    validate_shared_names(document["structs"])
+
+
+def validate_fields(document: dict[str, Any]) -> None:
     limits = document["limits"]
     structs = document["structs"]
     enums = document["enums"]
     externals = document.get("external_types", {})
-    constants = document.get("constants", {})
-
-    roots = [name for name, body in structs.items() if body.get("root")]
-    if len(roots) != 1:
-        fail(f"exactly one struct must be marked root, found {len(roots)}")
-
     known_scalars = set(SCALAR_CPP) | {"text"}
     for struct_name, body in structs.items():
         seen: set[str] = set()
@@ -99,25 +107,30 @@ def validate_schema(document: dict[str, Any]) -> None:
             if "pixel_at_least_one" in field and "pixel" not in field:
                 fail(f"{struct_name}.{name}: 'pixel_at_least_one' needs 'pixel'")
 
-    for name, body in enums.items():
+
+def validate_tables(document: dict[str, Any]) -> None:
+    for name, body in document["enums"].items():
         values = body.get("json_values")
         if not values:
             fail(f"enum {name} has no values")
         if body.get("default") not in values:
             fail(f"enum {name}: default '{body.get('default')}' is not one of its values")
 
-    for name, body in constants.items():
+    for name, body in document.get("constants", {}).items():
         if "value" not in body:
             fail(f"constant {name} has no value")
 
-    for name, body in limits.items():
+    for name, body in document["limits"].items():
         host = body.get("host_value")
         if host is not None and (not isinstance(host, int) or host < body["value"]):
             fail(f"limit {name}: host_value must be an integer at least its value")
 
+
+def validate_documents(document: dict[str, Any], root: str) -> None:
+    limits = document["limits"]
     sections = [
         field["name"]
-        for field in structs[roots[0]].get("fields", [])
+        for field in document["structs"][root].get("fields", [])
         if field.get("serialized", True) and not field.get("flatten")
     ]
     claimed: dict[str, str] = {}
@@ -143,6 +156,9 @@ def validate_schema(document: dict[str, Any]) -> None:
     orphans = [section for section in sections if section not in claimed]
     if orphans:
         fail(f"no document carries root section(s): {', '.join(orphans)}")
+
+
+def validate_shared_names(structs: dict[str, Any]) -> None:
     kinds_by_name: dict[str, set[str]] = {}
     for body in structs.values():
         for field in body.get("fields", []):

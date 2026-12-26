@@ -2,32 +2,35 @@ import { screensOf } from '@shared/configuration-access'
 import { type WidgetConfiguration } from '@shared/configuration-schema'
 import { validateConfigurationDocument } from '@shared/configuration-validate'
 import { BOARD_PROFILES, type DeviceConfiguration } from '@shared/device'
+import { widgetsPartOf } from '@shared/own-fields'
+import { bringWidgets } from './bring-widgets'
+import { copiedWidgets, keepCopied, type CopiedWidgets } from './copied-widgets'
 import { findWidget } from './document'
 import { mutateDraftConfiguration } from '@/features/device/draft/mutate-draft'
 import { absolutePlacement } from './document-geometry'
-import { useDashboardEditorStore, type WidgetSelection } from './store'
-import { insertWidget, offsetWidget } from './widgets'
+import type { WidgetSelection } from './store'
+import { insertWidget, offsetWidget, pasteTarget } from './widgets'
 import { useDraftStore } from '@/features/device/draft/draft-store'
 
-let internalClipboard: WidgetConfiguration[] | undefined
 let writtenText: string | undefined
 let pastedKey: string | undefined
 let pasteSteps = 0
+let pastedIds: string[] = []
 
-export async function copyWidget(
+export async function copyWidgets(
   configuration: DeviceConfiguration | undefined,
-  selection: WidgetSelection | undefined
+  ids: readonly string[]
 ): Promise<boolean> {
-  if (!configuration || selection?.type !== 'widget') return false
-  const selected = useDashboardEditorStore.getState().selectedIds
-  const ids = selected.includes(selection.id) ? selected : [selection.id]
+  if (!configuration) return false
   const lifted = ids
     .map((id) => liftWidget(configuration, id))
     .filter((widget): widget is WidgetConfiguration => widget !== undefined)
   if (lifted.length === 0) return false
-  internalClipboard = structuredClone(lifted)
+  const { own_fields: fields } = widgetsPartOf(configuration.board, lifted, configuration.own_fields)
+  const copied = structuredClone({ widgets: lifted, ...(fields ? { own_fields: fields } : {}) })
+  keepCopied(copied)
   pastedKey = undefined
-  writtenText = JSON.stringify(lifted.length === 1 ? lifted[0] : lifted, null, 2)
+  writtenText = JSON.stringify(fields ? copied : lifted.length === 1 ? lifted[0] : lifted, null, 2)
   try {
     await navigator.clipboard.writeText(writtenText)
   } catch {
@@ -38,15 +41,23 @@ export async function copyWidget(
 export async function pasteWidget(
   display: { width: number; height: number }
 ): Promise<WidgetSelection | undefined> {
-  const widgets = await clipboardWidgets()
-  if (!widgets || widgets.length === 0) return undefined
+  const copied = await clipboardWidgets()
+  if (!copied || copied.widgets.length === 0) return undefined
+  const { widgets } = copied
   const key = JSON.stringify(widgets)
-  pasteSteps = key === pastedKey ? pasteSteps + 1 : 1
+  const again = key === pastedKey
+  pasteSteps = again ? pasteSteps + 1 : 1
   pastedKey = key
+  const own = new Set([...widgets.map(({ id }) => id), ...(again ? pastedIds : [])])
+  pastedIds = []
   let added: WidgetSelection | undefined
   mutateDraftConfiguration((configuration) => {
-    for (const widget of widgets) {
-      added = insertWidget(configuration, offsetWidget(widget, display, pasteSteps)) ?? added
+    const into = pasteTarget(configuration, own)
+    for (const widget of bringWidgets(configuration, copied)) {
+      const pasted = insertWidget(configuration, offsetWidget(widget, display, pasteSteps), into)
+      if (pasted?.type !== 'widget') continue
+      pastedIds.push(pasted.id)
+      added = pasted
     }
     return added !== undefined
   })
@@ -63,25 +74,39 @@ function liftWidget(
   return box ? { ...widget, placement: box } : widget
 }
 
-async function clipboardWidgets(): Promise<WidgetConfiguration[] | undefined> {
+async function clipboardWidgets(): Promise<CopiedWidgets | undefined> {
   let text: string
   try {
     text = await navigator.clipboard.readText()
   } catch {
-    return internalClipboard
+    return copiedWidgets()
   }
-  if (text === writtenText) return internalClipboard
+  if (text === writtenText) return copiedWidgets()
   let value: unknown
   try {
     value = JSON.parse(text)
   } catch {
-    return internalClipboard
+    return copiedWidgets()
   }
-  const widgets = Array.isArray(value) ? (value as unknown[]) : [value]
-  return isPasteable(widgets) ? (widgets as WidgetConfiguration[]) : internalClipboard
+  const copied = copiedParts(value)
+  return isPasteable(copied) ? (copied as CopiedWidgets) : copiedWidgets()
 }
 
-function isPasteable(widgets: readonly unknown[]): boolean {
+interface CopiedParts {
+  widgets: readonly unknown[]
+  own_fields?: unknown
+}
+
+function copiedParts(value: unknown): CopiedParts {
+  if (Array.isArray(value)) return { widgets: value }
+  const parts = value as (Partial<CopiedParts> & { type?: unknown }) | null
+  const isWidget = parts?.type !== undefined
+  return !isWidget && Array.isArray(parts?.widgets)
+    ? { ...parts, widgets: parts.widgets }
+    : { widgets: [value] }
+}
+
+function isPasteable({ widgets, own_fields: fields }: CopiedParts): boolean {
   if (widgets.length === 0) return false
   if (
     widgets.some(
@@ -98,7 +123,8 @@ function isPasteable(widgets: readonly unknown[]): boolean {
     board: draft.board,
     dashboard: {
       screens: ids.map((id, index) => (index === 0 ? { id, widgets } : { id }))
-    }
+    },
+    ...(fields === undefined ? {} : { own_fields: fields })
   }
   return validateConfigurationDocument(probe, {
     supportedBoards: Object.keys(BOARD_PROFILES),

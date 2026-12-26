@@ -11,6 +11,8 @@ namespace pitrig::dashboard::frame::internal {
                                      bool fill_available_width, const fonts::Registry& fonts,
                                      lv_obj_t*& parent, Rect& bounds, std::int32_t& caption_height);
 
+void paint_background(const Config& config, std::uint32_t color, lv_obj_t* object);
+
 void build_caption(const Config& config, const fonts::Registry& fonts, lv_obj_t* parent,
                    const Rect& bounds, Box& box);
 
@@ -18,7 +20,6 @@ void build_caption(const Config& config, const fonts::Registry& fonts, lv_obj_t*
 
 [[nodiscard]] Rect caption_position(const CaptionLayout& layout, std::int32_t width);
 
-[[nodiscard]] CaptionMask caption_mask_for(const CaptionLayout& layout, std::int32_t width,
-                                           std::uint32_t rgb);
+[[nodiscard]] CaptionMask caption_mask_for(const CaptionLayout& layout, std::int32_t width);
 
 }

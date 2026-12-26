@@ -20,8 +20,10 @@ namespace pitrig::rgb_leds {
 inline constexpr std::size_t kMaximumOutputs = configuration::kMaximumHardwareDevices;
 inline constexpr std::size_t kMaximumEffects = configuration::kMaximumLedEffects;
 
+struct ActiveProfile;
 struct EffectBinding;
 struct EffectState;
+struct LayerGroup;
 
 class RgbLeds final {
  public:
@@ -36,6 +38,7 @@ class RgbLeds final {
                            const led::driver::Driver& driver,
                            const configuration::ApplicationConfiguration& configuration);
   void stop();
+  void extinguish();
 
   [[nodiscard]] bool running() const { return running_.load(); }
 
@@ -46,6 +49,9 @@ class RgbLeds final {
   [[nodiscard]] bool reserve_stores();
   [[nodiscard]] bool reserve_frames(const configuration::ApplicationConfiguration& configuration);
   void release_frames();
+  void load_shared(const telemetry::ITelemetryRegistry& registry,
+                   const configuration::ApplicationConfiguration& configuration);
+  void bind_layers(std::size_t output, const telemetry::ITelemetryRegistry& registry);
   [[nodiscard]] bool reserve_task();
   [[nodiscard]] bool settle();
   void teardown();
@@ -55,13 +61,18 @@ class RgbLeds final {
   void render(std::uint64_t now_us);
   void refresh();
   void settle_transmissions();
+  void darken_outputs();
   [[nodiscard]] bool any_refreshing() const;
   [[nodiscard]] bool paint_output(std::size_t output, std::uint64_t now_us);
+  void paint_layer(std::size_t output, std::uint8_t index, std::uint64_t now_us);
   void paint_effect(std::size_t output, std::uint8_t index, std::uint64_t now_us);
   [[nodiscard]] bool flush_output(std::size_t output);
-  [[nodiscard]] conditions::Watched watched_value(const EffectBinding& binding) const;
-  [[nodiscard]] bool gate_holds(std::size_t output, std::size_t effect,
-                                const conditions::Watched& watched, std::uint64_t now_us);
+  [[nodiscard]] bool gate_matches(std::size_t output, std::size_t effect, std::uint64_t now_us);
+  [[nodiscard]] bool match_gates(std::uint64_t now_us);
+  void follow_profile();
+  void settle_gates(std::uint64_t now_us);
+  void light_layer(const configuration::LedEffect& effect, const EffectBinding& binding,
+                   EffectState& state, std::uint64_t now_us) const;
   [[nodiscard]] std::uint8_t output_brightness(std::uint8_t configured) const;
 
   const telemetry::ITelemetryReader* reader_{};
@@ -77,12 +88,17 @@ class RgbLeds final {
   configuration::HardwareDeviceConfiguration* device_store_{};
   configuration::FieldLabelSet* label_store_{};
   std::uint8_t label_count_{};
+  LayerGroup* groups_{};
+  std::uint8_t group_count_{};
+  ActiveProfile* profile_{};
+  telemetry::Handle profile_field_{};
   EffectBinding* bindings_{};
   EffectState* states_{};
   std::uint8_t output_count_{};
   std::uint8_t* working_{};
   std::uint8_t* shadow_{};
   std::uint8_t* residual_{};
+  std::uint8_t* beneath_{};
   std::size_t working_bytes_{};
   std::size_t working_capacity_{};
 
@@ -90,7 +106,9 @@ class RgbLeds final {
   events::Subscription control_subscription_{};
   std::atomic<std::uint8_t> scale_percent_{100};
   std::atomic<bool> lit_{true};
+  std::atomic<std::uint32_t> profile_steps_{0};
   std::atomic<bool> running_{};
+  std::atomic<bool> extinguished_{};
   bool awake_{};
   void* task_memory_{};
   void* parked_{};

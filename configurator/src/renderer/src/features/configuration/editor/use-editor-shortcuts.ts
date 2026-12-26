@@ -2,9 +2,8 @@ import { useEffect } from 'react'
 
 import { useDraftStore } from '@/features/device/draft/draft-store'
 import { arrowStep, displayOf, movableSelection, nudge, resize } from './keyboard-geometry'
-import { withEditGroup } from '@/features/device/edit-group'
-import { deleteWidget, parentContainerId, useDashboardEditorStore } from '../dashboard-editor'
-import { isTextEntry } from './keyboard'
+import { deleteSelection, parentContainerId, useDashboardEditorStore } from '../dashboard-editor'
+import { isTextEntry, shortcutKey } from './keyboard'
 import { runAcceleratorShortcut } from './accelerator-shortcuts'
 import type { WidgetSelection } from '../dashboard-editor'
 
@@ -27,14 +26,15 @@ export function useEditorShortcuts(enabled: boolean): void {
       const configuration = store.draft
       const selection = editor.selection
       const accelerator = event.metaKey || event.ctrlKey
+      const key = shortcutKey(event)
 
-      if (accelerator && event.key.toLowerCase() === 'z') {
+      if (accelerator && key === 'z') {
         event.preventDefault()
         if (event.shiftKey) store.redo()
         else store.undo()
         return
       }
-      if (accelerator && event.key.toLowerCase() === 'y') {
+      if (accelerator && key === 'y') {
         event.preventDefault()
         store.redo()
         return
@@ -60,10 +60,7 @@ export function useEditorShortcuts(enabled: boolean): void {
       if (selected.length === 0) return
       if (event.key === 'Delete' || event.key === 'Backspace') {
         event.preventDefault()
-        withEditGroup(() => {
-          for (const id of selected) deleteWidget({ type: 'widget', id })
-        })
-        editor.select(undefined)
+        deleteSelection(selected)
         return
       }
 

@@ -7,7 +7,13 @@ const SCHEMA = contract('configuration/configuration_schema.json')
 const CATALOG = contract('telemetry/telemetry_catalog.json')
 const ROOT = 'ApplicationConfiguration'
 const IDENTITY = 'BoardConfiguration.board'
-const DERIVED = new Set(['ApplicationConfiguration.fields', 'DashboardConfiguration.fields', 'DashboardConfiguration.units'])
+const DERIVED = new Set([
+  'ApplicationConfiguration.fields',
+  'ApplicationConfiguration.more_hardware',
+  'DashboardConfiguration.fields',
+  'DashboardConfiguration.units',
+  'ControlsConfiguration.more_bindings'
+])
 const PER_BOARD = new Set([
   'HardwareDeviceConfiguration.pin',
   'TelemetryTransportConfiguration.id',

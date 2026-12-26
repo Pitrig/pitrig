@@ -33,6 +33,10 @@ namespace Pitrig.SimHub
                     return CarComputations.TurboPressure(state);
                 case FieldComputation.BrakeBias:
                     return VehicleSettings.BrakeBias(state);
+                case FieldComputation.TractionControlLevel:
+                    return VehicleSettings.TractionControlLevel(state);
+                case FieldComputation.AbsLevel:
+                    return VehicleSettings.AbsLevel(state);
                 case FieldComputation.EngineMap:
                     return VehicleSettings.EngineMap(state);
                 case FieldComputation.ErsDeployMode:
@@ -73,6 +77,10 @@ namespace Pitrig.SimHub
                     return state.Hits.Shown(state.Now);
                 case FieldComputation.FlagBits:
                     return FlagBits.Value(state);
+                case FieldComputation.CarsAlongside:
+                    return CarsAlongside.Bits(state);
+                case FieldComputation.StartLights:
+                    return state.Status == null ? null : state.Lights.Code;
                 case FieldComputation.TrackCondition:
                     return ConditionComputations.TrackCondition(state);
                 case FieldComputation.TrackConditionLevel:
@@ -110,9 +118,9 @@ namespace Pitrig.SimHub
                 case FieldComputation.DeltaStatus:
                     return TimingComputations.DeltaStatus(state);
                 case FieldComputation.LastLapStatus:
-                    return TimingComputations.LastLapStatus(state);
+                    return state.Result.LastLapStatus(state);
                 case FieldComputation.BestLapStatus:
-                    return TimingComputations.BestLapStatus(state);
+                    return state.Result.BestLapStatus(state);
                 case FieldComputation.EstimateBasis:
                     return LapEstimates.Basis(state);
                 case FieldComputation.EstimateDisplay:
@@ -174,9 +182,9 @@ namespace Pitrig.SimHub
                 case FieldComputation.CheckeredShown:
                     return status == null ? (bool?)null : state.Finish.CheckeredShown;
                 case FieldComputation.ClassPosition:
-                    return RaceComputations.ClassPosition(state);
+                    return state.Result.ClassPosition(state);
                 case FieldComputation.ClassPositionsGained:
-                    return RaceComputations.ClassPositionsGained(state);
+                    return state.Result.ClassPositionsGained(state);
                 case FieldComputation.GapAhead:
                     return RaceComputations.NeighbourGap(state, -1);
                 case FieldComputation.GapBehind:
@@ -206,7 +214,7 @@ namespace Pitrig.SimHub
                 case FieldComputation.VirtualEnergyLastLap:
                     return state.Energy.LastLapPercent(state);
                 case FieldComputation.PitStopTime:
-                    return status == null ? null : state.PitStops.LastMs;
+                    return state.PitStops.LastMs;
                 case FieldComputation.StintTime:
                     return status == null ? null : (double?)state.Stint.TimeMs;
                 case FieldComputation.StintLap:
@@ -231,6 +239,16 @@ namespace Pitrig.SimHub
             {
                 return null;
             }
+        }
+
+        public static bool? Switch(object value)
+        {
+            return value == null ? (bool?)null : Number(value) is double number && Math.Abs(number) > 0;
+        }
+
+        public static bool? Reported(object value)
+        {
+            return Number(value) is double number && number >= 0 ? number > 0 : (bool?)null;
         }
 
         public static double? Positive(double? value)

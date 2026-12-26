@@ -8,6 +8,8 @@ import { absolutePlacement, completePlacement } from './document-geometry'
 import { insertionRefusal } from './capacity'
 import { visibleSlotPage } from '../preview/canvas-geometry'
 import { ensureSurface } from './shared-layers'
+import { pushOnTop } from './stacking'
+import { forgetSlotsIn } from './references'
 import { useDashboardEditorStore, type WidgetSelection } from './store'
 import {
   WIDGET_DEFAULTS,
@@ -66,6 +68,20 @@ function insertionTarget(configuration: DeviceConfiguration): InsertionTarget | 
   return screenTarget(configuration)
 }
 
+export function pasteTarget(
+  configuration: DeviceConfiguration,
+  own: ReadonlySet<string | undefined>
+): InsertionTarget | undefined {
+  const { selection } = useDashboardEditorStore.getState()
+  const location =
+    selection?.type === 'widget' && own.has(selection.id)
+      ? findWidget(configuration, selection.id)
+      : undefined
+  return location && isContainer(location.widget)
+    ? sourceTarget(configuration, location)
+    : insertionTarget(configuration)
+}
+
 function screenTarget(configuration: DeviceConfiguration): InsertionTarget {
   const { surface, cap } = ensureSurface(configuration)
   return { widgets: (surface.widgets ??= []), cap, depth: 0 }
@@ -104,7 +120,7 @@ export function insertWidget(
   if (insertionRefusal(configuration, widget)) return undefined
   const inserted = freshWidgetIds(structuredClone(widget))
   if (box) inserted.placement = intoContainer(widget.placement, box)
-  widgets.push(inserted)
+  pushOnTop(widgets, inserted)
   return { type: 'widget', id: inserted.id }
 }
 
@@ -141,6 +157,7 @@ export function deleteWidget(selection: WidgetSelection): boolean {
     const index = location.path[location.path.length - 1]
     if (!widgets || index === undefined) return false
     widgets.splice(index, 1)
+    forgetSlotsIn(configuration, [location.widget])
     deleted = true
     if (widgets.length > 0) return true
     const owner = parentOf(configuration, location)

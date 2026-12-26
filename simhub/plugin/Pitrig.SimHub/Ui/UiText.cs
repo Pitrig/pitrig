@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Security;
 using System.Text;
 using System.Web.Script.Serialization;
@@ -16,6 +17,12 @@ namespace Pitrig.SimHub
         private static readonly string Language = Resolve();
 
         public static string LanguageCode => Language;
+
+        public static IEnumerable<string> InEveryLanguage(string text)
+        {
+            var index = Array.IndexOf(TableOf(Language), text);
+            return Languages.Select(language => TableOf(language)[index]);
+        }
 
         private static string Resolve()
         {

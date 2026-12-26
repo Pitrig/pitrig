@@ -80,3 +80,17 @@ export function writePlacement(
 ): void {
   widget.placement = { ...placement, x: placement.x - offset.x, y: placement.y - offset.y }
 }
+
+export function writePlacements(
+  configuration: DeviceConfiguration,
+  targets: readonly { id: string; next: Required<WidgetPlacement> }[]
+): void {
+  targets
+    .flatMap(({ id, next }) => {
+      const location = findWidget(configuration, id)
+      if (!location) return []
+      return [{ id, next, widget: location.widget, depth: ancestorsOf(configuration, location).length }]
+    })
+    .sort((one, two) => one.depth - two.depth)
+    .forEach(({ id, next, widget }) => writePlacement(widget, next, parentOffset(configuration, id)))
+}

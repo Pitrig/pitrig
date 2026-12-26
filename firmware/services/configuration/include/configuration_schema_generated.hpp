@@ -104,13 +104,18 @@ inline constexpr std::array<std::string_view, 1> kLedPaletteEntryKeys{{
     "color",
 }};
 
-inline constexpr std::array<std::string_view, 6> kLedSpriteConfigurationKeys{{
+inline constexpr std::array<std::string_view, 1> kLedFrameTimeKeys{{
+    "ms",
+}};
+
+inline constexpr std::array<std::string_view, 7> kLedSpriteConfigurationKeys{{
     "id",
     "width",
     "height",
     "frame_count",
     "palette",
     "pixels",
+    "frame_times",
 }};
 
 inline constexpr std::array<std::string_view, 3> kLedPartKeys{{
@@ -128,7 +133,34 @@ inline constexpr std::array<std::string_view, 6> kLedColorRuleKeys{{
     "hold_ms",
 }};
 
-inline constexpr std::array<std::string_view, 31> kLedEffectKeys{{
+inline constexpr std::array<std::string_view, 5> kLedConditionKeys{{
+    "binding",
+    "hysteresis",
+    "event",
+    "op",
+    "value",
+}};
+
+inline constexpr std::array<std::string_view, 6> kLedGroupKeys{{
+    "id",
+    "enabled",
+    "condition_match",
+    "conditions",
+    "hold_ms",
+    "hidden_profiles",
+}};
+
+inline constexpr std::array<std::string_view, 1> kLedProfileKeys{{
+    "name",
+}};
+
+inline constexpr std::array<std::string_view, 3> kLedProfilesConfigurationKeys{{
+    "fallback",
+    "profiles",
+    "choices",
+}};
+
+inline constexpr std::array<std::string_view, 36> kLedEffectKeys{{
     "type",
     "id",
     "parts",
@@ -139,9 +171,12 @@ inline constexpr std::array<std::string_view, 31> kLedEffectKeys{{
     "maximum",
     "gate",
     "condition_source",
+    "group",
     "conditions",
+    "condition_match",
     "hysteresis",
     "hold_ms",
+    "fade_ms",
     "blink_ms",
     "mirrored",
     "inverted",
@@ -150,6 +185,7 @@ inline constexpr std::array<std::string_view, 31> kLedEffectKeys{{
     "color_rules",
     "stops",
     "steps",
+    "partial_lamp",
     "animation",
     "speed_ms",
     "span",
@@ -160,6 +196,7 @@ inline constexpr std::array<std::string_view, 31> kLedEffectKeys{{
     "sprite_blend",
     "text",
     "font",
+    "lettering",
 }};
 
 inline constexpr std::array<std::string_view, 2> kLedSegmentConfigurationKeys{{
@@ -167,11 +204,12 @@ inline constexpr std::array<std::string_view, 2> kLedSegmentConfigurationKeys{{
     "direction",
 }};
 
-inline constexpr std::array<std::string_view, 16> kHardwareDeviceConfigurationKeys{{
+inline constexpr std::array<std::string_view, 17> kHardwareDeviceConfigurationKeys{{
     "type",
     "id",
     "pin",
     "chip",
+    "color_order",
     "brightness",
     "gamma",
     "current_limit_ma",
@@ -709,8 +747,9 @@ inline constexpr std::array<std::string_view, 4> kControlRuleKeys{{
     "conditions",
 }};
 
-inline constexpr std::array<std::string_view, 5> kControlsConfigurationKeys{{
+inline constexpr std::array<std::string_view, 6> kControlsConfigurationKeys{{
     "bindings",
+    "more_bindings",
     "switch",
     "rules",
     "home_screen",
@@ -767,10 +806,14 @@ inline constexpr std::array<std::string_view, 2> kInputsConfigurationKeys{{
     "switch",
 }};
 
-inline constexpr std::array<std::string_view, 7> kApplicationConfigurationKeys{{
+inline constexpr std::array<std::string_view, 11> kApplicationConfigurationKeys{{
     "board",
     "hardware",
+    "more_hardware",
+    "led_groups",
+    "led_profiles",
     "inputs",
+    "own_fields",
     "fields",
     "labels",
     "telemetry_transport",
@@ -782,10 +825,14 @@ inline constexpr std::array<std::string_view, 2> kDashboardDocumentKeys{{
     "dashboard",
 }};
 
-inline constexpr std::array<std::string_view, 5> kModulesDocumentKeys{{
+inline constexpr std::array<std::string_view, 9> kModulesDocumentKeys{{
     "board",
     "hardware",
+    "more_hardware",
+    "led_groups",
+    "led_profiles",
     "inputs",
+    "own_fields",
     "fields",
     "labels",
 }};
@@ -804,6 +851,14 @@ inline constexpr std::array<std::string_view, 2> kProtocolDocumentKeys{{
       return kModulesDocumentKeys;
     case ConfigurationDocument::protocol:
       return kProtocolDocumentKeys;
+  }
+  return {};
+}
+
+[[nodiscard]] inline std::string_view range_error(const LedFrameTime& config) {
+  if (config.ms != 0 &&
+      (config.ms < 50 || config.ms > 60000)) {
+    return "ms";
   }
   return {};
 }
@@ -842,9 +897,26 @@ inline constexpr std::array<std::string_view, 2> kProtocolDocumentKeys{{
   return {};
 }
 
+[[nodiscard]] inline std::string_view range_error(const LedGroup& config) {
+  if (config.hold_ms > kMaximumHoldMs) {
+    return "hold_ms";
+  }
+  return {};
+}
+
+[[nodiscard]] inline std::string_view range_error(const LedProfilesConfiguration& config) {
+  if (config.fallback < 1 || config.fallback > kMaximumLedProfiles) {
+    return "fallback";
+  }
+  return {};
+}
+
 [[nodiscard]] inline std::string_view range_error(const LedEffect& config) {
   if (config.hold_ms > kMaximumHoldMs) {
     return "hold_ms";
+  }
+  if (config.fade_ms > kMaximumLedFadeMs) {
+    return "fade_ms";
   }
   if (config.blink_ms != 0 &&
       (config.blink_ms < kMinimumBlinkMs || config.blink_ms > kMaximumBlinkMs)) {
@@ -1123,6 +1195,9 @@ inline constexpr std::array<std::string_view, 2> kProtocolDocumentKeys{{
 }
 
 [[nodiscard]] inline std::string_view range_error(const ApplicationConfiguration& config) {
+  if (config.led_profiles.fallback < 1 || config.led_profiles.fallback > kMaximumLedProfiles) {
+    return "led_profiles.fallback";
+  }
   if (config.telemetry_transport.uart.baud_rate < 9600 || config.telemetry_transport.uart.baud_rate > 2000000) {
     return "telemetry_transport.uart.baud_rate";
   }

@@ -17,10 +17,10 @@ namespace Pitrig.SimHub
         private const int Behind = 4;
         private const int Lapping = 5;
         private const int Lapped = 6;
-        private const string RaceSession = "race";
 
-        public static string[] Fields(TelemetryState state)
+        public static string[] Fields(TelemetryState state, out bool byPosition)
         {
+            byPosition = false;
             var fields = new string[FieldCount];
             var status = state.Status;
             if (status == null) return fields;
@@ -29,15 +29,18 @@ namespace Pitrig.SimHub
                 .Where(car => car.TrackPositionPercent.HasValue && car.IsConnected && car.IsCarInGarage != true)
                 .ToList();
             var classes = Standings.ClassIndices(RacePlaces.Overall(status.Opponents));
-            var racing = status.SessionTypeName?.IndexOf(RaceSession, StringComparison.OrdinalIgnoreCase) >= 0;
+            var racing = SessionComputations.Racing(state);
             var classmates = RacePlaces.Classmates(status.Opponents, player);
             var ahead = RacePlaces.Neighbour(classmates, player, -1);
             var behind = RacePlaces.Neighbour(classmates, player, 1);
             var here = player?.TrackPositionPercent ?? status.TrackPositionPercent;
-            var entries = opponents
+            var ordered = opponents
                 .OrderBy(car => Standings.Place(car) > 0 ? 0 : 1)
                 .ThenBy(Standings.Place)
                 .ThenBy(car => car.Id, StringComparer.Ordinal)
+                .ToList();
+            var places = ordered.Select(Standings.Place).ToList();
+            var entries = ordered
                 .Select(car => Encode(car.TrackPositionPercent.Value, car.IsCarInPitLane,
                     car.IsPlayer ? Player : Role(car, player, racing, ahead, behind, here), ClassOf(car, classes)))
                 .ToList();
@@ -47,7 +50,9 @@ namespace Pitrig.SimHub
                 var standing = player == null ? 0 : Standings.Place(player);
                 var place = standing > 0 ? Math.Min(entries.Count, standing - 1) : entries.Count;
                 entries.Insert(place, Encode(status.TrackPositionPercent, status.IsInPitLane > 0, Player, 0));
+                places.Insert(place, standing);
             }
+            byPosition = !places.Take(FieldCount * CarsPerField).Where((place, index) => place != index + 1).Any();
             for (var field = 0; field < FieldCount; field += 1)
             {
                 var text = string.Concat(entries.Skip(field * CarsPerField).Take(CarsPerField));

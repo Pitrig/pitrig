@@ -158,8 +158,27 @@ void reset_section(Section& section) {
   if (owns(keys, "hardware")) {
     reset_section(configuration.hardware);
     configuration.device_count = 0;
-    const cJSON* const hardware = member(root, "hardware");
-    if (hardware != nullptr && !parse_hardware(hardware, configuration, failure)) {
+    for (const char* const key : {"hardware", "more_hardware"}) {
+      const cJSON* const outputs = member(root, key);
+      if (outputs != nullptr && !parse_hardware(outputs, configuration, failure)) {
+        return failure;
+      }
+    }
+  }
+
+  if (owns(keys, "led_groups")) {
+    reset_section(configuration.led_groups);
+    configuration.led_group_count = 0;
+    if (!parse_led_groups(root, configuration, failure)) {
+      return failure;
+    }
+  }
+
+  if (owns(keys, "led_profiles")) {
+    reset_section(configuration.led_profiles);
+    const cJSON* const profiles = member(root, "led_profiles");
+    if (profiles != nullptr &&
+        !parse_led_profiles(profiles, configuration.led_profiles, failure)) {
       return failure;
     }
   }

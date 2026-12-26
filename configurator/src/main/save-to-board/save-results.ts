@@ -1,4 +1,6 @@
+import type { AssetError } from '../../shared/asset-upload'
 import type { SaveToBoardError, SaveToBoardResult } from '../../shared/save-to-board'
+import type { PackageWatch } from './lost-package'
 
 export type RestartOutcome =
   | { ok: true }
@@ -16,9 +18,21 @@ export function stepFailure<T>(code: SaveToBoardError['code'], message: string):
 
 export function uploadFailure<T>(
   code: 'font_upload_failed' | 'image_upload_failed',
-  error: { code: string; message: string }
+  error: AssetError,
+  watch: PackageWatch
 ): SaveStep<T> {
-  return stepFailure(error.code === 'cancelled' ? 'cancelled' : code, error.message)
+  const lostAssets = watch.lost(error)
+  return {
+    ok: false,
+    result: {
+      ok: false,
+      error: {
+        code: error.code === 'cancelled' ? 'cancelled' : code,
+        message: error.message,
+        ...(lostAssets ? { lostAssets } : {})
+      }
+    }
+  }
 }
 
 export function withMessage(result: SaveToBoardResult, message: string): SaveToBoardResult {

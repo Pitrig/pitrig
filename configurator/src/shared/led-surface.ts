@@ -1,4 +1,6 @@
 import type { HardwareDeviceConfiguration, LedEffect, LedPart, RgbColor } from './configuration-schema'
+import { mixed } from './led-blend'
+import { FULL_LEVEL } from './led-fade'
 import {
   areaOf,
   deviceShape,
@@ -22,36 +24,48 @@ export function surfaceSize(surface: Surface): number {
   return surface.mirrored ? Math.ceil(surface.count / 2) : surface.count
 }
 
-function put(surface: Surface, offset: number, color: RgbColor): void {
+function lampAt(surface: Surface, offset: number): number {
   if (surface.parts.length > 0) {
     let remaining = offset
     for (const part of surface.parts) {
       const count = part.count ?? 1
       if (remaining < count) {
-        const lamp = (part.from ?? 0) + (part.reversed ? count - 1 - remaining : remaining)
-        if (lamp >= 0 && lamp < surface.frame.length) surface.frame[lamp] = color
-        return
+        return (part.from ?? 0) + (part.reversed ? count - 1 - remaining : remaining)
       }
       remaining -= count
     }
-    return
+    return -1
   }
   const column = offset % surface.area.width
   const row = Math.floor(offset / surface.area.width)
-  if (!maskHolds(surface.area, column, row)) return
-  const lamp = matrixLamp(surface.shape, surface.area.x + column, surface.area.y + row)
-  if (lamp >= 0 && lamp < surface.frame.length) surface.frame[lamp] = color
+  if (!maskHolds(surface.area, column, row)) return -1
+  return matrixLamp(surface.shape, surface.area.x + column, surface.area.y + row)
 }
 
-export function place(surface: Surface, index: number, color: RgbColor): void {
-  if (index >= surfaceSize(surface)) return
-  if (!surface.mirrored) {
-    put(surface, surface.inverted ? surface.count - 1 - index : index, color)
+function put(surface: Surface, offset: number, color: RgbColor, level: number): void {
+  const lamp = lampAt(surface, offset)
+  const beneath = surface.frame[lamp]
+  if (beneath === undefined) return
+  surface.frame[lamp] = level === FULL_LEVEL ? color : mixed(beneath, color, level)
+}
+
+export function place(
+  surface: Surface,
+  index: number,
+  color: RgbColor,
+  level: number = FULL_LEVEL
+): void {
+  const { count, inverted, mirrored } = surface
+  const size = surfaceSize(surface)
+  if (index >= size) return
+  if (!mirrored) {
+    put(surface, inverted ? count - 1 - index : index, color, level)
     return
   }
-  const half = surfaceSize(surface)
-  put(surface, surface.inverted ? index : half - 1 - index, color)
-  put(surface, surface.inverted ? surface.count - 1 - index : surface.count - half + index, color)
+  const near = inverted ? index : size - 1 - index
+  const far = inverted ? count - 1 - index : count - size + index
+  put(surface, near, color, level)
+  if (far !== near) put(surface, far, color, level)
 }
 
 function lampsIn(parts: readonly LedPart[]): number {

@@ -7,6 +7,7 @@ import {
   idleBridgeStatus,
   wireIdsOf,
   type PluginInput,
+  type PluginOwnAnswer,
   type TelemetryBridgeStartRequest,
   type TelemetryBridgeStatus,
   type TelemetryInterest,
@@ -31,6 +32,7 @@ import { t } from '@shared/ui-text'
 const STATUS_INTERVAL_MS = 500
 const MAXIMUM_PENDING_WRITES = 3
 const CLEAR_RETRY_MS = 250
+const START_RETRY_MS = 3_000
 const EVERY_FIELD = '*'
 
 export class TelemetryBridgeService {
@@ -44,13 +46,16 @@ export class TelemetryBridgeService {
   private simulatedUntil = Number.NEGATIVE_INFINITY
   private unsentClear: string | undefined
   private clearTimer: NodeJS.Timeout | undefined
+  private request: TelemetryBridgeStartRequest | undefined
+  private startTimer: NodeJS.Timeout | undefined
   private error: string | undefined
 
   constructor(
     private readonly deviceService: DeviceService,
     private readonly onStatus: (status: TelemetryBridgeStatus) => void,
     private readonly onSnapshot: (snapshot: TelemetrySnapshot) => void,
-    private readonly onInput: (input: PluginInput) => void
+    private readonly onInput: (input: PluginInput) => void,
+    private readonly onOwnAnswer: (answer: PluginOwnAnswer) => void
   ) {}
 
   getStatus(): TelemetryBridgeStatus {
@@ -75,6 +80,8 @@ export class TelemetryBridgeService {
   }
 
   async start(request: TelemetryBridgeStartRequest): Promise<DeviceResult<TelemetryBridgeStatus>> {
+    clearTimeout(this.startTimer)
+    this.request = request
     if (this.listener) await this.stop()
     try {
       this.listener = await openPluginListener({
@@ -91,6 +98,7 @@ export class TelemetryBridgeService {
       this.listener.onPacket(this.receive)
       this.listener.onStatus((status) => this.handover.receive(status))
       this.listener.onInput(this.onInput)
+      this.listener.onOwnAnswer(this.onOwnAnswer)
       this.listener.onClose(this.closed)
       this.snapshotTimer = setInterval(this.publishSnapshot, SNAPSHOT_INTERVAL_MS)
       this.statusTimer = setInterval(this.publishStatus, STATUS_INTERVAL_MS)
@@ -98,6 +106,7 @@ export class TelemetryBridgeService {
     } catch (error) {
       await this.stop()
       this.error = listenFailure(error, request.port).message
+      this.startAgain()
       return failure(listenFailure(error, request.port))
     }
   }
@@ -112,13 +121,9 @@ export class TelemetryBridgeService {
         ? EVERY_FIELD
         : wireIdsOf([...interest.running, ...interest.draft]).join(',')
     const fieldsChanged = this.handover.setInterest(fields, running, schema)
-    const inputsChanged = this.handover.setInputs(
-      interest.inputs,
-      interest.wiring,
-      interest.does,
-      interest.turns
-    )
-    if (fieldsChanged || inputsChanged) void this.listener?.requestNow()
+    const inputsChanged = this.handover.setInputs(interest)
+    const ownChanged = this.handover.setOwn(interest)
+    if (fieldsChanged || inputsChanged || ownChanged) void this.listener?.requestNow()
   }
 
   simulate(simulation: TelemetrySimulation): void {
@@ -134,6 +139,7 @@ export class TelemetryBridgeService {
 
   async dispose(): Promise<void> {
     this.holdClear(undefined)
+    clearTimeout(this.startTimer)
     await this.listener?.requestNow()
     if (this.listener) await this.stop()
   }
@@ -203,6 +209,14 @@ export class TelemetryBridgeService {
     if (!this.listener) return
     this.error = error ? toDeviceError(error).message : t('protocol.bridgeService.theLinkClosed')
     void this.stop()
+    this.startAgain()
+  }
+
+  private startAgain(): void {
+    clearTimeout(this.startTimer)
+    this.startTimer = setTimeout(() => {
+      if (this.request) void this.start(this.request)
+    }, START_RETRY_MS)
   }
 
   private readonly publishSnapshot = (): void => {

@@ -1,10 +1,18 @@
 import type { LedColorRule, LedEffect, ValueTransform } from '@shared/configuration-schema'
+import { deviceFloat } from '@shared/contract-number'
+import type { ShownValue } from '@shared/led-compose'
+import type { Reading } from '@shared/led-gates'
 import { conditionValue, type TelemetryValue } from '@shared/telemetry-value'
 import { transformedBody } from '@shared/value-format'
 import { labelText } from '@shared/value-labels'
 import { useDraftStore } from '@/features/device/draft/draft-store'
 import { readLiveValue, telemetryIsLive } from '@/features/telemetry/live-telemetry'
 import { t } from '@shared/ui-text'
+
+export interface PlayedDrive extends ShownValue {
+  watched?: number
+  present?: boolean
+}
 
 const WHOLE_NUMBER: ValueTransform = { type: 'number' }
 
@@ -14,13 +22,10 @@ const GEAR_STEP_MS = 700
 const RULE_STEP_MS = 1500
 const NUDGE = 0.001
 
-interface PreviewDrive {
-  valueText?: string
-  watched?: number
-  value?: number
-}
-
-function shownLabel(binding: string | undefined, value: TelemetryValue): string | undefined {
+export function shownLabel(
+  binding: string | undefined,
+  value: TelemetryValue
+): string | undefined {
   return labelText(useDraftStore.getState().draft?.labels, binding, value)
 }
 
@@ -32,7 +37,7 @@ function gearText(effect: LedEffect, elapsedMs: number): string | undefined {
 }
 
 function matchingValue(rule: LedColorRule): number {
-  const value = rule.value ?? 0
+  const value = deviceFloat(rule.value ?? 0)
   switch (rule.op ?? 'at_or_above') {
     case 'above':
       return value + NUDGE
@@ -58,8 +63,11 @@ function watchedValue(effect: LedEffect, elapsedMs: number): number | undefined 
   return held && since < (held.hold_ms ?? 0) ? matchingValue(held) : undefined
 }
 
-export function previewDrive(effect: LedEffect, elapsedMs: number): PreviewDrive {
-  if (telemetryIsLive()) return liveDrive(effect)
+export function previewDrive(effect: LedEffect, elapsedMs: number): PlayedDrive {
+  if (telemetryIsLive()) {
+    const { present, value: watched } = liveReading(effect.condition_source?.binding)
+    return { ...liveShown(effect), present, watched }
+  }
   return { valueText: gearText(effect, elapsedMs), watched: watchedValue(effect, elapsedMs) }
 }
 
@@ -70,15 +78,16 @@ function boardText(value: TelemetryValue): string | undefined {
   return transformedBody(WHOLE_NUMBER, value)
 }
 
-export function liveDrive(effect: LedEffect): PreviewDrive {
+export function liveReading(binding: string | undefined): Reading {
+  const value = readLiveValue(binding)
+  return { present: value.available, value: conditionValue(value) }
+}
+
+export function liveShown(effect: LedEffect): ShownValue {
   const source = readLiveValue(effect.source?.binding)
-  const watched = conditionValue(readLiveValue(effect.condition_source?.binding))
-  const shown = shownLabel(effect.source?.binding, source) ?? boardText(source)
-  const value = conditionValue(source)
   return {
-    ...(shown === undefined ? {} : { valueText: shown }),
-    ...(watched === undefined ? {} : { watched }),
-    ...(value === undefined ? {} : { value })
+    value: conditionValue(source),
+    valueText: shownLabel(effect.source?.binding, source) ?? boardText(source)
   }
 }
 

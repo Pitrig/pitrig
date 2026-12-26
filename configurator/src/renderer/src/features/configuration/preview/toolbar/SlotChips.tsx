@@ -1,8 +1,13 @@
 import { useEffect, useRef } from 'react'
 import { Zap } from 'lucide-react'
 import { pagesOf, widgetsOf } from '@shared/configuration-access'
-import type { SlotPageConfiguration, SlotWidgetConfiguration } from '@shared/configuration-schema'
-import { TELEMETRY_CATALOG } from '@shared/telemetry-catalog'
+import type {
+  OwnField,
+  SlotPageConfiguration,
+  SlotWidgetConfiguration
+} from '@shared/configuration-schema'
+import { fieldTitle } from '@shared/own-fields'
+import { useOwnFields } from '@/features/own-fields/own-entries'
 import { useDashboardEditorStore } from '../../dashboard-editor'
 import type { PageDrop } from '../../layers/page-drop'
 import { visibleSlotPage } from '../canvas-geometry'
@@ -97,7 +102,7 @@ function PageChip({
   const triggered = page.trigger !== undefined && page.trigger !== 'none'
   const outOfLoop = !triggered && page.in_loop === false
   const held = widgetsOf(page).length
-  const label = describe(slotId, index, page, held)
+  const label = describe(slotId, index, page, held, useOwnFields())
   const border = current
     ? 'border-sky-500/50!'
     : outOfLoop
@@ -141,12 +146,13 @@ function describe(
   slotId: string,
   index: number,
   page: SlotPageConfiguration,
-  held: number
+  held: number,
+  own: readonly OwnField[] | undefined
 ): string {
   const number = index + 1
   const how =
     page.trigger !== undefined && page.trigger !== 'none'
-      ? t('canvas.slotTabs.pageNumberShownBy', { number, binding: bindingName(page.source?.binding) })
+      ? t('canvas.slotTabs.pageNumberShownBy', { number, binding: bindingName(page.source?.binding, own) })
       : page.in_loop === false
         ? t('canvas.slots.pageNotShown', { number })
         : t('canvas.slots.pageByTap', { number })
@@ -154,8 +160,7 @@ function describe(
   return `${slotId} · ${how} · ${content}`
 }
 
-function bindingName(binding: string | undefined): string {
+function bindingName(binding: string | undefined, own: readonly OwnField[] | undefined): string {
   if (!binding) return t('canvas.slotTabs.telemetry')
-  const entry = TELEMETRY_CATALOG.find(({ name }) => name === binding)
-  return entry?.title ?? binding
+  return fieldTitle(binding, own) ?? binding
 }

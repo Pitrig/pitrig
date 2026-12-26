@@ -22,17 +22,21 @@ from tools.codegen.telemetry_catalog.released import (
     validate_released_forms,
     wire_forms,
 )
+from tools.check_changelog import board_changes_problem
+from tools.previous_release import previous_release_tag, tag_exists
 
 CHANGELOG = ROOT / "CHANGELOG.md"
 PACKAGE = ROOT / "configurator" / "package.json"
 PLUGIN_PROJECT = ROOT / "simhub" / "plugin" / "Pitrig.SimHub" / "Pitrig.SimHub.csproj"
 FIRMWARE_VERSION = ROOT / "firmware" / "version.txt"
+WORKFLOW = ".github/workflows/build.yml"
 BUG_REPORT = ROOT / ".github" / "ISSUE_TEMPLATE" / "bug_report.yml"
 
 VERSION_TEXT = re.compile(r"\d+\.\d+\.\d+")
 PACKAGE_VERSION = re.compile(r'^  "version": "([^"]+)",$', re.MULTILINE)
 PLUGIN_VERSION = re.compile(r"<Version>([^<]+)</Version>")
 BUG_REPORT_VERSIONS = re.compile(r"placeholder: configurator (\S+), firmware (\S+), schema (\d+)")
+FIRMWARE_CONTAINER = re.compile(r"container: (espressif/idf:\S+)")
 UNRELEASED = re.compile(r"^## Unreleased\n", re.MULTILINE)
 HEADING = re.compile(r"^## (\S+) — (\S+) — firmware (\S+)$", re.MULTILINE)
 PREPARE = "python3 tools/release.py prepare <version>"
@@ -114,6 +118,35 @@ def changelog_problems(text: str, version: str, firmware: str) -> list[str]:
     return []
 
 
+def git_text(*arguments: str) -> str:
+    result = subprocess.run(["git", *arguments], cwd=ROOT, capture_output=True, text=True)
+    if result.returncode:
+        fail(f"git {' '.join(arguments)}: {result.stderr.strip()}")
+    return result.stdout
+
+
+def firmware_container(workflow: str) -> list[str]:
+    return FIRMWARE_CONTAINER.findall(workflow)
+
+
+def firmware_change_since(tag: str) -> str | None:
+    if git_text("diff", "--name-only", tag, "--", "firmware", ":!firmware/tests"):
+        return "firmware/"
+    if firmware_container(git_text("show", f"{tag}:{WORKFLOW}")) != firmware_container(read(ROOT / WORKFLOW)):
+        return f"the firmware container of {WORKFLOW}"
+    return None
+
+
+def firmware_problems(firmware: str) -> list[str]:
+    tag = previous_release_tag()
+    if tag is None or git_text("show", f"{tag}:firmware/version.txt").strip() != firmware:
+        return []
+    changed = firmware_change_since(tag)
+    if changed is None:
+        return []
+    return [f"{changed} changed since {tag}, which ships firmware {firmware} too: raise firmware/version.txt"]
+
+
 def problems() -> list[str]:
     current = versions()
     version, firmware, schema = current["configurator"], current["firmware"], current["schema"]
@@ -123,6 +156,10 @@ def problems() -> list[str]:
     if current["bug_report"] != (version, firmware, str(schema)):
         found.append(f"the bug report form must name configurator {version}, firmware {firmware}, schema {schema}")
     found += changelog_problems(read(CHANGELOG), version, firmware)
+    unreadable = board_changes_problem()
+    if unreadable:
+        found.append(unreadable)
+    found += firmware_problems(firmware)
     if str(schema) not in json.loads(read(RELEASED_SCHEMAS_SOURCE)):
         found.append(f"configuration schema {schema} is not in {RELEASED_SCHEMAS_SOURCE.relative_to(ROOT)}")
     released = load_released()
@@ -132,20 +169,18 @@ def problems() -> list[str]:
     return found
 
 
-def firmware_changed_since(version: str) -> bool:
-    result = subprocess.run(["git", "diff", "--quiet", f"v{version}", "--", "firmware"], cwd=ROOT)
-    if result.returncode not in (0, 1):
-        fail(f"cannot compare firmware/ with the tag v{version}; pass --firmware")
-    return result.returncode == 1
-
-
 def choose_firmware(version: str, given: str | None, newest: re.Match[str] | None) -> tuple[str, str]:
     if given is not None:
         return given, "given"
-    changed = newest is None or firmware_changed_since(newest.group(1))
-    since = f"v{newest.group(1)}" if newest else "the first release"
-    firmware = version if changed else read(FIRMWARE_VERSION).strip()
-    return firmware, f"firmware/ {'changed' if changed else 'did not change'} since {since}"
+    if newest is None:
+        return version, "the first release"
+    tag = f"v{newest.group(1)}"
+    if not tag_exists(tag):
+        fail(f"cannot compare firmware/ with the tag {tag}; pass --firmware")
+    changed = firmware_change_since(tag)
+    if changed is None:
+        return read(FIRMWARE_VERSION).strip(), f"firmware/ did not change since {tag}"
+    return version, f"{changed} changed since {tag}"
 
 
 def released_ids(version: str) -> tuple[dict[str, dict[str, Any]], list[str]]:

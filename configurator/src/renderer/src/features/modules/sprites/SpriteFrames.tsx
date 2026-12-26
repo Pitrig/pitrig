@@ -1,11 +1,21 @@
 import { ChevronLeft, ChevronRight, Copy, Pause, Play, Plus } from 'lucide-react'
 
 import type { LedSpriteConfiguration } from '@shared/configuration-schema'
-import { frameOf, inkAt, inkColor, maxFramesFor, spriteGeometry } from '@shared/led-sprite'
+import {
+  frameOf,
+  frameTimeOf,
+  inkAt,
+  inkColor,
+  maxFramesFor,
+  spriteGeometry
+} from '@shared/led-sprite'
+import { fieldBounds } from '@shared/validate/ranges'
+import { authored } from '@/components/form/authored'
+import { NumberField } from '@/components/form/fields'
 import { PropertyRow } from '@/components/form/PropertyRow'
 import { RemoveButton } from '@/components/form/edit-buttons'
 import { t } from '@shared/ui-text'
-import { addFrame, dropFrame, reorderFrame } from './sprite-document'
+import { addFrame, dropFrame, reorderFrame, setFrameTime } from './sprite-document'
 
 const THUMB = 44
 
@@ -45,7 +55,8 @@ export function SpriteFrames({
   frame,
   playing,
   onSelect,
-  onPlay
+  onPlay,
+  onHold
 }: {
   output: number
   at: number
@@ -54,10 +65,12 @@ export function SpriteFrames({
   playing: boolean
   onSelect: (frame: number) => void
   onPlay: () => void
+  onHold: () => void
 }): React.JSX.Element {
   const { width, height, frames } = spriteGeometry(sprite)
   const ceiling = maxFramesFor(width, height)
   const full = frames >= ceiling
+  const times = Array.from({ length: frames }, (_, index) => frameTimeOf(sprite, index))
 
   const move = (to: number): void => {
     if (to < 0 || to >= frames) return
@@ -150,9 +163,28 @@ export function SpriteFrames({
             <span className="block pt-0.5 text-center text-[9px] text-muted-foreground">
               {index + 1}
             </span>
+            {times[index] ? (
+              <span className="block text-center text-[9px] text-sky-300">
+                {t('modules.spriteEditor.valueMs', { value: times[index] })}
+              </span>
+            ) : null}
           </button>
         ))}
       </div>
+      {frames > 1 ? (
+        <div onFocus={onHold}>
+          <NumberField
+            key={frame}
+            label={t('modules.spriteFrames.frameTime', { number: frame + 1 })}
+            suffix="ms"
+            hint={t('modules.hints.sprite.frameTime')}
+            value={times[frame] ?? 0}
+            {...fieldBounds('LedFrameTime', 'ms')}
+            modified={authored(times[frame], 0)}
+            onChange={(value) => setFrameTime(output, at, frame, value)}
+          />
+        </div>
+      ) : null}
     </PropertyRow>
   )
 }

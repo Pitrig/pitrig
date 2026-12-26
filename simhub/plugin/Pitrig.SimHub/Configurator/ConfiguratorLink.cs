@@ -53,8 +53,6 @@ namespace Pitrig.SimHub
 
         public long PacketsSent => Interlocked.Read(ref packetsSent);
 
-        public long LinesSent { get; private set; }
-
         public long SendErrors => Interlocked.Read(ref sendErrors);
 
         public bool IsOpen => socket != null;
@@ -114,6 +112,7 @@ namespace Pitrig.SimHub
                 holds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 inputsAt = double.NegativeInfinity;
                 wiring = null;
+                own = null;
                 status = string.Empty;
             }
             length = 0;
@@ -166,7 +165,7 @@ namespace Pitrig.SimHub
             var port = held.Count > 0 ? held[0] : null;
             if (published == null || !string.Equals(publishedPort, port, StringComparison.OrdinalIgnoreCase))
             {
-                published = new PortValues(values, inputs, port);
+                published = new PortValues(values, inputs, port, () => own);
                 publishedPort = port;
             }
             return published;
@@ -179,7 +178,6 @@ namespace Pitrig.SimHub
             if (required > TelemetryCatalog.LinkMaximumPayload) return;
             if (length + required > TelemetryCatalog.LinkMaximumPayload) Flush();
             length += Encoding.UTF8.GetBytes(line, 0, line.Length, datagram, HeaderBytes + length);
-            LinesSent += 1;
         }
 
         private void Flush()

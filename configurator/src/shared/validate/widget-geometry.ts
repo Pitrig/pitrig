@@ -1,3 +1,4 @@
+import { isSetColor } from '../color-alpha'
 import { isNeedleArc } from '../configuration-access'
 import { type WidgetConfiguration, WIDGET_DEFAULTS } from '../configuration-schema'
 import { t } from '../ui-text'
@@ -53,7 +54,7 @@ export function findWidgetGeometryError(
         : t('validation.widgetGeometry.labelIsThicknessPixelsThick2', { label: label, thickness: thickness, radius: radius })
     }
     const side = 2 * radius + thickness
-    if (widget.type === 'arc' && widget.fill_grad_color !== undefined && radius !== 0 && display && side > Math.max(display.width, display.height)) {
+    if (widget.type === 'arc' && isSetColor(widget.fill_grad_color) && radius !== 0 && display && side > Math.max(display.width, display.height)) {
       return t('validation.widgetGeometry.labelPaintsItsGradientFrom', { label: label, side: side })
     }
   }

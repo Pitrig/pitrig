@@ -7,6 +7,7 @@ import { ConfigurationFileService } from './configuration-files/configuration-fi
 import { DashboardFileService } from './dashboard-files/dashboard-file-service'
 import { DeviceService } from './device/device-service'
 import { StoredDocumentConversion } from './device/stored-conversion'
+import { ToldRefusals } from './device/told-refusals'
 import { FirstInstallService } from './first-install/first-install-service'
 import { BoardUpdateService } from './firmware-update/board-update-service'
 import { FirmwareUpdateService } from './firmware-update/firmware-update-service'
@@ -36,6 +37,7 @@ interface AppServiceBroadcasts {
   onFontLibraryChanged?: (snapshot: FontLibrarySnapshot) => void
   onImageLibraryChanged?: (snapshot: ImageLibrarySnapshot) => void
   onSerialTraffic?: (log: SerialTrafficLog) => void
+  onConversionFailed?: (message: string) => void
 }
 
 export interface AppServices {
@@ -65,7 +67,13 @@ export function createAppServices(broadcasts: AppServiceBroadcasts): AppServices
     join(userData, 'configurations'),
     recentConfigurations
   )
-  const storedConversion = new StoredDocumentConversion(() => deviceService, configLibraryService)
+  const storedConversion = new StoredDocumentConversion({
+    device: () => deviceService,
+    images: () => imageLibraryService,
+    configs: configLibraryService,
+    told: new ToldRefusals(join(userData, 'told-refusals.json')),
+    onFailed: broadcasts.onConversionFailed
+  })
   const deviceService = new DeviceService((state) => {
     broadcasts.onDeviceState(state)
     storedConversion.observe(state)
@@ -75,10 +83,7 @@ export function createAppServices(broadcasts: AppServiceBroadcasts): AppServices
     new LegacyImageCache(join(userData, 'preview-assets')),
     (snapshot) => broadcasts.onImageLibraryChanged?.(snapshot)
   )
-  const fontLibraryService = new FontLibraryService(
-    join(userData, 'font-library'),
-    join(userData, 'preview-assets', 'fonts')
-  )
+  const fontLibraryService = new FontLibraryService(join(userData, 'font-library'))
   const fontCatalogService = new FontCatalogService(join(userData, 'font-catalog-cache'))
   const fontsChanged = (): void => {
     void fontLibraryService

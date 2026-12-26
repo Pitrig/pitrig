@@ -51,9 +51,10 @@ export async function applyDashboardTemplate(
       fail(result.error.message)
       return false
     }
+    const parts = result.value.parts ?? summary.parts
     const source =
-      choice && summary.parts
-        ? assembleParts(result.value.configuration, summary.parts, choice)
+      choice && parts
+        ? assembleParts(result.value.configuration, parts, choice)
         : result.value.configuration
     const adopted = adoptDashboard(source, {
       draft,

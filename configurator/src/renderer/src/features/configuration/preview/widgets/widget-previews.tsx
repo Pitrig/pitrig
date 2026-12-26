@@ -1,23 +1,24 @@
 import { cssColor } from '@shared/color-alpha'
-import { type ShapeWidgetConfiguration } from '@shared/configuration-schema'
 import { transformedBody } from '@shared/value-format'
 import { useFontFaceStore } from '@/features/font-library/font-face-store'
 import { completePlacement } from '../../dashboard-editor'
-import { WidgetFrameShape } from './frame-shape'
+import { laidOver } from '../preview-geometry-paint'
 import { DEFAULT_TEXT_COLOR } from '../preview-theme'
 import type { FramedWidgetConfiguration } from '@shared/configuration-access'
-import { DEFAULT_CAPTION_FONT_SIZE_PX, type PreviewStyle, type PreviewValues, captionGeometry, fontMetrics, normalizeColor, resolvedFont } from '../values/preview-values'
+import { DEFAULT_CAPTION_FONT_SIZE_PX, type PreviewStyle, type PreviewValues, captionGeometry, fontMetrics, resolvedFont } from '../values/preview-values'
 
 export function CaptionPreview({
   configuration,
   values,
   style,
-  behind
+  behind,
+  clipId
 }: {
   configuration: FramedWidgetConfiguration
   values: PreviewValues
   style: PreviewStyle
   behind: string
+  clipId: string
 }): React.JSX.Element | null {
   const loadedFamilies = useFontFaceStore((state) => state.loaded)
   const placement = completePlacement(configuration.placement)
@@ -27,10 +28,8 @@ export function CaptionPreview({
   const font = resolvedFont(configuration.title?.font, DEFAULT_CAPTION_FONT_SIZE_PX, loadedFamilies)
   const metrics = fontMetrics(title, font)
   const borderWidth = configuration.border?.width_px ?? 0
-  const background = normalizeColor(style.backgroundColor)
   const inset = configuration.background_inset_px ?? 0
-  const paintsContainer = background !== undefined && background !== 'transparent' && inset === 0
-  const maskFill = paintsContainer ? background : behind
+  const maskFill = inset === 0 ? laidOver(style.backgroundColor, behind) : behind
   const geometry = captionGeometry(
     placement,
     {
@@ -52,9 +51,11 @@ export function CaptionPreview({
           width={geometry.gap.width}
           height={geometry.gap.height}
           fill={maskFill}
+          clipPath={`url(#${clipId})`}
         />
       ) : null}
       <text
+        className="whitespace-pre"
         x={geometry.x}
         y={geometry.y + metrics.ascent}
         fill={cssColor(style.titleColor ?? configuration.title?.color ?? DEFAULT_TEXT_COLOR)}
@@ -77,29 +78,4 @@ function captionText(
   if (binding === undefined) return authored
   const body = transformedBody(undefined, values.read(binding))
   return body === undefined || body.length === 0 ? authored : body
-}
-
-export function ShapePreview({
-  configuration,
-  style
-}: {
-  configuration: ShapeWidgetConfiguration
-  style: PreviewStyle
-}): React.JSX.Element | null {
-  const placement = completePlacement(configuration.placement)
-  if (!placement) return null
-  const radius =
-    configuration.kind === 'ellipse'
-      ? Math.min(placement.width, placement.height) / 2
-      : undefined
-  return (
-    <g>
-      <WidgetFrameShape
-        placement={placement}
-        configuration={configuration}
-        style={style}
-        radius={radius}
-      />
-    </g>
-  )
 }

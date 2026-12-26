@@ -23,6 +23,7 @@ namespace Pitrig.SimHub
 
         private static readonly TimeSpan FirstCheck = TimeSpan.FromSeconds(30);
         private static readonly TimeSpan CheckInterval = TimeSpan.FromMinutes(10);
+        private static readonly TimeSpan RacingNow = TimeSpan.FromSeconds(5);
         private static readonly Regex Unsafe = new Regex("[^A-Za-z0-9._:-]+", RegexOptions.CultureInvariant);
         private static readonly Regex SimHubName = new Regex("^SimHub", RegexOptions.CultureInvariant);
         private static readonly Lazy<string> SimHubVersion =
@@ -65,6 +66,7 @@ namespace Pitrig.SimHub
             lastGame = game;
             lastGameDay = day;
             Report("game", null, game);
+            timer?.Change(FirstCheck, CheckInterval);
         }
 
         public static string InstalledSimHub => SimHubVersion.Value;
@@ -82,7 +84,8 @@ namespace Pitrig.SimHub
         {
             try
             {
-                if (DateTime.UtcNow.Ticks - Interlocked.Read(ref lastRaceTicks) <= CheckInterval.Ticks)
+                var sinceRace = DateTime.UtcNow.Ticks - Interlocked.Read(ref lastRaceTicks);
+                if (sinceRace <= CheckInterval.Ticks)
                 {
                     foreach (var board in boards.Describe())
                     {
@@ -91,6 +94,11 @@ namespace Pitrig.SimHub
                             Report("board", board.Board, board.Firmware);
                         }
                     }
+                }
+                if (sinceRace <= RacingNow.Ticks)
+                {
+                    var reason = boards.UnfedReason();
+                    if (reason != null) Report("link", null, reason);
                 }
                 Report("plugin", null, SimHubVersion.Value);
             }

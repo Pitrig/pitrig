@@ -6,6 +6,7 @@ import { planImageDelivery, sameGeometry, type ImageDeliveryPlan } from '../../s
 import type { ImageAssetService } from '../image-assets/image-asset-service'
 import { buildImagePackage, imagePackageCrc, type PackageImage } from '../image-assets/image-package'
 import type { ImageLibraryService } from '../image-library/image-library-service'
+import { watchPackage } from './lost-package'
 import {
   messageOf,
   stepFailure,
@@ -93,8 +94,9 @@ export async function deliverImages(input: {
   if (await boardHoldsPackage(input.currentSession(), images, input.library)) {
     return { ok: true, value: false }
   }
-  const installed = await input.imageAssets.install(images, input.onProgress)
-  if (!installed.ok) return uploadFailure('image_upload_failed', installed.error)
+  const watch = watchPackage('images', input.currentSession, input.onProgress)
+  const installed = await input.imageAssets.install(images, watch.onProgress)
+  if (!installed.ok) return uploadFailure('image_upload_failed', installed.error, watch)
   return { ok: true, value: true }
 }
 

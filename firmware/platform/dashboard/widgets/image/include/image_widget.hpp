@@ -33,8 +33,10 @@ struct State {
   bool playing{};
   frame::ValueReadCallback frame_read{};
   void* frame_context{};
+  std::size_t authored_frame{};
   std::size_t rendered_frame{};
   std::uint64_t rendered_revision{};
+  bool rendered_available{};
   bool initialized{};
   std::uint32_t authored_color{};
   std::uint8_t authored_opa{};

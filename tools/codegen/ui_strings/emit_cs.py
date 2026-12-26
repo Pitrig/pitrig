@@ -58,7 +58,10 @@ def members(keys: list[str], base: dict[str, Message]) -> list[str]:
 
 
 def selectors(locales: list[str]) -> list[str]:
+    codes = ", ".join(f'"{locale}"' for locale in locales)
     lines = [
+        f"        private static readonly string[] Languages = {{ {codes} }};",
+        "",
         "        private static bool IsLanguage(string code)",
         "        {",
         "            switch (code)",
@@ -74,17 +77,22 @@ def selectors(locales: list[str]) -> list[str]:
         "",
         "        private static string Pick(int index)",
         "        {",
-        "            switch (Language)",
+        "            return TableOf(Language)[index];",
+        "        }",
+        "",
+        "        private static string[] TableOf(string language)",
+        "        {",
+        "            switch (language)",
         "            {",
     ]
     for locale in locales:
         if locale == BASE_LOCALE:
             continue
         lines.append(f'                case "{locale}":')
-        lines.append(f"                    return {table_name(locale)}[index];")
+        lines.append(f"                    return {table_name(locale)};")
     lines += [
         "                default:",
-        f"                    return {table_name(BASE_LOCALE)}[index];",
+        f"                    return {table_name(BASE_LOCALE)};",
         "            }",
         "        }",
     ]

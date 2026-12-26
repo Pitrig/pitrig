@@ -56,7 +56,11 @@ export function parsePluginStatus(text: string): PluginStatus {
     boards: listOf(values.get('boards')).flatMap(boardOf),
     released: listOf(values.get('released')),
     busy: listOf(values.get('busy')),
-    playing: values.get('playing') === '1'
+    playing: values.get('playing') === '1',
+    game: values.get('game') ?? '',
+    car: values.get('car') ?? '',
+    carName: values.get('car_name') ?? '',
+    ownFields: values.get('own') === '1'
   }
 }
 

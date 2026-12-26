@@ -56,7 +56,10 @@ export function currentFiles(folder) {
 }
 
 export function extractRelease(tag, paths, root) {
-  execFileSync('tar', ['-x', '-f', '-', '-C', root], { input: git('archive', tag, ...paths) })
+  const archive = 'release.tar'
+  git('archive', `--output=${join(root, archive)}`, tag, ...paths)
+  execFileSync('tar', ['-x', '-f', archive], { cwd: root })
+  rmSync(join(root, archive))
 }
 
 export function releasedConfigurator(tag) {

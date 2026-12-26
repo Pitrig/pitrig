@@ -1,26 +1,21 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 import { MAXIMUM_LED_PARTS, type HardwareDeviceConfiguration } from '@shared/configuration-schema'
-import { coversWhole, partsFromLamps } from '@shared/led-parts'
+import { partsFromLamps } from '@shared/led-parts'
 import { lampsOf } from '@shared/led-render'
 import { useDraftStore } from '@/features/device/draft/draft-store'
 import { applyParts } from '../effects/lamp-parts'
 import { announceLamps } from './lamp-notice'
+import { runOf, withRun, type LampRun } from './lamp-run'
 import { updateEffects } from '../layers/layer-commands'
-import { lampsOfLayer, panelPixelOf, zoneLamps } from '../layers/layer-lamps'
+import { lampsOfLayer, panelPixelOf } from '../layers/layer-lamps'
 import { useModulesStore } from '../modules-store'
 import { withPanelPixel } from '../effects/panel-pixels'
-
-interface LampRun {
-  first: number
-  last: number
-}
 
 interface Drag {
   anchor: number
   current: number
   adding: boolean
-  zone: boolean
 }
 
 interface ShownLamp {
@@ -36,19 +31,6 @@ interface LampPicking {
   onLampActivate: (lamp: number) => void
   onLampEnter: (lamp: number) => void
   onLeave: () => void
-}
-
-function runOf(first: number, second: number): LampRun {
-  return { first: Math.min(first, second), last: Math.max(first, second) }
-}
-
-function changed(lamps: ReadonlySet<number>, run: LampRun, adding: boolean): Set<number> {
-  const next = new Set(lamps)
-  for (let lamp = run.first; lamp <= run.last; ++lamp) {
-    if (adding) next.add(lamp)
-    else next.delete(lamp)
-  }
-  return next
 }
 
 function topLayerAt(
@@ -95,7 +77,7 @@ export function useLampPicking({
     const picked = useModulesStore.getState().picked
     let touched = false
     updateEffects(target, picked, (effect) => {
-      const chosen = changed(lampsOfLayer(current, effect), run, adding)
+      const chosen = withRun(lampsOfLayer(current, effect), run, adding)
       if (chosen.size === 0) return
       const parts = partsFromLamps(chosen, effect.parts ?? [])
       if (parts.length > MAXIMUM_LED_PARTS) return
@@ -105,20 +87,6 @@ export function useLampPicking({
     if (!touched) return
     const lamps = Array.from({ length: run.last - run.first + 1 }, (_, at) => run.first + at)
     announceLamps(current, picked, lamps, adding)
-  }, [])
-
-  const assignZone = useCallback((run: LampRun, adding: boolean): void => {
-    const { output: target, device: current } = latest.current
-    const store = useModulesStore.getState()
-    const zone = store.zone
-    if (!zone || zone.output !== target) return
-    const start = zone.touched ? zoneLamps(current, zone.parts) : new Set<number>()
-    const chosen = changed(start, run, adding)
-    if (chosen.size === 0) return
-    const parts = partsFromLamps(chosen, zone.parts ?? [])
-    if (parts.length > MAXIMUM_LED_PARTS) return
-    const whole = coversWhole(parts, lampsOf(current))
-    store.setZone({ output: target, ...(whole ? {} : { parts }), touched: true })
   }, [])
 
   const paintPixel = useCallback((lamp: number, on: boolean): void => {
@@ -146,13 +114,9 @@ export function useLampPicking({
   }, [])
 
   const stateOf = useCallback((lamp: number) => {
-    const { output: target, device: current, editing: armed, coverage: covered } = latest.current
+    const { device: current, editing: armed, coverage: covered } = latest.current
     const store = useModulesStore.getState()
     const strip = current.type === 'rgb_strip'
-    const zone = store.zone?.output === target ? store.zone : null
-    if (zone && strip) {
-      return { kind: 'zone' as const, adding: !zone.touched || !zoneLamps(current, zone.parts).has(lamp) }
-    }
     const primary = (current.effects ?? [])[store.effect]
     if (!armed || !primary || store.picked.length === 0) return { kind: 'show' as const, adding: false }
     const adding = !(covered[store.effect]?.has(lamp) ?? false)
@@ -163,15 +127,14 @@ export function useLampPicking({
     (lamp: number): void => {
       const state = stateOf(lamp)
       const run = { first: lamp, last: lamp }
-      if (state.kind === 'zone') assignZone(run, state.adding)
-      else if (state.kind === 'strip') assignLayers(run, state.adding)
+      if (state.kind === 'strip') assignLayers(run, state.adding)
       else if (state.kind === 'pixel') {
         useDraftStore.getState().beginEdit()
         paintPixel(lamp, state.adding)
         endStroke(state.adding)
       } else pickTop(lamp)
     },
-    [assignLayers, assignZone, endStroke, paintPixel, pickTop, stateOf]
+    [assignLayers, endStroke, paintPixel, pickTop, stateOf]
   )
 
   const onLampDown = useCallback(
@@ -195,7 +158,7 @@ export function useLampPicking({
         paintPixel(lamp, state.adding)
         return
       }
-      setDrag({ anchor: lamp, current: lamp, adding: state.adding, zone: state.kind === 'zone' })
+      setDrag({ anchor: lamp, current: lamp, adding: state.adding })
     },
     [paintPixel, pickTop, stateOf]
   )
@@ -225,8 +188,7 @@ export function useLampPicking({
     const finish = (): void => {
       const done = latest.current.drag
       setDrag(null)
-      if (done?.zone) assignZone(runOf(done.anchor, done.current), done.adding)
-      else if (done) assignLayers(runOf(done.anchor, done.current), done.adding)
+      if (done) assignLayers(runOf(done.anchor, done.current), done.adding)
       if (painting.current !== null) {
         const adding = painting.current
         painting.current = null
@@ -240,7 +202,7 @@ export function useLampPicking({
       window.removeEventListener('pointerup', finish)
       window.removeEventListener('pointercancel', finish)
     }
-  }, [assignLayers, assignZone, drag, endStroke, stroke])
+  }, [assignLayers, drag, endStroke, stroke])
 
   return {
     hover,

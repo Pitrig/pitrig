@@ -14,11 +14,13 @@ import {
   failuresOf,
   writeSetFiles
 } from './composition.js'
+import { INCOMPLETE_START, failedStarts, lampVariants } from './composition-cases.js'
 import { note, record } from './notes.js'
 import { configuratorCode, previousReleaseTag, releasedConfigurator } from './previous-release.js'
 import { TEMPLATE_READING, currentTemplates, opened, releasedTemplates } from './template-files.js'
 
 const SYMBOLS = [...TEMPLATE_READING, ...COMPOSING, 'CONFIGURATION_DOCUMENT_IDS']
+const CASE_SYMBOLS = ['UART_TX_PIN', 'UART_RX_PIN', 'validateDraft', 'parseDeviceConfigurationJson', 'toBoardDocument', 'documentJson']
 const tag = previousReleaseTag()
 const reader = readerSetup()
 const setup = reader.unavailable ? reader : compositionSetup()
@@ -106,7 +108,7 @@ describe('dashboard composition on the computer', { skip: !process.env.CI && una
     released = tag ? releasedConfigurator(tag) : undefined
     const [then, now] = await Promise.all([
       released ? configuratorCode(SYMBOLS, released.base) : undefined,
-      configuratorCode([...SYMBOLS, 'UART_TX_PIN', 'UART_RX_PIN'])
+      configuratorCode([...SYMBOLS, ...CASE_SYMBOLS])
     ])
     code = { then, now }
     notes = []
@@ -117,6 +119,29 @@ describe('dashboard composition on the computer', { skip: !process.env.CI && una
     released?.remove()
     if (root) rmSync(root, { recursive: true, force: true })
   })
+
+  async function composedAlone(name, configurations, fonts, lines) {
+    const board = configurations[0].board
+    composers[board] ??= await buildComposer(board, reader.cjson)
+    const folder = join(root, name)
+    const notes = []
+    const sets = configurations.map((configuration, index) => {
+      const saved = code.now.parseDeviceConfigurationJson(JSON.stringify(configuration), 'stored')
+      const dashboard = code.now.toBoardDocument(code.now.documentJson(saved, 'dashboard'), 'dashboard')
+      const set = { payloads: { dashboard }, order: ['dashboard'] }
+      return { ...set, files: writeSetFiles(join(folder, String(index)), set, {}) }
+    })
+    const packages = fonts.length > 0 ? await assetPackages(code.now, { name, configuration: fonts[0], fonts: [], images: [] }, notes) : {}
+    const files = packages.fonts ? writeSetFiles(join(folder, 'fonts'), sets[0], packages) : {}
+    const uart = { tx: code.now.UART_TX_PIN, rx: code.now.UART_RX_PIN }
+    const cases = [
+      boardLine(board, code.now.BOARD_PROFILES, uart),
+      ...(files.fonts ? [`fonts ${files.fonts}`] : []),
+      ...lines(sets.map((set) => set.files.documents.dashboard))
+    ]
+    const result = await compose(composers[board], folder, cases)
+    return failuresOf(name, result, cases.filter((line) => /^(document|boot|apply|widgets)\b/.test(line)).length)
+  }
 
   async function composersFor(sets) {
     for (const board of new Set(sets.map((set) => set.board))) {
@@ -148,5 +173,34 @@ describe('dashboard composition on the computer', { skip: !process.env.CI && una
     const failures = await composeAll(composers, sets, () => [])
     for (const text of new Set(notesThen)) note(context, text)
     assert.deepEqual(failures, [], 'what the composer answered')
+  })
+  test('an indicator the draft accepts composes, and one without room for its lamps is refused', async () => {
+    const variants = lampVariants()
+    const judged = variants.map((variant) => ({
+      ...variant,
+      accepted: code.now.validateDraft(variant.configuration, [variant.configuration.board]).draft.ok
+    }))
+    assert.deepEqual(judged.filter(({ accepted, fits }) => accepted !== fits).map(({ name }) => name), [], 'judged otherwise than expected')
+    const accepted = judged.filter((variant) => variant.accepted).map((variant) => variant.configuration)
+    const failures = await composedAlone('indicators', accepted, [], ([first, ...others]) => [
+      `document dashboard ${first}`,
+      'boot',
+      ...others.flatMap((path) => [`apply dashboard ${path}`, 'frames 1', 'widgets 1'])
+    ])
+    assert.deepEqual(failures, [], 'what the composer answered')
+  })
+
+  test('a board whose dashboard did not compose at its start builds the next one whole', async () => {
+    for (const { name, stored, applied, fonts } of failedStarts()) {
+      const failures = await composedAlone(name, [stored, applied], fonts, ([before, after]) => [
+        `document dashboard ${before}`,
+        `boot ${INCOMPLETE_START}`,
+        'widgets 0',
+        `apply dashboard ${after}`,
+        'frames 4',
+        `widgets ${applied.dashboard.screens[0].widgets.length}`
+      ])
+      assert.deepEqual(failures, [], 'what the composer answered')
+    }
   })
 })

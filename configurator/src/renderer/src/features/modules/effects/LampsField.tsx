@@ -90,7 +90,7 @@ export function LampsField({
               className={CHIP}
               onClick={() => onParts([{ ...(run.start > 0 ? { from: run.start } : {}), count: run.end - run.start + 1 }])}
             >
-              {t('modules.profilePicker.runNumberRange', { number: index + 1, from: run.start + 1, to: run.end + 1 })}
+              {t('modules.lampsField.runNumberRange', { number: index + 1, from: run.start + 1, to: run.end + 1 })}
             </button>
           ))}
           <button

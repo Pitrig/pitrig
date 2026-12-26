@@ -9,6 +9,7 @@
 #include "freertos/task.h"
 #include "led_device.hpp"
 #include "led_paint.hpp"
+#include "led_profile.hpp"
 #include "logger.hpp"
 #include "pitrig_features.hpp"
 #include "rgb_frames.hpp"
@@ -44,6 +45,16 @@ namespace {
   return nullptr;
 }
 
+[[nodiscard]] const LayerGroup* group_of(const std::span<const LayerGroup> groups,
+                                         const std::string_view id) {
+  for (const LayerGroup& group : groups) {
+    if (!id.empty() && configuration::text_view(group.settings.id) == id) {
+      return &group;
+    }
+  }
+  return nullptr;
+}
+
 }
 
 RgbLeds::~RgbLeds() { stop(); }
@@ -64,8 +75,15 @@ bool RgbLeds::reserve_stores() {
     label_store_ = static_cast<configuration::FieldLabelSet*>(
         allocate(configuration::kMaximumModuleLabelSets * sizeof(configuration::FieldLabelSet)));
   }
+  if (groups_ == nullptr) {
+    groups_ = static_cast<LayerGroup*>(
+        allocate(configuration::kMaximumLedGroups * sizeof(LayerGroup)));
+  }
+  if (profile_ == nullptr) {
+    profile_ = static_cast<ActiveProfile*>(allocate(sizeof(ActiveProfile)));
+  }
   if (bindings_ == nullptr || states_ == nullptr || device_store_ == nullptr ||
-      label_store_ == nullptr) {
+      label_store_ == nullptr || groups_ == nullptr || profile_ == nullptr) {
     log::error(kLedTag, "No memory for the LED layers");
     return false;
   }
@@ -85,9 +103,10 @@ bool RgbLeds::reserve_frames(const configuration::ApplicationConfiguration& conf
     working_ = static_cast<std::uint8_t*>(allocate(working_bytes_));
     shadow_ = static_cast<std::uint8_t*>(allocate(working_bytes_));
     residual_ = static_cast<std::uint8_t*>(allocate(working_bytes_));
+    beneath_ = static_cast<std::uint8_t*>(allocate(working_bytes_));
     working_capacity_ = working_bytes_;
   }
-  if (working_ == nullptr || shadow_ == nullptr || residual_ == nullptr) {
+  if (working_ == nullptr || shadow_ == nullptr || residual_ == nullptr || beneath_ == nullptr) {
     log::error(kLedTag, "No memory for %u lamp frames", static_cast<unsigned>(working_bytes_));
     release_frames();
     return false;
@@ -102,9 +121,11 @@ void RgbLeds::release_frames() {
   heap_caps_free(working_);
   heap_caps_free(shadow_);
   heap_caps_free(residual_);
+  heap_caps_free(beneath_);
   working_ = nullptr;
   shadow_ = nullptr;
   residual_ = nullptr;
+  beneath_ = nullptr;
   working_capacity_ = 0;
 }
 
@@ -116,6 +137,47 @@ void RgbLeds::on_led_control(const events::Event& event, void* const context) {
   const auto& control = *static_cast<const events::LedControl*>(event.payload);
   module.scale_percent_.store(control.scale_percent);
   module.lit_.store(control.lit);
+  if (control.next_profile) {
+    module.profile_steps_.fetch_add(1U);
+  }
+}
+
+void RgbLeds::load_shared(const telemetry::ITelemetryRegistry& registry,
+                          const configuration::ApplicationConfiguration& configuration) {
+  label_count_ = static_cast<std::uint8_t>(std::min<std::size_t>(
+      configuration.module_label_set_count, configuration::kMaximumModuleLabelSets));
+  std::copy_n(configuration.module_label_sets.begin(), label_count_, label_store_);
+  group_count_ = static_cast<std::uint8_t>(
+      std::min<std::size_t>(configuration.led_group_count, configuration::kMaximumLedGroups));
+  for (std::size_t index = 0; index < group_count_; ++index) {
+    const configuration::LedGroup& group = configuration.led_groups[index];
+    groups_[index] = {
+        .settings = group,
+        .fields = fields_of(registry, std::span(group.conditions).first(group.condition_count))};
+  }
+  profile_->adopt(configuration.led_profiles);
+  profile_field_ = registry.resolve(telemetry::system_fields::kInputLedProfile.wire);
+}
+
+void RgbLeds::bind_layers(const std::size_t output, const telemetry::ITelemetryRegistry& registry) {
+  const configuration::HardwareDeviceConfiguration& device = *devices_[output];
+  for (std::uint8_t index = 0; index < device.effect_count; ++index) {
+    const configuration::LedEffect& layer = device.effects[index];
+    const std::size_t slot = output * kMaximumEffects + index;
+    states_[slot] = {};
+    bindings_[slot] = {
+        .value = registry.resolve(configuration::text_view(layer.source.binding)),
+        .condition = registry.resolve(configuration::text_view(layer.condition_source.binding)),
+        .sprite = layer.type == configuration::LedEffectType::sprite
+                      ? sprite_of(device, configuration::text_view(layer.sprite))
+                      : nullptr,
+        .labels = labels_of({label_store_, label_count_},
+                            configuration::text_view(layer.source.binding)),
+        .group = group_of({groups_, group_count_}, configuration::text_view(layer.group)),
+        .rules = fields_of(registry, std::span(layer.conditions).first(layer.condition_count)),
+        .area = area_of(geometry_[output], layer),
+    };
+  }
 }
 
 bool RgbLeds::start(events::EventBus& event_bus, const telemetry::ITelemetryRegistry& registry,
@@ -133,12 +195,7 @@ bool RgbLeds::start(events::EventBus& event_bus, const telemetry::ITelemetryRegi
     return false;
   }
 
-  label_count_ = static_cast<std::uint8_t>(std::min<std::size_t>(
-      configuration.module_label_set_count, configuration::kMaximumModuleLabelSets));
-  for (std::size_t index = 0; index < label_count_; ++index) {
-    label_store_[index] = configuration.module_label_sets[index];
-  }
-  const std::span<const configuration::FieldLabelSet> labels{label_store_, label_count_};
+  load_shared(registry, configuration);
   for (std::size_t index = 0; index < configuration.device_count; ++index) {
     device_store_[index] = configuration.hardware[index];
     const configuration::HardwareDeviceConfiguration& device = device_store_[index];
@@ -164,19 +221,7 @@ bool RgbLeds::start(events::EventBus& event_bus, const telemetry::ITelemetryRegi
     in_flight_[slot] = false;
     flushed_brightness_[slot] = 0;
     refreshing_[slot] = false;
-    for (std::uint8_t effect = 0; effect < device.effect_count; ++effect) {
-      const configuration::LedEffect& layer = device.effects[effect];
-      states_[slot * kMaximumEffects + effect] = {};
-      bindings_[slot * kMaximumEffects + effect] = {
-          .value = registry.resolve(configuration::text_view(layer.source.binding)),
-          .condition = registry.resolve(configuration::text_view(layer.condition_source.binding)),
-          .sprite = layer.type == configuration::LedEffectType::sprite
-                        ? sprite_of(device, configuration::text_view(layer.sprite))
-                        : nullptr,
-          .labels = labels_of(labels, configuration::text_view(layer.source.binding)),
-          .area = area_of(geometry, layer),
-      };
-    }
+    bind_layers(slot, registry);
     ++output_count_;
   }
 
@@ -209,6 +254,7 @@ void RgbLeds::teardown() {
   }
   output_count_ = 0;
   label_count_ = 0;
+  group_count_ = 0;
   reader_ = nullptr;
 }
 

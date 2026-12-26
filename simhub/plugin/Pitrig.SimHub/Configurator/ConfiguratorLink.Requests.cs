@@ -31,9 +31,14 @@ namespace Pitrig.SimHub
         {
             lock (gate)
             {
-                if (clock.Elapsed.TotalMilliseconds - holdsAt > SubscriberTimeoutMs) return new List<string>();
+                if (!Holding()) return new List<string>();
                 return holds.OrderBy(name => name, StringComparer.OrdinalIgnoreCase).ToList();
             }
+        }
+
+        private bool Holding()
+        {
+            return holds.Count > 0 && clock.Elapsed.TotalMilliseconds - holdsAt <= SubscriberTimeoutMs;
         }
 
         public List<LinkRelease> TakeReleases()
@@ -81,7 +86,9 @@ namespace Pitrig.SimHub
                 if (buffer[2] != TelemetryCatalog.LinkVersion) continue;
                 try
                 {
-                    Apply((IPEndPoint)from, LinkRequest.Parse(buffer, HeaderBytes, count - HeaderBytes));
+                    var remote = (IPEndPoint)from;
+                    var local = IPAddress.IsLoopback(remote.Address);
+                    Apply(remote, local, LinkRequest.Parse(buffer, HeaderBytes, count - HeaderBytes, local));
                 }
                 catch (Exception exception)
                 {
@@ -90,12 +97,12 @@ namespace Pitrig.SimHub
             }
         }
 
-        private void Apply(IPEndPoint remote, LinkRequest request)
+        private void Apply(IPEndPoint remote, bool control, LinkRequest request)
         {
-            var control = IPAddress.IsLoopback(remote.Address);
             var changed = false;
             lock (gate)
             {
+                if (!control && Holding()) return;
                 if (subscriber == null || !subscriber.Equals(remote))
                 {
                     subscriber = remote;
@@ -116,6 +123,8 @@ namespace Pitrig.SimHub
                     releases.AddRange(request.Releases);
                 }
             }
+            own = request.Own;
+            search.Ask(request.Find);
             if (request.Fields != null) stream.Subscribe(request.Fields);
             if (changed) nudge?.Invoke();
         }

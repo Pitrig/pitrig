@@ -58,8 +58,16 @@ status). The plugin cannot replace its own DLL, and firmware stays the
 configurator's. The board step opens no port until the user chooses one, and
 names the board, the port and both versions before it writes.
 
+**A board's own screen says when it is behind.** The configurator and the plugin
+send `@PR:OFFER:<version>` to a board older than their release, once per
+connection and only while no game runs; the board shows a card for 15 seconds, or
+until it is tapped, and stores nothing. The host compares, because a board cannot
+know what is released. Firmware from before the command shows nothing, so the
+card first appears with the release after the one that brought it.
+
 **A release is never offered to a board whose link it would drop:** one whose
 link has its own connector, connected over the USB-Serial-JTAG port (ADR 0029).
+The plugin offers one only on Pitrig's own USB port or a known USB bridge.
 
 ## Consequences
 

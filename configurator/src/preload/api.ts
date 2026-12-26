@@ -47,12 +47,14 @@ import {
 import {
   TELEMETRY_BRIDGE_INPUT_CHANNEL,
   TELEMETRY_BRIDGE_INTEREST_CHANNEL,
+  TELEMETRY_BRIDGE_OWN_CHANNEL,
   TELEMETRY_BRIDGE_SIMULATE_CHANNEL,
   TELEMETRY_BRIDGE_SNAPSHOT_CHANNEL,
   TELEMETRY_BRIDGE_START_CHANNEL,
   TELEMETRY_BRIDGE_STATUS_CHANGED_CHANNEL,
   TELEMETRY_BRIDGE_STATUS_CHANNEL,
   type PluginInput,
+  type PluginOwnAnswer,
   type TelemetryBridgeStatus,
   type TelemetrySnapshot
 } from '../shared/telemetry-bridge'
@@ -143,6 +145,11 @@ const telemetryBridgeApi: TelemetryBridgeApi = {
     const handler = (_event: IpcRendererEvent, input: PluginInput): void => listener(input)
     ipcRenderer.on(TELEMETRY_BRIDGE_INPUT_CHANNEL, handler)
     return () => ipcRenderer.removeListener(TELEMETRY_BRIDGE_INPUT_CHANNEL, handler)
+  },
+  onOwnAnswer: (listener) => {
+    const handler = (_event: IpcRendererEvent, answer: PluginOwnAnswer): void => listener(answer)
+    ipcRenderer.on(TELEMETRY_BRIDGE_OWN_CHANNEL, handler)
+    return () => ipcRenderer.removeListener(TELEMETRY_BRIDGE_OWN_CHANNEL, handler)
   }
 }
 

@@ -69,9 +69,10 @@ void apply_indicator_color(void* const context, const std::uint32_t rgb) {
   auto& state = *static_cast<State*>(context);
   if (state.gradient != nullptr) {
     lv_obj_set_style_arc_color(state.arc, lv_color_hex(rgb), LV_PART_INDICATOR);
-    lv_obj_set_style_arc_opa(state.arc, configuration::color_alpha(rgb), LV_PART_INDICATOR);
-    lv_obj_set_style_arc_image_src(state.arc, rgb == state.fill_rgb ? state.gradient : nullptr,
-                                   LV_PART_INDICATOR);
+    const bool ramped = rgb == state.fill_rgb;
+    const lv_opa_t opa = ramped ? std::uint8_t{LV_OPA_COVER} : configuration::color_alpha(rgb);
+    lv_obj_set_style_arc_opa(state.arc, opa, LV_PART_INDICATOR);
+    lv_obj_set_style_arc_image_src(state.arc, ramped ? state.gradient : nullptr, LV_PART_INDICATOR);
     return;
   }
   const std::uint32_t drawn = state.indicator_rgb;
@@ -102,6 +103,7 @@ void apply_indicator_color(void* const context, const std::uint32_t rgb) {
     return false;
   }
   lv_obj_add_event_cb(state.arc, &release_draw_buffer, LV_EVENT_DELETE, state.gradient);
+  lv_obj_set_style_arc_opa(state.arc, LV_OPA_COVER, LV_PART_INDICATOR);
   lv_obj_set_style_arc_image_src(state.arc, state.gradient, LV_PART_INDICATOR);
   return true;
 }
@@ -167,19 +169,18 @@ bool Collection::build(State& state, const Layout& layout, const Config& config,
                            LV_PART_MAIN);
   state.drawn_per_mille = -1;
   const bool ring_mark = config.mark == configuration::ArcMark::ring;
-  if (ring_mark && config.fill_grad_color != configuration::kTransparentColor &&
-      !attach_gradient(state, config, ring.side, sector_start, sector)) {
-    return false;
-  }
-
   if (config.mark == configuration::ArcMark::needle) {
     needle::build(state, config, ring.side, ring.radius, sector_start);
     state.painter.configure(config.frame, box, config.fill_color, &needle::apply_color, &state);
   } else {
     state.indicator_rgb = config.fill_color;
     state.painter.configure(config.frame, box, config.fill_color, &apply_indicator_color, &state);
-    state.painter.set_content_self_invalidating(state.gradient == nullptr);
   }
+  if (ring_mark && config.fill_grad_color != configuration::kTransparentColor &&
+      !attach_gradient(state, config, ring.side, sector_start, sector)) {
+    return false;
+  }
+  state.painter.set_content_self_invalidating(ring_mark && state.gradient == nullptr);
   state.painter.bind(binding.condition_read, binding.condition_context);
   state.painter.bind_caption(binding.caption_read, binding.caption_context);
   return true;

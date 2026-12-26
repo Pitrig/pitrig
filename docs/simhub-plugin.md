@@ -30,9 +30,22 @@ The plugin lists the COM ports from the registry once a second and opens a
 `303A:4001` port — a board on native USB — by itself, after waiting two seconds
 from SimHub's start so that a running configurator can claim its board first. A
 port behind a USB-UART bridge (`1A86:7523`, `1A86:55D4`, `10C4:EA60`) is opened
-only once the configurator has handed it back as a Pitrig board; the plugin
-remembers it with its baud rate. A port that does not answer `@PR:INFO` gets a
-red row on the Status tab with a Try now button. A remembered port, or one that
+by itself only when the plugin remembers it: the configurator has handed it back
+as a Pitrig board, or it answered a check. The plugin keeps its baud rate too.
+
+A board moved to another USB socket gets a new port name. When the plugin
+remembers a bridge port, each of those is absent or silent and the configurator
+holds no port, all for 30 s, it checks each unknown bridge port, one at a time: it opens it at the last remembered bridge's baud rate and asks for up to
+16 s. A port that answers is remembered. One that does not is kept as foreign in
+the settings and left alone until it is unplugged while SimHub runs. A busy port
+is tried again after 30 s, one whose link drops at most three times. Status lists
+every unknown bridge port with a Check port button, and the configurator is not
+told about a port under a check.
+
+Any other port that does not answer `@PR:INFO`, or that fails three times in a
+row before an answer, is shown on the Status tab in red with a Try now button.
+A failed port is tried every 30 s from then on; until then, and after a session
+that had an answer, it is opened again after a second. A remembered port, or one that
 answered since SimHub started, is tried again every 30 s. A `303A:4001` port
 that never answered gets two more tries 30 s apart, then waits for Try now or a
 new plug-in, because another maker's board can carry the same USB id. A
@@ -48,17 +61,38 @@ the fields they bind, at the catalog rates, changed values only, with every
 value repeated within a second, an empty one included, since an empty value
 invalidates the field on the board. After a reconnect it sends the fields of the
 board's previous session at once and switches to the documents' when they
-arrive, and a request the board answers `busy` is sent again. A board that takes
-no data for a moment misses updates rather than receiving them late, and counts
-as lost only once a write has waited two seconds. A board in safe mode is shown
-and left alone. The plugin's page in SimHub has four tabs: Status lists each
-board with its firmware (an amber row when that is older than
-`firmware/version.txt` of the plugin's release), the game it is fed for and how
-many bytes a second, the ports the configurator holds and the shift-light source
-of the current car; Settings applies each change as it is made, refuses a number
-outside the limits shown under its field, and saves it a second later; Buttons
-tests the last press and lists what each button does; About carries the version,
-the links, the licence and what the plugin costs SimHub per update.
+arrive, and a request the board answers `busy`, or with a reply its own log cut
+in two (ADR 0025), is sent again. A board that takes no data for a moment misses
+updates rather than receiving them late, and counts as lost only once a write
+has waited two seconds. When SimHub closes, the last line says that no game runs, as
+a board keeps every value it got; a crash or a pulled cable leaves them. A port behind a USB-UART bridge stays open when its board
+restarts, so bytes that are not a reply, such as a crash report or the start log
+at another baud rate, make the plugin ask `@PR:INFO` once the documents are read,
+until a whole answer comes: at most once a second, and five seconds apart after a
+whole answer. It never asks a drawing board on a timer, because firmware 0.6.5
+walks the external heap with interrupts off for every answer
+([runtime performance](runtime-performance.md#measurements)). A board that came up
+in safe mode is shown so and gets no telemetry until it answers without it; it
+draws nothing, so it is asked every five seconds. A question that is refused, cut
+or not answered changes nothing. A restarted board shows what it stores, so when
+its answer carries a new `boot`, or safe mode, the fields a hand-back named are
+dropped and both documents are read. A board whose firmware is older than the
+plugin's release is told so once per connection and says it on its screen
+(ADR 0037), but not until ten seconds have passed without a game: a SimHub that
+has just started may not have noticed the running one.
+The plugin's page in SimHub has five tabs. Status draws the way
+of the data from the game through the plugin to each board, with its firmware
+(an amber line when that is older than `firmware/version.txt` of the plugin's
+release), its values, its kilobytes a second, and the game's gear and shift
+lights; a board the configurator holds is marked so. It redraws ten times a
+second while SimHub is the active window, else twice. Each redraw of a tab is
+laid out at once: WPF keeps an old height when the window is resized between a
+change and its layout.
+Settings applies a change when a handle is let go or a field is left, refuses a
+number outside its limits, and saves it a second later; Board controls draws the
+last press and what each button does; Car controls is described [below](#knobs);
+About carries the version, the links, the licence and what the plugin costs SimHub
+per update.
 
 ## Shift lights
 
@@ -93,7 +127,7 @@ into the catalog unit through the `local_units` table, sending an unknown unit e
 rounding sets the step: 0.01 bar is about 0.15 psi, so SimHub set to psi gives the finest pressure.
 
 While SimHub has loaded the Lovely Plugin, its TeamLINQ values and Pitrig's own are two sources, and the
-**Primary source** setting picks which one a field reads first; the other fills in only where the first holds
+order under **Data source** picks which one a field reads first; the other fills in only where the first holds
 nothing, zero included for TeamLINQ ([ADR 0052](adr/0052-teamlinq-field-source.md)). The fuel figures follow
 the source of the fuel per lap, and the lap estimate, the delta and its status the source of the estimate.
 The laps left are always Pitrig's own, as the fuel figures count the same laps.
@@ -115,12 +149,27 @@ SimHub's reader structures and want a live session to confirm. AC EVO reads each
 tread left to right, so a left wheel's inner edge is its right one and a right
 wheel's its left one.
 
+SimHub's generic data gives a number below zero for what a game does not report, and zero for what is
+off: the plugin sends no value for the first. LMU gave that for the rain light, the flashing
+headlights and the start lights.
+
+A flag comes from SimHub's generic data and from the raw data of the games above, whichever shows it.
+Seen in LMU: the yellow flag and its sector. Not seen in a running game yet: full course yellow, one
+lap to green, red, debris, furled black, disqualified, black and white, and in AMS2 the double yellow,
+slow car and last lap. iRacing and RaceRoom give the start lights
+themselves, other games through SimHub; green is sent for five seconds only, since a game may hold it
+all race, and not at all to who joins later. The cars alongside are iRacing's own value, in other
+games SimHub's `SpotterCarLeft` and `SpotterCarRight`.
+
 A field with no single property is computed in `Telemetry/Computed.cs` and the
 classes in the folders beside it, named by the mapping's `computed` key: the gaps come from
 SimHub's leaderboard, and so do the class position, the class position of the
 player's row, and the places gained, that row's starting position less its
-current one. Outside a race the gaps are best-lap differences, because SimHub's
-race gaps mean nothing in practice. The standings fields read the same
+current one. The class position, the places gained in class, the last pit stop and
+the status of the last and the best lap keep their last value once the game closes,
+until a new session, because the idle screens of the bundled templates show them.
+Outside a race the gaps are best-lap differences, because SimHub's race gaps mean
+nothing in practice. The standings fields read the same
 leaderboard, overall and within the player's class: the leader, the car one place
 ahead (empty when that is the leader) and the one behind, each with its position,
 surname in capitals, car and class, a class ranked by its fastest best lap once every class has one, before that by its leading car's place, and
@@ -149,7 +198,8 @@ any moment of it was, judged before the line, because ACC restarts the lap timer
 flag a few frames before it counts the lap. A mark still set as a lap begins counts for that lap
 in ACC, in LMU and from TeamLINQ only if it is still set five seconds in. A session runs on time by iRacing's own flag, elsewhere when time is left
 and there is no lap limit, and stays so once its clock has run out; a limit of 1000 laps or more
-counts as none. The chequered flag counts when it turns on, in a race only after the first
+counts as none. In LMU a yellow flag in any sector also turns the whole yellow flag on, so a board gets both in one
+update. The chequered flag counts when it turns on, in a race only after the first
 completed lap, and stays shown until the session changes. The player has finished on the last lap
 of a race over laps, at a line crossed after the flag, or at a line where the flag turns on within
 half a second, unless another car leads, has not finished and crosses the line in that half second,
@@ -184,7 +234,7 @@ Brake pad and disc life are ACC's and AC EVO's thickness against new parts, 29 m
 and 32 mm, so 0 % is worn through; neither game reports a worn limit, AC EVO
 reports metres, and both read 0 until the car is live.
 The plugin's tyre,
-pressure and brake averages take a sample every three seconds outside the pits,
+pressure and brake averages take a sample every three seconds outside the pits, leave out a reading of 0,
 keep as many as the chosen laps hold at the best lap over three seconds, and start
 again each session; without TeamLINQ, LMU's whole-tyre temperature is the inner layer's mean.
 The surface temperature is the mean of the tread's three surface readings in LMU, AC and AC EVO;
@@ -195,11 +245,18 @@ tyre wear. Tyre pressure, tyre wear, brake temperature and the fuel level and
 percentage read as missing while the game reports 0, which it does at a session
 start.
 The laps left count the lap in progress: in a race over laps the lap limit less the laps done,
-iRacing's own count there. In a timed race, once another car has led for a second and has done two
-laps, its finish is its laps at its last line plus the laps its best lap needs for the time then
-left — the faster of SimHub's best lap and its own lap timed between two of its lines — and the
-player's finish is the next line after it, by the whole laps between the two cars taken at each of
-the player's lines. Otherwise the laps come from the time left and the best lap, else the last
+iRacing's own count there. In a race, once another car has led for a second and has done two
+laps, its finish is the lap limit or, in a timed race, its laps at its last line plus the laps its
+best lap needs for the time then left — the faster of SimHub's best lap and its own lap timed
+between two of its lines. The player's finish is the next line after it, the smaller of two counts
+and never below the lap in progress: the leader's finish less the whole laps between the two cars,
+and the laps the player's best lap allows until then, which leave out the laps the leader will
+still gain. Both are taken at each of the player's lines, the second also when the leader's finish
+or a best lap changes; in the player's first two laps, and while the player's best lap is more than 5 % slower than the
+all-time best, the all-time best counts instead;
+without one, the first two laps use the first count alone. It can read one
+lap low when the player crosses the line close to the leader's finish. Otherwise the laps of a
+timed session come from the time left and the best lap, else the last
 clean lap — clear of the pit lane, valid and timed from its start — else the all-time best, with
 one lap more in a race unless the player leads, as the leader can cross the line up to a lap after
 the clock. In a race's first two laps the all-time best comes first, as the start makes the first
@@ -223,6 +280,23 @@ race the fuel figures stay empty until the player's first lap is done, as the fu
 SimHub and from TeamLINQ alike is far off right after the start. The Settings tab's fuel margin and
 averages start from the defaults the mapping's `parameters` name.
 
+## Own fields
+
+The `own_fields` of a board's modules document
+([ADR 0055](adr/0055-own-fields-from-simhub.md)) are read with its wiring and stream
+under their own ids, each at its rate and only while a board or the configurator asks
+for it; boards with the same definition share one reading. A property comes from
+SimHub by its name, a formula from the engine of SimHub's dashboards, whose methods the
+plugin looks up when the first formula is read. A time is milliseconds in a number and
+`hh:mm:ss.fff` in a text. A value that does not fit the type leaves the field empty.
+SimHub keeps the last values under `DataCorePlugin.GameData` and `GameRawData` after a
+game closes, so a property there is empty while no game runs; a formula over one gives
+what SimHub gives. SimHub's engine sets a formula no time limit, so the formulas have a
+thread of their own, and each rests ten times as long as it took. One that runs for
+three seconds is stopped with the thread, reported as `slow` and tried again after a
+minute, then after two, four and so on up to an hour; what formulas keep in `root`
+starts again then.
+
 ## Buttons
 
 The plugin adds `Button1` to `Button16` and `SwitchPosition1` to
@@ -238,11 +312,28 @@ held, and a press shorter than 60 ms still lasts 60 ms on the board. SimHub fire
 from an event or its web API without a release, so an action counts as held
 only while some input is down, and as a tap otherwise. `input.switch` keeps the
 last position pressed. A dashboard with `controls` is sent both, and
-`session.time_elapsed`. The Buttons tab shows a test line for the last press
-with what it does, then each button's actions by board and the rotary switch.
+`session.time_elapsed`. The Board controls tab shows the last press with what it
+does, then each button's actions by board and the rotary switch.
 While the configurator holds a board it also tells the plugin the button names
 and the actions in the user's language; without them the plugin keeps what it
-read from the board.
+read from the board. Only these words arrive, in any of the six languages, so
+the picture of an action is chosen by them: a bare block name is its next page.
+
+## Knobs
+
+The Car controls tab makes a car take the exact position of a wheel knob where the game
+only knows "more" and "less" ([ADR 0054](adr/0054-knobs-with-exact-positions.md)).
+A knob is learned by turning it through its positions, and what it changes is
+chosen for each game. The first position of a scale stands for 1 and can be moved;
+brake bias moves by 0.5 % a position, and in each car the first turn keeps the
+present value and starts the scale there. The two keys come from the game's own
+settings in LMU and Assetto Corsa, where a button also writes free ones, or are
+chosen on the tab, which says when those settings do not have them. Until a knob
+works in the chosen game the tab shows the next step; the proof is a value the car
+reached by the plugin's key presses, kept for each game. A control that is wired to
+a board and is a knob too is named on both tabs. In Assetto Corsa only Custom
+Shaders Patch reports TC and ABS. The knobs, their scales, the learned key times
+and that proof are in SimHub's `PitrigPlugin.Knobs.json`.
 
 ## The configurator link
 
@@ -274,8 +365,15 @@ of `key=value`.
 | `name` | `<n>:<text>`, the name of logical button n |
 | `does` | `<n>:<text>`, one action of button n; one line each |
 | `turns` | the name of the block the switch turns |
+| `profiles` | the LED profile for everything the `profile` lines leave out, `0` for a board without profiles; follows the wiring |
+| `profile` | `<n>:<game><TAB><car>`, the LED profile of a game or, with a car, of that car in it; one line each |
+| `own` | empty from a configurator that knows own fields, then the JSON of one definition a line, without its name |
+| `find` | words to look for in the names of SimHub's properties |
 
-`hold`, `release`, `inputs` and `wiring` count only from `127.0.0.1`. A port
+`hold`, `release`, `inputs`, `wiring` and the lines that follow the wiring count
+only from `127.0.0.1`, and so does a formula in `own`. While the
+configurator on this machine holds a port, a request from any other machine is
+ignored. A port
 missing from the latest request is free again, and so is every port after three
 seconds of silence. A held port uses the request's wiring in place of the one
 its board stores until it is handed back and read again.
@@ -283,7 +381,14 @@ its board stores until it is handed back and read again.
 The plugin answers with telemetry — at most 1200 bytes of whole `<id>;<value>`
 lines, which the configurator forwards byte for byte — and once a second, or as
 soon as a port is let go, with a status datagram: the line `@PT:STATUS`, then
-`version`, `ack`, `boards` (`<port>@<baud>:<board>` each), `released` and `busy`.
+`version`, `ack`, `boards` (`<port>@<baud>:<board>` each), `released`, `busy`,
+`own=1` for a plugin that knows own fields, `playing`, and
+`game`, `car` and `car_name`, empty while no game runs.
+A request with `own` also gets `@PT:OWN`, a line `<id>=<problem>` for each
+definition: nothing when the field is well, `missing`, `refused`, `engine`, `failed`,
+`slow`, `type:<value>` or `formula:<message>`. While it has `find` it gets `@PT:FOUND`:
+`query`, `total` and up to 60 lines
+`row=<place><TAB><name><TAB><type letter><TAB><value>`. Both may take several datagrams.
 While `inputs` is asked for, each input change sends `@PT:INPUT`, then
 `input=<SimHub input>` or `action=<button>` with `down=1` or `0` (neither for a
 switch action), `actions` and `buttons` as bitmasks, `switch`, and a

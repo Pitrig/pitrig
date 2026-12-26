@@ -6,6 +6,7 @@ import {
   type ConfigurationDocumentId
 } from '../../shared/configuration-schema'
 import type { DeviceSession } from '../../shared/device'
+import { isUnresolvedFonts, lostAssetsText } from '../../shared/save-to-board'
 import { SIMHUB_LINK } from '../../shared/simhub-data'
 import type {
   BoardUpdateError,
@@ -176,7 +177,14 @@ export class BoardUpdateService {
       { json: JSON.stringify(backup.configuration), documents },
       { keepBoardAssets: true }
     )
-    if (!saved.ok) return { documents: [], applied: true, failed: saved.error.message }
+    if (!saved.ok) {
+      const lost = isUnresolvedFonts(saved.error) ? undefined : lostAssetsText(saved.error)
+      return {
+        documents: [],
+        applied: true,
+        failed: [saved.error.message, lost].filter(Boolean).join(' ')
+      }
+    }
     if (saved.value.reconnectFailed) {
       return {
         documents: saved.value.documents,

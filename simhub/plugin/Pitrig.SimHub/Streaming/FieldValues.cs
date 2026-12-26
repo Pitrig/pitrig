@@ -7,6 +7,8 @@ namespace Pitrig.SimHub
     {
         private readonly string[] current = new string[TelemetryCatalog.Fields.Length];
 
+        public OwnReadings Own { get; } = new OwnReadings();
+
         public string Get(int index)
         {
             return Volatile.Read(ref current[index]);

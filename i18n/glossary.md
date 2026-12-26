@@ -14,6 +14,7 @@ introduces it.
 | display panel (the board's physical LCD) | панель дисплея | panel wyświetlacza | 디스플레이 패널 | Display-Panel (das) | panel LCD |
 | display orientation / turn (the display 180°) | орієнтація дисплея / повернути | orientacja wyświetlacza / obrócić | 디스플레이 방향 / 회전 | Display-Ausrichtung / drehen | orientación del panel LCD / girar |
 | layer / group | шар / група | warstwa / grupa | 레이어 / 그룹 | Ebene / Gruppe | capa / grupo |
+| LED profile (which layer groups are shown) | профіль LED | profil LED | LED 프로필 | LED-Profil | perfil de LED |
 | shared layer | спільний шар | warstwa wspólna | 공유 레이어 | gemeinsame Ebene | capa compartida |
 | template | шаблон | szablon | 템플릿 | Vorlage | plantilla |
 | font / font family | шрифт / сімейство шрифтів | czcionka / rodzina czcionek | 글꼴 / 글꼴 패밀리 | Schriftart / Schriftfamilie | fuente / familia de fuentes |
@@ -37,6 +38,14 @@ introduces it.
 | LED strip (hardware) | світлодіодна стрічка | taśma LED | LED 스트립 | LED-Streifen | tira LED |
 | strip (the on-screen row of lamps) | стрічка | rząd lampek | 스트립 | Leuchtenreihe | fila de luces |
 | matrix / effect / gate | матриця / ефект / умова ввімкнення | matryca / efekt / warunek włączenia | 매트릭스 / 효과 / 활성 조건 | Matrix / Effekt / Einschaltbedingung | matriz / efecto / condición de activación |
+| rev bar (lamps that show the revs) | ревбар | pasek obrotów | RPM 바 | Drehzahlleiste | barra de RPM |
+| item / set (of the LED library) | предмет / набір | element / zestaw | 항목 / 세트 | Element / Set | elemento / conjunto |
+| look (of a flag on lamps) | вигляд | wygląd | 스타일 | Stil | aspecto |
+| built-in motion / gauge (types of a lamp layer) | готовий рух / шкала | wbudowany ruch / wskaźnik | 내장 움직임 / 게이지 | eingebaute Bewegung / Füllanzeige | movimiento integrado / indicador |
+| run (of lamps) / step (of a rev bar) | відрізок / крок | odcinek / krok | 구간 / 단계 | Abschnitt / Stufe | tramo / paso |
+| layer rule: watched (field) / switch-off margin / show time | правило шару: відстежує / запас вимкнення / час показу | reguła warstwy: obserwuje / margines wyłączenia / czas pokazywania | 레이어 규칙: 감시 / 꺼짐 여유 / 표시 시간 | Regel der Ebene: beobachtet / Ausschaltabstand / Anzeigedauer | regla de la capa: vigila / margen de apagado / tiempo de visualización |
+| fade (of a layer) / colour order (of a strip) | плавний перехід / порядок кольорів | płynne przejście / kolejność kolorów | 페이드 / 색상 순서 | Ein- und Ausblenden / Farbreihenfolge | fundido / orden de colores |
+| flash / blink / breathe (of lamps) | спалах / блимати / дихати | błysk / migać / pulsować | 번쩍임 / 깜박이다 / 숨 쉬듯 빛나다 | Blitz / blinken / atmen | destello / parpadear / respirar |
 | pin / output | пін / вихід | pin / wyjście | 핀 / 출력 | Pin / Ausgang | pin / salida |
 | shift light | індикатор перемикання передач | shift light | 시프트 라이트 | Shift-Light | shift light |
 | firmware / flash | прошивка / прошити | firmware / wgrać firmware | 펌웨어 / 플래시하다 | Firmware / flashen | firmware / flashear |
@@ -52,6 +61,7 @@ introduces it.
 | upload / download | передати / завантажити | przesłać / pobrać | 업로드 / 다운로드 | übertragen / herunterladen | enviar / descargar |
 | Remove / Delete | Вилучити / Видалити | Usuń | 제거 / 삭제 | Entfernen / Löschen | Quitar / Eliminar |
 | tap / tap zone | дотик / зона дотику | dotknięcie / strefa dotyku | 탭 / 탭 영역 | Tippen / Tippbereich | toque / zona táctil |
+| knob (a turning control on the wheel) | крутилка | pokrętło | 노브 | Drehregler | mando |
 | board button (a key on the board itself) | кнопка на платі | przycisk na płytce | 보드의 버튼 | Taste am Board | botón de la placa |
 | PC | комп’ютер | komputer | PC | PC | PC |
 | invalid | недійсний | nieprawidłowy | 잘못된 | ungültig | no válido |
@@ -65,6 +75,40 @@ introduces it.
 | Updates (the header button) | Оновлення | Aktualizacje | 업데이트 | Updates | Actualizaciones |
 | imported (a font, beside bundled) | імпортований | zaimportowana | 가져옴 | importiert | importada |
 | font weight names (Thin … Black, Italic) | Тонкий … Наджирний, курсив | Cienki … Ciężki, kursywa | Thin … Black, Italic | Thin … Black, Italic | Fina … Ultranegrita, cursiva |
+| tyre / wheel (of the car) | шина / колесо | opona / koło | 타이어 / 바퀴 | Reifen / Rad | neumático / rueda |
+| tyre compound | суміш шин | mieszanka opon | 타이어 컴파운드 | Reifenmischung | compuesto de neumáticos |
+| tyre carcass / tyre surface | каркас шини / поверхня шини | karkas opony / powierzchnia opony | 타이어 카커스 / 타이어 표면 | Reifenkarkasse / Reifenoberfläche | carcasa del neumático / superficie del neumático |
+| tyre temperature inner / middle / outer | внутрішня / середня / зовнішня частина | strona wewnętrzna / środek / strona zewnętrzna | 안쪽 / 가운데 / 바깥쪽 | innen / Mitte / außen | interior / centro / exterior |
+| temperature grade (a value from 0 to 3 against a window) | оцінка температури | ocena temperatury | 온도 등급 | Temperaturstufe | grado de temperatura |
+| temperature window (of tyres, brakes) | робоче вікно | okno robocze | 작동 온도 범위 | Temperaturfenster | ventana de temperatura |
+| wheel lock / wheel spin | блокування / пробуксовування | blokowanie / buksowanie | 잠김 / 헛돎 | Blockieren / Durchdrehen | bloqueo / patinaje |
+| brake pad / brake disc | гальмівна колодка / гальмівний диск | klocek hamulcowy / tarcza hamulcowa | 브레이크 패드 / 브레이크 디스크 | Bremsbelag / Bremsscheibe | pastilla de freno / disco de freno |
+| throttle / brake / clutch (pedal) | газ / гальмо / зчеплення | gaz / hamulec / sprzęgło | 스로틀 / 브레이크 / 클러치 | Gas / Bremse / Kupplung | acelerador / freno / embrague |
+| lap valid / invalid | коло зараховане / незараховане | okrążenie zaliczone / niezaliczone | 유효 랩 / 무효 랩 | Runde gültig / ungültig | vuelta válida / no válida |
+| sector / split | сектор / проміжний час | sektor / międzyczas | 섹터 / 구간 기록 | Sektor / Zwischenzeit | sector / parcial |
+| delta (to a reference lap) | дельта | delta | 델타 | Delta | delta |
+| gap / interval (between cars) | відрив / інтервал | odstęp / odstęp do auta przed | 간격 / 바로 앞 차와의 간격 | Abstand / Intervall | diferencia / intervalo |
+| personal best / session best / all-time best | особистий рекорд / найкращий у сесії / рекорд за весь час | rekord osobisty / najlepszy w sesji / rekord wszech czasów | 개인 최고 / 세션 최고 / 역대 최고 | persönliche Bestzeit / Session-Bestzeit / Allzeit-Bestzeit | mejor marca personal / mejor de la sesión / mejor histórico |
+| lap estimate | оцінка кола | szacowany czas okrążenia | 예상 랩 | Rundenprognose | vuelta estimada |
+| standings / overall / class | турнірна таблиця / загальний залік / клас | klasyfikacja / klasyfikacja generalna / klasa | 순위 / 전체 순위 / 클래스 | Rangliste / Gesamtwertung / Klasse | clasificación / clasificación general / clase |
+| relative table | таблиця найближчих авто | tabela relative | 상대 순위표 | Relativtabelle | tabla de relativos |
+| class rival (ahead, behind) | суперник у класі (попереду, позаду) | rywal w klasie (z przodu, z tyłu) | 클래스 경쟁자(앞, 뒤) | Klassenrivale (vorn, hinten) | rival de clase (delante, detrás) |
+| car (in a race) | авто | samochód | 차량 | Auto | auto |
+| session (practice, qualifying, race, warm-up) | сесія (практика, кваліфікація, гонка, розминка) | sesja (trening, kwalifikacje, wyścig, rozgrzewka) | 세션(연습, 예선, 레이스, 웜업) | Session (Training, Qualifying, Rennen, Warm-up) | sesión (práctica, clasificación, carrera, calentamiento) |
+| stint | стинт | stint | 스틴트 | Stint | tanda |
+| pit lane / pit box / pit stop | піт-лейн / піт-бокс / піт-стоп | aleja serwisowa / stanowisko serwisowe / pit stop | 피트 레인 / 피트 박스 / 피트 스톱 | Boxengasse / Boxenplatz / Boxenstopp | calle de boxes / box / parada en boxes |
+| traction control / driver aids | контроль тяги / допомога водієві | kontrola trakcji / asysty kierowcy | 트랙션 컨트롤 / 주행 보조 | Traktionskontrolle / Fahrhilfen | control de tracción / ayudas al piloto |
+| puncture / penalty | прокол / штраф | przebita opona / kara | 펑크 / 페널티 | Reifenschaden / Strafe | pinchazo / penalización |
+| pit limiter | піт-лімітер | limiter prędkości | 피트 리미터 | Boxenlimiter | limitador de velocidad |
+| fuel (in the car) / fuel margin / reserve laps | пальне / додаткове пальне / додаткові кола | paliwo / zapas paliwa / okrążenia zapasu | 연료 / 연료 여유분 / 여유 랩 | Kraftstoff / Kraftstoffreserve / Reserverunden | combustible / combustible extra / vueltas extra |
+| virtual energy | віртуальна енергія | energia wirtualna | 가상 에너지 | virtuelle Energie | energía virtual |
+| checkered flag / safety car | картатий прапор / машина безпеки | flaga w szachownicę / samochód bezpieczeństwa | 체커기 / 세이프티 카 | Zielflagge / Safety-Car | bandera a cuadros / coche de seguridad |
+| full course yellow / one lap to green | жовтий на всю трасу / коло до зеленого | żółta flaga na całym torze / jedno okrążenie do zielonej | 풀 코스 옐로 / 녹색기까지 한 랩 | Gelb auf der ganzen Strecke / noch eine Runde bis Grün | amarilla en toda la pista / una vuelta para la verde |
+| furled black flag / start lights | згорнутий чорний прапор / стартові вогні | zwinięta czarna flaga / światła startowe | 말아 든 흑색기 / 스타트 라이트 | eingerollte schwarze Flagge / Startampel | bandera negra enrollada / semáforo de salida |
+| car alongside | авто поруч | samochód obok | 옆 차량 | Auto daneben | auto al lado |
+| held (a value kept from the last reading) | утримане значення | wartość podtrzymana | 유지된 값 | gehaltener Wert | valor retenido |
+| empty (a field with no value) | порожнє | puste | 비어 있음 | leer | vacío |
+| front-left / front-right / rear-left / rear-right | переднє ліве / переднє праве / заднє ліве / заднє праве | lewe przednie / prawe przednie / lewe tylne / prawe tylne | 왼쪽 앞 / 오른쪽 앞 / 왼쪽 뒤 / 오른쪽 뒤 | vorne links / vorne rechts / hinten links / hinten rechts | delantera izquierda / delantera derecha / trasera izquierda / trasera derecha |
 
 ## Style
 

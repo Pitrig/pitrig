@@ -41,6 +41,10 @@ CONSTANTS = [
      r"const MAXIMUM_SIGNIFICANT_DIGITS = (\d+)"),
 ]
 TIME_FORMATS = "firmware/utils/transformers/time_transform/include/time_transform.hpp"
+BUG_REPORT = ".github/ISSUE_TEMPLATE/bug_report.yml"
+NO_BOARD = "Not board specific"
+PLUGIN_BOARDS = "simhub/plugin/Pitrig.SimHub/Ui/Status/BoardModel.cs"
+BOARD_NAMES = "configurator/src/shared/board-names.ts"
 LINKS = {"uart": "uart", "native_usb": "native_usb_cdc"}
 INDICATOR_EDITOR = "configurator/src/renderer/src/features/configuration/inspector/widgets/indicator-editor.tsx"
 PREVIEW_THEME = "configurator/src/renderer/src/features/configuration/preview/preview-theme.ts"
@@ -67,6 +71,9 @@ def board_lists(boards: list[Board], problems: list[str]) -> None:
     kconfig = set(re.findall(r"^config (PITRIG_FACTORY_BOARD_\w+)$", read("firmware/utils/pitrig_config/Kconfig"), re.M))
     differs("Kconfig factory boards", sorted(kconfig), sorted(f"PITRIG_FACTORY_BOARD_{id.upper()}" for id in ids), problems)
     notes = dict(re.findall(r'\("([^"]+)", "([^"]+)"\)', read("tools/release_notes.py")))
+    form = one(r"label: Board\n\s+options:\n((?:\s+- .+\n)+)", read(BUG_REPORT), BUG_REPORT)
+    named = re.findall(r"- (.+)", form)
+    differs(f"boards in {BUG_REPORT} against tools/release_notes.py", named, [*notes.values(), NO_BOARD], problems)
     scopes = dict(re.findall(r"^  '([^']+)': '(\w+)'", read("configurator/electron.vite.changelog.ts"), re.M))
     install = {match[0]: match[1:] for match in re.findall(r"^  (\w+): \{\n    chip: '(\w+)',\n    release: '([^']+)',\n    link: '(\w+)'", read("configurator/src/shared/first-install.ts"), re.M)}
     tasks = read(".vscode/tasks.json")
@@ -115,6 +122,20 @@ def board_facts(problems: list[str]) -> None:
         differs(f"default transport of {board}, as the configurator works it out", transport_id, fact["default_transport"], problems)
 
 
+def board_shape(display: tuple[int, int]) -> str:
+    if display == (0, 0):
+        return "Bare"
+    return "Square" if display[0] == display[1] else "Wide"
+
+
+def plugin_boards(problems: list[str]) -> None:
+    drawn = re.findall(r'\{ "(\w+)", new BoardModel\("([^"]+)", BoardShape\.(\w+)\) \}', read(PLUGIN_BOARDS))
+    names = dict(re.findall(r"^  (\w+): '([^']+)'", read(BOARD_NAMES), re.M))
+    differs(f"board names in {PLUGIN_BOARDS} against {BOARD_NAMES}", {id: name for id, name, _ in drawn}, names, problems)
+    differs(f"board shapes in {PLUGIN_BOARDS} against the displays in board_registry.cpp", {id: shape for id, _, shape in drawn},
+            {id: board_shape(fact["display"]) for id, fact in registry().items()}, problems)
+
+
 def constants(problems: list[str]) -> None:
     for name, firmware, firmware_pattern, configurator, configurator_pattern, *extra in CONSTANTS:
         differs(f"{name} in {configurator} against {firmware}",
@@ -147,6 +168,7 @@ def main() -> None:
         boards = matrix()
         board_lists(boards, problems)
         board_facts(problems)
+        plugin_boards(problems)
         constants(problems)
         track_map_codec(problems)
         hand_colours(problems)

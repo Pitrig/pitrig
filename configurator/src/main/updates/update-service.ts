@@ -12,6 +12,7 @@ import {
 import type { DeviceService } from '../device/device-service'
 import type { FirmwareUpdateService } from '../firmware-update/firmware-update-service'
 import { AppUpdateTracker } from './app-update'
+import type { FirmwareOffer } from './firmware-offer'
 import { LATEST_RELEASE_PAGE } from './release-feed'
 import { RELEASED_FIRMWARE_VERSION, fetchReleasedFirmware } from './release-firmware'
 import { describeSimHub, installPlugin, probeSimHub, simHubSupported } from './simhub-plugin'
@@ -40,6 +41,7 @@ export class UpdateService {
   constructor(
     private readonly deviceService: DeviceService,
     private readonly firmware: FirmwareUpdateService,
+    private readonly offer: FirmwareOffer,
     private readonly broadcast: (status: UpdateStatus) => void
   ) {}
 
@@ -48,6 +50,7 @@ export class UpdateService {
     setTimeout(() => void this.check(), FIRST_CHECK_DELAY_MS).unref()
     this.timer = setInterval(() => void this.check(), CHECK_INTERVAL_MS)
     this.timer.unref()
+    this.offer.start()
     powerMonitor.on('resume', () => {
       if (Date.now() - (this.checkedAt ?? 0) >= CHECK_INTERVAL_MS) void this.check()
     })
@@ -56,6 +59,7 @@ export class UpdateService {
   stop(): void {
     clearInterval(this.timer)
     this.timer = undefined
+    this.offer.stop()
   }
 
   status(): UpdateStatus {

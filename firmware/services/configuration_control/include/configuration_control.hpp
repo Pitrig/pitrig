@@ -4,7 +4,9 @@
 #include <atomic>
 #include <cstddef>
 #include <cstdint>
+#include <optional>
 #include <span>
+#include <string_view>
 
 #include "configuration_service.hpp"
 #include "freertos/FreeRTOS.h"
@@ -27,10 +29,12 @@ class ConfigurationControl {
 
   using ApplyHandler = ValidationFailure (*)(ConfigurationDocument document,
                                              std::span<const std::uint8_t> payload, void* context);
+  using OfferHandler = bool (*)(std::string_view version, void* context);
 
   [[nodiscard]] bool initialize(ConfigurationService& service, RebootHandler reboot_handler,
                                 void* reboot_context, ApplyHandler apply_handler,
-                                void* apply_context, std::span<std::uint8_t> io_buffer);
+                                void* apply_context, OfferHandler offer_handler,
+                                void* offer_context, std::span<std::uint8_t> io_buffer);
   void stop();
 
   void mark_composed();
@@ -53,6 +57,11 @@ class ConfigurationControl {
     ready,
   };
 
+  struct HeapWalk {
+    std::size_t free_bytes{};
+    std::size_t largest_block{};
+  };
+
   static constexpr std::size_t kTaskStackSize = 7680;
   static constexpr UBaseType_t kTaskPriority = 4;
   static constexpr EventBits_t kComposedBit = 1U << 0U;
@@ -67,6 +76,7 @@ class ConfigurationControl {
   void answer_while_busy(std::span<const std::uint8_t> line, transport::ITransport& reply);
   void send_info();
   [[nodiscard]] int append_boot_fields(int written, bool safe_mode);
+  [[nodiscard]] std::size_t largest_external_block(std::size_t free_bytes);
   void send_diagnostics();
   void handle_get(std::span<const std::uint8_t> argument);
   void handle_stored(std::span<const std::uint8_t> argument);
@@ -78,6 +88,7 @@ class ConfigurationControl {
   void handle_reboot();
   void handle_panel(std::span<const std::uint8_t> argument);
   void handle_rotation(std::span<const std::uint8_t> argument);
+  void handle_offer(std::span<const std::uint8_t> argument);
   [[nodiscard]] bool await_composition();
   [[nodiscard]] bool take_document(std::span<const std::uint8_t> argument, bool expect_payload,
                                    ConfigurationDocument& document,
@@ -96,6 +107,8 @@ class ConfigurationControl {
   RebootHandler reboot_handler_{};
   ApplyHandler apply_handler_{};
   void* apply_context_{};
+  OfferHandler offer_handler_{};
+  void* offer_context_{};
   void* reboot_context_{};
   TaskHandle_t task_{};
   StaticTask_t task_state_{};
@@ -110,6 +123,7 @@ class ConfigurationControl {
   std::atomic<std::uint16_t> requested_brightness_{kNoBrightness};
   std::atomic<std::size_t> font_memory_{};
   std::atomic<std::size_t> image_memory_{};
+  std::optional<HeapWalk> heap_walk_{};
 };
 
 }

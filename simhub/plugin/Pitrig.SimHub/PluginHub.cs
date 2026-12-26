@@ -9,9 +9,8 @@ using SimHub.Plugins;
 
 namespace Pitrig.SimHub
 {
-    internal sealed class PluginHub
+    internal sealed partial class PluginHub
     {
-        private const double ChangesIntervalMs = 100;
         private const double CostWeight = 0.02;
         private const double SecondMs = 1000;
         private const int ForgetAfterSilentRuns = 3;
@@ -23,7 +22,7 @@ namespace Pitrig.SimHub
         private readonly FieldValues values = new FieldValues();
         private readonly TelemetryState state = new TelemetryState();
         private readonly double[] due = new double[TelemetryCatalog.Fields.Length];
-        private readonly bool[] wanted = new bool[TelemetryCatalog.Fields.Length];
+        private readonly bool[] wanted = new bool[OwnSlots.Total];
         private readonly object settingsGate = new object();
         private readonly ConfiguratorLink link;
         private readonly BoardManager boards;
@@ -43,6 +42,7 @@ namespace Pitrig.SimHub
         private long costNanoseconds;
         private int updates;
         private int updatesPerSecond;
+        private double shiftProgress;
         private double secondStartedAt;
 
         private PluginHub()
@@ -74,6 +74,8 @@ namespace Pitrig.SimHub
 
         public string ShiftSource => state.Shifts.Source;
 
+        public double ShiftProgress => Volatile.Read(ref shiftProgress);
+
         public InputState Inputs => state.Inputs;
 
         public double CostMicroseconds => Interlocked.Read(ref costNanoseconds) / 1000.0;
@@ -104,6 +106,7 @@ namespace Pitrig.SimHub
             }
             if (!running) Interlocked.Exchange(ref stateStale, 1);
             TryOpenLink();
+            boards.TrackForeign(next.ForeignPorts ?? new List<string>(), SaveForeign);
             boards.Start(KnownPorts, Remember, Verdict);
             running = true;
         }
@@ -160,15 +163,18 @@ namespace Pitrig.SimHub
         public void Update(PluginManager pluginManager, GameData data)
         {
             playing = data != null && data.GameRunning;
-            if (!running) return;
             var started = clock.ElapsedTicks;
             var now = clock.Elapsed.TotalMilliseconds;
+            values.Own.Watch(now);
+            if (!running) return;
             if (Interlocked.Exchange(ref settingsDirty, 0) == 1) owner?.SaveSettings();
             if (Interlocked.Exchange(ref stateStale, 0) == 1) state.Reset();
             PluginSettings current;
             lock (settingsGate) current = settings;
             UpdateState(pluginManager, data, current, now);
+            Volatile.Write(ref shiftProgress, state.Shifts.Progress ?? 0);
             usage.ObserveGame(state.GameName, state.Status != null);
+            state.Inputs.Drive(state.GameName, state.Status?.CarId, state.Status?.CarModel, state.Status != null);
             Array.Clear(wanted, 0, wanted.Length);
             boards.CollectWanted(wanted);
             link.CollectWanted(wanted);
@@ -176,10 +182,12 @@ namespace Pitrig.SimHub
             for (var index = 0; index < fields.Length; index += 1)
             {
                 if (!wanted[index] || now < due[index]) continue;
-                due[index] = Math.Max(due[index] + IntervalOf(fields[index].Rate), now);
+                due[index] = Math.Max(due[index] + FieldIntervals.Of(fields[index].Rate), now);
                 values.Set(index, ReadField(fields[index]));
             }
+            values.Own.Update(pluginManager, now, state.Status != null);
             link.Publish(values, state.Inputs);
+            link.AnswerOwn(pluginManager, values.Own);
             boards.Playing = playing;
             boards.WakeAll();
             Measure(started, now);
@@ -224,49 +232,6 @@ namespace Pitrig.SimHub
                    KnownPorts().Any(known => SamePort(known.Name, port));
         }
 
-        private static bool SamePort(string left, string right)
-        {
-            return string.Equals(left, right, StringComparison.OrdinalIgnoreCase);
-        }
-
-        private List<KnownPort> KnownPorts()
-        {
-            lock (settingsGate) return settings.KnownPorts?.ToList() ?? new List<KnownPort>();
-        }
-
-        private void Remember(KnownPort port)
-        {
-            lock (settingsGate)
-            {
-                var known = settings.KnownPorts ?? new List<KnownPort>();
-                var same = known.FirstOrDefault(entry => SamePort(entry.Name, port.Name) && entry.BaudRate == port.BaudRate);
-                if (same != null && same.SilentRuns == 0) return;
-                if (same != null) port = same;
-                port.SilentRuns = 0;
-                settings.KnownPorts = known
-                    .Where(entry => !string.Equals(entry.Name, port.Name, StringComparison.OrdinalIgnoreCase))
-                    .Concat(new[] { port })
-                    .ToList();
-            }
-            Interlocked.Exchange(ref settingsDirty, 1);
-        }
-
-        private void Verdict(string port, bool answered)
-        {
-            lock (settingsGate)
-            {
-                var known = settings.KnownPorts?.FirstOrDefault(entry => SamePort(entry.Name, port));
-                if (known == null || (answered && known.SilentRuns == 0)) return;
-                known.SilentRuns = answered ? 0 : known.SilentRuns + 1;
-                if (known.SilentRuns >= ForgetAfterSilentRuns)
-                {
-                    settings.KnownPorts = settings.KnownPorts.Where(entry => entry != known).ToList();
-                    PluginLog.Info(port + " forgotten after " + ForgetAfterSilentRuns + " starts without a Pitrig answer");
-                }
-            }
-            Interlocked.Exchange(ref settingsDirty, 1);
-        }
-
         private void Measure(long started, double now)
         {
             var elapsed = (clock.ElapsedTicks - started) * 1e9 / Stopwatch.Frequency;
@@ -278,21 +243,6 @@ namespace Pitrig.SimHub
             Volatile.Write(ref updatesPerSecond, updates);
             updates = 0;
             secondStartedAt = now;
-        }
-
-        private static double IntervalOf(FieldRate rate)
-        {
-            switch (rate)
-            {
-                case FieldRate.Fast:
-                    return 1000.0 / TelemetryCatalog.FastHertz;
-                case FieldRate.Normal:
-                    return 1000.0 / TelemetryCatalog.NormalHertz;
-                case FieldRate.Slow:
-                    return 1000.0 / TelemetryCatalog.SlowHertz;
-                default:
-                    return ChangesIntervalMs;
-            }
         }
     }
 }

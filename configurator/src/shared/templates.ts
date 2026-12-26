@@ -1,5 +1,5 @@
 import type { TemplateParts } from './template-parts'
-import type { BoardId, WidgetConfiguration } from './configuration-schema'
+import type { BoardId, OwnField, WidgetConfiguration } from './configuration-schema'
 import { MAXIMUM_CONFIGURATION_TEXT_SIZE } from './configuration-documents'
 import type { DeviceConfiguration } from './device'
 import { LIBRARY_ID_PATTERN, libraryIdFor } from './library-id'
@@ -38,6 +38,7 @@ export interface WidgetTemplateDocument {
   description?: string
   board: BoardId
   widget: WidgetConfiguration
+  own_fields?: OwnField[]
 }
 
 export type TemplateDocument = DashboardTemplateDocument | WidgetTemplateDocument
@@ -82,6 +83,7 @@ export interface WidgetTemplateSummary {
   height: number
   widgetCount: number
   widget: WidgetConfiguration
+  own_fields?: OwnField[]
 }
 
 export type TemplateSummary = DashboardTemplateSummary | WidgetTemplateSummary
@@ -96,7 +98,14 @@ export interface TemplateLibrary {
 
 export type TemplateSaveRequest =
   | { kind: 'dashboard'; name: string; description?: string; json: string; settings?: TemplateParts }
-  | { kind: 'widget'; name: string; description?: string; json: string; board: BoardId }
+  | {
+      kind: 'widget'
+      name: string
+      description?: string
+      json: string
+      board: BoardId
+      own_fields?: OwnField[]
+    }
 
 export interface TemplateIdRequest {
   id: string

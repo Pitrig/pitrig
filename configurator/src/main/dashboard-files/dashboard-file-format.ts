@@ -1,5 +1,9 @@
 import { MAXIMUM_CONFIGURATION_TEXT_SIZE } from '../../shared/configuration-documents'
-import { DASHBOARD_FILE_FORMAT_VERSION } from '../../shared/dashboard-files'
+import type { ApplicationConfiguration } from '../../shared/configuration-schema'
+import {
+  DASHBOARD_FILE_FORMAT_VERSION,
+  MAXIMUM_DASHBOARD_FILE_FONTS
+} from '../../shared/dashboard-files'
 import { FONT_FAMILY_PATTERN } from '../../shared/font-assets'
 import { MAXIMUM_FACE_SIZE } from '../../shared/font-library'
 import {
@@ -11,12 +15,12 @@ import {
   imageAssetBytes,
   type ImageColorFormat
 } from '../../shared/image-assets'
+import { withSplitLists } from '../../shared/split-lists'
 import {
   MAXIMUM_TEMPLATE_DESCRIPTION,
   MAXIMUM_TEMPLATE_NAME,
   TEMPLATE_FORMAT
 } from '../../shared/templates'
-import { faceProblem } from '../font-library/font-library-files'
 import {
   damaged,
   isRecord,
@@ -27,8 +31,7 @@ import {
 } from './dashboard-file-container'
 import { t } from '@shared/ui-text'
 
-const MAXIMUM_FONTS = 16
-const MAXIMUM_DECODED_BYTES = 96 * 1024 * 1024
+export const MAXIMUM_DECODED_BYTES = 96 * 1024 * 1024
 const MAXIMUM_SETTINGS_SIZE = 4 * 1024 * 1024
 
 export interface FileImage {
@@ -69,7 +72,9 @@ export function wrongTemplate(found: DashboardFileTemplate): string {
 }
 
 export async function encodeDashboardFile(content: DashboardFileContent): Promise<Buffer> {
-  const payloads: Uint8Array[] = [Buffer.from(JSON.stringify(content.configuration), 'utf8')]
+  refuseUnreadable(content)
+  const configuration = withSplitLists(content.configuration as ApplicationConfiguration)
+  const payloads: Uint8Array[] = [Buffer.from(JSON.stringify(configuration), 'utf8')]
   const blobOf = (bytes: Uint8Array): number => payloads.push(bytes) - 1
   const images = content.images.map((image) => ({
     id: image.id,
@@ -85,9 +90,7 @@ export async function encodeDashboardFile(content: DashboardFileContent): Promis
       : font
   )
   const settings =
-    content.settings === undefined
-      ? undefined
-      : blobOf(Buffer.from(JSON.stringify(content.settings), 'utf8'))
+    content.settings === undefined ? undefined : blobOf(settingsBytes(content.settings))
   return packContainer(
     {
       format: TEMPLATE_FORMAT,
@@ -103,6 +106,32 @@ export async function encodeDashboardFile(content: DashboardFileContent): Promis
     },
     payloads
   )
+}
+
+function settingsBytes(settings: unknown): Buffer {
+  const bytes = Buffer.from(JSON.stringify(settings), 'utf8')
+  if (bytes.byteLength > MAXIMUM_SETTINGS_SIZE) {
+    throw new Error(t('share.file.tooLarge', { limit: MAXIMUM_SETTINGS_SIZE / (1024 * 1024) }))
+  }
+  return bytes
+}
+
+function refuseUnreadable({ images, fonts }: DashboardFileContent): void {
+  if (images.length > MAXIMUM_IMAGES) {
+    throw new Error(
+      t('save.imageDelivery.tooMany', { count: images.length, maximum: MAXIMUM_IMAGES })
+    )
+  }
+  if (fonts.length > MAXIMUM_DASHBOARD_FILE_FONTS) {
+    throw new Error(
+      t('validation.fonts.configurationReferencesMoreThanMaximum', { mAXIMUM_FONT_FAMILIES: MAXIMUM_DASHBOARD_FILE_FONTS })
+    )
+  }
+  const embedded = fonts.filter((font) => font.source === 'embedded').length
+  const decoded = images.reduce((sum, image) => sum + image.planes.byteLength, embedded * MAXIMUM_FACE_SIZE)
+  if (decoded > MAXIMUM_DECODED_BYTES) {
+    throw new Error(t('share.file.tooLarge', { limit: MAXIMUM_DECODED_BYTES / (1024 * 1024) }))
+  }
 }
 
 export async function readDashboardFileHeader(bytes: Buffer): Promise<DashboardFileHeader> {
@@ -212,7 +241,7 @@ async function decodeFonts(
   budget: { left: number }
 ): Promise<FileFont[]> {
   if (value === undefined) return []
-  if (!Array.isArray(value) || value.length > MAXIMUM_FONTS) throw damaged()
+  if (!Array.isArray(value) || value.length > MAXIMUM_DASHBOARD_FILE_FONTS) throw damaged()
   const seen = new Set<string>()
   const fonts: FileFont[] = []
   for (const entry of value) {
@@ -237,7 +266,6 @@ async function decodeFonts(
       if (!name) throw damaged()
       spend(budget, MAXIMUM_FACE_SIZE)
       const bytes = new Uint8Array(await container.blob(entry.blob, MAXIMUM_FACE_SIZE))
-      if (faceProblem(bytes)) throw damaged()
       fonts.push({ id: entry.id, source: 'embedded', name, bytes })
     }
   }

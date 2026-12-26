@@ -11,8 +11,7 @@ namespace Pitrig.SimHub
         private const int NameLength = 16;
         private const double TrendPeriodSeconds = 0.32;
         private const double TrendDeadBand = 0.5;
-        private const string RaceSession = "race";
-        private const char Separator = '|';
+        private const int NameColumn = 2;
 
         private string aheadRow;
         private string behindRow;
@@ -56,7 +55,7 @@ namespace Pitrig.SimHub
                 lastShare = null;
                 return;
             }
-            var racing = state.Status.SessionTypeName?.IndexOf(RaceSession, StringComparison.OrdinalIgnoreCase) >= 0;
+            var racing = SessionComputations.Racing(state);
             var ahead = RacePlaces.Neighbour(classmates, player, -1);
             var behind = RacePlaces.Neighbour(classmates, player, 1);
             var sessionBest = opponents.Select(car => Computed.Seconds(car.BestLapTime)).Where(time => time > 0).Min();
@@ -111,7 +110,7 @@ namespace Pitrig.SimHub
                     ? index.ToString(CultureInfo.InvariantCulture)
                     : null
             };
-            return string.Join(Separator.ToString(), columns.Select(cell => cell?.Replace(Separator, '/') ?? string.Empty));
+            return PackedRow.Join(columns, NameColumn);
         }
 
         private static string Gap(double? seconds, bool isAhead)

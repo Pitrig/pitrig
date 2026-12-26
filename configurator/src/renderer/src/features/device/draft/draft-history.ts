@@ -1,12 +1,15 @@
 import { documentsDiffering } from '@shared/configuration-documents'
 import type { DeviceConfiguration } from '@shared/device'
+import { sameValue } from '@shared/template-settings'
 import {
   baseOf,
   focusKey,
   settingsSnapshot,
   settingsUnsaved,
   useTemplateSettingsStore,
-  type SettingsSnapshot
+  type FocusHistory,
+  type SettingsSnapshot,
+  type WholeTemplate
 } from '@/features/configuration/editor/template-settings'
 
 const MAXIMUM_HISTORY_ENTRIES = 100
@@ -18,6 +21,7 @@ interface DraftState {
   activeConfiguration?: DeviceConfiguration
   hasLocalDraft: boolean
   draftFileName?: string
+  modulesOrigin: symbol
   past: DeviceConfiguration[]
   future: DeviceConfiguration[]
   editDepth: number
@@ -26,6 +30,7 @@ interface DraftState {
 
 interface DraftContext {
   fileName?: string
+  modulesOrigin: symbol
   savedDraft?: DeviceConfiguration
   savedBoard?: DeviceConfiguration
   settings: SettingsSnapshot
@@ -38,6 +43,27 @@ type SavedState = Pick<
   'hasLocalDraft' | 'draft' | 'savedDraft' | 'savedBoard' | 'activeConfiguration'
 >
 
+export function withPast(
+  past: readonly DeviceConfiguration[],
+  draft: DeviceConfiguration
+): DeviceConfiguration[] {
+  return [...past, draft].slice(-MAXIMUM_HISTORY_ENTRIES)
+}
+
+export function stepsStillValid(
+  { past, future, left }: FocusHistory,
+  now: WholeTemplate
+): FocusHistory {
+  if (sameValue(left, now)) return { past, future }
+  const fields = now.base?.own_fields
+  const differs = (step: DeviceConfiguration): boolean => !sameValue(step.own_fields, fields)
+  const next = future.findIndex(differs)
+  return {
+    past: past.slice(past.map(differs).lastIndexOf(true) + 1),
+    future: next < 0 ? future : future.slice(0, next)
+  }
+}
+
 export function isUnsaved(state: SavedState): boolean {
   const document = baseOf(state.draft)
   if (!state.hasLocalDraft || document === undefined) return false
@@ -47,6 +73,18 @@ export function isUnsaved(state: SavedState): boolean {
 function boardLostDraft({ savedBoard, activeConfiguration }: SavedState): boolean {
   if (!savedBoard || savedBoard.board !== activeConfiguration?.board) return false
   return documentsDiffering(savedBoard, activeConfiguration).length > 0
+}
+
+export function newModulesOrigin(): symbol {
+  return Symbol('modules')
+}
+
+function originAfter(
+  { draft, modulesOrigin }: Pick<DraftState, 'draft' | 'modulesOrigin'>,
+  next: DeviceConfiguration
+): symbol {
+  const isKept = draft !== undefined && !documentsDiffering(next, draft).includes('modules')
+  return isKept ? modulesOrigin : newModulesOrigin()
 }
 
 export function adoptedDraft(
@@ -59,6 +97,7 @@ export function adoptedDraft(
     savedDraft: draft,
     savedBoard,
     draftFileName: undefined,
+    modulesOrigin: originAfter(current, draft),
     hasLocalDraft: true,
     past: current.past,
     future: [],
@@ -70,6 +109,7 @@ export function adoptedDraft(
 function contextOf(state: DraftState): DraftContext {
   return {
     fileName: state.draftFileName,
+    modulesOrigin: state.modulesOrigin,
     savedDraft: state.savedDraft,
     savedBoard: state.savedBoard,
     settings: settingsSnapshot()
@@ -79,7 +119,9 @@ function contextOf(state: DraftState): DraftContext {
 function underChoice(current: DraftState): DraftState {
   const draft = baseOf(current.draft)
   if (draft === current.draft) return current
-  const { past } = useTemplateSettingsStore.getState().histories[focusKey(undefined)] ?? { past: [] }
+  const { histories, options } = useTemplateSettingsStore.getState()
+  const kept = histories[focusKey(undefined)]
+  const past = kept && draft ? stepsStillValid(kept, { base: draft, options }).past : []
   return { ...current, draft, past, future: [] }
 }
 
@@ -95,6 +137,7 @@ export function replaceDraft(
     savedDraft: next.savedDraft,
     savedBoard: next.savedBoard,
     draftFileName: next.draftFileName,
+    modulesOrigin: originAfter(current, next.draft),
     hasLocalDraft: true
   }
   if (current.draft === undefined) {
@@ -107,7 +150,7 @@ export function replaceDraft(
   return {
     change: {
       ...base,
-      past: [...current.past, current.draft].slice(-MAXIMUM_HISTORY_ENTRIES),
+      past: withPast(current.past, current.draft),
       future: [],
       editRecorded: false
     },
@@ -124,8 +167,9 @@ export function withoutDraft(shown: DraftState): Partial<DraftState> | undefined
     savedDraft: undefined,
     savedBoard: undefined,
     draftFileName: undefined,
+    modulesOrigin: newModulesOrigin(),
     hasLocalDraft: false,
-    past: [...current.past, current.draft].slice(-MAXIMUM_HISTORY_ENTRIES),
+    past: withPast(current.past, current.draft),
     future: [],
     editRecorded: false
   }
@@ -154,6 +198,7 @@ export function stepHistory(
       ...(restored
         ? {
             draftFileName: restored.fileName,
+            modulesOrigin: restored.modulesOrigin,
             savedDraft: restored.savedDraft,
             savedBoard: restored.savedBoard
           }

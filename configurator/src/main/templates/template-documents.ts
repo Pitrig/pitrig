@@ -1,8 +1,9 @@
 import { allWidgetsOf, descendantsOf, screensOf } from '../../shared/configuration-access'
 import { PITRIG_BOARD_IDS, type PitrigBoardId } from '../../shared/device'
 import {
+  carriedWidget,
   parseDeviceConfigurationValue,
-  parseWidgetFragment
+  widgetCarrier
 } from '../device/protocol/configuration-json'
 import {
   MAXIMUM_TEMPLATE_DESCRIPTION,
@@ -111,13 +112,15 @@ export function parseWidgetTemplateDocument(value: unknown): WidgetTemplateDocum
   if (typeof record.widget !== 'object' || record.widget === null) {
     throw new Error(t('templates.templateDocuments.theTemplateCarriesNoWidget'))
   }
+  const carrier = widgetCarrier(record.widget, board as PitrigBoardId, record.own_fields)
   return {
     format: WIDGET_TEMPLATE_FORMAT,
     format_version: record.format_version as number,
     name: (record.name as string).trim(),
     ...(record.description ? { description: record.description as string } : {}),
-    board: board as PitrigBoardId,
-    widget: parseWidgetFragment(record.widget, board as PitrigBoardId)
+    board: carrier.board,
+    widget: carriedWidget(carrier),
+    ...(carrier.own_fields ? { own_fields: carrier.own_fields } : {})
   }
 }
 
@@ -136,7 +139,8 @@ function widgetSummary(id: string, document: TemplateDocument): WidgetTemplateSu
     width: placement?.width ?? 0,
     height: placement?.height ?? 0,
     widgetCount: descendantsOf(document.widget).length,
-    widget: document.widget
+    widget: document.widget,
+    ...(document.own_fields ? { own_fields: document.own_fields } : {})
   }
 }
 

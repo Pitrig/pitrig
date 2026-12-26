@@ -8,7 +8,7 @@ import {
 } from '../../shared/font-library'
 import { IMAGE_ID_PATTERN } from '../../shared/image-assets'
 import type { FontCatalogService } from '../font-library/font-catalog-service'
-import { displayName } from '../font-library/font-library-files'
+import { displayName, faceProblem } from '../font-library/font-library-files'
 import type { FontLibraryService } from '../font-library/font-library-service'
 import { imageStride, planesDigest, type ConvertedImage } from '../image-assets/image-package'
 import type { ImageLibraryService } from '../image-library/image-library-service'
@@ -130,6 +130,8 @@ async function adoptEmbedded(
   pick: (id: string) => string | undefined,
   libraries: AssetLibraries
 ): Promise<Adopted> {
+  const problem = faceProblem(font.bytes)
+  if (problem) return { failure: problem }
   const wanted = digest(font.bytes)
   for (const candidate of local.keys()) {
     if (!derivedFrom(candidate, id)) continue

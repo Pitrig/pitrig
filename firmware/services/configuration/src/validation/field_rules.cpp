@@ -79,6 +79,13 @@ constexpr std::uint8_t kMaximumDerivedColumn = 15;
   return value_binding_view(binding).empty() || table.resolve(value_binding_view(binding)).valid();
 }
 
+[[nodiscard]] bool all_resolve(const FieldTable& table,
+                               const std::span<const LedCondition> conditions) {
+  return std::all_of(conditions.begin(), conditions.end(), [&table](const LedCondition& rule) {
+    return resolves(table, rule.binding);
+  });
+}
+
 [[nodiscard]] bool coded(const FieldTable& table,
                          const std::array<char, kValueBindingCapacity>& field) {
   const telemetry::Handle handle = table.resolve(value_binding_view(field));
@@ -232,6 +239,12 @@ bool validate_fields(const ApplicationConfiguration& configuration, ValidationFa
 bool validate_module_bindings(const ApplicationConfiguration& configuration,
                               ValidationFailure& failure) {
   const FieldTable table(module_fields(configuration));
+  for (std::size_t index = 0; index < configuration.led_group_count; ++index) {
+    const LedGroup& group = configuration.led_groups[index];
+    if (!all_resolve(table, std::span(group.conditions).first(group.condition_count))) {
+      return reject(failure, ValidationError::invalid_module, "led_groups.conditions");
+    }
+  }
   for (std::size_t device = 0; device < configuration.device_count; ++device) {
     const HardwareDeviceConfiguration& hardware = configuration.hardware[device];
     for (std::size_t index = 0; index < hardware.effect_count; ++index) {
@@ -242,6 +255,9 @@ bool validate_module_bindings(const ApplicationConfiguration& configuration,
       if (!resolves(table, effect.condition_source.binding)) {
         return reject(failure, ValidationError::invalid_module,
                       "hardware.effects.condition_source");
+      }
+      if (!all_resolve(table, std::span(effect.conditions).first(effect.condition_count))) {
+        return reject(failure, ValidationError::invalid_module, "hardware.effects.conditions");
       }
     }
   }

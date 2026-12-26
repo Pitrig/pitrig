@@ -13,6 +13,8 @@ namespace Pitrig.SimHub
         private const double OffsetFrom = 0.1;
         private const double OffsetTo = 0.9;
         private const int PaceLaps = 2;
+        private const double Crossing = 0.0001;
+        private const double SlowPace = 1.05;
 
         private readonly JumpFilter leaderLap = new JumpFilter();
         private readonly JumpFilter playerLap = new JumpFilter();
@@ -34,6 +36,8 @@ namespace Pitrig.SimHub
         private double? changeFinish;
         private double? clockFinish;
         private double? ahead;
+        private (double Finish, double LeaderPace, double? OwnPace) basis;
+        private double projected;
         private bool active;
         private double finishedAt = double.PositiveInfinity;
 
@@ -84,10 +88,10 @@ namespace Pitrig.SimHub
             {
                 offset = Math.Round(own.Value - progress.Progress);
             }
-            var started = race && timed == true && !progress.BeforeStart;
-            WatchLine(lap, clock, started, now);
+            var started = race && !progress.BeforeStart;
+            WatchLine(lap, clock, started && timed == true, now);
             if (progress.Counted) ahead = null;
-            Target = started && HolderIsCar ? Estimate(lap, progress, clock) : null;
+            Target = started && HolderIsCar ? Estimate(state, lap, timed) : null;
             if (Target == null) active = false;
         }
 
@@ -170,21 +174,55 @@ namespace Pitrig.SimHub
             }
         }
 
-        private double? Estimate(double? lap, LapProgress progress, SessionClock clock)
+        private double? Estimate(TelemetryState state, double? lap, bool? timed)
         {
+            var progress = state.Progress;
             var lapPace = Pace;
             if (lap == null || offset == null || !(lapPace > 0) || Math.Floor(lap.Value - offset.Value) < PaceLaps) return null;
+            var finish = timed == true
+                ? ClockFinish(lap.Value, lapPace.Value, state.Clock)
+                : timed == false ? LapFinish(state) : null;
+            if (finish == null) return null;
+            var current = (finish.Value, lapPace.Value, OwnPace(state));
+            var fresh = !active || ahead == null;
+            var done = progress.Counted && progress.Position > WrapFrom ? progress.Count : progress.Progress;
+            if (fresh) ahead = Math.Floor(lap.Value - offset.Value - done);
+            if (fresh || !current.Equals(basis)) projected = Project(done, finish.Value - lap.Value, current);
+            basis = current;
+            active = true;
+            var lapsAhead = timed == true ? ahead.Value : Math.Max(ahead.Value, 0);
+            var byLaps = finish.Value - offset.Value - lapsAhead;
+            return Math.Max(Math.Min(byLaps, projected), progress.Count + 1);
+        }
+
+        private double? ClockFinish(double lap, double lapPace, SessionClock clock)
+        {
             if (clock.Left > 0) clockFinish = null;
-            else if (clockFinish == null) clockFinish = Math.Floor(lap.Value) + 1;
+            else if (clockFinish == null) clockFinish = Math.Floor(lap) + 1;
             if (lineCount == null && changeFinish == null && clock.Left > 0)
             {
-                changeFinish = Math.Ceiling(lap.Value + clock.Left / lapPace.Value);
+                changeFinish = Math.Ceiling(lap + clock.Left / lapPace);
             }
-            var finish = clockFinish ?? (lineCount + Math.Ceiling(lineLeft / lapPace.Value) ?? changeFinish);
-            if (finish == null) return null;
-            if (!active || ahead == null) ahead = Math.Floor(lap.Value - offset.Value - progress.Progress);
-            active = true;
-            return Math.Max(finish.Value - offset.Value - ahead.Value, progress.Count + 1);
+            return clockFinish ?? (lineCount + Math.Ceiling(lineLeft / lapPace) ?? changeFinish);
+        }
+
+        private double? LapFinish(TelemetryState state)
+        {
+            var total = SessionComputations.TotalLaps(state.Status);
+            return total > 0 ? total + offset : null;
+        }
+
+        private static double Project(double done, double leaderLeft, (double Finish, double LeaderPace, double? OwnPace) paces)
+        {
+            if (!(paces.OwnPace > 0)) return double.PositiveInfinity;
+            return Math.Ceiling(done + leaderLeft * paces.LeaderPace / paces.OwnPace.Value - Crossing);
+        }
+
+        private static double? OwnPace(TelemetryState state)
+        {
+            var allTime = Computed.Seconds(state.Status.AllTimeBest);
+            var own = state.Progress.Count <= RaceTarget.SlowStartLaps ? null : TimingComputations.LapSeconds(state);
+            return own == null || own > allTime * SlowPace ? allTime : own;
         }
 
         private static double? Fraction(double? raw)

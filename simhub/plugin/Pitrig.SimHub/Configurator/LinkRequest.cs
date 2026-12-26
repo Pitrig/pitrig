@@ -37,18 +37,24 @@ namespace Pitrig.SimHub
 
         public InputMapping Wiring { get; private set; }
 
-        public static LinkRequest Parse(byte[] buffer, int offset, int count)
+        public OwnFieldSet Own { get; private set; }
+
+        public string Find { get; private set; }
+
+        public static LinkRequest Parse(byte[] buffer, int offset, int count, bool formulasAllowed)
         {
             var request = new LinkRequest();
             var wired = false;
             var described = false;
             string turns = null;
             string fields = null;
+            ProfileChoices profiles = null;
             var catalog = FieldBoards.V1;
             var buttons = new List<KeyValuePair<int, string>>();
             var positions = new List<KeyValuePair<int, string>>();
             var names = new List<KeyValuePair<int, string>>();
             var does = new List<KeyValuePair<int, string>>();
+            List<string> own = null;
             foreach (var raw in Encoding.UTF8.GetString(buffer, offset, count).Split('\n'))
             {
                 var separator = raw.IndexOf('=');
@@ -98,15 +104,42 @@ namespace Pitrig.SimHub
                     case "turns":
                         turns = value;
                         break;
+                    case "profiles":
+                        if (int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var fallback))
+                            profiles = new ProfileChoices(fallback);
+                        break;
+                    case "profile":
+                        Choose(value, profiles);
+                        break;
+                    case "own":
+                        own = own ?? new List<string>();
+                        if (value.Length > 0) own.Add(value);
+                        break;
+                    case "find":
+                        request.Find = value;
+                        break;
                     case "release":
                         var release = Release(value);
                         if (release != null) request.Releases.Add(release);
                         break;
                 }
             }
-            if (wired) request.Wiring = InputMapping.Of(buttons, positions, described ? names : null, described ? does : null, turns);
-            if (fields != null) request.Fields = CatalogIndex.OfWireIds(fields, catalog);
+            if (own != null) request.Own = OwnFieldSet.Read(own, formulasAllowed);
+            if (wired) request.Wiring = InputMapping.Of(buttons, positions, described ? names : null, described ? does : null, turns,
+                profiles, request.Own);
+            if (fields != null) request.Fields = CatalogIndex.OfWireIds(fields, catalog, request.Own);
             return request;
+        }
+
+        private static void Choose(string value, ProfileChoices profiles)
+        {
+            var row = new List<KeyValuePair<int, string>>();
+            Numbered(value, row);
+            foreach (var pair in row)
+            {
+                var names = pair.Value.Split(ProfileChoices.Separator);
+                profiles?.Add(names[0], names.Length > 1 ? names[1] : string.Empty, pair.Key);
+            }
         }
 
         private static void Numbered(string value, List<KeyValuePair<int, string>> entries)

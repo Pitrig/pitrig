@@ -7,7 +7,7 @@ transaction of [ADR 0016](0016-runtime-configuration-ownership.md) and the
 control command set of [ADR 0006](0006-simhub-custom-serial-line-protocol.md).
 Amended by [ADR 0030](0030-addressable-led-peripherals.md): the `hardware`
 section this ADR reserved now carries addressable LED outputs, its payload bound
-rose from 1 KB to 32 KB so a matrix's artwork travels inside the document, and
+rose from 1 KB to 64 KB so a matrix's artwork travels inside the document, and
 applying the `modules` document restarts `rgb_leds`, and the controls when their
 plan changed, without rebuilding the dashboard.
 
@@ -52,7 +52,7 @@ generator emits them for both readers:
 | Document | Carries | Maximum payload | Restart to take effect |
 | --- | --- | --- | --- |
 | `dashboard` | `board`, `dashboard` | 196608 bytes | no |
-| `modules` | `board`, `hardware`, `inputs`, `fields`, `labels` | 32768 bytes | no |
+| `modules` | `board`, `hardware`, `more_hardware`, `led_groups`, `led_profiles`, `inputs`, `own_fields`, `fields`, `labels` | 65536 bytes | no |
 | `protocol` | `board`, `telemetry_transport` | 1024 bytes | yes |
 
 The block must partition every serialized root section: a section in two
@@ -131,6 +131,6 @@ nothing an author would recognise.
   activates from a `lap_timer` modifier inside a dashboard widget's source, and
   that binding stays inside one document.
 - The `pitrig_cfg` partition is unchanged by this decision. The three records
-  come to 225 KiB of payload at their bounds, and replacing the dashboard record
-  at its bound, while NVS still holds the old one, needs 417 KiB of the 512 KiB
+  come to 257 KiB of payload at their bounds, and replacing the dashboard record
+  at its bound, while NVS still holds the old one, needs 449 KiB of the 512 KiB
   it holds since ADR 0022, before NVS's own page overhead.

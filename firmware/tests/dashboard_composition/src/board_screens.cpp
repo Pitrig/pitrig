@@ -1,3 +1,5 @@
+#include <algorithm>
+#include <cstddef>
 #include <cstdint>
 #include <cstdlib>
 #include <sstream>
@@ -14,6 +16,8 @@ namespace composition = dashboard_composition;
 
 constexpr int kDrawRows = 40;
 constexpr int kScreenCommandFrames = 3;
+constexpr std::size_t kDrawBufferAlignment =
+    std::max<std::size_t>(LV_DRAW_BUF_ALIGN, alignof(std::max_align_t));
 
 void flush(lv_display_t* const display, const lv_area_t*, std::uint8_t*) {
   lv_display_flush_ready(display);
@@ -61,6 +65,15 @@ Board::ScreenChange Board::screen_change() const {
   return loading ? ScreenChange::waiting : ScreenChange::none;
 }
 
+std::uint32_t Board::widgets_on_screen() const {
+  if (display_ == nullptr || !lvgl_port_lock(0)) {
+    return 0;
+  }
+  const std::uint32_t count = lv_obj_get_child_count(lv_display_get_screen_active(display_));
+  lvgl_port_unlock();
+  return count;
+}
+
 void Board::create_display() {
   if (display_ != nullptr) {
     return;
@@ -68,10 +81,13 @@ void Board::create_display() {
   display_ = lv_display_create(profile_.display.width, profile_.display.height);
   const std::uint32_t stride = lv_draw_buf_width_to_stride(
       static_cast<std::uint32_t>(profile_.display.width), lv_display_get_color_format(display_));
-  draw_buffer_.size = (stride * kDrawRows + LV_DRAW_BUF_ALIGN - 1) / LV_DRAW_BUF_ALIGN *
-                      LV_DRAW_BUF_ALIGN;
+  draw_buffer_.size = (stride * kDrawRows + kDrawBufferAlignment - 1) / kDrawBufferAlignment *
+                      kDrawBufferAlignment;
   draw_buffer_.bytes =
-      static_cast<std::uint8_t*>(std::aligned_alloc(LV_DRAW_BUF_ALIGN, draw_buffer_.size));
+      static_cast<std::uint8_t*>(std::aligned_alloc(kDrawBufferAlignment, draw_buffer_.size));
+  if (draw_buffer_.bytes == nullptr) {
+    std::abort();
+  }
   lv_display_set_buffers(display_, draw_buffer_.bytes, nullptr,
                          static_cast<std::uint32_t>(draw_buffer_.size),
                          LV_DISPLAY_RENDER_MODE_PARTIAL);

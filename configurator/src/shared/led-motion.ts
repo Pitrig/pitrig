@@ -1,45 +1,11 @@
 import type { LedEffect, RgbColor } from './configuration-schema'
+import { deviceFloat } from './contract-number'
+import { dim } from './led-blend'
 import { place, surfaceSize, type Surface } from './led-surface'
-import { parseColor } from './color-alpha'
 import { wheel } from './led-rainbow'
 
 const STROBE_DUTY = 0.125
 const SPARKLE_STRIDE = 131
-
-function channelsOf(color: RgbColor): number[] {
-  const parsed = parseColor(color) ?? { r: 0, g: 0, b: 0, a: 255 }
-  const lit = (level: number): number =>
-    parsed.a === 255 ? level : Math.trunc((level * parsed.a + 127) / 255)
-  return [lit(parsed.r), lit(parsed.g), lit(parsed.b)]
-}
-
-function colorOf(channels: readonly number[]): RgbColor {
-  const hex = (value: number): string =>
-    Math.max(0, Math.min(255, value)).toString(16).padStart(2, '0')
-  return `#${channels.map(hex).join('')}`
-}
-
-function shade(color: RgbColor, map: (channel: number) => number): RgbColor {
-  return colorOf(channelsOf(color).map(map))
-}
-
-export function mixed(from: RgbColor, to: RgbColor, level: number): RgbColor {
-  const end = channelsOf(to)
-  return colorOf(
-    channelsOf(from).map((channel, index) =>
-      Math.trunc((channel * (255 - level) + (end[index] ?? 0) * level + 127) / 255)
-    )
-  )
-}
-
-export function dim(color: RgbColor, level: number): RgbColor {
-  const clamped = Math.max(0, Math.min(1, level))
-  return shade(color, (channel) => Math.trunc(channel * clamped))
-}
-
-export function scaled(color: RgbColor, brightness: number): RgbColor {
-  return shade(color, (channel) => Math.trunc((channel * brightness + 127) / 255))
-}
 
 function scatter(value: number): number {
   let x = value >>> 0
@@ -51,10 +17,14 @@ function scatter(value: number): number {
   return x >>> 0
 }
 
+function sweepOf(phase: number): number {
+  return deviceFloat(1 - Math.abs(deviceFloat(2 * phase - 1)))
+}
+
 function paintClassic(surface: Surface, effect: LedEffect, color: RgbColor, phase: number): void {
   const lamps = surfaceSize(surface)
-  const head = phase * lamps
-  const sweep = 1 - Math.abs(2 * phase - 1)
+  const head = deviceFloat(phase * lamps)
+  const sweep = sweepOf(phase)
   const breath = 0.5 - 0.5 * Math.cos(phase * 2 * Math.PI)
   for (let index = 0; index < lamps; ++index) {
     switch (effect.animation ?? 'rainbow') {
@@ -91,14 +61,14 @@ export function paintAnimation(
   const span = Math.max(effect.span ?? 3, 1)
   switch (effect.animation ?? 'rainbow') {
     case 'comet': {
-      const head = Math.floor(phase * lamps) % lamps
+      const head = Math.floor(deviceFloat(phase * lamps)) % lamps
       for (let back = 0; back <= span && back < lamps; ++back) {
         place(surface, (head + lamps - back) % lamps, dim(color, 1 - back / (span + 1)))
       }
       break
     }
     case 'theater':
-      for (let index = Math.floor(phase * span) % span; index < lamps; index += span) {
+      for (let index = Math.floor(deviceFloat(phase * span)) % span; index < lamps; index += span) {
         place(surface, index, color)
       }
       break
@@ -115,8 +85,7 @@ export function paintAnimation(
       break
     case 'bounce': {
       const block = Math.min(span, lamps)
-      const sweep = 1 - Math.abs(2 * phase - 1)
-      const start = Math.round(sweep * (lamps - block))
+      const start = Math.round(deviceFloat(sweepOf(phase) * (lamps - block)))
       for (let index = start; index < start + block; ++index) place(surface, index, color)
       break
     }

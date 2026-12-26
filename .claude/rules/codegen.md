@@ -46,7 +46,7 @@ banner.
 - `telemetry_catalog` — `telemetry/telemetry_catalog.json` and
   `telemetry/simhub_generic_mappings.json` →
   `firmware/services/telemetry/include/telemetry_system_fields_generated.hpp`
-  (the ten fields the firmware reads itself; it knows no other name, ADR 0051),
+  (the eleven fields the firmware reads itself; it knows no other name, ADR 0051),
   `configurator/src/shared/telemetry-catalog.ts`,
   `configurator/src/shared/simhub-data.ts`, `docs/telemetry-catalog.md`,
   `simhub/plugin/Pitrig.SimHub/Generated/TelemetryCatalog.g.cs`. Regenerate all
@@ -83,10 +83,11 @@ banner.
   it is the primary source and otherwise only where Pitrig has no value (ADR
   0052); `{code}` in a wheel family is `wheel_codes` (FL, FR, RL, RR). A system
   field a feature needs without a binding names it with `implied_by`
-  (`lap_timer`, `controls`, `track_map`): the configurator's field table and
-  live interest and the plugin's subscription for boards on names take their
-  lists from it, the plugin's by released name.
-- `led_font` — `fonts/led_bitmap_font.json` (four faces as rows of `#` and
+  (`lap_timer`, `controls`, `track_map`, `led_profiles`): the configurator's
+  field table and live interest and the plugin's subscription for boards on
+  names take their lists from it, the plugin's by released name, so a feature
+  whose fields never had one gets no plugin list.
+- `led_font` — `fonts/led_bitmap_font.json` (six faces as rows of `#` and
   space) → `firmware/components/led/include/led_font_generated.hpp` and
   `configurator/src/shared/led-font.ts`; both sides need the same glyphs.
 - `font_catalog` — `fonts/google_fonts_snapshot.json` and
@@ -109,7 +110,11 @@ banner.
   object of CLDR categories selected by `Intl.PluralRules`, exactly the ones
   `PLURAL_CATEGORIES` in `catalog.py` lists for its locale; placeholders are
   `{name}`, and `$note` is data for the translator (a plain message carries it
-  as `{"$text", "$note"}`). A locale lacking a key of `en.json` fails the run. Keys under `simhub.` skip those tables and become the
+  as `{"$text", "$note"}`). A locale lacking a key of `en.json` fails the run.
+  The other locales also hold a `telemetry_catalog` section, whose English is
+  `telemetry/telemetry_catalog.json`; it reaches only the locale catalogs, and a
+  missing, outdated or left-over text there fails `tools/check_translations.py`,
+  not the run. Keys under `simhub.` skip those tables and become the
   plugin's `simhub/plugin/Pitrig.SimHub/Generated/UiStrings.g.cs`; keys under `report.` (the problem
   report form, ADR 0053) go to both; neither may be plural (ADR 0031).
 - `control_protocol` — `configuration/control_protocol.json` (the `@PR:` and

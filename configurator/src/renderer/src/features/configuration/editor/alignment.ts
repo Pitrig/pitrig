@@ -1,8 +1,7 @@
 import { type DeviceConfiguration } from '@shared/device'
-import type { WidgetConfiguration, WidgetPlacement } from '@shared/configuration-schema'
-import { ancestorsOf, findWidget } from './document'
+import type { WidgetPlacement } from '@shared/configuration-schema'
 import { mutateDraftConfiguration } from '@/features/device/draft/mutate-draft'
-import { absolutePlacement, parentOffset, writePlacement } from './document-geometry'
+import { absolutePlacement, writePlacements } from './document-geometry'
 import { useDashboardEditorStore } from './store'
 
 export type AlignmentEdge = 'left' | 'center' | 'right' | 'top' | 'middle' | 'bottom'
@@ -17,7 +16,7 @@ export function alignWidgets(ids: readonly string[], edge: AlignmentEdge): void 
     const right = Math.max(...placed.map(({ placement }) => placement.x + placement.width))
     const top = Math.min(...placed.map(({ placement }) => placement.y))
     const bottom = Math.max(...placed.map(({ placement }) => placement.y + placement.height))
-    applyPlacements(configuration, placed.map((entry) => {
+    writePlacements(configuration, placed.map((entry) => {
       const { placement } = entry
       const next = { ...placement }
       if (edge === 'left') next.x = left
@@ -65,16 +64,14 @@ export function distributeWidgets(ids: readonly string[], axis: DistributionAxis
       return { ...entry, next }
     })
     if (leavesSpan) return false
-    applyPlacements(configuration, targets)
+    writePlacements(configuration, targets)
     return true
   })
 }
 
 interface Placed {
-  widget: WidgetConfiguration
   id: string
   placement: Required<WidgetPlacement>
-  depth: number
 }
 
 function selectedPlacements(
@@ -85,25 +82,10 @@ function selectedPlacements(
   const placed: Placed[] = []
   for (const id of ids) {
     if (locked[id]) continue
-    const location = findWidget(configuration, id)
     const placement = absolutePlacement(configuration, id)
-    if (location && placement) {
-      placed.push({
-        widget: location.widget,
-        id,
-        placement,
-        depth: ancestorsOf(configuration, location).length
-      })
+    if (placement) {
+      placed.push({ id, placement })
     }
   }
   return placed
-}
-
-function applyPlacements(
-  configuration: DeviceConfiguration,
-  targets: (Placed & { next: Required<WidgetPlacement> })[]
-): void {
-  for (const { widget, id, next } of [...targets].sort((one, two) => one.depth - two.depth)) {
-    writePlacement(widget, next, parentOffset(configuration, id))
-  }
 }

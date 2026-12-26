@@ -130,11 +130,12 @@ What each directory holds:
 - `platform/` — `board_registry`, `communication`, `dashboard` (LVGL `widgets`
   over a shared `frame`, plus `fonts`, `images`, `layout`,
   `navigation`, `slots`, `value_text`, `memory` — the allocator that puts every
-  LVGL allocation in external RAM — `utilities` and the embedded boot-splash
-  `assets`), `dashboard_composition`, `display_color` — a driver's measured
-  colour profile applied to dashboard colours and images as they load (ADR 0047) —
-  `module_composition`, `nvs_config_storage`, `partition_asset_storage`,
-  `telemetry_transport`, `external_memory`.
+  LVGL allocation in external RAM — `utilities` and the embedded `assets`: the
+  logo tiles and the font of the firmware's own notice), `dashboard_composition`,
+  `display_color` — a driver's measured colour profile applied to dashboard
+  colours and images as they load (ADR 0047) — `module_composition`,
+  `nvs_config_storage`, `partition_asset_storage`, `telemetry_transport`,
+  `external_memory`.
 - `utils/` — `binary`, `pitrig_config` (the Kconfig surface and the `PITRIG_*`
   feature aliases, here because every layer reads it), `static_mutex` (the static
   FreeRTOS mutex services and modules lock with), `transformers/number_transform`,
@@ -331,7 +332,7 @@ value-pipeline callback. `rgb_leds` owns the addressable LED outputs: it turns
 the `hardware` section into chains, binds each layer's telemetry once, and
 repaints every output on its own task at sixty frames a second, so none of its
 work runs on a transport read task. Its one event is `LedControl`, which scales
-or blanks what it sends; the `telemetry_idle` gate reads the arrival timestamp
+or blanks what it sends, or asks for the next LED profile; the `telemetry_idle` gate reads the arrival timestamp
 the telemetry state service keeps. `controls` samples `input.buttons`,
 `input.switch` and the board's own keys on its own task while a dashboard has controls and turns them
 into screen and page commands through `controls::DashboardTarget`, which the
@@ -510,8 +511,9 @@ owns the transport composition by value, so its translation units compile
 against those adapters' headers without naming anything in them. The
 composition holds one slot for the transports the build compiles and fills it
 at startup from the board's `uart_supported` and `native_usb_cdc_supported` and
-the configured link; what the core asks of the link later, such as silencing
-logs at the end of startup, goes through `ITransport`.
+the configured link; what the core and the router ask of the link later, such
+as silencing logs ([ADR 0025](adr/0025-startup-order-and-safe-mode.md)), goes
+through `ITransport`.
 
 The transports are USB CDC, UART and the P4's opt-in USB-Serial-JTAG link;
 wireless links are [not planned](roadmap.md#not-planned).
@@ -524,7 +526,7 @@ decodes it and holds no partial line of its own.
 
 Telemetry ingestion is split into a registry and mutable state. The firmware
 knows no field names: the registry takes its fields from the running documents'
-tables, wire id and type for each, plus the ten system fields it reads itself,
+tables, wire id and type for each, plus the eleven system fields it reads itself,
 and swaps its wire-id lookup atomically when an `APPLY` changes a table, keeping
 the slot of every field both tables share (ADR 0051). The protocol resolves each
 line's wire id through it. The state stores current typed values in fixed slots
@@ -581,7 +583,7 @@ The firmware distributes information through an event-driven architecture whenev
 
 Two events exist: `kTelemetryUpdatedEvent`, which the telemetry provider publishes
 on the read task for each value that changes, and `kLedControlEvent`, which `controls`
-publishes to scale or blank the LED outputs. Touch and the board's own keys
+publishes to scale or blank the LED outputs or to change their profile. Touch and the board's own keys
 stay off the bus: touch reaches the dashboard as LVGL events, and `controls`
 reads the keys itself ([ADR 0019](adr/0019-input-interface-and-touch.md)). The
 PC's buttons arrive as the `input.buttons` and `input.switch` telemetry fields,
@@ -641,7 +643,8 @@ not only a new priority:
   render trigger (4) starts the single pass it requested. While the
   configuration-control task parses or applies a document, `rgb_leds`,
   `controls` and `graphSample` wait: LED frames and graph samples stop for that
-  time.
+  time. Only a restart does not wait: it raises `rgb_leds` to its own priority,
+  so the lamps are dark before the board resets.
 - A value-smoothing follower is a seqlock with one writer at a time: `sample()`
   on the read task, or the re-arm on the configuration-control task, which
   clears `armed` before it writes. Both run on core 0 and the control task has

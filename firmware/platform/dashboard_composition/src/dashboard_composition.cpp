@@ -39,6 +39,7 @@ telemetry::TelemetryRead read_lap_timer_modifier(void* const context) {
   value.handle.type = telemetry::ValueType::uint32;
   value.value.typed.uint32_value = snapshot.time_ms;
   value.available = snapshot.available;
+  value.revision = snapshot.available ? std::uint64_t{snapshot.time_ms} + 1U : 0U;
   return value;
 }
 
@@ -157,6 +158,19 @@ bool show_panel_check(const display::Handle screen, const std::uint8_t panel,
        .context = context});
 }
 
+bool show_update_notice(const display::Handle screen, const std::string_view offered,
+                        const std::string_view installed) {
+  lv_display_t* const display = display::lvgl_display(screen);
+  if (display == nullptr || !lvgl_port_lock(0)) {
+    return false;
+  }
+  const bool shown = !g_dashboard.panel_check.active() &&
+                     g_dashboard.update_notice.show(display, lv_display_get_layer_top(display),
+                                                    offered, installed);
+  lvgl_port_unlock();
+  return shown;
+}
+
 bool create(const display::Handle screen,
             const configuration::ApplicationConfiguration& configuration,
             module_composition::Modules& modules, Dashboard& dashboard_state,
@@ -223,9 +237,12 @@ bool create(const display::Handle screen,
 #if PITRIG_DEBUG
   dashboard::overlays::create(dashboard_state.overlays, display);
 #endif
+  dashboard_state.composed = initialized;
   return initialized;
 }
+
 void destroy(Dashboard& dashboard) {
+  dashboard.composed = false;
   if (lvgl_port_lock(0)) {
     dashboard.navigation.detach();
     dashboard.slots.clear();

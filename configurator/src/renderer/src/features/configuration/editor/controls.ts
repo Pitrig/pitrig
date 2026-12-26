@@ -6,6 +6,7 @@ import {
 } from '@shared/configuration-schema'
 import { allWidgetsOf, arrayOf, pagesOf, screensOf } from '@shared/configuration-access'
 import type { DeviceConfiguration } from '@shared/device'
+import { laterActionsLast } from '@shared/split-lists'
 import { mutateDraftConfiguration } from '@/features/device/draft/mutate-draft'
 
 interface SlotChoice {
@@ -31,7 +32,7 @@ export function slotChoicesOf(draft: DeviceConfiguration | undefined): SlotChoic
 
 function prunedControls(controls: ControlsConfiguration): ControlsConfiguration | undefined {
   const pruned: ControlsConfiguration = {}
-  if (arrayOf(controls.bindings).length > 0) pruned.bindings = [...arrayOf(controls.bindings)]
+  if (arrayOf(controls.bindings).length > 0) pruned.bindings = laterActionsLast(arrayOf(controls.bindings))
   if (controls.switch?.slot) pruned.switch = { slot: controls.switch.slot }
   if (arrayOf(controls.rules).length > 0) pruned.rules = [...arrayOf(controls.rules)]
   if (controls.home_screen) pruned.home_screen = controls.home_screen

@@ -15,7 +15,7 @@ import {
   widgetsOf
 } from '@shared/configuration-access'
 import type { DeviceConfiguration } from '@shared/device'
-import { TELEMETRY_CATALOG } from '@shared/telemetry-catalog'
+import { fieldOfName } from '@shared/telemetry-fields'
 import { t } from '@shared/ui-text'
 import { absolutePlacements } from '@/features/configuration/dashboard-editor'
 
@@ -62,11 +62,8 @@ type BlockCategory = (typeof CATEGORIES)[number]
 const GENERATED_ID = /^w[0-9a-z]{11}$/
 const SIBLING_TOLERANCE_PX = 2
 
-let categoryOfField: Map<string, string> | undefined
-
 function categoryOf(binding: string): BlockCategory | undefined {
-  categoryOfField ??= new Map(TELEMETRY_CATALOG.map((entry) => [entry.name, entry.category]))
-  const category = categoryOfField.get(binding)
+  const category = fieldOfName(binding)?.category
   return CATEGORIES.find((known) => known === category)
 }
 

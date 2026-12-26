@@ -32,8 +32,11 @@ export function telemetryBindings(
     for (const effect of arrayOf(device?.effects)) {
       record(effect?.source)
       record(effect?.condition_source)
+      arrayOf(effect?.conditions).forEach(record)
     }
   }
+  for (const group of arrayOf(configuration?.led_groups)) arrayOf(group?.conditions).forEach(record)
+  if (configuration?.led_profiles) IMPLIED_FIELDS.led_profiles.forEach((name) => bindings.add(name))
   const controls = configuration?.dashboard?.controls
   if (controls) {
     for (const name of IMPLIED_FIELDS.controls) bindings.add(name)

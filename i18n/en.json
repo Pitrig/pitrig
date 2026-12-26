@@ -203,7 +203,7 @@
         "board_mismatch": "This configuration was authored for a different board than the connected device.",
         "invalid_hardware": "The hardware section is malformed, declares more peripherals than the board drives, or names a peripheral this firmware has no driver for.",
         "invalid_led_pin": "An LED output names a pin this board does not offer, or two outputs are wired to the same one.",
-        "invalid_led_sprite": "An LED sprite’s geometry, palette and pixels do not agree, or an effect draws a sprite the output does not carry.",
+        "invalid_led_sprite": "An LED picture’s size, palette and pixels do not agree, or a layer draws a picture the output does not carry.",
         "invalid_transport": "This board does not support the selected telemetry transport.",
         "invalid_uart": "The UART pins or baud rate are not valid for this board.",
         "invalid_module": "An LED segment or effect is out of range, names a segment its chain does not have, or carries a property its kind has none of.",
@@ -732,7 +732,7 @@
         "watch": "The telemetry value the rule watches.",
         "homeScreen": "The screen the home action and the idle return show.",
         "homeAfter": "How long without a screen change before the dashboard returns home. 0 never does.",
-        "trigger": "What brings the screen forward. A value holds: while the comparison below holds. Telemetry stops: while no telemetry has arrived for 2 seconds, or none since the board started, as when the game or SimHub is closed or the PC is unplugged."
+        "trigger": "What brings the screen forward. A value holds: while the comparison below holds. Telemetry stops: while no telemetry has arrived for 2 seconds, or none since the board started, as after SimHub closes or the PC is unplugged. SimHub keeps sending while it is open, so a screen for when no game runs wants \"A value holds\" on \"Game running\" equal to 0 instead."
       },
       "sharedLayer": {
         "name": "Names the layer in the editor. A layer and a screen never share a name.",
@@ -774,6 +774,16 @@
       "onThisDashboard": "On this dashboard",
       "colorsAlreadyOnTheDashboard": "Colours already on the dashboard",
       "labelPicker": "{label} picker"
+    },
+    "conditionOperators": {
+      "above": "above",
+      "atOrAbove": "at or above",
+      "below": "below",
+      "atOrBelow": "at or below",
+      "equal": "equal to",
+      "notEqual": "not equal to",
+      "bitSet": "bit set",
+      "unavailable": "no value"
     },
     "conditionsEditor": {
       "conditions": "Conditions",
@@ -1180,7 +1190,8 @@
         "chip": "Which family the lamps are. ws2812b also covers WS2812, WS2813 and WS2815: they read the same three bytes and differ only in supply and redundancy. sk6812_rgbw has a fourth, white lamp in each package, so a neutral colour moves onto it and the chain takes a third longer to clock out.",
         "brightness": "Scales every colour on this output on its way to the wire, before the current limit. It is the one brightness the device has — layers carry none of their own.",
         "gamma": "Corrects the perceptual response of the lamps. Without it the bottom of the brightness range is a handful of visibly separate steps rather than a fade.",
-        "current": "Ceiling on what this output may draw. The whole frame is scaled down when the estimate passes it, so the picture dims evenly rather than the supply sagging and the colours drifting. A lamp at full white draws around 60 mA, so one eight-by-eight panel is already past what a USB port can give. Leave it at 0 only if you know the supply."
+        "current": "Ceiling on what this output may draw. The whole frame is scaled down when the estimate passes it, so the picture dims evenly rather than the supply sagging and the colours drifting. A lamp at full white draws around 60 mA, so one eight-by-eight panel is already past what a USB port can give. Leave it at 0 only if you know the supply.",
+        "colourOrder": "The order the lamps read red, green and blue in. Most strips and panels take GRB. If Test all lamps starts with green or blue instead of red, try another order."
       },
       "device": {
         "count": "Lamps in this strip. With an arrangement described below, it is the sum of the runs.",
@@ -1193,29 +1204,37 @@
         "name": "What layers name this picture by. Renaming it follows through to every layer that draws it. Two pictures on one panel may not share a name.",
         "size": "Columns and rows of the picture itself, which need not match the panel: a smaller picture is drawn centred on whatever the layer paints on. The bigger it is the fewer frames fit, because each picture has a 1024-digit budget of its own.",
         "palette": "Colours this picture is drawn from. A picture names at most sixteen, one per digit; you can add fifteen here, because the last digit is kept for Clear. Pick one to paint with, or Clear to leave a pixel unpainted so the layers below stay visible — that is a digit past the end of the palette rather than a colour. Entry 1 is the unlit lamp by convention rather than by rule: it paints black over whatever is under it.",
-        "stripSize": "Lamps one frame of this animation spans. A layer plays it from the first lamp it covers, in its own direction, so the same drawing serves both ends of a wheel. The longer the row, the fewer frames fit, because each picture has a 1024-digit budget of its own.",
-        "frames": "Frames of the animation, played in order by a layer with Play frames switched on. How many fit follows the size: sixteen of eight by eight, four of sixteen by sixteen. Duplicate a frame to draw the next one from it.",
-        "mirror": "Plays this picture on the connected board while you draw, on its own, the way a layer previews. Needs a connected board that is following the draft; the panel goes back to the whole configuration when this is switched off."
+        "stripSize": "Lamps one frame of this picture spans. A layer plays it from the first lamp it covers, in its own direction, so the same drawing serves both ends of a wheel. The longer the row, the fewer frames fit, because each picture has a 1024-digit budget of its own.",
+        "frames": "Frames of the picture, played in order by a layer with Play frames switched on. How many fit follows the size: sixteen of eight by eight, four of sixteen by sixteen. Duplicate a frame to draw the next one from it.",
+        "mirror": "Plays this picture on the connected board while you draw, on its own, the way a layer previews. Needs a connected board that is following the draft; the panel goes back to the whole configuration when this is switched off.",
+        "frameTime": "How long this frame stays when a layer plays the picture. 0 takes the layer’s own Frame holds time."
       },
       "effect": {
         "stack": "Every layer whose gate holds paints at once. Where two of them cover the same lamp, the one that lit most recently wins it — so a flag comes up over shift lights whichever way round the two are listed — and layers that came up together keep the order they are in here. This is the opposite of a widget’s styling rules, where the first match wins: a widget resolves one appearance, while an output composes a picture out of many things being true at once.",
-        "type": "What this layer paints. steps is the shift-light idiom: thresholds shared out over the lamps it covers. gauge fills in proportion to the value. gradient spreads a colour ramp across the lamps. animation moves on its own timebase. sprite plays a picture, a grid on a matrix or a row of lamps on a strip, and text draws on a matrix.",
+        "type": "What this layer paints. \"Solid colour\" (solid) lights its lamps in one colour. \"Gradient\" (gradient) spreads a colour ramp across them. \"Steps\" (steps) is the shift-light idiom: thresholds shared out over the lamps. \"Gauge\" (gauge) fills in proportion to the value. \"Built-in motion\" (animation) is a motion the board makes itself, lamp by lamp, such as a rainbow or a comet. \"Picture\" (sprite) shows a drawing from the Pictures tab, one frame or several in turn. \"Text\" (text) writes on a matrix. The word in brackets is the one in the modules document.",
         "panel": "Which pixels of the panel this layer paints on. Click one to turn it off or on, or drag across several; All and Invert do the whole grid at once. Every pixel is the default and costs the document nothing. The layer works over the smallest box holding what you picked, so text and a picture still centre on the shape rather than on the panel.",
         "sprite": "Which of the device’s pictures this layer draws. Pictures are drawn on the Pictures tab, and a profile brings its own — the flags carry their artwork with them; a layer whose picture the panel does not carry is a composition error rather than a blank panel.",
         "loop": "Walks the picture’s frames on this layer’s own clock, one every Frame holds interval, which is how artwork moves without telemetry driving it. Left off, the layer holds the one frame named below.",
         "blend": "Fades each frame into the next across the Frame holds interval, so a picture that moves a lamp per frame glides instead of jumping. Turn it off for frame-by-frame art that should change sharply.",
-        "gate": "When this layer paints at all. \"always\" paints on every frame; \"conditions\" paints while a rule over its own watched value holds; \"telemetry_idle\" paints only after two seconds of silence, which is what an idle animation and a lost-link warning both want.",
+        "gate": "When this layer paints at all. \"always\" paints on every frame; \"conditions\" paints while its rules hold, or for a time after a value changes; \"telemetry_idle\" paints only after two seconds of silence, as after SimHub closes, which is what a lost-link warning wants. SimHub is not silent while it is open, so a layer for when no game runs wants \"conditions\" on \"Game running\" instead.",
         "hold": "Keeps the layer painting for this long after its gate stops holding, so a momentary event such as traction control still produces a visible flash.",
-        "background": "Fills this layer’s lamps before it draws and keeps them filled while it blinks, so the layers below never show through it. Black hides them; another colour becomes the ground the layer draws on. Off lets the layers below show wherever this layer draws nothing — between blinks, between the dots of an animation, on the steps not yet lit.",
+        "background": "Fills this layer’s lamps before it draws and keeps them filled while it blinks, so the layers below never show through it. Black hides them; another colour becomes the ground the layer draws on. Off lets the layers below show wherever this layer draws nothing — between blinks, between the lamps of a built-in motion, on the steps not yet lit.",
         "ruleTiming": "Blink is the period the whole layer flashes at while this rule holds, so one band of a value can flash without a second layer over it; it takes over from the layer’s own blink. Hold keeps the rule applied for that long after it stops matching, so a momentary trigger still leaves a visible flash of colour.",
         "colors": "Colours this layer takes while the watched value matches, the first matching rule winning — a gear that turns amber and then red as the revs climb. They describe rather than select: the gate says whether the layer paints at all, these say what colour it paints in. On a picture the colour repaints every lit pixel, so one drawing serves every state — the pixels it paints black stay black.",
         "blink": "Full blink period of what this layer draws. 0 paints steady. Between flashes the layers below show through, unless Covers is ticked.",
         "lamps": "Which lamps this layer covers, numbered from 1 as they are wired. Separate runs with commas; a run written high to low, such as 30-27, runs backwards, and the order you write them in is the order a fill takes. Click lamps on the map to add or remove them, or drag across a run.",
         "spread": "As one line lays the parts end to end, so a fill runs from one into the next. Each part on its own paints the whole effect in every part at once, so the flags at both ends of a wheel flash as one.",
         "hysteresis": "Once the gate holds, the watched value has to fall this far back past a rule's threshold before the layer lets go, so revs hovering on a shift point cannot switch it on and off every frame. 0 lets go at once.",
-        "span": "How many lamps the motion spans: the tail of \"comet\", the gap between the lit lamps of \"theater\", the block of \"bounce\", the sparkles of one pass of \"sparkle\".",
+        "span": "How many lamps the motion spans: the tail of \"Comet\", the distance from one lit lamp to the next in \"Theater chase\", the length of the block in \"Bouncing block\", the sparkles of one pass of \"Sparkle\".",
         "scaled": "Maps the bound value through Minimum and Maximum onto the picture's frames, the first frame at the minimum and the last at the maximum, so a picture drawn as a sequence follows the revs. Off, the value is the frame number itself.",
-        "shape": "Which way the layer fills the lamps it covers. \"along the run\" starts at the first lamp; \"backwards\" starts at the last. \"out from the middle\" paints both ways at once from the centre, which is what a centred rev bar wants; \"in from the ends\" does the opposite, closing on the centre."
+        "shape": "Which way the layer fills the lamps it covers. \"along the run\" starts at the first lamp; \"backwards\" starts at the last. \"out from the middle\" paints both ways at once from the centre, which is what a centred rev bar wants; \"in from the ends\" does the opposite, closing on the centre.",
+        "showTime": "How long the layer stays on after the change. Another change in that time starts it again.",
+        "fade": "How long the layer takes to come up and to go out. 0 switches it at once.",
+        "partialLamp": "The lamp at the tip of the bar glows as far as the value reaches into it, so the bar grows smoothly. Off, every lamp is either lit or dark.",
+        "text": "What the layer writes. With a source bound this becomes the prefix and the source supplies the rest.",
+        "face": "The digit faces carry only the digits, N and R. The letter faces also carry the Latin capitals and signs: small letters are drawn as capitals, and accents are left out. Any other character stays dark.",
+        "group": "The layers of a group share one switch and one set of rules. A layer paints only while its own gate and its group both allow it.",
+        "motion": "A motion the board makes itself, lamp by lamp, on a row of any length. On a matrix it runs row after row, so a flag, an arrow or a sign is better as a picture. In the modules document the motions are, in the order of this list: rainbow, scan, pulse, wipe, chase, comet, theater, sparkle, strobe, bounce."
       }
     },
     "effectEditor": {
@@ -1230,13 +1249,13 @@
       "span": "Span",
       "whichFrameToHoldStill": "Which frame to hold still. With telemetry bound the value picks it instead.",
       "text": "Text",
-      "drawnAsAuthoredWithA": "Drawn in the built-in face, which carries only the digits, N and R — other characters stay dark. With a source bound this becomes the prefix and the source supplies the rest.",
       "face": "Face",
       "scrollStep": "Scroll step",
       "howLongOneColumnOf": "How long one column of a scrolling string stays put. Text that fits the panel is centred and does not scroll.",
       "motion": "Motion",
       "pass": "Pass",
-      "direction": "Direction"
+      "direction": "Direction",
+      "partialLamp": "Last lamp partly lit"
     },
     "effectList": {
       "layers": "Layers",
@@ -1270,7 +1289,23 @@
     },
     "layerGroups": {
       "whenTelemetryStops": "When telemetry stops",
-      "alwaysOn": "Always on"
+      "alwaysOn": "Always on",
+      "group": "Group",
+      "none": "No group",
+      "new": "New group",
+      "on": "Switched on",
+      "switchNamed": "Switches the group {name} on or off",
+      "moveUp": "Move the group {name} up",
+      "moveDown": "Move the group {name} down",
+      "ungroup": "Ungroup",
+      "ungroupNote": "The layers stay. The group and its rules go away.",
+      "noRules": "No rules yet: the layers of the group paint whenever it is switched on.",
+      "ruleCount": {
+        "$plural": {
+          "one": "{count} rule",
+          "other": "{count} rules"
+        }
+      }
     },
     "layerWarnings": {
       "coversNoLamps": "Covers no lamps: its first lamp is past the end of the strip.",
@@ -1293,7 +1328,7 @@
       "simHubIsSendingTelemetry": "SimHub is sending telemetry, but these values drive the preview instead.",
       "noTelemetryFromSimHub": "No telemetry from SimHub, so these values drive the preview.",
       "simHubSendsNoValues": "SimHub sends no values until a game or a replay runs, so these values drive the preview.",
-      "simHubSendsNoValuesDark": "SimHub sends no values until a game or a replay runs, so the lamps stay dark.",
+      "simHubSendsNoValuesDark": "SimHub sends no values until a game or a replay runs, so layers that need a game stay dark.",
       "startAGameOrA": "Start a game or a replay in SimHub to follow it here",
       "reset": "Reset",
       "resetEveryValue": "Puts every value back where it started",
@@ -1312,8 +1347,6 @@
       "everyLampAsTheBoard": "Every lamp numbered and placed as it is mounted, lit the way the board lights it: from SimHub while it sends telemetry, from the simulator below otherwise. A layer’s play button shows it on its own.",
       "clickOrDragLamps": "Click or drag lamps. Escape stops.",
       "clickALampToPick": "Click a lamp to see its layer.",
-      "newLayerLamps": "Click or drag lamps for the new layer.",
-      "clickLampsForTheNewLayer": "Click lamps to choose where the new layer goes, or drag across a run; the first click starts afresh. Alt-click picks the layer on top.",
       "clickOrDragPixels": "Click or drag pixels. Escape stops.",
       "lampNumberNoLayer": "Lamp {number}: no layer covers it.",
       "lampNumberLayers": "Lamp {number}: {names}. None of them is lit now.",
@@ -1332,12 +1365,10 @@
       "wiring": "Wiring",
       "thePinTheShapeAnd": "The pin, the shape and the limits of this device.",
       "whatItShows": "What it shows",
-      "layersComposedOntoThisDevice": "Layers composed onto this device, or a profile that adds a ready-made one.",
+      "layersComposedOntoThisDevice": "Layers composed onto this device: your own and ready-made ones.",
       "pickALayerToEdit": "Pick a layer to edit what it paints.",
       "pictures": "Pictures",
       "artworkThisPanelDrawsDrawn": "Artwork this panel draws, drawn here and carried inside the modules document.",
-      "animations": "Animations",
-      "animationsThisStripPlays": "Animations this strip plays, drawn here lamp by lamp and frame by frame and carried inside the modules document. A sprite layer plays one on the lamps it covers.",
       "pickAPictureToDraw": "Pick a picture to draw it, or make a new one.",
       "lEDs": "LEDs",
       "matrix": "Matrix",
@@ -1353,7 +1384,8 @@
       "eachStripOwnsOneData": "Each strip owns one data pin and one transmit channel; a board drives one device per LED pin it publishes.",
       "eachMatrixOwnsOneData": "Each matrix owns one data pin and one transmit channel; a board drives one device per LED pin it publishes.",
       "nothingIsWiredYetAddStrip": "Nothing is wired yet. Add a strip to describe its pin and what it shows.",
-      "nothingIsWiredYetAddMatrix": "Nothing is wired yet. Add a matrix to describe its pin and what it shows."
+      "nothingIsWiredYetAddMatrix": "Nothing is wired yet. Add a matrix to describe its pin and what it shows.",
+      "picturesThisStripPlays": "Pictures this strip shows: a row of lamps drawn here lamp by lamp; several frames in turn make it move. They are carried inside the modules document. A layer of the type \"Picture\" shows one on the lamps it covers."
     },
     "noConfiguration": {
       "peripheralsLiveInTheSame": "Peripherals live in the same draft the dashboard uses, so this needs no board plugged in.",
@@ -1380,7 +1412,8 @@
       "lampsSummedOverTheRuns": "{lamps}, summed over the runs in the arrangement below.",
       "theCapHoldsItTo": " The cap holds it to {current_limit_ma} mA.",
       "currentEstimate": "{lamps} lamps could draw about {peak} mA at full white and this brightness.",
-      "pinPinLampsLamps": "pin {pin} · {lamps} lamps"
+      "pinPinLampsLamps": "pin {pin} · {lamps} lamps",
+      "colourOrder": "Colour order"
     },
     "lampsField": {
       "lamps": "Lamps",
@@ -1391,7 +1424,8 @@
       "addsTheMirrorImage": "Adds the same lamps on the other side of the strip, running the other way",
       "spread": "Spread",
       "asOneLine": "As one line",
-      "eachPartOnItsOwn": "Each part on its own"
+      "eachPartOnItsOwn": "Each part on its own",
+      "runNumberRange": "Run {number} · {from}–{to}"
     },
     "panelArea": {
       "showsOn": "Shows on",
@@ -1402,16 +1436,6 @@
       "everyPixelIsChosenSo": "Every pixel is chosen, so inverting would leave the layer nothing to paint on",
       "choosesThePixelsThisLayer": "Chooses the pixels this layer is not shown on",
       "aLayerKeepsAtLeast": "A layer keeps at least one pixel"
-    },
-    "profilePicker": {
-      "addLayer": "Add layer…",
-      "closeTheLayerPicker": "Close the layer picker",
-      "customLayer": "Custom layer",
-      "aBlankLayerWithEvery": "A blank layer with every control open.",
-      "theCoveredLampsGlowIn": "Click lamps in the preview above to choose where the new layer goes, or drag across a run; the first click starts afresh. Written as text, several runs such as 3-6, 27-30 put it on each of them at once.",
-      "addToThisDevice": "Add to this device",
-      "whatShouldTheNewLayer": "What should the new layer do?",
-      "runNumberRange": "Run {number} · {from}–{to}"
     },
     "segmentEditor": {
       "arrangement": "Arrangement",
@@ -1472,7 +1496,8 @@
       "stopPlayingTheFrames": "Stop playing the frames",
       "playTheFrames": "Play the frames",
       "aWidthByHeightPicture": "A {width} by {height} picture holds {ceiling} frames",
-      "frameNumber": "Frame {number}"
+      "frameNumber": "Frame {number}",
+      "frameTime": "Frame {number} holds"
     },
     "spriteList": {
       "sweep": "Sweep",
@@ -1535,7 +1560,9 @@
       "coversLayersBelow": "Covers",
       "noTheyShowThrough": "No — the layers below show through",
       "betweenFlashesNamesShowThrough": "Between flashes {names} show through.",
-      "coverThem": "Cover them"
+      "coverThem": "Cover them",
+      "showTime": "Show time",
+      "fade": "Fade"
     },
     "effectPayload": {
       "thresholds": "Thresholds",
@@ -1550,30 +1577,6 @@
       "boardRefusedThePreview": "Board refused the preview",
       "previewingHereOnly": "Previewing here only",
       "previewingOnTheBoard": "Previewing on the board"
-    },
-    "flags": {
-      "raceFlags": "Race flags",
-      "allEightFlagsAtOnce": "All eight flags at once. On a panel the black and white sweeps a diagonal band, the black and orange blinks its orange disc, and the chequered ripples as a real chequerboard; on a strip they fall back to a blinking blob and a running lamp. Where two flags share a lamp the one raised last wins; flags raised together follow the list, which ends with red."
-    },
-    "profiles": {
-      "shiftLights": "Shift lights",
-      "oneStepPerLampFrom": "Up to sixteen steps across the lamps, filled by the car's own shift points in the current gear — from the game where it tells, otherwise from SimHub's car settings — green through yellow to pink, then the whole run flashes red when it is time to shift.",
-      "gear": "Gear",
-      "theSelectedGearDrawnIn": "The selected gear, drawn in the largest built-in face the panel can hold, turning amber and then red as the revs near the current gear's shift point. Change the face on the layer if you want it smaller. A panel only, since a strip has nowhere to draw a glyph.",
-      "aBS": "ABS",
-      "redFlashWhileAbsIs": "Red flash while ABS is intervening.",
-      "tractionControl": "Traction control",
-      "orangeFlashWhileTractionControl": "Orange flash while traction control is intervening.",
-      "pitLimiter": "Pit limiter",
-      "steadyBlueWhileTheLimiter": "Steady blue while the limiter is on, so it never reads as a blue flag.",
-      "dRS": "DRS",
-      "dimGreenWhenAvailableBright": "Dim green when available, bright green while open.",
-      "linkLost": "Link lost",
-      "aSlowRainbowOnceTelemetry": "A slow rainbow once telemetry has been silent for two seconds.",
-      "lowFuel": "Low fuel",
-      "lowFuelDescription": "Amber while the fuel lasts fewer than two laps. Change the number of laps on the layer.",
-      "pitNow": "Pit now",
-      "pitNowDescription": "Blinks red when the fuel says to pit at the end of this lap."
     },
     "previewValues": {
       "liveValues": " The values come from the live telemetry feed.",
@@ -1649,6 +1652,1251 @@
       "backwards": "backwards",
       "outFromTheMiddle": "out from the middle",
       "inFromTheEnds": "in from the ends"
+    },
+    "library": {
+      "groups": {
+        "gear": "Gear and pedals",
+        "revs": "Engine revs",
+        "pedals": "Pedals and engine",
+        "aids": "Driver aids",
+        "pit": "Pit and fuel",
+        "flags": "Flags",
+        "race": "Race",
+        "tyres": "Tyres, brakes, damage",
+        "near": "Car alongside, weather, lights",
+        "idle": "When no game runs"
+      },
+      "panel": {
+        "gear": {
+          "name": "Gear",
+          "note": "Changes colour with the revs."
+        },
+        "sectorFlag": {
+          "name": "Yellow by sector: flag and blocks",
+          "note": "The top blinks like a flag. The blocks below show the sector: left 1, middle 2, right 3. ACC, LMU."
+        },
+        "sectorNumber": {
+          "name": "Yellow by sector: number",
+          "note": "The number of the sector under yellow; of several, the newest. ACC, LMU."
+        },
+        "startLights": {
+          "name": "Start lights",
+          "note": "Top row: ready. Two rows: set. Green: go."
+        },
+        "gearFlash": {
+          "name": "Gear with a flash",
+          "note": "At the limit the digit goes dark and the field lights up."
+        },
+        "gearPedals": {
+          "name": "Gear with pedals",
+          "note": "Brake on the left, throttle on the right."
+        },
+        "pedals": {
+          "name": "Pedals",
+          "note": "Brake, clutch and throttle as columns."
+        },
+        "turbo": {
+          "name": "Turbo",
+          "note": "The column grows and turns white."
+        },
+        "abs": {
+          "name": "ABS",
+          "note": "The familiar brake sign."
+        },
+        "tc": {
+          "name": "Traction control",
+          "note": "A sliding car."
+        },
+        "corners": {
+          "name": "ABS and traction in the corners",
+          "note": "The gear stays visible."
+        },
+        "slip": {
+          "name": "Locking and wheelspin",
+          "note": "Shows which wheel slips."
+        },
+        "drs": {
+          "name": "DRS",
+          "note": "The arrows breathe when it is available and run when it is open."
+        },
+        "boost": {
+          "name": "Push-to-pass",
+          "note": "A pink bolt."
+        },
+        "launch": {
+          "name": "Waiting for the start",
+          "note": "The arrows call you forward."
+        },
+        "limiter": {
+          "name": "Pit limiter",
+          "note": "The letter P. Nobody takes it for a blue flag."
+        },
+        "pitNow": {
+          "name": "Time to pit",
+          "note": "The arrow drives into the pit box."
+        },
+        "pitBox": {
+          "name": "In the pit box",
+          "note": "A spanner."
+        },
+        "lowFuel": {
+          "name": "Low fuel",
+          "note": "The pump breathes when less than two laps remain."
+        },
+        "tank": {
+          "name": "Fuel tank",
+          "note": "The level drops and changes colour."
+        },
+        "fuelLaps": {
+          "name": "Fuel in laps",
+          "note": "A digit. Red when little is left."
+        },
+        "battery": {
+          "name": "Battery",
+          "note": "The charge of a hybrid."
+        },
+        "overheat": {
+          "name": "Engine too hot",
+          "note": "A thermometer from 110 °C."
+        },
+        "sectorTimes": {
+          "name": "Sector times",
+          "note": "Green is your best, purple is the best of the session."
+        },
+        "delta": {
+          "name": "Delta to the best lap",
+          "note": "Green grows to the right, red to the left."
+        },
+        "place": {
+          "name": "Race position",
+          "note": "Gold, silver and bronze for the first three."
+        },
+        "badLap": {
+          "name": "Invalid lap",
+          "note": "Red corners. The rest stays visible."
+        },
+        "penalty": {
+          "name": "Penalty",
+          "note": "A warning sign."
+        },
+        "onLap": {
+          "name": "Position on the lap",
+          "note": "A dot goes round the frame once per lap."
+        },
+        "tyreTemp": {
+          "name": "Tyre temperature",
+          "note": "Four wheels seen from above."
+        },
+        "brakeTemp": {
+          "name": "Brake temperature",
+          "note": "The discs glow."
+        },
+        "wheels": {
+          "name": "Tyres and brakes",
+          "note": "The ring is the tyre, the centre is the disc."
+        },
+        "damage": {
+          "name": "Damage",
+          "note": "Shows which side of the car is hit."
+        },
+        "puncture": {
+          "name": "Puncture",
+          "note": "The flat wheel blinks."
+        },
+        "spotter": {
+          "name": "Car alongside",
+          "note": "A pink edge on the side of the car. It never goes dark while the car is there."
+        },
+        "spotterCar": {
+          "name": "Car alongside: a picture",
+          "note": "Your car in the middle, the other one beside it."
+        },
+        "turns": {
+          "name": "Turn signals",
+          "note": "The arrow runs towards the turn."
+        },
+        "rain": {
+          "name": "Rain",
+          "note": "Drops fall while it rains."
+        },
+        "weather": {
+          "name": "Weather",
+          "note": "Sun, cloud, rain or storm."
+        },
+        "lights": {
+          "name": "Headlights",
+          "note": "Low beam is green, high beam is blue."
+        },
+        "rainbow": {
+          "name": "Rainbow",
+          "note": "Runs over all the lamps."
+        },
+        "plasma": {
+          "name": "Pitrig plasma",
+          "note": "The colours of the logo shimmer."
+        },
+        "fire": {
+          "name": "Fire",
+          "note": "Flames rise from below."
+        },
+        "ripple": {
+          "name": "Ripples",
+          "note": "Spread from the centre."
+        },
+        "digitalRain": {
+          "name": "Digital rain",
+          "note": "Green trails run down."
+        },
+        "equalizer": {
+          "name": "Equalizer",
+          "note": "The columns dance."
+        },
+        "radar": {
+          "name": "Radar",
+          "note": "The beam goes round."
+        },
+        "starfield": {
+          "name": "Stars",
+          "note": "Fly towards you."
+        },
+        "heart": {
+          "name": "Heart",
+          "note": "Beats while you rest."
+        },
+        "purpleChequer": {
+          "name": "Pitrig chequer",
+          "note": "A purple chequered flag."
+        },
+        "placeWon": {
+          "name": "Place won",
+          "note": "Light runs up an arrow for three seconds."
+        },
+        "placeLost": {
+          "name": "Place lost",
+          "note": "Light runs down an arrow for three seconds."
+        },
+        "bestLap": {
+          "name": "Best lap",
+          "note": "Purple fireworks for five seconds."
+        },
+        "incident": {
+          "name": "New incident",
+          "note": "A red cross for three seconds. iRacing."
+        },
+        "finish": {
+          "name": "Cup at the finish",
+          "note": "A gold cup if you finish in the top three. LMU."
+        }
+      },
+      "strip": {
+        "classic": {
+          "name": "Classic",
+          "note": "Green, yellow, red. At the limit everything blinks."
+        },
+        "smooth": {
+          "name": "Smooth blend",
+          "note": "The colour changes from lamp to lamp."
+        },
+        "formula": {
+          "name": "Formula",
+          "note": "Green, red and blue, a third each."
+        },
+        "blocks": {
+          "name": "Three blocks",
+          "note": "The blocks light up one by one."
+        },
+        "double": {
+          "name": "Two passes",
+          "note": "Green first, then red on top of it."
+        },
+        "trails": {
+          "name": "Comets",
+          "note": "Fly to the limit and leave a trail."
+        },
+        "dot": {
+          "name": "Dot",
+          "note": "A bright dot moves to the limit over a faint row."
+        },
+        "comb": {
+          "name": "Every other lamp",
+          "note": "Half of the lamps, so less light."
+        },
+        "violet": {
+          "name": "Pitrig",
+          "note": "Violet, pink, white."
+        },
+        "corners": {
+          "name": "Ends only",
+          "note": "Three lamps on each side. The middle stays free."
+        },
+        "mono": {
+          "name": "One colour",
+          "note": "All lit lamps change colour together."
+        },
+        "light": {
+          "name": "Traffic light",
+          "note": "The whole strip: green, yellow, red."
+        },
+        "beat": {
+          "name": "Beat",
+          "note": "The whole strip blinks, faster near the limit."
+        },
+        "halves": {
+          "name": "Halves",
+          "note": "At the limit the halves blink in turn."
+        },
+        "flash": {
+          "name": "Flash only",
+          "note": "Dark until the moment to shift."
+        },
+        "startLights": {
+          "name": "Start lights",
+          "note": "The ends: ready. The whole strip: set. Green: go."
+        },
+        "throttle": {
+          "name": "Throttle",
+          "note": "The green bar grows with the pedal."
+        },
+        "brake": {
+          "name": "Brake",
+          "note": "From orange to red."
+        },
+        "both": {
+          "name": "Throttle and brake",
+          "note": "The brake grows to the left, the throttle to the right."
+        },
+        "clutch": {
+          "name": "Clutch",
+          "note": "From both ends to the middle."
+        },
+        "handbrake": {
+          "name": "Handbrake",
+          "note": "A pink bar for drift and rally."
+        },
+        "turbo": {
+          "name": "Turbo",
+          "note": "From light blue to white."
+        },
+        "steering": {
+          "name": "Steering",
+          "note": "A dot shows the angle of the wheel."
+        },
+        "gForce": {
+          "name": "Force in a corner",
+          "note": "The bar grows towards the force."
+        },
+        "overheat": {
+          "name": "Engine too hot",
+          "note": "The ends slowly breathe red from 110 °C."
+        },
+        "abs": {
+          "name": "ABS",
+          "note": "Every other lamp flickers amber."
+        },
+        "tc": {
+          "name": "Traction control",
+          "note": "A light blue wave runs from the middle."
+        },
+        "absAndTc": {
+          "name": "ABS and traction at the ends",
+          "note": "ABS on the left, traction control on the right."
+        },
+        "slip": {
+          "name": "Locking and wheelspin",
+          "note": "Four zones for four wheels."
+        },
+        "drs": {
+          "name": "DRS",
+          "note": "Available: the ends breathe. Open: all green."
+        },
+        "boost": {
+          "name": "Push-to-pass",
+          "note": "A pink comet from the middle to the ends."
+        },
+        "launch": {
+          "name": "Waiting for the start",
+          "note": "Two waves meet in the middle."
+        },
+        "limiter": {
+          "name": "Pit limiter",
+          "note": "Blue blocks swap places smoothly."
+        },
+        "limiterEnds": {
+          "name": "Pit limiter at the ends",
+          "note": "Only the ends. The revs stay visible."
+        },
+        "pitNow": {
+          "name": "Time to pit",
+          "note": "A pink comet rushes to the pits."
+        },
+        "pitBox": {
+          "name": "In the pit box",
+          "note": "A calm white light goes to and fro."
+        },
+        "fuel": {
+          "name": "Fuel level",
+          "note": "The bar shrinks and changes colour."
+        },
+        "lowFuel": {
+          "name": "Low fuel",
+          "note": "Less than two laps: three lamps breathe."
+        },
+        "fuelLaps": {
+          "name": "Fuel in laps",
+          "note": "One lamp is one lap."
+        },
+        "energy": {
+          "name": "Battery charge",
+          "note": "The light blue bar of a hybrid."
+        },
+        "delta": {
+          "name": "Delta to the best lap",
+          "note": "Green on the right is faster. Red on the left is slower."
+        },
+        "sectorTimes": {
+          "name": "Sector times",
+          "note": "Green is your best, purple is the best of the session."
+        },
+        "behind": {
+          "name": "Rival behind",
+          "note": "The closer the rival, the more lamps."
+        },
+        "gaps": {
+          "name": "Rivals on both sides",
+          "note": "The car behind on the left, the car ahead on the right."
+        },
+        "places": {
+          "name": "Places won",
+          "note": "Green for won, red for lost."
+        },
+        "onLap": {
+          "name": "Position on the lap",
+          "note": "A dot crosses the strip once per lap."
+        },
+        "lapsLeft": {
+          "name": "Laps to the finish",
+          "note": "One lamp is one lap."
+        },
+        "penalty": {
+          "name": "Penalty",
+          "note": "The ends blink white and orange."
+        },
+        "badLap": {
+          "name": "Invalid lap",
+          "note": "Two red lamps on each side."
+        },
+        "tyreTemp": {
+          "name": "Tyre temperature",
+          "note": "Blue is cold, green is good, red is hot."
+        },
+        "brakeTemp": {
+          "name": "Brake temperature",
+          "note": "The discs glow like real ones."
+        },
+        "puncture": {
+          "name": "Puncture",
+          "note": "The zone of the flat wheel blinks."
+        },
+        "spotter": {
+          "name": "Car alongside",
+          "note": "A pink end on the side of the car. It never goes dark while the car is there."
+        },
+        "spotterRun": {
+          "name": "Car alongside: a wave",
+          "note": "The light runs towards the car."
+        },
+        "turns": {
+          "name": "Turn signals",
+          "note": "An amber bar runs towards the turn."
+        },
+        "rain": {
+          "name": "Rain",
+          "note": "Blue drops while it rains."
+        },
+        "headlightFlash": {
+          "name": "Headlight flash",
+          "note": "White flashes on both sides."
+        },
+        "rainbow": {
+          "name": "Rainbow",
+          "note": "Runs along the whole strip."
+        },
+        "aurora": {
+          "name": "Northern lights",
+          "note": "Green and violet shimmer."
+        },
+        "pitrigWave": {
+          "name": "Pitrig wave",
+          "note": "The colours of the logo flow slowly."
+        },
+        "breath": {
+          "name": "Breathing",
+          "note": "The whole strip slowly brightens and dims."
+        },
+        "scanner": {
+          "name": "Scanner",
+          "note": "A red eye goes to and fro."
+        },
+        "fire": {
+          "name": "Fire",
+          "note": "The embers flicker."
+        },
+        "stars": {
+          "name": "Stars",
+          "note": "Single lamps light up and fade."
+        },
+        "comets": {
+          "name": "Two comets",
+          "note": "Fly towards each other and part."
+        },
+        "team": {
+          "name": "Team colours",
+          "note": "Three colours of yours in a smooth blend."
+        },
+        "bestLap": {
+          "name": "Best lap",
+          "note": "Purple fireworks for five seconds."
+        }
+      },
+      "bars": {
+        "arc": {
+          "name": "Arc",
+          "note": "The sides grow together and meet at the top."
+        },
+        "arcdown": {
+          "name": "Arc from the top",
+          "note": "The light comes down both sides."
+        },
+        "frame": {
+          "name": "Frame",
+          "note": "Grows from the bottom on both sides."
+        },
+        "pillars": {
+          "name": "Two columns",
+          "note": "The sides grow together. The top stays free."
+        },
+        "ends": {
+          "name": "Top and bottom",
+          "note": "From the ends to the middle, above and below."
+        },
+        "rows": {
+          "name": "Rows",
+          "note": "The panel fills from the bottom."
+        },
+        "middle": {
+          "name": "From the middle",
+          "note": "The rows grow up and down."
+        },
+        "curtain": {
+          "name": "Curtain",
+          "note": "The columns close from the sides."
+        },
+        "squares": {
+          "name": "Squares",
+          "note": "Grow from the centre evenly."
+        },
+        "arrow": {
+          "name": "Arrow",
+          "note": "The tip moves up."
+        },
+        "comets": {
+          "name": "Two comets",
+          "note": "Fly up both sides and meet."
+        },
+        "whole": {
+          "name": "All at once",
+          "note": "The whole arc is lit and changes colour."
+        },
+        "blocks": {
+          "name": "Three blocks",
+          "note": "The blocks light up one by one."
+        },
+        "light": {
+          "name": "Traffic light",
+          "note": "Green bottom, yellow centre, red top. One is lit at a time."
+        },
+        "field": {
+          "name": "Whole field",
+          "note": "The field around the gear changes colour."
+        },
+        "beat": {
+          "name": "Beat",
+          "note": "The arc blinks, faster near the limit."
+        },
+        "swap": {
+          "name": "Halves",
+          "note": "At the limit the halves blink in turn."
+        }
+      },
+      "flags": {
+        "green": {
+          "name": "Green",
+          "meaning": "The track is clear."
+        },
+        "yellow": {
+          "name": "Yellow",
+          "meaning": "No overtaking."
+        },
+        "dyellow": {
+          "name": "Double yellow",
+          "meaning": "Be ready to stop."
+        },
+        "sectors": {
+          "name": "Yellow by sector",
+          "meaning": "Shows where the danger is. ACC, LMU."
+        },
+        "blue": {
+          "name": "Blue",
+          "meaning": "Let the faster car pass."
+        },
+        "bluestripe": {
+          "name": "Blue with a stripe",
+          "meaning": "Let the faster car pass. A flag of US races."
+        },
+        "white": {
+          "name": "White",
+          "meaning": "A slow car ahead."
+        },
+        "red": {
+          "name": "Red",
+          "meaning": "The race is stopped."
+        },
+        "chequer": {
+          "name": "Chequered",
+          "meaning": "The finish."
+        },
+        "blackwhite": {
+          "name": "Black and white",
+          "meaning": "A warning."
+        },
+        "meatball": {
+          "name": "Black with an orange disc",
+          "meaning": "The car is damaged, go to the pits."
+        },
+        "black": {
+          "name": "Black",
+          "meaning": "Go to the pits."
+        },
+        "debris": {
+          "name": "Debris or oil",
+          "meaning": "The track is slippery."
+        },
+        "safetycar": {
+          "name": "Safety car",
+          "meaning": "Keep your place."
+        },
+        "lastlap": {
+          "name": "Last lap",
+          "meaning": "The finish is next."
+        },
+        "fullcourse": {
+          "name": "Full course yellow",
+          "meaning": "Slow down, no overtaking."
+        },
+        "onetogreen": {
+          "name": "One lap to green",
+          "meaning": "The race goes on after this lap."
+        },
+        "furled": {
+          "name": "Furled black",
+          "meaning": "A warning before a penalty."
+        },
+        "disqualified": {
+          "name": "Disqualified",
+          "meaning": "Your race is over."
+        }
+      },
+      "flagNotes": {
+        "halvesInTurn": "The halves blink in turn.",
+        "halvesFade": "The halves change over smoothly.",
+        "halvesFlashTwice": "Each half flashes twice.",
+        "twoHalves": "Two yellow halves with a dark line.",
+        "colorsSwap": "The halves swap colours.",
+        "cellsSwap": "The cells swap places.",
+        "stripesSwap": "The red and yellow stripes swap places.",
+        "lettersBarBlinks": "The letters {letters}. The bar below blinks.",
+        "lettersAndBar": "The letters {letters} and a yellow bar.",
+        "lettersBarFlashesTwice": "The letters stay, the bar flashes twice.",
+        "lettersBarBreathes": "The letters stay, the bar breathes.",
+        "lettersLampsInTurn": "The letters {letters}. The lights below take turns.",
+        "lettersBarCloses": "The letters stay, the bar closes to the middle.",
+        "lettersBarRuns": "The letters stay, the bar runs.",
+        "roofLights": "Amber lights take turns, as on the roof of the car.",
+        "roofLightsSoft": "Amber lights change over smoothly.",
+        "lightPasses": "A white light passes along the strip."
+      },
+      "panelLooks": {
+        "classic": {
+          "name": "Classic",
+          "note": "Two flashes a second."
+        },
+        "steady": {
+          "name": "Steady",
+          "note": "Steady light."
+        },
+        "wave": {
+          "name": "Waves",
+          "note": "The light ripples."
+        },
+        "pole": {
+          "name": "On a pole",
+          "note": "The cloth waves on a pole."
+        },
+        "double": {
+          "name": "Double flash",
+          "note": "Two flashes and a pause."
+        },
+        "pulse": {
+          "name": "Breathing",
+          "note": "Grows and fades smoothly."
+        },
+        "halves": {
+          "name": "Halves",
+          "note": "The halves light up in turn."
+        },
+        "curtain": {
+          "name": "Curtain",
+          "note": "The light closes from the sides."
+        },
+        "rings": {
+          "name": "Squares",
+          "note": "Squares spread from the centre."
+        },
+        "arrows": {
+          "name": "Arrows",
+          "note": "The arrows run up."
+        },
+        "stripes": {
+          "name": "Stripes",
+          "note": "Slanted stripes run."
+        },
+        "frame": {
+          "name": "Frame",
+          "note": "The edge runs, the centre is calm."
+        },
+        "beacon": {
+          "name": "Beacon",
+          "note": "The beam turns."
+        },
+        "stripe": {
+          "name": "With a stripe",
+          "note": "A slanted yellow stripe, as in the USA."
+        },
+        "sign": {
+          "name": "Stop sign",
+          "note": "The stop sign and flashes of the whole field."
+        }
+      },
+      "stripLooks": {
+        "classic": {
+          "name": "Classic",
+          "note": "Two flashes a second."
+        },
+        "steady": {
+          "name": "Steady",
+          "note": "Steady light."
+        },
+        "wave": {
+          "name": "Waves",
+          "note": "The light ripples."
+        },
+        "double": {
+          "name": "Double flash",
+          "note": "Two flashes and a pause."
+        },
+        "pulse": {
+          "name": "Breathing",
+          "note": "Grows and fades smoothly."
+        },
+        "halves": {
+          "name": "Halves",
+          "note": "The halves light up in turn."
+        },
+        "curtain": {
+          "name": "Curtain",
+          "note": "The light closes from the ends."
+        },
+        "rings": {
+          "name": "From the middle",
+          "note": "The light goes from the middle to the ends."
+        },
+        "arrows": {
+          "name": "Two comets",
+          "note": "Two comets fly to the middle."
+        },
+        "stripes": {
+          "name": "Stripes",
+          "note": "The stripes run."
+        },
+        "frame": {
+          "name": "Ends",
+          "note": "Only the ends move."
+        },
+        "beacon": {
+          "name": "Beacon",
+          "note": "The beam goes to and fro."
+        },
+        "stripe": {
+          "name": "With a stripe",
+          "note": "A yellow stripe in the middle, as in the USA."
+        }
+      },
+      "smallPanel": {
+        "everyFlag": "Every flag",
+        "note": "Lights the whole panel."
+      },
+      "sets": {
+        "all": {
+          "name": "Everything on one panel",
+          "note": "The gear inside the rev bar. Flags, pit, fuel and ABS on top."
+        },
+        "flagbox": {
+          "name": "Flags",
+          "note": "The panel is dark until something happens."
+        },
+        "endurance": {
+          "name": "Endurance",
+          "note": "Tyres and brakes all the time. Flags and pit when needed."
+        },
+        "formula": {
+          "name": "Formula",
+          "note": "A large gear, DRS and push-to-pass."
+        },
+        "rally": {
+          "name": "Rally",
+          "note": "Gear with pedals, ABS and traction, handbrake, engine heat."
+        },
+        "tiles": {
+          "name": "Four tiles",
+          "note": "Every tile shows its own item."
+        },
+        "line": {
+          "name": "Rev row",
+          "note": "The revs grow from the ends. Flags and pit take the whole row."
+        },
+        "sides": {
+          "name": "Row with side lamps",
+          "note": "The ends show flags, ABS and traction. The revs stay in the middle."
+        },
+        "flagline": {
+          "name": "Flags",
+          "note": "The strip is dark until something happens."
+        },
+        "formulaline": {
+          "name": "Formula",
+          "note": "Three colours of revs from the ends, DRS and push-to-pass."
+        },
+        "pedals": {
+          "name": "Pedals",
+          "note": "Throttle and brake from the middle. ABS and traction on top."
+        },
+        "time": {
+          "name": "Lap time",
+          "note": "The delta to your best lap. The ends say that the lap does not count."
+        },
+        "room": {
+          "name": "Light in the room",
+          "note": "A long strip behind the monitor. The whole room sees the flag."
+        },
+        "parts": {
+          "revBar": "Rev bar",
+          "gearInBar": "Gear inside the rev bar",
+          "idle": "Light show when no game runs"
+        }
+      },
+      "scenes": {
+        "speedingUp": "Speeding up",
+        "driving": "Driving",
+        "braking": "Braking",
+        "cornerExit": "Corner exit",
+        "carOnLeft": "Car on the left"
+      },
+      "window": {
+        "open": "Add layer…",
+        "title": "Add a layer",
+        "sections": "Sections of the window",
+        "items": "Ready-made items",
+        "sets": "Sets",
+        "bar": "Rev bar",
+        "editBar": "Change rev bar",
+        "groups": "Groups",
+        "all": "All",
+        "search": "Search",
+        "look": "Look",
+        "flow": "Direction",
+        "flowIn": "To the middle",
+        "flowOut": "From the middle",
+        "flowOne": "Left to right",
+        "nothingFound": "Nothing found",
+        "tryAnotherWord": "Try another word or group.",
+        "addNamed": "Add: {name}",
+        "adjust": "Adjust",
+        "adjustNamed": "Adjust: {name}",
+        "custom": "Custom layer",
+        "customNote": "A blank layer with every control open.",
+        "added": "Added: {name}",
+        "addedInstead": {
+          "$plural": {
+            "one": "Added: {name}. It replaced {count} layer that showed the same thing.",
+            "other": "Added: {name}. It replaced {count} layers that showed the same thing."
+          }
+        },
+        "replacesSame": "Replaces the layers that show the same thing.",
+        "capacity": "Layers: {layers} of {mostLayers} · Pictures: {pictures} of {mostPictures}",
+        "done": "Done",
+        "stopMotion": "Stop the motion",
+        "startMotion": "Start the motion",
+        "tooManyLayers": "A device holds up to {most} layers. Remove some first.",
+        "tooManyPictures": "A device holds up to {most} pictures. Remove some first.",
+        "tooLarge": "The board has no room for more layers. Remove some layers or pictures first."
+      },
+      "place": {
+        "title": "Where to show",
+        "whole": "Whole panel",
+        "centre": "In the middle",
+        "left": "On the left",
+        "right": "On the right",
+        "top": "At the top",
+        "bottom": "At the bottom",
+        "topLeft": "Top left",
+        "topRight": "Top right",
+        "bottomLeft": "Bottom left",
+        "bottomRight": "Bottom right",
+        "small": "This panel is smaller than 8×8. Only the items that fit it are shown."
+      },
+      "lamps": {
+        "chosen": "Lamps {lamps}",
+        "choose": "Choose lamps",
+        "hide": "Hide",
+        "hint": "Click lamps or drag across them. The first click starts a new choice.",
+        "severalRuns": "Several runs",
+        "eachRun": "Each run by itself",
+        "oneRow": "All as one row"
+      },
+      "schemes": {
+        "title": "Colours",
+        "classic": "Classic",
+        "pitrig": "Pitrig",
+        "safe": "No red or green",
+        "night": "Night",
+        "hint": "Changes the colours of all layers from the library. Flags and your own colours stay.",
+        "painted": "The library layers have new colours"
+      },
+      "setWindow": {
+        "choose": "Choose parts",
+        "chooseNamed": "Choose parts: {name}",
+        "needsLamps": {
+          "$plural": {
+            "one": "Needs at least {count} lamp.",
+            "other": "Needs at least {count} lamps."
+          }
+        },
+        "needsLampsEach": {
+          "$plural": {
+            "one": "Each run needs at least {count} lamp.",
+            "other": "Each run needs at least {count} lamps."
+          }
+        },
+        "needsPanel": "Needs a {width}×{height} panel.",
+        "back": "All sets",
+        "now": "Now: {scene}",
+        "empty": "Nothing is left in this set.",
+        "playAll": "Play the whole set",
+        "shows": "What it shows",
+        "editBar": "Change rev bar",
+        "flagsOn": "On: {on} of {total}",
+        "allFlags": "Turn all on",
+        "noFlags": "Turn all off",
+        "oneLook": "One look for all flags",
+        "changeLook": "Change look",
+        "fold": "Fold",
+        "lookOf": "Look: {flag}",
+        "panelNote": "When a flag shares lamps with the gear: steady, breathing and frame leave the gear visible. Classic and double flash show it between the flashes. The other looks cover it. The chequered, black and other flags with a sign show the gear only in the classic and steady looks.",
+        "stripNote": "When a flag shares lamps with the rev bar: steady, breathing and edges take only the ends of the row. Classic and double flash show the rev bar between the flashes. The other looks cover it. The chequered and other complex flags show the rev bar only in the classic look.",
+        "cost": "Takes layers: {layers} of {mostLayers}, pictures: {pictures} of {mostPictures}.",
+        "simpler": "A simpler look, so that the set fits: {flags}.",
+        "tooManyLayers": "Too many layers: {count}. The board takes {most}.",
+        "tooManyPictures": "Too many pictures: {count}. The board takes {most}.",
+        "simplify": "Simplify the flags",
+        "makeLighter": "Choose a simpler rev bar or untick something.",
+        "present": "Layers on the device",
+        "keep": "Keep them",
+        "replace": "Replace them all",
+        "replaces": {
+          "$plural": {
+            "one": "Replaces {count} layer that shows the same thing.",
+            "other": "Replaces {count} layers that show the same thing."
+          }
+        },
+        "add": "Add to the device",
+        "reset": "Reset the set",
+        "presentInGroup": "Layers of the group"
+      },
+      "revBar": {
+        "level": "Revs",
+        "play": "Play",
+        "pause": "Pause",
+        "symmetrical": "Ready: symmetrical",
+        "together": "Ready: all together",
+        "own": "Or set it up yourself",
+        "order": "Order",
+        "even": "Symmetrical: the left and right halves are the same",
+        "area": "Where it lights up",
+        "way": "Direction",
+        "size": "Turns on",
+        "fill": "Fill",
+        "begin": "Starts at",
+        "paint": "Colours",
+        "warn": "Second colour from",
+        "stop": "Third colour from",
+        "flash": "Flash at the rev limit",
+        "gear": "Show the gear",
+        "numbers": "Step numbers",
+        "reset": "Reset changes",
+        "add": "Add rev bar",
+        "replace": "Replace rev bar",
+        "saved": "The rev bar is on the device",
+        "changedByHand": "The layers of this rev bar were changed by hand. Saving replaces them.",
+        "several": "The device has several rev bars. Saving replaces them all.",
+        "losesGear": "Saving also removes the gear layer.",
+        "ownOrderJoins": "Once saved, your own order becomes one step.",
+        "cost": {
+          "$plural": {
+            "one": "{count} step. Layers: {layers} of {mostLayers}, pictures: {pictures} of {mostPictures}.",
+            "other": "{count} steps. Layers: {layers} of {mostLayers}, pictures: {pictures} of {mostPictures}."
+          }
+        },
+        "empty": "The rev bar is empty.",
+        "areas": {
+          "arc": "Arc",
+          "frame": "Frame",
+          "sides": "Sides",
+          "ends": "Top and bottom",
+          "top": "Top row",
+          "all": "Whole panel"
+        },
+        "orders": {
+          "ring": "Around",
+          "rows": "By rows",
+          "columns": "By columns",
+          "centre": "By squares",
+          "arrow": "As an arrow",
+          "slant": "Slanted",
+          "snake": "As a snake",
+          "spiral": "As a spiral",
+          "own": "Draw your own"
+        },
+        "ways": {
+          "up": "Upwards",
+          "down": "Downwards",
+          "fromMiddle": "From the middle",
+          "toMiddle": "To the middle",
+          "fromSides": "From the sides",
+          "toSides": "To the sides",
+          "fromEdges": "From the edges",
+          "fromCentre": "From the centre",
+          "toCentre": "To the centre",
+          "right": "Left to right",
+          "left": "Right to left",
+          "clockwise": "Clockwise",
+          "counterclockwise": "Counterclockwise",
+          "forward": "Forward",
+          "backward": "Backward"
+        },
+        "sizes": {
+          "one": "One by one",
+          "two": "By two",
+          "four": "By four",
+          "pair": "In pairs",
+          "twoPairs": "By two pairs",
+          "fourPairs": "By four pairs",
+          "part": "In parts",
+          "square": "By a whole square",
+          "line": "By a whole line",
+          "third": "In thirds",
+          "all": "All at once"
+        },
+        "fills": {
+          "bar": {
+            "name": "Bar",
+            "note": "The lamps light up and stay on."
+          },
+          "track": {
+            "name": "Bar on a track",
+            "note": "The lamps that still wait glow faintly."
+          },
+          "dot": {
+            "name": "Switching",
+            "note": "Only the current step is lit."
+          },
+          "tail": {
+            "name": "Comet",
+            "note": "A fading trail follows the current step."
+          },
+          "drain": {
+            "name": "Going out",
+            "note": "Everything is lit at first. The lamps go out as the revs rise."
+          },
+          "beat": {
+            "name": "Pulse",
+            "note": "The whole rev bar blinks. Faster near the limit."
+          }
+        },
+        "paints": {
+          "zones": {
+            "name": "In zones",
+            "note": "Every lamp has its own colour."
+          },
+          "together": {
+            "name": "All together",
+            "note": "The whole rev bar changes colour at once."
+          },
+          "blend": {
+            "name": "Smooth",
+            "note": "The colour shifts from step to step."
+          }
+        },
+        "flashes": {
+          "bar": {
+            "name": "Lamps of the rev bar",
+            "note": "All lamps of the rev bar blink together."
+          },
+          "swap": {
+            "name": "Halves in turn",
+            "note": "The left and right halves blink in turn."
+          },
+          "all": {
+            "name": "Whole panel",
+            "note": "The whole field blinks. The gear shows between the flashes."
+          },
+          "none": {
+            "name": "No flash",
+            "note": "The rev bar stays full."
+          }
+        }
+      },
+      "ownOrder": {
+        "draw": "Drag across the lamps in the order in which they must light up.",
+        "pick": "Click a lamp with a number to change its step. Drag across lamps without a number to add them.",
+        "change": "Change the step number or choose an action.",
+        "takeOver": "Click a lamp to change the order by hand.",
+        "stroke": "Drawing",
+        "eachLamp": "Every lamp is a step",
+        "oneStep": "The whole stroke is one step",
+        "mirror": "Mirrored",
+        "step": "Step",
+        "ofSteps": "of {total}",
+        "earlier": "Earlier",
+        "later": "Later",
+        "merge": "Together with the previous one",
+        "split": "As its own step",
+        "remove": "Remove the lamp",
+        "reverse": "Reverse",
+        "clear": "Clear",
+        "lampStep": "Row {row}, lamp {column}: step {step}",
+        "lampGear": "Row {row}, lamp {column}: gear",
+        "lampFree": "Row {row}, lamp {column}: no step"
+      },
+      "icons": {
+        "open": "Ready pictures…",
+        "title": "Ready pictures",
+        "hint": "Adds the picture to this device. Then a layer can show it.",
+        "signs": "Signs",
+        "flags": "Flags",
+        "names": {
+          "abs": "ABS",
+          "tc": "Traction control",
+          "pit": "Letter P",
+          "fuel": "Fuel",
+          "bolt": "Bolt",
+          "wrench": "Spanner",
+          "heat": "Thermometer",
+          "cross": "Cross",
+          "up": "Arrow up",
+          "warn": "Warning sign",
+          "cup": "Cup",
+          "tyre": "Tyre",
+          "beam": "Headlight",
+          "left": "Arrow left",
+          "right": "Arrow right",
+          "heart": "Heart",
+          "stop": "No entry",
+          "car": "Car",
+          "sun": "Sun",
+          "cloud": "Cloud"
+        }
+      }
+    },
+    "gateRules": {
+      "paintsWhen": "Paints when",
+      "any": "any rule holds",
+      "all": "every rule holds",
+      "changed": "just changed",
+      "increased": "just went up",
+      "decreased": "just went down",
+      "turnedOn": "just turned on",
+      "turnedOff": "just turned off"
+    },
+    "textFace": {
+      "digits": "Digits {size}",
+      "boldDigits": "Bold digits {size}",
+      "letters": "Letters and digits {size}",
+      "needsLetters": "This value is text. Pick a face with letters.",
+      "notDrawn": "Not in this face: {characters}"
+    },
+    "profiles": {
+      "title": "Profiles",
+      "open": "Profiles…",
+      "openHint": "Shows different groups of layers for each game and car.",
+      "intro": "A profile sets which layer groups are shown, on every strip and matrix at once. The game, the car or a button changes the profile.",
+      "profile": "Profile",
+      "shownHint": "The profile that the preview shows.",
+      "whatShows": "What each profile shows",
+      "layerGroup": "Layer group",
+      "add": "Add profile",
+      "nameOf": "Name of profile {number}",
+      "moveEarlier": "Move the profile {name} left",
+      "moveLater": "Move the profile {name} right",
+      "remove": "Remove the profile {name}",
+      "groupInProfile": "{group} in the profile {name}",
+      "looseLayers": "Layers without a group are shown in every profile.",
+      "noGroups": "There are no layer groups yet, so the profiles have nothing to switch. Put layers into a group, or add a set into a new group.",
+      "whenEach": "Profile for each game and car",
+      "pluginTells": "SimHub tells the board the game and the car. A row for a car comes before the row for its game.",
+      "game": "Game",
+      "car": "Car",
+      "anyCar": "Any car",
+      "everythingElse": "Every other game and car",
+      "addGame": "Add game",
+      "addCurrent": "Add the current car: {car}",
+      "removeRow": "Remove the row {game}",
+      "profileFor": "Profile for {game}",
+      "buttonNote": "A button can also go to the next profile. Its choice holds until the game or the car calls for another profile, or the game starts again.",
+      "toControls": "Choose a button",
+      "showsIn": "Shown in profiles",
+      "hiddenIn": "Hidden in the profile {name}",
+      "driveToAdd": "To add a car, or a game that is not in the list, start driving with SimHub running."
+    },
+    "layerTypes": {
+      "solid": "Solid colour",
+      "gradient": "Gradient",
+      "steps": "Steps",
+      "gauge": "Gauge",
+      "animation": "Built-in motion",
+      "sprite": "Picture",
+      "text": "Text"
+    },
+    "motions": {
+      "rainbow": "Rainbow",
+      "scan": "Scanner",
+      "pulse": "Breathing",
+      "wipe": "Wipe",
+      "chase": "Single lamp chase",
+      "comet": "Comet",
+      "theater": "Theater chase",
+      "sparkle": "Sparkle",
+      "strobe": "Strobe",
+      "bounce": "Bouncing block"
     }
   },
   "documents": {
@@ -1837,11 +3085,18 @@
       "tooMany": "This dashboard draws {count} images, and a board holds at most {maximum}.",
       "tooLarge": "This dashboard's images need {size} KB, and a board holds {limit} KB of images.",
       "boardOnly": "Only the board holds {images}, and this PC has no copy, so it cannot install {pending} without removing them. Add {images} on the Images page first.",
-      "fontsWithoutImages": "The fonts were installed but the images were not: {error} Save to board again before the board restarts, or it starts without its images."
+      "fontsWithoutImages": "The fonts were installed but the images were not: {error}"
     },
     "memoryCheck": {
       "tooLarge": "This dashboard's fonts need {fonts} KB and its images {images} KB of the board's working memory, and the board has {available} KB for them. Use fewer fonts or smaller images.",
       "tooLargeBoardFonts": "The fonts left on the board from an earlier dashboard need {fonts} KB and this dashboard's images {images} KB of the board's working memory, and the board has {available} KB for them. Use fewer or smaller images."
+    },
+    "lostAssets": {
+      "fonts": "The board has no fonts now, so the dashboard on it may lack them.",
+      "fontsMaybe": "The board may have no fonts now.",
+      "images": "The board has no images now, so the dashboard on it may lack them.",
+      "imagesMaybe": "The board may have no images now.",
+      "remedy": "Save to board puts them back."
     }
   },
   "common": {
@@ -1940,6 +3195,13 @@
         "verify": "Check"
       }
     },
+    "storedConversion": {
+      "partly": "The setup that an earlier Pitrig stored on this board was converted only in part. Not converted: {documents}. The original is in Configs as “{backup}”. Reason: {reason}",
+      "failed": "The setup that an earlier Pitrig stored on this board could not be converted. Not converted: {documents}. The original is in Configs as “{backup}”. Reason: {reason}",
+      "notShown": "The setup that an earlier Pitrig stored on this board was converted, but the board does not show it yet. The original is in Configs as “{backup}”. Reason: {reason}",
+      "copyFailed": "The setup that an earlier Pitrig stored on this board was not converted, because its copy could not be saved in Configs. Reason: {reason}",
+      "withoutCopy": "The setup that an earlier Pitrig stored on this board could not be converted completely. Not converted: {documents}. This part has no copy in Configs and stays on the board until you save a new setup. Reason: {reason}"
+    },
     "firstInstall": {
       "open": "Install Pitrig…",
       "factoryHint": "A board that still runs its factory firmware gets Pitrig over the USB cable.",
@@ -1975,6 +3237,7 @@
       "bootHint": "The board did not enter install mode. Hold BOOT, press and release RST, then release BOOT. Choose its port again if it changed, then press Try again.",
       "alreadyPitrig": "This board already runs Pitrig and updates itself. Connect it and update it on the Firmware page.",
       "otherPort": "Nothing answered on this port, but this board's Pitrig link is on its other USB connector, so it may already run Pitrig there. Installing erases the whole chip, with its dashboard, fonts and images. To keep them, plug in that connector and update the board on the Firmware page.",
+      "nothingAnswered": "Nothing answered on this port. The board may still run its factory firmware, or it may run Pitrig without answering. Installing erases the whole chip, with any dashboard, fonts and images on it, and no copy of them is kept.",
       "installAnyway": "Install anyway",
       "chipMismatch": "This board has an {found} chip, but this firmware needs an {expected}.",
       "revisionUnsupported": "This {chip} is revision v{revision}. This firmware runs on v{minimum} to v{maximum} only.",
@@ -2195,7 +3458,7 @@
     },
     "bridgeService": {
       "theLinkClosed": "The telemetry link closed.",
-      "portTaken": "Port {port} is already taken. Choose another one here and in the plugin.",
+      "portTaken": "Another program uses port {port}, which Pitrig needs for telemetry from SimHub. Close that program. Pitrig tries again every few seconds.",
       "invalidRequest": "Invalid telemetry bridge request."
     },
     "transportSection": {
@@ -2408,6 +3671,18 @@
       "loadingApplicationInfo": "Loading application info…",
       "applicationReady": "Application ready"
     },
+    "quitGuard": {
+      "install": "Pitrig is being installed on the board.",
+      "installStopped": "If you stop now and the chip is already erased but Pitrig is not fully written yet, the board will not work until you install Pitrig on it again.",
+      "update": "The board is being updated.",
+      "updateStopped": "If you stop now, the update stays unfinished.",
+      "save": "The setup is being saved to the board.",
+      "saveStopped": "If you stop now, only a part of it may be on the board. Save it to the board again afterwards.",
+      "upload": "A file is being uploaded to the board.",
+      "uploadStopped": "If you stop now, the board does not get it.",
+      "stop": "Stop and close",
+      "stay": "Stay"
+    },
     "panelResizer": {
       "resizeThePropertyPanel": "Resize the property panel",
       "resizeTheLayerList": "Resize the layer list",
@@ -2525,6 +3800,7 @@
           "other": "{count} properties did not fit the range the device accepts and were limited: {list}."
         }
       },
+      "lampsDoNotFit": "There is too little room for the lamps on this display: {list}. Make these widgets larger or remove lamps, or the configuration cannot be saved to the board.",
       "arcsThinned": {
         "$plural": {
           "one": "{count} arc had its ring thinned so two thicknesses still fit across it: {list}.",
@@ -2883,8 +4159,8 @@
       "labelArrangesArrangedLampsOver": "{label} arranges {arranged} lamps over its runs, but the strip drives {lamps}.",
       "ownerIsWiderThanAPanel": "{owner} is wider than a panel can be: a matrix picture is at most {side} across.",
       "ownerOnAStripIsOneRow": "{owner} is on a strip, so it is one row of lamps tall.",
-      "labelCarriesASpriteWith": "{label} carries a sprite with no id.",
-      "labelCarriesTwoSpritesNamed": "{label} carries two sprites named \"{id}\".",
+      "labelCarriesASpriteWith": "{label} carries a picture with no id.",
+      "labelCarriesTwoSpritesNamed": "{label} carries two pictures named \"{id}\".",
       "ownerNamesNoPaletteColours": "{owner} names no palette colours.",
       "ownerCarriesLengthPixelDigits": "{owner} carries {length} pixel digits; its geometry needs {expected}.",
       "ownerCarriesDigitWhichIs": "{owner} carries {digit}, which is not a hexadecimal pixel digit.",
@@ -2897,16 +4173,18 @@
       "labelIsRotatedByRotation": "{label} is rotated by {rotation_deg}°; only 0, 90, 180 and 270 are quarter turns.",
       "labelDrivesLampsLampsOne": "{label} drives {lamps} lamps; one device carries at most {mAXIMUM_LEDS_PER_OUTPUT}.",
       "theConfigurationDrivesTotalLamps": "The configuration drives {total} lamps; a board carries at most {mAXIMUM_LEDS_TOTAL}.",
-      "spriteId": "Sprite \"{id}\"",
+      "spriteId": "Picture \"{id}\"",
       "layerId": "Layer \"{id}\"",
       "deviceId": "Device \"{id}\"",
       "labelNamesPinPinBut": "{label} names pin {pin}, but this board publishes no free pins for LEDs yet.",
       "labelNamesPinPinThis": "{label} names pin {pin}; this board offers {join}.",
-      "twoDevicesShareTheId": "Two devices share the id \"{id}\"; give each its own."
+      "twoDevicesShareTheId": "Two devices share the id \"{id}\"; give each its own.",
+      "ownerTimesMoreFrames": "{owner} gives times for {length} frames but has {frames}.",
+      "frameOfOwner": "Frame {number} of {owner}"
     },
     "ledValues": {
-      "labelDrawsASpriteNamed": "{label} draws a sprite named \"{sprite}\", which this device does not carry.",
-      "labelNamesFrameSpriteFrame": "{label} names frame {sprite_frame}, but the sprite holds {frames}.",
+      "labelDrawsASpriteNamed": "{label} draws a picture named \"{sprite}\", which this device does not carry.",
+      "labelNamesFrameSpriteFrame": "{label} names frame {sprite_frame}, but the picture holds {frames}.",
       "labelNamesPanelPixelsWhich": "{label} names panel pixels, which only a matrix has.",
       "labelCarriesLengthMaskDigits": "{label} carries {length} mask digits; a {width} by {height} panel needs {expected}.",
       "labelCarriesDigitInIts": "{label} carries {digit} in its mask, which is not a hexadecimal digit.",
@@ -2931,7 +4209,9 @@
       "partNumberOfLabel": "Part {number} of {label}",
       "labelSetsANegativeSwitchOff": "{label} sets a negative switch-off margin; it can only be 0 or more.",
       "colourRuleOfLabel": "Colour rule {number} of {label}",
-      "ownerPaintsNothingGiveIt": "{owner} paints nothing: give it a colour, a background or a blink."
+      "ownerPaintsNothingGiveIt": "{owner} paints nothing: give it a colour, a background or a blink.",
+      "labelHasAMarginButNoField": "{label} sets a switch-off margin of its own but reads no field of its own.",
+      "labelWaitsForAChange": "{label} waits for a value to change, so the show time must be longer than 0."
     },
     "ranges": {
       "ownerSetsKeyToSomething": "{owner} sets \"{key}\" to something that is not a number.",
@@ -3088,7 +4368,14 @@
     },
     "draftRules": {
       "labelLeavesNoRoomFor": "{label} is {width} pixels wide, but its line width, border, padding and corner radius need {used}, so its plot gets less than the {minimum} it needs.",
-      "labelNamesFrameFrame": "{label} names frame {frame}, but sprite sheet frames are numbered 0 to {last}."
+      "labelHasTooLittleWidth": "{label} has {span} px of width for its lamps, but {count} lamps with a gap of {gap} px need {needed} px. Make it wider, reduce the gap or remove lamps.",
+      "labelHasTooLittleHeight": "{label} has {span} px of height for its lamps, but {count} lamps with a gap of {gap} px need {needed} px. Make it taller, reduce the gap or remove lamps.",
+      "labelHasAnArcToo": "{label} has an arc of {sector}°, too short for {count} lamps with a gap of {gap} px. Make the sector or the radius larger, reduce the gap or remove lamps.",
+      "labelNamesFrameFrame": "{label} names frame {frame}, but sprite sheet frames are numbered 0 to {last}.",
+      "tooManyFields": {
+        "modules": "The LED layers and groups read {count} different telemetry fields. The board takes {limit}. Remove some layers or rules.",
+        "dashboard": "The dashboard reads {count} different telemetry fields. The board takes {limit}. Remove some widgets or rules."
+      }
     },
     "sharedLayers": {
       "mustBeAnArray": "\"dashboard.shared_layers\" must be an array of shared layers.",
@@ -3159,9 +4446,9 @@
         "stray": "{label}: {stray} among the sources is not a source."
       },
       "sprites": {
-        "notAList": "{label}: the sprites must be a list.",
-        "tooMany": "{label}: too many sprites ({length}); the device holds at most {capacity}.",
-        "stray": "{label}: {stray} among the sprites is not a sprite."
+        "notAList": "{label}: the pictures (sprites) must be a list.",
+        "tooMany": "{label}: too many pictures ({length}); the device holds at most {capacity}.",
+        "stray": "{label}: {stray} among the pictures (sprites) is not a picture."
       },
       "steps": {
         "notAList": "{label}: the steps must be a list.",
@@ -3178,6 +4465,23 @@
         "tooMany": "{label}: too many entries in \"{key}\" ({length}); the device holds at most {capacity}.",
         "stray": "{label}: {stray} in \"{key}\" is not a valid entry."
       }
+    },
+    "ledGroups": {
+      "theLayerGroups": "The layer groups",
+      "groupId": "Group \"{id}\"",
+      "groupNumberHasNoName": "Layer group {number} has no name.",
+      "twoGroupsShareTheName": "Two layer groups share the name \"{id}\"; give each its own.",
+      "labelNamesAMissingGroup": "{label} belongs to the group \"{id}\", which the configuration does not have."
+    },
+    "ledProfiles": {
+      "theLedProfiles": "The LED profiles",
+      "ownerNamesAMissingProfile": "{owner} names profile {number}, which the configuration does not have.",
+      "profileNumberHasNoName": "LED profile {number} has no name.",
+      "theChoiceOfGame": "The profile row \"{game}\""
+    },
+    "ownFields": {
+      "theList": "My fields",
+      "notUsable": "\"{name}\" in My fields cannot be used: it needs an id of its own, a name of up to {nameBytes} bytes and a property or a formula of up to {expressionBytes} bytes."
     }
   },
   "misc": {
@@ -3219,7 +4523,8 @@
       "display_dimmer": "Display dimmer",
       "leds_brighter": "LEDs brighter",
       "leds_dimmer": "LEDs dimmer",
-      "leds_toggle": "LEDs on or off"
+      "leds_toggle": "LEDs on or off",
+      "next_led_profile": "Next LED profile"
     },
     "inputParts": {
       "assign": "Assign",
@@ -3359,7 +4664,7 @@
   "usage": {
     "section": {
       "title": "Anonymous usage statistics",
-      "description": "Helps decide what to build next. The configurator and the Pitrig plugin in SimHub send a random install number, whether Pitrig was used on this computer before, their versions, the system, the board model and firmware, the display chosen for a 7-inch board, which starter dashboard a board holds or that it is your own and whether it was changed, how many screens, widgets, lights and buttons are set up, the kinds of widgets used, settings chosen from fixed lists, the language, the games that run in SimHub, and when a save finishes or the app crashes. No names, files or addresses are sent, and no texts, pictures or values from your dashboards. This switch covers the SimHub plugin on this computer too.",
+      "description": "Helps decide what to build next. The configurator and the Pitrig plugin in SimHub send a random install number, whether Pitrig was used on this computer before, their versions, the system, the board model and firmware, the display chosen for a 7-inch board, which starter dashboard a board holds or that it is your own and whether it was changed, how many screens, widgets, lights and buttons are set up, the kinds of widgets used, settings chosen from fixed lists, the language, the games that run in SimHub, why no board gets data while a game runs, and when a save finishes or the app crashes. No names, files or addresses are sent, and no texts, pictures or values from your dashboards. This switch covers the SimHub plugin on this computer too.",
       "enabled": "On",
       "disabled": "Off",
       "developmentBuild": "Development build: no update checks and no statistics.",
@@ -3404,6 +4709,7 @@
       "defaultName": "My dashboard",
       "intro": "One file with the dashboard, its images and the fonts another PC may not have. Opening it replaces the dashboard there; LED and connection settings stay as they are.",
       "saved": "Saved {fileName}, {size}.",
+      "savedLeftOut": "The file goes without: {names}. A file holds up to {fonts} font families and {images} images, and its size is limited.",
       "savedWithout": "It goes without {names}, which this PC does not have."
     },
     "summary": {
@@ -3439,11 +4745,12 @@
     }
   },
   "simhub": {
-    "$note": "Text of the SimHub plugin's pages. Section titles are written in capitals. Messages here cannot be plural: put a number after a colon where the language inflects. {host} and {addresses} are IP addresses; {speed} and {cost} are numbers already formatted.",
+    "$note": "Text of the SimHub plugin's pages. Messages here cannot be plural: put a number after a colon where the language inflects. {host} and {addresses} are IP addresses; {cost} is a number already formatted.",
     "tabs": {
       "status": "Status",
       "settings": "Settings",
-      "buttons": "Buttons",
+      "buttons": "Board controls",
+      "knobs": "Car controls",
       "about": "About"
     },
     "parts": {
@@ -3451,10 +4758,6 @@
       "openConfigurator": "Open Pitrig configurator"
     },
     "status": {
-      "telemetry": "TELEMETRY",
-      "boards": "BOARDS",
-      "configurator": "CONFIGURATOR",
-      "currentCar": "CURRENT CAR",
       "sendTelemetry": "Send telemetry to boards",
       "switchOffHint": "Switch it off to leave the boards' ports to other programs.",
       "notListeningFor": "Not listening for the configurator: {error}",
@@ -3463,22 +4766,43 @@
       "inConfigurator": "In the Pitrig configurator, which passes this telemetry on.",
       "portBusy": "Used by another program, perhaps a SimHub Custom Serial device. Remove that device.",
       "noBoard": "No Pitrig board found",
-      "noBoardHint": "Connect one by USB. A Guition ESP32-4848S040 is found after the configurator has connected to it once.",
+      "noBoardHint": "Connect one by USB. A Guition ESP32-4848S040 moved to another USB port is usually found within a minute. A new one is found after the configurator has connected to it once, or with Check port.",
+      "unknownPort": "{port}: this may be a Pitrig board",
+      "unknownPortHint": "Plugged in your board here? Check the port. If it is another device, such as an Arduino, the check can restart it.",
+      "foreignPort": "This device did not answer as a Pitrig board. If your board is here now, check the port again. The check can restart another device.",
+      "unknownPortBusy": "Another program uses this port, so it could not be checked.",
+      "checkPort": "Check port",
       "safeMode": "In safe mode. Open the configurator to repair it.",
+      "oneLive": "Your board shows your game",
+      "manyLive": "Your boards show your game",
+      "oneLiveHint": "Data goes from the game to the board.",
+      "manyLiveHint": "Data goes from the game to every board.",
+      "oneReady": "Your board is ready",
+      "manyReady": "Your boards are ready",
+      "startGame": "Start a game and the values appear.",
+      "trouble": "A board needs attention",
+      "held": "The board is open in the configurator",
+      "noGame": "No game is running",
+      "gameRuns": "the game is running",
+      "waits": "SimHub is waiting",
+      "perSecond": "times a second",
+      "noData": "no data yet",
+      "pluginPlace": "plugin in SimHub",
+      "place": "{port} · firmware {firmware}",
+      "values": "values",
+      "speed": "kB/s",
+      "wrong": "Something not working?",
+      "wrongHint": "Describe what happened. The report goes to the developer.",
       "connecting": "Connecting…",
       "notListening": "Not listening",
       "cannotReach": "The configurator cannot reach the plugin.",
       "notConnected": "Not connected",
       "openToChange": "Open it to change what a board shows. It takes the board over while it runs.",
-      "connected": "Connected",
       "nothingToSend": "Nothing to send yet",
       "nothingToSendTo": "Nothing to send yet to {host}",
       "sending": "Sending {count} values",
       "sendingTo": "Sending {count} values to {host}",
       "shiftPoints": "Shift points",
-      "connectedFirmware": "Connected · firmware {firmware}",
-      "ready": "Board ready. Start a game and the values appear on it.",
-      "playing": "{game}: sending {values} values, {speed} kB/s",
       "silent": "{port}: the board did not answer",
       "retryIn": "Next try in {seconds} s. Not working? Unplug the cable and plug it in again.",
       "unplug": "Unplug the cable and plug it in again, or try now.",
@@ -3489,7 +4813,6 @@
       "portUsed": "Port {port} is used by another program. Trying again every 5 s.",
       "portUsedHint": "The configurator cannot reach the plugin until the port is free.",
       "changePort": "Change port",
-      "updates": "UPDATES",
       "restartSimHub": "The new plugin {version} is in place, but SimHub still runs the old one.",
       "restartSimHubHint": "Restart SimHub to load it.",
       "newRelease": "Pitrig {version} is out.",
@@ -3513,47 +4836,165 @@
       "position": "Position {position}",
       "noPosition": "No position yet.",
       "button": "button {number}",
-      "switchPosition": "switch position {position}",
-      "test": "TEST",
       "pressAny": "Press any button on your wheel",
-      "doesNothing": "{button} → no action",
-      "yours": "YOUR BUTTONS",
-      "none": "No buttons yet. Open the configurator and assign the first one.",
-      "change": "Change buttons in the configurator",
+      "justPressed": "You just pressed",
+      "boardDid": "Board action",
+      "none": "The buttons of a connected board appear here. This is how to add one:",
       "noAction": "no action",
       "experts": "For experts: Controls and events",
       "expertsText": "A button can also be assigned in SimHub: PitrigPlugin.Button1–16 and SwitchPosition1–12. Choose its action in the configurator.",
-      "rotary": "ROTARY SWITCH",
-      "turns": "turns: {block}"
+      "rotary": "Rotary switch",
+      "turns": "turns: {block}",
+      "strip": {
+        "title": "Buttons control the board",
+        "what": "Screens, pages, brightness, LEDs.",
+        "car": "They do not touch the car in the game.",
+        "where": "The actions are on the page “Controls”.",
+        "sample": "page 2"
+      },
+      "way": {
+        "open": "Open the configurator, page “Controls”",
+        "choose": "Choose an action",
+        "press": "Press the button on your wheel",
+        "save": "Save to the board"
+      },
+      "rotaryHint": "For a knob that changes TC or ABS, use the tab “{tab}”.",
+      "rotaryPages": "It turns pages on the board."
+    },
+    "knobs": {
+      "off": "Off. The plugin presses no keys.",
+      "otherGame": "SimHub shows a game that this page does not know.",
+      "fromKnobs": "Take the knobs when you drive out",
+      "fromKnobsHint": "When you get in a car, it takes the positions of the knobs you have turned since SimHub started.",
+      "native": "{game} sets TC, ABS and the engine map to a position itself. Choose those knobs in the settings of the game.",
+      "needsCsp": "In Assetto Corsa, TC and ABS need Custom Shaders Patch.",
+      "add": "Add a knob",
+      "addHint": "and turn it",
+      "teach": "New knob",
+      "teachHint": "Turn the knob on your wheel through all its positions",
+      "relative": "This knob sends only two signals. Give it 12 positions in the software of your wheel.",
+      "known": "This knob is already here. Turn another one.",
+      "turnIt": "turn it",
+      "done": "Done",
+      "cancel": "Cancel",
+      "changes": "What this knob changes",
+      "taken": "Another knob changes this now. A click swaps the two.",
+      "unset": "No setting",
+      "keys": "Keys in the game",
+      "less": "less",
+      "more": "more",
+      "pressKey": "Click here, then press a key. Esc keeps the old one.",
+      "keysHint": "Set the same two keys in the game.",
+      "takeKeys": "Take the keys from the game",
+      "giveKeys": "Set keys in the game",
+      "giveKeysHint": "Writes free keys (F13–F24) into the settings of the game and keeps a copy of the old file. A key with Ctrl, Shift or Alt is replaced.",
+      "ownKeysHint": "Or choose two keys here and set the same ones in the game.",
+      "given": {
+        "done": "Done. The game knows the keys.",
+        "gameRuns": "Close the game, then press again.",
+        "noFile": "The settings of the game were not found.",
+        "noFreeKeys": "The keys F13–F24 are all taken in the game.",
+        "failed": "The settings of the game could not be changed."
+      },
+      "scale": "Values on the knob",
+      "scaleHint": "In each car, your first turn keeps the present value and starts the scale from it.",
+      "reverse": "Reverse",
+      "again": "Learn again",
+      "remove": "Remove",
+      "states": {
+        "unset": "Choose what it changes",
+        "noKeys": "Needs two keys",
+        "unknownKeys": "The game does not know these keys",
+        "missing": "This car does not have it",
+        "turning": "Changing…",
+        "away": "Waiting for the game window",
+        "waiting": "Waiting for the car",
+        "limit": "The car goes no further",
+        "stuck": "The game does not react to the keys",
+        "turnOnce": "Turn it once",
+        "ready": "Ready",
+        "set": "Set",
+        "different": "The car has another value"
+      },
+      "names": {
+        "tc": "Traction control",
+        "tcCut": "TC power cut",
+        "tcSlip": "TC slip",
+        "tc2": "Second TC",
+        "abs": "Anti-lock brakes",
+        "brakeBias": "Brake bias",
+        "brakeMigration": "Brake migration",
+        "frontBar": "Front anti-roll bar",
+        "rearBar": "Rear anti-roll bar",
+        "engineMap": "Engine map",
+        "engineBrake": "Engine braking",
+        "ersDeploy": "Battery deployment",
+        "ersRecovery": "Battery charging",
+        "turbo": "Turbo boost",
+        "diffPower": "Differential: power",
+        "diffCoast": "Differential: coast"
+      },
+      "strip": {
+        "title": "Knobs control the car in the game",
+        "what": "TC, ABS, brake bias and more.",
+        "example": "Position 7 is TC 7. No board is needed.",
+        "where": "You set all of it here. The game must know two keys."
+      },
+      "shared": "The same control on the wheel drives both the board and the car: {names}.",
+      "here": "here",
+      "inGame": "in the game",
+      "steps": {
+        "enable": "Switch the knobs on",
+        "add": "Add a knob",
+        "choose": "Choose what it changes",
+        "keys": "Give the game two keys",
+        "try": "Try it in the car"
+      },
+      "turnOn": "Switch on",
+      "guide": {
+        "enable": "While the knobs are off, the plugin presses no keys in the game.",
+        "add": "Press the button, then turn the knob on your wheel through all its positions.",
+        "choose": "Click one of the tiles below.",
+        "give": "The plugin presses them for you. Close the game, then press the button. Or choose the keys below yourself.",
+        "take": "The game has other keys for this. Take them, or set the keys from below in the game.",
+        "same": "The plugin presses them for you, but it cannot read the keys of this game. Choose two keys below and set the same two in the game.",
+        "try": "Drive out and turn the knob. The car must take the value of its position.",
+        "tryMeasured": "Drive out and turn the knob. In each car, your first turn keeps the present value. The next turns must change it."
+      },
+      "keysKnown": "The game knows these keys",
+      "keysMissing": "The game does not know these keys yet",
+      "keysUnread": "The plugin cannot read the keys of this game. Choose two here and set the same two in the game.",
+      "keysWhy": "When you turn the knob, the plugin presses these keys for you until the car has the value.",
+      "first": "first position",
+      "last": "last position"
     },
     "settings": {
-      "fuel": "FUEL",
-      "averages": "AVERAGES",
-      "advanced": "ADVANCED",
+      "fuel": "Fuel",
+      "averages": "Averages",
       "fuelMargin": "Extra fuel",
       "fuelMarginLaps": "Extra laps",
       "averageLaps": "Laps in the averages",
       "fuelHint": "Added to the fuel to add, in litres or gallons as in SimHub. A minus takes fuel off.",
       "fuelLapsHint": "Adds fuel for this many more laps.",
       "averagesHint": "How many laps the tyre and brake averages cover.",
-      "temperatures": "TEMPERATURE WINDOWS",
       "temperaturesHint": "Below the first number counts as too cold, above the second as too hot.",
       "dryTyres": "Dry tyres",
       "wetTyres": "Wet tyres (ACC)",
       "frontBrakes": "Front brakes",
       "rearBrakes": "Rear brakes",
       "guideHint": "Dry tyres: figures from Kunos for ACC (v1.9). The others are a starting point, so set them for your car.",
+      "cold": "cold",
+      "hot": "hot",
       "listenPort": "Listen port",
       "listenPortHint": "The configurator sends its requests to this port; its Plugin port must match.",
       "thisMachine": "This machine: {addresses}",
-      "dataSource": "DATA SOURCE",
+      "dataSource": "Data source",
+      "swap": "Swap",
       "lovelyMissing": "Not installed. These numbers come from SimHub.",
       "lovelyInstall": "Get the Lovely Plugin",
       "windowProblem": "The first number must be smaller than the second.",
       "restore": "Restore {value}",
-      "lovely": "Lovely Plugin data",
       "lovelyHint": "Lap estimate and delta, tyre pressures and temperatures, and fuel.",
-      "lovelyPrimary": "Primary source",
       "lovelyPrimaryPitrig": "Pitrig",
       "lovelyPrimaryLovely": "Lovely Plugin",
       "lovelyDisabled": "Turned off in SimHub under Add/remove features. These numbers come from SimHub.",
@@ -3567,23 +5008,21 @@
     "about": {
       "title": "Pitrig telemetry for SimHub",
       "version": "Version {version}",
+      "how": "How it works",
       "intro": "Pitrig finds its boards by itself and sends each one the telemetry its dashboard uses. While the configurator is connected to a board, it passes the telemetry on.",
-      "updates": "UPDATES",
       "updatesText": "Updates come with the Pitrig configurator. The plugin shows a new version on the Status tab, and its button starts the whole update.",
-      "links": "LINKS",
       "website": "Website",
       "guides": "Guides",
       "sourceCode": "Source code",
-      "contact": "CONTACT",
+      "contact": "Write to the developer",
       "contactText": "A question, a board that will not start or an idea goes straight to the developer.",
       "contactForm": "Contact form",
       "discord": "Discord",
-      "statistics": "STATISTICS",
-      "statisticsText": "Pitrig sends anonymous usage statistics: a random install number, whether Pitrig was used on this computer before, the plugin and SimHub versions, the board model and the game that runs. No names or files. The switch is on the Info page of the Pitrig configurator.",
-      "license": "LICENSE",
+      "community": "community and support",
+      "statistics": "Statistics",
+      "statisticsText": "Pitrig sends anonymous usage statistics: a random install number, whether Pitrig was used on this computer before, the plugin and SimHub versions, the board model, the game that runs and why no board gets data during it. No names or files. The switch is on the Info page of the Pitrig configurator.",
       "licenseText": "The plugin is open source under the Apache License 2.0.",
       "readLicense": "Read the license",
-      "technical": "TECHNICAL",
       "technicalText": "{cost} ms per update, {rate} updates a second. Configurator link: {packets} packets, {errors} errors."
     },
     "actions": {
@@ -3601,7 +5040,8 @@
       "displayDimmer": "Display dimmer",
       "ledsBrighter": "LEDs brighter",
       "ledsDimmer": "LEDs dimmer",
-      "ledsToggle": "LEDs on or off"
+      "ledsToggle": "LEDs on or off",
+      "nextLedProfile": "Next LED profile"
     },
     "report": {
       "includePlugin": "Plugin, SimHub and PC",
@@ -3795,5 +5235,74 @@
     "includeErrors": "Recent errors and warnings",
     "includePicture": "A picture of the configurator window",
     "noBoard": "No board is connected."
+  },
+  "ownFields": {
+    "category": "My fields",
+    "brought": "Fields it reads from SimHub, now in My fields: {fields}.",
+    "tooMany": "A configuration holds at most {count} fields of your own. Delete the ones nothing uses in My fields.",
+    "intro": "A property or a formula of SimHub becomes a field. Lamps, widgets and rules read it like any other field.",
+    "add": "New field from SimHub",
+    "edit": "Edit \"{name}\"",
+    "remove": "Delete \"{name}\"",
+    "emptyTitle": "No fields of your own yet",
+    "emptyText": "Make one from any property SimHub has, also one of another plugin, or from your own formula.",
+    "from": "From SimHub",
+    "use": "Use",
+    "unused": "Not used",
+    "removeUsed": "Delete \"{name}\"? What reads it will show no value.",
+    "undefined": "This field of yours was deleted, so it has no value.",
+    "dialog": {
+      "new": "New field",
+      "edit": "Field",
+      "name": "Name",
+      "source": "Take the value from",
+      "kind": "Kind of value",
+      "rate": "How often",
+      "property": "SimHub property",
+      "formula": "Formula",
+      "formulaHint": "Write it as in a SimHub dashboard. SimHub calculates it and the board gets the finished value.",
+      "find": "Search SimHub properties",
+      "now": "Now",
+      "add": "Add field",
+      "save": "Save field",
+      "returnHint": "A JavaScript formula gives its value back with return."
+    },
+    "source": {
+      "property": "Property",
+      "ncalc": "NCalc formula",
+      "javascript": "JavaScript formula"
+    },
+    "kind": {
+      "number": "Number",
+      "whole": "Whole number",
+      "onOff": "On or off",
+      "text": "Text"
+    },
+    "rate": "{hertz} times a second",
+    "search": {
+      "shown": "{shown} of {total}. More letters make the list shorter.",
+      "choose": "Pick a property from the list or type its whole name."
+    },
+    "state": {
+      "offline": "Start SimHub to search its properties and to see the value here. You can also type the name yourself.",
+      "older": "The Pitrig plugin in SimHub is older and does not know fields of your own. Update the plugin.",
+      "noValue": "No value now"
+    },
+    "problem": {
+      "missing": "SimHub has no such property now. It can appear when its game or plugin runs.",
+      "refused": "SimHub runs on another computer. Formulas work only when it runs on this one.",
+      "engine": "The plugin cannot use the formulas of this SimHub version. Properties still work.",
+      "type": "SimHub gives \"{value}\", which does not fit this kind of value.",
+      "formula": "SimHub reports: {text}",
+      "tooLong": "This is longer than the {bytes} bytes a field holds.",
+      "failed": "SimHub could not calculate this formula. Check how it is written.",
+      "slow": "This formula ran for more than 3 seconds, so the plugin stopped it. It tries again later."
+    },
+    "used": {
+      "$plural": {
+        "one": "In {count} place",
+        "other": "In {count} places"
+      }
+    }
   }
 }

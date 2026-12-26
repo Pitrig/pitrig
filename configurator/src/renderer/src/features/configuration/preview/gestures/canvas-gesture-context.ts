@@ -31,11 +31,6 @@ export interface Modifiers {
   altKey: boolean
 }
 
-export interface Press {
-  widget: string
-  click?: string
-}
-
 export interface CanvasContext {
   svgRef: RefObject<SVGSVGElement | null>
   configuration: DeviceConfiguration

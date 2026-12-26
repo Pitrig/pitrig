@@ -15,10 +15,11 @@ import { DeviceServiceError, failure, success, toDeviceError, toPortError } from
 import { PortLeases } from './serial/port-leases'
 import { openPortFor, type PortOpening } from './serial/port-opening'
 import { PortRegistry, type PortRecord } from './serial/port-registry'
+import type { SpeedList } from './serial/probe-speeds'
 import { closePort } from './serial/serial-port-lifecycle'
 import type { SerialTrafficReporter } from './serial/serial-traffic-reporter'
 import { identifyPitrig, probePitrig } from './device-probe'
-import { reconnectToBoard, scanForDevice } from './serial/device-scan'
+import { reconnectToBoard, scanForDevice, type BoardLink } from './serial/device-scan'
 import { usbPortKind } from '../../shared/usb-ports'
 import { t } from '@shared/ui-text'
 
@@ -100,7 +101,7 @@ export class ConnectionManager {
     baudRate: number,
     quiet = false
   ): Promise<DeviceResult<DeviceState>> {
-    return this.openWithToken(portId, baudRate, quiet, this.startOperation())
+    return this.openWithToken(portId, [baudRate], quiet, this.startOperation())
   }
 
   startOperation(): number {
@@ -109,7 +110,7 @@ export class ConnectionManager {
 
   async openWithToken(
     portId: string,
-    baudRate: number,
+    baudRates: SpeedList,
     quiet: boolean,
     token: number,
     holdUntil?: number
@@ -130,8 +131,8 @@ export class ConnectionManager {
 
     this.setState({ status: 'connecting' })
     try {
-      const opened = await this.openAndProbe(record, baudRate, token, holdUntil)
-      this.attachActivePort(opened, record, baudRate)
+      const opened = await this.openAndProbe(record, baudRates, token, holdUntil)
+      this.attachActivePort(opened, record)
       return success(this.state)
     } catch (error) {
       if (quiet) return failure(toDeviceError(error))
@@ -149,8 +150,8 @@ export class ConnectionManager {
     try {
       const match = await scanForDevice(this, token)
       this.setState({ status: 'connecting' })
-      const opened = await this.openAndProbe(match.record, match.baudRate, token)
-      this.attachActivePort(opened, match.record, match.baudRate)
+      const opened = await this.openAndProbe(match.record, [match.baudRate], token)
+      this.attachActivePort(opened, match.record)
       return success(this.state)
     } catch (error) {
       return this.finishFailedOperation(error, token)
@@ -173,6 +174,10 @@ export class ConnectionManager {
   async closeDevicePorts(): Promise<void> {
     ++this.operationToken
     const connection = this.state.connection
+    const handback = connection && {
+      baudRate: connection.baudRate,
+      fields: this.leases.runningFields()
+    }
     this.setState({ status: 'disconnecting' })
 
     const pending = this.pendingPort
@@ -185,7 +190,7 @@ export class ConnectionManager {
     this.detachActiveListeners = undefined
     await Promise.all([closePort(pending), closePort(active)])
     traffic?.flush()
-    this.leases.handBack(connection?.path, connection?.baudRate)
+    this.leases.handBack(connection?.path, handback)
     this.setState({ status: 'disconnected' })
   }
 
@@ -200,17 +205,17 @@ export class ConnectionManager {
     return { port, traffic }
   }
 
-  async reconnect(connection: DeviceConnection): Promise<DeviceResult<DeviceState>> {
-    return reconnectToBoard(this, connection)
+  async reconnect(before: BoardLink): Promise<DeviceResult<DeviceState>> {
+    return reconnectToBoard(this, before)
   }
 
   async openAndProbe(
     record: PortRecord,
-    baudRate: number,
+    baudRates: SpeedList,
     token: number,
     holdUntil?: number
   ): Promise<OpenedDevice> {
-    const opened = await openPortFor(this.opening, record, baudRate, token, probePitrig, holdUntil)
+    const opened = await openPortFor(this.opening, record, baudRates, token, probePitrig, holdUntil)
     return { port: opened.port, session: opened.value, traffic: opened.traffic }
   }
 
@@ -219,11 +224,11 @@ export class ConnectionManager {
     baudRate: number,
     token: number
   ): Promise<{ port: SerialPort; traffic: SerialTrafficReporter; boardId: string }> {
-    const opened = await openPortFor(this.opening, record, baudRate, token, identifyPitrig)
+    const opened = await openPortFor(this.opening, record, [baudRate], token, identifyPitrig)
     return { port: opened.port, traffic: opened.traffic, boardId: opened.value.boardId }
   }
 
-  private attachActivePort(opened: OpenedDevice, record: PortRecord, baudRate: number): void {
+  private attachActivePort(opened: OpenedDevice, record: PortRecord): void {
     const { port, session, traffic } = opened
     this.leases.keepOnly(record.path)
     this.activePort = port
@@ -258,7 +263,7 @@ export class ConnectionManager {
       portId: record.summary.id,
       path: record.path,
       displayName: record.summary.displayName,
-      baudRate,
+      baudRate: port.baudRate,
       usb: usbPortKind(record.summary),
       ...(record.summary.vendorId ? { vendorId: record.summary.vendorId } : {}),
       ...(record.summary.productId ? { productId: record.summary.productId } : {})

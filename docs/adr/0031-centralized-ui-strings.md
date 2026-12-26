@@ -91,13 +91,24 @@ description in SimHub's plugin list are attribute constants and stay English.
 Enum members drawn directly as select-option text stay untranslated: they are
 the same tokens the user reads and edits in the JSON editor and in
 `docs/configuration-schema.md`, and translating them would desynchronise the UI
-from the document. Strings that are identity as well as display — an icon's
+from the document. The type of a lamp layer and its built-in motion are the
+exception: `animation` and `sprite` did not tell a user which is which, so both
+lists show names, and their hints give the token of each name. Strings that are
+identity as well as display — an icon's
 `name`, an LED effect's `id` — stay out until they are split into an id and a
 label, because localising them breaks lookup and corrupts saved documents. The
-telemetry catalog's field titles, descriptions and categories stay English in
-every locale: they are written once in `telemetry/telemetry_catalog.json`, so
-adding a field needs no translation. So do the firmware change notes the update
-screens list: the build reads them from the lines of `CHANGELOG.md`.
+firmware change notes the update screens list stay English too: the build reads
+them from the lines of `CHANGELOG.md`.
+
+**The telemetry catalog's texts are translated beside it.** The English titles,
+descriptions and categories stay in the catalog and its generator, never in
+`i18n/en.json`; the other locales hold theirs in the `telemetry_catalog` section,
+one text for a wheel family with the wheel names put into `{wheel_label}`. Only
+what the configurator shows goes through `telemetry-text.ts`: documents, files,
+logs and reports keep ids and English. The cost: a new or changed field needs
+its five translations before a release; until then a new one shows English, a
+changed one its old translation, and `tools/check_translations.py` fails and
+names the field.
 
 ## Consequences
 

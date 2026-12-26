@@ -1,5 +1,5 @@
-import type { HardwareDeviceConfiguration, LedEffect, LedPart } from '@shared/configuration-schema'
-import { partLamps, wholeRun } from '@shared/led-parts'
+import type { HardwareDeviceConfiguration, LedEffect } from '@shared/configuration-schema'
+import { partLamps } from '@shared/led-parts'
 import {
   areaOf,
   deviceShape,
@@ -34,13 +34,6 @@ export function lampsOfLayer(
     }
   }
   return lamps
-}
-
-export function zoneLamps(
-  device: HardwareDeviceConfiguration,
-  parts: readonly LedPart[] | undefined
-): ReadonlySet<number> {
-  return new Set((parts ?? wholeRun(lampsOf(device))).flatMap(partLamps))
 }
 
 export function panelPixelOf(device: HardwareDeviceConfiguration, lamp: number): number | undefined {

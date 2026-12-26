@@ -57,6 +57,7 @@ def catalog_ts(locale: str, messages: dict[str, Message]) -> str:
     return "\n".join(lines)
 
 
-def catalog_json(locale: str, messages: dict[str, Message]) -> str:
-    document = {"$generated": BANNER, "language": locale, "strings": flatten(messages)}
+def catalog_json(locale: str, messages: dict[str, Message], telemetry: dict[str, str]) -> str:
+    strings = {**flatten(messages), **telemetry}
+    document = {"$generated": BANNER, "language": locale, "strings": strings}
     return json.dumps(document, ensure_ascii=False, indent=1) + "\n"

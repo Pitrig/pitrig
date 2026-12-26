@@ -63,8 +63,9 @@ wrote it, rather than half read.
   bounds what a working dashboard carries.
 - A Google face needs the internet once, on open or on the next save; without it
   the canvas draws a stand-in and the report names the face.
-- An embedded face is checked for its size and signature only before it
-  reaches the board's rasterizer, as an imported face always has been.
+- An embedded face is checked like an imported one, for its size, signature and
+  table directory. The file opens without a face that fails, and the report
+  names it.
 - Configurators older than this one cannot open a `.pitrigdash` file.
 - A configurator from before templates became files lists none of them, and
   opens a widget file as a dashboard holding that one widget.

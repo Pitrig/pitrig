@@ -4,7 +4,7 @@ from typing import Any
 
 from .errors import fail
 
-IMPLIED_FEATURES = ("lap_timer", "controls", "track_map")
+IMPLIED_FEATURES = ("lap_timer", "controls", "track_map", "led_profiles")
 
 
 def implied_fields(fields: list[dict[str, Any]]) -> dict[str, list[dict[str, Any]]]:

@@ -67,6 +67,7 @@ class Controls final {
   void store_brightness(std::uint64_t now_us, bool force);
   void step_display(int delta, std::uint64_t now_us);
   void step_leds(int delta, bool toggle);
+  void publish_leds(bool next_profile) const;
   bool show_screen(std::uint8_t screen);
   void move_to_screen(std::uint8_t screen);
   void step_screen(int delta, bool wrap);

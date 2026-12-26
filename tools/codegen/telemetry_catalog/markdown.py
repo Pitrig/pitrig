@@ -4,6 +4,7 @@ from typing import Any
 
 from .constants import CATEGORY_LABELS
 from .game_sources import tracked_games
+from .own_fields import own_fields_markdown
 
 
 def games_cell(mapping: dict[str, Any], games: dict[str, Any]) -> str:
@@ -22,11 +23,13 @@ def generate_markdown(
     lines = [
         "# Telemetry catalog",
         "",
-        "This file is generated from `telemetry/telemetry_catalog.json`. It documents the bounded, protocol-neutral fields accepted by Pitrig. It does not define SimHub property formulas or game-specific source mappings.",
+        "This file is generated from `telemetry/telemetry_catalog.json`. It documents the bounded, protocol-neutral fields accepted by Pitrig. It does not define game-specific source mappings, or the fields an author makes from SimHub's properties and formulas ([ADR 0055](adr/0055-own-fields-from-simhub.md)).",
         "",
         f"Catalog version: {document['version']}. Fields: {len(fields)}. Static limit: {document['maximum_fields']}.",
         "",
         "Games lists which of the games the SimHub plugin reads per game send a field; `any` is every game SimHub reports it for.",
+        "",
+        own_fields_markdown(document),
         "",
     ]
     current_category = None

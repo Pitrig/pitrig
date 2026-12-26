@@ -40,7 +40,9 @@ export function describeFailure(failure: InstallFailure, erased: boolean): strin
     case 'already_pitrig':
       return t('firmware.firstInstall.alreadyPitrig')
     case 'erase_unconfirmed':
-      return t('firmware.firstInstall.otherPort')
+      return failure.details.otherConnector
+        ? t('firmware.firstInstall.otherPort')
+        : t('firmware.firstInstall.nothingAnswered')
     case 'backup_failed':
       return detail('reason')
     case 'chip_mismatch':

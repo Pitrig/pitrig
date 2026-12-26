@@ -58,6 +58,8 @@ struct Modules {
                                    const configuration::ApplicationConfiguration& candidate,
                                    bool rebuilt);
 
+void prepare_restart(Modules& modules);
+
 [[nodiscard]] bool lap_timer_used(const configuration::ApplicationConfiguration& configuration);
 
 }

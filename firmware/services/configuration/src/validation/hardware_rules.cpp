@@ -37,6 +37,15 @@ namespace {
   if (id.empty() || sprite.palette_count == 0) {
     return reject(failure, ValidationError::invalid_led_sprite, "hardware.sprites");
   }
+  if (sprite.frame_time_count > sprite.frame_count) {
+    return reject(failure, ValidationError::invalid_led_sprite, "hardware.sprites.frame_times");
+  }
+  for (std::uint8_t frame = 0; frame < sprite.frame_time_count; ++frame) {
+    if (const std::string_view out_of_range = schema::range_error(sprite.frame_times[frame]);
+        !out_of_range.empty()) {
+      return reject(failure, ValidationError::invalid_led_sprite, out_of_range);
+    }
+  }
   if (device.type == HardwareDeviceType::rgb_matrix ? sprite.width > kMaximumMatrixSide
                                                     : sprite.height != 1) {
     return reject(failure, ValidationError::invalid_led_sprite, "hardware.sprites.width");

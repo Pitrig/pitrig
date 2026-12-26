@@ -1,19 +1,43 @@
-import { TELEMETRY_CATALOG, type TelemetryCatalogEntry } from './telemetry-catalog'
+import type { TelemetryCatalogEntry } from './telemetry-catalog'
+import { fieldOfName } from './telemetry-fields'
 import { UNAVAILABLE, parseSourceNumber, type TelemetryValue } from './telemetry-value'
 
 const SEPARATOR = '|'
 
-const ENTRY_OF_NAME = new Map<string, TelemetryCatalogEntry>(
-  TELEMETRY_CATALOG.map((entry) => [entry.name, entry])
-)
-
 export function sourceNameOf(name: string): string {
-  return ENTRY_OF_NAME.get(name)?.derived?.from ?? name
+  return fieldOfName(name)?.derived?.from ?? name
 }
 
 export function derivedEntryOf(name: string): TelemetryCatalogEntry | undefined {
-  const entry = ENTRY_OF_NAME.get(name)
+  const entry = fieldOfName(name)
   return entry?.derived ? entry : undefined
+}
+
+function withBit(bits: string, bit: number, text: string): string {
+  return String(Number(bits) | (text === '1' ? 2 ** (bit - 1) : 0))
+}
+
+function withColumn(row: string, column: number, text: string): string {
+  const columns = row.split(SEPARATOR)
+  while (columns.length <= column) columns.push('')
+  columns[column] = text
+  return columns.join(SEPARATOR)
+}
+
+export function sourceTexts(texts: ReadonlyMap<string, string>): Map<string, string> {
+  const sources = new Map<string, string>()
+  for (const [name, text] of texts) {
+    const rule = derivedEntryOf(name)?.derived
+    if (!rule) continue
+    const before = sources.get(rule.from) ?? texts.get(rule.from) ?? ''
+    sources.set(
+      rule.from,
+      rule.bit === undefined
+        ? withColumn(before, rule.column ?? 0, text)
+        : withBit(before, rule.bit, text)
+    )
+  }
+  return sources
 }
 
 function sourceText(source: TelemetryValue): string {

@@ -1,6 +1,7 @@
-import { colorAlpha } from '@shared/color-alpha'
-import type { FillCorners, WidgetInsets } from '@shared/configuration-schema'
-import { normalizeColor } from './values/preview-values'
+import { colorAlpha, cssColor, isSetColor, opaqueColor } from '@shared/color-alpha'
+import { blendColor } from '@shared/color-ramp'
+import { type FramedWidgetConfiguration, widgetsOf } from '@shared/configuration-access'
+import type { FillCorners, RgbColor, WidgetInsets } from '@shared/configuration-schema'
 import type { Placement } from './canvas-geometry'
 
 export function squareFill(configuration: {
@@ -10,6 +11,42 @@ export function squareFill(configuration: {
   return (
     configuration.fill_corners === 'square' && (configuration.border?.radius_px ?? 0) !== 0
   )
+}
+
+function isEllipse(configuration: FramedWidgetConfiguration): boolean {
+  return configuration.type === 'shape' && configuration.kind === 'ellipse'
+}
+
+function drawsOnItself(configuration: FramedWidgetConfiguration): boolean {
+  return configuration.type === 'text' || configuration.type === 'indicator'
+}
+
+export function cutsAtOutline(configuration: FramedWidgetConfiguration): boolean {
+  if (!squareFill(configuration)) return false
+  if ((configuration.background_inset_px ?? 0) > 0) return true
+  return configuration.type === 'shape'
+    ? widgetsOf(configuration).length > 0
+    : !drawsOnItself(configuration)
+}
+
+export function bordersContent(configuration: FramedWidgetConfiguration): boolean {
+  const insetFill = (configuration.background_inset_px ?? 0) > 0
+  return squareFill(configuration) && !(insetFill && drawsOnItself(configuration))
+}
+
+export function outlineRadius(
+  configuration: FramedWidgetConfiguration,
+  { width, height }: Placement
+): number {
+  return isEllipse(configuration)
+    ? Math.min(width, height) / 2
+    : (configuration.border?.radius_px ?? 0)
+}
+
+export function fillRadius(configuration: FramedWidgetConfiguration, placement: Placement): number {
+  return cutsAtOutline(configuration) && !isEllipse(configuration)
+    ? 0
+    : outlineRadius(configuration, placement)
 }
 
 export function contentArea(
@@ -54,13 +91,19 @@ export function backgroundRect(
   }
 }
 
-export function paintedColor(color: string | undefined): string | undefined {
-  const normalized = normalizeColor(color)
-  return normalized === undefined || normalized === 'transparent' ? undefined : normalized
+export function authoredColor<Color extends string>(color: Color | undefined): Color | undefined {
+  return isSetColor(color) ? color : undefined
 }
 
-export function visibleColor(color: string | undefined): string | undefined {
-  return color === undefined || colorAlpha(color) === 0 ? undefined : color
+export function paintedColor(color: string | undefined): string | undefined {
+  return cssColor(authoredColor(color))
+}
+
+export function laidOver(color: string | undefined, behind: string): string {
+  if (!isSetColor(color)) return behind
+  const opaque = opaqueColor(color)
+  const alpha = colorAlpha(color)
+  return alpha === 255 ? opaque : (blendColor(behind as RgbColor, opaque, alpha / 255) ?? behind)
 }
 
 export function gradientPaint(
@@ -68,7 +111,6 @@ export function gradientPaint(
   color: string,
   gradientColor: string | undefined
 ): { paint: string; definition: boolean } {
-  const far = normalizeColor(gradientColor)
-  const gradient = far !== undefined && far !== 'transparent' && color !== 'transparent'
+  const gradient = isSetColor(gradientColor)
   return { paint: gradient ? `url(#${id})` : color, definition: gradient }
 }

@@ -122,6 +122,7 @@ export class SaveToBoardService {
     const fonts = await deliverFonts({
       fontPackage: fontPackage.value,
       session,
+      currentSession: () => this.deviceService.getState().session,
       fontAssets: this.fontAssets,
       restart: () => this.restart(),
       onProgress: this.forwardUploadProgress
@@ -264,7 +265,7 @@ export class SaveToBoardService {
 
   private async restart(): Promise<RestartOutcome> {
     this.report('rebooting', 0, 1, t('save.stage.rebooting'))
-    const connection = this.deviceService.getState().connection
+    const { connection, session } = this.deviceService.getState()
     const rebooted = await this.deviceService.reboot()
     if (!rebooted.ok) {
       return { ok: false, rebooted: false, error: saveFailure('device_error', rebooted.error.message) }
@@ -274,7 +275,7 @@ export class SaveToBoardService {
       this.report('reconnecting', 0, 1, message)
       return { ok: false, rebooted: true, error: saveFailure('device_error', message) }
     }
-    const reconnected = await this.deviceService.reconnect(connection)
+    const reconnected = await this.deviceService.reconnect({ connection, session })
     if (reconnected.ok) return { ok: true }
     this.report('reconnecting', 0, 1, reconnected.error.message)
     return { ok: false, rebooted: true, error: saveFailure('device_error', reconnected.error.message) }

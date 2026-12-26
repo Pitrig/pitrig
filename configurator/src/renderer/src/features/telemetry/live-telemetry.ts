@@ -9,6 +9,7 @@ import {
   type TelemetrySnapshot
 } from '@shared/telemetry-bridge'
 import { UNAVAILABLE, type TelemetryValue } from '@shared/telemetry-value'
+import { sentBinding } from '@/features/own-fields/own-watch'
 import { telemetryBridge } from './bridge-store'
 
 const SLOW_INTERVAL_MS = 100
@@ -118,7 +119,7 @@ export function readLiveValue(binding: string | undefined): TelemetryValue {
   if (!live || binding === undefined) return UNAVAILABLE
   const derived = derivedEntryOf(binding)
   if (derived?.derived) return deriveValue(derived, readLiveValue(derived.derived.from))
-  const slot = slotOfName(binding)
+  const slot = slotOfName(sentBinding(binding))
   return slot === undefined ? UNAVAILABLE : valueOfSlot(table, slot)
 }
 

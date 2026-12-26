@@ -1,4 +1,5 @@
 import {
+  layersOf,
   screensOf,
   surfacesOf,
   type WidgetParent,
@@ -15,17 +16,21 @@ export interface WidgetLocation {
   widget: WidgetConfiguration
 }
 
-function activeSurfaceIndex(configuration: DeviceConfiguration | undefined): number {
-  const { activeScreenIndex, activeLayerIndex } = useDashboardEditorStore.getState()
-  return activeLayerIndex === undefined
-    ? activeScreenIndex
-    : screensOf(configuration).length + activeLayerIndex
+export function surfaceAt(
+  configuration: DeviceConfiguration | undefined,
+  screenIndex: number,
+  layerIndex: number | undefined
+): WidgetSurface | undefined {
+  return layerIndex === undefined
+    ? screensOf(configuration)[screenIndex]
+    : layersOf(configuration)[layerIndex]
 }
 
 export function activeScreen(
   configuration: DeviceConfiguration | undefined
 ): WidgetSurface | undefined {
-  return surfacesOf(configuration)[activeSurfaceIndex(configuration)]
+  const { activeScreenIndex, activeLayerIndex } = useDashboardEditorStore.getState()
+  return surfaceAt(configuration, activeScreenIndex, activeLayerIndex)
 }
 
 function walkPath(

@@ -6,6 +6,10 @@ namespace Pitrig.SimHub
     internal sealed class BoardInfo
     {
         private const string UnreadState = "unsupported_schema";
+        private const string LastFieldRead = ",protocol=";
+        private const int BootDigits = 8;
+
+        public bool Whole { get; private set; }
 
         public string Board { get; private set; } = string.Empty;
 
@@ -17,9 +21,14 @@ namespace Pitrig.SimHub
 
         public FieldBoards Catalog { get; private set; } = FieldBoards.V1;
 
+        public string Boot { get; private set; }
+
         public static BoardInfo Parse(string text)
         {
-            var info = new BoardInfo();
+            var cutShort = !text.Contains(LastFieldRead);
+            var logMixedIn = text.Contains(" ");
+            var twoReplies = text.Contains(ControlProtocol.ControlPrefix);
+            var info = new BoardInfo { Whole = !cutShort && !logMixedIn && !twoReplies };
             foreach (var pair in text.Split(','))
             {
                 var separator = pair.IndexOf('=');
@@ -36,6 +45,9 @@ namespace Pitrig.SimHub
                         break;
                     case "safe_mode":
                         info.SafeMode = value == "1";
+                        break;
+                    case "boot":
+                        if (value.Length == BootDigits) info.Boot = value;
                         break;
                     case "dashboard":
                     case "modules":

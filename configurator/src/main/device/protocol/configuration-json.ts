@@ -1,5 +1,7 @@
 import { toBoardDocument } from '../../../shared/board-form'
 import { migrateConfigurationDocument } from '../../../shared/configuration-migrate'
+import { withOwnFieldsRead } from '../../../shared/own-fields'
+import { withSplitLists } from '../../../shared/split-lists'
 import type { TelemetryConversionReport } from '../../../shared/telemetry-conversion'
 import { t } from '@shared/ui-text'
 import { boardName } from '@shared/board-names'
@@ -54,15 +56,22 @@ export function parseDeviceConfigurationValue(
   throw new Error(result.error)
 }
 
-export function parseWidgetFragment(value: unknown, board: PitrigBoardId): WidgetConfiguration {
-  return carriedWidget(widgetCarrier(value, board))
+export function configurationFileText(configuration: DeviceConfiguration): string {
+  return `${JSON.stringify(withSplitLists(configuration), null, 2)}\n`
 }
 
-export function widgetCarrier(value: unknown, board: PitrigBoardId): DeviceConfiguration {
-  return parseDeviceConfigurationValue(
-    { board, dashboard: { screens: [{ widgets: [value] }] } },
-    'stored'
-  )
+export function widgetCarrier(
+  value: unknown,
+  board: PitrigBoardId,
+  fields?: unknown
+): DeviceConfiguration {
+  const carrier = {
+    board,
+    dashboard: { screens: [{ widgets: [value] }] },
+    ...(fields === undefined ? {} : { own_fields: fields })
+  }
+  const { own_fields: carried, ...rest } = parseDeviceConfigurationValue(carrier, 'stored')
+  return withOwnFieldsRead(rest, carried)
 }
 
 export function carriedWidget(document: DeviceConfiguration): WidgetConfiguration {

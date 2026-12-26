@@ -1,5 +1,5 @@
-import { documentOf } from '../../shared/configuration-documents'
 import type { DeviceConfiguration } from '../../shared/device'
+import { dashboardPartOf } from '../../shared/own-fields'
 import {
   TEMPLATE_FORMAT,
   TEMPLATE_FORMAT_VERSION,
@@ -47,7 +47,8 @@ export function documentFromFile(header: DashboardFileHeader, kind: TemplateKind
     ...envelope,
     format: WIDGET_TEMPLATE_FORMAT,
     board: carrier.board,
-    widget: carriedWidget(carrier)
+    widget: carriedWidget(carrier),
+    own_fields: carrier.own_fields
   })
 }
 
@@ -79,7 +80,8 @@ export function documentFromRequest(
     ...envelope,
     format: WIDGET_TEMPLATE_FORMAT,
     board: request.board,
-    widget: JSON.parse(request.json)
+    widget: JSON.parse(request.json),
+    own_fields: request.own_fields
   })
 }
 
@@ -100,8 +102,8 @@ export function draftOf(document: TemplateDocument): DashboardFileDraft {
 
 export function carrierOf(document: TemplateDocument): DeviceConfiguration {
   return document.format === TEMPLATE_FORMAT
-    ? documentOf(document.configuration, 'dashboard')
-    : widgetCarrier(document.widget, document.board)
+    ? dashboardPartOf(document.configuration, document.parts)
+    : widgetCarrier(document.widget, document.board, document.own_fields)
 }
 
 export function isDashboardDocument(

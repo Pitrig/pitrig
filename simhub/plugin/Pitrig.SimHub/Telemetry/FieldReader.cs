@@ -10,7 +10,7 @@ namespace Pitrig.SimHub
     {
         public static readonly CultureInfo Culture = CultureInfo.InvariantCulture;
 
-        private const int ValueCapacity = 63;
+        internal const int ValueCapacity = 63;
         private const double SecondsPerMinute = 60;
 
         public static string Read(TelemetryState state, TelemetryField field)
@@ -33,7 +33,10 @@ namespace Pitrig.SimHub
                     : field.Computation == FieldComputation.None
                         ? Property(state.Manager, field)
                         : Converted(state.Manager, field, Computed.Evaluate(state, field.Computation));
-                return Formatted(field, value, source == null ? field.Scale : 1, out held);
+                if (source == null && Unreported(field, value)) return null;
+                var text = Formatted(field, value, source == null ? field.Scale : 1, out held);
+                if (source == null && !state.TeamLinqFirst && MayBeUnread(field, text)) held = false;
+                return text;
             }
             catch (Exception exception) when (exception is FormatException ||
                                               exception is InvalidCastException ||
@@ -41,6 +44,16 @@ namespace Pitrig.SimHub
             {
                 return null;
             }
+        }
+
+        private static bool Unreported(TelemetryField field, object value)
+        {
+            return field.Conversion == FieldConversion.Boolean && RawNumber(value) < 0;
+        }
+
+        private static bool MayBeUnread(TelemetryField field, string text)
+        {
+            return field.Property != null && field.Games != null && text == "0";
         }
 
         private static string Shared(TelemetryState state, TelemetryField field, out bool held)
@@ -104,7 +117,13 @@ namespace Pitrig.SimHub
             return Finite(number) && (provider.Signed ? number != 0 : number > 0) ? number : (double?)null;
         }
 
-        private static double? RawNumber(object raw)
+        internal static string Line(object value)
+        {
+            var text = (Convert.ToString(value, Culture) ?? string.Empty).Replace('\r', ' ').Replace('\n', ' ');
+            return text.Length == 0 ? null : Bounded(text);
+        }
+
+        internal static double? RawNumber(object raw)
         {
             if (raw is bool flag) return flag ? 1 : 0;
             return raw != null && double.TryParse(Convert.ToString(raw, Culture), NumberStyles.Float, Culture, out var number)
@@ -179,8 +198,7 @@ namespace Pitrig.SimHub
                 case FieldConversion.Boolean:
                     return Convert.ToBoolean(value) ? "1" : "0";
                 case FieldConversion.Text:
-                    var text = Convert.ToString(value, Culture).Replace('\r', ' ').Replace('\n', ' ');
-                    return text.Length == 0 ? null : Bounded(text);
+                    return Line(value);
                 case FieldConversion.TimespanMs:
                     return value is TimeSpan span && span.TotalMilliseconds <= uint.MaxValue
                         ? Number(field, span.TotalMilliseconds, "0")

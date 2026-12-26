@@ -8,7 +8,8 @@ import sys
 from pathlib import Path
 
 from codegen.ui_strings import BASE_LOCALE, SOURCE
-from codegen.ui_strings.catalog import Message, available_locales, load_messages
+from codegen.ui_strings.catalog import Message, available_locales, load_messages, load_telemetry
+from codegen.ui_strings.telemetry import english_telemetry, repeated_titles
 
 SOURCES = SOURCE / "sources"
 LISTED_KEYS = 8
@@ -20,7 +21,9 @@ def source_hash(message: Message) -> str:
 
 
 def current_hashes() -> dict[str, str]:
-    return {key: source_hash(message) for key, message in sorted(load_messages(BASE_LOCALE).items())}
+    messages = load_messages(BASE_LOCALE)
+    telemetry = {key: Message({None: text}, ()) for key, text in english_telemetry().items()}
+    return {key: source_hash(message) for key, message in sorted({**messages, **telemetry}.items())}
 
 
 def sources_path(locale: str) -> Path:
@@ -74,6 +77,22 @@ def problems_of(locale: str, hashes: dict[str, str]) -> list[str]:
     return found
 
 
+def telemetry_problems_of(locale: str) -> list[str]:
+    english = english_telemetry()
+    texts = load_telemetry(locale)
+    missing = sorted(set(english) - set(texts))
+    extra = sorted(set(texts) - set(english))
+    repeated = repeated_titles(texts)
+    found = []
+    if missing:
+        found.append(f"{locale}: no translation of {listed(missing)}")
+    if extra:
+        found.append(f"{locale}: a translation of {listed(extra)}, which the telemetry catalog has none of")
+    if repeated:
+        found.append(f"{locale}: one title names several telemetry fields: {listed(repeated)}")
+    return found
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--accept", nargs="*", metavar="LOCALE")
@@ -87,7 +106,11 @@ def main() -> None:
             sys.exit(f"translations: no such locale or key {', '.join(unknown)}")
         accept(args.accept or locales, hashes, args.keys)
         return
-    problems = [problem for locale in locales for problem in problems_of(locale, hashes)]
+    problems = [
+        problem
+        for locale in locales
+        for problem in [*telemetry_problems_of(locale), *problems_of(locale, hashes)]
+    ]
     if problems:
         print("\n".join(problems))
         sys.exit(
