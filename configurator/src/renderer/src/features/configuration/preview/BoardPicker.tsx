@@ -71,7 +71,7 @@ export function BoardPicker(): React.JSX.Element {
     <div className="flex min-w-0 flex-wrap items-center justify-end gap-x-1.5 gap-y-1">
       <Select<PitrigBoardId | ''>
         aria-label={t('device.infoPage.board')}
-        className="h-6 max-w-52 bg-transparent px-1.5"
+        className="h-6 max-w-full bg-transparent px-1.5"
         title={t('canvas.boardPicker.whichBoardThisDashboardIs')}
         value={board}
         options={boardOptions()}

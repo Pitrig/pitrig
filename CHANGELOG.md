@@ -122,6 +122,7 @@ With this firmware a display board refuses a damaged font file. Configurator 0.6
 - **Configurator.** A rule on a yes/no or flag field always shows its comparison.
 - **Configurator.** The lists of the screen change rules are no longer cut in longer languages.
 - **Configurator.** The hint of the screen change rules says that telemetry stops when SimHub closes, not when the game does.
+- **Configurator.** The list of boards shows the whole name and screen size.
 - **Configurator.** Lamp count, matrix size and picture size apply on Enter, so typing no longer cuts layers and drawings.
 - **Configurator.** Layers of an LED matrix keep their place in the picture when the matrix is turned.
 - **Configurator.** Show on the board lights the layers of flags too.
