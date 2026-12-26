@@ -12,6 +12,7 @@ namespace Pitrig.SimHub
     {
         private static readonly int ButtonsIndex = IndexOf(FieldComputation.InputButtons);
         private static readonly int SwitchIndex = IndexOf(FieldComputation.InputSwitch);
+        private static readonly int ProfileIndex = IndexOf(FieldComputation.LedProfile);
 
         private readonly FieldValues values;
         private readonly InputState inputs;
@@ -20,6 +21,8 @@ namespace Pitrig.SimHub
         private string buttonsText = Text(0);
         private int position;
         private string positionText = Text(0);
+        private int profile;
+        private string profileText = string.Empty;
 
         public PortValues(FieldValues values, InputState inputs, string port)
         {
@@ -32,6 +35,7 @@ namespace Pitrig.SimHub
         {
             if (index == ButtonsIndex) return Buttons();
             if (index == SwitchIndex) return Switch();
+            if (index == ProfileIndex) return Profile();
             return values.Get(index);
         }
 
@@ -51,6 +55,15 @@ namespace Pitrig.SimHub
             position = current;
             positionText = Text(current);
             return positionText;
+        }
+
+        private string Profile()
+        {
+            var current = inputs.Profile(port);
+            if (current == profile) return profileText;
+            profile = current;
+            profileText = current > 0 ? Text(current) : string.Empty;
+            return profileText;
         }
 
         private static string Text(long number)

@@ -21,6 +21,7 @@ import { findBoardKeyDraftError, findInputsDraftError } from './controls'
 import { findFieldShapeError } from './field-shapes'
 import { findFontBudgetError } from './fonts'
 import { labelOfDevice, labelOfEffect } from './hardware'
+import { findLedProfileDraftError } from './led-profiles'
 import { findTransportDraftError } from './transport'
 import { findUnsetColorError } from './unset-colors'
 import { findRealError, widgetLabel } from './values'
@@ -172,6 +173,7 @@ export function findDraftError(
     findFieldShapeError(configuration, site) ??
     findDashboardDraftError(configuration, site) ??
     findHardwareDraftError(configuration) ??
+    findLedProfileDraftError(configuration) ??
     findFieldCountError(configuration) ??
     findUnsetColorError(configuration, site) ??
     findTransportDraftError(configuration) ??

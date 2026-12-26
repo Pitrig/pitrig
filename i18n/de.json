@@ -1351,7 +1351,7 @@
       "wiring": "Verdrahtung",
       "thePinTheShapeAnd": "Pin, Form und Grenzwerte dieses Geräts.",
       "whatItShows": "Was es zeigt",
-      "layersComposedOntoThisDevice": "Ebenen, die auf diesem Gerät zusammengesetzt werden, oder ein Profil, das eine fertige Ebene hinzufügt.",
+      "layersComposedOntoThisDevice": "Ebenen, die auf diesem Gerät zusammengesetzt werden: eigene und fertige.",
       "pickALayerToEdit": "Wählen Sie eine Ebene, um zu bearbeiten, was sie zeichnet.",
       "pictures": "Motive",
       "artworkThisPanelDrawsDrawn": "Grafiken, die dieses Panel zeichnet – hier gezeichnet und im Moduldokument mitgeführt.",
@@ -2830,6 +2830,39 @@
       "letters": "Buchstaben und Ziffern {size}",
       "needsLetters": "Dieser Wert ist Text. Wählen Sie einen Schnitt mit Buchstaben.",
       "notDrawn": "Nicht in diesem Schnitt: {characters}"
+    },
+    "profiles": {
+      "title": "Profile",
+      "open": "Profile…",
+      "openHint": "Zeigt für jedes Spiel und Auto andere Ebenengruppen.",
+      "intro": "Ein Profil legt fest, welche Ebenengruppen zu sehen sind, auf allen Streifen und Matrizen zugleich. Das Spiel, das Auto oder eine Taste wechselt das Profil.",
+      "profile": "Profil",
+      "shownHint": "Das Profil, das die Vorschau zeigt.",
+      "whatShows": "Was jedes Profil zeigt",
+      "layerGroup": "Ebenengruppe",
+      "add": "Profil hinzufügen",
+      "nameOf": "Name von Profil {number}",
+      "moveEarlier": "Profil {name} nach links verschieben",
+      "moveLater": "Profil {name} nach rechts verschieben",
+      "remove": "Profil {name} entfernen",
+      "groupInProfile": "{group} im Profil {name}",
+      "looseLayers": "Ebenen ohne Gruppe sind in jedem Profil zu sehen.",
+      "noGroups": "Es gibt noch keine Ebenengruppen, also haben die Profile nichts zu schalten. Legen Sie Ebenen in eine Gruppe oder fügen Sie ein Set in eine neue Gruppe ein.",
+      "whenEach": "Profil für jedes Spiel und Auto",
+      "pluginTells": "SimHub meldet Spiel und Auto. Eine Zeile für ein Auto geht der Zeile für das Spiel vor.",
+      "game": "Spiel",
+      "car": "Auto",
+      "anyCar": "Jedes Auto",
+      "everythingElse": "Alle anderen Spiele und Autos",
+      "addGame": "Spiel hinzufügen",
+      "addCurrent": "Aktuelles Auto hinzufügen: {car}",
+      "removeRow": "Zeile {game} entfernen",
+      "profileFor": "Profil für {game}",
+      "buttonNote": "Auch eine Taste kann zum nächsten Profil wechseln. Ihre Wahl gilt, bis Spiel oder Auto ein anderes Profil verlangen oder das Spiel neu startet.",
+      "toControls": "Taste wählen",
+      "showsIn": "Zu sehen in Profilen",
+      "hiddenIn": "Ausgeblendet im Profil {name}",
+      "driveToAdd": "Um ein Auto oder ein Spiel hinzuzufügen, das nicht in der Liste steht, fahren Sie los, während SimHub läuft."
     }
   },
   "documents": {
@@ -4398,6 +4431,12 @@
       "groupNumberHasNoName": "Ebenengruppe {number} hat keinen Namen.",
       "twoGroupsShareTheName": "Zwei Ebenengruppen haben denselben Namen „{id}“; geben Sie jeder einen eigenen.",
       "labelNamesAMissingGroup": "{label} gehört zur Gruppe „{id}“, die es in der Konfiguration nicht gibt."
+    },
+    "ledProfiles": {
+      "theLedProfiles": "Die LED-Profile",
+      "ownerNamesAMissingProfile": "{owner} verweist auf Profil {number}, das es in der Konfiguration nicht gibt.",
+      "profileNumberHasNoName": "LED-Profil {number} hat keinen Namen.",
+      "theChoiceOfGame": "Die Profilzeile „{game}“"
     }
   },
   "misc": {
@@ -4439,7 +4478,8 @@
       "display_dimmer": "Display dunkler",
       "leds_brighter": "LEDs heller",
       "leds_dimmer": "LEDs dunkler",
-      "leds_toggle": "LEDs ein/aus"
+      "leds_toggle": "LEDs ein/aus",
+      "next_led_profile": "Nächstes LED-Profil"
     },
     "inputParts": {
       "assign": "Zuweisen",
@@ -4953,7 +4993,8 @@
       "displayDimmer": "Display dunkler",
       "ledsBrighter": "LEDs heller",
       "ledsDimmer": "LEDs dunkler",
-      "ledsToggle": "LEDs ein/aus"
+      "ledsToggle": "LEDs ein/aus",
+      "nextLedProfile": "Nächstes LED-Profil"
     },
     "report": {
       "includePlugin": "Plugin, SimHub und PC",
@@ -6075,6 +6116,10 @@
       "input.switch": {
         "title": "Position des PC-Schalters",
         "description": "Position des Drehschalters, ab 1 gezählt, wie das SimHub-Plugin sie aus den PC-Eingaben, die das Moduldokument nennt, oder aus seinen SwitchPositionN-Aktionen liest; 0, solange keine Position bekannt ist."
+      },
+      "input.led_profile": {
+        "title": "LED-Profil für das Auto",
+        "description": "Das LED-Profil, das laut der Tabelle im Moduldokument zu Spiel und Auto gehört, ab 1 gezählt. Gesetzt vom SimHub-Plugin; leer, solange kein Spiel läuft."
       },
       "tyre.compound": {
         "title": "Reifenmischung",

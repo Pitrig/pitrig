@@ -84,6 +84,11 @@ inline constexpr std::size_t kLedTextCapacity = 32;
 inline constexpr std::size_t kMaximumLedFadeMs = 5000;
 inline constexpr std::size_t kMaximumLedGroups = 16;
 inline constexpr std::size_t kLedGroupIdCapacity = 32;
+inline constexpr std::size_t kMaximumLedProfiles = 8;
+inline constexpr std::size_t kLedProfileNameCapacity = 32;
+inline constexpr std::size_t kMaximumLedProfileChoices = 32;
+inline constexpr std::size_t kGameIdCapacity = 48;
+inline constexpr std::size_t kCarIdCapacity = 96;
 inline constexpr std::size_t kMaximumInputButtons = 16;
 inline constexpr std::size_t kMaximumInputSources = 4;
 inline constexpr std::size_t kMaximumBoardKeys = 32;
@@ -91,6 +96,7 @@ inline constexpr std::size_t kMaximumSwitchPositions = 12;
 inline constexpr std::size_t kInputNameCapacity = 24;
 inline constexpr std::size_t kInputSourceCapacity = 96;
 inline constexpr std::size_t kMaximumControlBindings = 32;
+inline constexpr std::size_t kMoreControlBindings = 32;
 inline constexpr std::size_t kMaximumControlRules = 4;
 inline constexpr std::size_t kMaximumIdleReturnMs = 600000;
 inline constexpr std::size_t kMaximumDismissMs = 600000;
@@ -409,6 +415,7 @@ enum class ControlAction : std::uint8_t {
   leds_brighter,
   leds_dimmer,
   leds_toggle,
+  next_led_profile,
 };
 
 enum class SlotDismiss : std::uint8_t {
@@ -520,8 +527,23 @@ struct LedGroup {
   std::uint8_t condition_count{};
   std::array<LedCondition, kMaximumWidgetConditions> conditions{};
   std::uint16_t hold_ms{};
+  std::uint8_t hidden_profiles{};
 
   bool operator==(const LedGroup&) const = default;
+};
+
+struct LedProfile {
+  std::array<char, kLedProfileNameCapacity> name{};
+
+  bool operator==(const LedProfile&) const = default;
+};
+
+struct LedProfilesConfiguration {
+  std::uint8_t fallback{1};
+  std::uint8_t profile_count{};
+  std::array<LedProfile, kMaximumLedProfiles> profiles{};
+
+  bool operator==(const LedProfilesConfiguration&) const = default;
 };
 
 struct ValueModifier {
@@ -1183,6 +1205,7 @@ struct ApplicationConfiguration {
   std::array<HardwareDeviceConfiguration, kMaximumHardwareDevices> hardware{};
   std::uint8_t led_group_count{};
   std::array<LedGroup, kMaximumLedGroups> led_groups{};
+  LedProfilesConfiguration led_profiles{};
   InputsConfiguration inputs{};
   std::uint8_t module_field_count{};
   std::array<TelemetryFieldEntry, kMaximumModuleFields> module_fields{};
@@ -1990,7 +2013,7 @@ inline constexpr std::array<std::string_view, 2> kIndicatorShapeNames{{
   return false;
 }
 
-inline constexpr std::array<std::string_view, 15> kControlActionNames{{
+inline constexpr std::array<std::string_view, 16> kControlActionNames{{
     "next_screen",
     "previous_screen",
     "show_screen",
@@ -2006,6 +2029,7 @@ inline constexpr std::array<std::string_view, 15> kControlActionNames{{
     "leds_brighter",
     "leds_dimmer",
     "leds_toggle",
+    "next_led_profile",
 }};
 
 [[nodiscard]] inline std::string_view control_action_name(const ControlAction value) {

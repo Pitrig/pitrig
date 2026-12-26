@@ -20,6 +20,7 @@ namespace pitrig::rgb_leds {
 inline constexpr std::size_t kMaximumOutputs = configuration::kMaximumHardwareDevices;
 inline constexpr std::size_t kMaximumEffects = configuration::kMaximumLedEffects;
 
+struct ActiveProfile;
 struct EffectBinding;
 struct EffectState;
 struct LayerGroup;
@@ -68,6 +69,7 @@ class RgbLeds final {
   [[nodiscard]] bool flush_output(std::size_t output);
   [[nodiscard]] bool gate_matches(std::size_t output, std::size_t effect, std::uint64_t now_us);
   [[nodiscard]] bool match_gates(std::uint64_t now_us);
+  void follow_profile();
   void settle_gates(std::uint64_t now_us);
   void light_layer(const configuration::LedEffect& effect, const EffectBinding& binding,
                    EffectState& state, std::uint64_t now_us) const;
@@ -88,6 +90,8 @@ class RgbLeds final {
   std::uint8_t label_count_{};
   LayerGroup* groups_{};
   std::uint8_t group_count_{};
+  ActiveProfile* profile_{};
+  telemetry::Handle profile_field_{};
   EffectBinding* bindings_{};
   EffectState* states_{};
   std::uint8_t output_count_{};
@@ -102,6 +106,7 @@ class RgbLeds final {
   events::Subscription control_subscription_{};
   std::atomic<std::uint8_t> scale_percent_{100};
   std::atomic<bool> lit_{true};
+  std::atomic<std::uint32_t> profile_steps_{0};
   std::atomic<bool> running_{};
   std::atomic<bool> extinguished_{};
   bool awake_{};

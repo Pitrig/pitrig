@@ -29,6 +29,7 @@ import {
 } from './modules-document'
 import type { DeviceConfiguration } from '@shared/device'
 import { useModulesStore } from './modules-store'
+import { useFollowedProfile } from './profiles/profile-view'
 import { useModulesShortcuts } from './use-modules-shortcuts'
 import { useSelectionGuard } from './use-selection-guard'
 import { useSelectionHistory } from './use-selection-history'
@@ -95,6 +96,7 @@ export function ModulesPage(): React.JSX.Element {
   const blocked = draft ? addBlocked(draft, all, view) : undefined
   useSelectionGuard(active?.device)
   useSelectionHistory()
+  useFollowedProfile()
   useModulesShortcuts(active?.index ?? -1, {
     history: draft !== undefined,
     layers: deviceView === 'layers' && active !== undefined

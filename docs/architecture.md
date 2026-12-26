@@ -332,7 +332,7 @@ value-pipeline callback. `rgb_leds` owns the addressable LED outputs: it turns
 the `hardware` section into chains, binds each layer's telemetry once, and
 repaints every output on its own task at sixty frames a second, so none of its
 work runs on a transport read task. Its one event is `LedControl`, which scales
-or blanks what it sends; the `telemetry_idle` gate reads the arrival timestamp
+or blanks what it sends, or asks for the next LED profile; the `telemetry_idle` gate reads the arrival timestamp
 the telemetry state service keeps. `controls` samples `input.buttons`,
 `input.switch` and the board's own keys on its own task while a dashboard has controls and turns them
 into screen and page commands through `controls::DashboardTarget`, which the
@@ -526,7 +526,7 @@ decodes it and holds no partial line of its own.
 
 Telemetry ingestion is split into a registry and mutable state. The firmware
 knows no field names: the registry takes its fields from the running documents'
-tables, wire id and type for each, plus the ten system fields it reads itself,
+tables, wire id and type for each, plus the eleven system fields it reads itself,
 and swaps its wire-id lookup atomically when an `APPLY` changes a table, keeping
 the slot of every field both tables share (ADR 0051). The protocol resolves each
 line's wire id through it. The state stores current typed values in fixed slots
@@ -583,7 +583,7 @@ The firmware distributes information through an event-driven architecture whenev
 
 Two events exist: `kTelemetryUpdatedEvent`, which the telemetry provider publishes
 on the read task for each value that changes, and `kLedControlEvent`, which `controls`
-publishes to scale or blank the LED outputs. Touch and the board's own keys
+publishes to scale or blank the LED outputs or to change their profile. Touch and the board's own keys
 stay off the bus: touch reaches the dashboard as LVGL events, and `controls`
 reads the keys itself ([ADR 0019](adr/0019-input-interface-and-touch.md)). The
 PC's buttons arrive as the `input.buttons` and `input.switch` telemetry fields,

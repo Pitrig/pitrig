@@ -130,6 +130,9 @@ void Controls::press(const Binding& binding, const std::uint64_t now_us, const b
     case ControlAction::leds_toggle:
       step_leds(0, true);
       break;
+    case ControlAction::next_led_profile:
+      publish_leds(true);
+      break;
     default:
       break;
   }
@@ -200,7 +203,12 @@ void Controls::step_leds(const int delta, const bool toggle) {
   if (toggle) {
     leds_lit_ = !leds_lit_;
   }
-  const events::LedControl control{.scale_percent = led_percent_, .lit = leds_lit_};
+  publish_leds(false);
+}
+
+void Controls::publish_leds(const bool next_profile) const {
+  const events::LedControl control{
+      .scale_percent = led_percent_, .lit = leds_lit_, .next_profile = next_profile};
   event_bus_->publish(
       {.id = events::kLedControlEvent, .payload = &control, .payload_size = sizeof(control)});
 }

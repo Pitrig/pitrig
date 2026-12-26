@@ -11,7 +11,8 @@ const DERIVED = new Set([
   'ApplicationConfiguration.fields',
   'DashboardConfiguration.fields',
   'DashboardConfiguration.units',
-  'HardwareDeviceConfiguration.more_effects'
+  'HardwareDeviceConfiguration.more_effects',
+  'ControlsConfiguration.more_bindings'
 ])
 const PER_BOARD = new Set([
   'HardwareDeviceConfiguration.pin',

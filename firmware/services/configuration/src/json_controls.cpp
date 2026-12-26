@@ -88,12 +88,13 @@ bool parse_controls(const cJSON* const object, ControlsConfiguration& controls,
       !parse_switch(member(object, "switch"), controls.position_switch, failure)) {
     return false;
   }
+  const auto read_binding = [&](const cJSON* const binding, ControlBinding& parsed) {
+    return parse_binding(binding, parsed, failure);
+  };
   return read_array(object, "bindings", controls.bindings, controls.binding_count, kName,
-                    ValidationError::invalid_control, failure,
-                    [&](const cJSON* const binding, ControlBinding& parsed) {
-                      return parse_binding(binding, parsed, failure);
-                    },
-                    "bindings") &&
+                    ValidationError::invalid_control, failure, read_binding, "bindings") &&
+         append_array(object, "more_bindings", controls.bindings, controls.binding_count, kName,
+                      ValidationError::invalid_control, failure, read_binding, "more_bindings") &&
          read_array(object, "rules", controls.rules, controls.rule_count, kName,
                     ValidationError::invalid_control, failure,
                     [&](const cJSON* const rule, ControlRule& parsed) {

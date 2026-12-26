@@ -21,6 +21,7 @@ import { coverageOf, unionOf } from '../layers/layer-lamps'
 import { layerName } from '../layers/layer-name'
 import { LampMap, type LampMark } from './LampMap'
 import { useModulesStore, type PreviewTarget, type WiringTarget } from '../modules-store'
+import { useShownProfile } from '../profiles/profile-view'
 import { holdsLamp } from './lamp-run'
 import { hoverText, pickingHint, shownText } from './preview-hint'
 import { PreviewState } from './preview-status'
@@ -155,6 +156,7 @@ function LivePreview({
   useLiveRevision()
   const elapsed = useElapsed()
   const groups = useDraftStore((state) => state.draft?.led_groups)
+  const profile = useShownProfile()
   const telemetry = telemetryState(device, groups)
   const source = useSimulatorStore((state) => state.source)
   const values = useSimulatorStore((state) => state.values)
@@ -167,7 +169,7 @@ function LivePreview({
   const onBoard = useSimulatorStore((state) => state.onBoard)
   const connected = useConnectionStore((state) => state.status === 'connected' && state.session !== undefined)
   const controls = useMemo(() => simulatorControls(device, groups), [device, groups])
-  useBoardSimulation(controls, onBoard && connected && !following && played.length === 0)
+  useBoardSimulation(controls, profile, onBoard && connected && !following && played.length === 0)
   const coverage = useMemo(() => coverageOf(device), [device])
   const [composer] = useState<Composer>(() => ({ state: newComposerState() }))
   const [ruleStates] = useState<LedRuleState[]>(() => played.map(() => newRuleState()))
@@ -184,6 +186,7 @@ function LivePreview({
       nowMs: elapsed,
       idle: following ? false : idle,
       groups,
+      profile,
       ...input
     })
     frame = composition.frame

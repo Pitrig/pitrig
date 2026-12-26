@@ -15,7 +15,7 @@ import {
   imageAssetBytes,
   type ImageColorFormat
 } from '../../shared/image-assets'
-import { withSplitLayers } from '../../shared/layer-lists'
+import { withSplitLists } from '../../shared/split-lists'
 import {
   MAXIMUM_TEMPLATE_DESCRIPTION,
   MAXIMUM_TEMPLATE_NAME,
@@ -73,7 +73,7 @@ export function wrongTemplate(found: DashboardFileTemplate): string {
 
 export async function encodeDashboardFile(content: DashboardFileContent): Promise<Buffer> {
   refuseUnreadable(content)
-  const configuration = withSplitLayers(content.configuration as ApplicationConfiguration)
+  const configuration = withSplitLists(content.configuration as ApplicationConfiguration)
   const payloads: Uint8Array[] = [Buffer.from(JSON.stringify(configuration), 'utf8')]
   const blobOf = (bytes: Uint8Array): number => payloads.push(bytes) - 1
   const images = content.images.map((image) => ({

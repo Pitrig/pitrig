@@ -1,4 +1,4 @@
-import type { InputsConfiguration } from './configuration-schema'
+import type { InputsConfiguration, LedProfilesConfiguration } from './configuration-schema'
 import { SIMHUB_LINK } from './simhub-data'
 import { TELEMETRY_CATALOG, type TelemetryValueType } from './telemetry-catalog'
 import { sourceNameOf } from './telemetry-derived'
@@ -54,6 +54,8 @@ export interface ButtonAction {
   text: string
 }
 
+export type ProfileTable = Pick<LedProfilesConfiguration, 'fallback' | 'choices'>
+
 export interface TelemetryInterest {
   running: string[] | null
   draft: string[]
@@ -62,6 +64,7 @@ export interface TelemetryInterest {
   wiring: InputsConfiguration | null
   does: ButtonAction[]
   turns: string | null
+  profiles: ProfileTable | null
 }
 
 export interface PluginInput {
@@ -87,6 +90,9 @@ export interface PluginStatus {
   released: string[]
   busy: string[]
   playing: boolean
+  game: string
+  car: string
+  carName: string
 }
 
 export interface TelemetryBridgeStatus {

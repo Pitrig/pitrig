@@ -1,5 +1,5 @@
 import { createWidgetId } from './configuration-access'
-import { joinLayers } from './layer-lists'
+import { joinLists } from './split-lists'
 import { convertTelemetryNames, type TelemetryConversionReport } from './telemetry-conversion'
 import { DEFAULT_TEXT_BINDING } from './validate/values'
 
@@ -29,11 +29,10 @@ export function migrateConfigurationDocument(
   report?: TelemetryConversionReport
 ): unknown {
   if (!isObject(document)) return document
+  joinLists(document)
   if (Array.isArray(document.hardware)) {
     for (const device of document.hardware) {
-      if (!isObject(device)) continue
-      joinLayers(device)
-      if (!Array.isArray(device.effects)) continue
+      if (!isObject(device) || !Array.isArray(device.effects)) continue
       for (const effect of device.effects) {
         if (!isObject(effect)) continue
         delete effect.brightness

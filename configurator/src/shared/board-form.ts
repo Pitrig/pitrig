@@ -1,5 +1,5 @@
 import type { ConfigurationDocumentId } from './configuration-schema'
-import { withSplitLayers } from './layer-lists'
+import { withSplitLists } from './split-lists'
 import {
   IMPLIED_FIELDS,
   TELEMETRY_CATALOG,
@@ -150,6 +150,9 @@ function usesIn(holder: JsonObject, document: ConfigurationDocumentId, rename: R
   if (document === 'dashboard' && isObject(holder.controls)) {
     IMPLIED_FIELDS.controls.forEach((name) => uses.names.add(name))
   }
+  if (document === 'modules' && isObject(holder.led_profiles)) {
+    IMPLIED_FIELDS.led_profiles.forEach((name) => uses.names.add(name))
+  }
   return uses
 }
 
@@ -159,7 +162,7 @@ export function boardFieldCount(value: object, document: ConfigurationDocumentId
 }
 
 export function toBoardDocument(json: string, document: ConfigurationDocumentId): string {
-  const value = withSplitLayers(JSON.parse(json) as JsonObject)
+  const value = withSplitLists(JSON.parse(json) as JsonObject)
   const holder = holderOf(value, document)
   if (!holder) return json
   for (const key of DERIVED_KEYS) delete holder[key]

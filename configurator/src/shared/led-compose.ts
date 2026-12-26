@@ -15,6 +15,7 @@ import {
   type Reading
 } from './led-gates'
 import { paintOutput } from './led-paint'
+import { showsInProfile } from './led-profiles'
 
 export interface ShownValue {
   value?: number
@@ -39,6 +40,7 @@ export interface ComposeInput {
   nowMs: number
   idle: boolean
   groups?: readonly LedGroup[]
+  profile?: number
   read: ReadField
   shown: readonly ShownValue[]
 }
@@ -92,7 +94,8 @@ function litGroups(input: ComposeInput, states: GateState[]): Map<string | undef
         conditions.length === 0 ||
         rulesMatch({ conditions, match: group.condition_match }, state, input.read)
       const holds = gateHolds(state, matched, group.hold_ms, input.nowMs)
-      return [group.id, holds && group.enabled !== false]
+      const shows = group.enabled !== false && showsInProfile(group, input.profile ?? 1)
+      return [group.id, holds && shows]
     })
   )
 }

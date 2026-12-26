@@ -30,7 +30,8 @@ function findListError(device: HardwareDeviceConfiguration, label: string): stri
   return (
     badList(device.segments, MAXIMUM_LED_SEGMENTS, label, 'runs') ??
     badList(device.sprites, MAXIMUM_LED_SPRITES, label, 'sprites') ??
-    badList(device.effects, MAXIMUM_LED_EFFECTS, label, 'layers')
+    badList(device.effects, MAXIMUM_LED_EFFECTS, label, 'layers') ??
+    badList(device.more_effects, MAXIMUM_LED_EFFECTS, label, 'layers')
   )
 }
 

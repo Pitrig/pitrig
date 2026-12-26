@@ -27,16 +27,16 @@ Transport -> Protocol -> TelemetryProvider -> TelemetryState
 
 The checked-in `telemetry/telemetry_catalog.json` manifest is the source of
 truth for field names, value types and wire ids. The plugin's field table, the
-configurator's data, the documentation and the firmware's ten system fields are
-generated from it and must agree with it. The catalog contains 336 fields and
+configurator's data, the documentation and the firmware's eleven system fields are
+generated from it and must agree with it. The catalog contains 337 fields and
 allows at most 350. Generic SimHub property mappings live in the separate
 source-specific `telemetry/simhub_generic_mappings.json` manifest.
 
 The firmware knows no field names. Its telemetry registry is built from the
 field tables the stored `dashboard` and `modules` documents carry: each entry
-gives a wire id a runtime slot and a value type. The ten system fields the
-firmware reads itself keep a permanent slot, so the registry holds at most 330
-slots: 320 for the documents' tables and the ten system fields.
+gives a wire id a runtime slot and a value type. The eleven system fields the
+firmware reads itself keep a permanent slot, so the registry holds at most 331
+slots: 320 for the documents' tables and the eleven system fields.
 
 Resolving a wire id returns a handle containing the slot, the type and a
 generation. Handles are never persisted. An `APPLY` keeps the slot of every
@@ -83,7 +83,7 @@ field names.
 - Adding a new source requires identifier-to-canonical-handle bindings, not
   changes to widgets or domain modules.
 - Binding and type validation happen when a document is applied. The update
-  path's only lookup is the protocol resolving a line's wire id: the ten system
+  path's only lookup is the protocol resolving a line's wire id: the eleven system
   keys, then a binary search of at most 320 entries.
 - Update and rendering paths use fixed storage without runtime allocation.
 - The catalog grows without a firmware release. A board gives slots to at

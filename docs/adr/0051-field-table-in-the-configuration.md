@@ -20,7 +20,7 @@ field's wire id, and a `dashboard` or `modules` document that reads telemetry
 holds `fields`: one entry per field with its wire id and type, for a derived
 field the rule of [ADR 0049](0049-derived-telemetry-fields.md) and its source's
 wire id, and, host-only, the name the wire id was released under. The firmware
-gives a slot to the union of both tables and ten system fields it reads itself
+gives a slot to the union of both tables and eleven system fields it reads itself
 (the lap timer, controls, the track map), which keep a permanent slot; it knows
 no field names. An `APPLY` keeps a slot only for a field whose definition it
 does not change (ADR 0005 gives the rule), and a handle carries a generation, so

@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, Folder } from 'lucide-react'
+import { ArrowDown, ArrowUp, ChevronDown, ChevronRight, EyeOff, Folder } from 'lucide-react'
 
 import type { LedGroup } from '@shared/configuration-schema'
 import { t } from '@shared/ui-text'
@@ -8,6 +8,7 @@ import { SectionTail, type SectionProps } from './SectionHeader'
 
 export function GroupHeader({
   group,
+  hiddenIn,
   selected,
   first,
   last,
@@ -17,6 +18,7 @@ export function GroupHeader({
   ...tail
 }: SectionProps & {
   group: LedGroup
+  hiddenIn: string | undefined
   selected: boolean
   first: boolean
   last: boolean
@@ -66,6 +68,16 @@ export function GroupHeader({
             {t('modules.layerGroups.ruleCount', { count: rules })}
           </span>
         ) : null}
+        {hiddenIn === undefined ? null : (
+          <span
+            role="img"
+            aria-label={t('modules.profiles.hiddenIn', { name: hiddenIn })}
+            title={t('modules.profiles.hiddenIn', { name: hiddenIn })}
+            className="flex-none text-muted-foreground"
+          >
+            <EyeOff aria-hidden="true" className="size-3.5" />
+          </span>
+        )}
       </button>
       <SectionTail {...tail} />
       <button

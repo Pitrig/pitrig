@@ -2,6 +2,7 @@
 
 #include "led_fade.hpp"
 #include "led_gate.hpp"
+#include "led_profile.hpp"
 #include "rgb_frames.hpp"
 #include "rgb_leds.hpp"
 
@@ -61,6 +62,16 @@ bool RgbLeds::match_gates(const std::uint64_t now_us) {
   return changed;
 }
 
+void RgbLeds::follow_profile() {
+  const telemetry::TelemetryRead read =
+      profile_field_.valid() ? reader_->read(profile_field_) : telemetry::TelemetryRead{};
+  const bool told = read.available && read.handle.type == telemetry::ValueType::uint32;
+  profile_->follow(told ? read.value.typed.uint32_value : 0U, profile_steps_.exchange(0U));
+  for (LayerGroup& group : std::span(groups_, group_count_)) {
+    group.shown = profile_->shows(group.settings);
+  }
+}
+
 void RgbLeds::settle_gates(const std::uint64_t now_us) {
   std::int64_t arrival = reader_->last_arrival_us();
   (void)match_gates(now_us);
@@ -70,6 +81,7 @@ void RgbLeds::settle_gates(const std::uint64_t now_us) {
       break;
     }
   }
+  follow_profile();
   for (LayerGroup& group : std::span(groups_, group_count_)) {
     settle_gate(group.gate, group.settings.hold_ms, now_us);
   }

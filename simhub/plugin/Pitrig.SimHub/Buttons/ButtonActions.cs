@@ -1,7 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
-using System.Web.Script.Serialization;
 
 namespace Pitrig.SimHub
 {
@@ -17,35 +15,29 @@ namespace Pitrig.SimHub
         private const string Section = "\"controls\"";
         private const string DefaultAction = "next_screen";
 
+        private static readonly string[] Lists = { "bindings", "more_bindings" };
+
         public static ButtonTexts Parse(string dashboard)
         {
             var texts = new ButtonTexts();
             if (string.IsNullOrEmpty(dashboard) || dashboard.IndexOf(Section, StringComparison.Ordinal) < 0) return texts;
-            try
+            var root = JsonParts.Root(dashboard);
+            var controls = JsonParts.Child(JsonParts.Child(root, "dashboard") ?? root, "controls");
+            foreach (var list in Lists)
             {
-                var root = new JavaScriptSerializer { MaxJsonLength = int.MaxValue }
-                    .DeserializeObject(dashboard) as Dictionary<string, object>;
-                var controls = Child(Child(root, "dashboard") ?? root, "controls");
-                if (controls == null) return texts;
-                if (controls.TryGetValue("bindings", out var list) && list is object[] bindings)
-                {
-                    foreach (var binding in bindings) Add(texts, binding as Dictionary<string, object>);
-                }
-                texts.Turns = Text(Child(controls, "switch"), "slot");
+                foreach (var binding in JsonParts.Items(controls, list)) Add(texts, binding as Dictionary<string, object>);
             }
-            catch (Exception exception) when (exception is ArgumentException || exception is InvalidOperationException)
-            {
-                return new ButtonTexts();
-            }
+            texts.Turns = JsonParts.Text(JsonParts.Child(controls, "switch"), "slot");
             return texts;
         }
 
         private static void Add(ButtonTexts texts, Dictionary<string, object> binding)
         {
-            var button = Number(binding, "button", 1);
+            var button = JsonParts.Number(binding, "button", 1);
             if (binding == null || button < 1 || button > InputState.ButtonCount) return;
-            var action = binding.ContainsKey("action") ? Text(binding, "action") : DefaultAction;
-            var text = Describe(action, Text(binding, "slot"), Text(binding, "screen"), Number(binding, "page", 1));
+            var action = binding.ContainsKey("action") ? JsonParts.Text(binding, "action") : DefaultAction;
+            var text = Describe(action, JsonParts.Text(binding, "slot"), JsonParts.Text(binding, "screen"),
+                JsonParts.Number(binding, "page", 1));
             if (text == null) return;
             if (!texts.Actions.TryGetValue(button, out var list)) texts.Actions[button] = list = new List<string>();
             list.Add(text);
@@ -70,31 +62,8 @@ namespace Pitrig.SimHub
                 case "leds_brighter": return UiText.ActionsLedsBrighter;
                 case "leds_dimmer": return UiText.ActionsLedsDimmer;
                 case "leds_toggle": return UiText.ActionsLedsToggle;
+                case "next_led_profile": return UiText.ActionsNextLedProfile;
                 default: return null;
-            }
-        }
-
-        private static Dictionary<string, object> Child(Dictionary<string, object> parent, string key)
-        {
-            return parent != null && parent.TryGetValue(key, out var value) ? value as Dictionary<string, object> : null;
-        }
-
-        private static string Text(Dictionary<string, object> parent, string key)
-        {
-            return parent != null && parent.TryGetValue(key, out var value) && value is string text ? text : string.Empty;
-        }
-
-        private static int Number(Dictionary<string, object> parent, string key, int fallback)
-        {
-            if (parent == null || !parent.TryGetValue(key, out var value)) return fallback;
-            switch (value)
-            {
-                case int whole: return whole;
-                case long wide: return wide > int.MaxValue || wide < int.MinValue ? fallback : (int)wide;
-                case decimal exact: return exact > int.MaxValue || exact < int.MinValue ? fallback : (int)exact;
-                case double real: return double.IsNaN(real) || Math.Abs(real) > int.MaxValue ? fallback : (int)real;
-                default: return int.TryParse(Convert.ToString(value, CultureInfo.InvariantCulture), NumberStyles.Integer,
-                    CultureInfo.InvariantCulture, out var parsed) ? parsed : fallback;
             }
         }
     }

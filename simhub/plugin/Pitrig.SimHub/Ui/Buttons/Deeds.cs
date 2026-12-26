@@ -20,7 +20,8 @@ namespace Pitrig.SimHub
             Words(UiText.ActionsDisplayDimmer, Deed.Dimmer),
             Words(UiText.ActionsLedsBrighter, Deed.LightsBrighter),
             Words(UiText.ActionsLedsDimmer, Deed.LightsDimmer),
-            Words(UiText.ActionsLedsToggle, Deed.Lights)
+            Words(UiText.ActionsLedsToggle, Deed.Lights),
+            Words(UiText.ActionsNextLedProfile, Deed.Lights)
         }.SelectMany(words => words).GroupBy(pair => pair.Key).ToDictionary(same => same.Key, same => same.First().Value);
 
         private static readonly List<KeyValuePair<Regex, Deed>> Templates = new[]

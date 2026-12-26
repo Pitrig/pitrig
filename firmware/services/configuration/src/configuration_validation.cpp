@@ -66,7 +66,8 @@ ValidationFailure validate_configuration(const ApplicationConfiguration& configu
     return failure;
   }
   if (!validation::validate_hardware(configuration, profile, failure) ||
-      !validation::validate_led_groups(configuration, failure)) {
+      !validation::validate_led_groups(configuration, failure) ||
+      !validation::validate_led_profiles(configuration, failure)) {
     return failure;
   }
   if (!validation::validate_transport(configuration, profile, failure)) {

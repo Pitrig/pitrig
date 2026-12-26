@@ -174,6 +174,7 @@ namespace Pitrig.SimHub
             UpdateState(pluginManager, data, current, now);
             Volatile.Write(ref shiftProgress, state.Shifts.Progress ?? 0);
             usage.ObserveGame(state.GameName, state.Status != null);
+            state.Inputs.Drive(state.GameName, state.Status?.CarId, state.Status?.CarModel, state.Status != null);
             Array.Clear(wanted, 0, wanted.Length);
             boards.CollectWanted(wanted);
             link.CollectWanted(wanted);

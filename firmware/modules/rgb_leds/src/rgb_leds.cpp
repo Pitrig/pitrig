@@ -9,6 +9,7 @@
 #include "freertos/task.h"
 #include "led_device.hpp"
 #include "led_paint.hpp"
+#include "led_profile.hpp"
 #include "logger.hpp"
 #include "pitrig_features.hpp"
 #include "rgb_frames.hpp"
@@ -78,8 +79,11 @@ bool RgbLeds::reserve_stores() {
     groups_ = static_cast<LayerGroup*>(
         allocate(configuration::kMaximumLedGroups * sizeof(LayerGroup)));
   }
+  if (profile_ == nullptr) {
+    profile_ = static_cast<ActiveProfile*>(allocate(sizeof(ActiveProfile)));
+  }
   if (bindings_ == nullptr || states_ == nullptr || device_store_ == nullptr ||
-      label_store_ == nullptr || groups_ == nullptr) {
+      label_store_ == nullptr || groups_ == nullptr || profile_ == nullptr) {
     log::error(kLedTag, "No memory for the LED layers");
     return false;
   }
@@ -133,6 +137,9 @@ void RgbLeds::on_led_control(const events::Event& event, void* const context) {
   const auto& control = *static_cast<const events::LedControl*>(event.payload);
   module.scale_percent_.store(control.scale_percent);
   module.lit_.store(control.lit);
+  if (control.next_profile) {
+    module.profile_steps_.fetch_add(1U);
+  }
 }
 
 void RgbLeds::load_shared(const telemetry::ITelemetryRegistry& registry,
@@ -148,6 +155,8 @@ void RgbLeds::load_shared(const telemetry::ITelemetryRegistry& registry,
         .settings = group,
         .fields = fields_of(registry, std::span(group.conditions).first(group.condition_count))};
   }
+  profile_->adopt(configuration.led_profiles);
+  profile_field_ = registry.resolve(telemetry::system_fields::kInputLedProfile.wire);
 }
 
 void RgbLeds::bind_layers(const std::size_t output, const telemetry::ITelemetryRegistry& registry) {

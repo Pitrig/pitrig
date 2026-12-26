@@ -1363,7 +1363,7 @@
       "wiring": "Cableado",
       "thePinTheShapeAnd": "El pin, la forma y los límites de este dispositivo.",
       "whatItShows": "Qué muestra",
-      "layersComposedOntoThisDevice": "Capas que se componen sobre este dispositivo, o un perfil que añade una ya preparada.",
+      "layersComposedOntoThisDevice": "Capas que se componen sobre este dispositivo: las tuyas y las ya preparadas.",
       "pickALayerToEdit": "Selecciona una capa para editar lo que pinta.",
       "pictures": "Dibujos",
       "artworkThisPanelDrawsDrawn": "Dibujos que muestra este panel, creados aquí e incluidos en el documento de módulos.",
@@ -2850,6 +2850,39 @@
       "letters": "Letras y dígitos {size}",
       "needsLetters": "Este valor es texto. Elige una variante con letras.",
       "notDrawn": "No están en esta variante: {characters}"
+    },
+    "profiles": {
+      "title": "Perfiles",
+      "open": "Perfiles…",
+      "openHint": "Muestra grupos de capas distintos para cada juego y coche.",
+      "intro": "Un perfil define qué grupos de capas se ven, en todas las tiras y matrices a la vez. El juego, el coche o un botón cambian el perfil.",
+      "profile": "Perfil",
+      "shownHint": "El perfil que muestra la vista previa.",
+      "whatShows": "Qué muestra cada perfil",
+      "layerGroup": "Grupo de capas",
+      "add": "Añadir perfil",
+      "nameOf": "Nombre del perfil {number}",
+      "moveEarlier": "Mover el perfil {name} a la izquierda",
+      "moveLater": "Mover el perfil {name} a la derecha",
+      "remove": "Quitar el perfil {name}",
+      "groupInProfile": "{group} en el perfil {name}",
+      "looseLayers": "Las capas sin grupo se ven en todos los perfiles.",
+      "noGroups": "Aún no hay grupos de capas, así que los perfiles no tienen nada que cambiar. Pon capas en un grupo o añade un conjunto a un grupo nuevo.",
+      "whenEach": "Perfil para cada juego y coche",
+      "pluginTells": "SimHub indica el juego y el coche. La fila de un coche tiene prioridad sobre la de su juego.",
+      "game": "Juego",
+      "car": "Coche",
+      "anyCar": "Cualquier coche",
+      "everythingElse": "Los demás juegos y coches",
+      "addGame": "Añadir juego",
+      "addCurrent": "Añadir el coche actual: {car}",
+      "removeRow": "Quitar la fila {game}",
+      "profileFor": "Perfil para {game}",
+      "buttonNote": "Un botón también puede pasar al perfil siguiente. Su elección se mantiene hasta que el juego o el coche pidan otro perfil o el juego vuelva a empezar.",
+      "toControls": "Elegir un botón",
+      "showsIn": "Visible en los perfiles",
+      "hiddenIn": "Oculto en el perfil {name}",
+      "driveToAdd": "Para añadir un coche o un juego que no está en la lista, sal a pista con SimHub en marcha."
     }
   },
   "documents": {
@@ -4436,6 +4469,12 @@
       "groupNumberHasNoName": "El grupo de capas {number} no tiene nombre.",
       "twoGroupsShareTheName": "Dos grupos de capas comparten el nombre «{id}»; ponle uno distinto a cada uno.",
       "labelNamesAMissingGroup": "{label} pertenece al grupo «{id}», que no existe en la configuración."
+    },
+    "ledProfiles": {
+      "theLedProfiles": "Los perfiles de LED",
+      "ownerNamesAMissingProfile": "{owner} señala el perfil {number}, que no existe en la configuración.",
+      "profileNumberHasNoName": "El perfil de LED {number} no tiene nombre.",
+      "theChoiceOfGame": "La fila de perfiles «{game}»"
     }
   },
   "misc": {
@@ -4477,7 +4516,8 @@
       "display_dimmer": "Pantalla más tenue",
       "leds_brighter": "LED más brillantes",
       "leds_dimmer": "LED más tenues",
-      "leds_toggle": "Encender/apagar LED"
+      "leds_toggle": "Encender/apagar LED",
+      "next_led_profile": "Perfil de LED siguiente"
     },
     "inputParts": {
       "assign": "Asignar",
@@ -4992,7 +5032,8 @@
       "displayDimmer": "Pantalla más tenue",
       "ledsBrighter": "LED más brillantes",
       "ledsDimmer": "LED más tenues",
-      "ledsToggle": "Encender/apagar LED"
+      "ledsToggle": "Encender/apagar LED",
+      "nextLedProfile": "Perfil de LED siguiente"
     },
     "report": {
       "includePlugin": "Plugin, SimHub y PC",
@@ -6114,6 +6155,10 @@
       "input.switch": {
         "title": "Posición del selector del PC",
         "description": "Posición del selector de varias posiciones, contada desde 1, tal como la lee el plugin de SimHub de las entradas del PC que nombra el documento de módulos o de sus acciones SwitchPositionN; 0 mientras no se conozca ninguna posición."
+      },
+      "input.led_profile": {
+        "title": "Perfil de LED para el coche",
+        "description": "El perfil de LED que piden el juego y el coche según la tabla del documento de módulos, contado desde 1. Lo fija el plugin de SimHub; vacío sin un juego en marcha."
       },
       "tyre.compound": {
         "title": "Compuesto de neumáticos",

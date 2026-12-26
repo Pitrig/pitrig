@@ -72,6 +72,11 @@ namespace Pitrig.SimHub
         public const int MaximumLedFadeMs = 5000;
         public const int MaximumLedGroups = 16;
         public const int LedGroupIdCapacity = 32;
+        public const int MaximumLedProfiles = 8;
+        public const int LedProfileNameCapacity = 32;
+        public const int MaximumLedProfileChoices = 32;
+        public const int GameIdCapacity = 48;
+        public const int CarIdCapacity = 96;
         public const int MaximumInputButtons = 16;
         public const int MaximumInputSources = 4;
         public const int MaximumBoardKeys = 32;
@@ -79,6 +84,7 @@ namespace Pitrig.SimHub
         public const int InputNameCapacity = 24;
         public const int InputSourceCapacity = 96;
         public const int MaximumControlBindings = 32;
+        public const int MoreControlBindings = 32;
         public const int MaximumControlRules = 4;
         public const int MaximumIdleReturnMs = 600000;
         public const int MaximumDismissMs = 600000;

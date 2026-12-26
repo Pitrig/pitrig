@@ -1375,7 +1375,7 @@
       "wiring": "Okablowanie",
       "thePinTheShapeAnd": "Pin, kształt i limity tego urządzenia.",
       "whatItShows": "Co pokazuje",
-      "layersComposedOntoThisDevice": "Warstwy składane na tym urządzeniu albo profil, który dodaje gotową warstwę.",
+      "layersComposedOntoThisDevice": "Warstwy składane na tym urządzeniu: twoje własne i gotowe.",
       "pickALayerToEdit": "Wybierz warstwę, aby edytować to, co maluje.",
       "pictures": "Obrazki",
       "artworkThisPanelDrawsDrawn": "Grafiki, które rysuje ten panel, tworzone tutaj i zapisywane w dokumencie modułów.",
@@ -2870,6 +2870,39 @@
       "letters": "Litery i cyfry {size}",
       "needsLetters": "Ta wartość to tekst. Wybierz krój z literami.",
       "notDrawn": "Brak w tym kroju: {characters}"
+    },
+    "profiles": {
+      "title": "Profile",
+      "open": "Profile…",
+      "openHint": "Pokazuje różne grupy warstw dla każdej gry i samochodu.",
+      "intro": "Profil określa, które grupy warstw widać, od razu na wszystkich taśmach i matrycach. Profil zmienia gra, samochód albo przycisk.",
+      "profile": "Profil",
+      "shownHint": "Profil, który pokazuje podgląd.",
+      "whatShows": "Co pokazuje każdy profil",
+      "layerGroup": "Grupa warstw",
+      "add": "Dodaj profil",
+      "nameOf": "Nazwa profilu {number}",
+      "moveEarlier": "Przesuń profil {name} w lewo",
+      "moveLater": "Przesuń profil {name} w prawo",
+      "remove": "Usuń profil {name}",
+      "groupInProfile": "{group} w profilu {name}",
+      "looseLayers": "Warstwy bez grupy widać w każdym profilu.",
+      "noGroups": "Nie ma jeszcze grup warstw, więc profile nie mają czego przełączać. Umieść warstwy w grupie albo dodaj zestaw do nowej grupy.",
+      "whenEach": "Profil dla każdej gry i samochodu",
+      "pluginTells": "Grę i samochód podaje SimHub. Wiersz samochodu ma pierwszeństwo przed wierszem gry.",
+      "game": "Gra",
+      "car": "Samochód",
+      "anyCar": "Dowolny samochód",
+      "everythingElse": "Każda inna gra i samochód",
+      "addGame": "Dodaj grę",
+      "addCurrent": "Dodaj bieżący samochód: {car}",
+      "removeRow": "Usuń wiersz {game}",
+      "profileFor": "Profil dla {game}",
+      "buttonNote": "Do następnego profilu można też przejść przyciskiem. Jego wybór obowiązuje, dopóki gra lub samochód nie wymaga innego profilu albo gra nie uruchomi się ponownie.",
+      "toControls": "Wybierz przycisk",
+      "showsIn": "Widoczna w profilach",
+      "hiddenIn": "Ukryta w profilu {name}",
+      "driveToAdd": "Aby dodać samochód lub grę, której nie ma na liście, wyjedź na tor, gdy działa SimHub."
     }
   },
   "documents": {
@@ -4474,6 +4507,12 @@
       "groupNumberHasNoName": "Grupa warstw {number} nie ma nazwy.",
       "twoGroupsShareTheName": "Dwie grupy warstw mają tę samą nazwę „{id}”; nadaj każdej własną.",
       "labelNamesAMissingGroup": "{label} należy do grupy „{id}”, której nie ma w konfiguracji."
+    },
+    "ledProfiles": {
+      "theLedProfiles": "Profile LED",
+      "ownerNamesAMissingProfile": "{owner} wskazuje profil {number}, którego nie ma w konfiguracji.",
+      "profileNumberHasNoName": "Profil LED {number} nie ma nazwy.",
+      "theChoiceOfGame": "Wiersz profili „{game}”"
     }
   },
   "misc": {
@@ -4515,7 +4554,8 @@
       "display_dimmer": "Ciemniejszy wyświetlacz",
       "leds_brighter": "Jaśniejsze diody LED",
       "leds_dimmer": "Ciemniejsze diody LED",
-      "leds_toggle": "Włącz lub wyłącz diody LED"
+      "leds_toggle": "Włącz lub wyłącz diody LED",
+      "next_led_profile": "Następny profil LED"
     },
     "inputParts": {
       "assign": "Przypisz",
@@ -5031,7 +5071,8 @@
       "displayDimmer": "Ciemniejszy wyświetlacz",
       "ledsBrighter": "Jaśniejsze diody LED",
       "ledsDimmer": "Ciemniejsze diody LED",
-      "ledsToggle": "Włącz lub wyłącz diody LED"
+      "ledsToggle": "Włącz lub wyłącz diody LED",
+      "nextLedProfile": "Następny profil LED"
     },
     "report": {
       "includePlugin": "Wtyczka, SimHub i komputer",
@@ -6153,6 +6194,10 @@
       "input.switch": {
         "title": "Pozycja przełącznika podłączonego do komputera",
         "description": "Pozycja przełącznika wielopozycyjnego, liczona od 1, którą wtyczka SimHub odczytuje z wejść komputera wskazanych w dokumencie modułów lub ze swoich akcji SwitchPositionN; 0, gdy pozycja nie jest znana."
+      },
+      "input.led_profile": {
+        "title": "Profil LED dla samochodu",
+        "description": "Profil LED, którego według tabeli w dokumencie modułów wymagają gra i samochód, liczony od 1. Ustawia go wtyczka SimHub; pusty, gdy gra nie działa."
       },
       "tyre.compound": {
         "title": "Mieszanka opon",

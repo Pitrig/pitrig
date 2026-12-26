@@ -2,7 +2,7 @@
 
 This file is generated from `telemetry/telemetry_catalog.json`. It documents the bounded, protocol-neutral fields accepted by Pitrig. It does not define SimHub property formulas or game-specific source mappings.
 
-Catalog version: 1. Fields: 336. Static limit: 350.
+Catalog version: 1. Fields: 337. Static limit: 350.
 
 Games lists which of the games the SimHub plugin reads per game send a field; `any` is every game SimHub reports it for.
 
@@ -274,6 +274,7 @@ Games lists which of the games the SimHub plugin reads per game send a field; `a
 |---|---:|---|---|---|---|---|---|
 | `input.buttons` | `IB` | `uint32` | `bitmask` | `fast` | `computed` | any | Logical buttons held down, bit 0 being button 1. Set by the SimHub plugin from the PC inputs the modules document names and from its ButtonN actions; 0 when nothing is pressed. |
 | `input.switch` | `IS` | `uint32` | `position` | `fast` | `computed` | any | Position of the multi-position switch, counted from 1, as the SimHub plugin reads it from the PC inputs the modules document names or its SwitchPositionN actions; 0 while no position is known. |
+| `input.led_profile` | `IP` | `uint32` | `position` | `changes` | `computed` | any | The LED profile the game and the car call for, counted from 1, by the choices of the modules document. Set by the SimHub plugin; empty without a game. |
 ## Tyres
 
 | Canonical name | ID | Type | Unit | Rate | Availability | Games | Meaning |

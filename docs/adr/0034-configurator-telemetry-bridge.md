@@ -101,8 +101,8 @@ nothing.
 the plugin on this machine; the Protocol page can name another machine for a
 preview, which stays empty while the configurator there holds a board, and a
 board is handed over only on loopback. The plugin answers with a
-status datagram — its version, the boards it feeds, the ports it has let go and
-the request it acknowledges — whose `@PT:` line the relay never forwards, since
+status datagram — its version, the boards it feeds, the ports it has let go, the
+game and the car being driven and the request it acknowledges — whose `@PT:` line the relay never forwards, since
 a payload with a line starting with `@` is not telemetry.
 
 ## Consequences

@@ -11,7 +11,7 @@ The configuration is transferred and stored as three independent documents. Each
 | Document | Carries | Maximum payload | Restart to take effect | Purpose |
 | --- | --- | --- | --- | --- |
 | `dashboard` | `board`, `dashboard` | 196608 bytes | no | The screens and every widget on them. The one document large enough to need the full payload bound, and the only one a live apply rebuilds in place. |
-| `modules` | `board`, `hardware`, `led_groups`, `inputs`, `module_fields`, `module_label_sets` | 32768 bytes | no | Peripherals beyond the display: the addressable LED outputs, and which PC inputs press the logical buttons the dashboard's controls act on. Separate from the dashboard so that adding one costs neither its bytes nor its restarts, and sized to carry a matrix's artwork inline rather than as an uploaded asset. |
+| `modules` | `board`, `hardware`, `led_groups`, `led_profiles`, `inputs`, `module_fields`, `module_label_sets` | 32768 bytes | no | Peripherals beyond the display: the addressable LED outputs, and which PC inputs press the logical buttons the dashboard's controls act on. Separate from the dashboard so that adding one costs neither its bytes nor its restarts, and sized to carry a matrix's artwork inline rather than as an uploaded asset. |
 | `protocol` | `board`, `telemetry_transport` | 1024 bytes | yes | Which link carries telemetry and how it is configured. The transport is bound once at startup, so writing this document stores a setting that is not yet in force — which is why it is the one document whose save asks for a restart. |
 
 ## Limits
@@ -85,6 +85,11 @@ The configuration is transferred and stored as three independent documents. Each
 | `kMaximumLedFadeMs` | 5000 | Slowest a layer may appear or go. Past this it reads as a lamp that failed to follow its gate. |
 | `kMaximumLedGroups` | 16 | Groups of layers the modules document names, shared by every output. |
 | `kLedGroupIdCapacity` | 32 | Layer group identifier storage including the terminator (31 usable bytes). |
+| `kMaximumLedProfiles` | 8 | Profiles the modules document may name. A profile is a choice among the layer groups, so there are never more useful ones than groups. |
+| `kLedProfileNameCapacity` | 32 | Profile name storage including the terminator (31 usable bytes). |
+| `kMaximumLedProfileChoices` | 32 | Rows that give a game or one of its cars a profile. The board never reads them. |
+| `kGameIdCapacity` | 48 | Bytes for a game as SimHub names it, terminator included. |
+| `kCarIdCapacity` | 96 | Bytes for a car as SimHub names it in one game, terminator included. A car somebody added to a game carries the name of its folder, which is what sizes this. |
 | `kMaximumInputButtons` | 16 | Logical buttons PC inputs and board keys can drive. PC inputs reach the board as the bits of input.buttons, so this is also how many of that field's bits mean anything. |
 | `kMaximumInputSources` | 4 | Inputs one logical button answers to, PC inputs and board keys together, so a wheel button and a key on the board can press the same one. |
 | `kMaximumBoardKeys` | 32 | Keys a board may carry itself, such as the two beside the T-Display-S3's USB connector. Key N is also button N of the board's USB gamepad, whose 32 buttons set this bound. |
@@ -92,6 +97,7 @@ The configuration is transferred and stored as three independent documents. Each
 | `kInputNameCapacity` | 24 | Bytes for a logical button's name, terminator included. |
 | `kInputSourceCapacity` | 96 | Bytes for one PC input as SimHub names it, terminator included. A joystick button carries the device's whole product name, which is what sizes this. |
 | `kMaximumControlBindings` | 32 | Actions the buttons of one dashboard perform: one for every logical button, with room for as many again for a button that does two things. |
+| `kMoreControlBindings` | 32 | Actions a board's document and a saved file carry in more_bindings: the ones a configurator up to 0.6.5 does not know, which it would take for damage among bindings. The board counts both lists against kMaximumControlBindings. |
 | `kMaximumControlRules` | 4 | Rules that bring a screen forward on a game event, one per screen a dashboard can have. |
 | `kMaximumIdleReturnMs` | 600000 | Longest wait without a press before a dashboard or a slot goes back home: ten minutes. |
 | `kMaximumDismissMs` | 600000 | Longest a dismissed slot page stays away when its dismissal is timed: ten minutes. |
@@ -137,7 +143,7 @@ The configuration is transferred and stored as three independent documents. Each
 | `ArcMark` | `ring`, `needle` | What an arc draws at the angle its value maps to. ring fills the sector up to it; needle points a line from the centre at it, over the same track. The mark changes, the mapping does not, so a needle needs no geometry of its own: it spans the radius the ring would occupy and takes its width from thickness_px. |
 | `RingCentering` | `circle`, `figure` | What the box centres. circle puts the middle of the ring's circle in the middle of the box, which is what a gauge filling its box wants. figure centres what is actually drawn instead — the band between the sector's ends, thickness included — so a radius larger than the box keeps the band in the middle and drives the circle's centre out of the box rather than the band off it. The offsets move whichever of the two lands there. |
 | `IndicatorShape` | `strip`, `arc` | How the lamps are laid out. strip runs them along the widget's orientation; arc spaces them around a sector, which is the rev ring a round dashboard is built on. A strip reads orientation, an arc reads the ring geometry, and each ignores the other's. |
-| `ControlAction` | `next_screen`, `previous_screen`, `show_screen`, `hold_screen`, `home_screen`, `next_page`, `previous_page`, `show_page`, `hold_page`, `dismiss_page`, `display_brighter`, `display_dimmer`, `leds_brighter`, `leds_dimmer`, `leds_toggle` | What a logical button does. The screen actions move the dashboard, hold_screen only while the button stays down, and home_screen returns to the controls' home screen. The page actions work on one named slot the same way, and dismiss_page sends away the page an event raised there. The display steps its backlight by a tenth between 10 and 100 % and remembers it across restarts; the LED actions scale every output by a tenth or switch them all off and on again until the next restart. |
+| `ControlAction` | `next_screen`, `previous_screen`, `show_screen`, `hold_screen`, `home_screen`, `next_page`, `previous_page`, `show_page`, `hold_page`, `dismiss_page`, `display_brighter`, `display_dimmer`, `leds_brighter`, `leds_dimmer`, `leds_toggle`, `next_led_profile` | What a logical button does. The screen actions move the dashboard, hold_screen only while the button stays down, and home_screen returns to the controls' home screen. The page actions work on one named slot the same way, and dismiss_page sends away the page an event raised there. The display steps its backlight by a tenth between 10 and 100 % and remembers it across restarts; the brightness and toggle actions of the LEDs scale every output by a tenth or switch them all off and on again until the next restart, and next_led_profile goes to the next of the LED profiles, from the last to the first. |
 | `SlotDismiss` | `next_event`, `timed`, `session` | How long a raised page stays away once a button dismisses it. next_event brings it back the next time its trigger fires anew: a value that changes again, or a comparison that stops holding and then holds again. timed keeps it away for dismiss_ms whatever happens. session keeps it away until the board restarts or the game starts a new session. |
 | `SlotDurationFrom` | `rule_end`, `rule_start` | Where duration_ms of a conditions page starts to count. rule_end keeps the page up while a rule holds and for duration_ms after it stops. rule_start keeps it up for duration_ms from the moment a rule starts to hold, takes it down then even if the rule still holds, and raises it again only after the rules stop holding and then hold again, which is what a popup over a lap or a penalty wants. |
 | `ControlTrigger` | `conditions`, `telemetry_idle` | What holds a screen rule. conditions holds while one of its comparisons over the source holds. telemetry_idle holds while no telemetry has arrived for kTelemetryIdleMs, or none since the board started, which is what an idle screen for a closed game or an unplugged PC wants. |
@@ -229,6 +235,36 @@ Layers that light together, on every output that names the group. A layer paints
 | `condition_match` | `LedConditionMatch` | `any` |
 | `conditions` | array of [`LedCondition`](#ledcondition), max 4 | absent |
 | `hold_ms` | integer, 0..10000 | `0` |
+| `hidden_profiles` | integer, 0..255 | `0` |
+
+### LedProfile
+
+One choice among the layer groups, for a game, a car or a taste. Its number is its place in the list, counted from 1.
+
+| Property | Type | Default |
+| --- | --- | --- |
+| `name` | string, max 31 bytes | empty |
+
+### LedProfileChoice
+
+The profile of one game, or of one car in it. A row that names the car is asked before the row of its game.
+
+| Property | Type | Default |
+| --- | --- | --- |
+| `game` | string, max 47 bytes | empty |
+| `car` | string, max 95 bytes | empty |
+| `car_name` | string, max 95 bytes | empty |
+| `profile` | integer, 1..8 | `1` |
+
+### LedProfilesConfiguration
+
+Which layer groups show, chosen by the game and the car or by a button. The SimHub plugin reads the choices and sends the number they give as input.led_profile; the board shows that profile until the number changes, and the next_led_profile action moves on from it.
+
+| Property | Type | Default |
+| --- | --- | --- |
+| `fallback` | integer, 1..8 | `1` |
+| `profiles` | array of [`LedProfile`](#ledprofile), max 8 | absent |
+| `choices` | array of [`LedProfileChoice`](#ledprofilechoice), max 32 | absent |
 
 ### LedEffect
 
@@ -845,6 +881,7 @@ What the logical buttons do on this dashboard, the rules that switch screens on 
 | Property | Type | Default |
 | --- | --- | --- |
 | `bindings` | array of [`ControlBinding`](#controlbinding), max 32 | absent |
+| `more_bindings` | array of [`ControlBinding`](#controlbinding), max 32 | absent |
 | `switch` | [`ControlSwitch`](#controlswitch) | absent |
 | `rules` | array of [`ControlRule`](#controlrule), max 4 | absent |
 | `home_screen` | string, max 15 bytes | empty |
@@ -956,6 +993,7 @@ Also carries the properties of [`BoardConfiguration`](#boardconfiguration), flat
 | --- | --- | --- |
 | `hardware` | array of [`HardwareDeviceConfiguration`](#hardwaredeviceconfiguration), max 4 | absent |
 | `led_groups` | array of [`LedGroup`](#ledgroup), max 16 | absent |
+| `led_profiles` | [`LedProfilesConfiguration`](#ledprofilesconfiguration) | absent |
 | `inputs` | [`InputsConfiguration`](#inputsconfiguration) | absent |
 | `fields` | array of [`TelemetryFieldEntry`](#telemetryfieldentry), max 64 | absent |
 | `labels` | array of [`FieldLabelSet`](#fieldlabelset), max 8 | absent |

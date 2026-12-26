@@ -1,3 +1,5 @@
+#include <algorithm>
+#include <cstddef>
 #include <span>
 #include <string_view>
 
@@ -73,6 +75,31 @@ bool validate_led_groups(const ApplicationConfiguration& configuration,
       if (!named.empty() && !names_group(configuration, groups, named)) {
         return reject(failure, ValidationError::invalid_module, "hardware.effects.group");
       }
+    }
+  }
+  return true;
+}
+
+bool validate_led_profiles(const ApplicationConfiguration& configuration,
+                           ValidationFailure& failure) {
+  constexpr std::string_view kProfiles = "led_profiles";
+  const LedProfilesConfiguration& profiles = configuration.led_profiles;
+  const std::size_t count = profiles.profile_count;
+  if (count > profiles.profiles.size()) {
+    return reject(failure, ValidationError::invalid_module, kProfiles, "profiles");
+  }
+  if (!schema::range_error(profiles).empty() ||
+      profiles.fallback > std::max<std::size_t>(count, 1U)) {
+    return reject(failure, ValidationError::invalid_module, kProfiles, "fallback");
+  }
+  for (const LedProfile& profile : std::span(profiles.profiles).first(count)) {
+    if (text_view(profile.name).empty()) {
+      return reject(failure, ValidationError::invalid_module, kProfiles, "name");
+    }
+  }
+  for (std::size_t index = 0; index < configuration.led_group_count; ++index) {
+    if (configuration.led_groups[index].hidden_profiles >> count != 0) {
+      return reject(failure, ValidationError::invalid_module, "led_groups", "hidden_profiles");
     }
   }
   return true;

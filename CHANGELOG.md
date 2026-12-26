@@ -24,7 +24,7 @@ a release says when either applies.
 
 ## Unreleased
 
-With this firmware a display board refuses a damaged font file. Configurator 0.6.5 and older do not name the font, and the board then has no fonts until a good set is saved; this configurator names it. The new notice about newer firmware on a board's screen needs this firmware, so it first appears with the next release. Once the game closes, the idle screens of the Endurance and Race templates show the class place only with this SimHub plugin, not with an older one. The same goes for the lap colours on the idle screens of the Endurance, Race, Rally and T-Display lap timer templates. With an older SimHub plugin the yellow flag of Race flags can cover the new yellow flag by sector in LMU. The four new flags, the car alongside and the start lights need this SimHub plugin; with an older one their lamps stay dark. A board with older firmware refuses lamp layers that use the new rules, groups, fades, letters, frame times or colour order, and more than 32 layers on one output; the configurator offers to update it. An older configurator does not change a board that uses any of these and asks for an update.
+With this firmware a display board refuses a damaged font file. Configurator 0.6.5 and older do not name the font, and the board then has no fonts until a good set is saved; this configurator names it. The new notice about newer firmware on a board's screen needs this firmware, so it first appears with the next release. Once the game closes, the idle screens of the Endurance and Race templates show the class place only with this SimHub plugin, not with an older one. The same goes for the lap colours on the idle screens of the Endurance, Race, Rally and T-Display lap timer templates. With an older SimHub plugin the yellow flag of Race flags can cover the new yellow flag by sector in LMU. The four new flags, the car alongside and the start lights need this SimHub plugin; with an older one their lamps stay dark. With an older SimHub plugin the game and the car do not change the LED profile, while a button still does. A board with older firmware refuses lamp layers that use the new rules, groups, profiles, fades, letters, frame times or colour order, and more than 32 layers on one output; the configurator offers to update it. An older configurator does not change a board that uses any of these and asks for an update.
 
 **Added**
 
@@ -45,6 +45,7 @@ With this firmware a display board refuses a damaged font file. Configurator 0.6
 - **All boards, Configurator.** The rules of a lamp layer can watch different fields, and need any or all of them.
 - **All boards, Configurator.** A lamp layer can light for a while when a value changes, goes up or goes down.
 - **All boards, Configurator.** Lamp layers can stand in groups with a shared switch and shared rules.
+- **All boards, Configurator, SimHub plugin.** LED profiles show other lamp groups for each game and car, or at a button.
 - **All boards, Configurator.** Lamp layers can fade in and out, and a bar can light its last lamp partly.
 - **All boards, Configurator.** An LED matrix can show words and text fields in Latin capitals.
 - **All boards, Configurator.** Each frame of a lamp picture can have its own time.

@@ -20,6 +20,9 @@ namespace pitrig::configuration::validation {
 [[nodiscard]] bool validate_led_groups(const ApplicationConfiguration& configuration,
                                        ValidationFailure& failure);
 
+[[nodiscard]] bool validate_led_profiles(const ApplicationConfiguration& configuration,
+                                         ValidationFailure& failure);
+
 [[nodiscard]] bool validate_hardware(const ApplicationConfiguration& configuration,
                                      const ValidationContext& profile, ValidationFailure& failure);
 

@@ -113,6 +113,7 @@ function addGeneral(
 ): void {
   const ledsShown = arrayOf(draft.hardware).length > 0 || !boardHasDisplay(draft)
   const first = screenIdsOf(draft)[0]
+  const profiles = arrayOf(draft.led_profiles?.profiles).map(({ name = '' }) => name)
   const general: [GroupKey, ControlAction, boolean, string | undefined][] = [
     ['screens', 'next_screen', true, screenHint(draft, false)],
     ['screens', 'previous_screen', true, screenHint(draft, true)],
@@ -121,10 +122,11 @@ function addGeneral(
     ['brightness', 'display_dimmer', true, undefined],
     ['leds', 'leds_brighter', ledsShown, undefined],
     ['leds', 'leds_dimmer', ledsShown, undefined],
-    ['leds', 'leds_toggle', ledsShown, undefined]
+    ['leds', 'leds_toggle', ledsShown, undefined],
+    ['leds', 'next_led_profile', true, profiles.join(' → ')]
   ]
   for (const [group, action, shown, hint] of general) {
-    if (!allowed.has(action)) continue
+    if (!allowed.has(action) || (action === 'next_led_profile' && profiles.length < 2)) continue
     rows.add(group, { action }, { title: actionTitle(action), shown, ...(hint ? { hint } : {}) })
   }
 }

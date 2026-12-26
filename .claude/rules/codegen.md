@@ -46,7 +46,7 @@ banner.
 - `telemetry_catalog` — `telemetry/telemetry_catalog.json` and
   `telemetry/simhub_generic_mappings.json` →
   `firmware/services/telemetry/include/telemetry_system_fields_generated.hpp`
-  (the ten fields the firmware reads itself; it knows no other name, ADR 0051),
+  (the eleven fields the firmware reads itself; it knows no other name, ADR 0051),
   `configurator/src/shared/telemetry-catalog.ts`,
   `configurator/src/shared/simhub-data.ts`, `docs/telemetry-catalog.md`,
   `simhub/plugin/Pitrig.SimHub/Generated/TelemetryCatalog.g.cs`. Regenerate all
@@ -83,9 +83,10 @@ banner.
   it is the primary source and otherwise only where Pitrig has no value (ADR
   0052); `{code}` in a wheel family is `wheel_codes` (FL, FR, RL, RR). A system
   field a feature needs without a binding names it with `implied_by`
-  (`lap_timer`, `controls`, `track_map`): the configurator's field table and
-  live interest and the plugin's subscription for boards on names take their
-  lists from it, the plugin's by released name.
+  (`lap_timer`, `controls`, `track_map`, `led_profiles`): the configurator's
+  field table and live interest and the plugin's subscription for boards on
+  names take their lists from it, the plugin's by released name, so a feature
+  whose fields never had one gets no plugin list.
 - `led_font` — `fonts/led_bitmap_font.json` (six faces as rows of `#` and
   space) → `firmware/components/led/include/led_font_generated.hpp` and
   `configurator/src/shared/led-font.ts`; both sides need the same glyphs.

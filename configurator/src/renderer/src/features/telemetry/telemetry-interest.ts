@@ -8,7 +8,7 @@ import {
   type InputsConfiguration
 } from '@shared/configuration-schema'
 import type { DeviceConfiguration } from '@shared/device'
-import { BUTTON_TEXT_LIMIT, type ButtonAction } from '@shared/telemetry-bridge'
+import { BUTTON_TEXT_LIMIT, type ButtonAction, type ProfileTable } from '@shared/telemetry-bridge'
 import { describeBindings } from '@/features/controls/action-rows'
 import { blocksOf } from '@/features/controls/blocks'
 import { useInputTester } from '@/features/controls/input-tester'
@@ -41,6 +41,11 @@ function controlsTextOf(draft: DeviceConfiguration | undefined): string {
   return JSON.stringify({ does, turns: turned?.name.slice(0, BUTTON_TEXT_LIMIT) ?? null })
 }
 
+function profileTableOf(shown: DeviceConfiguration | undefined): ProfileTable | null {
+  const settings = shown?.led_profiles
+  return settings ? { fallback: settings.fallback, choices: settings.choices } : null
+}
+
 function useControlsText(draft: DeviceConfiguration | undefined): string {
   const [text, setText] = useState(NO_CONTROLS_TEXT)
   useEffect(() => {
@@ -67,6 +72,8 @@ export function useTelemetryInterest(): void {
   const runningKey = useMemo(() => bindingKey(telemetryBindings(running)), [running])
   const controlsText = useControlsText(draft)
   const wiringKey = useMemo(() => (draft ? JSON.stringify(draft.inputs ?? {}) : ''), [draft])
+  const shown = running ?? draft
+  const profilesKey = useMemo(() => JSON.stringify(profileTableOf(shown)), [shown])
 
   useEffect(() => {
     const described = JSON.parse(controlsText) as { does: ButtonAction[]; turns: string | null }
@@ -77,7 +84,8 @@ export function useTelemetryInterest(): void {
       inputs,
       wiring: wiringKey ? (JSON.parse(wiringKey) as InputsConfiguration) : null,
       does: described.does,
-      turns: described.turns
+      turns: described.turns,
+      profiles: JSON.parse(profilesKey) as ProfileTable | null
     })
-  }, [draftKey, runningKey, all, inputs, wiringKey, newer, controlsText])
+  }, [draftKey, runningKey, all, inputs, wiringKey, newer, controlsText, profilesKey])
 }

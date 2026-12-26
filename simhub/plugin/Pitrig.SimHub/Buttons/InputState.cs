@@ -28,6 +28,7 @@ namespace Pitrig.SimHub
         private volatile Action<string> listener;
         private uint actions;
         private int position;
+        private DrivenCar driven = DrivenCar.None;
         private string lastInput = string.Empty;
         private bool lastIsAction;
         private long lastAt;
@@ -35,6 +36,24 @@ namespace Pitrig.SimHub
         public int Position(string port)
         {
             lock (gate) return Entry(port).Position;
+        }
+
+        public DrivenCar Driven
+        {
+            get
+            {
+                lock (gate) return driven;
+            }
+        }
+
+        public void Drive(string game, string car, string name, bool playing)
+        {
+            lock (gate) driven = driven.Next(game, car, name, playing);
+        }
+
+        public int Profile(string port)
+        {
+            lock (gate) return driven.Playing ? Entry(port).Mapping.Profiles?.Of(driven.Game, driven.Id) ?? 0 : 0;
         }
 
         public void Listen(Action<string> report)

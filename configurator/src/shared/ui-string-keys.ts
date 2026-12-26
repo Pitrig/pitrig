@@ -249,6 +249,7 @@ export type UiStringKey =
   | 'controls.actions.leds_brighter'
   | 'controls.actions.leds_dimmer'
   | 'controls.actions.leds_toggle'
+  | 'controls.actions.next_led_profile'
   | 'controls.actions.next_page'
   | 'controls.actions.next_screen'
   | 'controls.actions.previous_page'
@@ -2532,6 +2533,37 @@ export type UiStringKey =
   | 'modules.previewValues.liveValues'
   | 'modules.previewValues.theGearStepsFromReverse'
   | 'modules.previewValues.theGearStepsFromReverse2'
+  | 'modules.profiles.add'
+  | 'modules.profiles.addCurrent'
+  | 'modules.profiles.addGame'
+  | 'modules.profiles.anyCar'
+  | 'modules.profiles.buttonNote'
+  | 'modules.profiles.car'
+  | 'modules.profiles.driveToAdd'
+  | 'modules.profiles.everythingElse'
+  | 'modules.profiles.game'
+  | 'modules.profiles.groupInProfile'
+  | 'modules.profiles.hiddenIn'
+  | 'modules.profiles.intro'
+  | 'modules.profiles.layerGroup'
+  | 'modules.profiles.looseLayers'
+  | 'modules.profiles.moveEarlier'
+  | 'modules.profiles.moveLater'
+  | 'modules.profiles.nameOf'
+  | 'modules.profiles.noGroups'
+  | 'modules.profiles.open'
+  | 'modules.profiles.openHint'
+  | 'modules.profiles.pluginTells'
+  | 'modules.profiles.profile'
+  | 'modules.profiles.profileFor'
+  | 'modules.profiles.remove'
+  | 'modules.profiles.removeRow'
+  | 'modules.profiles.shownHint'
+  | 'modules.profiles.showsIn'
+  | 'modules.profiles.title'
+  | 'modules.profiles.toControls'
+  | 'modules.profiles.whatShows'
+  | 'modules.profiles.whenEach'
   | 'modules.segmentEditor.addRun'
   | 'modules.segmentEditor.anArrangementHoldsAtMost'
   | 'modules.segmentEditor.arrangement'
@@ -3213,6 +3245,10 @@ export type UiStringKey =
   | 'validation.ledGroups.labelNamesAMissingGroup'
   | 'validation.ledGroups.theLayerGroups'
   | 'validation.ledGroups.twoGroupsShareTheName'
+  | 'validation.ledProfiles.ownerNamesAMissingProfile'
+  | 'validation.ledProfiles.profileNumberHasNoName'
+  | 'validation.ledProfiles.theChoiceOfGame'
+  | 'validation.ledProfiles.theLedProfiles'
   | 'validation.ledValues.colourRuleOfLabel'
   | 'validation.ledValues.colourRuleOfLabelCompares'
   | 'validation.ledValues.labelCarriesASourceModifier'
@@ -3877,6 +3913,15 @@ export interface UiStringParameters {
   'modules.outputEditor.pinPinLampsLamps': { lamps: string | number, pin: string | number }
   'modules.outputEditor.theCapHoldsItTo': { current_limit_ma: string | number }
   'modules.panelArea.countOfPixelsPixels': { count: number, pixels: string | number }
+  'modules.profiles.addCurrent': { car: string | number }
+  'modules.profiles.groupInProfile': { group: string | number, name: string | number }
+  'modules.profiles.hiddenIn': { name: string | number }
+  'modules.profiles.moveEarlier': { name: string | number }
+  'modules.profiles.moveLater': { name: string | number }
+  'modules.profiles.nameOf': { number: string | number }
+  'modules.profiles.profileFor': { game: string | number }
+  'modules.profiles.remove': { name: string | number }
+  'modules.profiles.removeRow': { game: string | number }
   'modules.segmentEditor.anArrangementHoldsAtMost': { mAXIMUM_LED_SEGMENTS: string | number }
   'modules.segmentEditor.removeRunNumber': { number: string | number }
   'modules.segmentEditor.runCount': { count: number }
@@ -4099,6 +4144,9 @@ export interface UiStringParameters {
   'validation.ledGroups.groupNumberHasNoName': { number: string | number }
   'validation.ledGroups.labelNamesAMissingGroup': { id: string | number, label: string | number }
   'validation.ledGroups.twoGroupsShareTheName': { id: string | number }
+  'validation.ledProfiles.ownerNamesAMissingProfile': { number: string | number, owner: string | number }
+  'validation.ledProfiles.profileNumberHasNoName': { number: string | number }
+  'validation.ledProfiles.theChoiceOfGame': { game: string | number }
   'validation.ledValues.colourRuleOfLabel': { label: string | number, number: string | number }
   'validation.ledValues.colourRuleOfLabelCompares': { label: string | number, number: string | number }
   'validation.ledValues.labelCarriesASourceModifier': { label: string | number }

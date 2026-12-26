@@ -61,6 +61,7 @@
     "session.lap.last_delta_best": { "computed": "LastLapDeltaBest", "format": "0" },
     "input.buttons": { "computed": "InputButtons", "format": "0" },
     "input.switch": { "computed": "InputSwitch", "format": "0" },
+    "input.led_profile": { "computed": "LedProfile", "format": "0" },
     "tyre.compound": { "computed": "TyreCompound", "conversion": "text", "games": { "acc": true } },
     "tyre.held": { "computed": "TyresHeld", "conversion": "boolean" },
     "tyre.front.compound": { "computed": "TyreFrontCompound", "conversion": "text" },

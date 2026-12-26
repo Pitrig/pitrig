@@ -98,6 +98,17 @@ of the document. A layer joins one by its `group`, and paints while its own gate
 and its group both hold. A group has a switch and rules of the same kind, so a
 whole scene waits for one rule instead of one in each layer.
 
+**A profile chooses among the groups.** `led_profiles` names up to eight, and a
+group's `hidden_profiles` is a bit mask of the ones it stays dark in; a layer
+without a group shows in all of them. The board holds the active profile: it
+starts with `fallback`, also when these settings change, and the button action
+`next_led_profile` goes to the next one ([ADR 0038](0038-pc-buttons-drive-the-board.md)).
+Which profile a game, or one car in it, calls for stands in `choices`, which the
+board does not read: only the PC knows the car, so the plugin sends the number
+they give as the system field `input.led_profile`. A number that changes or comes
+back sets the profile and none keeps it, so the button's choice holds until the
+game or the car calls for another profile, or the game starts again.
+
 **A layer's colour may answer telemetry, and its ground with it.** `color_rules`
 is a bounded **first-match** list of `op`/`value`/`color`/`background_color`/
 `blink_ms`/`hold_ms` over the layer's `condition_source` — the one place a layer
@@ -184,9 +195,9 @@ longer falls through to the full recompose, which destroys and rebuilds the
 dashboard; live apply fires on a 250 ms debounce while a slider is dragged, so
 the screen would have strobed. It restarts `rgb_leds`, and the controls only
 when their bindings changed, which is sound because `modules` owns only
-`hardware`, `led_groups`, `inputs` and the `fields` and `labels` it reads. A `dashboard` apply
-restarts the lap timer on the same principle, and only when the document starts
-or stops using it.
+`hardware`, `led_groups`, `led_profiles`, `inputs` and the `fields` and `labels` it
+reads. A `dashboard` apply restarts the lap timer on the same principle, and only
+when the document starts or stops using it.
 
 ## Consequences
 
@@ -348,3 +359,10 @@ thirty-two layers there and carry the rest in `more_effects`; the configurator
 and the board read both lists into one. The sixteen more layers take about
 144 KB of external RAM, because the active and the scratch configuration and
 the module's own copy each hold them for four devices.
+
+**Schema 29, version kept — profiles.** Showing other lamps in another game meant
+saving another configuration. `led_profiles` and a group's `hidden_profiles` are
+new optional properties. The button action is a new value of a property an
+earlier configurator knows, so its bindings travel in
+`dashboard.controls.more_bindings`, as the layers past the thirty-second do in
+`more_effects`.

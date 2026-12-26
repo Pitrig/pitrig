@@ -41,8 +41,9 @@ struct LayerGroup {
   configuration::LedGroup settings{};
   RuleFields fields{};
   GateState gate{};
+  bool shown{true};
 
-  [[nodiscard]] bool lights() const { return settings.enabled && gate.holding; }
+  [[nodiscard]] bool lights() const { return settings.enabled && shown && gate.holding; }
 };
 
 [[nodiscard]] RuleFields fields_of(const telemetry::ITelemetryRegistry& registry,

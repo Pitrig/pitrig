@@ -154,7 +154,7 @@ namespace Pitrig.SimHub
                        "\nboards=" + string.Join(",", boards) +
                        "\nreleased=" + string.Join(",", released) +
                        "\nbusy=" + string.Join(",", busy) +
-                       "\nplaying=" + (playing ? "1" : "0") + "\n";
+                       "\nplaying=" + (playing ? "1" : "0") + "\n" + inputs.Driven.Report;
             }
         }
     }

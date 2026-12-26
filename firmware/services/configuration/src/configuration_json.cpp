@@ -172,6 +172,15 @@ void reset_section(Section& section) {
     }
   }
 
+  if (owns(keys, "led_profiles")) {
+    reset_section(configuration.led_profiles);
+    const cJSON* const profiles = member(root, "led_profiles");
+    if (profiles != nullptr &&
+        !parse_led_profiles(profiles, configuration.led_profiles, failure)) {
+      return failure;
+    }
+  }
+
   if (owns(keys, "fields")) {
     reset_section(configuration.module_fields);
     configuration.module_field_count = 0;

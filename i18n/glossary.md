@@ -14,6 +14,7 @@ introduces it.
 | display panel (the board's physical LCD) | панель дисплея | panel wyświetlacza | 디스플레이 패널 | Display-Panel (das) | panel LCD |
 | display orientation / turn (the display 180°) | орієнтація дисплея / повернути | orientacja wyświetlacza / obrócić | 디스플레이 방향 / 회전 | Display-Ausrichtung / drehen | orientación del panel LCD / girar |
 | layer / group | шар / група | warstwa / grupa | 레이어 / 그룹 | Ebene / Gruppe | capa / grupo |
+| LED profile (which layer groups are shown) | профіль LED | profil LED | LED 프로필 | LED-Profil | perfil de LED |
 | shared layer | спільний шар | warstwa wspólna | 공유 레이어 | gemeinsame Ebene | capa compartida |
 | template | шаблон | szablon | 템플릿 | Vorlage | plantilla |
 | font / font family | шрифт / сімейство шрифтів | czcionka / rodzina czcionek | 글꼴 / 글꼴 패밀리 | Schriftart / Schriftfamilie | fuente / familia de fuentes |

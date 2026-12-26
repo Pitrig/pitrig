@@ -1,7 +1,6 @@
 import { useLayoutEffect, useMemo, useRef } from 'react'
-import { flushSync } from 'react-dom'
 
-import { isTextEntry } from '../../editor/keyboard'
+import { leaveTextEntry } from '../../editor/keyboard'
 import type { Placement, ResizeMode } from '../canvas-geometry'
 import { type CanvasContext, type GestureHandlers, unionOf } from './canvas-gesture-context'
 import { type Press, pressUnder } from './gesture-pick'
@@ -27,11 +26,6 @@ export function selectedFrame({
   return { placement, group: false }
 }
 
-function leaveTextField(): void {
-  const focused = document.activeElement
-  if (isTextEntry(focused)) flushSync(() => (focused as HTMLElement).blur())
-}
-
 export function useCanvasPress(context: CanvasContext, gestures: GestureHandlers): CanvasPress {
   const latest = useRef({ context, gestures })
   useLayoutEffect(() => {
@@ -41,7 +35,7 @@ export function useCanvasPress(context: CanvasContext, gestures: GestureHandlers
     () => ({
       pressAt: (event, id, deep) => pressUnder(latest.current.context, event, id, deep),
       beginMove: (event, id) => {
-        leaveTextField()
+        leaveTextEntry()
         const { context, gestures } = latest.current
         const press = pressUnder(context, event, id, event.metaKey || event.ctrlKey)
         const placement = press ? context.placements.get(press.widget) : undefined
@@ -50,7 +44,7 @@ export function useCanvasPress(context: CanvasContext, gestures: GestureHandlers
         gestures.beginInteraction(event, target, 'move', placement, press.click)
       },
       beginResize: (event, mode) => {
-        leaveTextField()
+        leaveTextEntry()
         const { context, gestures } = latest.current
         const { placement } = selectedFrame(context)
         if (context.selection && placement) {
@@ -58,7 +52,7 @@ export function useCanvasPress(context: CanvasContext, gestures: GestureHandlers
         }
       },
       beginBackground: (event) => {
-        leaveTextField()
+        leaveTextEntry()
         latest.current.gestures.beginBackground(event)
       }
     }),

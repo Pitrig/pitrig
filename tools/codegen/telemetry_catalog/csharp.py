@@ -186,7 +186,8 @@ def released_implied(fields: list[dict[str, str]], v1_fields: list[dict[str, str
     text = ""
     for feature, members in implied_fields(fields).items():
         names = ", ".join(csharp_literal(released[field["wire_id"]]) for field in members if field["wire_id"] in released)
-        text += f"        public static readonly string[] Implied{pascal(feature)} = {{ {names} }};\n\n"
+        if names:
+            text += f"        public static readonly string[] Implied{pascal(feature)} = {{ {names} }};\n\n"
     return text
 
 

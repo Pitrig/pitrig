@@ -71,6 +71,11 @@ export const LED_TEXT_CAPACITY = 32
 export const MAXIMUM_LED_FADE_MS = 5000
 export const MAXIMUM_LED_GROUPS = 16
 export const LED_GROUP_ID_CAPACITY = 32
+export const MAXIMUM_LED_PROFILES = 8
+export const LED_PROFILE_NAME_CAPACITY = 32
+export const MAXIMUM_LED_PROFILE_CHOICES = 32
+export const GAME_ID_CAPACITY = 48
+export const CAR_ID_CAPACITY = 96
 export const MAXIMUM_INPUT_BUTTONS = 16
 export const MAXIMUM_INPUT_SOURCES = 4
 export const MAXIMUM_BOARD_KEYS = 32
@@ -78,6 +83,7 @@ export const MAXIMUM_SWITCH_POSITIONS = 12
 export const INPUT_NAME_CAPACITY = 24
 export const INPUT_SOURCE_CAPACITY = 96
 export const MAXIMUM_CONTROL_BINDINGS = 32
+export const MORE_CONTROL_BINDINGS = 32
 export const MAXIMUM_CONTROL_RULES = 4
 export const MAXIMUM_IDLE_RETURN_MS = 600000
 export const MAXIMUM_DISMISS_MS = 600000
@@ -189,8 +195,8 @@ export const RING_CENTERING_VALUES: readonly RingCentering[] = ['circle', 'figur
 export type IndicatorShape = 'strip' | 'arc'
 export const INDICATOR_SHAPE_VALUES: readonly IndicatorShape[] = ['strip', 'arc']
 
-export type ControlAction = 'next_screen' | 'previous_screen' | 'show_screen' | 'hold_screen' | 'home_screen' | 'next_page' | 'previous_page' | 'show_page' | 'hold_page' | 'dismiss_page' | 'display_brighter' | 'display_dimmer' | 'leds_brighter' | 'leds_dimmer' | 'leds_toggle'
-export const CONTROL_ACTION_VALUES: readonly ControlAction[] = ['next_screen', 'previous_screen', 'show_screen', 'hold_screen', 'home_screen', 'next_page', 'previous_page', 'show_page', 'hold_page', 'dismiss_page', 'display_brighter', 'display_dimmer', 'leds_brighter', 'leds_dimmer', 'leds_toggle']
+export type ControlAction = 'next_screen' | 'previous_screen' | 'show_screen' | 'hold_screen' | 'home_screen' | 'next_page' | 'previous_page' | 'show_page' | 'hold_page' | 'dismiss_page' | 'display_brighter' | 'display_dimmer' | 'leds_brighter' | 'leds_dimmer' | 'leds_toggle' | 'next_led_profile'
+export const CONTROL_ACTION_VALUES: readonly ControlAction[] = ['next_screen', 'previous_screen', 'show_screen', 'hold_screen', 'home_screen', 'next_page', 'previous_page', 'show_page', 'hold_page', 'dismiss_page', 'display_brighter', 'display_dimmer', 'leds_brighter', 'leds_dimmer', 'leds_toggle', 'next_led_profile']
 
 export type SlotDismiss = 'next_event' | 'timed' | 'session'
 export const SLOT_DISMISS_VALUES: readonly SlotDismiss[] = ['next_event', 'timed', 'session']
@@ -229,6 +235,7 @@ export const FIELD_RANGES: Record<string, readonly FieldRange[]> = {
   shape: [{ key: 'placement.x', minimum: -2147483648, maximum: 2147483647 }, { key: 'placement.y', minimum: -2147483648, maximum: 2147483647 }, { key: 'placement.width', minimum: -2147483648, maximum: 2147483647 }, { key: 'placement.height', minimum: -2147483648, maximum: 2147483647 }, { key: 'z_index', minimum: -32768, maximum: 32767 }, { key: 'padding.left', minimum: 0, maximum: 65535 }, { key: 'padding.top', minimum: 0, maximum: 65535 }, { key: 'padding.right', minimum: 0, maximum: 65535 }, { key: 'padding.bottom', minimum: 0, maximum: 65535 }, { key: 'border.width_px', minimum: 0, maximum: 240 }, { key: 'border.radius_px', minimum: 0, maximum: 480 }, { key: 'title.offset_x_px', minimum: -32768, maximum: 32767 }, { key: 'title.offset_y_px', minimum: -32768, maximum: 32767 }, { key: 'title.gap_padding_px', minimum: 0, maximum: 240 }, { key: 'background_inset_px', minimum: 0, maximum: 65535 }],
   slot: [{ key: 'placement.x', minimum: -2147483648, maximum: 2147483647 }, { key: 'placement.y', minimum: -2147483648, maximum: 2147483647 }, { key: 'placement.width', minimum: -2147483648, maximum: 2147483647 }, { key: 'placement.height', minimum: -2147483648, maximum: 2147483647 }, { key: 'z_index', minimum: -32768, maximum: 32767 }, { key: 'padding.left', minimum: 0, maximum: 65535 }, { key: 'padding.top', minimum: 0, maximum: 65535 }, { key: 'padding.right', minimum: 0, maximum: 65535 }, { key: 'padding.bottom', minimum: 0, maximum: 65535 }, { key: 'border.width_px', minimum: 0, maximum: 240 }, { key: 'border.radius_px', minimum: 0, maximum: 480 }, { key: 'title.offset_x_px', minimum: -32768, maximum: 32767 }, { key: 'title.offset_y_px', minimum: -32768, maximum: 32767 }, { key: 'title.gap_padding_px', minimum: 0, maximum: 240 }, { key: 'background_inset_px', minimum: 0, maximum: 65535 }, { key: 'home_after_ms', minimum: 0, maximum: 600000 }],
   LedFrameTime: [{ key: 'ms', minimum: 50, maximum: 60000, zeroMeansOff: true }],
+  LedProfileChoice: [{ key: 'profile', minimum: 1, maximum: 8 }],
   LedPart: [{ key: 'from', minimum: 0, maximum: 512 }, { key: 'count', minimum: 1, maximum: 512 }],
   LedColorRule: [{ key: 'blink_ms', minimum: 100, maximum: 5000, zeroMeansOff: true }, { key: 'hold_ms', minimum: 0, maximum: 10000 }],
   LedSegmentConfiguration: [{ key: 'count', minimum: 1, maximum: 512 }],
@@ -240,7 +247,8 @@ export const FIELD_RANGES: Record<string, readonly FieldRange[]> = {
   ControlBinding: [{ key: 'button', minimum: 1, maximum: 16 }, { key: 'page', minimum: 1, maximum: 8 }],
   TelemetryFieldEntry: [{ key: 'argument', minimum: 0, maximum: 63 }],
   HardwareDeviceConfiguration: [{ key: 'brightness', minimum: 0, maximum: 255 }, { key: 'current_limit_ma', minimum: 100, maximum: 20000, zeroMeansOff: true }, { key: 'count', minimum: 1, maximum: 512 }, { key: 'width', minimum: 1, maximum: 16 }, { key: 'height', minimum: 1, maximum: 16 }, { key: 'rotation_deg', minimum: 0, maximum: 270 }],
-  LedGroup: [{ key: 'hold_ms', minimum: 0, maximum: 10000 }],
+  LedGroup: [{ key: 'hold_ms', minimum: 0, maximum: 10000 }, { key: 'hidden_profiles', minimum: 0, maximum: 255 }],
+  LedProfilesConfiguration: [{ key: 'fallback', minimum: 1, maximum: 8 }],
   UartTelemetryConfiguration: [{ key: 'baud_rate', minimum: 9600, maximum: 2000000 }],
   TelemetryTransportConfiguration: [{ key: 'uart.baud_rate', minimum: 9600, maximum: 2000000 }],
   WidgetBorder: [{ key: 'width_px', minimum: 0, maximum: 240 }, { key: 'radius_px', minimum: 0, maximum: 480 }],
@@ -248,7 +256,7 @@ export const FIELD_RANGES: Record<string, readonly FieldRange[]> = {
   WidgetFrame: [{ key: 'placement.x', minimum: -2147483648, maximum: 2147483647 }, { key: 'placement.y', minimum: -2147483648, maximum: 2147483647 }, { key: 'placement.width', minimum: -2147483648, maximum: 2147483647 }, { key: 'placement.height', minimum: -2147483648, maximum: 2147483647 }, { key: 'z_index', minimum: -32768, maximum: 32767 }, { key: 'padding.left', minimum: 0, maximum: 65535 }, { key: 'padding.top', minimum: 0, maximum: 65535 }, { key: 'padding.right', minimum: 0, maximum: 65535 }, { key: 'padding.bottom', minimum: 0, maximum: 65535 }, { key: 'border.width_px', minimum: 0, maximum: 240 }, { key: 'border.radius_px', minimum: 0, maximum: 480 }, { key: 'title.offset_x_px', minimum: -32768, maximum: 32767 }, { key: 'title.offset_y_px', minimum: -32768, maximum: 32767 }, { key: 'title.gap_padding_px', minimum: 0, maximum: 240 }, { key: 'background_inset_px', minimum: 0, maximum: 65535 }],
   ControlsConfiguration: [{ key: 'home_after_ms', minimum: 0, maximum: 600000 }],
   DashboardConfiguration: [{ key: 'controls.home_after_ms', minimum: 0, maximum: 600000 }],
-  ApplicationConfiguration: [{ key: 'telemetry_transport.uart.baud_rate', minimum: 9600, maximum: 2000000 }, { key: 'dashboard.controls.home_after_ms', minimum: 0, maximum: 600000 }],
+  ApplicationConfiguration: [{ key: 'led_profiles.fallback', minimum: 1, maximum: 8 }, { key: 'telemetry_transport.uart.baud_rate', minimum: 9600, maximum: 2000000 }, { key: 'dashboard.controls.home_after_ms', minimum: 0, maximum: 600000 }],
 }
 
 export const WIDGET_DEFAULTS = {
@@ -304,7 +312,10 @@ export const SCHEMA_FIELDS: Record<string, Readonly<Record<string, FieldShape>>>
   LedPart: { from: { kind: 'integer', minimum: 0, maximum: 512 }, count: { kind: 'integer', minimum: 1, maximum: 512 }, reversed: { kind: 'boolean' } },
   LedColorRule: { op: { kind: 'choice', values: CONDITION_OPERATOR_VALUES }, value: { kind: 'real' }, blink_ms: { kind: 'integer', minimum: 100, maximum: 5000, zeroMeansOff: true }, hold_ms: { kind: 'integer', minimum: 0, maximum: 10000 } },
   LedCondition: { binding: { kind: 'text', capacity: 40 }, hysteresis: { kind: 'real' }, event: { kind: 'choice', values: LED_EVENT_VALUES }, op: { kind: 'choice', values: CONDITION_OPERATOR_VALUES }, value: { kind: 'real' } },
-  LedGroup: { id: { kind: 'text', capacity: 32 }, enabled: { kind: 'boolean' }, condition_match: { kind: 'choice', values: LED_CONDITION_MATCH_VALUES }, conditions: { kind: 'list', capacity: 4 }, hold_ms: { kind: 'integer', minimum: 0, maximum: 10000 } },
+  LedGroup: { id: { kind: 'text', capacity: 32 }, enabled: { kind: 'boolean' }, condition_match: { kind: 'choice', values: LED_CONDITION_MATCH_VALUES }, conditions: { kind: 'list', capacity: 4 }, hold_ms: { kind: 'integer', minimum: 0, maximum: 10000 }, hidden_profiles: { kind: 'integer', minimum: 0, maximum: 255 } },
+  LedProfile: { name: { kind: 'text', capacity: 32 } },
+  LedProfileChoice: { game: { kind: 'text', capacity: 48, hostOnly: true }, car: { kind: 'text', capacity: 96, hostOnly: true }, car_name: { kind: 'text', capacity: 96, hostOnly: true }, profile: { kind: 'integer', minimum: 1, maximum: 8, hostOnly: true } },
+  LedProfilesConfiguration: { fallback: { kind: 'integer', minimum: 1, maximum: 8 }, profiles: { kind: 'list', capacity: 8 }, choices: { kind: 'list', capacity: 32, hostOnly: true } },
   LedEffect: { type: { kind: 'choice', values: LED_EFFECT_TYPE_VALUES }, id: { kind: 'text', capacity: 16 }, parts: { kind: 'list', capacity: 16 }, layout: { kind: 'choice', values: LED_PART_LAYOUT_VALUES }, panel_mask: { kind: 'text', capacity: 65 }, source: { kind: 'object' }, minimum: { kind: 'real' }, maximum: { kind: 'real' }, gate: { kind: 'choice', values: LED_GATE_VALUES }, condition_source: { kind: 'object' }, group: { kind: 'text', capacity: 32 }, conditions: { kind: 'list', capacity: 4 }, condition_match: { kind: 'choice', values: LED_CONDITION_MATCH_VALUES }, hysteresis: { kind: 'real' }, hold_ms: { kind: 'integer', minimum: 0, maximum: 10000 }, fade_ms: { kind: 'integer', minimum: 0, maximum: 5000 }, blink_ms: { kind: 'integer', minimum: 100, maximum: 5000, zeroMeansOff: true }, mirrored: { kind: 'boolean' }, inverted: { kind: 'boolean' }, color_rules: { kind: 'list', capacity: 4 }, stops: { kind: 'list', capacity: 4 }, steps: { kind: 'list', capacity: 16 }, partial_lamp: { kind: 'boolean' }, animation: { kind: 'choice', values: LED_ANIMATION_KIND_VALUES }, speed_ms: { kind: 'integer', minimum: 50, maximum: 60000 }, span: { kind: 'integer', minimum: 1, maximum: 64 }, sprite: { kind: 'text', capacity: 32 }, sprite_frame: { kind: 'integer', minimum: 0, maximum: 16 }, sprite_scaled: { kind: 'boolean' }, sprite_loop: { kind: 'boolean' }, sprite_blend: { kind: 'boolean' }, text: { kind: 'text', capacity: 32 }, font: { kind: 'choice', values: LED_FONT_VALUES }, lettering: { kind: 'choice', values: LED_LETTERING_VALUES } },
   LedSegmentConfiguration: { count: { kind: 'integer', minimum: 1, maximum: 512 }, direction: { kind: 'choice', values: LED_SEGMENT_DIRECTION_VALUES } },
   HardwareDeviceConfiguration: { type: { kind: 'choice', values: HARDWARE_DEVICE_TYPE_VALUES }, id: { kind: 'text', capacity: 16 }, pin: { kind: 'integer', minimum: -2147483648, maximum: 2147483647 }, chip: { kind: 'choice', values: LED_CHIP_VALUES }, color_order: { kind: 'choice', values: LED_COLOR_ORDER_VALUES }, brightness: { kind: 'integer', minimum: 0, maximum: 255 }, gamma: { kind: 'boolean' }, current_limit_ma: { kind: 'integer', minimum: 100, maximum: 20000, zeroMeansOff: true }, count: { kind: 'integer', minimum: 1, maximum: 512 }, segments: { kind: 'list', capacity: 8 }, width: { kind: 'integer', minimum: 1, maximum: 16 }, height: { kind: 'integer', minimum: 1, maximum: 16 }, order: { kind: 'choice', values: MATRIX_ORDER_VALUES }, origin: { kind: 'choice', values: MATRIX_ORIGIN_VALUES }, rotation_deg: { kind: 'integer', minimum: 0, maximum: 270 }, effects: { kind: 'list', capacity: 48 }, more_effects: { kind: 'list', capacity: 16, hostOnly: true }, sprites: { kind: 'list', capacity: 8 } },
@@ -347,7 +358,7 @@ export const SCHEMA_FIELDS: Record<string, Readonly<Record<string, FieldShape>>>
   ControlBinding: { button: { kind: 'integer', minimum: 1, maximum: 16 }, action: { kind: 'choice', values: CONTROL_ACTION_VALUES }, screen: { kind: 'text', capacity: 16 }, slot: { kind: 'text', capacity: 16 }, page: { kind: 'integer', minimum: 1, maximum: 8 }, wrap: { kind: 'boolean' }, repeat: { kind: 'boolean' } },
   ControlSwitch: { slot: { kind: 'text', capacity: 16 } },
   ControlRule: { screen: { kind: 'text', capacity: 16 }, trigger: { kind: 'choice', values: CONTROL_TRIGGER_VALUES }, source: { kind: 'object' }, conditions: { kind: 'list', capacity: 4 } },
-  ControlsConfiguration: { bindings: { kind: 'list', capacity: 32 }, switch: { kind: 'object' }, rules: { kind: 'list', capacity: 4 }, home_screen: { kind: 'text', capacity: 16 }, home_after_ms: { kind: 'integer', minimum: 0, maximum: 600000 } },
+  ControlsConfiguration: { bindings: { kind: 'list', capacity: 32 }, more_bindings: { kind: 'list', capacity: 32, hostOnly: true }, switch: { kind: 'object' }, rules: { kind: 'list', capacity: 4 }, home_screen: { kind: 'text', capacity: 16 }, home_after_ms: { kind: 'integer', minimum: 0, maximum: 600000 } },
   TelemetryFieldEntry: { wire: { kind: 'text', capacity: 40 }, type: { kind: 'choice', values: TELEMETRY_FIELD_TYPE_VALUES }, derived: { kind: 'choice', values: DERIVED_FIELD_RULE_VALUES }, argument: { kind: 'integer', minimum: 0, maximum: 63 }, source: { kind: 'text', capacity: 40 }, binding: { kind: 'text', capacity: 40, hostOnly: true } },
   FieldLabel: { code: { kind: 'integer', minimum: -2147483648, maximum: 2147483647 }, text: { kind: 'text', capacity: 16 } },
   FieldLabelSet: { field: { kind: 'text', capacity: 40 }, labels: { kind: 'list', capacity: 12 } },
@@ -358,7 +369,7 @@ export const SCHEMA_FIELDS: Record<string, Readonly<Record<string, FieldShape>>>
   InputButton: { name: { kind: 'text', capacity: 24, hostOnly: true }, sources: { kind: 'list', capacity: 4 } },
   InputSwitch: { positions: { kind: 'list', capacity: 12, hostOnly: true } },
   InputsConfiguration: { buttons: { kind: 'list', capacity: 16 }, switch: { kind: 'object' } },
-  ApplicationConfiguration: { board: { kind: 'choice', values: BOARD_ID_VALUES }, hardware: { kind: 'list', capacity: 4 }, led_groups: { kind: 'list', capacity: 16 }, inputs: { kind: 'object' }, fields: { kind: 'list', capacity: 64 }, labels: { kind: 'list', capacity: 8 }, telemetry_transport: { kind: 'object' }, dashboard: { kind: 'object' } },
+  ApplicationConfiguration: { board: { kind: 'choice', values: BOARD_ID_VALUES }, hardware: { kind: 'list', capacity: 4 }, led_groups: { kind: 'list', capacity: 16 }, led_profiles: { kind: 'object' }, inputs: { kind: 'object' }, fields: { kind: 'list', capacity: 64 }, labels: { kind: 'list', capacity: 8 }, telemetry_transport: { kind: 'object' }, dashboard: { kind: 'object' } },
 }
 
 export type ValidationErrorToken = 'none' | 'malformed' | 'unsupported_schema' | 'invalid_board' | 'board_mismatch' | 'invalid_hardware' | 'invalid_led_pin' | 'invalid_led_sprite' | 'invalid_transport' | 'invalid_uart' | 'invalid_module' | 'invalid_screen' | 'invalid_dashboard' | 'invalid_widget' | 'invalid_slot' | 'invalid_slot_page' | 'unknown_property' | 'duplicate_property' | 'out_of_range' | 'unknown_value' | 'invalid_control'
@@ -433,6 +444,24 @@ export interface LedGroup {
   condition_match?: LedConditionMatch
   conditions?: LedCondition[]
   hold_ms?: number
+  hidden_profiles?: number
+}
+
+export interface LedProfile {
+  name: string
+}
+
+export interface LedProfileChoice {
+  game?: string
+  car?: string
+  car_name?: string
+  profile?: number
+}
+
+export interface LedProfilesConfiguration {
+  fallback?: number
+  profiles?: LedProfile[]
+  choices?: LedProfileChoice[]
 }
 
 export interface ValueModifier {
@@ -1019,6 +1048,7 @@ export interface ControlRule {
 
 export interface ControlsConfiguration {
   bindings?: ControlBinding[]
+  more_bindings?: ControlBinding[]
   switch?: ControlSwitch
   rules?: ControlRule[]
   home_screen?: string
@@ -1087,6 +1117,7 @@ export interface ApplicationConfiguration {
   board: BoardId
   hardware?: HardwareDeviceConfiguration[]
   led_groups?: LedGroup[]
+  led_profiles?: LedProfilesConfiguration
   inputs?: InputsConfiguration
   fields?: TelemetryFieldEntry[]
   labels?: FieldLabelSet[]
@@ -1106,6 +1137,7 @@ export interface ModulesDocument {
   board: BoardId
   hardware?: HardwareDeviceConfiguration[]
   led_groups?: LedGroup[]
+  led_profiles?: LedProfilesConfiguration
   inputs?: InputsConfiguration
   fields?: TelemetryFieldEntry[]
   labels?: FieldLabelSet[]
@@ -1131,7 +1163,7 @@ export const CONFIGURATION_DOCUMENTS: Record<
   ConfigurationDocumentDescriptor
 > = {
   dashboard: { id: 'dashboard', sections: ['dashboard'], keys: ['board', 'dashboard'], maxPayload: 196608, rebootRequired: false },
-  modules: { id: 'modules', sections: ['hardware', 'led_groups', 'inputs', 'fields', 'labels'], keys: ['board', 'hardware', 'led_groups', 'inputs', 'fields', 'labels'], maxPayload: 32768, rebootRequired: false },
+  modules: { id: 'modules', sections: ['hardware', 'led_groups', 'led_profiles', 'inputs', 'fields', 'labels'], keys: ['board', 'hardware', 'led_groups', 'led_profiles', 'inputs', 'fields', 'labels'], maxPayload: 32768, rebootRequired: false },
   protocol: { id: 'protocol', sections: ['telemetry_transport'], keys: ['board', 'telemetry_transport'], maxPayload: 1024, rebootRequired: true },
 }
 
@@ -1151,7 +1183,10 @@ export const SCHEMA_OBJECT_KEYS: Record<string, readonly string[]> = {
   LedPart: ['from', 'count', 'reversed'],
   LedColorRule: ['op', 'value', 'color', 'background_color', 'blink_ms', 'hold_ms'],
   LedCondition: ['binding', 'hysteresis', 'event', 'op', 'value'],
-  LedGroup: ['id', 'enabled', 'condition_match', 'conditions', 'hold_ms'],
+  LedGroup: ['id', 'enabled', 'condition_match', 'conditions', 'hold_ms', 'hidden_profiles'],
+  LedProfile: ['name'],
+  LedProfileChoice: ['game', 'car', 'car_name', 'profile'],
+  LedProfilesConfiguration: ['fallback', 'profiles', 'choices'],
   LedEffect: ['type', 'id', 'parts', 'layout', 'panel_mask', 'source', 'minimum', 'maximum', 'gate', 'condition_source', 'group', 'conditions', 'condition_match', 'hysteresis', 'hold_ms', 'fade_ms', 'blink_ms', 'mirrored', 'inverted', 'color', 'background_color', 'color_rules', 'stops', 'steps', 'partial_lamp', 'animation', 'speed_ms', 'span', 'sprite', 'sprite_frame', 'sprite_scaled', 'sprite_loop', 'sprite_blend', 'text', 'font', 'lettering'],
   LedSegmentConfiguration: ['count', 'direction'],
   HardwareDeviceConfiguration: ['type', 'id', 'pin', 'chip', 'color_order', 'brightness', 'gamma', 'current_limit_ma', 'count', 'segments', 'width', 'height', 'order', 'origin', 'rotation_deg', 'effects', 'more_effects', 'sprites'],
@@ -1194,7 +1229,7 @@ export const SCHEMA_OBJECT_KEYS: Record<string, readonly string[]> = {
   ControlBinding: ['button', 'action', 'screen', 'slot', 'page', 'wrap', 'repeat'],
   ControlSwitch: ['slot'],
   ControlRule: ['screen', 'trigger', 'source', 'conditions'],
-  ControlsConfiguration: ['bindings', 'switch', 'rules', 'home_screen', 'home_after_ms'],
+  ControlsConfiguration: ['bindings', 'more_bindings', 'switch', 'rules', 'home_screen', 'home_after_ms'],
   TelemetryFieldEntry: ['wire', 'type', 'derived', 'argument', 'source', 'binding'],
   FieldLabel: ['code', 'text'],
   FieldLabelSet: ['field', 'labels'],
@@ -1205,7 +1240,7 @@ export const SCHEMA_OBJECT_KEYS: Record<string, readonly string[]> = {
   InputButton: ['name', 'sources'],
   InputSwitch: ['positions'],
   InputsConfiguration: ['buttons', 'switch'],
-  ApplicationConfiguration: ['board', 'hardware', 'led_groups', 'inputs', 'fields', 'labels', 'telemetry_transport', 'dashboard'],
+  ApplicationConfiguration: ['board', 'hardware', 'led_groups', 'led_profiles', 'inputs', 'fields', 'labels', 'telemetry_transport', 'dashboard'],
 }
 
 export const SCHEMA_WIDGET_STRUCTS: Record<string, string> = { text: 'TextWidgetConfiguration', bar: 'BarWidgetConfiguration', arc: 'ArcWidgetConfiguration', indicator: 'IndicatorWidgetConfiguration', graph: 'GraphWidgetConfiguration', image: 'ImageWidgetConfiguration', table: 'TableWidgetConfiguration', track_map: 'TrackMapWidgetConfiguration', shape: 'ShapeWidgetConfiguration', slot: 'SlotWidgetConfiguration' }
@@ -1220,6 +1255,7 @@ export const SCHEMA_VARIANT_ARRAYS: Record<string, readonly string[]> = {
 export const SCHEMA_CHILD_TYPES: Record<string, Record<string, string>> = {
   LedSpriteConfiguration: { palette: 'LedPaletteEntry', frame_times: 'LedFrameTime' },
   LedGroup: { conditions: 'LedCondition' },
+  LedProfilesConfiguration: { profiles: 'LedProfile', choices: 'LedProfileChoice' },
   LedEffect: { parts: 'LedPart', source: 'ValueSourceConfiguration', condition_source: 'ValueSourceConfiguration', conditions: 'LedCondition', color_rules: 'LedColorRule', stops: 'ColorStop', steps: 'IndicatorSegment' },
   HardwareDeviceConfiguration: { segments: 'LedSegmentConfiguration', effects: 'LedEffect', more_effects: 'LedEffect', sprites: 'LedSpriteConfiguration' },
   TelemetryTransportConfiguration: { uart: 'UartTelemetryConfiguration' },
@@ -1244,14 +1280,14 @@ export const SCHEMA_CHILD_TYPES: Record<string, Record<string, string>> = {
   SlotWidgetConfiguration: { placement: 'WidgetPlacement', padding: 'WidgetInsets', border: 'WidgetBorder', title: 'WidgetTitleStyle', action: 'WidgetAction', condition_source: 'ValueSourceConfiguration', color_ramp: 'ColorRamp', conditions: 'WidgetCondition', pages: 'SlotPageConfiguration' },
   SharedLayerConfiguration: { screens: 'LayerScreen' },
   ControlRule: { source: 'ValueSourceConfiguration', conditions: 'ValueCondition' },
-  ControlsConfiguration: { bindings: 'ControlBinding', switch: 'ControlSwitch', rules: 'ControlRule' },
+  ControlsConfiguration: { bindings: 'ControlBinding', more_bindings: 'ControlBinding', switch: 'ControlSwitch', rules: 'ControlRule' },
   FieldLabelSet: { labels: 'FieldLabel' },
   UnitSet: { choices: 'UnitChoice' },
   DashboardConfiguration: { controls: 'ControlsConfiguration', screens: 'ScreenConfiguration', shared_layers: 'SharedLayerConfiguration', fields: 'TelemetryFieldEntry', labels: 'FieldLabelSet', units: 'UnitSet' },
   InputButton: { sources: 'InputSource' },
   InputSwitch: { positions: 'InputSource' },
   InputsConfiguration: { buttons: 'InputButton', switch: 'InputSwitch' },
-  ApplicationConfiguration: { hardware: 'HardwareDeviceConfiguration', led_groups: 'LedGroup', inputs: 'InputsConfiguration', fields: 'TelemetryFieldEntry', labels: 'FieldLabelSet', telemetry_transport: 'TelemetryTransportConfiguration', dashboard: 'DashboardConfiguration' },
+  ApplicationConfiguration: { hardware: 'HardwareDeviceConfiguration', led_groups: 'LedGroup', led_profiles: 'LedProfilesConfiguration', inputs: 'InputsConfiguration', fields: 'TelemetryFieldEntry', labels: 'FieldLabelSet', telemetry_transport: 'TelemetryTransportConfiguration', dashboard: 'DashboardConfiguration' },
 }
 
 export const TEXT_CAPACITIES: Record<string, number> = {
@@ -1259,6 +1295,10 @@ export const TEXT_CAPACITIES: Record<string, number> = {
   'LedSpriteConfiguration.pixels': 1025,
   'LedCondition.binding': 40,
   'LedGroup.id': 32,
+  'LedProfile.name': 32,
+  'LedProfileChoice.game': 48,
+  'LedProfileChoice.car': 96,
+  'LedProfileChoice.car_name': 96,
   'LedEffect.id': 16,
   'LedEffect.panel_mask': 65,
   'LedEffect.group': 32,

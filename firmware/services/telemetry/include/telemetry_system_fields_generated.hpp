@@ -23,8 +23,9 @@ inline constexpr SystemField kTrackMapCars4{"MD", ValueType::text};
 inline constexpr SystemField kTrackMapCarsByPosition{"MP", ValueType::boolean};
 inline constexpr SystemField kInputButtons{"IB", ValueType::uint32};
 inline constexpr SystemField kInputSwitch{"IS", ValueType::uint32};
+inline constexpr SystemField kInputLedProfile{"IP", ValueType::uint32};
 
-inline constexpr std::array<SystemField, 10> kFields{{
+inline constexpr std::array<SystemField, 11> kFields{{
     kSessionLapCurrentTime,
     kSessionTimeElapsed,
     kTrackMapOutline,
@@ -35,6 +36,7 @@ inline constexpr std::array<SystemField, 10> kFields{{
     kTrackMapCarsByPosition,
     kInputButtons,
     kInputSwitch,
+    kInputLedProfile,
 }};
 
 }

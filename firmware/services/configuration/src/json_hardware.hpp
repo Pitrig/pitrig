@@ -20,4 +20,7 @@ namespace pitrig::configuration::json {
 [[nodiscard]] bool parse_led_groups(const cJSON* root, ApplicationConfiguration& configuration,
                                     ValidationFailure& failure);
 
+[[nodiscard]] bool parse_led_profiles(const cJSON* object, LedProfilesConfiguration& profiles,
+                                      ValidationFailure& failure);
+
 }

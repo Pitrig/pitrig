@@ -22,7 +22,8 @@ constexpr std::string_view kName = "led_groups";
                return read_led_condition(rule, parsed, kName, failure);
              },
              "conditions") &&
-         read_integer(object, "hold_ms", group.hold_ms, kName, failure);
+         read_integer(object, "hold_ms", group.hold_ms, kName, failure) &&
+         read_integer(object, "hidden_profiles", group.hidden_profiles, kName, failure);
 }
 
 }
@@ -44,6 +45,21 @@ bool parse_led_groups(const cJSON* const root, ApplicationConfiguration& configu
                     [&](const cJSON* const object, LedGroup& group) {
                       return parse_group(object, group, failure);
                     });
+}
+
+bool parse_led_profiles(const cJSON* const object, LedProfilesConfiguration& profiles,
+                        ValidationFailure& failure) {
+  constexpr std::string_view kProfiles = "led_profiles";
+  return valid_object(object, schema::kLedProfilesConfigurationKeys, kProfiles, failure) &&
+         read_integer(object, "fallback", profiles.fallback, kProfiles, failure) &&
+         read_array(
+             object, "profiles", profiles.profiles, profiles.profile_count, kProfiles,
+             ValidationError::invalid_module, failure,
+             [&](const cJSON* const item, LedProfile& profile) {
+               return valid_object(item, schema::kLedProfileKeys, kProfiles, failure) &&
+                      read_text(item, "name", profile.name, kProfiles, failure);
+             },
+             "profiles");
 }
 
 }

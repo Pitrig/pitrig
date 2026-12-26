@@ -229,7 +229,8 @@ export function isTelemetryInterest(value: unknown): value is TelemetryInterest 
     typeof interest.inputs === 'boolean' &&
     (interest.running === null || isBindingList(interest.running)) &&
     isBindingList(interest.draft) &&
-    isWiring(interest.wiring) &&
+    isJsonObject(interest.wiring) &&
+    isJsonObject(interest.profiles) &&
     isButtonActions(interest.does) &&
     (interest.turns === null || isButtonText(interest.turns))
   )
@@ -256,7 +257,7 @@ function isButtonActions(value: unknown): boolean {
   )
 }
 
-function isWiring(value: unknown): boolean {
+function isJsonObject(value: unknown): boolean {
   if (value === null) return true
   if (typeof value !== 'object' || Array.isArray(value)) return false
   try {

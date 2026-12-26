@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { Layers } from 'lucide-react'
 
 import type { HardwareDeviceConfiguration, LedGroup } from '@shared/configuration-schema'
+import { showsInProfile } from '@shared/led-profiles'
 import { Group } from '@/components/form/Group'
 import { useDraftStore } from '@/features/device/draft/draft-store'
 import { t } from '@shared/ui-text'
@@ -17,6 +18,8 @@ import { layerWarnings } from './layer-warnings'
 import { SectionHeader } from './SectionHeader'
 import { layersOfGroup } from '../library/group-view'
 import { playingLayer, useModulesStore } from '../modules-store'
+import { useShownProfile } from '../profiles/profile-view'
+import { ProfileBar } from '../profiles/ProfileBar'
 
 const GROUPED = 'ml-2 border-l border-violet-500/40 pl-1'
 
@@ -54,6 +57,8 @@ export function EffectList({
   const folded = useModulesStore((state) => state.folded)
   const toggleFolded = useModulesStore((state) => state.toggleFolded)
   const groups = useDraftStore((state) => state.draft?.led_groups)
+  const profiles = useDraftStore((state) => state.draft?.led_profiles?.profiles)
+  const profile = useShownProfile()
   const chosen = useModulesStore((state) => state.group)
   const selectGroup = useModulesStore((state) => state.selectGroup)
   const sections = useMemo(() => sectionsOf(effects), [effects])
@@ -99,6 +104,7 @@ export function EffectList({
       <GroupHeader
         {...shared}
         group={group}
+        hiddenIn={showsInProfile(group, profile) ? undefined : profiles?.[profile - 1]?.name}
         selected={chosen === group.id}
         first={at === 0}
         last={at === sections.length - 1}
@@ -165,7 +171,8 @@ export function EffectList({
       <p className="pb-1 text-[10px] text-muted-foreground">
         {t('modules.effectList.allPaintedAtOnceWhere')} {t('modules.effectList.ctrlClickOrShiftClick')}
       </p>
-      <div className="flex justify-end pb-1">
+      <div className="flex items-start gap-1 pb-1">
+        <ProfileBar />
         <CopyLayersMenu
           output={output}
           device={device}
@@ -197,7 +204,8 @@ export function EffectList({
       ) : null}
       {sections.map((section, at) => {
         const isFolded = folded.has(section.key)
-        const isOn = groupOf(section)?.enabled ?? true
+        const group = groupOf(section)
+        const isOn = !group || ((group.enabled ?? true) && showsInProfile(group, profile))
         return (
           <div key={at}>
             {headerOf(section, at, isFolded)}

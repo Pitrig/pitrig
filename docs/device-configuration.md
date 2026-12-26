@@ -290,6 +290,14 @@ deselect on Layers. Layers of one group stand together under its header, which
 switches them all and opens the rules they share; a layer takes the group of the
 place it is moved to, and a group without layers disappears.
 
+**Profiles…** above the layers opens a table of the groups each profile shows and
+a list that gives a profile to a game or to a car, which can be picked once SimHub
+has reported it. The preview shows the profile chosen above the layers and, while
+a game runs, follows the one the game calls for. With SimHub on another computer
+only the preview follows the game: a board the configurator holds keeps its
+profile. A board that shows the preview keeps the profile shown last until a game
+or a button changes it, or it restarts.
+
 **Add layer…** opens the library: single items, sets whose parts can be left out,
 and a rev bar builder for a matrix, all drawn by the same painter as the preview.
 What it adds is plain layers and pictures, in place of those that show the same
@@ -493,7 +501,7 @@ other:
 | Document | Top-level properties | Maximum payload |
 | --- | --- | --- |
 | `dashboard` | `board`, `dashboard.transition`, `dashboard.smoothing`, `dashboard.controls`, `dashboard.screens` | 196608 bytes |
-| `modules` | `board`, `hardware`, `led_groups`, `inputs`, `fields`, `labels` | 32768 bytes |
+| `modules` | `board`, `hardware`, `led_groups`, `led_profiles`, `inputs`, `fields`, `labels` | 32768 bytes |
 | `protocol` | `board`, `telemetry_transport` | 1024 bytes |
 
 The shape of every root property is in the generated
@@ -631,6 +639,14 @@ what the document must satisfy:
 - `led_groups` hold the same rules for many layers of any output, each rule with
   its own `binding`. A layer names its `group`, which must exist, and paints
   while its own gate and its group both hold; `enabled: false` darkens the group.
+- `led_profiles` names up to eight `profiles`, the `fallback` the board starts
+  with, and `choices`, which give a `profile` to a `game` or, with a `car`, to one
+  car of it; profiles are counted from 1. The plugin reads the choices, with the
+  row of a car before the row of its game and `fallback` for the rest. A group's
+  `hidden_profiles` has bit 0 for the first profile and hides the group in every
+  profile whose bit is set; a bit without a profile is rejected. A button's
+  `next_led_profile` stands in `dashboard.controls.more_bindings`, which only a
+  board's document and a saved file have.
 - `color_rules` are the exception and are first-match: each compares
   `condition_source` and sets any of `color`, `background_color`, `blink_ms`
   and `hold_ms`; a rule that sets none is rejected, as is a `condition_source`

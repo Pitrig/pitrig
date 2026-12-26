@@ -30,7 +30,12 @@ export const REPEAT_ACTIONS: ReadonlySet<ControlAction> = new Set([
   'leds_dimmer'
 ])
 
-const LED_ACTIONS: ReadonlySet<ControlAction> = new Set(['leds_brighter', 'leds_dimmer', 'leds_toggle'])
+const LED_ACTIONS: ReadonlySet<ControlAction> = new Set([
+  'leds_brighter',
+  'leds_dimmer',
+  'leds_toggle',
+  'next_led_profile'
+])
 
 export function actionsFor(display: boolean): readonly ControlAction[] {
   return display ? CONTROL_ACTION_VALUES : CONTROL_ACTION_VALUES.filter((action) => LED_ACTIONS.has(action))

@@ -4,6 +4,16 @@ export const SIMHUB_BAUD_RATE = 921600
 
 export const SIMHUB_LINK = {"magic":"PT","version":2,"port":45455,"sourcePort":45456,"maximumPayload":1200,"keyframeIntervalMs":1000,"fieldTablesSchema":29,"headerBytes":7,"sequenceOffset":3,"requestIntervalMs":1000,"silenceMs":3000} as const
 
+export const SIMHUB_GAMES: readonly { id: string; label: string }[] = [
+  { id: "AssettoCorsaCompetizione", label: "ACC" },
+  { id: "AssettoCorsa", label: "AC" },
+  { id: "AssettoCorsaEVO", label: "AC EVO" },
+  { id: "IRacing", label: "iRacing" },
+  { id: "LMU", label: "LMU" },
+  { id: "RRRE", label: "RaceRoom" },
+  { id: "Automobilista2", label: "AMS2" }
+]
+
 export const SIMHUB_PROPERTIES: Readonly<Record<string, string>> = {
   "vehicle.speed": "DataCorePlugin.GameData.NewData.SpeedKmh",
   "vehicle.throttle": "DataCorePlugin.GameData.NewData.Throttle",

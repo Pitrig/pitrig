@@ -343,8 +343,11 @@ of `key=value`.
 | `name` | `<n>:<text>`, the name of logical button n |
 | `does` | `<n>:<text>`, one action of button n; one line each |
 | `turns` | the name of the block the switch turns |
+| `profiles` | the LED profile for everything the `profile` lines leave out, `0` for a board without profiles; follows the wiring |
+| `profile` | `<n>:<game><TAB><car>`, the LED profile of a game or, with a car, of that car in it; one line each |
 
-`hold`, `release`, `inputs` and `wiring` count only from `127.0.0.1`. While the
+`hold`, `release`, `inputs`, `wiring` and the lines that follow the wiring count
+only from `127.0.0.1`. While the
 configurator on this machine holds a port, a request from any other machine is
 ignored. A port
 missing from the latest request is free again, and so is every port after three
@@ -354,7 +357,8 @@ its board stores until it is handed back and read again.
 The plugin answers with telemetry — at most 1200 bytes of whole `<id>;<value>`
 lines, which the configurator forwards byte for byte — and once a second, or as
 soon as a port is let go, with a status datagram: the line `@PT:STATUS`, then
-`version`, `ack`, `boards` (`<port>@<baud>:<board>` each), `released` and `busy`.
+`version`, `ack`, `boards` (`<port>@<baud>:<board>` each), `released`, `busy`, and
+`game`, `car` and `car_name`, empty while no game runs.
 While `inputs` is asked for, each input change sends `@PT:INPUT`, then
 `input=<SimHub input>` or `action=<button>` with `down=1` or `0` (neither for a
 switch action), `actions` and `buttons` as bitmasks, `switch`, and a

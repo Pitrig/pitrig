@@ -1364,7 +1364,7 @@
       "wiring": "Wiring",
       "thePinTheShapeAnd": "The pin, the shape and the limits of this device.",
       "whatItShows": "What it shows",
-      "layersComposedOntoThisDevice": "Layers composed onto this device, or a profile that adds a ready-made one.",
+      "layersComposedOntoThisDevice": "Layers composed onto this device: your own and ready-made ones.",
       "pickALayerToEdit": "Pick a layer to edit what it paints.",
       "pictures": "Pictures",
       "artworkThisPanelDrawsDrawn": "Artwork this panel draws, drawn here and carried inside the modules document.",
@@ -2843,6 +2843,39 @@
       "letters": "Letters and digits {size}",
       "needsLetters": "This value is text. Pick a face with letters.",
       "notDrawn": "Not in this face: {characters}"
+    },
+    "profiles": {
+      "title": "Profiles",
+      "open": "Profiles…",
+      "openHint": "Shows different groups of layers for each game and car.",
+      "intro": "A profile sets which layer groups are shown, on every strip and matrix at once. The game, the car or a button changes the profile.",
+      "profile": "Profile",
+      "shownHint": "The profile that the preview shows.",
+      "whatShows": "What each profile shows",
+      "layerGroup": "Layer group",
+      "add": "Add profile",
+      "nameOf": "Name of profile {number}",
+      "moveEarlier": "Move the profile {name} left",
+      "moveLater": "Move the profile {name} right",
+      "remove": "Remove the profile {name}",
+      "groupInProfile": "{group} in the profile {name}",
+      "looseLayers": "Layers without a group are shown in every profile.",
+      "noGroups": "There are no layer groups yet, so the profiles have nothing to switch. Put layers into a group, or add a set into a new group.",
+      "whenEach": "Profile for each game and car",
+      "pluginTells": "SimHub tells the board the game and the car. A row for a car comes before the row for its game.",
+      "game": "Game",
+      "car": "Car",
+      "anyCar": "Any car",
+      "everythingElse": "Every other game and car",
+      "addGame": "Add game",
+      "addCurrent": "Add the current car: {car}",
+      "removeRow": "Remove the row {game}",
+      "profileFor": "Profile for {game}",
+      "buttonNote": "A button can also go to the next profile. Its choice holds until the game or the car calls for another profile, or the game starts again.",
+      "toControls": "Choose a button",
+      "showsIn": "Shown in profiles",
+      "hiddenIn": "Hidden in the profile {name}",
+      "driveToAdd": "To add a car, or a game that is not in the list, start driving with SimHub running."
     }
   },
   "documents": {
@@ -4418,6 +4451,12 @@
       "groupNumberHasNoName": "Layer group {number} has no name.",
       "twoGroupsShareTheName": "Two layer groups share the name \"{id}\"; give each its own.",
       "labelNamesAMissingGroup": "{label} belongs to the group \"{id}\", which the configuration does not have."
+    },
+    "ledProfiles": {
+      "theLedProfiles": "The LED profiles",
+      "ownerNamesAMissingProfile": "{owner} names profile {number}, which the configuration does not have.",
+      "profileNumberHasNoName": "LED profile {number} has no name.",
+      "theChoiceOfGame": "The profile row \"{game}\""
     }
   },
   "misc": {
@@ -4459,7 +4498,8 @@
       "display_dimmer": "Display dimmer",
       "leds_brighter": "LEDs brighter",
       "leds_dimmer": "LEDs dimmer",
-      "leds_toggle": "LEDs on or off"
+      "leds_toggle": "LEDs on or off",
+      "next_led_profile": "Next LED profile"
     },
     "inputParts": {
       "assign": "Assign",
@@ -4975,7 +5015,8 @@
       "displayDimmer": "Display dimmer",
       "ledsBrighter": "LEDs brighter",
       "ledsDimmer": "LEDs dimmer",
-      "ledsToggle": "LEDs on or off"
+      "ledsToggle": "LEDs on or off",
+      "nextLedProfile": "Next LED profile"
     },
     "report": {
       "includePlugin": "Plugin, SimHub and PC",

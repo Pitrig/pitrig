@@ -10,7 +10,7 @@
       "doc": "The screens and every widget on them. The one document large enough to need the full payload bound, and the only one a live apply rebuilds in place."
     },
     "modules": {
-      "sections": ["hardware", "led_groups", "inputs", "module_fields", "module_label_sets"],
+      "sections": ["hardware", "led_groups", "led_profiles", "inputs", "module_fields", "module_label_sets"],
       "max_payload": 32768,
       "reboot_required": false,
       "doc": "Peripherals beyond the display: the addressable LED outputs, and which PC inputs press the logical buttons the dashboard's controls act on. Separate from the dashboard so that adding one costs neither its bytes nor its restarts, and sized to carry a matrix's artwork inline rather than as an uploaded asset."
@@ -293,6 +293,26 @@
       "value": 32,
       "doc": "Layer group identifier storage including the terminator (31 usable bytes)."
     },
+    "kMaximumLedProfiles": {
+      "value": 8,
+      "doc": "Profiles the modules document may name. A profile is a choice among the layer groups, so there are never more useful ones than groups."
+    },
+    "kLedProfileNameCapacity": {
+      "value": 32,
+      "doc": "Profile name storage including the terminator (31 usable bytes)."
+    },
+    "kMaximumLedProfileChoices": {
+      "value": 32,
+      "doc": "Rows that give a game or one of its cars a profile. The board never reads them."
+    },
+    "kGameIdCapacity": {
+      "value": 48,
+      "doc": "Bytes for a game as SimHub names it, terminator included."
+    },
+    "kCarIdCapacity": {
+      "value": 96,
+      "doc": "Bytes for a car as SimHub names it in one game, terminator included. A car somebody added to a game carries the name of its folder, which is what sizes this."
+    },
     "kMaximumInputButtons": {
       "value": 16,
       "doc": "Logical buttons PC inputs and board keys can drive. PC inputs reach the board as the bits of input.buttons, so this is also how many of that field's bits mean anything."
@@ -320,6 +340,10 @@
     "kMaximumControlBindings": {
       "value": 32,
       "doc": "Actions the buttons of one dashboard perform: one for every logical button, with room for as many again for a button that does two things."
+    },
+    "kMoreControlBindings": {
+      "value": 32,
+      "doc": "Actions a board's document and a saved file carry in more_bindings: the ones a configurator up to 0.6.5 does not know, which it would take for damage among bindings. The board counts both lists against kMaximumControlBindings."
     },
     "kMaximumControlRules": {
       "value": 4,
@@ -554,9 +578,9 @@
       "doc": "How the lamps are laid out. strip runs them along the widget's orientation; arc spaces them around a sector, which is the rev ring a round dashboard is built on. A strip reads orientation, an arc reads the ring geometry, and each ignores the other's."
     },
     "ControlAction": {
-      "json_values": ["next_screen", "previous_screen", "show_screen", "hold_screen", "home_screen", "next_page", "previous_page", "show_page", "hold_page", "dismiss_page", "display_brighter", "display_dimmer", "leds_brighter", "leds_dimmer", "leds_toggle"],
+      "json_values": ["next_screen", "previous_screen", "show_screen", "hold_screen", "home_screen", "next_page", "previous_page", "show_page", "hold_page", "dismiss_page", "display_brighter", "display_dimmer", "leds_brighter", "leds_dimmer", "leds_toggle", "next_led_profile"],
       "default": "next_screen",
-      "doc": "What a logical button does. The screen actions move the dashboard, hold_screen only while the button stays down, and home_screen returns to the controls' home screen. The page actions work on one named slot the same way, and dismiss_page sends away the page an event raised there. The display steps its backlight by a tenth between 10 and 100 % and remembers it across restarts; the LED actions scale every output by a tenth or switch them all off and on again until the next restart."
+      "doc": "What a logical button does. The screen actions move the dashboard, hold_screen only while the button stays down, and home_screen returns to the controls' home screen. The page actions work on one named slot the same way, and dismiss_page sends away the page an event raised there. The display steps its backlight by a tenth between 10 and 100 % and remembers it across restarts; the brightness and toggle actions of the LEDs scale every output by a tenth or switch them all off and on again until the next restart, and next_led_profile goes to the next of the LED profiles, from the last to the first."
     },
     "SlotDismiss": {
       "json_values": ["next_event", "timed", "session"],
@@ -666,7 +690,37 @@
         { "name": "condition_match", "kind": "enum", "enum": "LedConditionMatch" },
         { "name": "condition_count", "kind": "uint8", "default": 0, "serialized": false },
         { "name": "conditions", "kind": "array", "struct": "LedCondition", "capacity": "kMaximumWidgetConditions", "count_field": "condition_count", "doc": "Rules the group holds by. None holds always." },
-        { "name": "hold_ms", "kind": "uint16", "default": 0, "maximum": "kMaximumHoldMs", "doc": "Keeps the group holding for this long after its rules stop. Required by an event." }
+        { "name": "hold_ms", "kind": "uint16", "default": 0, "maximum": "kMaximumHoldMs", "doc": "Keeps the group holding for this long after its rules stop. Required by an event." },
+        { "name": "hidden_profiles", "kind": "uint8", "default": 0, "doc": "Profiles of led_profiles this group stays dark in, bit N-1 for profile N. 0 shows it in every profile, as a layer without a group shows. A bit of a profile nobody declares is rejected." }
+      ]
+    },
+
+    "LedProfile": {
+      "doc": "One choice among the layer groups, for a game, a car or a taste. Its number is its place in the list, counted from 1.",
+      "fields": [
+        { "name": "name", "kind": "text", "capacity": "kLedProfileNameCapacity", "default": "", "required": true }
+      ]
+    },
+
+    "LedProfileChoice": {
+      "host_only": true,
+      "doc": "The profile of one game, or of one car in it. A row that names the car is asked before the row of its game.",
+      "fields": [
+        { "name": "game", "kind": "text", "capacity": "kGameIdCapacity", "default": "", "doc": "Game as SimHub names it, such as IRacing." },
+        { "name": "car", "kind": "text", "capacity": "kCarIdCapacity", "default": "", "doc": "Car as SimHub names it in that game. Empty is every car no other row names." },
+        { "name": "car_name", "kind": "text", "capacity": "kCarIdCapacity", "default": "", "doc": "What the configurator shows for the car." },
+        { "name": "profile", "kind": "uint8", "default": 1, "minimum": 1, "maximum": "kMaximumLedProfiles" }
+      ]
+    },
+
+    "LedProfilesConfiguration": {
+      "doc": "Which layer groups show, chosen by the game and the car or by a button. The SimHub plugin reads the choices and sends the number they give as input.led_profile; the board shows that profile until the number changes, and the next_led_profile action moves on from it.",
+      "fields": [
+        { "name": "fallback", "kind": "uint8", "default": 1, "minimum": 1, "maximum": "kMaximumLedProfiles", "doc": "Profile of every game no choice names, and of a board nobody has told a game." },
+        { "name": "profile_count", "kind": "uint8", "default": 0, "serialized": false },
+        { "name": "profiles", "kind": "array", "struct": "LedProfile", "capacity": "kMaximumLedProfiles", "count_field": "profile_count" },
+        { "name": "choice_count", "kind": "uint8", "default": 0, "serialized": false, "host_only": true },
+        { "name": "choices", "kind": "array", "struct": "LedProfileChoice", "capacity": "kMaximumLedProfileChoices", "count_field": "choice_count", "host_only": true }
       ]
     },
 
@@ -1355,6 +1409,7 @@
       "fields": [
         { "name": "binding_count", "kind": "uint8", "default": 0, "serialized": false },
         { "name": "bindings", "kind": "array", "struct": "ControlBinding", "capacity": "kMaximumControlBindings", "count_field": "binding_count" },
+        { "name": "more_bindings", "kind": "array", "struct": "ControlBinding", "capacity": "kMoreControlBindings", "count_field": "binding_count", "host_only": true, "doc": "The bindings of next_led_profile, performed after those of bindings. Only a board's document and a saved file have it; the configurator edits one list." },
         { "name": "position_switch", "json": "switch", "kind": "struct", "struct": "ControlSwitch" },
         { "name": "rule_count", "kind": "uint8", "default": 0, "serialized": false },
         { "name": "rules", "kind": "array", "struct": "ControlRule", "capacity": "kMaximumControlRules", "count_field": "rule_count" },
@@ -1492,6 +1547,7 @@
         { "name": "hardware", "kind": "array", "struct": "HardwareDeviceConfiguration", "capacity": "kMaximumHardwareDevices", "count_field": "device_count" },
         { "name": "led_group_count", "kind": "uint8", "default": 0, "serialized": false },
         { "name": "led_groups", "kind": "array", "struct": "LedGroup", "capacity": "kMaximumLedGroups", "count_field": "led_group_count" },
+        { "name": "led_profiles", "kind": "struct", "struct": "LedProfilesConfiguration" },
         { "name": "inputs", "kind": "struct", "struct": "InputsConfiguration" },
         { "name": "module_field_count", "kind": "uint8", "default": 0, "serialized": false },
         { "name": "module_fields", "json": "fields", "kind": "array", "struct": "TelemetryFieldEntry", "capacity": "kMaximumModuleFields", "count_field": "module_field_count", "doc": "Every field the modules document reads (ADR 0051)." },

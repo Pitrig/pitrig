@@ -182,20 +182,19 @@ export function CheckboxField({
   )
 }
 
-export function IdField({
-  label,
+export function NameInput({
+  id,
   value,
-  hint,
-  capacity = WIDGET_ID_CAPACITY,
-  onCommit
+  capacity,
+  onCommit,
+  'aria-label': ariaLabel
 }: {
-  label: string
+  id?: string
   value: string
-  hint?: string
-  capacity?: number
+  capacity: number
   onCommit: (name: string) => boolean
+  'aria-label'?: string
 }): React.JSX.Element {
-  const id = useId()
   const [draft, setDraft] = useState(value)
   const [shown, setShown] = useState(value)
   const [rejected, setRejected] = useState(false)
@@ -212,21 +211,41 @@ export function IdField({
     }
   }
   return (
+    <input
+      id={id}
+      aria-label={ariaLabel}
+      value={draft}
+      maxLength={capacity - 1}
+      className={`${CONTROL} ${rejected ? 'border-red-500' : ''}`}
+      onChange={(event) => {
+        setDraft(event.target.value)
+        setRejected(false)
+      }}
+      onBlur={commit}
+      onKeyDown={(event) => {
+        if (event.key === 'Enter') commit()
+      }}
+    />
+  )
+}
+
+export function IdField({
+  label,
+  value,
+  hint,
+  capacity = WIDGET_ID_CAPACITY,
+  onCommit
+}: {
+  label: string
+  value: string
+  hint?: string
+  capacity?: number
+  onCommit: (name: string) => boolean
+}): React.JSX.Element {
+  const id = useId()
+  return (
     <PropertyRow label={label} controlId={id} hint={hint}>
-      <input
-        id={id}
-        value={draft}
-        maxLength={capacity - 1}
-        className={`${CONTROL} ${rejected ? 'border-red-500' : ''}`}
-        onChange={(event) => {
-          setDraft(event.target.value)
-          setRejected(false)
-        }}
-        onBlur={commit}
-        onKeyDown={(event) => {
-          if (event.key === 'Enter') commit()
-        }}
-      />
+      <NameInput id={id} value={value} capacity={capacity} onCommit={onCommit} />
     </PropertyRow>
   )
 }

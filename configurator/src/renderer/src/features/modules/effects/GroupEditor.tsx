@@ -5,6 +5,7 @@ import { t } from '@shared/ui-text'
 import { CheckboxField, IdField } from '@/components/form/fields'
 import { Group } from '@/components/form/Group'
 import { changeGroup, renameGroup, switchGroup, ungroup } from '../layers/group-commands'
+import { ProfileTicks } from '../profiles/ProfileTicks'
 import { Subsection } from '../Subsection'
 import { applyHold, applyMatch, changeGroupRules } from './gate-rules'
 import { GateRules } from './GateRules'
@@ -25,6 +26,7 @@ export function GroupEditor({ group }: { group: LedGroup }): React.JSX.Element {
         checked={group.enabled ?? true}
         onChange={(on) => switchGroup(id, on)}
       />
+      <ProfileTicks group={group} />
       <Subsection title={t('modules.effectGate.whenItPaints')}>
         {conditions.length === 0 ? (
           <p className="text-[11px] text-muted-foreground">{t('modules.layerGroups.noRules')}</p>

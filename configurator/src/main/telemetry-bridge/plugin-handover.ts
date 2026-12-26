@@ -4,6 +4,7 @@ import {
   INPUT_SOURCE_CAPACITY,
   MAXIMUM_INPUT_BUTTONS,
   MAXIMUM_INPUT_SOURCES,
+  MAXIMUM_LED_PROFILE_CHOICES,
   MAXIMUM_SWITCH_POSITIONS,
   type InputSource,
   type InputsConfiguration
@@ -13,12 +14,16 @@ import {
   PLUGIN_SILENCE_MS,
   type ButtonAction,
   type PluginBoard,
-  type PluginStatus
+  type PluginStatus,
+  type ProfileTable,
+  type TelemetryInterest
 } from '@shared/telemetry-bridge'
 import { samePort, type PortClaims, type PortHandback } from '../device/serial/port-leases'
 
 const ACQUIRE_TIMEOUT_MS = 3_000
 const RELEASE_REPEAT_MS = 3_000
+
+type Inputs = Pick<TelemetryInterest, 'inputs' | 'wiring' | 'does' | 'turns' | 'profiles'>
 
 interface PendingRelease {
   line: string
@@ -53,13 +58,8 @@ export class PluginHandover implements PortClaims {
     return changed
   }
 
-  setInputs(
-    inputs: boolean,
-    wiring: InputsConfiguration | null,
-    does: ButtonAction[],
-    turns: string | null
-  ): boolean {
-    const lines = wiringLines(wiring, does, turns)
+  setInputs({ inputs, wiring, does, turns, profiles }: Inputs): boolean {
+    const lines = wiring ? [...wiringLines(wiring, does, turns), ...profileLines(profiles)] : []
     const changed = inputs !== this.inputs || lines.join('\n') !== this.wiring.join('\n')
     this.inputs = inputs
     this.wiring = lines
@@ -150,11 +150,10 @@ export class PluginHandover implements PortClaims {
 }
 
 function wiringLines(
-  wiring: InputsConfiguration | null,
+  wiring: InputsConfiguration,
   does: ButtonAction[],
   turns: string | null
 ): string[] {
-  if (!wiring) return []
   const lines = ['wiring=1']
   const buttons = Array.isArray(wiring.buttons) ? wiring.buttons : []
   for (const [index, button] of buttons.slice(0, MAXIMUM_INPUT_BUTTONS).entries()) {
@@ -184,6 +183,16 @@ function describedLines(
   }
   if (turns !== null) lines.push(`turns=${lineText(turns)}`)
   return lines
+}
+
+function profileLines(profiles: ProfileTable | null): string[] {
+  if (!profiles) return ['profiles=0']
+  const choices = Array.isArray(profiles.choices) ? profiles.choices : []
+  const rows = choices.slice(0, MAXIMUM_LED_PROFILE_CHOICES).map((choice) => {
+    const names = [choice?.game, choice?.car].map((name) => String(name ?? '').replace(/[\t\r\n]/g, ' '))
+    return `profile=${choice?.profile ?? 1}:${names.join('\t')}`
+  })
+  return [`profiles=${profiles.fallback ?? 1}`, ...rows]
 }
 
 function lineText(value: unknown): string {

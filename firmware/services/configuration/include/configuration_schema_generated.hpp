@@ -141,12 +141,23 @@ inline constexpr std::array<std::string_view, 5> kLedConditionKeys{{
     "value",
 }};
 
-inline constexpr std::array<std::string_view, 5> kLedGroupKeys{{
+inline constexpr std::array<std::string_view, 6> kLedGroupKeys{{
     "id",
     "enabled",
     "condition_match",
     "conditions",
     "hold_ms",
+    "hidden_profiles",
+}};
+
+inline constexpr std::array<std::string_view, 1> kLedProfileKeys{{
+    "name",
+}};
+
+inline constexpr std::array<std::string_view, 3> kLedProfilesConfigurationKeys{{
+    "fallback",
+    "profiles",
+    "choices",
 }};
 
 inline constexpr std::array<std::string_view, 36> kLedEffectKeys{{
@@ -737,8 +748,9 @@ inline constexpr std::array<std::string_view, 4> kControlRuleKeys{{
     "conditions",
 }};
 
-inline constexpr std::array<std::string_view, 5> kControlsConfigurationKeys{{
+inline constexpr std::array<std::string_view, 6> kControlsConfigurationKeys{{
     "bindings",
+    "more_bindings",
     "switch",
     "rules",
     "home_screen",
@@ -795,10 +807,11 @@ inline constexpr std::array<std::string_view, 2> kInputsConfigurationKeys{{
     "switch",
 }};
 
-inline constexpr std::array<std::string_view, 8> kApplicationConfigurationKeys{{
+inline constexpr std::array<std::string_view, 9> kApplicationConfigurationKeys{{
     "board",
     "hardware",
     "led_groups",
+    "led_profiles",
     "inputs",
     "fields",
     "labels",
@@ -811,10 +824,11 @@ inline constexpr std::array<std::string_view, 2> kDashboardDocumentKeys{{
     "dashboard",
 }};
 
-inline constexpr std::array<std::string_view, 6> kModulesDocumentKeys{{
+inline constexpr std::array<std::string_view, 7> kModulesDocumentKeys{{
     "board",
     "hardware",
     "led_groups",
+    "led_profiles",
     "inputs",
     "fields",
     "labels",
@@ -883,6 +897,13 @@ inline constexpr std::array<std::string_view, 2> kProtocolDocumentKeys{{
 [[nodiscard]] inline std::string_view range_error(const LedGroup& config) {
   if (config.hold_ms > kMaximumHoldMs) {
     return "hold_ms";
+  }
+  return {};
+}
+
+[[nodiscard]] inline std::string_view range_error(const LedProfilesConfiguration& config) {
+  if (config.fallback < 1 || config.fallback > kMaximumLedProfiles) {
+    return "fallback";
   }
   return {};
 }
@@ -1171,6 +1192,9 @@ inline constexpr std::array<std::string_view, 2> kProtocolDocumentKeys{{
 }
 
 [[nodiscard]] inline std::string_view range_error(const ApplicationConfiguration& config) {
+  if (config.led_profiles.fallback < 1 || config.led_profiles.fallback > kMaximumLedProfiles) {
+    return "led_profiles.fallback";
+  }
   if (config.telemetry_transport.uart.baud_rate < 9600 || config.telemetry_transport.uart.baud_rate > 2000000) {
     return "telemetry_transport.uart.baud_rate";
   }
