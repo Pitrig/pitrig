@@ -67,6 +67,7 @@ With this firmware a display board refuses a damaged font file. Configurator 0.6
 - **Configurator.** Names and descriptions of telemetry fields are in the language of the interface; the search finds both languages.
 - **Configurator.** Widget, slot page, screen and lamp rules show comparisons in words, such as "at or above".
 - **Configurator.** New, duplicated and pasted widgets, and widgets moved to a layer, appear on top of the others.
+- **Configurator.** A lamp layer names what it paints and how it moves in words, such as "Built-in motion" or "Picture", and the drawings of an LED strip are called Pictures too.
 - **Configurator.** The idle screen of the Endurance and Race templates shows the class place first, or the overall place when the class place is not known.
 - **Configurator.** The 7-inch Endurance and Race templates hide the lamps whose data the game does not send.
 - **Configurator.** Electron is updated with security fixes.

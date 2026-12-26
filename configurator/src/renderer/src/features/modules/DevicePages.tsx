@@ -130,9 +130,9 @@ function PicturesSection({
 
   return (
     <PageSection
-      title={device.type === 'rgb_strip' ? t('modules.modulesPage.animations') : t('modules.modulesPage.pictures')}
+      title={t('modules.modulesPage.pictures')}
       description={device.type === 'rgb_strip'
-        ? t('modules.modulesPage.animationsThisStripPlays')
+        ? t('modules.modulesPage.picturesThisStripPlays')
         : t('modules.modulesPage.artworkThisPanelDrawsDrawn')}
     >
       <SpriteList output={output} device={device} />

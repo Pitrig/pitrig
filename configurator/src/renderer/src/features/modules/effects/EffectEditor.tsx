@@ -80,7 +80,7 @@ export function EffectEditor({
         id="LedLayer"
         title={layerName(effect, index)}
         icon={SlidersHorizontal}
-        summary={type}
+        summary={t(`modules.layerTypes.${type}`)}
         defaultOpen
       >
         <SelectField
@@ -88,6 +88,7 @@ export function EffectEditor({
           hint={t('modules.hints.effect.type')}
           value={type}
           options={offered}
+          labelOf={(option) => t(`modules.layerTypes.${option}`)}
           modified={authored(effect.type, 'solid')}
           onChange={(value) => update((next) => applyEffectType(next, value, pictures))}
         />
@@ -150,8 +151,10 @@ export function EffectEditor({
           <>
             <SelectField
               label={t('modules.effectEditor.motion')}
+              hint={t('modules.hints.effect.motion')}
               value={effect.animation ?? 'rainbow'}
               options={LED_ANIMATION_KIND_VALUES}
+              labelOf={(kind) => t(`modules.motions.${kind}`)}
               onChange={(value) => update((next) => { next.animation = value })}
             />
             <NumberField

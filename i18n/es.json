@@ -201,7 +201,7 @@
         "board_mismatch": "Esta configuración se creó para una placa distinta del dispositivo conectado.",
         "invalid_hardware": "La sección de hardware tiene un formato incorrecto, declara más periféricos de los que controla la placa o indica un periférico para el que este firmware no tiene controlador.",
         "invalid_led_pin": "Una salida LED indica un pin que esta placa no ofrece, o dos salidas están conectadas al mismo pin.",
-        "invalid_led_sprite": "La geometría, la paleta y los píxeles de un sprite LED no concuerdan, o un efecto dibuja un sprite que la salida no contiene.",
+        "invalid_led_sprite": "El tamaño, la paleta y los píxeles de un dibujo LED no concuerdan, o una capa muestra un dibujo que la salida no contiene.",
         "invalid_transport": "Esta placa no admite el transporte de telemetría seleccionado.",
         "invalid_uart": "Los pines UART o la velocidad en baudios no son válidos para esta placa.",
         "invalid_module": "Un segmento o efecto LED está fuera de rango, indica un segmento que su cadena no tiene o lleva una propiedad que su tipo no tiene.",
@@ -1204,28 +1204,28 @@
         "name": "El nombre con el que las capas se refieren a este dibujo. Si lo cambias, el cambio llega a todas las capas que lo muestran. Dos dibujos de un mismo panel no pueden tener el mismo nombre.",
         "size": "Columnas y filas del propio dibujo, que no tienen por qué coincidir con las del panel: un dibujo más pequeño se muestra centrado en la zona en la que pinta la capa. Cuanto más grande es, menos fotogramas caben, porque cada dibujo tiene su propio límite de 1024 dígitos.",
         "palette": "Colores con los que está hecho este dibujo. Un dibujo admite dieciséis como máximo, uno por dígito; aquí puedes añadir quince, porque el último dígito se reserva para «Transparente». Elige uno para pintar, o «Transparente» para dejar un píxel sin pintar y que se sigan viendo las capas de debajo: es un dígito más allá del final de la paleta, no un color. Por convención, y no por regla, la entrada 1 es la luz apagada: pinta de negro lo que haya debajo.",
-        "stripSize": "Luces que abarca un fotograma de esta animación. Una capa la reproduce desde la primera luz que cubre, en su propia dirección, así que el mismo dibujo sirve para los dos extremos de un volante. Cuanto más larga es la fila, menos fotogramas caben, porque cada dibujo tiene su propio límite de 1024 dígitos.",
-        "frames": "Fotogramas de la animación, que reproduce en orden una capa con «Reproducir fotogramas» activado. Cuántos caben depende del tamaño: dieciséis de ocho por ocho, cuatro de dieciséis por dieciséis. Duplica un fotograma para dibujar el siguiente a partir de él.",
+        "stripSize": "Luces que abarca un fotograma de este dibujo. Una capa lo reproduce desde la primera luz que cubre, en su propia dirección, así que el mismo dibujo sirve para los dos extremos de un volante. Cuanto más larga es la fila, menos fotogramas caben, porque cada dibujo tiene su propio límite de 1024 dígitos.",
+        "frames": "Fotogramas del dibujo, que reproduce en orden una capa con «Reproducir fotogramas» activado. Cuántos caben depende del tamaño: dieciséis de ocho por ocho, cuatro de dieciséis por dieciséis. Duplica un fotograma para dibujar el siguiente a partir de él.",
         "mirror": "Reproduce solo este dibujo en la placa conectada mientras dibujas, igual que la vista previa de una capa. Necesita una placa conectada que esté siguiendo el borrador; al desactivarlo, el panel vuelve a mostrar toda la configuración.",
         "frameTime": "Cuánto se mantiene este fotograma cuando una capa reproduce el dibujo. Con 0 se usa la «Duración de fotograma» de la capa."
       },
       "effect": {
         "stack": "Todas las capas cuya condición de activación se cumple pintan a la vez. Si dos cubren la misma luz, se la queda la que se encendió más recientemente (así una bandera aparece sobre las shift lights sin importar en qué orden estén las dos en la lista), y las capas que se encendieron a la vez mantienen el orden que tienen aquí. Es lo contrario de las reglas de estilo de un widget, donde gana la primera coincidencia: un widget resuelve una sola apariencia, mientras que una salida compone una imagen a partir de muchas cosas que se cumplen a la vez.",
-        "type": "Lo que pinta esta capa. steps es el clásico de las shift lights: umbrales repartidos entre las luces que cubre. gauge se llena en proporción al valor. gradient extiende una escala de colores por las luces. animation se mueve con su propia base de tiempo. sprite reproduce un dibujo (una cuadrícula en una matriz o una fila de luces en una tira) y text dibuja texto en una matriz.",
+        "type": "Lo que pinta esta capa. «Color liso» (solid) enciende las luces de un solo color. «Degradado» (gradient) extiende una escala de colores por las luces. «Pasos» (steps) es el clásico de las shift lights: umbrales repartidos entre las luces. «Indicador» (gauge) se llena en proporción al valor. «Movimiento integrado» (animation) lo hace la propia placa, luz a luz, como un arcoíris o un cometa. «Dibujo» (sprite) muestra un dibujo de la pestaña «Dibujos»: un fotograma o varios por turno. «Texto» (text) escribe en una matriz. Entre paréntesis va la palabra del documento de módulos.",
         "panel": "En qué píxeles del panel pinta esta capa. Haz clic en uno para desactivarlo o activarlo, o arrastra sobre varios; «Todo» e «Invertir» actúan sobre toda la cuadrícula a la vez. El valor predeterminado es «todos los píxeles», que no ocupa nada en el documento. La capa trabaja sobre el recuadro más pequeño que contiene lo que elegiste, así que el texto y los dibujos se siguen centrando en esa forma y no en el panel.",
         "sprite": "Qué dibujo del dispositivo muestra esta capa. Los dibujos se crean en la pestaña «Dibujos», y un perfil trae los suyos (las banderas llevan consigo sus dibujos); una capa cuyo dibujo no está en el panel es un error de composición, no un panel en blanco.",
         "loop": "Recorre los fotogramas del dibujo con el reloj propio de esta capa, uno por cada intervalo de «Duración de fotograma»; así los dibujos se mueven sin que los controle la telemetría. Si se deja desactivado, la capa mantiene fijo el fotograma indicado abajo.",
         "blend": "Funde cada fotograma con el siguiente durante la «Duración de fotograma»; así un dibujo que avanza una luz por fotograma se desliza en vez de saltar. Desactívalo para animaciones fotograma a fotograma que deban cambiar de golpe.",
-        "gate": "Cuándo pinta esta capa. Con «always» pinta en cada fotograma; con «conditions», mientras se cumplen sus reglas o durante un tiempo tras cambiar un valor; con «telemetry_idle», solo tras dos segundos de silencio, por ejemplo al cerrar SimHub, que es lo que necesita un aviso de conexión perdida. Mientras está abierto, SimHub sigue enviando, así que una animación para cuando no hay juego necesita «conditions» con el campo «Juego en marcha».",
+        "gate": "Cuándo pinta esta capa. Con «always» pinta en cada fotograma; con «conditions», mientras se cumplen sus reglas o durante un tiempo tras cambiar un valor; con «telemetry_idle», solo tras dos segundos de silencio, por ejemplo al cerrar SimHub, que es lo que necesita un aviso de conexión perdida. Mientras está abierto, SimHub sigue enviando, así que una capa para cuando no hay juego necesita «conditions» con el campo «Juego en marcha».",
         "hold": "Mantiene la capa pintando durante este tiempo después de que su condición de activación deje de cumplirse, para que un evento momentáneo, como el control de tracción, siga produciendo un destello visible.",
-        "background": "Rellena las luces de esta capa antes de que dibuje y las mantiene rellenas mientras parpadea, para que nunca se vean a través de ella las capas de debajo. El negro las oculta; otro color pasa a ser el fondo sobre el que dibuja la capa. Si está desactivado, se ven las capas de debajo allí donde esta capa no dibuja nada: entre parpadeos, entre los puntos de una animación, en los pasos aún no encendidos.",
+        "background": "Rellena las luces de esta capa antes de que dibuje y las mantiene rellenas mientras parpadea, para que nunca se vean a través de ella las capas de debajo. El negro las oculta; otro color pasa a ser el fondo sobre el que dibuja la capa. Si está desactivado, se ven las capas de debajo allí donde esta capa no dibuja nada: entre parpadeos, entre las luces de un movimiento integrado, en los pasos aún no encendidos.",
         "ruleTiming": "«Parpadeo» es el periodo con el que parpadea toda la capa mientras se cumple esta regla, para que una franja de valores pueda parpadear sin otra capa encima; sustituye al parpadeo propio de la capa. «Retención» mantiene la regla aplicada durante ese tiempo después de que deje de coincidir, para que un disparo momentáneo siga dejando un destello de color visible.",
         "colors": "Colores que toma esta capa mientras el valor vigilado coincide, y gana la primera regla que coincida (por ejemplo, una marcha que se vuelve ámbar y luego roja al subir las revoluciones). Describen, no seleccionan: la condición de activación dice si la capa pinta o no, y estos colores dicen de qué color pinta. En un dibujo, el color repinta cada píxel encendido, así que un mismo dibujo sirve para todos los estados; los píxeles que pinta de negro siguen negros.",
         "blink": "Periodo completo de parpadeo de lo que dibuja esta capa. 0 pinta fijo. Entre destellos se ven las capas de debajo, salvo que esté marcada la casilla «Cubre».",
         "lamps": "Qué luces cubre esta capa, numeradas desde 1 en el orden del cableado. Separa los tramos con comas; un tramo escrito de mayor a menor, como 30-27, va al revés, y el orden en que los escribes es el que sigue el relleno. Haz clic en las luces del mapa para añadirlas o quitarlas, o arrastra sobre un tramo.",
         "spread": "«Como una línea» coloca las partes una tras otra, así que un relleno pasa de una a la siguiente. «Cada parte por separado» pinta el efecto completo en todas las partes a la vez, así que las banderas de los dos extremos de un volante parpadean como una sola.",
         "hysteresis": "Cuando la condición de activación ya se cumple, el valor vigilado tiene que retroceder esta cantidad más allá del umbral de una regla antes de que la capa se desactive, para que unas revoluciones que rondan el punto de cambio no la enciendan y apaguen en cada fotograma. 0 la desactiva al instante.",
-        "span": "Cuántas luces abarca el movimiento: la cola en «comet», el hueco entre las luces encendidas en «theater», el bloque en «bounce» y los destellos de una pasada en «sparkle».",
+        "span": "Cuántas luces abarca el movimiento: la cola en «Cometa», la distancia de una luz encendida a la siguiente en «Luces que corren», el largo del bloque en «Bloque de ida y vuelta» y los destellos de una pasada en «Destellos».",
         "scaled": "Asigna el valor vinculado a los fotogramas del dibujo mediante «Mínimo» y «Máximo»: el primer fotograma en el mínimo y el último en el máximo, para que un dibujo hecho como secuencia siga las revoluciones. Si está desactivado, el valor es directamente el número de fotograma.",
         "shape": "En qué sentido rellena la capa las luces que cubre. Con «hacia delante» empieza en la primera luz; con «hacia atrás», en la última. Con «del centro hacia fuera» pinta hacia ambos lados a la vez desde el centro, que es lo que pide una barra de revoluciones centrada; con «de los extremos hacia dentro» hace lo contrario y converge en el centro.",
         "showTime": "Cuánto tiempo sigue encendida la capa tras el cambio. Si llega otro cambio mientras tanto, el tiempo vuelve a empezar.",
@@ -1233,7 +1233,8 @@
         "partialLamp": "La luz de la punta de la barra brilla según cuánto haya entrado el valor en ella, así que la barra crece con suavidad. Si está desactivado, cada luz está encendida del todo o apagada.",
         "text": "Lo que escribe la capa. Con un origen vinculado, esto pasa a ser el prefijo y el origen aporta el resto.",
         "face": "Las variantes de dígitos solo incluyen los dígitos, la N y la R. Las de letras incluyen también las mayúsculas latinas y los signos: las minúsculas se dibujan como mayúsculas y los acentos se omiten. Los demás caracteres quedan apagados.",
-        "group": "Las capas de un grupo comparten un interruptor y un conjunto de reglas. Una capa solo pinta mientras lo permiten su propia condición de activación y su grupo."
+        "group": "Las capas de un grupo comparten un interruptor y un conjunto de reglas. Una capa solo pinta mientras lo permiten su propia condición de activación y su grupo.",
+        "motion": "Un movimiento que hace la propia placa, luz a luz, en una fila de cualquier longitud. En una matriz va fila tras fila, así que una bandera, una flecha o una señal quedan mejor como dibujo. En el documento de módulos los movimientos son, en el orden de esta lista: rainbow, scan, pulse, wipe, chase, comet, theater, sparkle, strobe, bounce."
       }
     },
     "effectEditor": {
@@ -1367,8 +1368,6 @@
       "pickALayerToEdit": "Selecciona una capa para editar lo que pinta.",
       "pictures": "Dibujos",
       "artworkThisPanelDrawsDrawn": "Dibujos que muestra este panel, creados aquí e incluidos en el documento de módulos.",
-      "animations": "Animaciones",
-      "animationsThisStripPlays": "Animaciones que reproduce esta tira, dibujadas aquí luz a luz y fotograma a fotograma, e incluidas en el documento de módulos. Una capa sprite reproduce una en las luces que cubre.",
       "pickAPictureToDraw": "Elige un dibujo para editarlo o crea uno nuevo.",
       "lEDs": "LED",
       "matrix": "Matriz",
@@ -1384,7 +1383,8 @@
       "eachStripOwnsOneData": "Cada tira ocupa un pin de datos y un canal de transmisión; una placa controla un dispositivo por cada pin de LED que ofrece.",
       "eachMatrixOwnsOneData": "Cada matriz ocupa un pin de datos y un canal de transmisión; una placa controla un dispositivo por cada pin de LED que ofrece.",
       "nothingIsWiredYetAddStrip": "Todavía no hay nada conectado. Añade una tira para indicar su pin y lo que muestra.",
-      "nothingIsWiredYetAddMatrix": "Todavía no hay nada conectado. Añade una matriz para indicar su pin y lo que muestra."
+      "nothingIsWiredYetAddMatrix": "Todavía no hay nada conectado. Añade una matriz para indicar su pin y lo que muestra.",
+      "picturesThisStripPlays": "Dibujos que muestra esta tira: una fila de luces dibujada aquí luz a luz; varios fotogramas por turno le dan movimiento. Van incluidos en el documento de módulos. Una capa de tipo «Dibujo» muestra uno en las luces que cubre."
     },
     "noConfiguration": {
       "peripheralsLiveInTheSame": "Los periféricos están en el mismo borrador que usa el dashboard, así que no hace falta tener una placa conectada.",
@@ -2883,6 +2883,27 @@
       "showsIn": "Visible en los perfiles",
       "hiddenIn": "Oculto en el perfil {name}",
       "driveToAdd": "Para añadir un coche o un juego que no está en la lista, sal a pista con SimHub en marcha."
+    },
+    "layerTypes": {
+      "solid": "Color liso",
+      "gradient": "Degradado",
+      "steps": "Pasos",
+      "gauge": "Indicador",
+      "animation": "Movimiento integrado",
+      "sprite": "Dibujo",
+      "text": "Texto"
+    },
+    "motions": {
+      "rainbow": "Arcoíris",
+      "scan": "Escáner",
+      "pulse": "Respiración",
+      "wipe": "Llenado",
+      "chase": "Luz que corre",
+      "comet": "Cometa",
+      "theater": "Luces que corren",
+      "sparkle": "Destellos",
+      "strobe": "Estroboscopio",
+      "bounce": "Bloque de ida y vuelta"
     }
   },
   "documents": {
@@ -4157,8 +4178,8 @@
       "labelArrangesArrangedLampsOver": "{label} reparte luces en sus tramos ({arranged}), pero la tira controla {lamps}.",
       "ownerIsWiderThanAPanel": "{owner} supera el ancho que puede tener un panel: un dibujo de matriz mide como máximo {side} de ancho.",
       "ownerOnAStripIsOneRow": "{owner} está en una tira, así que tiene una sola fila de luces de alto.",
-      "labelCarriesASpriteWith": "{label} tiene un sprite sin ID.",
-      "labelCarriesTwoSpritesNamed": "{label} tiene dos sprites llamados «{id}».",
+      "labelCarriesASpriteWith": "{label} tiene un dibujo sin ID.",
+      "labelCarriesTwoSpritesNamed": "{label} tiene dos dibujos llamados «{id}».",
       "ownerNamesNoPaletteColours": "{owner} no indica ningún color de la paleta.",
       "ownerCarriesLengthPixelDigits": "Número de dígitos de píxel en {owner}: {length}; su geometría necesita {expected}.",
       "ownerCarriesDigitWhichIs": "{owner} contiene {digit}, que no es un dígito de píxel hexadecimal.",
@@ -4171,7 +4192,7 @@
       "labelIsRotatedByRotation": "{label} tiene un giro de {rotation_deg}°; solo 0, 90, 180 y 270 son cuartos de giro.",
       "labelDrivesLampsLampsOne": "{label} controla {lamps} luces; un dispositivo admite como máximo {mAXIMUM_LEDS_PER_OUTPUT}.",
       "theConfigurationDrivesTotalLamps": "La configuración controla {total} luces; una placa admite como máximo {mAXIMUM_LEDS_TOTAL}.",
-      "spriteId": "Sprite «{id}»",
+      "spriteId": "Dibujo «{id}»",
       "layerId": "Capa «{id}»",
       "deviceId": "Dispositivo «{id}»",
       "labelNamesPinPinBut": "{label} indica el pin {pin}, pero esta placa todavía no ofrece pines libres para LED.",
@@ -4181,8 +4202,8 @@
       "frameOfOwner": "Fotograma {number} de {owner}"
     },
     "ledValues": {
-      "labelDrawsASpriteNamed": "{label} dibuja un sprite llamado «{sprite}», que este dispositivo no tiene.",
-      "labelNamesFrameSpriteFrame": "{label} indica el fotograma {sprite_frame}, pero el sprite tiene {frames}.",
+      "labelDrawsASpriteNamed": "{label} muestra un dibujo llamado «{sprite}», que este dispositivo no tiene.",
+      "labelNamesFrameSpriteFrame": "{label} indica el fotograma {sprite_frame}, pero el dibujo tiene {frames}.",
       "labelNamesPanelPixelsWhich": "{label} indica píxeles de panel, que solo tiene una matriz.",
       "labelCarriesLengthMaskDigits": "Número de dígitos de máscara en {label}: {length}; un panel de {width} por {height} necesita {expected}.",
       "labelCarriesDigitInIts": "{label} contiene en su máscara {digit}, que no es un dígito hexadecimal.",
@@ -4194,9 +4215,9 @@
       "labelNeedsAWatchedSource": "{label} necesita un origen vigilado para su condición de activación y sus reglas de color, y en otro caso no debe tener ninguno.",
       "labelSetsKeyToValue": "{label} asigna {value} a «{key}»; el dispositivo conoce {join}.",
       "labelSetsKeyToSomething": "{label} asigna a «{key}» algo que no es un número.",
-      "labelIsAGradientWhich": "{label} es una capa gradient, que necesita al menos dos puntos de color.",
-      "labelIsAStepsLayer": "{label} es una capa steps, que necesita al menos un paso.",
-      "labelIsAGaugeWith": "{label} es una capa gauge con un solo punto de color; no le pongas ninguno, o pon dos o más.",
+      "labelIsAGradientWhich": "{label} es una capa de tipo «Degradado», que necesita al menos dos puntos de color.",
+      "labelIsAStepsLayer": "{label} es una capa de tipo «Pasos», que necesita al menos un paso.",
+      "labelIsAGaugeWith": "{label} es una capa de tipo «Indicador» con un solo punto de color; no le pongas ninguno, o pon dos o más.",
       "labelIsATextLayer": "{label} es una capa de texto sin texto ni origen que mostrar.",
       "labelSelectsNoPixelsAt": "{label} no selecciona ningún píxel.",
       "labelSetsKeyToValueWhole": "{label} asigna {value} a «{key}»; el dispositivo lo lee como número entero.",
@@ -4443,9 +4464,9 @@
         "tooMany": "{label}: demasiados orígenes ({length}); el dispositivo admite como máximo {capacity}."
       },
       "sprites": {
-        "notAList": "{label}: los sprites deben ser una lista.",
-        "stray": "{label}: {stray} entre los sprites no es un sprite.",
-        "tooMany": "{label}: demasiados sprites ({length}); el dispositivo admite como máximo {capacity}."
+        "notAList": "{label}: los dibujos (sprites) deben ser una lista.",
+        "stray": "{label}: {stray} entre los dibujos (sprites) no es un dibujo.",
+        "tooMany": "{label}: demasiados dibujos ({length}); el dispositivo admite como máximo {capacity}."
       },
       "steps": {
         "notAList": "{label}: los pasos deben ser una lista.",

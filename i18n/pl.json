@@ -202,7 +202,7 @@
         "board_mismatch": "Ta konfiguracja została przygotowana dla innej płytki niż podłączone urządzenie.",
         "invalid_hardware": "Sekcja sprzętu ma błędną strukturę, deklaruje więcej urządzeń peryferyjnych, niż płytka obsługuje, lub wskazuje urządzenie peryferyjne, dla którego ten firmware nie ma sterownika.",
         "invalid_led_pin": "Wyjście LED wskazuje pin, którego ta płytka nie ma, lub dwa wyjścia są podłączone do tego samego pinu.",
-        "invalid_led_sprite": "Geometria, paleta i piksele sprite’a LED nie są ze sobą zgodne lub efekt rysuje sprite, którego wyjście nie zawiera.",
+        "invalid_led_sprite": "Rozmiar, paleta i piksele obrazka LED nie są ze sobą zgodne lub warstwa rysuje obrazek, którego wyjście nie zawiera.",
         "invalid_transport": "Ta płytka nie obsługuje wybranego transportu telemetrii.",
         "invalid_uart": "Piny UART lub szybkość transmisji są nieprawidłowe dla tej płytki.",
         "invalid_module": "Segment LED lub efekt wykracza poza zakres, wskazuje segment, którego nie ma w jego łańcuchu, lub ma właściwość, której nie przewiduje jego rodzaj.",
@@ -1214,28 +1214,28 @@
         "name": "Nazwa, po której warstwy wskazują ten obrazek. Zmiana nazwy przenosi się na każdą warstwę, która go rysuje. Dwa obrazki na jednym panelu nie mogą mieć tej samej nazwy.",
         "size": "Kolumny i wiersze samego obrazka, które nie muszą odpowiadać panelowi: mniejszy obrazek jest rysowany pośrodku obszaru, na którym maluje warstwa. Im jest większy, tym mniej klatek się mieści, bo każdy obrazek ma własny budżet 1024 cyfr.",
         "palette": "Kolory, z których rysowany jest ten obrazek. Obrazek może mieć najwyżej szesnaście kolorów, po jednym na cyfrę; tutaj można dodać piętnaście, bo ostatnia cyfra oznacza pusty piksel. Wybierz jeden do malowania albo „Wyczyść”, aby zostawić piksel pusty i widzieć warstwy poniżej — to cyfra za końcem palety, a nie kolor. Pozycja 1 to umownie zgaszona lampka, ale to zwyczaj, a nie wymóg: maluje na czarno wszystko, co jest pod nią.",
-        "stripSize": "Liczba lampek, które obejmuje jedna klatka tej animacji. Warstwa odtwarza ją od pierwszej obejmowanej lampki, w swoim kierunku, więc ten sam rysunek służy obu końcom kierownicy. Im dłuższy rząd, tym mniej klatek się mieści, bo każdy obrazek ma własny budżet 1024 cyfr.",
-        "frames": "Klatki animacji, odtwarzane po kolei przez warstwę z włączoną opcją „Odtwarzaj klatki”. Ile klatek się zmieści, zależy od rozmiaru: szesnaście przy 8×8, cztery przy 16×16. Zduplikuj klatkę, aby narysować na jej podstawie następną.",
+        "stripSize": "Liczba lampek, które obejmuje jedna klatka tego obrazka. Warstwa odtwarza go od pierwszej obejmowanej lampki, w swoim kierunku, więc ten sam rysunek służy obu końcom kierownicy. Im dłuższy rząd, tym mniej klatek się mieści, bo każdy obrazek ma własny budżet 1024 cyfr.",
+        "frames": "Klatki obrazka, odtwarzane po kolei przez warstwę z włączoną opcją „Odtwarzaj klatki”. Ile klatek się zmieści, zależy od rozmiaru: szesnaście przy 8×8, cztery przy 16×16. Zduplikuj klatkę, aby narysować na jej podstawie następną.",
         "mirror": "Podczas rysowania odtwarza na podłączonej płytce sam ten obrazek, tak jak działa podgląd warstwy. Wymaga podłączonej płytki, która śledzi wersję roboczą; po wyłączeniu panel wraca do całej konfiguracji.",
         "frameTime": "Jak długo ta klatka jest widoczna, gdy warstwa odtwarza obrazek. 0 — czas z pola „Czas klatki” warstwy."
       },
       "effect": {
         "stack": "Każda warstwa, której warunek włączenia jest spełniony, maluje jednocześnie z innymi. Gdy dwie obejmują tę samą lampkę, przejmuje ją ta, która zapaliła się najpóźniej — dzięki temu flaga pojawia się nad warstwą shift light bez względu na kolejność obu warstw na liście — a warstwy włączone jednocześnie zachowują kolejność z tej listy. To odwrotność reguł stylu widżetu, gdzie wygrywa pierwsze dopasowanie: widżet ustala jeden wygląd, a wyjście składa obraz z wielu warunków spełnionych naraz.",
-        "type": "Co maluje ta warstwa. steps to klasyczny sposób na shift light: progi rozłożone na obejmowane lampki. gauge wypełnia się proporcjonalnie do wartości. gradient rozkłada skalę kolorów na lampkach. animation porusza się według własnego zegara. sprite odtwarza obrazek — siatkę na matrycy albo rząd lampek na taśmie — a text rysuje na matrycy.",
+        "type": "Co maluje ta warstwa. „Jednolity kolor” (solid) świeci jednym kolorem. „Gradient” (gradient) rozkłada skalę kolorów na lampkach. „Kroki” (steps) to klasyczny sposób na shift light: progi rozłożone na lampki. „Wskaźnik” (gauge) wypełnia się proporcjonalnie do wartości. „Wbudowany ruch” (animation) płytka wykonuje sama, lampka po lampce, na przykład tęczę lub kometę. „Obrazek” (sprite) pokazuje obrazek z karty „Obrazki”: jedną klatkę lub kilka po kolei. „Tekst” (text) pisze na matrycy. W nawiasie jest słowo z dokumentu modułów.",
         "panel": "Na których pikselach panelu maluje ta warstwa. Kliknij piksel, aby go wyłączyć lub włączyć, albo przeciągnij po kilku; „Wszystkie” i „Odwróć” zmieniają od razu całą siatkę. Domyślnie wybrane są wszystkie piksele, co nic nie kosztuje w dokumencie. Warstwa działa w najmniejszym prostokącie obejmującym wybrane piksele, więc tekst i obrazek nadal są wyśrodkowane na tym kształcie, a nie na panelu.",
         "sprite": "Który z obrazków urządzenia rysuje ta warstwa. Obrazki rysuje się na karcie „Obrazki”, a profil wnosi własne — flagi mają swoje grafiki; warstwa, której obrazka nie ma na panelu, to błąd kompozycji, a nie pusty panel.",
         "loop": "Przechodzi przez klatki obrazka według własnego zegara warstwy, po jednej klatce co odstęp z pola „Czas klatki” — tak grafika porusza się bez udziału telemetrii. Gdy ta opcja jest wyłączona, warstwa pokazuje stale jedną klatkę wskazaną poniżej.",
         "blend": "Płynnie przenika każdą klatkę w następną w odstępie z pola „Czas klatki”, więc obrazek, który przesuwa się o lampkę na klatkę, sunie zamiast skakać. Wyłącz dla animacji poklatkowej, która ma zmieniać się ostro.",
-        "gate": "Kiedy ta warstwa w ogóle maluje. Opcja „always” maluje w każdej klatce; „conditions” maluje, gdy spełnione są jej reguły, albo przez pewien czas po zmianie wartości; „telemetry_idle” maluje dopiero po dwóch sekundach ciszy, na przykład po zamknięciu SimHub — tego potrzebuje ostrzeżenie o utracie połączenia. Otwarty SimHub nie milczy, więc animacja na czas bez gry potrzebuje „conditions” z polem „Gra uruchomiona”.",
+        "gate": "Kiedy ta warstwa w ogóle maluje. Opcja „always” maluje w każdej klatce; „conditions” maluje, gdy spełnione są jej reguły, albo przez pewien czas po zmianie wartości; „telemetry_idle” maluje dopiero po dwóch sekundach ciszy, na przykład po zamknięciu SimHub — tego potrzebuje ostrzeżenie o utracie połączenia. Otwarty SimHub nie milczy, więc warstwa na czas bez gry potrzebuje „conditions” z polem „Gra uruchomiona”.",
         "hold": "Utrzymuje malowanie warstwy przez tyle czasu po tym, jak jej warunek włączenia przestanie być spełniony, więc nawet chwilowe zdarzenie, np. zadziałanie kontroli trakcji, daje widoczny błysk.",
-        "background": "Wypełnia lampki tej warstwy, zanim zacznie ona rysować, i utrzymuje to wypełnienie podczas migania, więc warstwy poniżej nigdy przez nią nie prześwitują. Czarny je ukrywa; inny kolor staje się podkładem, na którym rysuje warstwa. Gdy tło jest wyłączone, warstwy poniżej prześwitują wszędzie tam, gdzie ta warstwa nic nie rysuje — między mignięciami, między kropkami animacji, na jeszcze niezapalonych krokach.",
+        "background": "Wypełnia lampki tej warstwy, zanim zacznie ona rysować, i utrzymuje to wypełnienie podczas migania, więc warstwy poniżej nigdy przez nią nie prześwitują. Czarny je ukrywa; inny kolor staje się podkładem, na którym rysuje warstwa. Gdy tło jest wyłączone, warstwy poniżej prześwitują wszędzie tam, gdzie ta warstwa nic nie rysuje — między mignięciami, między lampkami wbudowanego ruchu, na jeszcze niezapalonych krokach.",
         "ruleTiming": "„Miganie” to okres, z jakim miga cała warstwa, gdy ta reguła jest spełniona, więc jeden przedział wartości może migać bez drugiej warstwy na wierzchu; zastępuje ono własne miganie warstwy. „Podtrzymanie” utrzymuje regułę przez tyle czasu po tym, jak przestanie pasować, więc chwilowy wyzwalacz nadal daje widoczny błysk koloru.",
         "colors": "Kolory, które przyjmuje ta warstwa, gdy obserwowana wartość pasuje; decyduje pierwsza pasująca reguła — np. bieg, który robi się bursztynowy, a potem czerwony, gdy rosną obroty. One opisują, a nie wybierają: warunek włączenia mówi, czy warstwa w ogóle maluje, a one — jakim kolorem. Na obrazku kolor przemalowuje każdy zapalony piksel, więc jeden rysunek służy wszystkim stanom — piksele, które obrazek maluje na czarno, pozostają czarne.",
         "blink": "Pełny okres migania tego, co rysuje ta warstwa. 0 oznacza światło stałe. Między błyskami prześwitują warstwy poniżej, chyba że zaznaczono opcję „Zakrywa”.",
         "lamps": "Które lampki obejmuje ta warstwa, numerowane od 1 w kolejności okablowania. Oddzielaj odcinki przecinkami; odcinek zapisany malejąco, np. 30-27, biegnie wstecz, a wypełnienie postępuje w kolejności zapisu. Klikaj lampki na mapie, aby je dodać lub usunąć, albo przeciągnij po odcinku.",
         "spread": "„Jako jedna linia” układa części jedna za drugą, więc wypełnienie przechodzi z jednej w następną. „Każda część osobno” maluje cały efekt w każdej części jednocześnie, więc flagi na obu końcach kierownicy migają jak jedna.",
         "hysteresis": "Gdy warunek włączenia jest już spełniony, obserwowana wartość musi cofnąć się o tyle poza próg reguły, zanim warstwa się wyłączy, więc obroty krążące wokół punktu zmiany biegu nie mogą jej włączać i wyłączać w każdej klatce. Przy 0 wyłącza się od razu.",
-        "span": "Ile lampek obejmuje ruch: ogon w „comet”, przerwa między zapalonymi lampkami w „theater”, blok w „bounce”, iskierki jednego cyklu w „sparkle”.",
+        "span": "Ile lampek obejmuje ruch: ogon w „Kometa”, odległość od jednej zapalonej lampki do następnej w „Biegnące światła”, długość bloku w „Blok tam i z powrotem”, iskierki jednego cyklu w „Iskry”.",
         "scaled": "Przekłada powiązaną wartość przez „Minimum” i „Maksimum” na klatki obrazka: pierwsza klatka odpowiada minimum, a ostatnia maksimum, więc obrazek narysowany jako sekwencja podąża za obrotami. Gdy ta opcja jest wyłączona, wartość jest po prostu numerem klatki.",
         "shape": "W którą stronę warstwa wypełnia obejmowane lampki. Kierunek „do przodu” zaczyna od pierwszej lampki, a „wstecz” — od ostatniej. Kierunek „od środka na boki” maluje jednocześnie w obie strony od środka, czego potrzebuje wyśrodkowany pasek obrotów; „od końców do środka” działa odwrotnie i zbiega się do środka.",
         "showTime": "Jak długo warstwa świeci po zmianie. Kolejna zmiana w tym czasie zaczyna odliczanie od nowa.",
@@ -1243,7 +1243,8 @@
         "partialLamp": "Lampka na końcu paska świeci tym mocniej, im dalej sięga w nią wartość, więc pasek rośnie płynnie. Gdy opcja jest wyłączona, każda lampka świeci w pełni albo wcale.",
         "text": "Co pisze warstwa. Gdy powiązano źródło, ten tekst staje się przedrostkiem, a resztę dostarcza źródło.",
         "face": "Kroje z cyframi zawierają tylko cyfry oraz N i R. Kroje z literami zawierają też wielkie litery łacińskie i znaki: małe litery są rysowane jako wielkie, a akcenty są pomijane. Pozostałe znaki pozostają ciemne.",
-        "group": "Warstwy jednej grupy mają wspólny wyłącznik i wspólne reguły. Warstwa maluje tylko wtedy, gdy pozwala na to zarówno jej własny warunek włączenia, jak i jej grupa."
+        "group": "Warstwy jednej grupy mają wspólny wyłącznik i wspólne reguły. Warstwa maluje tylko wtedy, gdy pozwala na to zarówno jej własny warunek włączenia, jak i jej grupa.",
+        "motion": "Ruch, który płytka wykonuje sama, lampka po lampce, na rzędzie o dowolnej długości. Na matrycy biegnie wiersz po wierszu, więc flagę, strzałkę lub znak lepiej pokazać obrazkiem. W dokumencie modułów ruchy to, w kolejności tej listy: rainbow, scan, pulse, wipe, chase, comet, theater, sparkle, strobe, bounce."
       }
     },
     "effectEditor": {
@@ -1379,8 +1380,6 @@
       "pickALayerToEdit": "Wybierz warstwę, aby edytować to, co maluje.",
       "pictures": "Obrazki",
       "artworkThisPanelDrawsDrawn": "Grafiki, które rysuje ten panel, tworzone tutaj i zapisywane w dokumencie modułów.",
-      "animations": "Animacje",
-      "animationsThisStripPlays": "Animacje odtwarzane przez tę taśmę, rysowane tutaj lampka po lampce i klatka po klatce oraz zapisywane w dokumencie modułów. Warstwa sprite odtwarza jedną z nich na lampkach, które obejmuje.",
       "pickAPictureToDraw": "Wybierz obrazek, aby go rysować, albo utwórz nowy.",
       "lEDs": "Diody LED",
       "matrix": "Matryca",
@@ -1396,7 +1395,8 @@
       "eachStripOwnsOneData": "Każda taśma zajmuje jeden pin danych i jeden kanał nadawczy; płytka steruje jednym urządzeniem na każdy udostępniany pin LED.",
       "eachMatrixOwnsOneData": "Każda matryca zajmuje jeden pin danych i jeden kanał nadawczy; płytka steruje jednym urządzeniem na każdy udostępniany pin LED.",
       "nothingIsWiredYetAddStrip": "Nic jeszcze nie podłączono. Dodaj taśmę, aby opisać jej pin i to, co pokazuje.",
-      "nothingIsWiredYetAddMatrix": "Nic jeszcze nie podłączono. Dodaj matrycę, aby opisać jej pin i to, co pokazuje."
+      "nothingIsWiredYetAddMatrix": "Nic jeszcze nie podłączono. Dodaj matrycę, aby opisać jej pin i to, co pokazuje.",
+      "picturesThisStripPlays": "Obrazki, które pokazuje ta taśma: rząd lampek rysowany tutaj lampka po lampce; kilka klatek po kolei daje ruch. Są zapisywane w dokumencie modułów. Warstwa typu „Obrazek” pokazuje jeden z nich na lampkach, które obejmuje."
     },
     "noConfiguration": {
       "peripheralsLiveInTheSame": "Urządzenia peryferyjne są zapisane w tej samej wersji roboczej co dashboard, więc nie trzeba podłączać płytki.",
@@ -2903,6 +2903,27 @@
       "showsIn": "Widoczna w profilach",
       "hiddenIn": "Ukryta w profilu {name}",
       "driveToAdd": "Aby dodać samochód lub grę, której nie ma na liście, wyjedź na tor, gdy działa SimHub."
+    },
+    "layerTypes": {
+      "solid": "Jednolity kolor",
+      "gradient": "Gradient",
+      "steps": "Kroki",
+      "gauge": "Wskaźnik",
+      "animation": "Wbudowany ruch",
+      "sprite": "Obrazek",
+      "text": "Tekst"
+    },
+    "motions": {
+      "rainbow": "Tęcza",
+      "scan": "Skaner",
+      "pulse": "Oddech",
+      "wipe": "Wypełnianie",
+      "chase": "Biegnąca lampka",
+      "comet": "Kometa",
+      "theater": "Biegnące światła",
+      "sparkle": "Iskry",
+      "strobe": "Stroboskop",
+      "bounce": "Blok tam i z powrotem"
     }
   },
   "documents": {
@@ -4195,8 +4216,8 @@
       "labelArrangesArrangedLampsOver": "{label}: suma lampek na odcinkach wynosi {arranged}, ale taśma steruje {lamps} lampkami.",
       "ownerIsWiderThanAPanel": "{owner} ma większą szerokość, niż może mieć panel: obrazek matrycy ma najwyżej {side} px szerokości.",
       "ownerOnAStripIsOneRow": "{owner} jest na taśmie, więc ma wysokość jednego rzędu lampek.",
-      "labelCarriesASpriteWith": "{label} zawiera sprite bez identyfikatora.",
-      "labelCarriesTwoSpritesNamed": "{label} zawiera dwa sprite’y o nazwie „{id}”.",
+      "labelCarriesASpriteWith": "{label} zawiera obrazek bez identyfikatora.",
+      "labelCarriesTwoSpritesNamed": "{label} zawiera dwa obrazki o nazwie „{id}”.",
       "ownerNamesNoPaletteColours": "{owner} nie określa żadnych kolorów palety.",
       "ownerCarriesLengthPixelDigits": "{owner}: liczba cyfr pikseli to {length}, a geometria wymaga {expected}.",
       "ownerCarriesDigitWhichIs": "{owner} zawiera {digit}, co nie jest szesnastkową cyfrą piksela.",
@@ -4209,7 +4230,7 @@
       "labelIsRotatedByRotation": "{label} ma obrót {rotation_deg}°; wielokrotnościami ćwierć obrotu są tylko 0, 90, 180 i 270.",
       "labelDrivesLampsLampsOne": "{label} steruje {lamps} lampkami; jedno urządzenie obsługuje najwyżej {mAXIMUM_LEDS_PER_OUTPUT}.",
       "theConfigurationDrivesTotalLamps": "Konfiguracja steruje {total} lampkami; płytka obsługuje najwyżej {mAXIMUM_LEDS_TOTAL}.",
-      "spriteId": "Sprite „{id}”",
+      "spriteId": "Obrazek „{id}”",
       "layerId": "Warstwa „{id}”",
       "deviceId": "Urządzenie „{id}”",
       "labelNamesPinPinBut": "{label} wskazuje pin {pin}, ale ta płytka nie udostępnia jeszcze wolnych pinów dla diod LED.",
@@ -4219,8 +4240,8 @@
       "frameOfOwner": "Klatka {number} ({owner})"
     },
     "ledValues": {
-      "labelDrawsASpriteNamed": "{label} rysuje sprite o nazwie „{sprite}”, którego to urządzenie nie ma.",
-      "labelNamesFrameSpriteFrame": "{label} wskazuje klatkę {sprite_frame}, ale sprite ma ich {frames}.",
+      "labelDrawsASpriteNamed": "{label} rysuje obrazek o nazwie „{sprite}”, którego to urządzenie nie ma.",
+      "labelNamesFrameSpriteFrame": "{label} wskazuje klatkę {sprite_frame}, ale obrazek ma ich {frames}.",
       "labelNamesPanelPixelsWhich": "{label} wskazuje piksele panelu, które ma tylko matryca.",
       "labelCarriesLengthMaskDigits": "{label}: liczba cyfr maski to {length}, a panel {width} na {height} wymaga {expected}.",
       "labelCarriesDigitInIts": "{label} ma w masce {digit}, co nie jest cyfrą szesnastkową.",
@@ -4232,9 +4253,9 @@
       "labelNeedsAWatchedSource": "{label} potrzebuje obserwowanego źródła dla warunku włączenia i reguł koloru, a w innym przypadku nie może go mieć.",
       "labelSetsKeyToValue": "{label} ustawia „{key}” na {value}; urządzenie zna: {join}.",
       "labelSetsKeyToSomething": "{label} ustawia „{key}” na coś, co nie jest liczbą.",
-      "labelIsAGradientWhich": "{label} to warstwa gradient, która wymaga co najmniej dwóch punktów koloru.",
-      "labelIsAStepsLayer": "{label} to warstwa steps, która wymaga co najmniej jednego kroku.",
-      "labelIsAGaugeWith": "{label} to warstwa gauge z jednym punktem koloru; nie podawaj żadnego albo podaj co najmniej dwa.",
+      "labelIsAGradientWhich": "{label} to warstwa typu „Gradient”, która wymaga co najmniej dwóch punktów koloru.",
+      "labelIsAStepsLayer": "{label} to warstwa typu „Kroki”, która wymaga co najmniej jednego kroku.",
+      "labelIsAGaugeWith": "{label} to warstwa typu „Wskaźnik” z jednym punktem koloru; nie podawaj żadnego albo podaj co najmniej dwa.",
       "labelIsATextLayer": "{label} to warstwa text bez tekstu i bez źródła do wyświetlenia.",
       "labelSelectsNoPixelsAt": "{label} nie wybiera żadnych pikseli.",
       "labelSetsKeyToValueWhole": "{label} ustawia „{key}” na {value}; urządzenie odczytuje to jako liczbę całkowitą.",
@@ -4481,9 +4502,9 @@
         "tooMany": "{label}: za dużo źródeł ({length}); urządzenie mieści najwyżej {capacity}."
       },
       "sprites": {
-        "notAList": "{label}: sprite’y muszą być listą.",
-        "stray": "{label}: {stray} wśród sprite’ów nie jest sprite’em.",
-        "tooMany": "{label}: za dużo sprite’ów ({length}); urządzenie mieści najwyżej {capacity}."
+        "notAList": "{label}: obrazki (sprites) muszą być listą.",
+        "stray": "{label}: {stray} wśród obrazków (sprites) nie jest obrazkiem.",
+        "tooMany": "{label}: za dużo obrazków ({length}); urządzenie mieści najwyżej {capacity}."
       },
       "steps": {
         "notAList": "{label}: kroki muszą być listą.",

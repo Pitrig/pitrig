@@ -41,6 +41,7 @@ introduces it.
 | rev bar (lamps that show the revs) | ревбар | pasek obrotów | RPM 바 | Drehzahlleiste | barra de RPM |
 | item / set (of the LED library) | предмет / набір | element / zestaw | 항목 / 세트 | Element / Set | elemento / conjunto |
 | look (of a flag on lamps) | вигляд | wygląd | 스타일 | Stil | aspecto |
+| built-in motion / gauge (types of a lamp layer) | готовий рух / шкала | wbudowany ruch / wskaźnik | 내장 움직임 / 게이지 | eingebaute Bewegung / Füllanzeige | movimiento integrado / indicador |
 | run (of lamps) / step (of a rev bar) | відрізок / крок | odcinek / krok | 구간 / 단계 | Abschnitt / Stufe | tramo / paso |
 | layer rule: watched (field) / switch-off margin / show time | правило шару: відстежує / запас вимкнення / час показу | reguła warstwy: obserwuje / margines wyłączenia / czas pokazywania | 레이어 규칙: 감시 / 꺼짐 여유 / 표시 시간 | Regel der Ebene: beobachtet / Ausschaltabstand / Anzeigedauer | regla de la capa: vigila / margen de apagado / tiempo de visualización |
 | fade (of a layer) / colour order (of a strip) | плавний перехід / порядок кольорів | płynne przejście / kolejność kolorów | 페이드 / 색상 순서 | Ein- und Ausblenden / Farbreihenfolge | fundido / orden de colores |

@@ -203,7 +203,7 @@
         "board_mismatch": "This configuration was authored for a different board than the connected device.",
         "invalid_hardware": "The hardware section is malformed, declares more peripherals than the board drives, or names a peripheral this firmware has no driver for.",
         "invalid_led_pin": "An LED output names a pin this board does not offer, or two outputs are wired to the same one.",
-        "invalid_led_sprite": "An LED sprite’s geometry, palette and pixels do not agree, or an effect draws a sprite the output does not carry.",
+        "invalid_led_sprite": "An LED picture’s size, palette and pixels do not agree, or a layer draws a picture the output does not carry.",
         "invalid_transport": "This board does not support the selected telemetry transport.",
         "invalid_uart": "The UART pins or baud rate are not valid for this board.",
         "invalid_module": "An LED segment or effect is out of range, names a segment its chain does not have, or carries a property its kind has none of.",
@@ -1204,28 +1204,28 @@
         "name": "What layers name this picture by. Renaming it follows through to every layer that draws it. Two pictures on one panel may not share a name.",
         "size": "Columns and rows of the picture itself, which need not match the panel: a smaller picture is drawn centred on whatever the layer paints on. The bigger it is the fewer frames fit, because each picture has a 1024-digit budget of its own.",
         "palette": "Colours this picture is drawn from. A picture names at most sixteen, one per digit; you can add fifteen here, because the last digit is kept for Clear. Pick one to paint with, or Clear to leave a pixel unpainted so the layers below stay visible — that is a digit past the end of the palette rather than a colour. Entry 1 is the unlit lamp by convention rather than by rule: it paints black over whatever is under it.",
-        "stripSize": "Lamps one frame of this animation spans. A layer plays it from the first lamp it covers, in its own direction, so the same drawing serves both ends of a wheel. The longer the row, the fewer frames fit, because each picture has a 1024-digit budget of its own.",
-        "frames": "Frames of the animation, played in order by a layer with Play frames switched on. How many fit follows the size: sixteen of eight by eight, four of sixteen by sixteen. Duplicate a frame to draw the next one from it.",
+        "stripSize": "Lamps one frame of this picture spans. A layer plays it from the first lamp it covers, in its own direction, so the same drawing serves both ends of a wheel. The longer the row, the fewer frames fit, because each picture has a 1024-digit budget of its own.",
+        "frames": "Frames of the picture, played in order by a layer with Play frames switched on. How many fit follows the size: sixteen of eight by eight, four of sixteen by sixteen. Duplicate a frame to draw the next one from it.",
         "mirror": "Plays this picture on the connected board while you draw, on its own, the way a layer previews. Needs a connected board that is following the draft; the panel goes back to the whole configuration when this is switched off.",
         "frameTime": "How long this frame stays when a layer plays the picture. 0 takes the layer’s own Frame holds time."
       },
       "effect": {
         "stack": "Every layer whose gate holds paints at once. Where two of them cover the same lamp, the one that lit most recently wins it — so a flag comes up over shift lights whichever way round the two are listed — and layers that came up together keep the order they are in here. This is the opposite of a widget’s styling rules, where the first match wins: a widget resolves one appearance, while an output composes a picture out of many things being true at once.",
-        "type": "What this layer paints. steps is the shift-light idiom: thresholds shared out over the lamps it covers. gauge fills in proportion to the value. gradient spreads a colour ramp across the lamps. animation moves on its own timebase. sprite plays a picture, a grid on a matrix or a row of lamps on a strip, and text draws on a matrix.",
+        "type": "What this layer paints. \"Solid colour\" (solid) lights its lamps in one colour. \"Gradient\" (gradient) spreads a colour ramp across them. \"Steps\" (steps) is the shift-light idiom: thresholds shared out over the lamps. \"Gauge\" (gauge) fills in proportion to the value. \"Built-in motion\" (animation) is a motion the board makes itself, lamp by lamp, such as a rainbow or a comet. \"Picture\" (sprite) shows a drawing from the Pictures tab, one frame or several in turn. \"Text\" (text) writes on a matrix. The word in brackets is the one in the modules document.",
         "panel": "Which pixels of the panel this layer paints on. Click one to turn it off or on, or drag across several; All and Invert do the whole grid at once. Every pixel is the default and costs the document nothing. The layer works over the smallest box holding what you picked, so text and a picture still centre on the shape rather than on the panel.",
         "sprite": "Which of the device’s pictures this layer draws. Pictures are drawn on the Pictures tab, and a profile brings its own — the flags carry their artwork with them; a layer whose picture the panel does not carry is a composition error rather than a blank panel.",
         "loop": "Walks the picture’s frames on this layer’s own clock, one every Frame holds interval, which is how artwork moves without telemetry driving it. Left off, the layer holds the one frame named below.",
         "blend": "Fades each frame into the next across the Frame holds interval, so a picture that moves a lamp per frame glides instead of jumping. Turn it off for frame-by-frame art that should change sharply.",
-        "gate": "When this layer paints at all. \"always\" paints on every frame; \"conditions\" paints while its rules hold, or for a time after a value changes; \"telemetry_idle\" paints only after two seconds of silence, as after SimHub closes, which is what a lost-link warning wants. SimHub is not silent while it is open, so an animation for when no game runs wants \"conditions\" on \"Game running\" instead.",
+        "gate": "When this layer paints at all. \"always\" paints on every frame; \"conditions\" paints while its rules hold, or for a time after a value changes; \"telemetry_idle\" paints only after two seconds of silence, as after SimHub closes, which is what a lost-link warning wants. SimHub is not silent while it is open, so a layer for when no game runs wants \"conditions\" on \"Game running\" instead.",
         "hold": "Keeps the layer painting for this long after its gate stops holding, so a momentary event such as traction control still produces a visible flash.",
-        "background": "Fills this layer’s lamps before it draws and keeps them filled while it blinks, so the layers below never show through it. Black hides them; another colour becomes the ground the layer draws on. Off lets the layers below show wherever this layer draws nothing — between blinks, between the dots of an animation, on the steps not yet lit.",
+        "background": "Fills this layer’s lamps before it draws and keeps them filled while it blinks, so the layers below never show through it. Black hides them; another colour becomes the ground the layer draws on. Off lets the layers below show wherever this layer draws nothing — between blinks, between the lamps of a built-in motion, on the steps not yet lit.",
         "ruleTiming": "Blink is the period the whole layer flashes at while this rule holds, so one band of a value can flash without a second layer over it; it takes over from the layer’s own blink. Hold keeps the rule applied for that long after it stops matching, so a momentary trigger still leaves a visible flash of colour.",
         "colors": "Colours this layer takes while the watched value matches, the first matching rule winning — a gear that turns amber and then red as the revs climb. They describe rather than select: the gate says whether the layer paints at all, these say what colour it paints in. On a picture the colour repaints every lit pixel, so one drawing serves every state — the pixels it paints black stay black.",
         "blink": "Full blink period of what this layer draws. 0 paints steady. Between flashes the layers below show through, unless Covers is ticked.",
         "lamps": "Which lamps this layer covers, numbered from 1 as they are wired. Separate runs with commas; a run written high to low, such as 30-27, runs backwards, and the order you write them in is the order a fill takes. Click lamps on the map to add or remove them, or drag across a run.",
         "spread": "As one line lays the parts end to end, so a fill runs from one into the next. Each part on its own paints the whole effect in every part at once, so the flags at both ends of a wheel flash as one.",
         "hysteresis": "Once the gate holds, the watched value has to fall this far back past a rule's threshold before the layer lets go, so revs hovering on a shift point cannot switch it on and off every frame. 0 lets go at once.",
-        "span": "How many lamps the motion spans: the tail of \"comet\", the gap between the lit lamps of \"theater\", the block of \"bounce\", the sparkles of one pass of \"sparkle\".",
+        "span": "How many lamps the motion spans: the tail of \"Comet\", the distance from one lit lamp to the next in \"Theater chase\", the length of the block in \"Bouncing block\", the sparkles of one pass of \"Sparkle\".",
         "scaled": "Maps the bound value through Minimum and Maximum onto the picture's frames, the first frame at the minimum and the last at the maximum, so a picture drawn as a sequence follows the revs. Off, the value is the frame number itself.",
         "shape": "Which way the layer fills the lamps it covers. \"along the run\" starts at the first lamp; \"backwards\" starts at the last. \"out from the middle\" paints both ways at once from the centre, which is what a centred rev bar wants; \"in from the ends\" does the opposite, closing on the centre.",
         "showTime": "How long the layer stays on after the change. Another change in that time starts it again.",
@@ -1233,7 +1233,8 @@
         "partialLamp": "The lamp at the tip of the bar glows as far as the value reaches into it, so the bar grows smoothly. Off, every lamp is either lit or dark.",
         "text": "What the layer writes. With a source bound this becomes the prefix and the source supplies the rest.",
         "face": "The digit faces carry only the digits, N and R. The letter faces also carry the Latin capitals and signs: small letters are drawn as capitals, and accents are left out. Any other character stays dark.",
-        "group": "The layers of a group share one switch and one set of rules. A layer paints only while its own gate and its group both allow it."
+        "group": "The layers of a group share one switch and one set of rules. A layer paints only while its own gate and its group both allow it.",
+        "motion": "A motion the board makes itself, lamp by lamp, on a row of any length. On a matrix it runs row after row, so a flag, an arrow or a sign is better as a picture. In the modules document the motions are, in the order of this list: rainbow, scan, pulse, wipe, chase, comet, theater, sparkle, strobe, bounce."
       }
     },
     "effectEditor": {
@@ -1368,8 +1369,6 @@
       "pickALayerToEdit": "Pick a layer to edit what it paints.",
       "pictures": "Pictures",
       "artworkThisPanelDrawsDrawn": "Artwork this panel draws, drawn here and carried inside the modules document.",
-      "animations": "Animations",
-      "animationsThisStripPlays": "Animations this strip plays, drawn here lamp by lamp and frame by frame and carried inside the modules document. A sprite layer plays one on the lamps it covers.",
       "pickAPictureToDraw": "Pick a picture to draw it, or make a new one.",
       "lEDs": "LEDs",
       "matrix": "Matrix",
@@ -1385,7 +1384,8 @@
       "eachStripOwnsOneData": "Each strip owns one data pin and one transmit channel; a board drives one device per LED pin it publishes.",
       "eachMatrixOwnsOneData": "Each matrix owns one data pin and one transmit channel; a board drives one device per LED pin it publishes.",
       "nothingIsWiredYetAddStrip": "Nothing is wired yet. Add a strip to describe its pin and what it shows.",
-      "nothingIsWiredYetAddMatrix": "Nothing is wired yet. Add a matrix to describe its pin and what it shows."
+      "nothingIsWiredYetAddMatrix": "Nothing is wired yet. Add a matrix to describe its pin and what it shows.",
+      "picturesThisStripPlays": "Pictures this strip shows: a row of lamps drawn here lamp by lamp; several frames in turn make it move. They are carried inside the modules document. A layer of the type \"Picture\" shows one on the lamps it covers."
     },
     "noConfiguration": {
       "peripheralsLiveInTheSame": "Peripherals live in the same draft the dashboard uses, so this needs no board plugged in.",
@@ -2876,6 +2876,27 @@
       "showsIn": "Shown in profiles",
       "hiddenIn": "Hidden in the profile {name}",
       "driveToAdd": "To add a car, or a game that is not in the list, start driving with SimHub running."
+    },
+    "layerTypes": {
+      "solid": "Solid colour",
+      "gradient": "Gradient",
+      "steps": "Steps",
+      "gauge": "Gauge",
+      "animation": "Built-in motion",
+      "sprite": "Picture",
+      "text": "Text"
+    },
+    "motions": {
+      "rainbow": "Rainbow",
+      "scan": "Scanner",
+      "pulse": "Breathing",
+      "wipe": "Wipe",
+      "chase": "Single lamp chase",
+      "comet": "Comet",
+      "theater": "Theater chase",
+      "sparkle": "Sparkle",
+      "strobe": "Strobe",
+      "bounce": "Bouncing block"
     }
   },
   "documents": {
@@ -4138,8 +4159,8 @@
       "labelArrangesArrangedLampsOver": "{label} arranges {arranged} lamps over its runs, but the strip drives {lamps}.",
       "ownerIsWiderThanAPanel": "{owner} is wider than a panel can be: a matrix picture is at most {side} across.",
       "ownerOnAStripIsOneRow": "{owner} is on a strip, so it is one row of lamps tall.",
-      "labelCarriesASpriteWith": "{label} carries a sprite with no id.",
-      "labelCarriesTwoSpritesNamed": "{label} carries two sprites named \"{id}\".",
+      "labelCarriesASpriteWith": "{label} carries a picture with no id.",
+      "labelCarriesTwoSpritesNamed": "{label} carries two pictures named \"{id}\".",
       "ownerNamesNoPaletteColours": "{owner} names no palette colours.",
       "ownerCarriesLengthPixelDigits": "{owner} carries {length} pixel digits; its geometry needs {expected}.",
       "ownerCarriesDigitWhichIs": "{owner} carries {digit}, which is not a hexadecimal pixel digit.",
@@ -4152,7 +4173,7 @@
       "labelIsRotatedByRotation": "{label} is rotated by {rotation_deg}°; only 0, 90, 180 and 270 are quarter turns.",
       "labelDrivesLampsLampsOne": "{label} drives {lamps} lamps; one device carries at most {mAXIMUM_LEDS_PER_OUTPUT}.",
       "theConfigurationDrivesTotalLamps": "The configuration drives {total} lamps; a board carries at most {mAXIMUM_LEDS_TOTAL}.",
-      "spriteId": "Sprite \"{id}\"",
+      "spriteId": "Picture \"{id}\"",
       "layerId": "Layer \"{id}\"",
       "deviceId": "Device \"{id}\"",
       "labelNamesPinPinBut": "{label} names pin {pin}, but this board publishes no free pins for LEDs yet.",
@@ -4162,8 +4183,8 @@
       "frameOfOwner": "Frame {number} of {owner}"
     },
     "ledValues": {
-      "labelDrawsASpriteNamed": "{label} draws a sprite named \"{sprite}\", which this device does not carry.",
-      "labelNamesFrameSpriteFrame": "{label} names frame {sprite_frame}, but the sprite holds {frames}.",
+      "labelDrawsASpriteNamed": "{label} draws a picture named \"{sprite}\", which this device does not carry.",
+      "labelNamesFrameSpriteFrame": "{label} names frame {sprite_frame}, but the picture holds {frames}.",
       "labelNamesPanelPixelsWhich": "{label} names panel pixels, which only a matrix has.",
       "labelCarriesLengthMaskDigits": "{label} carries {length} mask digits; a {width} by {height} panel needs {expected}.",
       "labelCarriesDigitInIts": "{label} carries {digit} in its mask, which is not a hexadecimal digit.",
@@ -4425,9 +4446,9 @@
         "stray": "{label}: {stray} among the sources is not a source."
       },
       "sprites": {
-        "notAList": "{label}: the sprites must be a list.",
-        "tooMany": "{label}: too many sprites ({length}); the device holds at most {capacity}.",
-        "stray": "{label}: {stray} among the sprites is not a sprite."
+        "notAList": "{label}: the pictures (sprites) must be a list.",
+        "tooMany": "{label}: too many pictures ({length}); the device holds at most {capacity}.",
+        "stray": "{label}: {stray} among the pictures (sprites) is not a picture."
       },
       "steps": {
         "notAList": "{label}: the steps must be a list.",

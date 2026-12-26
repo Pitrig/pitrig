@@ -200,7 +200,7 @@
         "board_mismatch": "Diese Konfiguration wurde für ein anderes Board erstellt als das verbundene Gerät.",
         "invalid_hardware": "Der Hardware-Abschnitt ist fehlerhaft, deklariert mehr Peripheriegeräte, als das Board ansteuert, oder nennt ein Peripheriegerät, für das diese Firmware keinen Treiber hat.",
         "invalid_led_pin": "Ein LED-Ausgang nennt einen Pin, den dieses Board nicht bietet, oder zwei Ausgänge sind an denselben Pin angeschlossen.",
-        "invalid_led_sprite": "Geometrie, Palette und Pixel eines LED-Sprites passen nicht zusammen, oder ein Effekt zeichnet ein Sprite, das der Ausgang nicht enthält.",
+        "invalid_led_sprite": "Größe, Palette und Pixel eines LED-Motivs passen nicht zusammen, oder eine Ebene zeichnet ein Motiv, das der Ausgang nicht enthält.",
         "invalid_transport": "Dieses Board unterstützt den gewählten Telemetrie-Transport nicht.",
         "invalid_uart": "Die UART-Pins oder die Baudrate sind für dieses Board ungültig.",
         "invalid_module": "Ein LED-Segment oder Effekt liegt außerhalb des zulässigen Bereichs, nennt ein Segment, das seine Kette nicht hat, oder enthält eine Eigenschaft, die seine Art nicht kennt.",
@@ -1194,28 +1194,28 @@
         "name": "Der Name, unter dem Ebenen dieses Motiv ansprechen. Eine Umbenennung wird in jede Ebene übernommen, die es zeichnet. Zwei Motive auf einem Panel dürfen nicht denselben Namen haben.",
         "size": "Spalten und Zeilen des Motivs selbst, die nicht zum Panel passen müssen: Ein kleineres Motiv erscheint mittig in dem Bereich, in dem die Ebene zeichnet. Je größer es ist, desto weniger Frames passen hinein, denn jedes Motiv hat ein eigenes Budget von 1024 Ziffern.",
         "palette": "Farben, aus denen dieses Motiv gezeichnet wird. Ein Motiv legt höchstens sechzehn Farben fest, eine pro Ziffer; hier lassen sich fünfzehn hinzufügen, weil die letzte Ziffer für „Transparent“ frei bleibt. Wählen Sie eine zum Malen oder „Transparent“, um ein Pixel unbemalt zu lassen, damit die Ebenen darunter sichtbar bleiben – das ist keine Farbe, sondern eine Ziffer hinter dem Ende der Palette. Eintrag 1 steht per Konvention, nicht per Regel, für die dunkle Leuchte: Er malt Schwarz über alles, was darunter liegt.",
-        "stripSize": "Wie viele Leuchten ein Frame dieser Animation umfasst. Eine Ebene spielt sie ab ihrer ersten abgedeckten Leuchte in ihrer eigenen Richtung ab, sodass dieselbe Zeichnung für beide Enden eines Lenkrads taugt. Je länger die Reihe, desto weniger Frames passen hinein, denn jedes Motiv hat ein eigenes Budget von 1024 Ziffern.",
-        "frames": "Frames der Animation, die eine Ebene mit eingeschaltetem „Frames abspielen“ der Reihe nach abspielt. Wie viele passen, hängt von der Größe ab: sechzehn bei 8 × 8, vier bei 16 × 16. Duplizieren Sie einen Frame, um daraus den nächsten zu zeichnen.",
+        "stripSize": "Wie viele Leuchten ein Frame dieses Motivs umfasst. Eine Ebene spielt es ab ihrer ersten abgedeckten Leuchte in ihrer eigenen Richtung ab, sodass dieselbe Zeichnung für beide Enden eines Lenkrads taugt. Je länger die Reihe, desto weniger Frames passen hinein, denn jedes Motiv hat ein eigenes Budget von 1024 Ziffern.",
+        "frames": "Frames des Motivs, die eine Ebene mit eingeschaltetem „Frames abspielen“ der Reihe nach abspielt. Wie viele passen, hängt von der Größe ab: sechzehn bei 8 × 8, vier bei 16 × 16. Duplizieren Sie einen Frame, um daraus den nächsten zu zeichnen.",
         "mirror": "Spielt dieses Motiv beim Zeichnen allein auf dem verbundenen Board ab, so wie die Vorschau einer Ebene. Erfordert ein verbundenes Board, das dem Entwurf folgt; wird dies ausgeschaltet, zeigt das Panel wieder die gesamte Konfiguration.",
         "frameTime": "Wie lange dieser Frame stehen bleibt, wenn eine Ebene das Motiv abspielt. Bei 0 gilt die „Frame-Dauer“ der Ebene."
       },
       "effect": {
         "stack": "Alle Ebenen, deren Einschaltbedingung erfüllt ist, zeichnen gleichzeitig. Decken zwei dieselbe Leuchte ab, gewinnt die zuletzt aufgeleuchtete – so erscheint eine Flagge über den Shift-Lights, egal in welcher Reihenfolge die beiden aufgeführt sind –, und gleichzeitig aufgeleuchtete Ebenen behalten die Reihenfolge, die sie hier haben. Bei den Stilregeln eines Widgets ist es umgekehrt, dort gewinnt der erste Treffer: Ein Widget ermittelt ein einziges Aussehen, ein Ausgang setzt dagegen ein Gesamtbild aus vielen gleichzeitig zutreffenden Zuständen zusammen.",
-        "type": "Was diese Ebene zeichnet. „steps“ ist das typische Shift-Light-Muster: Schwellenwerte, verteilt auf die abgedeckten Leuchten. „gauge“ füllt proportional zum Wert. „gradient“ verteilt eine Farbskala über die Leuchten. „animation“ läuft in einem eigenen Zeittakt. „sprite“ spielt ein Motiv ab, ein Raster auf einer Matrix oder eine Reihe von Leuchten auf einem LED-Streifen, und „text“ zeichnet auf einer Matrix.",
+        "type": "Was diese Ebene zeichnet. „Einfarbig“ (solid) leuchtet in einer Farbe. „Verlauf“ (gradient) verteilt eine Farbskala über die Leuchten. „Stufen“ (steps) ist das typische Shift-Light-Muster: Schwellenwerte, verteilt auf die Leuchten. „Füllanzeige“ (gauge) füllt proportional zum Wert. „Eingebaute Bewegung“ (animation) macht das Board selbst, Leuchte für Leuchte, etwa einen Regenbogen oder einen Kometen. „Motiv“ (sprite) zeigt ein Motiv aus dem Tab „Motive“: einen Frame oder mehrere nacheinander. „Text“ (text) schreibt auf einer Matrix. In Klammern steht das Wort aus dem Moduldokument.",
         "panel": "Auf welchen Pixeln des Panels diese Ebene zeichnet. Klicken Sie auf ein Pixel, um es aus- oder einzuschalten, oder ziehen Sie über mehrere; „Alle“ und „Umkehren“ wirken auf das ganze Raster auf einmal. Standardmäßig sind alle Pixel gewählt, und das kostet im Dokument nichts. Die Ebene arbeitet im kleinsten Rahmen um Ihre Auswahl, sodass Text und Motive weiterhin mittig auf der gewählten Form sitzen statt auf dem Panel.",
         "sprite": "Welches Motiv des Geräts diese Ebene zeichnet. Motive entstehen auf dem Tab „Motive“, und ein Profil bringt seine eigenen mit – die Flaggen haben ihre Grafiken dabei; eine Ebene, deren Motiv das Panel nicht enthält, führt zu einem Fehler beim Zusammensetzen statt zu einem leeren Panel.",
         "loop": "Durchläuft die Frames des Motivs im eigenen Takt dieser Ebene, jeweils einen für die unter „Frame-Dauer“ eingestellte Zeit – so bewegt sich eine Grafik, ohne dass Telemetrie sie antreibt. Ausgeschaltet hält die Ebene den einen unten angegebenen Frame.",
         "blend": "Blendet jeden Frame während der „Frame-Dauer“ in den nächsten über, sodass ein Motiv, das pro Frame um eine Leuchte wandert, gleitet statt zu springen. Für Bild-für-Bild-Animationen, die hart wechseln sollen, ausschalten.",
-        "gate": "Wann diese Ebene überhaupt zeichnet. „always“ zeichnet in jedem Frame; „conditions“ zeichnet, solange ihre Regeln zutreffen, oder eine Zeit lang nach einer Wertänderung; „telemetry_idle“ zeichnet erst nach zwei Sekunden ohne Daten, etwa nach dem Schließen von SimHub – genau das braucht eine Warnung bei Verbindungsverlust. Solange SimHub offen ist, sendet es weiter; eine Animation für die Zeit ohne Spiel braucht daher „conditions“ mit dem Feld „Spiel läuft“.",
+        "gate": "Wann diese Ebene überhaupt zeichnet. „always“ zeichnet in jedem Frame; „conditions“ zeichnet, solange ihre Regeln zutreffen, oder eine Zeit lang nach einer Wertänderung; „telemetry_idle“ zeichnet erst nach zwei Sekunden ohne Daten, etwa nach dem Schließen von SimHub – genau das braucht eine Warnung bei Verbindungsverlust. Solange SimHub offen ist, sendet es weiter; eine Ebene für die Zeit ohne Spiel braucht daher „conditions“ mit dem Feld „Spiel läuft“.",
         "hold": "Lässt die Ebene noch so lange weiterzeichnen, nachdem ihre Einschaltbedingung nicht mehr erfüllt ist, sodass auch ein kurzes Ereignis wie ein Eingriff der Traktionskontrolle sichtbar aufblitzt.",
-        "background": "Füllt die Leuchten dieser Ebene, bevor sie zeichnet, und hält sie gefüllt, während sie blinkt, sodass die Ebenen darunter nie durchscheinen. Schwarz verdeckt sie; eine andere Farbe wird zum Untergrund, auf dem die Ebene zeichnet. Bei „Aus“ scheinen die Ebenen darunter überall dort durch, wo diese Ebene nichts zeichnet – in den Blinkpausen, zwischen den Punkten einer Animation, auf den noch nicht leuchtenden Stufen.",
+        "background": "Füllt die Leuchten dieser Ebene, bevor sie zeichnet, und hält sie gefüllt, während sie blinkt, sodass die Ebenen darunter nie durchscheinen. Schwarz verdeckt sie; eine andere Farbe wird zum Untergrund, auf dem die Ebene zeichnet. Bei „Aus“ scheinen die Ebenen darunter überall dort durch, wo diese Ebene nichts zeichnet – in den Blinkpausen, zwischen den Leuchten einer eingebauten Bewegung, auf den noch nicht leuchtenden Stufen.",
         "ruleTiming": "„Blinken“ ist die Periode, mit der die ganze Ebene blinkt, solange diese Regel zutrifft – so kann ein Wertebereich blinken, ohne dass eine zweite Ebene darüberliegt; das ersetzt das eigene Blinken der Ebene. „Halten“ hält die Regel so lange aktiv, nachdem sie nicht mehr zutrifft, sodass auch ein kurzer Auslöser einen sichtbaren Farbblitz hinterlässt.",
         "colors": "Farben, die diese Ebene annimmt, solange der beobachtete Wert passt; die erste passende Regel gewinnt – etwa ein Gang, der mit steigender Drehzahl erst bernsteinfarben und dann rot wird. Sie beschreiben, statt auszuwählen: Die Einschaltbedingung bestimmt, ob die Ebene überhaupt zeichnet, diese Regeln bestimmen die Farbe. Bei einem Motiv färbt die Farbe jedes leuchtende Pixel um, sodass eine Zeichnung für jeden Zustand reicht – schwarz gezeichnete Pixel bleiben schwarz.",
         "blink": "Volle Blinkperiode dessen, was diese Ebene zeichnet. Bei 0 leuchtet sie dauerhaft. In den Blinkpausen scheinen die Ebenen darunter durch, sofern „Deckend“ nicht angehakt ist.",
         "lamps": "Welche Leuchten diese Ebene abdeckt, ab 1 nach der Verdrahtung nummeriert. Trennen Sie Abschnitte mit Kommas; ein absteigend geschriebener Abschnitt wie 30-27 läuft rückwärts, und eine Füllung folgt der Reihenfolge, in der Sie die Abschnitte schreiben. Klicken Sie in der Vorschau auf Leuchten, um sie hinzuzufügen oder zu entfernen, oder ziehen Sie über einen Abschnitt.",
         "spread": "„Als eine Linie“ reiht die Abschnitte aneinander, sodass eine Füllung von einem in den nächsten läuft. „Jeder Abschnitt für sich“ zeichnet den ganzen Effekt gleichzeitig auf jedem Abschnitt, sodass die Flaggen an beiden Enden eines Lenkrads gemeinsam blinken.",
         "hysteresis": "Ist die Einschaltbedingung erfüllt, muss der beobachtete Wert um so viel hinter den Schwellenwert einer Regel zurückfallen, bevor die Ebene wieder ausgeht, sodass eine Drehzahl, die um einen Schaltpunkt pendelt, sie nicht in jedem Frame ein- und ausschalten kann. Bei 0 geht sie sofort aus.",
-        "span": "Wie viele Leuchten die Bewegung umfasst: der Schweif bei „comet“, die Lücke zwischen den eingeschalteten Leuchten bei „theater“, der Block bei „bounce“, die Funken eines Durchgangs bei „sparkle“.",
+        "span": "Wie viele Leuchten die Bewegung umfasst: der Schweif bei „Komet“, der Abstand von einer eingeschalteten Leuchte zur nächsten bei „Lauflichter“, die Länge des Blocks bei „Block hin und her“, die Funken eines Durchgangs bei „Funkeln“.",
         "scaled": "Bildet den verknüpften Wert über Minimum und Maximum auf die Frames des Motivs ab – der erste Frame beim Minimum, der letzte beim Maximum –, sodass ein als Abfolge gezeichnetes Motiv der Drehzahl folgt. Ausgeschaltet ist der Wert selbst die Frame-Nummer.",
         "shape": "In welcher Richtung die Ebene ihre Leuchten füllt. Bei „vorwärts“ beginnt die Füllung bei der ersten Leuchte, bei „rückwärts“ bei der letzten. Bei „von der Mitte nach außen“ füllt die Ebene von der Mitte aus gleichzeitig in beide Richtungen – genau das braucht ein zentrierter Drehzahlbalken; bei „von den Enden nach innen“ ist es umgekehrt, und die Füllung schließt sich zur Mitte hin.",
         "showTime": "Wie lange die Ebene nach der Änderung an bleibt. Eine weitere Änderung in dieser Zeit startet die Dauer neu.",
@@ -1223,7 +1223,8 @@
         "partialLamp": "Die Leuchte an der Spitze der Leiste leuchtet so stark, wie der Wert in sie hineinreicht, sodass die Leiste gleichmäßig wächst. Ausgeschaltet ist jede Leuchte entweder an oder aus.",
         "text": "Was die Ebene schreibt. Ist eine Quelle verknüpft, wird dies zum Präfix, und die Quelle liefert den Rest.",
         "face": "Die Ziffernschnitte enthalten nur die Ziffern, N und R. Die Buchstabenschnitte enthalten auch lateinische Großbuchstaben und Satzzeichen: Kleinbuchstaben werden groß gezeichnet, Akzente entfallen. Andere Zeichen bleiben dunkel.",
-        "group": "Die Ebenen einer Gruppe teilen sich einen Schalter und einen Satz Regeln. Eine Ebene zeichnet nur, solange ihre eigene Einschaltbedingung und ihre Gruppe es erlauben."
+        "group": "Die Ebenen einer Gruppe teilen sich einen Schalter und einen Satz Regeln. Eine Ebene zeichnet nur, solange ihre eigene Einschaltbedingung und ihre Gruppe es erlauben.",
+        "motion": "Eine Bewegung, die das Board selbst macht, Leuchte für Leuchte, auf einer Reihe beliebiger Länge. Auf einer Matrix läuft sie Zeile für Zeile, daher ist eine Flagge, ein Pfeil oder ein Zeichen als Motiv besser. Im Moduldokument heißen die Bewegungen in der Reihenfolge dieser Liste: rainbow, scan, pulse, wipe, chase, comet, theater, sparkle, strobe, bounce."
       }
     },
     "effectEditor": {
@@ -1355,8 +1356,6 @@
       "pickALayerToEdit": "Wählen Sie eine Ebene, um zu bearbeiten, was sie zeichnet.",
       "pictures": "Motive",
       "artworkThisPanelDrawsDrawn": "Grafiken, die dieses Panel zeichnet – hier gezeichnet und im Moduldokument mitgeführt.",
-      "animations": "Animationen",
-      "animationsThisStripPlays": "Animationen, die dieser LED-Streifen abspielt – hier Leuchte für Leuchte und Frame für Frame gezeichnet und im Moduldokument mitgeführt. Eine Ebene vom Typ „sprite“ spielt eine davon auf den Leuchten ab, die sie abdeckt.",
       "pickAPictureToDraw": "Wählen Sie ein Motiv zum Zeichnen oder erstellen Sie ein neues.",
       "lEDs": "LEDs",
       "matrix": "Matrix",
@@ -1372,7 +1371,8 @@
       "eachStripOwnsOneData": "Jeder LED-Streifen belegt einen Daten-Pin und einen Sendekanal; ein Board steuert ein Gerät pro LED-Pin, den es bereitstellt.",
       "eachMatrixOwnsOneData": "Jede Matrix belegt einen Daten-Pin und einen Sendekanal; ein Board steuert ein Gerät pro LED-Pin, den es bereitstellt.",
       "nothingIsWiredYetAddStrip": "Noch ist nichts verdrahtet. Fügen Sie einen LED-Streifen hinzu, um seinen Pin und seine Anzeige zu beschreiben.",
-      "nothingIsWiredYetAddMatrix": "Noch ist nichts verdrahtet. Fügen Sie eine Matrix hinzu, um ihren Pin und ihre Anzeige zu beschreiben."
+      "nothingIsWiredYetAddMatrix": "Noch ist nichts verdrahtet. Fügen Sie eine Matrix hinzu, um ihren Pin und ihre Anzeige zu beschreiben.",
+      "picturesThisStripPlays": "Motive, die dieser LED-Streifen zeigt: eine Reihe von Leuchten, hier Leuchte für Leuchte gezeichnet; mehrere Frames nacheinander ergeben Bewegung. Sie werden im Moduldokument mitgeführt. Eine Ebene vom Typ „Motiv“ zeigt eines davon auf den Leuchten, die sie abdeckt."
     },
     "noConfiguration": {
       "peripheralsLiveInTheSame": "Peripheriegeräte liegen im selben Entwurf wie das Dashboard, daher muss dafür kein Board angeschlossen sein.",
@@ -2863,6 +2863,27 @@
       "showsIn": "Zu sehen in Profilen",
       "hiddenIn": "Ausgeblendet im Profil {name}",
       "driveToAdd": "Um ein Auto oder ein Spiel hinzuzufügen, das nicht in der Liste steht, fahren Sie los, während SimHub läuft."
+    },
+    "layerTypes": {
+      "solid": "Einfarbig",
+      "gradient": "Verlauf",
+      "steps": "Stufen",
+      "gauge": "Füllanzeige",
+      "animation": "Eingebaute Bewegung",
+      "sprite": "Motiv",
+      "text": "Text"
+    },
+    "motions": {
+      "rainbow": "Regenbogen",
+      "scan": "Scanner",
+      "pulse": "Atmen",
+      "wipe": "Auffüllen",
+      "chase": "Einzelnes Lauflicht",
+      "comet": "Komet",
+      "theater": "Lauflichter",
+      "sparkle": "Funkeln",
+      "strobe": "Stroboskop",
+      "bounce": "Block hin und her"
     }
   },
   "documents": {
@@ -4119,8 +4140,8 @@
       "labelArrangesArrangedLampsOver": "Leuchten in den Abschnitten von {label}: {arranged}; der LED-Streifen steuert aber {lamps} an.",
       "ownerIsWiderThanAPanel": "{owner} ist breiter, als ein Panel sein kann: Ein Motiv für eine Matrix ist höchstens {side} breit.",
       "ownerOnAStripIsOneRow": "{owner} liegt auf einem LED-Streifen und ist daher nur eine Leuchte hoch.",
-      "labelCarriesASpriteWith": "{label} enthält ein Sprite ohne ID.",
-      "labelCarriesTwoSpritesNamed": "{label} enthält zwei Sprites namens „{id}“.",
+      "labelCarriesASpriteWith": "{label} enthält ein Motiv ohne ID.",
+      "labelCarriesTwoSpritesNamed": "{label} enthält zwei Motive namens „{id}“.",
       "ownerNamesNoPaletteColours": "{owner} nennt keine Palettenfarben.",
       "ownerCarriesLengthPixelDigits": "Pixelziffern in {owner}: {length}; die Geometrie verlangt {expected}.",
       "ownerCarriesDigitWhichIs": "{owner} enthält {digit}; das ist keine hexadezimale Pixelziffer.",
@@ -4133,7 +4154,7 @@
       "labelIsRotatedByRotation": "{label} ist um {rotation_deg}° gedreht; nur 0, 90, 180 und 270 sind Vierteldrehungen.",
       "labelDrivesLampsLampsOne": "{label} steuert zu viele Leuchten an: {lamps}; ein Gerät steuert höchstens {mAXIMUM_LEDS_PER_OUTPUT} an.",
       "theConfigurationDrivesTotalLamps": "Die Konfiguration steuert zu viele Leuchten an: {total}; ein Board steuert höchstens {mAXIMUM_LEDS_TOTAL} an.",
-      "spriteId": "Sprite „{id}“",
+      "spriteId": "Motiv „{id}“",
       "layerId": "Ebene „{id}“",
       "deviceId": "Gerät „{id}“",
       "labelNamesPinPinBut": "{label} nennt Pin {pin}, aber dieses Board stellt noch keine freien Pins für LEDs bereit.",
@@ -4143,8 +4164,8 @@
       "frameOfOwner": "Frame {number} von {owner}"
     },
     "ledValues": {
-      "labelDrawsASpriteNamed": "{label} zeichnet ein Sprite namens „{sprite}“, das dieses Gerät nicht enthält.",
-      "labelNamesFrameSpriteFrame": "{label} nennt Frame {sprite_frame}, das Sprite enthält aber nur {frames}.",
+      "labelDrawsASpriteNamed": "{label} zeichnet ein Motiv namens „{sprite}“, das dieses Gerät nicht enthält.",
+      "labelNamesFrameSpriteFrame": "{label} nennt Frame {sprite_frame}, das Motiv enthält aber nur {frames}.",
       "labelNamesPanelPixelsWhich": "{label} nennt Panel-Pixel, die nur eine Matrix hat.",
       "labelCarriesLengthMaskDigits": "Maskenziffern in {label}: {length}; ein Panel mit {width} × {height} braucht {expected}.",
       "labelCarriesDigitInIts": "Die Maske von {label} enthält {digit}; das ist keine Hexadezimalziffer.",
@@ -4156,9 +4177,9 @@
       "labelNeedsAWatchedSource": "{label} braucht eine beobachtete Quelle, wenn Einschaltbedingung oder Farbregeln sie nutzen, und darf sonst keine haben.",
       "labelSetsKeyToValue": "{label} setzt „{key}“ auf {value}; das Gerät kennt {join}.",
       "labelSetsKeyToSomething": "{label} setzt „{key}“ auf einen Wert, der keine Zahl ist.",
-      "labelIsAGradientWhich": "{label} ist eine Ebene vom Typ „gradient“ und braucht mindestens zwei Farbpunkte.",
-      "labelIsAStepsLayer": "{label} ist eine Ebene vom Typ „steps“ und braucht mindestens eine Stufe.",
-      "labelIsAGaugeWith": "{label} ist eine Ebene vom Typ „gauge“ mit nur einem Farbpunkt; geben Sie keinen oder mindestens zwei an.",
+      "labelIsAGradientWhich": "{label} ist eine Ebene vom Typ „Verlauf“ und braucht mindestens zwei Farbpunkte.",
+      "labelIsAStepsLayer": "{label} ist eine Ebene vom Typ „Stufen“ und braucht mindestens eine Stufe.",
+      "labelIsAGaugeWith": "{label} ist eine Ebene vom Typ „Füllanzeige“ mit nur einem Farbpunkt; geben Sie keinen oder mindestens zwei an.",
       "labelIsATextLayer": "{label} ist eine Ebene vom Typ „text“ ohne Text und ohne Quelle zum Darstellen.",
       "labelSelectsNoPixelsAt": "{label} wählt überhaupt keine Pixel aus.",
       "labelSetsKeyToValueWhole": "{label} setzt „{key}“ auf {value}; das Gerät liest den Wert als ganze Zahl.",
@@ -4405,9 +4426,9 @@
         "tooMany": "{label}: zu viele Quellen ({length}); das Gerät fasst höchstens {capacity}."
       },
       "sprites": {
-        "notAList": "{label}: Die Sprites müssen eine Liste sein.",
-        "stray": "{label}: {stray} unter den Sprites ist kein Sprite.",
-        "tooMany": "{label}: zu viele Sprites ({length}); das Gerät fasst höchstens {capacity}."
+        "notAList": "{label}: Die Motive (sprites) müssen eine Liste sein.",
+        "stray": "{label}: {stray} unter den Motiven (sprites) ist kein Motiv.",
+        "tooMany": "{label}: zu viele Motive ({length}); das Gerät fasst höchstens {capacity}."
       },
       "steps": {
         "notAList": "{label}: Die Stufen müssen eine Liste sein.",
