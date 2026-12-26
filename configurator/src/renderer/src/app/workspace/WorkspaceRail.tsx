@@ -71,7 +71,7 @@ export function WorkspaceRail(): React.JSX.Element {
     const onKeyDown = (event: KeyboardEvent): void => {
       if (!(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey) return
       const target = WORKSPACE_TABS[Number(event.key) - 1]
-      if (!target) return
+      if (!target || document.querySelector('[aria-modal="true"]')) return
       event.preventDefault()
       setTab(target)
     }

@@ -136,6 +136,7 @@ With this firmware a display board refuses a damaged font file. Configurator 0.6
 - **Configurator.** Live changes reach the board again after it refused one.
 - **Configurator.** Templates with non-Latin names no longer replace each other.
 - **Configurator.** Escape closes only the top window.
+- **Configurator.** Ctrl or Cmd with 1 to 7 no longer changes the workspace behind an open window.
 - **Configurator.** Renaming or deleting a screen or slot updates the buttons and rules that use it.
 - **Configurator.** Screen links from an inserted template lead to the right screen when shared layers run out.
 - **Configurator.** Duplicate and copy take the whole selection once, and Select all skips hidden and locked widgets.
