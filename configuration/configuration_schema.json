@@ -383,7 +383,7 @@
     },
     "kTelemetryIdleMs": {
       "value": 2000,
-      "doc": "Silence after which the telemetry_idle gate of a lamp effect and the telemetry_idle trigger of a screen rule start holding. Long enough that a pause between lines is not an outage, short enough that a closed game is noticed before the lamps or the screen look stuck."
+      "doc": "Silence after which the telemetry_idle gate of a lamp effect and the telemetry_idle trigger of a screen rule start holding. Long enough that a pause between lines is not an outage, short enough that a closed SimHub or an unplugged PC is noticed before the lamps or the screen look stuck."
     },
     "kMaximumRealMagnitude": {
       "value": 1000000000,
@@ -629,7 +629,7 @@
     "ControlTrigger": {
       "json_values": ["conditions", "telemetry_idle"],
       "default": "conditions",
-      "doc": "What holds a screen rule. conditions holds while one of its comparisons over the source holds. telemetry_idle holds while no telemetry has arrived for kTelemetryIdleMs, or none since the board started, which is what an idle screen for a closed game or an unplugged PC wants."
+      "doc": "What holds a screen rule. conditions holds while one of its comparisons over the source holds. telemetry_idle holds while no telemetry has arrived for kTelemetryIdleMs, or none since the board started, which is what an idle screen for a closed SimHub or an unplugged PC wants. SimHub keeps sending while it is open, so a screen for when no game runs wants conditions on session.game_running."
     },
     "SlotTrigger": {
       "json_values": ["none", "value_changed", "conditions"],

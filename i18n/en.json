@@ -732,7 +732,7 @@
         "watch": "The telemetry value the rule watches.",
         "homeScreen": "The screen the home action and the idle return show.",
         "homeAfter": "How long without a screen change before the dashboard returns home. 0 never does.",
-        "trigger": "What brings the screen forward. A value holds: while the comparison below holds. Telemetry stops: while no telemetry has arrived for 2 seconds, or none since the board started, as when the game or SimHub is closed or the PC is unplugged."
+        "trigger": "What brings the screen forward. A value holds: while the comparison below holds. Telemetry stops: while no telemetry has arrived for 2 seconds, or none since the board started, as after SimHub closes or the PC is unplugged. SimHub keeps sending while it is open, so a screen for when no game runs wants \"A value holds\" on \"Game running\" equal to 0 instead."
       },
       "sharedLayer": {
         "name": "Names the layer in the editor. A layer and a screen never share a name.",

@@ -80,7 +80,9 @@ instead. With no rule holding and no button down, a screen that only rules show 
 that a rule opened goes back to the screen before the rule, or home, once; a
 screen opened by a button or a touch stays. A rule with `trigger: telemetry_idle` holds
 while no telemetry has arrived for `kTelemetryIdleMs` (2 s, the lamps' idle gate)
-or none since start, which is the idle screen of a closed game; the dashboard returns home after its idle time,
+or none since start, which is the idle screen of a closed SimHub; SimHub keeps
+sending while it is open, so the idle screen of a closed game compares
+`session.game_running` instead. The dashboard returns home after its idle time,
 where any screen change counts as activity; a session that starts again, seen as
 `session.time_elapsed` running backwards, clears session dismissals.
 

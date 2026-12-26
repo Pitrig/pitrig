@@ -742,7 +742,7 @@
         "watch": "Wartość telemetrii, którą obserwuje reguła.",
         "homeScreen": "Ekran, który pokazuje akcja powrotu do ekranu głównego i automatyczny powrót po bezczynności.",
         "homeAfter": "Jak długo bez zmiany ekranu, zanim dashboard wróci do ekranu głównego. 0 oznacza, że nigdy nie wraca.",
-        "trigger": "Co wysuwa ekran na wierzch. „Wartość spełnia warunek”: dopóki zachodzi porównanie poniżej. „Telemetria ustaje”: dopóki telemetria nie przychodzi przez 2 sekundy albo nie przyszła od startu płytki, jak wtedy, gdy gra lub SimHub są zamknięte albo PC jest odłączony."
+        "trigger": "Co wysuwa ekran na wierzch. „Wartość spełnia warunek”: dopóki zachodzi porównanie poniżej. „Telemetria ustaje”: dopóki telemetria nie przychodzi przez 2 sekundy albo nie przyszła od startu płytki, na przykład gdy SimHub jest zamknięty albo PC jest odłączony. Otwarty SimHub nie milczy, więc ekran na czas bez gry potrzebuje opcji „Wartość spełnia warunek” z polem „Gra uruchomiona” równym 0."
       },
       "sharedLayer": {
         "name": "Nazwa warstwy w edytorze. Warstwa i ekran nigdy nie mają tej samej nazwy.",

@@ -728,7 +728,7 @@
         "watch": "Der Telemetriewert, den die Regel beobachtet.",
         "homeScreen": "Der Bildschirm, den die Aktion „Startbildschirm“ und die automatische Rückkehr zeigen.",
         "homeAfter": "Wie lange kein Bildschirmwechsel erfolgen darf, bis das Dashboard zum Startbildschirm zurückkehrt. Bei 0 geschieht das nie.",
-        "trigger": "Was den Bildschirm nach vorn holt. „Ein Wert erfüllt die Bedingung“: solange der Vergleich unten zutrifft. „Telemetrie bleibt aus“: solange 2 Sekunden lang keine Telemetrie ankommt oder seit dem Start des Boards keine kam, etwa wenn das Spiel oder SimHub geschlossen oder der PC getrennt ist."
+        "trigger": "Was den Bildschirm nach vorn holt. „Ein Wert erfüllt die Bedingung“: solange der Vergleich unten zutrifft. „Telemetrie bleibt aus“: solange 2 Sekunden lang keine Telemetrie ankommt oder seit dem Start des Boards keine kam, etwa wenn SimHub geschlossen oder der PC getrennt ist. Solange SimHub offen ist, sendet es weiter; ein Bildschirm für die Zeit ohne Spiel braucht daher „Ein Wert erfüllt die Bedingung“ mit dem Feld „Spiel läuft“ gleich 0."
       },
       "sharedLayer": {
         "name": "Name der Ebene im Editor. Eine Ebene und ein Bildschirm haben nie denselben Namen.",

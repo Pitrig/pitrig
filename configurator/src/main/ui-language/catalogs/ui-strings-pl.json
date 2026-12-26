@@ -1298,7 +1298,7 @@
   "inspector.hints.screenChanges.group": "Wysuwa ekran na pierwszy plan, dopóki wartość spełnia warunek, na przykład ekran pit stopu w alei serwisowej. Gdy warunek przestaje być spełniony, dashboard wraca, chyba że w międzyczasie przełączył go przycisk.",
   "inspector.hints.screenChanges.homeAfter": "Jak długo bez zmiany ekranu, zanim dashboard wróci do ekranu głównego. 0 oznacza, że nigdy nie wraca.",
   "inspector.hints.screenChanges.homeScreen": "Ekran, który pokazuje akcja powrotu do ekranu głównego i automatyczny powrót po bezczynności.",
-  "inspector.hints.screenChanges.trigger": "Co wysuwa ekran na wierzch. „Wartość spełnia warunek”: dopóki zachodzi porównanie poniżej. „Telemetria ustaje”: dopóki telemetria nie przychodzi przez 2 sekundy albo nie przyszła od startu płytki, jak wtedy, gdy gra lub SimHub są zamknięte albo PC jest odłączony.",
+  "inspector.hints.screenChanges.trigger": "Co wysuwa ekran na wierzch. „Wartość spełnia warunek”: dopóki zachodzi porównanie poniżej. „Telemetria ustaje”: dopóki telemetria nie przychodzi przez 2 sekundy albo nie przyszła od startu płytki, na przykład gdy SimHub jest zamknięty albo PC jest odłączony. Otwarty SimHub nie milczy, więc ekran na czas bez gry potrzebuje opcji „Wartość spełnia warunek” z polem „Gra uruchomiona” równym 0.",
   "inspector.hints.screenChanges.watch": "Wartość telemetrii, którą obserwuje reguła.",
   "inspector.hints.shape.kind": "Linia to cienki prostokąt: nadaj jej małą wysokość lub szerokość. Kształt jest też kontenerem, w którym umieszcza się inne widżety.",
   "inspector.hints.sharedLayer.name": "Nazwa warstwy w edytorze. Warstwa i ekran nigdy nie mają tej samej nazwy.",

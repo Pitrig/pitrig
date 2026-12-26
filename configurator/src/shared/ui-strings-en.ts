@@ -1257,7 +1257,7 @@ export const EN_UI_STRINGS: Readonly<Record<string, string>> = {
   'inspector.hints.screenChanges.group': 'Bring a screen forward while a value holds, such as the pit screen in the pit lane. The dashboard goes back when it stops, unless a button moved it meanwhile.',
   'inspector.hints.screenChanges.homeAfter': 'How long without a screen change before the dashboard returns home. 0 never does.',
   'inspector.hints.screenChanges.homeScreen': 'The screen the home action and the idle return show.',
-  'inspector.hints.screenChanges.trigger': 'What brings the screen forward. A value holds: while the comparison below holds. Telemetry stops: while no telemetry has arrived for 2 seconds, or none since the board started, as when the game or SimHub is closed or the PC is unplugged.',
+  'inspector.hints.screenChanges.trigger': 'What brings the screen forward. A value holds: while the comparison below holds. Telemetry stops: while no telemetry has arrived for 2 seconds, or none since the board started, as after SimHub closes or the PC is unplugged. SimHub keeps sending while it is open, so a screen for when no game runs wants "A value holds" on "Game running" equal to 0 instead.',
   'inspector.hints.screenChanges.watch': 'The telemetry value the rule watches.',
   'inspector.hints.shape.kind': 'A line is a thin rectangle: give it a small height or width. A shape is also the container other widgets are placed inside.',
   'inspector.hints.sharedLayer.name': 'Names the layer in the editor. A layer and a screen never share a name.',
