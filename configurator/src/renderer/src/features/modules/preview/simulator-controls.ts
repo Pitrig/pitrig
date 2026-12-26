@@ -11,11 +11,12 @@ import { LED_EFFECT_READS_VALUE } from '@shared/led-render'
 import { gateRules, groupOf } from '@shared/led-rules'
 import { ownFieldOf } from '@shared/own-fields'
 import { fieldOfName } from '@shared/telemetry-fields'
-import { telemetryDescription } from '@shared/telemetry-text'
+import { telemetryDescription, telemetryTitle } from '@shared/telemetry-text'
 import { labelCodes } from '@shared/value-labels'
 import { layerName } from '../layers/layer-name'
 import { shownLabel } from './preview-values'
 import { COMBINED_FIELDS } from '../combined-fields'
+import { GAME_RUNNING } from '../no-game'
 
 const GEARS: readonly string[] = ['R', 'N', '1', '2', '3', '4', '5', '6', '7', '8', '9']
 
@@ -108,6 +109,10 @@ function controlOf(
   }
   if (binding === GEAR_BINDING) {
     return { ...base, kind: 'gear', minimum: 0, maximum: GEARS.length - 1, step: 1, initial: 3 }
+  }
+  if (binding === GAME_RUNNING) {
+    const label = telemetryTitle(entry)
+    return { ...base, label, kind: 'toggle', minimum: 0, maximum: 1, step: 1, initial: 1 }
   }
   if (entry.type === 'boolean') {
     return { ...base, kind: 'toggle', minimum: 0, maximum: 1, step: 1, initial: 0 }

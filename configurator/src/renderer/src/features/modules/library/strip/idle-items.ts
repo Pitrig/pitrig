@@ -1,12 +1,14 @@
 import type { LedEffect, RgbColor } from '@shared/configuration-schema'
 import type { Scheme } from '../color-schemes'
-import { held } from '../demo-values'
-import { IDLE, layers, line, looped, motion, run, solid } from '../layer-parts'
+import { whenNoGame } from '../../no-game'
+import { noGame } from '../demo-values'
+import { COVER, layers, line, looped, motion, run, solid } from '../layer-parts'
 import { stripItem, type NamedId, type StripItem } from '../library-item'
 import { noise, shaded, TURN, wave } from '../picture-parts'
 import { pictureWidth, spread, wholeRow } from '../strip-moves'
 
 const FRAMES = 16
+const LONG: LedEffect = { span: 5 }
 
 type RowLevel = (x: number, phase: number, frame: number, width: number) => number
 
@@ -28,7 +30,7 @@ function drawnItem(
     (_scheme, lamps) => {
       const width = pictureWidth(lamps)
       return {
-        effects: [looped(sprite, speedMs, { id: layer, ...spread(lamps), ...IDLE })],
+        effects: [looped(sprite, speedMs, { id: layer, ...spread(lamps), ...whenNoGame() })],
         sprites: [
           shaded({ id: sprite, width, height: 1, frames: FRAMES, colors }, (x, _y, phase, frame) =>
             level(x, phase, frame, width)
@@ -36,7 +38,7 @@ function drawnItem(
         ]
       }
     },
-    held({})
+    noGame
   )
 }
 
@@ -44,12 +46,12 @@ function idleItem(
   id: NamedId<'modules.library.strip'>,
   build: (scheme: Scheme, lamps: number) => LedEffect[]
 ): StripItem {
-  return stripItem(id, 'idle', (scheme, lamps) => layers(...build(scheme, lamps)), held({}))
+  return stripItem(id, 'idle', (scheme, lamps) => layers(...build(scheme, lamps)), noGame)
 }
 
 export const IDLE_ITEMS: readonly StripItem[] = [
   idleItem('rainbow', ({ ink }, lamps) => [
-    motion('Link lost', 'rainbow', ink, 4000, wholeRow(lamps), IDLE)
+    motion('Rainbow', 'rainbow', ink, 4000, wholeRow(lamps), whenNoGame())
   ]),
   drawnItem(
     'aurora',
@@ -57,12 +59,13 @@ export const IDLE_ITEMS: readonly StripItem[] = [
       sprite: 'aurora',
       layer: 'Aurora',
       speedMs: 420,
-      colors: ['#02110C', '#00C78A', '#2E6BFF', '#8F3DFF']
+      colors: ['#28F046', '#0FB428', '#062A3C', '#B41EF0', '#DC3CFF']
     },
-    (x, phase) =>
-      0.5 +
-      0.28 * Math.sin(TURN * (x / 16 + phase)) +
-      0.24 * Math.sin(TURN * (x / 7 - 2 * phase) + 1)
+    (x, phase) => {
+      const sway =
+        0.58 * Math.sin(TURN * (x / 16 + phase)) + 0.42 * Math.sin(TURN * (x / 7 - 2 * phase) + 1)
+      return 0.5 + 0.5 * Math.sign(sway) * Math.sqrt(Math.abs(sway))
+    }
   ),
   drawnItem(
     'pitrigWave',
@@ -70,12 +73,12 @@ export const IDLE_ITEMS: readonly StripItem[] = [
       sprite: 'brand',
       layer: 'Pitrig wave',
       speedMs: 300,
-      colors: ['#0B0420', '#5A2BE0', '#A15CF7', '#FF7AD1']
+      colors: ['#1A0420', '#9C1EF0', '#D02EFE', '#FF5AB4']
     },
     (x, phase) => wave(x / 16 - phase) ** 1.3
   ),
   idleItem('breath', ({ best }, lamps) => [
-    motion('Breathing', 'pulse', best, 4200, wholeRow(lamps), IDLE)
+    motion('Breathing', 'pulse', best, 4200, wholeRow(lamps), whenNoGame())
   ]),
   drawnItem(
     'scanner',
@@ -104,12 +107,12 @@ export const IDLE_ITEMS: readonly StripItem[] = [
       0.34 * noise(Math.floor(x / 3), Math.floor(frame / 2) + 40)
   ),
   idleItem('stars', (_scheme, lamps) => [
-    solid('Night', '#05030F', wholeRow(lamps), IDLE),
-    motion('Stars', 'sparkle', '#DCD2FF', 1100, { span: 3 }, wholeRow(lamps), IDLE)
+    solid('Night', '#05030F', wholeRow(lamps), whenNoGame()),
+    motion('Stars', 'sparkle', '#DCD2FF', 1100, { span: 3 }, wholeRow(lamps), whenNoGame())
   ]),
   idleItem('comets', (_scheme, lamps) => [
-    motion('Comet 1', 'comet', '#A15CF7', 1900, { span: 5 }, wholeRow(lamps), IDLE),
-    motion('Comet 2', 'comet', '#00C2FF', 2300, { span: 5 }, line(run(0, lamps, true)), IDLE)
+    motion('Comet 1', 'comet', '#C02EFE', 1900, LONG, COVER, wholeRow(lamps), whenNoGame()),
+    motion('Comet 2', 'comet', '#00C2FF', 2300, LONG, line(run(0, lamps, true)), whenNoGame())
   ]),
   idleItem('team', (_scheme, lamps) => [
     {
@@ -121,7 +124,7 @@ export const IDLE_ITEMS: readonly StripItem[] = [
         { at: 0.5, color: '#C8CCCE' },
         { at: 1, color: '#1B1F5E' }
       ],
-      ...IDLE
+      ...whenNoGame()
     }
   ])
 ]

@@ -2,6 +2,7 @@ import type { HardwareDeviceConfiguration, LedEffect } from '@shared/configurati
 import { contains, coverageOf, overlaps } from './layer-lamps'
 import { layerName } from './layer-name'
 import { layerShape } from './layer-shape'
+import { paintsWithoutGame } from '../no-game'
 import { t } from '@shared/ui-text'
 
 export type LayerWarning =
@@ -10,7 +11,7 @@ export type LayerWarning =
   | { kind: 'hidden'; under: number }
   | { kind: 'shows_through'; below: readonly number[] }
 
-const GAPPED_ANIMATIONS: ReadonlySet<string> = new Set(['chase', 'scan', 'wipe', 'pulse'])
+const GAPPED_ANIMATIONS: ReadonlySet<string> = new Set(['chase', 'scan', 'wipe'])
 
 function flashes(effect: LedEffect): boolean {
   return (
@@ -64,7 +65,7 @@ export function layerWarnings(device: HardwareDeviceConfiguration): LayerWarning
     if (leavesGaps(effect) && !effect.background_color) {
       const below = effects.flatMap((other, at) =>
         at !== index &&
-        (other.gate ?? 'always') !== 'telemetry_idle' &&
+        !paintsWithoutGame(other) &&
         overlaps(coverage[at] ?? new Set(), lamps)
           ? [at]
           : []

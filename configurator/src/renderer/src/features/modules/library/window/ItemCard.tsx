@@ -6,15 +6,15 @@ import { t } from '@shared/ui-text'
 import type { LayerRefusal } from '../device-layers'
 import type { FittedItem } from '../place/item-fit'
 import { LampView } from '../play/LampView'
-import { beatingStory, changingStory, demoStory, type LampStory } from '../play/lamp-story'
+import { beatingStory, changingStory, type LampStory } from '../play/lamp-story'
 import { refusalText } from './library-actions'
 
 function storyOf(
-  { demo, looks, group, changes }: FittedItem['item'],
+  { demo, looks, changes }: FittedItem['item'],
   late: boolean
 ): LampStory {
   if (looks) return beatingStory(demo, late)
-  return changes ? changingStory(demo) : demoStory(demo, group === 'idle')
+  return changes ? changingStory(demo) : { at: demo }
 }
 
 export const ItemCard = memo(function ItemCard({

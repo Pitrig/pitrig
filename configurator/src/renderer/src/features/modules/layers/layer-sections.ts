@@ -4,6 +4,7 @@ import { gateRules } from '@shared/led-rules'
 import { fieldOfName } from '@shared/telemetry-fields'
 import { telemetryCategory } from '@shared/telemetry-text'
 import { t } from '@shared/ui-text'
+import { paintsWithoutGame } from '../no-game'
 
 interface Heading {
   key: string
@@ -30,6 +31,9 @@ function headingOf(effect: LedEffect): Heading {
   if (group) return { key: groupKey(group), label: group, group }
   if (gate === 'telemetry_idle') {
     return { key: 'telemetry_idle', label: t('modules.layerGroups.whenTelemetryStops') }
+  }
+  if (paintsWithoutGame(effect)) {
+    return { key: 'no_game', label: t('modules.library.groups.idle') }
   }
   const watched = categoryOfBinding(gateRules(effect)[0]?.binding)
   const read = LED_EFFECT_READS_VALUE.has(effect.type ?? 'solid')

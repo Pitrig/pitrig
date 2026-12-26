@@ -12,7 +12,7 @@ import type { LampStory } from '../play/lamp-story'
 import { LampStageProvider } from '../play/LampStageProvider'
 import { LampView } from '../play/LampView'
 
-const STILL: LampStory = { at: () => ({ values: {}, idle: false }) }
+const STILL: LampStory = { at: () => ({}) }
 const SHOWN: LampSize = { ...BASIC_PANEL, strip: false }
 
 function IconTile({

@@ -51,10 +51,14 @@ export function panelFlag(flag: DrawnFlag, look: BasicLook): LayerParts {
   }
 }
 
+function sideOf(lamps: number, middlePart: number): number {
+  const size = share(lamps, middlePart)
+  return Math.floor((lamps - size) / 2)
+}
+
 function middle(lamps: number, part: number): LedEffect {
-  const size = share(lamps, part)
-  const even = (lamps - size) % 2 ? size + 1 : size
-  return line(run((lamps - even) / 2, even))
+  const side = sideOf(lamps, part)
+  return line(run(side, lamps - side * 2))
 }
 
 function rowOf(lamps: number, letter: (x: number) => string): string[] {
@@ -128,7 +132,7 @@ export function stripFlag(
       if (look === 'classic') {
         return blocksInTurn([id, 'Other half'], lamps, 2, HALF_MS * 2, 'dyellow')
       }
-      const size = Math.max(1, Math.floor(lamps * 0.4))
+      const size = Math.max(1, sideOf(lamps, 0.1))
       return layers(solid(id, FLAG_COLORS.yellow, COVER, rowEnds(lamps, size), watch))
     }
     case 'bluestripe':

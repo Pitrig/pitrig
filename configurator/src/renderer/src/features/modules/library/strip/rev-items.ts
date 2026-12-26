@@ -32,7 +32,7 @@ import {
   zoneColors
 } from './strip-parts'
 
-const PITRIG: readonly RgbColor[] = ['#4B2BD6', '#A15CF7', '#FF2D95', '#FFFFFF']
+const PITRIG: readonly RgbColor[] = ['#7A1EF0', '#C02EFE', '#FF2D95', '#FFFFFF']
 
 function trails(lamps: number, flow: LampFlow, colors: readonly RgbColor[]): LedEffect[] {
   const top = fullAt(reach(lamps, flow))

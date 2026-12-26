@@ -2,7 +2,7 @@ import type { RgbColor } from '@shared/configuration-schema'
 import type { LayerParts } from '../library-types'
 import { lampPlayer, type LampPlayer, type LampSize } from './lamp-player'
 import { newPen, penOf, type LampSheets, type Pen } from './lamp-sheets'
-import { openingMoment, type LampStory } from './lamp-story'
+import { openingValues, type LampStory } from './lamp-story'
 
 const BODY = '#0C0816'
 const UNLIT: readonly [number, number, number] = [30, 25, 42]
@@ -66,13 +66,11 @@ export class LampScreen {
     const seconds = clockMs / 1000
     if (this.story.beginsAt && clockMs - this.playedMs > AWAY_MS) {
       const begins = this.story.beginsAt(seconds)
-      const { values, idle } = openingMoment(this.story, begins)
       this.player = lampPlayer(this.parts, this.size)
-      this.player.frame(begins * 1000, values, idle)
+      this.player.frame(begins * 1000, openingValues(this.story, begins))
     }
     this.playedMs = clockMs
-    const { values, idle } = this.story.at(seconds)
-    this.draw(this.player.frame(clockMs, values, idle))
+    this.draw(this.player.frame(clockMs, this.story.at(seconds)))
   }
 
   still(round: number): number {
@@ -88,8 +86,7 @@ export class LampScreen {
     const until = (this.story.heldSeconds ?? STILL_SECONDS) * 1000
     for (let ms = STILL_FROM_MS; ms <= until; ms += STILL_EVERY_MS) {
       const seconds = ms / 1000
-      const { values, idle } = this.story.at(seconds)
-      const colors = sample.frame(ms, values, idle)
+      const colors = sample.frame(ms, this.story.at(seconds))
       const light = lightOf(colors)
       if (light > most) {
         most = light

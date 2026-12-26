@@ -14,7 +14,6 @@ import type { LampFlow, LayerParts } from './library-types'
 
 export const BLACK: RgbColor = '#000000'
 export const COVER: LedEffect = { background_color: BLACK }
-export const IDLE: LedEffect = { gate: 'telemetry_idle' }
 const LONGEST_ID = 15
 
 export type LayerRule = [op: ConditionOperator, value: number, color: RgbColor, blinkMs?: number]

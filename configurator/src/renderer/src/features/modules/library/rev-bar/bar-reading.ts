@@ -58,7 +58,7 @@ export function framesAt(
   const player = lampPlayer({ effects: steady, sprites }, { ...panel, strip: false })
   return moments.map((value, at) =>
     player
-      .frame((at + 1) * LONG_PAUSE_MS, { [SHIFT_PROGRESS]: value }, false)
+      .frame((at + 1) * LONG_PAUSE_MS, { [SHIFT_PROGRESS]: value })
       .map((color) => color.toUpperCase() as RgbColor)
   )
 }

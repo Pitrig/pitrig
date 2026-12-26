@@ -1,7 +1,8 @@
 import type { LedSpriteConfiguration, RgbColor } from '@shared/configuration-schema'
-import { clamp, held } from '../demo-values'
+import { whenNoGame } from '../../no-game'
+import { clamp, noGame } from '../demo-values'
 import { ICON_ART, relettered } from '../icon-art'
-import { IDLE, layers, looped, motion } from '../layer-parts'
+import { COVER, layers, looped, motion } from '../layer-parts'
 import { panelItem, type NamedId, type PanelItem } from '../library-item'
 import { drawnRows, noise, picture, shaded, TURN, wave } from '../picture-parts'
 
@@ -86,10 +87,10 @@ function shadedItem(
     id,
     'idle',
     () => ({
-      effects: [looped(sprite, speedMs, { id: layer, ...IDLE })],
+      effects: [looped(sprite, speedMs, { id: layer, ...whenNoGame() })],
       sprites: [shaded({ id: sprite, width: 8, height: 8, frames, colors }, level)]
     }),
-    held({})
+    noGame
   )
 }
 
@@ -124,8 +125,8 @@ export const IDLE_ITEMS: readonly PanelItem[] = [
   panelItem(
     'rainbow',
     'idle',
-    () => layers(motion('Link lost', 'rainbow', '#FFFFFF', 4000, IDLE)),
-    held({}),
+    () => layers(motion('Rainbow', 'rainbow', '#FFFFFF', 4000, whenNoGame())),
+    noGame,
     { anySize: true }
   ),
   shadedItem(
@@ -133,7 +134,7 @@ export const IDLE_ITEMS: readonly PanelItem[] = [
     'plasma',
     'Plasma',
     210,
-    ['#0D0626', '#4B2BD6', '#A15CF7', '#FF5FC4'],
+    ['#1E0626', '#9C1EF0', '#D02EFE', '#FF5AB4'],
     plasma
   ),
   shadedItem(
@@ -157,10 +158,10 @@ export const IDLE_ITEMS: readonly PanelItem[] = [
     'equalizer',
     'idle',
     () => ({
-      effects: [looped('eq', 120, { id: 'Equalizer', ...IDLE })],
+      effects: [looped('eq', 120, { id: 'Equalizer', ...COVER, ...whenNoGame() })],
       sprites: [equalizer()]
     }),
-    held({})
+    noGame
   ),
   shadedItem('radar', 'radar', 'Radar', 150, ['#00140A', '#00C853', '#D9FFE8'], radar),
   shadedItem('starfield', 'stars', 'Stars', 100, ['#03020C', '#6C5BB0', '#FFFFFF'], starfield),
@@ -168,17 +169,17 @@ export const IDLE_ITEMS: readonly PanelItem[] = [
     'heart',
     'idle',
     () => ({
-      effects: [looped('heart', 140, { id: 'Heart', ...IDLE })],
+      effects: [looped('heart', 140, { id: 'Heart', ...COVER, ...whenNoGame() })],
       sprites: [beatingHeart()]
     }),
-    held({})
+    noGame
   ),
   shadedItem(
     'purpleChequer',
     'cw',
     'Purple chequer',
     140,
-    ['#120733', '#5A2BE0', '#C27BFF'],
+    ['#240533', '#B428F0', '#E05CFE'],
     purpleChequer
   )
 ]

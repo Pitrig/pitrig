@@ -1,3 +1,4 @@
+import { GAME_RUNNING } from '../no-game'
 import type { Demo, DemoValues } from './library-types'
 import { TURN } from './picture-parts'
 
@@ -53,6 +54,8 @@ export function gearsAt(seconds: number, period = GEAR_SECONDS): DemoValues {
 export function held(values: DemoValues): Demo {
   return () => values
 }
+
+export const noGame: Demo = held({ [GAME_RUNNING]: 0 })
 
 export function pulsed(binding: string, period: number, share: number): Demo {
   return (seconds) => ({ [binding]: pulse(seconds, period, share) })

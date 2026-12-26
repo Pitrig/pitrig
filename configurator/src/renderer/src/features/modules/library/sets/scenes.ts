@@ -2,6 +2,7 @@ import { t } from '@shared/ui-text'
 import {
   clamp,
   GEAR,
+  noGame,
   pedalsAt,
   revsAt,
   SHIFT_PERCENT,
@@ -43,7 +44,6 @@ export interface Scene {
   name: string
   seconds: number
   values: Demo
-  idle?: boolean
 }
 
 const GEAR_PERIOD = 3.2
@@ -173,8 +173,7 @@ export const SCENES: Readonly<Record<SceneId, Scene>> = {
   idle: {
     name: t('modules.library.groups.idle'),
     seconds: 5,
-    values: () => ({}),
-    idle: true
+    values: noGame
   },
   green: flagScene('green'),
   yellow: flagScene('yellow'),

@@ -2,6 +2,7 @@ import type { HardwareDeviceConfiguration, RgbColor } from '@shared/configuratio
 import { composeOutput, newComposerState, type ShownValue } from '@shared/led-compose'
 import type { Reading } from '@shared/led-gates'
 import { LED_EFFECT_READS_VALUE } from '@shared/led-render'
+import { GAME_RUNNING } from '../../no-game'
 import { GEAR } from '../demo-values'
 import type { DemoValues, LayerParts } from '../library-types'
 
@@ -13,10 +14,11 @@ export interface LampSize {
 
 export interface LampPlayer {
   size: LampSize
-  frame: (nowMs: number, values: DemoValues, idle: boolean) => RgbColor[]
+  frame: (nowMs: number, values: DemoValues) => RgbColor[]
 }
 
 const FULL_BRIGHTNESS = 255
+const IN_GAME: DemoValues = { [GAME_RUNNING]: 1 }
 
 function deviceOf(
   { effects, sprites = [] }: LayerParts,
@@ -45,9 +47,10 @@ export function lampPlayer(parts: LayerParts, size: LampSize): LampPlayer {
   const state = newComposerState()
   return {
     size,
-    frame: (nowMs, values, idle) => {
+    frame: (nowMs, values) => {
+      const known: DemoValues = { ...IN_GAME, ...values }
       const read = (binding = ''): Reading => {
-        const value = idle ? undefined : values[binding]
+        const value = known[binding]
         return value === undefined ? { present: false } : { present: true, value }
       }
       const shown = parts.effects.map((effect): ShownValue => {
@@ -57,7 +60,8 @@ export function lampPlayer(parts: LayerParts, size: LampSize): LampPlayer {
         if (value === undefined) return {}
         return binding === GEAR ? { value, valueText: gearLetter(value) } : { value }
       })
-      return composeOutput(device, { nowMs: Math.round(nowMs), idle, read, shown }, state).frame
+      const input = { nowMs: Math.round(nowMs), idle: false, read, shown }
+      return composeOutput(device, input, state).frame
     }
   }
 }

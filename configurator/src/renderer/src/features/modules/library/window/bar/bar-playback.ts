@@ -28,12 +28,9 @@ export class BarPlayback {
     at: (seconds) => {
       const level = this.levelAt(seconds)
       return {
-        idle: false,
-        values: {
-          [SHIFT_PROGRESS]: Math.min(level, LIMIT),
-          [SHIFT_PERCENT]: level > LIMIT ? 101 : 60,
-          [GEAR]: SHOWN_GEAR
-        }
+        [SHIFT_PROGRESS]: Math.min(level, LIMIT),
+        [SHIFT_PERCENT]: level > LIMIT ? 101 : 60,
+        [GEAR]: SHOWN_GEAR
       }
     }
   }
