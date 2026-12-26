@@ -37,6 +37,11 @@ introduces it.
 | LED strip (hardware) | світлодіодна стрічка | taśma LED | LED 스트립 | LED-Streifen | tira LED |
 | strip (the on-screen row of lamps) | стрічка | rząd lampek | 스트립 | Leuchtenreihe | fila de luces |
 | matrix / effect / gate | матриця / ефект / умова ввімкнення | matryca / efekt / warunek włączenia | 매트릭스 / 효과 / 활성 조건 | Matrix / Effekt / Einschaltbedingung | matriz / efecto / condición de activación |
+| rev bar (lamps that show the revs) | ревбар | pasek obrotów | RPM 바 | Drehzahlleiste | barra de RPM |
+| item / set (of the LED library) | предмет / набір | element / zestaw | 항목 / 세트 | Element / Set | elemento / conjunto |
+| look (of a flag on lamps) | вигляд | wygląd | 스타일 | Stil | aspecto |
+| run (of lamps) / step (of a rev bar) | відрізок / крок | odcinek / krok | 구간 / 단계 | Abschnitt / Stufe | tramo / paso |
+| flash / blink / breathe (of lamps) | спалах / блимати / дихати | błysk / migać / pulsować | 번쩍임 / 깜박이다 / 숨 쉬듯 빛나다 | Blitz / blinken / atmen | destello / parpadear / respirar |
 | pin / output | пін / вихід | pin / wyjście | 핀 / 출력 | Pin / Ausgang | pin / salida |
 | shift light | індикатор перемикання передач | shift light | 시프트 라이트 | Shift-Light | shift light |
 | firmware / flash | прошивка / прошити | firmware / wgrać firmware | 펌웨어 / 플래시하다 | Firmware / flashen | firmware / flashear |
@@ -88,6 +93,8 @@ introduces it.
 | session (practice, qualifying, race, warm-up) | сесія (практика, кваліфікація, гонка, розминка) | sesja (trening, kwalifikacje, wyścig, rozgrzewka) | 세션(연습, 예선, 레이스, 웜업) | Session (Training, Qualifying, Rennen, Warm-up) | sesión (práctica, clasificación, carrera, calentamiento) |
 | stint | стинт | stint | 스틴트 | Stint | tanda |
 | pit lane / pit box / pit stop | піт-лейн / піт-бокс / піт-стоп | aleja serwisowa / stanowisko serwisowe / pit stop | 피트 레인 / 피트 박스 / 피트 스톱 | Boxengasse / Boxenplatz / Boxenstopp | calle de boxes / box / parada en boxes |
+| traction control / driver aids | контроль тяги / допомога водієві | kontrola trakcji / asysty kierowcy | 트랙션 컨트롤 / 주행 보조 | Traktionskontrolle / Fahrhilfen | control de tracción / ayudas al piloto |
+| puncture / penalty | прокол / штраф | przebita opona / kara | 펑크 / 페널티 | Reifenschaden / Strafe | pinchazo / penalización |
 | pit limiter | піт-лімітер | limiter prędkości | 피트 리미터 | Boxenlimiter | limitador de velocidad |
 | fuel (in the car) / fuel margin / reserve laps | пальне / додаткове пальне / додаткові кола | paliwo / zapas paliwa / okrążenia zapasu | 연료 / 연료 여유분 / 여유 랩 | Kraftstoff / Kraftstoffreserve / Reserverunden | combustible / combustible extra / vueltas extra |
 | virtual energy | віртуальна енергія | energia wirtualna | 가상 에너지 | virtuelle Energie | energía virtual |

@@ -6,7 +6,14 @@ import { documentOf, documentsDiffering, mergeDocument } from '@shared/configura
 import type { DeviceConfiguration, DeviceSession } from '@shared/device'
 import { useDashboardEditorStore } from '@/features/configuration/editor/store'
 import { useTemplateSettingsStore } from '@/features/configuration/editor/template-settings'
-import { isUnsaved, replaceDraft, stepHistory, withoutDraft, withPast } from './draft-history'
+import {
+  isUnsaved,
+  newModulesOrigin,
+  replaceDraft,
+  stepHistory,
+  withoutDraft,
+  withPast
+} from './draft-history'
 
 export interface DraftStoreState {
   activeConfiguration?: DeviceConfiguration
@@ -17,6 +24,7 @@ export interface DraftStoreState {
   replacement?: { draft?: DeviceConfiguration }
   hasLocalDraft: boolean
   draftFileName?: string
+  modulesOrigin: symbol
   rebootRequired: boolean
   past: DeviceConfiguration[]
   future: DeviceConfiguration[]
@@ -65,6 +73,7 @@ export function adopt(configuration: DeviceConfiguration): DeviceConfiguration {
 
 export const useDraftStore = create<DraftStore>((set, get) => ({
   hasLocalDraft: false,
+  modulesOrigin: newModulesOrigin(),
   rebootRequired: false,
   past: [],
   future: [],

@@ -1320,8 +1320,6 @@
       "everyLampAsTheBoard": "Cada luz aparece numerada y colocada como está montada, y encendida como la enciende la placa: con SimHub mientras envía telemetría y, si no, con el simulador de abajo. El botón de reproducir de una capa la muestra sola.",
       "clickOrDragLamps": "Haz clic o arrastra sobre las luces. Esc termina.",
       "clickALampToPick": "Haz clic en una luz para ver su capa.",
-      "newLayerLamps": "Haz clic o arrastra sobre las luces de la capa nueva.",
-      "clickLampsForTheNewLayer": "Haz clic en las luces para elegir dónde va la nueva capa, o arrastra sobre un tramo; el primer clic empieza de cero. Alt+clic selecciona la capa superior.",
       "clickOrDragPixels": "Haz clic o arrastra sobre los píxeles. Esc termina.",
       "lampNumberNoLayer": "Luz {number}: ninguna capa la cubre.",
       "lampNumberLayers": "Luz {number}: {names}. Ahora no está encendida ninguna.",
@@ -1399,7 +1397,8 @@
       "addsTheMirrorImage": "Añade las mismas luces en el otro lado de la tira, en sentido contrario",
       "spread": "Reparto",
       "asOneLine": "Como una línea",
-      "eachPartOnItsOwn": "Cada parte por separado"
+      "eachPartOnItsOwn": "Cada parte por separado",
+      "runNumberRange": "Tramo {number} · {from}–{to}"
     },
     "panelArea": {
       "showsOn": "Se muestra en",
@@ -1410,16 +1409,6 @@
       "everyPixelIsChosenSo": "Están elegidos todos los píxeles, así que al invertir la capa se quedaría sin nada donde pintar",
       "choosesThePixelsThisLayer": "Elige los píxeles en los que esta capa no se muestra",
       "aLayerKeepsAtLeast": "Una capa conserva al menos un píxel"
-    },
-    "profilePicker": {
-      "addLayer": "Añadir capa…",
-      "closeTheLayerPicker": "Cerrar el selector de capas",
-      "customLayer": "Capa personalizada",
-      "aBlankLayerWithEvery": "Una capa en blanco con todos los controles disponibles.",
-      "theCoveredLampsGlowIn": "Haz clic en las luces de la vista previa de arriba para elegir dónde va la nueva capa, o arrastra sobre un tramo; el primer clic empieza de cero. Si escribes como texto varios tramos, por ejemplo 3-6, 27-30, la capa se coloca en cada uno de ellos a la vez.",
-      "addToThisDevice": "Añadir a este dispositivo",
-      "whatShouldTheNewLayer": "¿Qué debe hacer la nueva capa?",
-      "runNumberRange": "Tramo {number} · {from}–{to}"
     },
     "segmentEditor": {
       "arrangement": "Disposición",
@@ -1562,41 +1551,6 @@
       "previewingHereOnly": "Vista previa solo aquí",
       "previewingOnTheBoard": "Vista previa en la placa"
     },
-    "flags": {
-      "raceFlags": "Banderas de carrera",
-      "allEightFlagsAtOnce": "Las ocho banderas a la vez. En un panel, la blanca y negra lo barre con una franja diagonal, la negra y naranja hace parpadear su disco naranja y la de cuadros ondula como un tablero de verdad; en una tira se reducen a una mancha que parpadea y una luz que corre. Si dos banderas comparten una luz, gana la última que se mostró; las que se muestran a la vez siguen el orden de la lista, que termina con la roja."
-    },
-    "sectorFlags": {
-      "bars": "Bandera amarilla por sector: barras",
-      "barsDescription": "Tres barras son los sectores 1, 2 y 3 de izquierda a derecha. Barra brillante: bandera amarilla en ese sector.",
-      "blinking": "Bandera amarilla por sector: panel parpadeante",
-      "blinkingDescription": "Todo el panel parpadea en amarillo y la barra del sector no se apaga: izquierda 1, centro 2, derecha 3.",
-      "banner": "Bandera amarilla por sector: bandera y bloques",
-      "bannerDescription": "Arriba parpadea como una bandera. Los bloques de abajo muestran el sector: izquierda 1, centro 2, derecha 3.",
-      "number": "Bandera amarilla por sector: número",
-      "numberDescription": "El número del sector con bandera amarilla. Si hay varios, muestra el más reciente.",
-      "gamesAndOrder": "Para ACC y LMU. Añádelo después de «Banderas de carrera»."
-    },
-    "profiles": {
-      "shiftLights": "Shift lights",
-      "oneStepPerLampFrom": "Hasta dieciséis pasos repartidos por las luces, que se llenan según los puntos de cambio del propio auto en la marcha actual (del juego si los indica y, si no, de los ajustes del auto en SimHub), de verde a rosa pasando por amarillo; después todo el tramo parpadea en rojo cuando toca cambiar.",
-      "gear": "Marcha",
-      "theSelectedGearDrawnIn": "La marcha seleccionada, dibujada con la variante integrada más grande que quepa en el panel, que se vuelve ámbar y luego roja cuando las revoluciones se acercan al punto de cambio de la marcha actual. Cambia la variante en la capa si la quieres más pequeña. Solo para paneles, porque una tira no tiene dónde dibujar un carácter.",
-      "aBS": "ABS",
-      "redFlashWhileAbsIs": "Destello rojo mientras actúa el ABS.",
-      "tractionControl": "Control de tracción",
-      "orangeFlashWhileTractionControl": "Destello naranja mientras actúa el control de tracción.",
-      "pitLimiter": "Limitador de pit",
-      "steadyBlueWhileTheLimiter": "Azul fijo mientras el limitador está activado, para que nunca se confunda con una bandera azul.",
-      "dRS": "DRS",
-      "dimGreenWhenAvailableBright": "Verde tenue cuando está disponible y verde brillante mientras está abierto.",
-      "linkLost": "Conexión perdida",
-      "aSlowRainbowOnceTelemetry": "Un arcoíris lento cuando la telemetría lleva dos segundos en silencio.",
-      "lowFuel": "Poco combustible",
-      "lowFuelDescription": "Ámbar mientras el combustible alcance para menos de dos vueltas. El número de vueltas se cambia en la capa.",
-      "pitNow": "Entrar a boxes",
-      "pitNowDescription": "Parpadea en rojo cuando el combustible indica entrar a boxes al final de esta vuelta."
-    },
     "previewValues": {
       "liveValues": " Los valores vienen de la telemetría en vivo.",
       "theGearStepsFromReverse": " La marcha va de la marcha atrás a la novena, y cada regla de color se activa por turnos.",
@@ -1671,6 +1625,1119 @@
       "backwards": "hacia atrás",
       "outFromTheMiddle": "del centro hacia fuera",
       "inFromTheEnds": "de los extremos hacia dentro"
+    },
+    "library": {
+      "groups": {
+        "gear": "Marcha y pedales",
+        "revs": "RPM del motor",
+        "pedals": "Pedales y motor",
+        "aids": "Ayudas al piloto",
+        "pit": "Boxes y combustible",
+        "flags": "Banderas",
+        "race": "Carrera",
+        "tyres": "Neumáticos, frenos, daños",
+        "near": "Clima y luces",
+        "idle": "Sin juego en marcha"
+      },
+      "panel": {
+        "gear": {
+          "name": "Marcha",
+          "note": "Cambia de color con las RPM."
+        },
+        "sectorFlag": {
+          "name": "Amarilla por sector: bandera y bloques",
+          "note": "Arriba parpadea como una bandera. Los bloques de abajo muestran el sector: izquierda 1, centro 2, derecha 3. ACC, LMU."
+        },
+        "sectorNumber": {
+          "name": "Amarilla por sector: número",
+          "note": "El número del sector con bandera amarilla. Si hay varios, el más reciente. ACC, LMU."
+        },
+        "gearFlash": {
+          "name": "Marcha con destello",
+          "note": "En el límite, el número se apaga y el fondo se enciende."
+        },
+        "gearPedals": {
+          "name": "Marcha con pedales",
+          "note": "Freno a la izquierda, acelerador a la derecha."
+        },
+        "pedals": {
+          "name": "Pedales",
+          "note": "Freno, embrague y acelerador en columnas."
+        },
+        "turbo": {
+          "name": "Turbo",
+          "note": "La columna crece y se vuelve blanca."
+        },
+        "abs": {
+          "name": "ABS",
+          "note": "El conocido símbolo de los frenos."
+        },
+        "tc": {
+          "name": "Control de tracción",
+          "note": "Un auto que derrapa."
+        },
+        "corners": {
+          "name": "ABS y tracción en las esquinas",
+          "note": "La marcha sigue a la vista."
+        },
+        "slip": {
+          "name": "Bloqueo y patinaje",
+          "note": "Muestra qué rueda pierde agarre."
+        },
+        "drs": {
+          "name": "DRS",
+          "note": "Las flechas respiran cuando está disponible y corren cuando está abierto."
+        },
+        "boost": {
+          "name": "Push-to-pass",
+          "note": "Un rayo rosa."
+        },
+        "launch": {
+          "name": "Esperando la salida",
+          "note": "Las flechas te invitan a avanzar."
+        },
+        "limiter": {
+          "name": "Limitador de velocidad",
+          "note": "La letra P. Imposible confundirla con una bandera azul."
+        },
+        "pitNow": {
+          "name": "Hora de ir a boxes",
+          "note": "La flecha entra en el box."
+        },
+        "pitBox": {
+          "name": "En el box",
+          "note": "Llave de tuercas."
+        },
+        "lowFuel": {
+          "name": "Poco combustible",
+          "note": "El surtidor respira cuando quedan menos de dos vueltas."
+        },
+        "tank": {
+          "name": "Tanque",
+          "note": "El nivel baja y cambia de color."
+        },
+        "fuelLaps": {
+          "name": "Combustible en vueltas",
+          "note": "Un número. Rojo cuando queda poco."
+        },
+        "battery": {
+          "name": "Batería",
+          "note": "La carga de un híbrido."
+        },
+        "overheat": {
+          "name": "Motor sobrecalentado",
+          "note": "Un termómetro a partir de 110 °C."
+        },
+        "sectorTimes": {
+          "name": "Tiempos por sector",
+          "note": "Verde: tu mejor marca. Morado: la mejor de la sesión."
+        },
+        "delta": {
+          "name": "Delta con la mejor vuelta",
+          "note": "El verde crece a la derecha, el rojo a la izquierda."
+        },
+        "place": {
+          "name": "Posición en carrera",
+          "note": "Oro, plata y bronce para los tres primeros."
+        },
+        "badLap": {
+          "name": "Vuelta no válida",
+          "note": "Esquinas rojas. El resto sigue a la vista."
+        },
+        "penalty": {
+          "name": "Penalización",
+          "note": "Señal de advertencia."
+        },
+        "onLap": {
+          "name": "Posición en la vuelta",
+          "note": "Un punto recorre el marco una vez por vuelta."
+        },
+        "tyreTemp": {
+          "name": "Temperatura de neumáticos",
+          "note": "Cuatro ruedas vistas desde arriba."
+        },
+        "brakeTemp": {
+          "name": "Temperatura de frenos",
+          "note": "Discos al rojo vivo."
+        },
+        "wheels": {
+          "name": "Neumáticos y frenos",
+          "note": "El anillo es el neumático; el centro, el disco."
+        },
+        "damage": {
+          "name": "Daños",
+          "note": "Muestra qué lado del auto está dañado."
+        },
+        "puncture": {
+          "name": "Pinchazo",
+          "note": "Parpadea la rueda pinchada."
+        },
+        "turns": {
+          "name": "Luces de giro",
+          "note": "La flecha corre hacia el lado del giro."
+        },
+        "rain": {
+          "name": "Lluvia",
+          "note": "Caen gotas mientras llueve."
+        },
+        "weather": {
+          "name": "Clima",
+          "note": "Sol, nubes, lluvia o tormenta."
+        },
+        "lights": {
+          "name": "Faros",
+          "note": "Luz baja en verde, luz alta en azul."
+        },
+        "rainbow": {
+          "name": "Arcoíris",
+          "note": "Recorre todas las luces."
+        },
+        "plasma": {
+          "name": "Plasma Pitrig",
+          "note": "Los colores del logo se funden y brillan."
+        },
+        "fire": {
+          "name": "Fuego",
+          "note": "Las llamas suben desde abajo."
+        },
+        "ripple": {
+          "name": "Ondas",
+          "note": "Se extienden desde el centro."
+        },
+        "digitalRain": {
+          "name": "Lluvia digital",
+          "note": "Caen estelas verdes."
+        },
+        "equalizer": {
+          "name": "Ecualizador",
+          "note": "Las columnas bailan."
+        },
+        "radar": {
+          "name": "Radar",
+          "note": "El haz da vueltas."
+        },
+        "starfield": {
+          "name": "Estrellas",
+          "note": "Vuelan hacia ti."
+        },
+        "heart": {
+          "name": "Corazón",
+          "note": "Late mientras descansas."
+        },
+        "purpleChequer": {
+          "name": "Cuadros Pitrig",
+          "note": "Una bandera a cuadros morada."
+        }
+      },
+      "strip": {
+        "classic": {
+          "name": "Clásico",
+          "note": "Verde, amarillo, rojo. En el límite parpadea todo."
+        },
+        "smooth": {
+          "name": "Transición suave",
+          "note": "El color cambia de una luz a otra."
+        },
+        "formula": {
+          "name": "Fórmula",
+          "note": "Verde, rojo y azul, un tercio cada uno."
+        },
+        "blocks": {
+          "name": "Tres bloques",
+          "note": "Los bloques se encienden uno a uno."
+        },
+        "double": {
+          "name": "Dos pasadas",
+          "note": "Primero verde, luego rojo por encima."
+        },
+        "trails": {
+          "name": "Cometas",
+          "note": "Vuelan hacia el límite y dejan una estela."
+        },
+        "dot": {
+          "name": "Punto",
+          "note": "Un punto brillante avanza hasta el límite sobre una fila tenue."
+        },
+        "comb": {
+          "name": "Una luz sí, otra no",
+          "note": "La mitad de las luces, así que brilla menos."
+        },
+        "violet": {
+          "name": "Pitrig",
+          "note": "Violeta, rosa, blanco."
+        },
+        "corners": {
+          "name": "Solo los extremos",
+          "note": "Tres luces a cada lado. El centro queda libre."
+        },
+        "mono": {
+          "name": "Un solo color",
+          "note": "Todas las luces encendidas cambian de color a la vez."
+        },
+        "light": {
+          "name": "Semáforo",
+          "note": "Toda la tira: verde, amarillo, rojo."
+        },
+        "beat": {
+          "name": "Latido",
+          "note": "Toda la tira parpadea, más rápido cerca del límite."
+        },
+        "halves": {
+          "name": "Mitades",
+          "note": "En el límite, las mitades parpadean por turnos."
+        },
+        "flash": {
+          "name": "Solo destello",
+          "note": "Sin luz hasta el momento de cambiar."
+        },
+        "throttle": {
+          "name": "Acelerador",
+          "note": "La barra verde crece con el pedal."
+        },
+        "brake": {
+          "name": "Freno",
+          "note": "De naranja a rojo."
+        },
+        "both": {
+          "name": "Acelerador y freno",
+          "note": "El freno crece a la izquierda, el acelerador a la derecha."
+        },
+        "clutch": {
+          "name": "Embrague",
+          "note": "Desde los dos extremos hacia el centro."
+        },
+        "handbrake": {
+          "name": "Freno de mano",
+          "note": "Una barra rosa para drift y rally."
+        },
+        "turbo": {
+          "name": "Turbo",
+          "note": "De celeste a blanco."
+        },
+        "steering": {
+          "name": "Dirección",
+          "note": "Un punto muestra el ángulo del volante."
+        },
+        "gForce": {
+          "name": "Fuerza G en curva",
+          "note": "La barra crece hacia donde tira la fuerza."
+        },
+        "overheat": {
+          "name": "Motor sobrecalentado",
+          "note": "Los extremos respiran despacio en rojo a partir de 110 °C."
+        },
+        "abs": {
+          "name": "ABS",
+          "note": "Una de cada dos luces titila en ámbar."
+        },
+        "tc": {
+          "name": "Control de tracción",
+          "note": "Una onda celeste sale del centro."
+        },
+        "absAndTc": {
+          "name": "ABS y tracción en los extremos",
+          "note": "ABS a la izquierda, control de tracción a la derecha."
+        },
+        "slip": {
+          "name": "Bloqueo y patinaje",
+          "note": "Cuatro zonas para cuatro ruedas."
+        },
+        "drs": {
+          "name": "DRS",
+          "note": "Disponible: los extremos respiran. Abierto: todo en verde."
+        },
+        "boost": {
+          "name": "Push-to-pass",
+          "note": "Un cometa rosa del centro a los extremos."
+        },
+        "launch": {
+          "name": "Esperando la salida",
+          "note": "Dos ondas se encuentran en el centro."
+        },
+        "limiter": {
+          "name": "Limitador de velocidad",
+          "note": "Los bloques azules se alternan con suavidad."
+        },
+        "limiterEnds": {
+          "name": "Limitador en los extremos",
+          "note": "Solo los extremos. Las RPM siguen a la vista."
+        },
+        "pitNow": {
+          "name": "Hora de ir a boxes",
+          "note": "Un cometa rosa corre hacia los boxes."
+        },
+        "pitBox": {
+          "name": "En el box",
+          "note": "Una luz blanca va y viene con calma."
+        },
+        "fuel": {
+          "name": "Nivel de combustible",
+          "note": "La barra se acorta y cambia de color."
+        },
+        "lowFuel": {
+          "name": "Poco combustible",
+          "note": "Menos de dos vueltas: tres luces respiran."
+        },
+        "fuelLaps": {
+          "name": "Combustible en vueltas",
+          "note": "Cada luz es una vuelta."
+        },
+        "energy": {
+          "name": "Carga de la batería",
+          "note": "La barra celeste de un híbrido."
+        },
+        "delta": {
+          "name": "Delta con la mejor vuelta",
+          "note": "Verde a la derecha: más rápido. Rojo a la izquierda: más lento."
+        },
+        "sectorTimes": {
+          "name": "Tiempos por sector",
+          "note": "Verde: tu mejor marca. Morado: la mejor de la sesión."
+        },
+        "behind": {
+          "name": "Rival detrás",
+          "note": "Cuanto más cerca está el rival, más luces."
+        },
+        "gaps": {
+          "name": "Rivales a ambos lados",
+          "note": "El auto de detrás a la izquierda, el de delante a la derecha."
+        },
+        "places": {
+          "name": "Posiciones ganadas",
+          "note": "Verde si ganas, rojo si pierdes."
+        },
+        "onLap": {
+          "name": "Posición en la vuelta",
+          "note": "Un punto recorre la tira una vez por vuelta."
+        },
+        "lapsLeft": {
+          "name": "Vueltas para la meta",
+          "note": "Cada luz es una vuelta."
+        },
+        "penalty": {
+          "name": "Penalización",
+          "note": "Los extremos parpadean en blanco y naranja."
+        },
+        "badLap": {
+          "name": "Vuelta no válida",
+          "note": "Dos luces rojas a cada lado."
+        },
+        "tyreTemp": {
+          "name": "Temperatura de neumáticos",
+          "note": "Azul: fríos. Verde: bien. Rojo: calientes."
+        },
+        "brakeTemp": {
+          "name": "Temperatura de frenos",
+          "note": "Discos al rojo vivo, como los de verdad."
+        },
+        "puncture": {
+          "name": "Pinchazo",
+          "note": "Parpadea la zona de la rueda pinchada."
+        },
+        "turns": {
+          "name": "Luces de giro",
+          "note": "Una barra ámbar corre hacia el lado del giro."
+        },
+        "rain": {
+          "name": "Lluvia",
+          "note": "Gotas azules mientras llueve."
+        },
+        "headlightFlash": {
+          "name": "Ráfaga de luces",
+          "note": "Destellos blancos a ambos lados."
+        },
+        "rainbow": {
+          "name": "Arcoíris",
+          "note": "Recorre toda la tira."
+        },
+        "aurora": {
+          "name": "Aurora boreal",
+          "note": "Reflejos verdes y violetas."
+        },
+        "pitrigWave": {
+          "name": "Onda Pitrig",
+          "note": "Los colores del logo fluyen despacio."
+        },
+        "breath": {
+          "name": "Respiración",
+          "note": "Toda la tira se ilumina y se atenúa despacio."
+        },
+        "scanner": {
+          "name": "Escáner",
+          "note": "Un ojo rojo va y viene."
+        },
+        "fire": {
+          "name": "Fuego",
+          "note": "Las brasas titilan."
+        },
+        "stars": {
+          "name": "Estrellas",
+          "note": "Luces sueltas se encienden y se apagan."
+        },
+        "comets": {
+          "name": "Dos cometas",
+          "note": "Vuelan uno hacia el otro y se separan."
+        },
+        "team": {
+          "name": "Colores del equipo",
+          "note": "Tres colores a tu gusto en una transición suave."
+        }
+      },
+      "bars": {
+        "arc": {
+          "name": "Arco",
+          "note": "Los lados crecen a la vez y se unen arriba."
+        },
+        "arcdown": {
+          "name": "Arco desde arriba",
+          "note": "La luz baja por ambos lados."
+        },
+        "frame": {
+          "name": "Marco",
+          "note": "Crece desde abajo por ambos lados."
+        },
+        "pillars": {
+          "name": "Dos columnas",
+          "note": "Los lados crecen a la vez. Arriba queda libre."
+        },
+        "ends": {
+          "name": "Arriba y abajo",
+          "note": "De los extremos al centro, arriba y abajo."
+        },
+        "rows": {
+          "name": "Filas",
+          "note": "El panel se llena desde abajo."
+        },
+        "middle": {
+          "name": "Desde el centro",
+          "note": "Las filas crecen arriba y abajo."
+        },
+        "curtain": {
+          "name": "Cortina",
+          "note": "Las columnas se cierran desde los lados."
+        },
+        "squares": {
+          "name": "Cuadrados",
+          "note": "Crecen por igual desde el centro."
+        },
+        "arrow": {
+          "name": "Flecha",
+          "note": "La punta sube."
+        },
+        "comets": {
+          "name": "Dos cometas",
+          "note": "Suben por ambos lados y se encuentran."
+        },
+        "whole": {
+          "name": "Todo a la vez",
+          "note": "El arco entero está encendido y cambia de color."
+        },
+        "blocks": {
+          "name": "Tres bloques",
+          "note": "Los bloques se encienden uno a uno."
+        },
+        "light": {
+          "name": "Semáforo",
+          "note": "Verde abajo, amarillo en el centro, rojo arriba. Solo se enciende uno a la vez."
+        },
+        "field": {
+          "name": "Todo el fondo",
+          "note": "El fondo de la marcha cambia de color."
+        },
+        "beat": {
+          "name": "Latido",
+          "note": "El arco parpadea, más rápido cerca del límite."
+        },
+        "swap": {
+          "name": "Mitades",
+          "note": "En el límite, las mitades parpadean por turnos."
+        }
+      },
+      "flags": {
+        "green": {
+          "name": "Verde",
+          "meaning": "La pista está libre."
+        },
+        "yellow": {
+          "name": "Amarilla",
+          "meaning": "Prohibido adelantar."
+        },
+        "dyellow": {
+          "name": "Doble amarilla",
+          "meaning": "Prepárate para detenerte."
+        },
+        "sectors": {
+          "name": "Amarilla por sector",
+          "meaning": "Muestra dónde está el peligro. ACC, LMU."
+        },
+        "blue": {
+          "name": "Azul",
+          "meaning": "Deja pasar al auto más rápido."
+        },
+        "bluestripe": {
+          "name": "Azul con franja",
+          "meaning": "Deja pasar al auto más rápido. Bandera de las carreras de USA."
+        },
+        "white": {
+          "name": "Blanca",
+          "meaning": "Hay un auto lento delante."
+        },
+        "red": {
+          "name": "Roja",
+          "meaning": "Carrera detenida."
+        },
+        "chequer": {
+          "name": "A cuadros",
+          "meaning": "Fin de la carrera."
+        },
+        "blackwhite": {
+          "name": "Blanca y negra",
+          "meaning": "Una advertencia."
+        },
+        "meatball": {
+          "name": "Negra con disco naranja",
+          "meaning": "El auto está dañado, ve a boxes."
+        },
+        "black": {
+          "name": "Negra",
+          "meaning": "Ve a boxes."
+        },
+        "debris": {
+          "name": "Restos o aceite",
+          "meaning": "La pista está resbaladiza."
+        },
+        "safetycar": {
+          "name": "Coche de seguridad",
+          "meaning": "Mantén tu posición."
+        },
+        "lastlap": {
+          "name": "Última vuelta",
+          "meaning": "Después viene la meta."
+        }
+      },
+      "flagNotes": {
+        "halvesInTurn": "Las mitades parpadean por turnos.",
+        "halvesFade": "Las mitades se alternan con suavidad.",
+        "halvesFlashTwice": "Cada mitad destella dos veces.",
+        "twoHalves": "Dos mitades amarillas con una línea oscura.",
+        "colorsSwap": "Las mitades alternan sus colores.",
+        "cellsSwap": "Los cuadros se alternan.",
+        "stripesSwap": "Las franjas rojas y amarillas se alternan.",
+        "lettersBarBlinks": "Las letras SC. La barra de abajo parpadea.",
+        "lettersAndBar": "Las letras SC y una barra amarilla.",
+        "lettersBarFlashesTwice": "Las letras quedan fijas, la barra destella dos veces.",
+        "lettersBarBreathes": "Las letras quedan fijas, la barra respira.",
+        "lettersLampsInTurn": "Las letras SC. Las luces de abajo se alternan.",
+        "lettersBarCloses": "Las letras quedan fijas, la barra se cierra hacia el centro.",
+        "lettersBarRuns": "Las letras quedan fijas, la barra corre.",
+        "roofLights": "Luces ámbar que se alternan, como en el techo del auto.",
+        "roofLightsSoft": "Luces ámbar que se alternan con suavidad.",
+        "lightPasses": "Una luz blanca recorre la tira."
+      },
+      "panelLooks": {
+        "classic": {
+          "name": "Clásico",
+          "note": "Dos destellos por segundo."
+        },
+        "steady": {
+          "name": "Fijo",
+          "note": "Luz fija."
+        },
+        "wave": {
+          "name": "Ondas",
+          "note": "La luz ondula."
+        },
+        "pole": {
+          "name": "Con asta",
+          "note": "La tela ondea en un asta."
+        },
+        "double": {
+          "name": "Doble destello",
+          "note": "Dos destellos y una pausa."
+        },
+        "pulse": {
+          "name": "Respiración",
+          "note": "Crece y se apaga con suavidad."
+        },
+        "halves": {
+          "name": "Mitades",
+          "note": "Las mitades se encienden por turnos."
+        },
+        "curtain": {
+          "name": "Cortina",
+          "note": "La luz se cierra desde los lados."
+        },
+        "rings": {
+          "name": "Cuadrados",
+          "note": "Los cuadrados se extienden desde el centro."
+        },
+        "arrows": {
+          "name": "Flechas",
+          "note": "Las flechas suben."
+        },
+        "stripes": {
+          "name": "Franjas",
+          "note": "Corren franjas diagonales."
+        },
+        "frame": {
+          "name": "Marco",
+          "note": "El borde se mueve, el centro está en calma."
+        },
+        "beacon": {
+          "name": "Baliza",
+          "note": "El haz gira."
+        },
+        "stripe": {
+          "name": "Con franja",
+          "note": "Una franja amarilla en diagonal, como en USA."
+        },
+        "sign": {
+          "name": "Señal de stop",
+          "note": "La señal de stop y destellos en todo el panel."
+        }
+      },
+      "stripLooks": {
+        "classic": {
+          "name": "Clásico",
+          "note": "Dos destellos por segundo."
+        },
+        "steady": {
+          "name": "Fijo",
+          "note": "Luz fija."
+        },
+        "wave": {
+          "name": "Ondas",
+          "note": "La luz ondula."
+        },
+        "double": {
+          "name": "Doble destello",
+          "note": "Dos destellos y una pausa."
+        },
+        "pulse": {
+          "name": "Respiración",
+          "note": "Crece y se apaga con suavidad."
+        },
+        "halves": {
+          "name": "Mitades",
+          "note": "Las mitades se encienden por turnos."
+        },
+        "curtain": {
+          "name": "Cortina",
+          "note": "La luz se cierra desde los extremos."
+        },
+        "rings": {
+          "name": "Desde el centro",
+          "note": "La luz va del centro a los extremos."
+        },
+        "arrows": {
+          "name": "Dos cometas",
+          "note": "Dos cometas vuelan hacia el centro."
+        },
+        "stripes": {
+          "name": "Franjas",
+          "note": "Las franjas corren."
+        },
+        "frame": {
+          "name": "Extremos",
+          "note": "Solo se mueven los extremos."
+        },
+        "beacon": {
+          "name": "Baliza",
+          "note": "El haz va y viene."
+        },
+        "stripe": {
+          "name": "Con franja",
+          "note": "Una franja amarilla en el centro, como en USA."
+        }
+      },
+      "smallPanel": {
+        "everyFlag": "Todas las banderas",
+        "note": "Se enciende todo el panel."
+      },
+      "sets": {
+        "all": {
+          "name": "Todo en un panel",
+          "note": "La marcha dentro de la barra de RPM. Banderas, boxes, combustible y ABS por encima."
+        },
+        "flagbox": {
+          "name": "Banderas",
+          "note": "El panel está apagado hasta que pasa algo."
+        },
+        "endurance": {
+          "name": "Resistencia",
+          "note": "Neumáticos y frenos todo el tiempo. Banderas y boxes cuando hace falta."
+        },
+        "formula": {
+          "name": "Fórmula",
+          "note": "Una marcha grande, DRS y push-to-pass."
+        },
+        "rally": {
+          "name": "Rally",
+          "note": "Marcha con pedales, ABS y tracción, freno de mano, motor sobrecalentado."
+        },
+        "tiles": {
+          "name": "Cuatro recuadros",
+          "note": "Cada recuadro muestra su propio elemento."
+        },
+        "line": {
+          "name": "Fila de RPM",
+          "note": "Las RPM crecen desde los extremos. Banderas y boxes ocupan toda la fila."
+        },
+        "sides": {
+          "name": "Fila con luces laterales",
+          "note": "Los extremos muestran banderas, ABS y tracción. Las RPM siguen en el centro."
+        },
+        "flagline": {
+          "name": "Banderas",
+          "note": "La tira está apagada hasta que pasa algo."
+        },
+        "formulaline": {
+          "name": "Fórmula",
+          "note": "RPM en tres colores desde los extremos, DRS y push-to-pass."
+        },
+        "pedals": {
+          "name": "Pedales",
+          "note": "Acelerador y freno desde el centro. ABS y tracción por encima."
+        },
+        "time": {
+          "name": "Tiempo de vuelta",
+          "note": "El delta con tu mejor vuelta. Los extremos avisan si la vuelta no es válida."
+        },
+        "room": {
+          "name": "Luz en la habitación",
+          "note": "Una tira larga detrás del monitor. La bandera se ve en toda la habitación."
+        },
+        "parts": {
+          "revBar": "Barra de RPM",
+          "gearInBar": "Marcha dentro de la barra de RPM",
+          "idle": "Espectáculo de luces sin juego en marcha"
+        }
+      },
+      "scenes": {
+        "speedingUp": "Acelerando",
+        "driving": "Rodando",
+        "braking": "Frenando",
+        "cornerExit": "Salida de curva"
+      },
+      "window": {
+        "open": "Añadir capa…",
+        "title": "Añadir una capa",
+        "sections": "Secciones de la ventana",
+        "items": "Elementos listos",
+        "sets": "Conjuntos",
+        "bar": "Barra de RPM",
+        "editBar": "Cambiar barra de RPM",
+        "groups": "Grupos",
+        "all": "Todos",
+        "search": "Buscar",
+        "look": "Aspecto",
+        "flow": "Dirección",
+        "flowIn": "Hacia el centro",
+        "flowOut": "Desde el centro",
+        "flowOne": "De izquierda a derecha",
+        "nothingFound": "No se encontró nada",
+        "tryAnotherWord": "Prueba con otra palabra u otro grupo.",
+        "addNamed": "Añadir: {name}",
+        "adjust": "Ajustar",
+        "adjustNamed": "Ajustar: {name}",
+        "custom": "Capa personalizada",
+        "customNote": "Una capa en blanco con todos los controles disponibles.",
+        "added": "Añadido: {name}",
+        "addedInstead": {
+          "$plural": {
+            "one": "Añadido: {name}. Reemplazó {count} capa que mostraba lo mismo.",
+            "many": "Añadido: {name}. Reemplazó {count} de capas que mostraban lo mismo.",
+            "other": "Añadido: {name}. Reemplazó {count} capas que mostraban lo mismo."
+          }
+        },
+        "replacesSame": "Reemplaza las capas que muestran lo mismo.",
+        "capacity": "Capas: {layers} de {mostLayers} · Dibujos: {pictures} de {mostPictures}",
+        "done": "Listo",
+        "stopMotion": "Detener el movimiento",
+        "startMotion": "Iniciar el movimiento",
+        "tooManyLayers": "Un dispositivo admite hasta {most} capas. Quita algunas primero.",
+        "tooManyPictures": "Un dispositivo admite hasta {most} dibujos. Quita algunos primero.",
+        "tooLarge": "En la placa no caben más capas. Quita primero algunas capas o dibujos."
+      },
+      "place": {
+        "title": "Dónde mostrar",
+        "whole": "Todo el panel",
+        "centre": "En el centro",
+        "left": "A la izquierda",
+        "right": "A la derecha",
+        "top": "Arriba",
+        "bottom": "Abajo",
+        "topLeft": "Arriba a la izquierda",
+        "topRight": "Arriba a la derecha",
+        "bottomLeft": "Abajo a la izquierda",
+        "bottomRight": "Abajo a la derecha",
+        "small": "Este panel es menor de 8×8. Solo se muestran los elementos que caben en él."
+      },
+      "lamps": {
+        "chosen": "Luces {lamps}",
+        "choose": "Elegir luces",
+        "hide": "Ocultar",
+        "hint": "Haz clic en las luces o arrastra sobre ellas. El primer clic empieza una selección nueva.",
+        "severalRuns": "Varios tramos",
+        "eachRun": "Cada tramo por separado",
+        "oneRow": "Todos en una fila"
+      },
+      "schemes": {
+        "title": "Colores",
+        "classic": "Clásico",
+        "pitrig": "Pitrig",
+        "safe": "Sin rojo ni verde",
+        "night": "Noche",
+        "hint": "Cambia los colores de todas las capas de la biblioteca. Las banderas y tus propios colores no cambian.",
+        "painted": "Las capas de la biblioteca tienen colores nuevos"
+      },
+      "setWindow": {
+        "choose": "Elegir partes",
+        "chooseNamed": "Elegir partes: {name}",
+        "needsLamps": {
+          "$plural": {
+            "one": "Necesita al menos {count} luz.",
+            "many": "Necesita al menos {count} de luces.",
+            "other": "Necesita al menos {count} luces."
+          }
+        },
+        "needsLampsEach": {
+          "$plural": {
+            "one": "Cada tramo necesita al menos {count} luz.",
+            "many": "Cada tramo necesita al menos {count} de luces.",
+            "other": "Cada tramo necesita al menos {count} luces."
+          }
+        },
+        "needsPanel": "Necesita un panel de {width}×{height}.",
+        "back": "Todos los conjuntos",
+        "now": "Ahora: {scene}",
+        "empty": "No queda nada en este conjunto.",
+        "playAll": "Reproducir todo el conjunto",
+        "shows": "Qué muestra",
+        "editBar": "Cambiar barra de RPM",
+        "flagsOn": "Activadas: {on} de {total}",
+        "allFlags": "Activar todas",
+        "noFlags": "Desactivar todas",
+        "oneLook": "Un aspecto para todas",
+        "changeLook": "Cambiar aspecto",
+        "fold": "Contraer",
+        "lookOf": "Aspecto: {flag}",
+        "panelNote": "Cuando una bandera comparte luces con la marcha: «Fijo», «Respiración» y «Marco» dejan la marcha a la vista. «Clásico» y «Doble destello» la muestran entre los destellos. Los demás aspectos la tapan. La bandera a cuadros, la negra y otras con un símbolo solo muestran la marcha con los aspectos «Clásico» y «Fijo».",
+        "stripNote": "Cuando una bandera comparte luces con la barra de RPM: «Fijo», «Respiración» y «Extremos» ocupan solo los extremos de la fila. «Clásico» y «Doble destello» muestran la barra de RPM entre los destellos. Los demás aspectos la tapan. La bandera a cuadros y otras complejas solo muestran la barra de RPM con el aspecto «Clásico».",
+        "cost": "Ocupa capas: {layers} de {mostLayers}, dibujos: {pictures} de {mostPictures}.",
+        "simpler": "Con un aspecto más simple para que quepa el conjunto: {flags}.",
+        "tooManyLayers": "Demasiadas capas: {count}. La placa admite {most}.",
+        "tooManyPictures": "Demasiados dibujos: {count}. La placa admite {most}.",
+        "simplify": "Simplificar las banderas",
+        "makeLighter": "Elige una barra de RPM más simple o desmarca algo.",
+        "present": "Capas en el dispositivo",
+        "keep": "Conservarlas",
+        "replace": "Reemplazarlas todas",
+        "replaces": {
+          "$plural": {
+            "one": "Reemplaza {count} capa que muestra lo mismo.",
+            "many": "Reemplaza {count} de capas que muestran lo mismo.",
+            "other": "Reemplaza {count} capas que muestran lo mismo."
+          }
+        },
+        "add": "Añadir al dispositivo",
+        "reset": "Restablecer conjunto"
+      },
+      "revBar": {
+        "level": "RPM",
+        "play": "Reproducir",
+        "pause": "Pausar",
+        "symmetrical": "Listas: simétricas",
+        "together": "Listas: todo a la vez",
+        "own": "O configúrala a tu gusto",
+        "order": "Orden",
+        "even": "Simétrica: las mitades izquierda y derecha son iguales",
+        "area": "Dónde se enciende",
+        "way": "Dirección",
+        "size": "Se encienden",
+        "fill": "Relleno",
+        "begin": "Empieza en",
+        "paint": "Colores",
+        "warn": "Segundo color desde",
+        "stop": "Tercer color desde",
+        "flash": "Destello en el límite de RPM",
+        "gear": "Mostrar la marcha",
+        "numbers": "Números de los pasos",
+        "reset": "Restablecer cambios",
+        "add": "Añadir barra de RPM",
+        "replace": "Reemplazar barra de RPM",
+        "saved": "La barra de RPM está en el dispositivo",
+        "changedByHand": "Las capas de esta barra de RPM se cambiaron a mano. Al guardar se reemplazan.",
+        "several": "El dispositivo tiene varias barras de RPM. Al guardar se reemplazan todas.",
+        "losesGear": "Al guardar también se quita la capa de la marcha.",
+        "ownOrderJoins": "Una vez guardado, tu propio orden pasa a ser un solo paso.",
+        "cost": {
+          "$plural": {
+            "one": "{count} paso. Capas: {layers} de {mostLayers}, dibujos: {pictures} de {mostPictures}.",
+            "many": "{count} de pasos. Capas: {layers} de {mostLayers}, dibujos: {pictures} de {mostPictures}.",
+            "other": "{count} pasos. Capas: {layers} de {mostLayers}, dibujos: {pictures} de {mostPictures}."
+          }
+        },
+        "empty": "La barra de RPM está vacía.",
+        "areas": {
+          "arc": "Arco",
+          "frame": "Marco",
+          "sides": "Lados",
+          "ends": "Arriba y abajo",
+          "top": "Fila superior",
+          "all": "Todo el panel"
+        },
+        "orders": {
+          "ring": "En círculo",
+          "rows": "Por filas",
+          "columns": "Por columnas",
+          "centre": "Por cuadrados",
+          "arrow": "En flecha",
+          "slant": "En diagonal",
+          "snake": "En zigzag",
+          "spiral": "En espiral",
+          "own": "Dibujar uno propio"
+        },
+        "ways": {
+          "up": "Hacia arriba",
+          "down": "Hacia abajo",
+          "fromMiddle": "Desde el centro",
+          "toMiddle": "Hacia el centro",
+          "fromSides": "Desde los lados",
+          "toSides": "Hacia los lados",
+          "fromEdges": "Desde los bordes",
+          "fromCentre": "Desde el centro",
+          "toCentre": "Hacia el centro",
+          "right": "De izquierda a derecha",
+          "left": "De derecha a izquierda",
+          "clockwise": "En sentido horario",
+          "counterclockwise": "En sentido antihorario",
+          "forward": "Hacia delante",
+          "backward": "Hacia atrás"
+        },
+        "sizes": {
+          "one": "De una en una",
+          "two": "De dos en dos",
+          "four": "De cuatro en cuatro",
+          "pair": "Por pares",
+          "twoPairs": "Por dos pares",
+          "fourPairs": "Por cuatro pares",
+          "part": "Por partes",
+          "square": "Por cuadrados enteros",
+          "line": "Por líneas enteras",
+          "third": "Por tercios",
+          "all": "Todo a la vez"
+        },
+        "fills": {
+          "bar": {
+            "name": "Barra",
+            "note": "Las luces se encienden y quedan encendidas."
+          },
+          "track": {
+            "name": "Barra sobre fondo",
+            "note": "Las luces que aún esperan brillan apenas."
+          },
+          "dot": {
+            "name": "Paso a paso",
+            "note": "Solo está encendido el paso actual."
+          },
+          "tail": {
+            "name": "Cometa",
+            "note": "Una estela que se desvanece sigue al paso actual."
+          },
+          "drain": {
+            "name": "Se apaga",
+            "note": "Al principio está todo encendido. Las luces se apagan al subir las RPM."
+          },
+          "beat": {
+            "name": "Pulso",
+            "note": "Toda la barra de RPM parpadea. Más rápido cerca del límite."
+          }
+        },
+        "paints": {
+          "zones": {
+            "name": "Por zonas",
+            "note": "Cada luz tiene su propio color."
+          },
+          "together": {
+            "name": "Todas a la vez",
+            "note": "Toda la barra de RPM cambia de color a la vez."
+          },
+          "blend": {
+            "name": "Suave",
+            "note": "El color varía de un paso a otro."
+          }
+        },
+        "flashes": {
+          "bar": {
+            "name": "Luces de la barra de RPM",
+            "note": "Todas las luces de la barra de RPM parpadean a la vez."
+          },
+          "swap": {
+            "name": "Mitades por turnos",
+            "note": "Las mitades izquierda y derecha parpadean por turnos."
+          },
+          "all": {
+            "name": "Todo el panel",
+            "note": "Parpadea todo el panel. La marcha se ve entre los destellos."
+          },
+          "none": {
+            "name": "Sin destello",
+            "note": "La barra de RPM se queda llena."
+          }
+        }
+      },
+      "ownOrder": {
+        "draw": "Arrastra sobre las luces en el orden en que deben encenderse.",
+        "pick": "Haz clic en una luz con número para cambiar su paso. Arrastra sobre luces sin número para añadirlas.",
+        "change": "Cambia el número del paso o elige una acción.",
+        "takeOver": "Haz clic en una luz para cambiar el orden a mano.",
+        "stroke": "Trazo",
+        "eachLamp": "Cada luz es un paso",
+        "oneStep": "Todo el trazo es un paso",
+        "mirror": "En espejo",
+        "step": "Paso",
+        "ofSteps": "de {total}",
+        "earlier": "Antes",
+        "later": "Después",
+        "merge": "Unir al paso anterior",
+        "split": "Separar en otro paso",
+        "remove": "Quitar la luz",
+        "reverse": "Invertir",
+        "clear": "Borrar",
+        "lampStep": "Fila {row}, luz {column}: paso {step}",
+        "lampGear": "Fila {row}, luz {column}: marcha",
+        "lampFree": "Fila {row}, luz {column}: sin paso"
+      },
+      "icons": {
+        "open": "Dibujos listos…",
+        "title": "Dibujos listos",
+        "hint": "Añade el dibujo a este dispositivo. Después, una capa puede mostrarlo.",
+        "signs": "Símbolos",
+        "flags": "Banderas",
+        "names": {
+          "abs": "ABS",
+          "tc": "Control de tracción",
+          "pit": "Letra P",
+          "fuel": "Combustible",
+          "bolt": "Rayo",
+          "wrench": "Llave de tuercas",
+          "heat": "Termómetro",
+          "cross": "Cruz",
+          "up": "Flecha arriba",
+          "warn": "Señal de advertencia",
+          "cup": "Copa",
+          "tyre": "Neumático",
+          "beam": "Faro",
+          "left": "Flecha izquierda",
+          "right": "Flecha derecha",
+          "heart": "Corazón",
+          "stop": "Prohibido el paso",
+          "car": "Auto",
+          "sun": "Sol",
+          "cloud": "Nube"
+        }
+      }
     }
   },
   "documents": {

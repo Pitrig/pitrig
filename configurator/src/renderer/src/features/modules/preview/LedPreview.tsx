@@ -15,11 +15,12 @@ import { readLiveValue, telemetryIsLive, useLiveRevision } from '@/features/tele
 import { t } from '@shared/ui-text'
 import { playedLayersOf, type PlayedLayer } from './board-preview'
 import { DeviceCard } from '../DeviceCard'
-import { coverageOf, unionOf, zoneLamps } from '../layers/layer-lamps'
+import { coverageOf, unionOf } from '../layers/layer-lamps'
 import { layerName } from '../layers/layer-name'
 import { LampMap, type LampMark } from './LampMap'
 import { useModulesStore, type PreviewTarget, type WiringTarget } from '../modules-store'
-import { hintHelp, hoverText, pickingHint, shownText } from './preview-hint'
+import { holdsLamp } from './lamp-run'
+import { hoverText, pickingHint, shownText } from './preview-hint'
 import { PreviewState } from './preview-status'
 import { liveDrive, previewDrive, previewNote } from './preview-values'
 import { Simulator } from './Simulator'
@@ -114,13 +115,11 @@ export function LedPreview({
   index: number
   device: HardwareDeviceConfiguration
 }): React.JSX.Element {
-  const zone = useModulesStore((state) => state.zone)
   const preview = useModulesStore((state) => state.preview)
   const played = playedLayersOf(
     device,
     preview.filter((entry) => entry.output === index)
   )
-  const marked = zone?.output === index ? zoneLamps(device, zone.parts) : null
 
   return (
     <LivePreview
@@ -128,7 +127,6 @@ export function LedPreview({
       output={index}
       device={device}
       played={played}
-      zone={marked}
     />
   )
 }
@@ -136,13 +134,11 @@ export function LedPreview({
 function LivePreview({
   output,
   device,
-  played,
-  zone
+  played
 }: {
   output: number
   device: HardwareDeviceConfiguration
   played: readonly PlayedLayer[]
-  zone: ReadonlySet<number> | null
 }): React.JSX.Element {
   useLiveRevision()
   const elapsed = useElapsed()
@@ -189,10 +185,7 @@ function LivePreview({
     [coverage, picked]
   )
   const mark = (lamp: number): LampMark => {
-    if (picking.pending) {
-      return lamp >= picking.pending.first && lamp <= picking.pending.last ? 'pending' : 'none'
-    }
-    if (zone) return zone.has(lamp) ? 'selected' : 'none'
+    if (picking.pending) return holdsLamp(picking.pending, lamp) ? 'pending' : 'none'
     return chosen.has(lamp) ? 'selected' : 'none'
   }
 
@@ -208,7 +201,7 @@ function LivePreview({
       ? hoverText(device, coverage, order, picking.hover)
       : picking.shown?.effect === effect && !editing
         ? shownText(device, effect)
-        : pickingHint(device, zone !== null, editing, effect)
+        : pickingHint(device, editing, effect)
   const refused = useModulesStore((state) => state.previewError !== undefined)
   const line = testing && !refused ? shown : played.length > 0 ? null : hint
 
@@ -233,7 +226,7 @@ function LivePreview({
                   <PreviewState />
                 </>
               ) : (
-                <span className="line-clamp-2" title={hintHelp(device, zone !== null, line)}>{line}</span>
+                <span className="line-clamp-2" title={line}>{line}</span>
               )}
             </div>
             <button

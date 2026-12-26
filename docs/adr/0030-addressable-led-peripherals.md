@@ -211,13 +211,12 @@ or stops using it.
 - Resolving an overlap by activation time costs one stable insertion sort of at
   most thirty-two indices a frame and a second telemetry read per layer, since
   the gate pass runs before the order is known.
-- The configurator's layer profiles (shift lights, flags, the yellow flag by
-  sector, ABS, traction control, pit limiter, DRS, link-lost, low fuel, pit now)
-  are configurator data: each expands to plain `LedEffect` entries over the
-  contract above, generating flag artwork into `sprites` on a matrix — a moving
-  picture takes as many frames as the
-  1024-digit budget holds, sixteen of eight by eight or four of sixteen by
-  sixteen — and the firmware knows nothing of them. With no game attached, a
+- The configurator's layer library (single items, sets, rev bars and colour
+  schemes) is configurator data: each choice expands to plain `LedEffect`
+  entries over the contract above, generating artwork into `sprites` on a
+  matrix — a moving picture takes as many frames as the 1024-digit budget
+  holds, sixteen of eight by eight or four of sixteen by sixteen — and the
+  firmware knows nothing of them. With no game attached, a
   played layer holds each colour rule's threshold in turn and cycles a gear
   readout through `R`, `N` and 1 to 9, and the whole device is driven by a
   simulator built from the values its layers read; none of it reaches the

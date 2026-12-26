@@ -282,12 +282,21 @@ whose colour it shows; with **Pick lamps** on, a click adds a strip's lamp to
 the selected layer or takes it away, dragging does the same for a run, and each
 change has an Undo notice;
 the inspector writes the same set as text, `3-6, 30-27`, a run written high to
-low running backwards. While `Add layer…` asks where a new layer goes, the
-clicks choose its lamps instead, the first one starting afresh; on a matrix they
-paint the selected layer's pixels. `Cmd`/`Ctrl`- or `Shift`-click in the layer
+low running backwards; on a matrix the clicks paint the selected layer's pixels.
+`Cmd`/`Ctrl`- or `Shift`-click in the layer
 list picks several layers to edit together, `Cmd`/`Ctrl` with `Z` and `Shift+Z`
 undo and redo on every tab, and `D`, `Delete` and `Escape` duplicate, remove and
 deselect on Layers.
+
+**Add layer…** opens the library: single items, sets whose parts can be left out,
+and a rev bar builder for a matrix, all drawn by the same painter as the preview.
+What it adds is plain layers and pictures, in place of those that show the same
+thing on the chosen lamps. The document does not say where they came from: a flag
+and a gear digit are recognised by the field they watch, a rev bar by its layers'
+names and an `engine` field, and a colour scheme finds the layers to repaint by
+their colours, because no two roles of any two schemes share one, nor does a
+flag. Where two would look alike they differ by a few steps, so keep that when a
+scheme changes.
 
 The **Controls** workspace works like a game's controls screen: the actions of
 the open dashboard on the left, the button that does each on the right. **Assign**

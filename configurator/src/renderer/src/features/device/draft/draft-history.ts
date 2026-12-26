@@ -18,6 +18,7 @@ interface DraftState {
   activeConfiguration?: DeviceConfiguration
   hasLocalDraft: boolean
   draftFileName?: string
+  modulesOrigin: symbol
   past: DeviceConfiguration[]
   future: DeviceConfiguration[]
   editDepth: number
@@ -26,6 +27,7 @@ interface DraftState {
 
 interface DraftContext {
   fileName?: string
+  modulesOrigin: symbol
   savedDraft?: DeviceConfiguration
   savedBoard?: DeviceConfiguration
   settings: SettingsSnapshot
@@ -56,6 +58,18 @@ function boardLostDraft({ savedBoard, activeConfiguration }: SavedState): boolea
   return documentsDiffering(savedBoard, activeConfiguration).length > 0
 }
 
+export function newModulesOrigin(): symbol {
+  return Symbol('modules')
+}
+
+function originAfter(
+  { draft, modulesOrigin }: Pick<DraftState, 'draft' | 'modulesOrigin'>,
+  next: DeviceConfiguration
+): symbol {
+  const isKept = draft !== undefined && !documentsDiffering(next, draft).includes('modules')
+  return isKept ? modulesOrigin : newModulesOrigin()
+}
+
 export function adoptedDraft(
   current: DraftState,
   draft: DeviceConfiguration,
@@ -66,6 +80,7 @@ export function adoptedDraft(
     savedDraft: draft,
     savedBoard,
     draftFileName: undefined,
+    modulesOrigin: originAfter(current, draft),
     hasLocalDraft: true,
     past: current.past,
     future: [],
@@ -77,6 +92,7 @@ export function adoptedDraft(
 function contextOf(state: DraftState): DraftContext {
   return {
     fileName: state.draftFileName,
+    modulesOrigin: state.modulesOrigin,
     savedDraft: state.savedDraft,
     savedBoard: state.savedBoard,
     settings: settingsSnapshot()
@@ -102,6 +118,7 @@ export function replaceDraft(
     savedDraft: next.savedDraft,
     savedBoard: next.savedBoard,
     draftFileName: next.draftFileName,
+    modulesOrigin: originAfter(current, next.draft),
     hasLocalDraft: true
   }
   if (current.draft === undefined) {
@@ -131,6 +148,7 @@ export function withoutDraft(shown: DraftState): Partial<DraftState> | undefined
     savedDraft: undefined,
     savedBoard: undefined,
     draftFileName: undefined,
+    modulesOrigin: newModulesOrigin(),
     hasLocalDraft: false,
     past: withPast(current.past, current.draft),
     future: [],
@@ -161,6 +179,7 @@ export function stepHistory(
       ...(restored
         ? {
             draftFileName: restored.fileName,
+            modulesOrigin: restored.modulesOrigin,
             savedDraft: restored.savedDraft,
             savedBoard: restored.savedBoard
           }

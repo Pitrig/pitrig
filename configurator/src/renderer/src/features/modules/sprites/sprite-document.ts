@@ -1,5 +1,4 @@
 import {
-  IMAGE_ID_CAPACITY,
   MAXIMUM_LED_SPRITES,
   type HardwareDeviceConfiguration,
   type LedSpriteConfiguration,
@@ -10,6 +9,8 @@ import {
   USABLE_PALETTE,
   digitOf,
   emptySprite,
+  fitsSpriteId,
+  freeSpriteId,
   insertFrame,
   maxFramesFor,
   moveFrame,
@@ -18,11 +19,9 @@ import {
   removeFrame,
   resizePixels,
   spriteGeometry,
-  uniqueSpriteId,
   withFrame,
   withPixel
 } from '@shared/led-sprite'
-import { trimToBytes } from '@shared/value-format'
 import { useDraftStore } from '@/features/device/draft/draft-store'
 import { growDevice, mutateDevice } from '../modules-document'
 
@@ -35,13 +34,6 @@ export const NEW_SPRITE_PALETTE: readonly RgbColor[] = [
   '#2979ff'
 ]
 
-const SPRITE_ID_BYTES = IMAGE_ID_CAPACITY - 1
-const SPRITE_SUFFIX_BYTES = 3
-
-function fits(id: string): boolean {
-  return new TextEncoder().encode(id).byteLength <= SPRITE_ID_BYTES
-}
-
 export function spritesOf(
   device: HardwareDeviceConfiguration
 ): readonly LedSpriteConfiguration[] {
@@ -49,11 +41,10 @@ export function spritesOf(
 }
 
 export function spriteNameFor(device: HardwareDeviceConfiguration, wanted: string): string {
-  const id = uniqueSpriteId(
+  return freeSpriteId(
     spritesOf(device).map((sprite) => sprite.id),
-    trimToBytes(wanted, SPRITE_ID_BYTES - SPRITE_SUFFIX_BYTES)
+    wanted
   )
-  return fits(id) ? id : trimToBytes(id, SPRITE_ID_BYTES)
 }
 
 export function canAddSprite(device: HardwareDeviceConfiguration): boolean {
@@ -152,7 +143,8 @@ export function renameSprite(
 ): boolean {
   const trimmed = name.trim()
   const current = spritesOf(device)[at]?.id
-  if (!current || trimmed.length === 0 || trimmed === current || !fits(trimmed)) return false
+  if (!current || trimmed.length === 0 || trimmed === current) return false
+  if (!fitsSpriteId(trimmed)) return false
   if (spritesOf(device).some((sprite) => sprite.id === trimmed)) return false
   mutateDevice(output, (entry) => {
     const sprites = [...(entry.sprites ?? [])]

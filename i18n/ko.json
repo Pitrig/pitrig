@@ -1298,8 +1298,6 @@
       "everyLampAsTheBoard": "모든 램프에 번호를 붙여 장착된 위치에 보여 주며, 보드와 같은 방식으로 켭니다. SimHub가 텔레메트리를 보내는 동안에는 SimHub 값으로, 그렇지 않으면 아래 시뮬레이터 값으로 켭니다. 레이어의 재생 버튼을 누르면 그 레이어만 보여 줍니다.",
       "clickOrDragLamps": "램프를 클릭하거나 드래그합니다. Escape로 끝냅니다.",
       "clickALampToPick": "램프를 클릭하면 레이어를 볼 수 있습니다.",
-      "newLayerLamps": "새 레이어의 램프를 클릭하거나 드래그합니다.",
-      "clickLampsForTheNewLayer": "램프를 클릭하거나 구간을 드래그해 새 레이어가 들어갈 곳을 고릅니다. 첫 클릭은 이전 선택을 지우고 새로 시작합니다. Alt-클릭하면 맨 위 레이어가 선택됩니다.",
       "clickOrDragPixels": "픽셀을 클릭하거나 드래그합니다. Escape로 끝냅니다.",
       "lampNumberNoLayer": "램프 {number}: 적용되는 레이어가 없습니다.",
       "lampNumberLayers": "램프 {number}: {names}. 지금은 모두 꺼져 있습니다.",
@@ -1377,7 +1375,8 @@
       "addsTheMirrorImage": "스트립 반대쪽에 같은 램프를 반대 방향으로 추가합니다",
       "spread": "분배",
       "asOneLine": "한 줄로",
-      "eachPartOnItsOwn": "부분마다 따로"
+      "eachPartOnItsOwn": "부분마다 따로",
+      "runNumberRange": "구간 {number} · {from}–{to}"
     },
     "panelArea": {
       "showsOn": "표시 위치",
@@ -1388,16 +1387,6 @@
       "everyPixelIsChosenSo": "모든 픽셀이 선택되어 있어, 반전하면 레이어가 칠할 픽셀이 남지 않습니다",
       "choosesThePixelsThisLayer": "이 레이어가 표시되지 않는 픽셀을 선택합니다",
       "aLayerKeepsAtLeast": "레이어에는 픽셀이 하나 이상 있어야 합니다"
-    },
-    "profilePicker": {
-      "addLayer": "레이어 추가…",
-      "closeTheLayerPicker": "레이어 선택기 닫기",
-      "customLayer": "사용자 지정 레이어",
-      "aBlankLayerWithEvery": "모든 설정을 직접 정할 수 있는 빈 레이어입니다.",
-      "theCoveredLampsGlowIn": "위의 미리 보기에서 램프를 클릭하거나 구간을 드래그해 새 레이어가 들어갈 곳을 고릅니다. 첫 클릭은 이전 선택을 지우고 새로 시작합니다. 3-6, 27-30처럼 텍스트로 여러 구간을 쓰면 각 구간에 한꺼번에 놓입니다.",
-      "addToThisDevice": "이 장치에 추가",
-      "whatShouldTheNewLayer": "새 레이어로 무엇을 하시겠습니까?",
-      "runNumberRange": "구간 {number} · {from}–{to}"
     },
     "segmentEditor": {
       "arrangement": "배치",
@@ -1534,41 +1523,6 @@
       "previewingHereOnly": "여기서만 미리 보는 중",
       "previewingOnTheBoard": "보드에서 미리 보는 중"
     },
-    "flags": {
-      "raceFlags": "레이스 깃발",
-      "allEightFlagsAtOnce": "8가지 깃발을 모두 한꺼번에 표시합니다. 패널에서는 흑백 깃발에 대각선 띠가 지나가고, 검정·주황 깃발은 주황색 원이 깜박이며, 체커기는 실제 체크무늬처럼 물결칩니다. 스트립에서는 대신 깜박이는 빛 덩어리와 움직이는 램프로 표시됩니다. 두 깃발이 같은 램프를 쓰면 마지막에 올라간 깃발이 그 램프를 차지합니다. 함께 올라간 깃발은 목록 순서를 따르며, 목록의 마지막은 빨간 깃발입니다."
-    },
-    "sectorFlags": {
-      "bars": "섹터별 황색기: 막대",
-      "barsDescription": "막대 세 개는 왼쪽부터 섹터 1, 2, 3입니다. 밝은 막대는 그 섹터에 황색기가 나왔다는 뜻입니다.",
-      "blinking": "섹터별 황색기: 깜박이는 패널",
-      "blinkingDescription": "패널 전체가 노란색으로 깜박이고 해당 섹터의 막대는 꺼지지 않습니다. 왼쪽 1, 가운데 2, 오른쪽 3입니다.",
-      "banner": "섹터별 황색기: 깃발과 블록",
-      "bannerDescription": "위쪽이 깃발처럼 깜박입니다. 아래 블록이 섹터를 나타냅니다. 왼쪽 1, 가운데 2, 오른쪽 3입니다.",
-      "number": "섹터별 황색기: 번호",
-      "numberDescription": "황색기가 나온 섹터의 번호입니다. 여러 섹터이면 가장 최근 섹터를 표시합니다.",
-      "gamesAndOrder": "ACC와 LMU용입니다. “레이스 깃발” 다음에 추가하십시오."
-    },
-    "profiles": {
-      "shiftLights": "시프트 라이트",
-      "oneStepPerLampFrom": "램프에 걸쳐 최대 16단계를 두고, 현재 기어에서 차량 고유의 시프트 포인트에 따라 채웁니다. 시프트 포인트는 게임이 알려 주면 게임에서, 그렇지 않으면 SimHub의 차량 설정에서 가져옵니다. 색상은 초록에서 노랑을 거쳐 분홍으로 바뀌고, 변속할 때가 되면 램프 전체가 빨간색으로 깜박입니다.",
-      "gear": "기어",
-      "theSelectedGearDrawnIn": "선택된 기어를 패널에 들어가는 가장 큰 내장 서체로 그리며, 회전수가 현재 기어의 시프트 포인트에 가까워지면 호박색으로, 다시 빨간색으로 바뀝니다. 더 작게 표시하려면 레이어에서 서체를 바꾸십시오. 스트립에는 글리프를 그릴 곳이 없으므로 패널 전용입니다.",
-      "aBS": "ABS",
-      "redFlashWhileAbsIs": "ABS가 개입하는 동안 빨간색으로 깜박입니다.",
-      "tractionControl": "트랙션 컨트롤",
-      "orangeFlashWhileTractionControl": "트랙션 컨트롤이 개입하는 동안 주황색으로 깜박입니다.",
-      "pitLimiter": "피트 리미터",
-      "steadyBlueWhileTheLimiter": "리미터가 켜져 있는 동안 깜박이지 않는 파란색으로 표시되므로, 파란 깃발로 오해되지 않습니다.",
-      "dRS": "DRS",
-      "dimGreenWhenAvailableBright": "사용 가능할 때는 어두운 초록색, 열려 있는 동안은 밝은 초록색입니다.",
-      "linkLost": "연결 끊김",
-      "aSlowRainbowOnceTelemetry": "텔레메트리가 2초 동안 끊기면 느린 무지개를 표시합니다.",
-      "lowFuel": "연료 부족",
-      "lowFuelDescription": "연료가 두 바퀴 미만일 때 호박색입니다. 바퀴 수는 레이어에서 바꿉니다.",
-      "pitNow": "지금 피트인",
-      "pitNowDescription": "연료상 이번 바퀴 끝에서 피트인해야 하면 빨간색으로 깜박입니다."
-    },
     "previewValues": {
       "liveValues": " 값은 실시간 텔레메트리에서 가져옵니다.",
       "theGearStepsFromReverse": " 기어는 후진부터 9단까지 한 단씩 바뀌고, 각 색상 규칙이 차례로 적용됩니다.",
@@ -1643,6 +1597,1109 @@
       "backwards": "역방향",
       "outFromTheMiddle": "가운데에서 양 끝으로",
       "inFromTheEnds": "양 끝에서 가운데로"
+    },
+    "library": {
+      "groups": {
+        "gear": "기어와 페달",
+        "revs": "엔진 RPM",
+        "pedals": "페달과 엔진",
+        "aids": "주행 보조",
+        "pit": "피트와 연료",
+        "flags": "깃발",
+        "race": "레이스",
+        "tyres": "타이어, 브레이크, 손상",
+        "near": "날씨와 라이트",
+        "idle": "게임을 하지 않을 때"
+      },
+      "panel": {
+        "gear": {
+          "name": "기어",
+          "note": "RPM에 따라 색이 바뀝니다."
+        },
+        "sectorFlag": {
+          "name": "섹터별 황색기: 깃발과 블록",
+          "note": "위쪽이 깃발처럼 깜박입니다. 아래 블록이 섹터를 나타냅니다. 왼쪽 1, 가운데 2, 오른쪽 3입니다. ACC, LMU."
+        },
+        "sectorNumber": {
+          "name": "섹터별 황색기: 번호",
+          "note": "황색기가 나온 섹터의 번호입니다. 여러 섹터이면 가장 최근 섹터를 표시합니다. ACC, LMU."
+        },
+        "gearFlash": {
+          "name": "번쩍이는 기어",
+          "note": "한계 RPM에서 숫자는 어두워지고 배경이 밝아집니다."
+        },
+        "gearPedals": {
+          "name": "기어와 페달",
+          "note": "왼쪽은 브레이크, 오른쪽은 스로틀입니다."
+        },
+        "pedals": {
+          "name": "페달",
+          "note": "브레이크, 클러치, 스로틀을 기둥으로 보여 줍니다."
+        },
+        "turbo": {
+          "name": "터보",
+          "note": "기둥이 높아지며 흰색으로 변합니다."
+        },
+        "abs": {
+          "name": "ABS",
+          "note": "익숙한 브레이크 경고등 모양입니다."
+        },
+        "tc": {
+          "name": "트랙션 컨트롤",
+          "note": "미끄러지는 차량 모양입니다."
+        },
+        "corners": {
+          "name": "모서리의 ABS와 TC",
+          "note": "기어는 계속 보입니다."
+        },
+        "slip": {
+          "name": "바퀴 잠김과 헛돎",
+          "note": "어느 바퀴가 미끄러지는지 보여 줍니다."
+        },
+        "drs": {
+          "name": "DRS",
+          "note": "사용할 수 있으면 화살표가 숨 쉬듯 빛나고, 열리면 흘러갑니다."
+        },
+        "boost": {
+          "name": "푸시 투 패스",
+          "note": "분홍색 번개 모양입니다."
+        },
+        "launch": {
+          "name": "출발 대기",
+          "note": "화살표가 앞으로 가라고 재촉합니다."
+        },
+        "limiter": {
+          "name": "피트 리미터",
+          "note": "글자 P입니다. 청색기와 헷갈리지 않습니다."
+        },
+        "pitNow": {
+          "name": "피트인할 때",
+          "note": "화살표가 피트 박스로 들어갑니다."
+        },
+        "pitBox": {
+          "name": "피트 박스 안",
+          "note": "스패너 모양입니다."
+        },
+        "lowFuel": {
+          "name": "연료 부족",
+          "note": "남은 연료가 두 랩 분량보다 적으면 주유기가 숨 쉬듯 빛납니다."
+        },
+        "tank": {
+          "name": "연료 탱크",
+          "note": "높이가 내려가며 색이 바뀝니다."
+        },
+        "fuelLaps": {
+          "name": "남은 연료 랩 수",
+          "note": "숫자로 보여 줍니다. 얼마 안 남으면 빨간색입니다."
+        },
+        "battery": {
+          "name": "배터리",
+          "note": "하이브리드 차량의 충전량입니다."
+        },
+        "overheat": {
+          "name": "엔진 과열",
+          "note": "110 °C부터 온도계가 나타납니다."
+        },
+        "sectorTimes": {
+          "name": "섹터 타임",
+          "note": "녹색은 개인 최고, 보라색은 세션 최고입니다."
+        },
+        "delta": {
+          "name": "최고 랩과의 델타",
+          "note": "녹색은 오른쪽으로, 빨간색은 왼쪽으로 늘어납니다."
+        },
+        "place": {
+          "name": "레이스 순위",
+          "note": "1~3위는 금색, 은색, 동색입니다."
+        },
+        "badLap": {
+          "name": "무효 랩",
+          "note": "모서리만 빨간색입니다. 나머지는 계속 보입니다."
+        },
+        "penalty": {
+          "name": "페널티",
+          "note": "경고 표시입니다."
+        },
+        "onLap": {
+          "name": "랩에서의 위치",
+          "note": "점이 한 랩에 한 번 테두리를 돕니다."
+        },
+        "tyreTemp": {
+          "name": "타이어 온도",
+          "note": "위에서 본 네 바퀴입니다."
+        },
+        "brakeTemp": {
+          "name": "브레이크 온도",
+          "note": "디스크가 달아오릅니다."
+        },
+        "wheels": {
+          "name": "타이어와 브레이크",
+          "note": "고리는 타이어, 가운데는 디스크입니다."
+        },
+        "damage": {
+          "name": "손상",
+          "note": "차량의 어느 쪽이 손상됐는지 보여 줍니다."
+        },
+        "puncture": {
+          "name": "펑크",
+          "note": "펑크 난 바퀴가 깜박입니다."
+        },
+        "turns": {
+          "name": "방향지시등",
+          "note": "화살표가 도는 방향으로 흘러갑니다."
+        },
+        "rain": {
+          "name": "비",
+          "note": "비가 오는 동안 빗방울이 떨어집니다."
+        },
+        "weather": {
+          "name": "날씨",
+          "note": "해, 구름, 비, 뇌우를 보여 줍니다."
+        },
+        "lights": {
+          "name": "헤드라이트",
+          "note": "하향등은 녹색, 상향등은 파란색입니다."
+        },
+        "rainbow": {
+          "name": "무지개",
+          "note": "모든 램프 위로 흘러갑니다."
+        },
+        "plasma": {
+          "name": "Pitrig 플라스마",
+          "note": "로고의 색이 일렁입니다."
+        },
+        "fire": {
+          "name": "불꽃",
+          "note": "불길이 아래에서 올라옵니다."
+        },
+        "ripple": {
+          "name": "물결",
+          "note": "중앙에서 퍼져 나갑니다."
+        },
+        "digitalRain": {
+          "name": "디지털 비",
+          "note": "녹색 줄기가 흘러내립니다."
+        },
+        "equalizer": {
+          "name": "이퀄라이저",
+          "note": "기둥이 춤을 춥니다."
+        },
+        "radar": {
+          "name": "레이더",
+          "note": "빛줄기가 빙 돕니다."
+        },
+        "starfield": {
+          "name": "별",
+          "note": "나를 향해 날아옵니다."
+        },
+        "heart": {
+          "name": "하트",
+          "note": "쉬는 동안 두근거립니다."
+        },
+        "purpleChequer": {
+          "name": "Pitrig 체커",
+          "note": "보라색 체커기입니다."
+        }
+      },
+      "strip": {
+        "classic": {
+          "name": "클래식",
+          "note": "녹색, 노란색, 빨간색 순입니다. 한계 RPM에서 전체가 깜박입니다."
+        },
+        "smooth": {
+          "name": "부드러운 그라데이션",
+          "note": "램프마다 색이 조금씩 바뀝니다."
+        },
+        "formula": {
+          "name": "포뮬러",
+          "note": "녹색, 빨간색, 파란색이 3분의 1씩입니다."
+        },
+        "blocks": {
+          "name": "세 블록",
+          "note": "블록이 하나씩 켜집니다."
+        },
+        "double": {
+          "name": "두 번 채우기",
+          "note": "먼저 녹색이 차고, 그 위로 빨간색이 찹니다."
+        },
+        "trails": {
+          "name": "혜성",
+          "note": "꼬리를 남기며 한계 RPM까지 날아갑니다."
+        },
+        "dot": {
+          "name": "점",
+          "note": "밝은 점이 희미한 줄을 따라 한계 RPM까지 움직입니다."
+        },
+        "comb": {
+          "name": "하나 걸러 하나",
+          "note": "램프를 절반만 켜서 덜 눈부십니다."
+        },
+        "violet": {
+          "name": "Pitrig",
+          "note": "보라색, 분홍색, 흰색입니다."
+        },
+        "corners": {
+          "name": "양 끝만",
+          "note": "양쪽에 램프 세 개씩입니다. 가운데는 비어 있습니다."
+        },
+        "mono": {
+          "name": "한 가지 색",
+          "note": "켜진 램프의 색이 모두 함께 바뀝니다."
+        },
+        "light": {
+          "name": "신호등",
+          "note": "스트립 전체가 녹색, 노란색, 빨간색으로 바뀝니다."
+        },
+        "beat": {
+          "name": "펄스",
+          "note": "스트립 전체가 깜박입니다. 한계 RPM에 가까울수록 빨라집니다."
+        },
+        "halves": {
+          "name": "반반",
+          "note": "한계 RPM에서 양쪽 절반이 번갈아 깜박입니다."
+        },
+        "flash": {
+          "name": "번쩍임만",
+          "note": "변속할 순간까지 꺼져 있습니다."
+        },
+        "throttle": {
+          "name": "스로틀",
+          "note": "페달을 밟는 만큼 녹색 바가 길어집니다."
+        },
+        "brake": {
+          "name": "브레이크",
+          "note": "주황색에서 빨간색으로 변합니다."
+        },
+        "both": {
+          "name": "스로틀과 브레이크",
+          "note": "브레이크는 왼쪽으로, 스로틀은 오른쪽으로 길어집니다."
+        },
+        "clutch": {
+          "name": "클러치",
+          "note": "양 끝에서 가운데로 찹니다."
+        },
+        "handbrake": {
+          "name": "핸드브레이크",
+          "note": "드리프트와 랠리용 분홍색 바입니다."
+        },
+        "turbo": {
+          "name": "터보",
+          "note": "하늘색에서 흰색으로 변합니다."
+        },
+        "steering": {
+          "name": "스티어링",
+          "note": "점이 스티어링 휠 각도를 보여 줍니다."
+        },
+        "gForce": {
+          "name": "코너링 횡G",
+          "note": "힘이 걸리는 쪽으로 바가 길어집니다."
+        },
+        "overheat": {
+          "name": "엔진 과열",
+          "note": "110 °C부터 양 끝이 천천히 숨 쉬듯 빨갛게 빛납니다."
+        },
+        "abs": {
+          "name": "ABS",
+          "note": "호박색 램프가 하나 걸러 하나씩 빠르게 깜박입니다."
+        },
+        "tc": {
+          "name": "트랙션 컨트롤",
+          "note": "하늘색 물결이 가운데에서 퍼집니다."
+        },
+        "absAndTc": {
+          "name": "양 끝의 ABS와 TC",
+          "note": "왼쪽은 ABS, 오른쪽은 트랙션 컨트롤입니다."
+        },
+        "slip": {
+          "name": "바퀴 잠김과 헛돎",
+          "note": "네 구역이 네 바퀴를 나타냅니다."
+        },
+        "drs": {
+          "name": "DRS",
+          "note": "사용 가능: 양 끝이 숨 쉬듯 빛납니다. 열림: 전체가 녹색입니다."
+        },
+        "boost": {
+          "name": "푸시 투 패스",
+          "note": "분홍색 혜성이 가운데에서 양 끝으로 날아갑니다."
+        },
+        "launch": {
+          "name": "출발 대기",
+          "note": "두 물결이 가운데에서 만납니다."
+        },
+        "limiter": {
+          "name": "피트 리미터",
+          "note": "파란색 블록이 부드럽게 자리를 바꿉니다."
+        },
+        "limiterEnds": {
+          "name": "양 끝의 피트 리미터",
+          "note": "양 끝만 씁니다. RPM은 계속 보입니다."
+        },
+        "pitNow": {
+          "name": "피트인할 때",
+          "note": "분홍색 혜성이 피트로 질주합니다."
+        },
+        "pitBox": {
+          "name": "피트 박스 안",
+          "note": "차분한 흰색 빛이 좌우로 오갑니다."
+        },
+        "fuel": {
+          "name": "연료량",
+          "note": "바가 줄어들며 색이 바뀝니다."
+        },
+        "lowFuel": {
+          "name": "연료 부족",
+          "note": "두 랩 분량보다 적으면 램프 세 개가 숨 쉬듯 빛납니다."
+        },
+        "fuelLaps": {
+          "name": "남은 연료 랩 수",
+          "note": "램프 하나가 한 랩입니다."
+        },
+        "energy": {
+          "name": "배터리 충전량",
+          "note": "하이브리드 차량용 하늘색 바입니다."
+        },
+        "delta": {
+          "name": "최고 랩과의 델타",
+          "note": "오른쪽 녹색은 더 빠르고, 왼쪽 빨간색은 더 느립니다."
+        },
+        "sectorTimes": {
+          "name": "섹터 타임",
+          "note": "녹색은 개인 최고, 보라색은 세션 최고입니다."
+        },
+        "behind": {
+          "name": "뒤쪽 경쟁자",
+          "note": "가까이 붙을수록 램프가 많이 켜집니다."
+        },
+        "gaps": {
+          "name": "앞뒤 경쟁자",
+          "note": "왼쪽은 뒤차, 오른쪽은 앞차입니다."
+        },
+        "places": {
+          "name": "순위 변동",
+          "note": "녹색은 올라간 순위, 빨간색은 내려간 순위입니다."
+        },
+        "onLap": {
+          "name": "랩에서의 위치",
+          "note": "점이 한 랩에 한 번 스트립을 지나갑니다."
+        },
+        "lapsLeft": {
+          "name": "남은 랩",
+          "note": "램프 하나가 한 랩입니다."
+        },
+        "penalty": {
+          "name": "페널티",
+          "note": "양 끝이 흰색과 주황색으로 깜박입니다."
+        },
+        "badLap": {
+          "name": "무효 랩",
+          "note": "양쪽에 빨간색 램프가 두 개씩 켜집니다."
+        },
+        "tyreTemp": {
+          "name": "타이어 온도",
+          "note": "파란색은 차가움, 녹색은 적정, 빨간색은 뜨거움입니다."
+        },
+        "brakeTemp": {
+          "name": "브레이크 온도",
+          "note": "디스크가 실제처럼 달아오릅니다."
+        },
+        "puncture": {
+          "name": "펑크",
+          "note": "펑크 난 바퀴의 구역이 깜박입니다."
+        },
+        "turns": {
+          "name": "방향지시등",
+          "note": "호박색 바가 도는 방향으로 흘러갑니다."
+        },
+        "rain": {
+          "name": "비",
+          "note": "비가 오는 동안 파란색 빗방울이 보입니다."
+        },
+        "headlightFlash": {
+          "name": "상향등 깜박임",
+          "note": "양쪽에서 흰색으로 번쩍입니다."
+        },
+        "rainbow": {
+          "name": "무지개",
+          "note": "스트립 전체를 따라 흘러갑니다."
+        },
+        "aurora": {
+          "name": "오로라",
+          "note": "녹색과 보라색이 일렁입니다."
+        },
+        "pitrigWave": {
+          "name": "Pitrig 물결",
+          "note": "로고의 색이 천천히 흐릅니다."
+        },
+        "breath": {
+          "name": "숨쉬기",
+          "note": "스트립 전체가 천천히 밝아졌다 어두워집니다."
+        },
+        "scanner": {
+          "name": "스캐너",
+          "note": "빨간색 눈이 좌우로 오갑니다."
+        },
+        "fire": {
+          "name": "불꽃",
+          "note": "잔불이 일렁입니다."
+        },
+        "stars": {
+          "name": "별",
+          "note": "램프가 하나씩 켜졌다가 서서히 꺼집니다."
+        },
+        "comets": {
+          "name": "두 혜성",
+          "note": "서로를 향해 날아갔다가 멀어집니다."
+        },
+        "team": {
+          "name": "팀 컬러",
+          "note": "직접 고른 세 가지 색이 부드럽게 이어집니다."
+        }
+      },
+      "bars": {
+        "arc": {
+          "name": "호",
+          "note": "양옆이 함께 올라가 위에서 만납니다."
+        },
+        "arcdown": {
+          "name": "위에서 시작하는 호",
+          "note": "빛이 양옆으로 내려옵니다."
+        },
+        "frame": {
+          "name": "테두리",
+          "note": "아래에서 양옆으로 올라갑니다."
+        },
+        "pillars": {
+          "name": "두 기둥",
+          "note": "양옆이 함께 올라갑니다. 위쪽은 비어 있습니다."
+        },
+        "ends": {
+          "name": "위와 아래",
+          "note": "위아래에서 양 끝부터 가운데로 찹니다."
+        },
+        "rows": {
+          "name": "가로줄",
+          "note": "패널이 아래부터 찹니다."
+        },
+        "middle": {
+          "name": "가운데에서",
+          "note": "가로줄이 위아래로 늘어납니다."
+        },
+        "curtain": {
+          "name": "커튼",
+          "note": "기둥이 양옆에서 모입니다."
+        },
+        "squares": {
+          "name": "사각형",
+          "note": "중앙에서 사방으로 고르게 커집니다."
+        },
+        "arrow": {
+          "name": "화살표",
+          "note": "화살촉이 위로 올라갑니다."
+        },
+        "comets": {
+          "name": "두 혜성",
+          "note": "양옆으로 날아올라 만납니다."
+        },
+        "whole": {
+          "name": "한꺼번에",
+          "note": "호 전체가 켜진 채 색이 바뀝니다."
+        },
+        "blocks": {
+          "name": "세 블록",
+          "note": "블록이 하나씩 켜집니다."
+        },
+        "light": {
+          "name": "신호등",
+          "note": "아래는 녹색, 중앙은 노란색, 위는 빨간색입니다. 한 번에 하나만 켜집니다."
+        },
+        "field": {
+          "name": "배경 전체",
+          "note": "기어 주변 배경의 색이 바뀝니다."
+        },
+        "beat": {
+          "name": "펄스",
+          "note": "호가 깜박입니다. 한계 RPM에 가까울수록 빨라집니다."
+        },
+        "swap": {
+          "name": "반반",
+          "note": "한계 RPM에서 양쪽 절반이 번갈아 깜박입니다."
+        }
+      },
+      "flags": {
+        "green": {
+          "name": "녹색기",
+          "meaning": "트랙에 위험이 없습니다."
+        },
+        "yellow": {
+          "name": "황색기",
+          "meaning": "추월 금지입니다."
+        },
+        "dyellow": {
+          "name": "이중 황색기",
+          "meaning": "멈출 준비를 하십시오."
+        },
+        "sectors": {
+          "name": "섹터별 황색기",
+          "meaning": "위험한 곳을 보여 줍니다. ACC, LMU."
+        },
+        "blue": {
+          "name": "청색기",
+          "meaning": "더 빠른 차량을 보내 주십시오."
+        },
+        "bluestripe": {
+          "name": "줄무늬 청색기",
+          "meaning": "더 빠른 차량을 보내 주십시오. 미국 레이스의 깃발입니다."
+        },
+        "white": {
+          "name": "백색기",
+          "meaning": "앞에 느린 차량이 있습니다."
+        },
+        "red": {
+          "name": "적색기",
+          "meaning": "레이스가 중단되었습니다."
+        },
+        "chequer": {
+          "name": "체커기",
+          "meaning": "피니시입니다."
+        },
+        "blackwhite": {
+          "name": "흑백 깃발",
+          "meaning": "경고입니다."
+        },
+        "meatball": {
+          "name": "검정·주황 깃발",
+          "meaning": "차량이 손상되었습니다. 피트로 들어가십시오."
+        },
+        "black": {
+          "name": "흑색기",
+          "meaning": "피트로 들어가십시오."
+        },
+        "debris": {
+          "name": "잔해물 또는 오일",
+          "meaning": "트랙이 미끄럽습니다."
+        },
+        "safetycar": {
+          "name": "세이프티 카",
+          "meaning": "순위를 유지하십시오."
+        },
+        "lastlap": {
+          "name": "최종 랩",
+          "meaning": "이번 랩이 끝나면 피니시입니다."
+        }
+      },
+      "flagNotes": {
+        "halvesInTurn": "양쪽 절반이 번갈아 깜박입니다.",
+        "halvesFade": "양쪽 절반이 부드럽게 바뀝니다.",
+        "halvesFlashTwice": "절반마다 두 번씩 번쩍입니다.",
+        "twoHalves": "노란색 절반 두 개 사이에 어두운 선이 있습니다.",
+        "colorsSwap": "양쪽 절반이 색을 맞바꿉니다.",
+        "cellsSwap": "체크무늬 칸이 자리를 바꿉니다.",
+        "stripesSwap": "빨간색과 노란색 줄무늬가 자리를 바꿉니다.",
+        "lettersBarBlinks": "글자 SC입니다. 아래의 바가 깜박입니다.",
+        "lettersAndBar": "글자 SC와 노란색 바입니다.",
+        "lettersBarFlashesTwice": "글자는 그대로 있고 바가 두 번 번쩍입니다.",
+        "lettersBarBreathes": "글자는 그대로 있고 바가 숨 쉬듯 빛납니다.",
+        "lettersLampsInTurn": "글자 SC입니다. 아래의 불빛이 번갈아 켜집니다.",
+        "lettersBarCloses": "글자는 그대로 있고 바가 가운데로 모입니다.",
+        "lettersBarRuns": "글자는 그대로 있고 바가 흘러갑니다.",
+        "roofLights": "차량 지붕의 경광등처럼 호박색 불빛이 번갈아 켜집니다.",
+        "roofLightsSoft": "호박색 불빛이 부드럽게 번갈아 켜집니다.",
+        "lightPasses": "흰색 빛이 스트립을 따라 지나갑니다."
+      },
+      "panelLooks": {
+        "classic": {
+          "name": "클래식",
+          "note": "1초에 두 번 번쩍입니다."
+        },
+        "steady": {
+          "name": "계속 켜짐",
+          "note": "깜박이지 않고 계속 켜져 있습니다."
+        },
+        "wave": {
+          "name": "물결",
+          "note": "빛이 일렁입니다."
+        },
+        "pole": {
+          "name": "깃대에 단 깃발",
+          "note": "깃발이 깃대에서 펄럭입니다."
+        },
+        "double": {
+          "name": "두 번 번쩍임",
+          "note": "두 번 번쩍이고 잠시 쉽니다."
+        },
+        "pulse": {
+          "name": "숨쉬기",
+          "note": "부드럽게 밝아졌다 어두워집니다."
+        },
+        "halves": {
+          "name": "반반",
+          "note": "양쪽 절반이 번갈아 켜집니다."
+        },
+        "curtain": {
+          "name": "커튼",
+          "note": "빛이 양옆에서 모입니다."
+        },
+        "rings": {
+          "name": "사각형",
+          "note": "사각형이 중앙에서 퍼져 나갑니다."
+        },
+        "arrows": {
+          "name": "화살표",
+          "note": "화살표가 위로 흘러갑니다."
+        },
+        "stripes": {
+          "name": "줄무늬",
+          "note": "비스듬한 줄무늬가 흘러갑니다."
+        },
+        "frame": {
+          "name": "테두리",
+          "note": "가장자리만 움직이고 중앙은 그대로입니다."
+        },
+        "beacon": {
+          "name": "경광등",
+          "note": "빛줄기가 회전합니다."
+        },
+        "stripe": {
+          "name": "한 줄 무늬",
+          "note": "미국처럼 비스듬한 노란색 줄이 있습니다."
+        },
+        "sign": {
+          "name": "정지 표지판",
+          "note": "정지 표지판이 나오고 배경 전체가 번쩍입니다."
+        }
+      },
+      "stripLooks": {
+        "classic": {
+          "name": "클래식",
+          "note": "1초에 두 번 번쩍입니다."
+        },
+        "steady": {
+          "name": "계속 켜짐",
+          "note": "깜박이지 않고 계속 켜져 있습니다."
+        },
+        "wave": {
+          "name": "물결",
+          "note": "빛이 일렁입니다."
+        },
+        "double": {
+          "name": "두 번 번쩍임",
+          "note": "두 번 번쩍이고 잠시 쉽니다."
+        },
+        "pulse": {
+          "name": "숨쉬기",
+          "note": "부드럽게 밝아졌다 어두워집니다."
+        },
+        "halves": {
+          "name": "반반",
+          "note": "양쪽 절반이 번갈아 켜집니다."
+        },
+        "curtain": {
+          "name": "커튼",
+          "note": "빛이 양 끝에서 모입니다."
+        },
+        "rings": {
+          "name": "가운데에서",
+          "note": "빛이 가운데에서 양 끝으로 퍼집니다."
+        },
+        "arrows": {
+          "name": "두 혜성",
+          "note": "두 혜성이 가운데로 날아갑니다."
+        },
+        "stripes": {
+          "name": "줄무늬",
+          "note": "줄무늬가 흘러갑니다."
+        },
+        "frame": {
+          "name": "양 끝",
+          "note": "양 끝만 움직입니다."
+        },
+        "beacon": {
+          "name": "경광등",
+          "note": "빛줄기가 좌우로 오갑니다."
+        },
+        "stripe": {
+          "name": "한 줄 무늬",
+          "note": "미국처럼 가운데에 노란색 줄이 있습니다."
+        }
+      },
+      "smallPanel": {
+        "everyFlag": "모든 깃발",
+        "note": "패널 전체가 켜집니다."
+      },
+      "sets": {
+        "all": {
+          "name": "한 패널에 모두",
+          "note": "RPM 바 안에 기어가 있습니다. 깃발, 피트, 연료, ABS는 그 위에 나타납니다."
+        },
+        "flagbox": {
+          "name": "깃발",
+          "note": "평소에는 패널이 꺼져 있다가 상황이 생기면 켜집니다."
+        },
+        "endurance": {
+          "name": "내구 레이스",
+          "note": "타이어와 브레이크는 항상, 깃발과 피트는 필요할 때 보여 줍니다."
+        },
+        "formula": {
+          "name": "포뮬러",
+          "note": "큰 기어 숫자, DRS, 푸시 투 패스입니다."
+        },
+        "rally": {
+          "name": "랠리",
+          "note": "기어와 페달, ABS와 TC, 핸드브레이크, 엔진 과열입니다."
+        },
+        "tiles": {
+          "name": "네 타일",
+          "note": "타일마다 다른 항목을 보여 줍니다."
+        },
+        "line": {
+          "name": "RPM 줄",
+          "note": "RPM이 양 끝에서 차오릅니다. 깃발과 피트는 줄 전체를 씁니다."
+        },
+        "sides": {
+          "name": "줄과 양옆 램프",
+          "note": "양 끝은 깃발, ABS, TC를 보여 줍니다. RPM은 가운데에 계속 보입니다."
+        },
+        "flagline": {
+          "name": "깃발",
+          "note": "평소에는 스트립이 꺼져 있다가 상황이 생기면 켜집니다."
+        },
+        "formulaline": {
+          "name": "포뮬러",
+          "note": "양 끝에서 차오르는 3색 RPM, DRS, 푸시 투 패스입니다."
+        },
+        "pedals": {
+          "name": "페달",
+          "note": "스로틀과 브레이크가 가운데에서 뻗어 나갑니다. ABS와 TC는 그 위에 나타납니다."
+        },
+        "time": {
+          "name": "랩 타임",
+          "note": "내 최고 랩과의 델타입니다. 무효 랩이면 양 끝에 표시됩니다."
+        },
+        "room": {
+          "name": "방 조명",
+          "note": "모니터 뒤에 긴 스트립을 답니다. 방 전체에서 깃발이 보입니다."
+        },
+        "parts": {
+          "revBar": "RPM 바",
+          "gearInBar": "RPM 바 안의 기어",
+          "idle": "게임을 하지 않을 때의 라이트 쇼"
+        }
+      },
+      "scenes": {
+        "speedingUp": "가속",
+        "driving": "주행",
+        "braking": "제동",
+        "cornerExit": "코너 탈출"
+      },
+      "window": {
+        "open": "레이어 추가…",
+        "title": "레이어 추가",
+        "sections": "창의 섹션",
+        "items": "준비된 항목",
+        "sets": "세트",
+        "bar": "RPM 바",
+        "editBar": "RPM 바 변경",
+        "groups": "그룹",
+        "all": "모두",
+        "search": "검색",
+        "look": "스타일",
+        "flow": "방향",
+        "flowIn": "가운데로",
+        "flowOut": "가운데에서",
+        "flowOne": "왼쪽에서 오른쪽으로",
+        "nothingFound": "결과가 없습니다",
+        "tryAnotherWord": "다른 단어를 입력하거나 다른 그룹을 선택해 보십시오.",
+        "addNamed": "추가: {name}",
+        "adjust": "조정",
+        "adjustNamed": "조정: {name}",
+        "custom": "사용자 지정 레이어",
+        "customNote": "모든 설정을 직접 정할 수 있는 빈 레이어입니다.",
+        "added": "추가됨: {name}",
+        "addedInstead": {
+          "$plural": {
+            "other": "추가됨: {name}. 같은 내용을 표시하던 레이어 {count}개를 교체했습니다."
+          }
+        },
+        "replacesSame": "같은 내용을 표시하는 레이어를 교체합니다.",
+        "capacity": "레이어: {layers}/{mostLayers} · 그림: {pictures}/{mostPictures}",
+        "done": "완료",
+        "stopMotion": "움직임 멈추기",
+        "startMotion": "움직임 켜기",
+        "tooManyLayers": "장치에는 레이어가 최대 {most}개까지 들어갑니다. 먼저 일부를 제거하십시오.",
+        "tooManyPictures": "장치에는 그림이 최대 {most}개까지 들어갑니다. 먼저 일부를 제거하십시오.",
+        "tooLarge": "보드에 레이어를 더 넣을 공간이 없습니다. 먼저 레이어나 그림을 일부 제거하십시오."
+      },
+      "place": {
+        "title": "표시 위치",
+        "whole": "패널 전체",
+        "centre": "가운데",
+        "left": "왼쪽",
+        "right": "오른쪽",
+        "top": "위",
+        "bottom": "아래",
+        "topLeft": "왼쪽 위",
+        "topRight": "오른쪽 위",
+        "bottomLeft": "왼쪽 아래",
+        "bottomRight": "오른쪽 아래",
+        "small": "이 패널은 8×8보다 작습니다. 패널에 맞는 항목만 표시합니다."
+      },
+      "lamps": {
+        "chosen": "램프 {lamps}",
+        "choose": "램프 선택",
+        "hide": "숨기기",
+        "hint": "램프를 클릭하거나 드래그하십시오. 첫 클릭부터 새로 선택합니다.",
+        "severalRuns": "여러 구간",
+        "eachRun": "구간마다 따로",
+        "oneRow": "모두 한 줄로"
+      },
+      "schemes": {
+        "title": "색상",
+        "classic": "클래식",
+        "pitrig": "Pitrig",
+        "safe": "빨간색·녹색 제외",
+        "night": "야간",
+        "hint": "라이브러리에서 추가한 모든 레이어의 색상을 바꿉니다. 깃발과 직접 정한 색상은 그대로 둡니다.",
+        "painted": "라이브러리 레이어의 색상을 바꿨습니다"
+      },
+      "setWindow": {
+        "choose": "구성 요소 선택",
+        "chooseNamed": "구성 요소 선택: {name}",
+        "needsLamps": {
+          "$plural": {
+            "other": "램프가 {count}개 이상 필요합니다."
+          }
+        },
+        "needsLampsEach": {
+          "$plural": {
+            "other": "구간마다 램프가 {count}개 이상 필요합니다."
+          }
+        },
+        "needsPanel": "{width}×{height} 패널이 필요합니다.",
+        "back": "모든 세트",
+        "now": "지금: {scene}",
+        "empty": "이 세트에 남은 항목이 없습니다.",
+        "playAll": "세트 전체 재생",
+        "shows": "표시 내용",
+        "editBar": "RPM 바 변경",
+        "flagsOn": "켜짐: {on}/{total}",
+        "allFlags": "모두 켜기",
+        "noFlags": "모두 끄기",
+        "oneLook": "모든 깃발에 같은 스타일",
+        "changeLook": "스타일 변경",
+        "fold": "접기",
+        "lookOf": "스타일: {flag}",
+        "panelNote": "깃발이 기어와 같은 램프를 쓸 때: “계속 켜짐”, “숨쉬기”, “테두리”에서는 기어가 계속 보입니다. “클래식”과 “두 번 번쩍임”에서는 번쩍임 사이에 기어가 보입니다. 다른 스타일은 기어를 가립니다. 체커기, 흑색기 등 무늬나 표지가 있는 깃발은 “클래식”과 “계속 켜짐”에서만 기어를 보여 줍니다.",
+        "stripNote": "깃발이 RPM 바와 같은 램프를 쓸 때: “계속 켜짐”, “숨쉬기”, “양 끝”은 줄의 양 끝만 씁니다. “클래식”과 “두 번 번쩍임”에서는 번쩍임 사이에 RPM 바가 보입니다. 다른 스타일은 RPM 바를 가립니다. 체커기 등 복잡한 깃발은 “클래식”에서만 RPM 바를 보여 줍니다.",
+        "cost": "사용하는 레이어: {layers}/{mostLayers}, 그림: {pictures}/{mostPictures}.",
+        "simpler": "세트가 들어가도록 더 단순한 스타일을 쓰는 깃발: {flags}.",
+        "tooManyLayers": "레이어가 너무 많습니다: {count}. 보드에는 {most}개까지 들어갑니다.",
+        "tooManyPictures": "그림이 너무 많습니다: {count}. 보드에는 {most}개까지 들어갑니다.",
+        "simplify": "깃발 단순화",
+        "makeLighter": "더 단순한 RPM 바를 고르거나 일부 항목의 선택을 해제하십시오.",
+        "present": "장치에 있는 레이어",
+        "keep": "유지",
+        "replace": "모두 교체",
+        "replaces": {
+          "$plural": {
+            "other": "같은 내용을 표시하는 레이어 {count}개를 교체합니다."
+          }
+        },
+        "add": "장치에 추가",
+        "reset": "세트 초기화"
+      },
+      "revBar": {
+        "level": "RPM",
+        "play": "재생",
+        "pause": "일시 정지",
+        "symmetrical": "준비된 바: 대칭",
+        "together": "준비된 바: 한꺼번에",
+        "own": "또는 직접 설정",
+        "order": "순서",
+        "even": "대칭: 왼쪽 절반과 오른쪽 절반이 같습니다",
+        "area": "켜지는 곳",
+        "way": "방향",
+        "size": "켜지는 단위",
+        "fill": "채우기",
+        "begin": "시작",
+        "paint": "색상",
+        "warn": "두 번째 색상 시작",
+        "stop": "세 번째 색상 시작",
+        "flash": "한계 RPM에서 번쩍임",
+        "gear": "기어 표시",
+        "numbers": "단계 번호",
+        "reset": "변경 내용 초기화",
+        "add": "RPM 바 추가",
+        "replace": "RPM 바 교체",
+        "saved": "RPM 바가 장치에 있습니다",
+        "changedByHand": "이 RPM 바의 레이어를 직접 수정한 적이 있습니다. 저장하면 새 레이어로 교체됩니다.",
+        "several": "장치에 RPM 바가 여러 개 있습니다. 저장하면 모두 교체됩니다.",
+        "losesGear": "저장하면 기어 레이어도 제거됩니다.",
+        "ownOrderJoins": "저장하면 직접 그린 순서가 한 단계로 합쳐집니다.",
+        "cost": {
+          "$plural": {
+            "other": "{count}단계. 레이어: {layers}/{mostLayers}, 그림: {pictures}/{mostPictures}."
+          }
+        },
+        "empty": "RPM 바가 비어 있습니다.",
+        "areas": {
+          "arc": "호",
+          "frame": "테두리",
+          "sides": "양옆",
+          "ends": "위와 아래",
+          "top": "맨 윗줄",
+          "all": "패널 전체"
+        },
+        "orders": {
+          "ring": "둘레를 따라",
+          "rows": "가로줄로",
+          "columns": "세로줄로",
+          "centre": "사각형으로",
+          "arrow": "화살표로",
+          "slant": "비스듬히",
+          "snake": "지그재그로",
+          "spiral": "나선형으로",
+          "own": "직접 그리기"
+        },
+        "ways": {
+          "up": "위로",
+          "down": "아래로",
+          "fromMiddle": "가운데에서",
+          "toMiddle": "가운데로",
+          "fromSides": "양옆에서",
+          "toSides": "양옆으로",
+          "fromEdges": "가장자리에서",
+          "fromCentre": "중앙에서",
+          "toCentre": "중앙으로",
+          "right": "왼쪽에서 오른쪽으로",
+          "left": "오른쪽에서 왼쪽으로",
+          "clockwise": "시계 방향",
+          "counterclockwise": "시계 반대 방향",
+          "forward": "정방향",
+          "backward": "역방향"
+        },
+        "sizes": {
+          "one": "하나씩",
+          "two": "두 개씩",
+          "four": "네 개씩",
+          "pair": "한 쌍씩",
+          "twoPairs": "두 쌍씩",
+          "fourPairs": "네 쌍씩",
+          "part": "부분별로",
+          "square": "사각형 하나씩",
+          "line": "한 줄씩",
+          "third": "3분의 1씩",
+          "all": "한꺼번에"
+        },
+        "fills": {
+          "bar": {
+            "name": "바",
+            "note": "램프가 차례로 켜지고 계속 켜져 있습니다."
+          },
+          "track": {
+            "name": "배경이 있는 바",
+            "note": "아직 켜지지 않은 램프도 희미하게 빛납니다."
+          },
+          "dot": {
+            "name": "하나만 켜기",
+            "note": "현재 단계만 켜집니다."
+          },
+          "tail": {
+            "name": "혜성",
+            "note": "현재 단계 뒤로 꼬리가 서서히 사라집니다."
+          },
+          "drain": {
+            "name": "꺼지기",
+            "note": "처음에는 모두 켜져 있습니다. RPM이 오르면 램프가 꺼집니다."
+          },
+          "beat": {
+            "name": "펄스",
+            "note": "RPM 바 전체가 깜박입니다. 한계 RPM에 가까울수록 빨라집니다."
+          }
+        },
+        "paints": {
+          "zones": {
+            "name": "구역별",
+            "note": "램프마다 정해진 색이 있습니다."
+          },
+          "together": {
+            "name": "모두 함께",
+            "note": "RPM 바 전체의 색이 한꺼번에 바뀝니다."
+          },
+          "blend": {
+            "name": "부드럽게",
+            "note": "단계마다 색이 조금씩 바뀝니다."
+          }
+        },
+        "flashes": {
+          "bar": {
+            "name": "RPM 바의 램프",
+            "note": "RPM 바의 모든 램프가 함께 깜박입니다."
+          },
+          "swap": {
+            "name": "절반씩 번갈아",
+            "note": "왼쪽 절반과 오른쪽 절반이 번갈아 깜박입니다."
+          },
+          "all": {
+            "name": "패널 전체",
+            "note": "배경 전체가 깜박입니다. 번쩍임 사이에 기어가 보입니다."
+          },
+          "none": {
+            "name": "번쩍임 없음",
+            "note": "RPM 바가 가득 찬 상태로 유지됩니다."
+          }
+        }
+      },
+      "ownOrder": {
+        "draw": "켜질 순서대로 램프 위를 드래그하십시오.",
+        "pick": "번호가 있는 램프를 클릭하면 단계를 바꿀 수 있습니다. 번호가 없는 램프 위를 드래그하면 추가됩니다.",
+        "change": "단계 번호를 바꾸거나 동작을 선택하십시오.",
+        "takeOver": "램프를 클릭하면 순서를 직접 바꿀 수 있습니다.",
+        "stroke": "그리기",
+        "eachLamp": "램프마다 한 단계",
+        "oneStep": "한 번 그은 선이 한 단계",
+        "mirror": "좌우 대칭",
+        "step": "단계",
+        "ofSteps": "/ {total}",
+        "earlier": "앞당기기",
+        "later": "늦추기",
+        "merge": "이전 단계와 합치기",
+        "split": "별도 단계로 분리",
+        "remove": "램프 제거",
+        "reverse": "순서 뒤집기",
+        "clear": "지우기",
+        "lampStep": "{row}행 램프 {column}: 단계 {step}",
+        "lampGear": "{row}행 램프 {column}: 기어",
+        "lampFree": "{row}행 램프 {column}: 단계 없음"
+      },
+      "icons": {
+        "open": "준비된 그림…",
+        "title": "준비된 그림",
+        "hint": "이 장치에 그림을 추가합니다. 그러면 레이어에서 그림을 표시할 수 있습니다.",
+        "signs": "표지",
+        "flags": "깃발",
+        "names": {
+          "abs": "ABS",
+          "tc": "트랙션 컨트롤",
+          "pit": "글자 P",
+          "fuel": "연료",
+          "bolt": "번개",
+          "wrench": "스패너",
+          "heat": "온도계",
+          "cross": "X 표시",
+          "up": "위쪽 화살표",
+          "warn": "경고 표시",
+          "cup": "트로피",
+          "tyre": "타이어",
+          "beam": "헤드라이트",
+          "left": "왼쪽 화살표",
+          "right": "오른쪽 화살표",
+          "heart": "하트",
+          "stop": "진입 금지",
+          "car": "차량",
+          "sun": "해",
+          "cloud": "구름"
+        }
+      }
     }
   },
   "documents": {

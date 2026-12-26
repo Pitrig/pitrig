@@ -46,6 +46,7 @@ export function SliderField({
   softMax,
   step,
   suffix,
+  commitOnEnter,
   onChange,
   ...meta
 }: PropertyMeta & {
@@ -57,6 +58,7 @@ export function SliderField({
   softMax?: number
   step?: number
   suffix?: string
+  commitOnEnter?: boolean
   onChange: (value: number) => void
 }): React.JSX.Element {
   return (
@@ -77,6 +79,7 @@ export function SliderField({
             min={min}
             max={max}
             step={step}
+            commitOnEnter={commitOnEnter}
             onChange={onChange}
           />
         </div>

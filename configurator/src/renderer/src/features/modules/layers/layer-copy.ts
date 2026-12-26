@@ -5,7 +5,8 @@ import {
 } from '@shared/configuration-schema'
 import { lampsOf } from '@shared/led-render'
 import { useDraftStore } from '@/features/device/draft/draft-store'
-import { addProfile, devicesOf, drawnOf, profileFits } from '../modules-document'
+import { changeLayers } from '../library/device-layers'
+import { devicesOf, drawnOf } from '../modules-document'
 
 interface CopyResult {
   copied: number
@@ -59,15 +60,11 @@ export function copyLayers(
   const effects = kept.map((entry) => entry.effect)
   const used = new Set(effects.flatMap((effect) => (effect.sprite ? [effect.sprite] : [])))
   const sprites = (source.sprites ?? []).filter((sprite) => sprite.id && used.has(sprite.id))
-  const parts = { effects, sprites }
-  if (effects.length === 0 || !profileFits(target, parts)) return undefined
-  addProfile(to, parts)
-  const after = (devicesOf(useDraftStore.getState().draft)[to]?.effects ?? []).length
-  const copied = after - (target.effects ?? []).length
-  if (copied <= 0) return undefined
+  if (effects.length === 0) return undefined
+  if (changeLayers(to, { added: { effects, sprites } }).refusal) return undefined
   return {
-    copied,
-    skipped: chosen.length - copied,
+    copied: effects.length,
+    skipped: chosen.length - effects.length,
     cut: kept.some((entry) => entry.cut),
     lamps: lampsOf(target)
   }

@@ -9,10 +9,13 @@ import { EffectEditor } from './effects/EffectEditor'
 import { EffectList } from './layers/EffectList'
 import { MultiEffectEditor } from './effects/MultiEffectEditor'
 import { OutputEditor } from './outputs/OutputEditor'
-import { ProfilePicker } from './profiles/ProfilePicker'
 import { SegmentEditor } from './outputs/SegmentEditor'
 import { SpriteEditor } from './sprites/SpriteEditor'
 import { SpriteList } from './sprites/SpriteList'
+import { schemeOf } from './library/device-scheme'
+import { SchemeSelect } from './library/SchemeSelect'
+import { announceChange, announceRefusal } from './library/window/library-actions'
+import { LibraryButton } from './library/window/LibraryButton'
 import { useModulesStore, type DeviceView } from './modules-store'
 
 const DEVICE_TABS: ReadonlyArray<{ id: DeviceView; label: string; icon: typeof Cable }> = [
@@ -82,9 +85,19 @@ function LayersSection({
     <PageSection
       title={t('modules.modulesPage.whatItShows')}
       description={t('modules.modulesPage.layersComposedOntoThisDevice')}
+      actions={
+        schemeOf(device) ? (
+          <SchemeSelect
+            output={output}
+            device={device}
+            onPaint={() => announceChange(t('modules.library.schemes.painted'))}
+            onRefused={announceRefusal}
+          />
+        ) : undefined
+      }
     >
       <EffectList output={output} device={device}>
-        <ProfilePicker output={output} device={device} />
+        <LibraryButton key={output} output={output} device={device} />
       </EffectList>
       {picked.length > 1 ? (
         <MultiEffectEditor output={output} device={device} indices={picked} />

@@ -1,4 +1,5 @@
 import {
+  IMAGE_ID_CAPACITY,
   LED_PALETTE_SIZE,
   LED_SPRITE_PIXEL_CAPACITY,
   MAXIMUM_LED_SPRITE_FRAMES,
@@ -7,7 +8,10 @@ import {
   type LedSpriteConfiguration,
   type RgbColor
 } from './configuration-schema'
+import { trimToBytes } from './value-format'
 
+const SPRITE_ID_BYTES = IMAGE_ID_CAPACITY - 1
+const SPRITE_SUFFIX_BYTES = 3
 const TRANSPARENT_DIGIT = 'f'
 export const TRANSPARENT_INK = LED_PALETTE_SIZE - 1
 export const USABLE_PALETTE = LED_PALETTE_SIZE - 1
@@ -202,7 +206,7 @@ export function emptySprite(
   }
 }
 
-export function uniqueSpriteId(
+function uniqueSpriteId(
   taken: readonly string[],
   wanted: string
 ): string {
@@ -212,4 +216,15 @@ export function uniqueSpriteId(
     if (!taken.includes(candidate)) return candidate
   }
   return `${wanted} ${Date.now()}`
+}
+
+export function fitsSpriteId(id: string): boolean {
+  return trimToBytes(id, SPRITE_ID_BYTES) === id
+}
+
+export function freeSpriteId(taken: readonly string[], wanted: string): string {
+  const id = uniqueSpriteId(taken, wanted)
+  if (fitsSpriteId(id)) return id
+  const shorter = trimToBytes(wanted, SPRITE_ID_BYTES - SPRITE_SUFFIX_BYTES)
+  return trimToBytes(uniqueSpriteId(taken, shorter), SPRITE_ID_BYTES)
 }

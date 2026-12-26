@@ -1,18 +1,10 @@
 import { create } from 'zustand'
 
-import type { LedPart } from '@shared/configuration-schema'
-
 import { TRANSPARENT_INK, USABLE_PALETTE } from '@shared/led-sprite'
 
 export type DeviceView = 'wiring' | 'pictures' | 'layers'
 
 type PickMode = 'toggle' | 'range'
-
-interface LampZone {
-  output: number
-  parts?: LedPart[]
-  touched: boolean
-}
 
 export type PreviewTarget =
   | { kind: 'layer'; output: number; effect: number }
@@ -76,7 +68,6 @@ interface ModulesState {
   frame: number
   ink: number
   deviceView: DeviceView
-  zone: LampZone | null
   pickMode: boolean
   preview: readonly PreviewTarget[]
   previewError?: string
@@ -88,7 +79,6 @@ interface ModulesState {
   selectFrame: (frame: number) => void
   selectInk: (ink: number) => void
   setDeviceView: (view: DeviceView) => void
-  setZone: (zone: LampZone | null) => void
   setPickMode: (on: boolean) => void
   togglePreview: (output: number, effect: number) => void
   toggleSpritePreview: (output: number, sprite: string, speedMs: number) => void
@@ -105,7 +95,6 @@ export const useModulesStore = create<ModulesState>((set) => ({
   frame: 0,
   ink: 1,
   deviceView: 'layers',
-  zone: null,
   pickMode: false,
   preview: [],
   select: (output) =>
@@ -115,7 +104,6 @@ export const useModulesStore = create<ModulesState>((set) => ({
       picked: [],
       sprite: -1,
       frame: 0,
-      zone: null,
       pickMode: false,
       preview: [],
       previewError: undefined
@@ -138,8 +126,7 @@ export const useModulesStore = create<ModulesState>((set) => ({
     set((state) => ({ sprite, frame: 0, ink: inkWithin(state.ink, inks) })),
   selectFrame: (frame) => set({ frame }),
   selectInk: (ink) => set({ ink }),
-  setDeviceView: (deviceView) => set({ deviceView, zone: null, pickMode: false }),
-  setZone: (zone) => set({ zone }),
+  setDeviceView: (deviceView) => set({ deviceView, pickMode: false }),
   setPickMode: (pickMode) => set({ pickMode }),
   togglePreview: (output, effect) =>
     set((state) => ({

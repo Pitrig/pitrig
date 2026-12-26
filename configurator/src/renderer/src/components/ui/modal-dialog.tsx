@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils'
 
 const FOCUSABLE =
   'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'
+const OPEN_POPUP = '[aria-haspopup][aria-expanded="true"]'
 
 function focusablesOf(panel: HTMLElement | null): HTMLElement[] {
   if (!panel) return []
@@ -49,7 +50,7 @@ export function ModalDialog({
     const onKeyDown = (event: KeyboardEvent): void => {
       if (!isTopPanel(opened)) return
       if (event.key === 'Escape') {
-        if (!behaviour.current.dismissible) return
+        if (!behaviour.current.dismissible || opened?.querySelector(OPEN_POPUP)) return
         event.preventDefault()
         event.stopPropagation()
         behaviour.current.onClose()

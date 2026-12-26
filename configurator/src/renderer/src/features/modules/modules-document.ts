@@ -1,13 +1,10 @@
 import {
   CONFIGURATION_DOCUMENTS,
   MAXIMUM_HARDWARE_DEVICES,
-  MAXIMUM_LED_SPRITES,
   type HardwareDeviceConfiguration,
   type HardwareDeviceType,
-  type LedEffect,
-  type LedSpriteConfiguration
+  type LedEffect
 } from '@shared/configuration-schema'
-import type { ProfileParts } from './profiles/profile-types'
 import {
   BOARD_PROFILES,
   type DeviceConfiguration
@@ -171,8 +168,7 @@ export function mutateDevice(
 
 export function growDevice(
   index: number,
-  mutation: (device: HardwareDeviceConfiguration) => void,
-  shown: readonly string[] = []
+  mutation: (device: HardwareDeviceConfiguration) => void
 ): boolean {
   const store = useDraftStore.getState()
   if (!store.draft) return false
@@ -180,7 +176,7 @@ export function growDevice(
   const device = (next.hardware ?? [])[index]
   if (!device) return false
   mutation(device)
-  const labels = withLabelSets(next.labels, [...shown, ...shownFields(next.hardware ?? [])])
+  const labels = withLabelSets(next.labels, shownFields(next.hardware ?? []))
   if (labels) next.labels = labels
   if (documentPayloadBytes(next, 'modules') > MODULES_PAYLOAD_LIMIT) return false
   store.setDraft(next)
@@ -226,37 +222,6 @@ export function mutateEffects(
     mutation(effects)
     entry.effects = effects
   })
-}
-
-function missingSprites(
-  device: HardwareDeviceConfiguration,
-  parts: ProfileParts
-): readonly LedSpriteConfiguration[] {
-  const held = device.sprites ?? []
-  return (parts.sprites ?? []).filter((sprite) => !held.some((entry) => entry.id === sprite.id))
-}
-
-export function profileFits(
-  device: HardwareDeviceConfiguration,
-  parts: ProfileParts
-): boolean {
-  return (device.sprites ?? []).length + missingSprites(device, parts).length <= MAXIMUM_LED_SPRITES
-}
-
-export function addProfile(device: number, parts: ProfileParts): void {
-  const shown = parts.effects.flatMap((effect) =>
-    effect.type === 'text' && effect.source?.binding ? [effect.source.binding] : []
-  )
-  growDevice(
-    device,
-    (entry) => {
-      if (!profileFits(entry, parts)) return
-      const missing = missingSprites(entry, parts)
-      entry.effects = [...(entry.effects ?? []), ...parts.effects]
-      if (missing.length > 0) entry.sprites = [...(entry.sprites ?? []), ...missing]
-    },
-    shown
-  )
 }
 
 export function moveEffect(device: number, from: number, to: number): void {

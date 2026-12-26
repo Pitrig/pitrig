@@ -1322,8 +1322,6 @@
       "everyLampAsTheBoard": "Every lamp numbered and placed as it is mounted, lit the way the board lights it: from SimHub while it sends telemetry, from the simulator below otherwise. A layer’s play button shows it on its own.",
       "clickOrDragLamps": "Click or drag lamps. Escape stops.",
       "clickALampToPick": "Click a lamp to see its layer.",
-      "newLayerLamps": "Click or drag lamps for the new layer.",
-      "clickLampsForTheNewLayer": "Click lamps to choose where the new layer goes, or drag across a run; the first click starts afresh. Alt-click picks the layer on top.",
       "clickOrDragPixels": "Click or drag pixels. Escape stops.",
       "lampNumberNoLayer": "Lamp {number}: no layer covers it.",
       "lampNumberLayers": "Lamp {number}: {names}. None of them is lit now.",
@@ -1401,7 +1399,8 @@
       "addsTheMirrorImage": "Adds the same lamps on the other side of the strip, running the other way",
       "spread": "Spread",
       "asOneLine": "As one line",
-      "eachPartOnItsOwn": "Each part on its own"
+      "eachPartOnItsOwn": "Each part on its own",
+      "runNumberRange": "Run {number} · {from}–{to}"
     },
     "panelArea": {
       "showsOn": "Shows on",
@@ -1412,16 +1411,6 @@
       "everyPixelIsChosenSo": "Every pixel is chosen, so inverting would leave the layer nothing to paint on",
       "choosesThePixelsThisLayer": "Chooses the pixels this layer is not shown on",
       "aLayerKeepsAtLeast": "A layer keeps at least one pixel"
-    },
-    "profilePicker": {
-      "addLayer": "Add layer…",
-      "closeTheLayerPicker": "Close the layer picker",
-      "customLayer": "Custom layer",
-      "aBlankLayerWithEvery": "A blank layer with every control open.",
-      "theCoveredLampsGlowIn": "Click lamps in the preview above to choose where the new layer goes, or drag across a run; the first click starts afresh. Written as text, several runs such as 3-6, 27-30 put it on each of them at once.",
-      "addToThisDevice": "Add to this device",
-      "whatShouldTheNewLayer": "What should the new layer do?",
-      "runNumberRange": "Run {number} · {from}–{to}"
     },
     "segmentEditor": {
       "arrangement": "Arrangement",
@@ -1561,41 +1550,6 @@
       "previewingHereOnly": "Previewing here only",
       "previewingOnTheBoard": "Previewing on the board"
     },
-    "flags": {
-      "raceFlags": "Race flags",
-      "allEightFlagsAtOnce": "All eight flags at once. On a panel the black and white sweeps a diagonal band, the black and orange blinks its orange disc, and the chequered ripples as a real chequerboard; on a strip they fall back to a blinking blob and a running lamp. Where two flags share a lamp the one raised last wins; flags raised together follow the list, which ends with red."
-    },
-    "sectorFlags": {
-      "bars": "Yellow flag by sector: bars",
-      "barsDescription": "Three bars are sectors 1, 2 and 3 from left to right. A bright bar means yellow in that sector.",
-      "blinking": "Yellow flag by sector: blinking panel",
-      "blinkingDescription": "The whole panel blinks yellow; the bar of the sector stays lit: left 1, middle 2, right 3.",
-      "banner": "Yellow flag by sector: flag and blocks",
-      "bannerDescription": "The top blinks like a flag. The blocks below show the sector: left 1, middle 2, right 3.",
-      "number": "Yellow flag by sector: number",
-      "numberDescription": "The number of the sector under yellow; of several, the newest.",
-      "gamesAndOrder": "For ACC and LMU. Add it after Race flags."
-    },
-    "profiles": {
-      "shiftLights": "Shift lights",
-      "oneStepPerLampFrom": "Up to sixteen steps across the lamps, filled by the car's own shift points in the current gear — from the game where it tells, otherwise from SimHub's car settings — green through yellow to pink, then the whole run flashes red when it is time to shift.",
-      "gear": "Gear",
-      "theSelectedGearDrawnIn": "The selected gear, drawn in the largest built-in face the panel can hold, turning amber and then red as the revs near the current gear's shift point. Change the face on the layer if you want it smaller. A panel only, since a strip has nowhere to draw a glyph.",
-      "aBS": "ABS",
-      "redFlashWhileAbsIs": "Red flash while ABS is intervening.",
-      "tractionControl": "Traction control",
-      "orangeFlashWhileTractionControl": "Orange flash while traction control is intervening.",
-      "pitLimiter": "Pit limiter",
-      "steadyBlueWhileTheLimiter": "Steady blue while the limiter is on, so it never reads as a blue flag.",
-      "dRS": "DRS",
-      "dimGreenWhenAvailableBright": "Dim green when available, bright green while open.",
-      "linkLost": "Link lost",
-      "aSlowRainbowOnceTelemetry": "A slow rainbow once telemetry has been silent for two seconds.",
-      "lowFuel": "Low fuel",
-      "lowFuelDescription": "Amber while the fuel lasts fewer than two laps. Change the number of laps on the layer.",
-      "pitNow": "Pit now",
-      "pitNowDescription": "Blinks red when the fuel says to pit at the end of this lap."
-    },
     "previewValues": {
       "liveValues": " The values come from the live telemetry feed.",
       "theGearStepsFromReverse": " The gear steps from reverse up to ninth, and every colour rule is held in turn.",
@@ -1670,6 +1624,1114 @@
       "backwards": "backwards",
       "outFromTheMiddle": "out from the middle",
       "inFromTheEnds": "in from the ends"
+    },
+    "library": {
+      "groups": {
+        "gear": "Gear and pedals",
+        "revs": "Engine revs",
+        "pedals": "Pedals and engine",
+        "aids": "Driver aids",
+        "pit": "Pit and fuel",
+        "flags": "Flags",
+        "race": "Race",
+        "tyres": "Tyres, brakes, damage",
+        "near": "Weather and lights",
+        "idle": "When no game runs"
+      },
+      "panel": {
+        "gear": {
+          "name": "Gear",
+          "note": "Changes colour with the revs."
+        },
+        "sectorFlag": {
+          "name": "Yellow by sector: flag and blocks",
+          "note": "The top blinks like a flag. The blocks below show the sector: left 1, middle 2, right 3. ACC, LMU."
+        },
+        "sectorNumber": {
+          "name": "Yellow by sector: number",
+          "note": "The number of the sector under yellow; of several, the newest. ACC, LMU."
+        },
+        "gearFlash": {
+          "name": "Gear with a flash",
+          "note": "At the limit the digit goes dark and the field lights up."
+        },
+        "gearPedals": {
+          "name": "Gear with pedals",
+          "note": "Brake on the left, throttle on the right."
+        },
+        "pedals": {
+          "name": "Pedals",
+          "note": "Brake, clutch and throttle as columns."
+        },
+        "turbo": {
+          "name": "Turbo",
+          "note": "The column grows and turns white."
+        },
+        "abs": {
+          "name": "ABS",
+          "note": "The familiar brake sign."
+        },
+        "tc": {
+          "name": "Traction control",
+          "note": "A sliding car."
+        },
+        "corners": {
+          "name": "ABS and traction in the corners",
+          "note": "The gear stays visible."
+        },
+        "slip": {
+          "name": "Locking and wheelspin",
+          "note": "Shows which wheel slips."
+        },
+        "drs": {
+          "name": "DRS",
+          "note": "The arrows breathe when it is available and run when it is open."
+        },
+        "boost": {
+          "name": "Push-to-pass",
+          "note": "A pink bolt."
+        },
+        "launch": {
+          "name": "Waiting for the start",
+          "note": "The arrows call you forward."
+        },
+        "limiter": {
+          "name": "Pit limiter",
+          "note": "The letter P. Nobody takes it for a blue flag."
+        },
+        "pitNow": {
+          "name": "Time to pit",
+          "note": "The arrow drives into the pit box."
+        },
+        "pitBox": {
+          "name": "In the pit box",
+          "note": "A spanner."
+        },
+        "lowFuel": {
+          "name": "Low fuel",
+          "note": "The pump breathes when less than two laps remain."
+        },
+        "tank": {
+          "name": "Fuel tank",
+          "note": "The level drops and changes colour."
+        },
+        "fuelLaps": {
+          "name": "Fuel in laps",
+          "note": "A digit. Red when little is left."
+        },
+        "battery": {
+          "name": "Battery",
+          "note": "The charge of a hybrid."
+        },
+        "overheat": {
+          "name": "Engine too hot",
+          "note": "A thermometer from 110 °C."
+        },
+        "sectorTimes": {
+          "name": "Sector times",
+          "note": "Green is your best, purple is the best of the session."
+        },
+        "delta": {
+          "name": "Delta to the best lap",
+          "note": "Green grows to the right, red to the left."
+        },
+        "place": {
+          "name": "Race position",
+          "note": "Gold, silver and bronze for the first three."
+        },
+        "badLap": {
+          "name": "Invalid lap",
+          "note": "Red corners. The rest stays visible."
+        },
+        "penalty": {
+          "name": "Penalty",
+          "note": "A warning sign."
+        },
+        "onLap": {
+          "name": "Position on the lap",
+          "note": "A dot goes round the frame once per lap."
+        },
+        "tyreTemp": {
+          "name": "Tyre temperature",
+          "note": "Four wheels seen from above."
+        },
+        "brakeTemp": {
+          "name": "Brake temperature",
+          "note": "The discs glow."
+        },
+        "wheels": {
+          "name": "Tyres and brakes",
+          "note": "The ring is the tyre, the centre is the disc."
+        },
+        "damage": {
+          "name": "Damage",
+          "note": "Shows which side of the car is hit."
+        },
+        "puncture": {
+          "name": "Puncture",
+          "note": "The flat wheel blinks."
+        },
+        "turns": {
+          "name": "Turn signals",
+          "note": "The arrow runs towards the turn."
+        },
+        "rain": {
+          "name": "Rain",
+          "note": "Drops fall while it rains."
+        },
+        "weather": {
+          "name": "Weather",
+          "note": "Sun, cloud, rain or storm."
+        },
+        "lights": {
+          "name": "Headlights",
+          "note": "Low beam is green, high beam is blue."
+        },
+        "rainbow": {
+          "name": "Rainbow",
+          "note": "Runs over all the lamps."
+        },
+        "plasma": {
+          "name": "Pitrig plasma",
+          "note": "The colours of the logo shimmer."
+        },
+        "fire": {
+          "name": "Fire",
+          "note": "Flames rise from below."
+        },
+        "ripple": {
+          "name": "Ripples",
+          "note": "Spread from the centre."
+        },
+        "digitalRain": {
+          "name": "Digital rain",
+          "note": "Green trails run down."
+        },
+        "equalizer": {
+          "name": "Equalizer",
+          "note": "The columns dance."
+        },
+        "radar": {
+          "name": "Radar",
+          "note": "The beam goes round."
+        },
+        "starfield": {
+          "name": "Stars",
+          "note": "Fly towards you."
+        },
+        "heart": {
+          "name": "Heart",
+          "note": "Beats while you rest."
+        },
+        "purpleChequer": {
+          "name": "Pitrig chequer",
+          "note": "A purple chequered flag."
+        }
+      },
+      "strip": {
+        "classic": {
+          "name": "Classic",
+          "note": "Green, yellow, red. At the limit everything blinks."
+        },
+        "smooth": {
+          "name": "Smooth blend",
+          "note": "The colour changes from lamp to lamp."
+        },
+        "formula": {
+          "name": "Formula",
+          "note": "Green, red and blue, a third each."
+        },
+        "blocks": {
+          "name": "Three blocks",
+          "note": "The blocks light up one by one."
+        },
+        "double": {
+          "name": "Two passes",
+          "note": "Green first, then red on top of it."
+        },
+        "trails": {
+          "name": "Comets",
+          "note": "Fly to the limit and leave a trail."
+        },
+        "dot": {
+          "name": "Dot",
+          "note": "A bright dot moves to the limit over a faint row."
+        },
+        "comb": {
+          "name": "Every other lamp",
+          "note": "Half of the lamps, so less light."
+        },
+        "violet": {
+          "name": "Pitrig",
+          "note": "Violet, pink, white."
+        },
+        "corners": {
+          "name": "Ends only",
+          "note": "Three lamps on each side. The middle stays free."
+        },
+        "mono": {
+          "name": "One colour",
+          "note": "All lit lamps change colour together."
+        },
+        "light": {
+          "name": "Traffic light",
+          "note": "The whole strip: green, yellow, red."
+        },
+        "beat": {
+          "name": "Beat",
+          "note": "The whole strip blinks, faster near the limit."
+        },
+        "halves": {
+          "name": "Halves",
+          "note": "At the limit the halves blink in turn."
+        },
+        "flash": {
+          "name": "Flash only",
+          "note": "Dark until the moment to shift."
+        },
+        "throttle": {
+          "name": "Throttle",
+          "note": "The green bar grows with the pedal."
+        },
+        "brake": {
+          "name": "Brake",
+          "note": "From orange to red."
+        },
+        "both": {
+          "name": "Throttle and brake",
+          "note": "The brake grows to the left, the throttle to the right."
+        },
+        "clutch": {
+          "name": "Clutch",
+          "note": "From both ends to the middle."
+        },
+        "handbrake": {
+          "name": "Handbrake",
+          "note": "A pink bar for drift and rally."
+        },
+        "turbo": {
+          "name": "Turbo",
+          "note": "From light blue to white."
+        },
+        "steering": {
+          "name": "Steering",
+          "note": "A dot shows the angle of the wheel."
+        },
+        "gForce": {
+          "name": "Force in a corner",
+          "note": "The bar grows towards the force."
+        },
+        "overheat": {
+          "name": "Engine too hot",
+          "note": "The ends slowly breathe red from 110 °C."
+        },
+        "abs": {
+          "name": "ABS",
+          "note": "Every other lamp flickers amber."
+        },
+        "tc": {
+          "name": "Traction control",
+          "note": "A light blue wave runs from the middle."
+        },
+        "absAndTc": {
+          "name": "ABS and traction at the ends",
+          "note": "ABS on the left, traction control on the right."
+        },
+        "slip": {
+          "name": "Locking and wheelspin",
+          "note": "Four zones for four wheels."
+        },
+        "drs": {
+          "name": "DRS",
+          "note": "Available: the ends breathe. Open: all green."
+        },
+        "boost": {
+          "name": "Push-to-pass",
+          "note": "A pink comet from the middle to the ends."
+        },
+        "launch": {
+          "name": "Waiting for the start",
+          "note": "Two waves meet in the middle."
+        },
+        "limiter": {
+          "name": "Pit limiter",
+          "note": "Blue blocks swap places smoothly."
+        },
+        "limiterEnds": {
+          "name": "Pit limiter at the ends",
+          "note": "Only the ends. The revs stay visible."
+        },
+        "pitNow": {
+          "name": "Time to pit",
+          "note": "A pink comet rushes to the pits."
+        },
+        "pitBox": {
+          "name": "In the pit box",
+          "note": "A calm white light goes to and fro."
+        },
+        "fuel": {
+          "name": "Fuel level",
+          "note": "The bar shrinks and changes colour."
+        },
+        "lowFuel": {
+          "name": "Low fuel",
+          "note": "Less than two laps: three lamps breathe."
+        },
+        "fuelLaps": {
+          "name": "Fuel in laps",
+          "note": "One lamp is one lap."
+        },
+        "energy": {
+          "name": "Battery charge",
+          "note": "The light blue bar of a hybrid."
+        },
+        "delta": {
+          "name": "Delta to the best lap",
+          "note": "Green on the right is faster. Red on the left is slower."
+        },
+        "sectorTimes": {
+          "name": "Sector times",
+          "note": "Green is your best, purple is the best of the session."
+        },
+        "behind": {
+          "name": "Rival behind",
+          "note": "The closer the rival, the more lamps."
+        },
+        "gaps": {
+          "name": "Rivals on both sides",
+          "note": "The car behind on the left, the car ahead on the right."
+        },
+        "places": {
+          "name": "Places won",
+          "note": "Green for won, red for lost."
+        },
+        "onLap": {
+          "name": "Position on the lap",
+          "note": "A dot crosses the strip once per lap."
+        },
+        "lapsLeft": {
+          "name": "Laps to the finish",
+          "note": "One lamp is one lap."
+        },
+        "penalty": {
+          "name": "Penalty",
+          "note": "The ends blink white and orange."
+        },
+        "badLap": {
+          "name": "Invalid lap",
+          "note": "Two red lamps on each side."
+        },
+        "tyreTemp": {
+          "name": "Tyre temperature",
+          "note": "Blue is cold, green is good, red is hot."
+        },
+        "brakeTemp": {
+          "name": "Brake temperature",
+          "note": "The discs glow like real ones."
+        },
+        "puncture": {
+          "name": "Puncture",
+          "note": "The zone of the flat wheel blinks."
+        },
+        "turns": {
+          "name": "Turn signals",
+          "note": "An amber bar runs towards the turn."
+        },
+        "rain": {
+          "name": "Rain",
+          "note": "Blue drops while it rains."
+        },
+        "headlightFlash": {
+          "name": "Headlight flash",
+          "note": "White flashes on both sides."
+        },
+        "rainbow": {
+          "name": "Rainbow",
+          "note": "Runs along the whole strip."
+        },
+        "aurora": {
+          "name": "Northern lights",
+          "note": "Green and violet shimmer."
+        },
+        "pitrigWave": {
+          "name": "Pitrig wave",
+          "note": "The colours of the logo flow slowly."
+        },
+        "breath": {
+          "name": "Breathing",
+          "note": "The whole strip slowly brightens and dims."
+        },
+        "scanner": {
+          "name": "Scanner",
+          "note": "A red eye goes to and fro."
+        },
+        "fire": {
+          "name": "Fire",
+          "note": "The embers flicker."
+        },
+        "stars": {
+          "name": "Stars",
+          "note": "Single lamps light up and fade."
+        },
+        "comets": {
+          "name": "Two comets",
+          "note": "Fly towards each other and part."
+        },
+        "team": {
+          "name": "Team colours",
+          "note": "Three colours of yours in a smooth blend."
+        }
+      },
+      "bars": {
+        "arc": {
+          "name": "Arc",
+          "note": "The sides grow together and meet at the top."
+        },
+        "arcdown": {
+          "name": "Arc from the top",
+          "note": "The light comes down both sides."
+        },
+        "frame": {
+          "name": "Frame",
+          "note": "Grows from the bottom on both sides."
+        },
+        "pillars": {
+          "name": "Two columns",
+          "note": "The sides grow together. The top stays free."
+        },
+        "ends": {
+          "name": "Top and bottom",
+          "note": "From the ends to the middle, above and below."
+        },
+        "rows": {
+          "name": "Rows",
+          "note": "The panel fills from the bottom."
+        },
+        "middle": {
+          "name": "From the middle",
+          "note": "The rows grow up and down."
+        },
+        "curtain": {
+          "name": "Curtain",
+          "note": "The columns close from the sides."
+        },
+        "squares": {
+          "name": "Squares",
+          "note": "Grow from the centre evenly."
+        },
+        "arrow": {
+          "name": "Arrow",
+          "note": "The tip moves up."
+        },
+        "comets": {
+          "name": "Two comets",
+          "note": "Fly up both sides and meet."
+        },
+        "whole": {
+          "name": "All at once",
+          "note": "The whole arc is lit and changes colour."
+        },
+        "blocks": {
+          "name": "Three blocks",
+          "note": "The blocks light up one by one."
+        },
+        "light": {
+          "name": "Traffic light",
+          "note": "Green bottom, yellow centre, red top. One is lit at a time."
+        },
+        "field": {
+          "name": "Whole field",
+          "note": "The field around the gear changes colour."
+        },
+        "beat": {
+          "name": "Beat",
+          "note": "The arc blinks, faster near the limit."
+        },
+        "swap": {
+          "name": "Halves",
+          "note": "At the limit the halves blink in turn."
+        }
+      },
+      "flags": {
+        "green": {
+          "name": "Green",
+          "meaning": "The track is clear."
+        },
+        "yellow": {
+          "name": "Yellow",
+          "meaning": "No overtaking."
+        },
+        "dyellow": {
+          "name": "Double yellow",
+          "meaning": "Be ready to stop."
+        },
+        "sectors": {
+          "name": "Yellow by sector",
+          "meaning": "Shows where the danger is. ACC, LMU."
+        },
+        "blue": {
+          "name": "Blue",
+          "meaning": "Let the faster car pass."
+        },
+        "bluestripe": {
+          "name": "Blue with a stripe",
+          "meaning": "Let the faster car pass. A flag of US races."
+        },
+        "white": {
+          "name": "White",
+          "meaning": "A slow car ahead."
+        },
+        "red": {
+          "name": "Red",
+          "meaning": "The race is stopped."
+        },
+        "chequer": {
+          "name": "Chequered",
+          "meaning": "The finish."
+        },
+        "blackwhite": {
+          "name": "Black and white",
+          "meaning": "A warning."
+        },
+        "meatball": {
+          "name": "Black with an orange disc",
+          "meaning": "The car is damaged, go to the pits."
+        },
+        "black": {
+          "name": "Black",
+          "meaning": "Go to the pits."
+        },
+        "debris": {
+          "name": "Debris or oil",
+          "meaning": "The track is slippery."
+        },
+        "safetycar": {
+          "name": "Safety car",
+          "meaning": "Keep your place."
+        },
+        "lastlap": {
+          "name": "Last lap",
+          "meaning": "The finish is next."
+        }
+      },
+      "flagNotes": {
+        "halvesInTurn": "The halves blink in turn.",
+        "halvesFade": "The halves change over smoothly.",
+        "halvesFlashTwice": "Each half flashes twice.",
+        "twoHalves": "Two yellow halves with a dark line.",
+        "colorsSwap": "The halves swap colours.",
+        "cellsSwap": "The cells swap places.",
+        "stripesSwap": "The red and yellow stripes swap places.",
+        "lettersBarBlinks": "The letters SC. The bar below blinks.",
+        "lettersAndBar": "The letters SC and a yellow bar.",
+        "lettersBarFlashesTwice": "The letters stay, the bar flashes twice.",
+        "lettersBarBreathes": "The letters stay, the bar breathes.",
+        "lettersLampsInTurn": "The letters SC. The lights below take turns.",
+        "lettersBarCloses": "The letters stay, the bar closes to the middle.",
+        "lettersBarRuns": "The letters stay, the bar runs.",
+        "roofLights": "Amber lights take turns, as on the roof of the car.",
+        "roofLightsSoft": "Amber lights change over smoothly.",
+        "lightPasses": "A white light passes along the strip."
+      },
+      "panelLooks": {
+        "classic": {
+          "name": "Classic",
+          "note": "Two flashes a second."
+        },
+        "steady": {
+          "name": "Steady",
+          "note": "Steady light."
+        },
+        "wave": {
+          "name": "Waves",
+          "note": "The light ripples."
+        },
+        "pole": {
+          "name": "On a pole",
+          "note": "The cloth waves on a pole."
+        },
+        "double": {
+          "name": "Double flash",
+          "note": "Two flashes and a pause."
+        },
+        "pulse": {
+          "name": "Breathing",
+          "note": "Grows and fades smoothly."
+        },
+        "halves": {
+          "name": "Halves",
+          "note": "The halves light up in turn."
+        },
+        "curtain": {
+          "name": "Curtain",
+          "note": "The light closes from the sides."
+        },
+        "rings": {
+          "name": "Squares",
+          "note": "Squares spread from the centre."
+        },
+        "arrows": {
+          "name": "Arrows",
+          "note": "The arrows run up."
+        },
+        "stripes": {
+          "name": "Stripes",
+          "note": "Slanted stripes run."
+        },
+        "frame": {
+          "name": "Frame",
+          "note": "The edge runs, the centre is calm."
+        },
+        "beacon": {
+          "name": "Beacon",
+          "note": "The beam turns."
+        },
+        "stripe": {
+          "name": "With a stripe",
+          "note": "A slanted yellow stripe, as in the USA."
+        },
+        "sign": {
+          "name": "Stop sign",
+          "note": "The stop sign and flashes of the whole field."
+        }
+      },
+      "stripLooks": {
+        "classic": {
+          "name": "Classic",
+          "note": "Two flashes a second."
+        },
+        "steady": {
+          "name": "Steady",
+          "note": "Steady light."
+        },
+        "wave": {
+          "name": "Waves",
+          "note": "The light ripples."
+        },
+        "double": {
+          "name": "Double flash",
+          "note": "Two flashes and a pause."
+        },
+        "pulse": {
+          "name": "Breathing",
+          "note": "Grows and fades smoothly."
+        },
+        "halves": {
+          "name": "Halves",
+          "note": "The halves light up in turn."
+        },
+        "curtain": {
+          "name": "Curtain",
+          "note": "The light closes from the ends."
+        },
+        "rings": {
+          "name": "From the middle",
+          "note": "The light goes from the middle to the ends."
+        },
+        "arrows": {
+          "name": "Two comets",
+          "note": "Two comets fly to the middle."
+        },
+        "stripes": {
+          "name": "Stripes",
+          "note": "The stripes run."
+        },
+        "frame": {
+          "name": "Ends",
+          "note": "Only the ends move."
+        },
+        "beacon": {
+          "name": "Beacon",
+          "note": "The beam goes to and fro."
+        },
+        "stripe": {
+          "name": "With a stripe",
+          "note": "A yellow stripe in the middle, as in the USA."
+        }
+      },
+      "smallPanel": {
+        "everyFlag": "Every flag",
+        "note": "Lights the whole panel."
+      },
+      "sets": {
+        "all": {
+          "name": "Everything on one panel",
+          "note": "The gear inside the rev bar. Flags, pit, fuel and ABS on top."
+        },
+        "flagbox": {
+          "name": "Flags",
+          "note": "The panel is dark until something happens."
+        },
+        "endurance": {
+          "name": "Endurance",
+          "note": "Tyres and brakes all the time. Flags and pit when needed."
+        },
+        "formula": {
+          "name": "Formula",
+          "note": "A large gear, DRS and push-to-pass."
+        },
+        "rally": {
+          "name": "Rally",
+          "note": "Gear with pedals, ABS and traction, handbrake, engine heat."
+        },
+        "tiles": {
+          "name": "Four tiles",
+          "note": "Every tile shows its own item."
+        },
+        "line": {
+          "name": "Rev row",
+          "note": "The revs grow from the ends. Flags and pit take the whole row."
+        },
+        "sides": {
+          "name": "Row with side lamps",
+          "note": "The ends show flags, ABS and traction. The revs stay in the middle."
+        },
+        "flagline": {
+          "name": "Flags",
+          "note": "The strip is dark until something happens."
+        },
+        "formulaline": {
+          "name": "Formula",
+          "note": "Three colours of revs from the ends, DRS and push-to-pass."
+        },
+        "pedals": {
+          "name": "Pedals",
+          "note": "Throttle and brake from the middle. ABS and traction on top."
+        },
+        "time": {
+          "name": "Lap time",
+          "note": "The delta to your best lap. The ends say that the lap does not count."
+        },
+        "room": {
+          "name": "Light in the room",
+          "note": "A long strip behind the monitor. The whole room sees the flag."
+        },
+        "parts": {
+          "revBar": "Rev bar",
+          "gearInBar": "Gear inside the rev bar",
+          "idle": "Light show when no game runs"
+        }
+      },
+      "scenes": {
+        "speedingUp": "Speeding up",
+        "driving": "Driving",
+        "braking": "Braking",
+        "cornerExit": "Corner exit"
+      },
+      "window": {
+        "open": "Add layer…",
+        "title": "Add a layer",
+        "sections": "Sections of the window",
+        "items": "Ready-made items",
+        "sets": "Sets",
+        "bar": "Rev bar",
+        "editBar": "Change rev bar",
+        "groups": "Groups",
+        "all": "All",
+        "search": "Search",
+        "look": "Look",
+        "flow": "Direction",
+        "flowIn": "To the middle",
+        "flowOut": "From the middle",
+        "flowOne": "Left to right",
+        "nothingFound": "Nothing found",
+        "tryAnotherWord": "Try another word or group.",
+        "addNamed": "Add: {name}",
+        "adjust": "Adjust",
+        "adjustNamed": "Adjust: {name}",
+        "custom": "Custom layer",
+        "customNote": "A blank layer with every control open.",
+        "added": "Added: {name}",
+        "addedInstead": {
+          "$plural": {
+            "one": "Added: {name}. It replaced {count} layer that showed the same thing.",
+            "other": "Added: {name}. It replaced {count} layers that showed the same thing."
+          }
+        },
+        "replacesSame": "Replaces the layers that show the same thing.",
+        "capacity": "Layers: {layers} of {mostLayers} · Pictures: {pictures} of {mostPictures}",
+        "done": "Done",
+        "stopMotion": "Stop the motion",
+        "startMotion": "Start the motion",
+        "tooManyLayers": "A device holds up to {most} layers. Remove some first.",
+        "tooManyPictures": "A device holds up to {most} pictures. Remove some first.",
+        "tooLarge": "The board has no room for more layers. Remove some layers or pictures first."
+      },
+      "place": {
+        "title": "Where to show",
+        "whole": "Whole panel",
+        "centre": "In the middle",
+        "left": "On the left",
+        "right": "On the right",
+        "top": "At the top",
+        "bottom": "At the bottom",
+        "topLeft": "Top left",
+        "topRight": "Top right",
+        "bottomLeft": "Bottom left",
+        "bottomRight": "Bottom right",
+        "small": "This panel is smaller than 8×8. Only the items that fit it are shown."
+      },
+      "lamps": {
+        "chosen": "Lamps {lamps}",
+        "choose": "Choose lamps",
+        "hide": "Hide",
+        "hint": "Click lamps or drag across them. The first click starts a new choice.",
+        "severalRuns": "Several runs",
+        "eachRun": "Each run by itself",
+        "oneRow": "All as one row"
+      },
+      "schemes": {
+        "title": "Colours",
+        "classic": "Classic",
+        "pitrig": "Pitrig",
+        "safe": "No red or green",
+        "night": "Night",
+        "hint": "Changes the colours of all layers from the library. Flags and your own colours stay.",
+        "painted": "The library layers have new colours"
+      },
+      "setWindow": {
+        "choose": "Choose parts",
+        "chooseNamed": "Choose parts: {name}",
+        "needsLamps": {
+          "$plural": {
+            "one": "Needs at least {count} lamp.",
+            "other": "Needs at least {count} lamps."
+          }
+        },
+        "needsLampsEach": {
+          "$plural": {
+            "one": "Each run needs at least {count} lamp.",
+            "other": "Each run needs at least {count} lamps."
+          }
+        },
+        "needsPanel": "Needs a {width}×{height} panel.",
+        "back": "All sets",
+        "now": "Now: {scene}",
+        "empty": "Nothing is left in this set.",
+        "playAll": "Play the whole set",
+        "shows": "What it shows",
+        "editBar": "Change rev bar",
+        "flagsOn": "On: {on} of {total}",
+        "allFlags": "Turn all on",
+        "noFlags": "Turn all off",
+        "oneLook": "One look for all flags",
+        "changeLook": "Change look",
+        "fold": "Fold",
+        "lookOf": "Look: {flag}",
+        "panelNote": "When a flag shares lamps with the gear: steady, breathing and frame leave the gear visible. Classic and double flash show it between the flashes. The other looks cover it. The chequered, black and other flags with a sign show the gear only in the classic and steady looks.",
+        "stripNote": "When a flag shares lamps with the rev bar: steady, breathing and edges take only the ends of the row. Classic and double flash show the rev bar between the flashes. The other looks cover it. The chequered and other complex flags show the rev bar only in the classic look.",
+        "cost": "Takes layers: {layers} of {mostLayers}, pictures: {pictures} of {mostPictures}.",
+        "simpler": "A simpler look, so that the set fits: {flags}.",
+        "tooManyLayers": "Too many layers: {count}. The board takes {most}.",
+        "tooManyPictures": "Too many pictures: {count}. The board takes {most}.",
+        "simplify": "Simplify the flags",
+        "makeLighter": "Choose a simpler rev bar or untick something.",
+        "present": "Layers on the device",
+        "keep": "Keep them",
+        "replace": "Replace them all",
+        "replaces": {
+          "$plural": {
+            "one": "Replaces {count} layer that shows the same thing.",
+            "other": "Replaces {count} layers that show the same thing."
+          }
+        },
+        "add": "Add to the device",
+        "reset": "Reset the set"
+      },
+      "revBar": {
+        "level": "Revs",
+        "play": "Play",
+        "pause": "Pause",
+        "symmetrical": "Ready: symmetrical",
+        "together": "Ready: all together",
+        "own": "Or set it up yourself",
+        "order": "Order",
+        "even": "Symmetrical: the left and right halves are the same",
+        "area": "Where it lights up",
+        "way": "Direction",
+        "size": "Turns on",
+        "fill": "Fill",
+        "begin": "Starts at",
+        "paint": "Colours",
+        "warn": "Second colour from",
+        "stop": "Third colour from",
+        "flash": "Flash at the rev limit",
+        "gear": "Show the gear",
+        "numbers": "Step numbers",
+        "reset": "Reset changes",
+        "add": "Add rev bar",
+        "replace": "Replace rev bar",
+        "saved": "The rev bar is on the device",
+        "changedByHand": "The layers of this rev bar were changed by hand. Saving replaces them.",
+        "several": "The device has several rev bars. Saving replaces them all.",
+        "losesGear": "Saving also removes the gear layer.",
+        "ownOrderJoins": "Once saved, your own order becomes one step.",
+        "cost": {
+          "$plural": {
+            "one": "{count} step. Layers: {layers} of {mostLayers}, pictures: {pictures} of {mostPictures}.",
+            "other": "{count} steps. Layers: {layers} of {mostLayers}, pictures: {pictures} of {mostPictures}."
+          }
+        },
+        "empty": "The rev bar is empty.",
+        "areas": {
+          "arc": "Arc",
+          "frame": "Frame",
+          "sides": "Sides",
+          "ends": "Top and bottom",
+          "top": "Top row",
+          "all": "Whole panel"
+        },
+        "orders": {
+          "ring": "Around",
+          "rows": "By rows",
+          "columns": "By columns",
+          "centre": "By squares",
+          "arrow": "As an arrow",
+          "slant": "Slanted",
+          "snake": "As a snake",
+          "spiral": "As a spiral",
+          "own": "Draw your own"
+        },
+        "ways": {
+          "up": "Upwards",
+          "down": "Downwards",
+          "fromMiddle": "From the middle",
+          "toMiddle": "To the middle",
+          "fromSides": "From the sides",
+          "toSides": "To the sides",
+          "fromEdges": "From the edges",
+          "fromCentre": "From the centre",
+          "toCentre": "To the centre",
+          "right": "Left to right",
+          "left": "Right to left",
+          "clockwise": "Clockwise",
+          "counterclockwise": "Counterclockwise",
+          "forward": "Forward",
+          "backward": "Backward"
+        },
+        "sizes": {
+          "one": "One by one",
+          "two": "By two",
+          "four": "By four",
+          "pair": "In pairs",
+          "twoPairs": "By two pairs",
+          "fourPairs": "By four pairs",
+          "part": "In parts",
+          "square": "By a whole square",
+          "line": "By a whole line",
+          "third": "In thirds",
+          "all": "All at once"
+        },
+        "fills": {
+          "bar": {
+            "name": "Bar",
+            "note": "The lamps light up and stay on."
+          },
+          "track": {
+            "name": "Bar on a track",
+            "note": "The lamps that still wait glow faintly."
+          },
+          "dot": {
+            "name": "Switching",
+            "note": "Only the current step is lit."
+          },
+          "tail": {
+            "name": "Comet",
+            "note": "A fading trail follows the current step."
+          },
+          "drain": {
+            "name": "Going out",
+            "note": "Everything is lit at first. The lamps go out as the revs rise."
+          },
+          "beat": {
+            "name": "Pulse",
+            "note": "The whole rev bar blinks. Faster near the limit."
+          }
+        },
+        "paints": {
+          "zones": {
+            "name": "In zones",
+            "note": "Every lamp has its own colour."
+          },
+          "together": {
+            "name": "All together",
+            "note": "The whole rev bar changes colour at once."
+          },
+          "blend": {
+            "name": "Smooth",
+            "note": "The colour shifts from step to step."
+          }
+        },
+        "flashes": {
+          "bar": {
+            "name": "Lamps of the rev bar",
+            "note": "All lamps of the rev bar blink together."
+          },
+          "swap": {
+            "name": "Halves in turn",
+            "note": "The left and right halves blink in turn."
+          },
+          "all": {
+            "name": "Whole panel",
+            "note": "The whole field blinks. The gear shows between the flashes."
+          },
+          "none": {
+            "name": "No flash",
+            "note": "The rev bar stays full."
+          }
+        }
+      },
+      "ownOrder": {
+        "draw": "Drag across the lamps in the order in which they must light up.",
+        "pick": "Click a lamp with a number to change its step. Drag across lamps without a number to add them.",
+        "change": "Change the step number or choose an action.",
+        "takeOver": "Click a lamp to change the order by hand.",
+        "stroke": "Drawing",
+        "eachLamp": "Every lamp is a step",
+        "oneStep": "The whole stroke is one step",
+        "mirror": "Mirrored",
+        "step": "Step",
+        "ofSteps": "of {total}",
+        "earlier": "Earlier",
+        "later": "Later",
+        "merge": "Together with the previous one",
+        "split": "As its own step",
+        "remove": "Remove the lamp",
+        "reverse": "Reverse",
+        "clear": "Clear",
+        "lampStep": "Row {row}, lamp {column}: step {step}",
+        "lampGear": "Row {row}, lamp {column}: gear",
+        "lampFree": "Row {row}, lamp {column}: no step"
+      },
+      "icons": {
+        "open": "Ready pictures…",
+        "title": "Ready pictures",
+        "hint": "Adds the picture to this device. Then a layer can show it.",
+        "signs": "Signs",
+        "flags": "Flags",
+        "names": {
+          "abs": "ABS",
+          "tc": "Traction control",
+          "pit": "Letter P",
+          "fuel": "Fuel",
+          "bolt": "Bolt",
+          "wrench": "Spanner",
+          "heat": "Thermometer",
+          "cross": "Cross",
+          "up": "Arrow up",
+          "warn": "Warning sign",
+          "cup": "Cup",
+          "tyre": "Tyre",
+          "beam": "Headlight",
+          "left": "Arrow left",
+          "right": "Arrow right",
+          "heart": "Heart",
+          "stop": "No entry",
+          "car": "Car",
+          "sun": "Sun",
+          "cloud": "Cloud"
+        }
+      }
     }
   },
   "documents": {

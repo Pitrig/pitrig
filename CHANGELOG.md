@@ -32,13 +32,19 @@ With this firmware a display board refuses a damaged font file. Configurator 0.6
 - **SimHub plugin.** The new Car controls tab gives a wheel knob exact positions: traction control, ABS, brake bias and more in LMU and Assetto Corsa, brake bias in AC EVO and ACC.
 - **SimHub plugin.** The anonymous usage statistics say why no board gets data while a game runs, such as a busy port.
 - **SimHub plugin.** Status lists a USB port that may hold a Guition ESP32-4848S040, with a button that checks it.
-- **Configurator.** Add layer has four ready-made looks that show on an LED matrix which sector a yellow flag is in (ACC, LMU).
+- **Configurator.** Add layer opens a window with over 300 ready-made items for LED strips and matrices, shown as they move.
+- **Configurator.** Lamp sets fill a whole device: leave out what you do not need and choose a look for each flag.
+- **Configurator.** A rev bar for an LED matrix can be set up freely, or drawn lamp by lamp.
+- **Configurator.** Four colour schemes repaint everything a lamp device got from Add layer.
+- **Configurator.** The Pictures tab has ready pictures to add.
+- **Configurator.** An LED matrix can show which sector a yellow flag is in (ACC, LMU).
 - **Configurator.** The T-Display lap timer, Round dial 480, Retro cluster and GF Rally Mode templates have a screen for when no game runs.
 - **Configurator.** Closing Pitrig while it works on a board asks first.
 - **Configurator.** The installer and the firmware archives carry the licences of the third-party code in them.
 
 **Changed**
 
+- **All boards.** The thin digit 4 on an LED matrix has straight strokes.
 - **SimHub plugin.** The Buttons tab is now Board controls and says where its actions are set.
 - **SimHub plugin.** The Status, Settings, Board controls and About tabs are drawn: the way of the data from the game to each board, a car with its temperature windows, and each button with its action.
 - **SimHub plugin.** The class place, the places gained in class, the last pit stop and the colours of the last and best lap stay after the game closes, until a new session.

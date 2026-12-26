@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import { createPortal } from 'react-dom'
 import { Images, Copy, Pause, Play, Plus } from 'lucide-react'
 
 import {
@@ -11,6 +13,9 @@ import { Hint } from '@/components/form/fields'
 import { RemoveButton } from '@/components/form/edit-buttons'
 import { t } from '@shared/ui-text'
 import { chequerSprite, diagonalSprite, discSprite } from './matrix-art'
+import { isSmall } from '../library/place/panel-place'
+import { useScheme } from '../library/use-scheme'
+import { IconWindow } from '../library/window/IconWindow'
 import { drawnOf } from '../modules-document'
 import { playingSprite, useModulesStore } from '../modules-store'
 import {
@@ -66,9 +71,16 @@ export function SpriteList({
   const clearPreview = useModulesStore((state) => state.clearPreview)
   const panel = drawnOf(device)
   const room = canAddSprite(device)
+  const scheme = useScheme(device)
+  const [choosing, setChoosing] = useState(false)
+  const [refused, setRefused] = useState(false)
 
   const create = (built: number, inks: number): void => {
     if (built >= 0) selectSprite(built, inks)
+  }
+  const choose = (open: boolean): void => {
+    setChoosing(open)
+    setRefused(false)
   }
 
   return (
@@ -115,7 +127,35 @@ export function SpriteList({
             {preset.label}
           </button>
         ))}
+        {isSmall(panel) ? null : (
+          <button
+            type="button"
+            disabled={!room}
+            className="rounded border px-1.5 py-1 text-[10px] hover:bg-white/5 disabled:opacity-30"
+            onClick={() => choose(true)}
+          >
+            {t('modules.library.icons.open')}
+          </button>
+        )}
       </div>
+      {choosing
+        ? createPortal(
+            <IconWindow
+              scheme={scheme}
+              panel={panel}
+              warning={refused ? t('modules.library.window.tooLarge') : undefined}
+              onClose={() => choose(false)}
+              onChoose={(art) => {
+                const id = spriteNameFor(device, art.id)
+                const built = addSprite(output, device, { ...art, id })
+                create(built, paletteOf(art).length)
+                if (built >= 0) choose(false)
+                else setRefused(true)
+              }}
+            />,
+            document.body
+          )
+        : null}
       {sprites.length === 0 ? (
         <Hint>
           {t('modules.spriteList.noneYetDrawOneOr')}</Hint>
