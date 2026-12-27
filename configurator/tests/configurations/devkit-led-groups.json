@@ -61,7 +61,9 @@
             "hold_ms": 5000,
             "text": "BEST",
             "lettering": "capitals_3x5",
-            "color": "#AA00FF"
+            "color": "#AA00FF",
+            "background_color": "#000000",
+            "background_everywhere": true
           }
         ],
         "sprites": [

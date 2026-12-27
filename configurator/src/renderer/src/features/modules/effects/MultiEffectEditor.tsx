@@ -7,32 +7,22 @@ import { Group } from '@/components/form/Group'
 import {
   ColorField,
   NumberField,
-  OptionalColorField,
   SelectField
 } from '@/components/form/fields'
 import { t } from '@shared/ui-text'
 import { applyDirection, directionLabel, directionOf, LAYER_DIRECTIONS, LED_EFFECT_USES_DIRECTION } from './direction'
 import { wholeValue } from '../field-values'
 import { applyFade, applyHold } from './gate-rules'
+import { GroundFields } from './GroundFields'
 import { applyLayout, applyParts } from './lamp-parts'
 import { LampsField } from './LampsField'
+import { labelOf, shared } from './mixed-values'
 import { GroupField } from '../layers/GroupField'
 import { duplicateEffects, removeEffects, updateEffects } from '../layers/layer-commands'
 import { layerName } from '../layers/layer-name'
 import { useModulesStore } from '../modules-store'
 
 const COLORED: ReadonlySet<string> = new Set(['solid', 'animation', 'gauge', 'text'])
-
-function shared<T>(effects: readonly LedEffect[], read: (effect: LedEffect) => T): T | undefined {
-  const first = effects[0]
-  if (!first) return undefined
-  const value = read(first)
-  return effects.every((effect) => read(effect) === value) ? value : undefined
-}
-
-function labelOf(label: string, mixed: boolean): string {
-  return mixed ? t('modules.multiEffectEditor.labelMixed', { label }) : label
-}
 
 export function MultiEffectEditor({
   output,
@@ -57,7 +47,6 @@ export function MultiEffectEditor({
   const blink = shared(effects, (effect) => effect.blink_ms ?? 0)
   const hold = shared(effects, (effect) => effect.hold_ms ?? 0)
   const fade = shared(effects, (effect) => effect.fade_ms ?? 0)
-  const ground = shared(effects, (effect) => effect.background_color ?? '')
   const color = shared(effects, (effect) => effect.color ?? '#ffffff')
   const types = new Set(effects.map((effect) => effect.type ?? 'solid'))
   const colored = [...types].every((type) => COLORED.has(type))
@@ -90,6 +79,7 @@ export function MultiEffectEditor({
           onLayout={(layout) => update((next) => applyLayout(next, layout))}
         />
       ) : null}
+      <GroundFields device={device} effects={effects} update={update} />
       <NumberField
         label={labelOf(t('modules.effectGate.blink'), blink === undefined)}
         suffix="ms"
@@ -111,18 +101,6 @@ export function MultiEffectEditor({
         value={fade ?? first.fade_ms ?? 0}
         {...fieldBounds('LedEffect', 'fade_ms')}
         onChange={(value) => update((next) => applyFade(next, value))}
-      />
-      <OptionalColorField
-        label={labelOf(t('modules.effectGate.coversLayersBelow'), ground === undefined)}
-        unsetLabel={t('modules.effectGate.noTheyShowThrough')}
-        hint={t('modules.hints.effect.background')}
-        value={ground === undefined ? first.background_color : ground || undefined}
-        onChange={(next) =>
-          update((effect) => {
-            if (next) effect.background_color = next
-            else delete effect.background_color
-          })
-        }
       />
       {colored ? (
         <ColorField

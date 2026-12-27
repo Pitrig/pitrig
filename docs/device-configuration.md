@@ -662,8 +662,10 @@ what the document must satisfy:
   nothing reads or a gate or rule without one. `color` repaints what the layer
   draws, black pixels of a sprite excepted; `background_color` fills the lamps
   the layer covers first and stays through the dark half of a blink, so a black
-  one hides the layers below; a rule's `blink_ms` takes over from the layer's
-  while it holds and `hold_ms` keeps it applied after it stops matching.
+  one hides the layers below; with the layer's `background_everywhere` it fills
+  every lamp of the device, the gaps of a drawn shape too; a rule's `blink_ms`
+  takes over from the layer's while it holds and `hold_ms` keeps it applied after
+  it stops matching.
 - A type the firmware does not know is rejected rather than ignored. Matrix
   artwork travels inside the document as palette-indexed pixels — no partition,
   no upload, no restart — and a strip's sprites are one row tall, a matrix's at

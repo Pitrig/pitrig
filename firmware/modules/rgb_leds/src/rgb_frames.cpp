@@ -194,7 +194,9 @@ void RgbLeds::paint_effect(const std::size_t output, const std::uint8_t index,
     return;
   }
   if (colors.background.has_value()) {
-    if (effect.part_count == 0) {
+    if (effect.background_everywhere) {
+      fill_output(outputs_[output], *colors.background);
+    } else if (effect.part_count == 0) {
       fill_area(outputs_[output], geometry_[output], binding.area, *colors.background);
     } else {
       fill_parts(outputs_[output], parts_of(effect), *colors.background);

@@ -119,7 +119,9 @@ of a `gauge` with no ramp, and every lit pixel of a `sprite` except black, which
 is the unlit lamp by convention. `background_color`, on the layer or on a rule,
 fills the lamps the layer covers before it draws, and a blink takes away only
 what is drawn over it: a black ground is how a flashing warning hides the shift
-lights under it, and a layer without one stays an overlay. Colour rules read
+lights under it, and a layer without one stays an overlay. `background_everywhere`
+lets that ground reach every lamp of the device, so an opaque layer on a panel
+also hides what lies in the gaps of its shape. Colour rules read
 `condition_source` alone: the validator requires it when the gate is
 `conditions` or a colour rule is there, rejects it otherwise, and rejects a rule
 that paints nothing. A rule's `hold_ms` keeps it applied after it stops matching and its
@@ -343,8 +345,8 @@ off meant every layer of it. The gate gained rules with their own field, `condit
 `event`, and the document `led_groups`, all described above. `fade_ms` brings a
 layer up over what lies below it and lets it go the same way, `partial_lamp`
 lights the last lamp of a gauge as far as the value reaches into it,
-`frame_times` holds single frames of a picture longer, and `color_order` and
-`lettering` came with them. Each is an optional property whose default keeps the
+`frame_times` holds single frames of a picture longer, and `color_order`,
+`lettering` and `background_everywhere` came with them. Each is an optional property whose default keeps the
 earlier picture lamp for lamp, and never a new value of a property an earlier
 release knows: an earlier configurator calls an unknown property the work of a
 newer Pitrig and leaves the board alone, but takes an unknown value for damage.

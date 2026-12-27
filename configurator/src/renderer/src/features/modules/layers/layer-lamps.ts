@@ -1,3 +1,4 @@
+import { isSetColor } from '@shared/color-alpha'
 import type { HardwareDeviceConfiguration, LedEffect } from '@shared/configuration-schema'
 import { partLamps } from '@shared/led-parts'
 import {
@@ -50,6 +51,17 @@ export function panelPixelOf(device: HardwareDeviceConfiguration, lamp: number):
 
 export function coverageOf(device: HardwareDeviceConfiguration): readonly ReadonlySet<number>[] {
   return (device.effects ?? []).map((effect) => lampsOfLayer(device, effect))
+}
+
+export function paintedOf(
+  device: HardwareDeviceConfiguration,
+  coverage: readonly ReadonlySet<number>[]
+): readonly ReadonlySet<number>[] {
+  const every = new Set(Array.from({ length: lampsOf(device) }, (_, lamp) => lamp))
+  return coverage.map((own, index) => {
+    const { background_color, background_everywhere } = (device.effects ?? [])[index] ?? {}
+    return own.size > 0 && background_everywhere && isSetColor(background_color) ? every : own
+  })
 }
 
 export function unionOf(sets: readonly ReadonlySet<number>[]): ReadonlySet<number> {

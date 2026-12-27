@@ -47,6 +47,7 @@ Update the configurator, the SimHub plugin and the boards together; the schema (
 - **All boards, Configurator.** Lamp layers can stand in groups with a shared switch and shared rules.
 - **All boards, Configurator, SimHub plugin.** LED profiles show other lamp groups for each game and car, or at a button.
 - **All boards, Configurator.** Lamp layers can fade in and out, and a bar can light its last lamp partly.
+- **All boards, Configurator.** A lamp layer is transparent or not: its background can hide the layers below on the whole strip or matrix.
 - **All boards, Configurator.** An LED matrix can show words and text fields in Latin capitals.
 - **All boards, Configurator.** Each frame of a lamp picture can have its own time.
 - **All boards, Configurator.** The colour order of an LED strip or matrix can be chosen.

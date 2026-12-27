@@ -1,5 +1,5 @@
 import type { HardwareDeviceConfiguration, LedEffect } from '@shared/configuration-schema'
-import { contains, coverageOf, overlaps } from './layer-lamps'
+import { contains, coverageOf, overlaps, paintedOf } from './layer-lamps'
 import { layerName } from './layer-name'
 import { layerShape } from './layer-shape'
 import { paintsWithoutGame } from '../no-game'
@@ -41,6 +41,7 @@ function always(effect: LedEffect): boolean {
 export function layerWarnings(device: HardwareDeviceConfiguration): LayerWarning[][] {
   const effects = device.effects ?? []
   const coverage = coverageOf(device)
+  const painted = paintedOf(device, coverage)
   const shapes = effects.map((effect) => layerShape(effect, NAMELESS))
   return effects.map((effect, index) => {
     const lamps = coverage[index] ?? new Set<number>()
@@ -58,7 +59,7 @@ export function layerWarnings(device: HardwareDeviceConfiguration): LayerWarning
           always(other) &&
           !flashes(other) &&
           paintsEveryLamp(other) &&
-          contains(coverage[at] ?? new Set(), lamps)
+          contains(painted[at] ?? new Set(), painted[index] ?? lamps)
       )
       if (under >= 0) warnings.push({ kind: 'hidden', under })
     }
@@ -66,7 +67,7 @@ export function layerWarnings(device: HardwareDeviceConfiguration): LayerWarning
       const below = effects.flatMap((other, at) =>
         at !== index &&
         !paintsWithoutGame(other) &&
-        overlaps(coverage[at] ?? new Set(), lamps)
+        overlaps(painted[at] ?? new Set(), lamps)
           ? [at]
           : []
       )

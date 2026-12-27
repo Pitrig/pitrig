@@ -100,6 +100,12 @@ export function fillLayer(
   effect: LedEffect,
   color: RgbColor
 ): void {
+  const area = areaOf(device, effect)
+  if (!area) return
+  if (effect.background_everywhere) {
+    frame.fill(color)
+    return
+  }
   const parts = device.type === 'rgb_strip' ? (effect.parts ?? []) : []
   if (parts.length > 0) {
     for (const part of parts) {
@@ -110,8 +116,6 @@ export function fillLayer(
     }
     return
   }
-  const area = areaOf(device, effect)
-  if (!area) return
   const shape = deviceShape(device)
   for (let row = 0; row < area.height; ++row) {
     for (let column = 0; column < area.width; ++column) {
