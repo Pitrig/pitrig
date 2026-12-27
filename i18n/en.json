@@ -1218,10 +1218,11 @@
         "blend": "Fades each frame into the next across the Frame holds interval, so a picture that moves a lamp per frame glides instead of jumping. Turn it off for frame-by-frame art that should change sharply.",
         "gate": "When this layer paints at all. \"always\" paints on every frame; \"conditions\" paints while its rules hold, or for a time after a value changes; \"telemetry_idle\" paints only after two seconds of silence, as after SimHub closes, which is what a lost-link warning wants. SimHub is not silent while it is open, so a layer for when no game runs wants \"conditions\" on \"Game running\" instead.",
         "hold": "Keeps the layer painting for this long after its gate stops holding, so a momentary event such as traction control still produces a visible flash.",
-        "background": "Fills this layer’s lamps before it draws and keeps them filled while it blinks, so the layers below never show through it. Black hides them; another colour becomes the ground the layer draws on. Off lets the layers below show wherever this layer draws nothing — between blinks, between the lamps of a built-in motion, on the steps not yet lit.",
+        "transparent": "On, the layers below show wherever this layer draws nothing: between blinks, between the lamps of a built-in motion, on the steps not yet lit. Off, this layer’s background hides them: it is filled before the layer draws and stays while the layer blinks.",
+        "reach": "The whole matrix or strip: the background also hides the layers below on the lamps this layer leaves out. Only this layer’s lamps: the others stay with the layers below.",
         "ruleTiming": "Blink is the period the whole layer flashes at while this rule holds, so one band of a value can flash without a second layer over it; it takes over from the layer’s own blink. Hold keeps the rule applied for that long after it stops matching, so a momentary trigger still leaves a visible flash of colour.",
         "colors": "Colours this layer takes while the watched value matches, the first matching rule winning — a gear that turns amber and then red as the revs climb. They describe rather than select: the gate says whether the layer paints at all, these say what colour it paints in. On a picture the colour repaints every lit pixel, so one drawing serves every state — the pixels it paints black stay black.",
-        "blink": "Full blink period of what this layer draws. 0 paints steady. Between flashes the layers below show through, unless Covers is ticked.",
+        "blink": "Full blink period of what this layer draws. 0 paints steady. Between flashes the layers below show through a transparent layer.",
         "lamps": "Which lamps this layer covers, numbered from 1 as they are wired. Separate runs with commas; a run written high to low, such as 30-27, runs backwards, and the order you write them in is the order a fill takes. Click lamps on the map to add or remove them, or drag across a run.",
         "spread": "As one line lays the parts end to end, so a fill runs from one into the next. Each part on its own paints the whole effect in every part at once, so the flags at both ends of a wheel flash as one.",
         "hysteresis": "Once the gate holds, the watched value has to fall this far back past a rule's threshold before the layer lets go, so revs hovering on a shift point cannot switch it on and off every frame. 0 lets go at once.",
@@ -1311,7 +1312,7 @@
       "coversNoLamps": "Covers no lamps: its first lamp is past the end of the strip.",
       "sameAsLayer": "Same as {name}, so one of the two does nothing.",
       "alwaysHiddenUnder": "Never seen: {name} always paints over every lamp this layer covers.",
-      "showsThroughBetweenFlashes": "Between flashes {names} show through. Ticking Covers keeps them dark."
+      "showsThroughBetweenFlashes": "Between flashes {names} show through. Turn off Transparent layer to hide them."
     },
     "multiEffectEditor": {
       "countLayers": "{count} layers",
@@ -1557,12 +1558,17 @@
       "hold": "Hold",
       "blink": "Blink",
       "switchOffMargin": "Switch-off margin",
-      "coversLayersBelow": "Covers",
-      "noTheyShowThrough": "No — the layers below show through",
       "betweenFlashesNamesShowThrough": "Between flashes {names} show through.",
       "coverThem": "Cover them",
       "showTime": "Show time",
       "fade": "Fade"
+    },
+    "effectGround": {
+      "transparentLayer": "Transparent layer",
+      "backgroundFills": "Background fills",
+      "wholeMatrix": "Whole matrix",
+      "wholeStrip": "Whole strip",
+      "onlyThisLayersLamps": "Only this layer’s lamps"
     },
     "effectPayload": {
       "thresholds": "Thresholds",

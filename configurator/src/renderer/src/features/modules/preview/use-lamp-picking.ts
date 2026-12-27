@@ -8,7 +8,7 @@ import { applyParts } from '../effects/lamp-parts'
 import { announceLamps } from './lamp-notice'
 import { runOf, withRun, type LampRun } from './lamp-run'
 import { updateEffects } from '../layers/layer-commands'
-import { lampsOfLayer, panelPixelOf } from '../layers/layer-lamps'
+import { lampsOfLayer, paintedOf, panelPixelOf } from '../layers/layer-lamps'
 import { useModulesStore } from '../modules-store'
 import { withPanelPixel } from '../effects/panel-pixels'
 
@@ -36,14 +36,14 @@ interface LampPicking {
 function topLayerAt(
   lamp: number,
   order: readonly number[],
-  coverage: readonly ReadonlySet<number>[]
+  painted: readonly ReadonlySet<number>[]
 ): number {
   for (let at = order.length - 1; at >= 0; --at) {
     const index = order[at] as number
-    if (coverage[index]?.has(lamp)) return index
+    if (painted[index]?.has(lamp)) return index
   }
-  for (let index = coverage.length - 1; index >= 0; --index) {
-    if (coverage[index]?.has(lamp)) return index
+  for (let index = painted.length - 1; index >= 0; --index) {
+    if (painted[index]?.has(lamp)) return index
   }
   return -1
 }
@@ -107,8 +107,8 @@ export function useLampPicking({
   }, [])
 
   const pickTop = useCallback((lamp: number): void => {
-    const { coverage: covered, order: top } = latest.current
-    const effect = topLayerAt(lamp, top, covered)
+    const { device: current, coverage: covered, order: top } = latest.current
+    const effect = topLayerAt(lamp, top, paintedOf(current, covered))
     useModulesStore.getState().selectEffect(effect)
     setShown(effect >= 0 ? { lamp, effect } : null)
   }, [])

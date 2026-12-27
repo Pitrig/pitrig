@@ -7,6 +7,7 @@ import {
 } from '@shared/configuration-schema'
 import { gateRules, waitsForChange } from '@shared/led-rules'
 import { useDraftStore } from '@/features/device/draft/draft-store'
+import { ANY_SECTOR_YELLOW, SECTOR_YELLOWS } from '../combined-fields'
 import { lastIn } from '../layers/group-moves'
 import { dropGroup, keepGroup, type GroupChoice } from '../layers/group-names'
 import { overlaps } from '../layers/layer-lamps'
@@ -114,13 +115,22 @@ export function changeLayers(output: number, change: LayerChange): LayerResult {
 
 function switchOf(effect: LedEffect): string | undefined {
   const [rule, ...others] = gateRules(effect)
-  if (!rule || others.length > 0 || waitsForChange(rule) || effect.source?.binding) return undefined
+  if (!rule || others.length > 0 || waitsForChange(rule)) return undefined
   return rule.op === 'equal' && rule.value === 1 ? rule.binding : undefined
+}
+
+function isSectorBar({ type, source }: LedEffect, gate: string): boolean {
+  return (
+    type === 'gauge' &&
+    gate === ANY_SECTOR_YELLOW &&
+    SECTOR_YELLOWS.includes(source?.binding ?? '')
+  )
 }
 
 export function flagOf(effect: LedEffect): string | undefined {
   const binding = switchOf(effect)
   if (binding === undefined) return undefined
+  if (effect.source?.binding) return isSectorBar(effect, binding) ? SECTOR_FLAGS : undefined
   if (binding.startsWith(SECTOR_FLAGS)) return SECTOR_FLAGS
   return FLAG_FIELDS.has(binding) ? binding : undefined
 }

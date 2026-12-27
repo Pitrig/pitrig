@@ -45,6 +45,7 @@ constexpr std::string_view kName = "hardware.effects";
 [[nodiscard]] bool parse_colors(const cJSON* const object, LedEffect& config,
                                 ValidationFailure& failure) {
   return read_color(object, "background_color", config.background_color, kName, failure) &&
+         read_boolean(object, "background_everywhere", config.background_everywhere, kName, failure) &&
          read_array(
              object, "color_rules", config.color_rules, config.color_rule_count, kName,
              ValidationError::invalid_module, failure,

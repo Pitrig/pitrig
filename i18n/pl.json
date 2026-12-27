@@ -1228,10 +1228,11 @@
         "blend": "Płynnie przenika każdą klatkę w następną w odstępie z pola „Czas klatki”, więc obrazek, który przesuwa się o lampkę na klatkę, sunie zamiast skakać. Wyłącz dla animacji poklatkowej, która ma zmieniać się ostro.",
         "gate": "Kiedy ta warstwa w ogóle maluje. Opcja „always” maluje w każdej klatce; „conditions” maluje, gdy spełnione są jej reguły, albo przez pewien czas po zmianie wartości; „telemetry_idle” maluje dopiero po dwóch sekundach ciszy, na przykład po zamknięciu SimHub — tego potrzebuje ostrzeżenie o utracie połączenia. Otwarty SimHub nie milczy, więc warstwa na czas bez gry potrzebuje „conditions” z polem „Gra uruchomiona”.",
         "hold": "Utrzymuje malowanie warstwy przez tyle czasu po tym, jak jej warunek włączenia przestanie być spełniony, więc nawet chwilowe zdarzenie, np. zadziałanie kontroli trakcji, daje widoczny błysk.",
-        "background": "Wypełnia lampki tej warstwy, zanim zacznie ona rysować, i utrzymuje to wypełnienie podczas migania, więc warstwy poniżej nigdy przez nią nie prześwitują. Czarny je ukrywa; inny kolor staje się podkładem, na którym rysuje warstwa. Gdy tło jest wyłączone, warstwy poniżej prześwitują wszędzie tam, gdzie ta warstwa nic nie rysuje — między mignięciami, między lampkami wbudowanego ruchu, na jeszcze niezapalonych krokach.",
+        "transparent": "Włączone — warstwy poniżej widać wszędzie tam, gdzie ta warstwa nic nie rysuje: między błyskami, między lampkami wbudowanego ruchu, na jeszcze niezapalonych krokach. Wyłączone — zakrywa je tło tej warstwy: pojawia się, zanim warstwa zacznie rysować, i zostaje, gdy ona miga.",
+        "reach": "Cała matryca lub taśma: tło zakrywa warstwy poniżej także na lampkach, których ta warstwa nie zajmuje. Tylko lampki warstwy: na pozostałych lampkach warstwy poniżej są widoczne.",
         "ruleTiming": "„Miganie” to okres, z jakim miga cała warstwa, gdy ta reguła jest spełniona, więc jeden przedział wartości może migać bez drugiej warstwy na wierzchu; zastępuje ono własne miganie warstwy. „Podtrzymanie” utrzymuje regułę przez tyle czasu po tym, jak przestanie pasować, więc chwilowy wyzwalacz nadal daje widoczny błysk koloru.",
         "colors": "Kolory, które przyjmuje ta warstwa, gdy obserwowana wartość pasuje; decyduje pierwsza pasująca reguła — np. bieg, który robi się bursztynowy, a potem czerwony, gdy rosną obroty. One opisują, a nie wybierają: warunek włączenia mówi, czy warstwa w ogóle maluje, a one — jakim kolorem. Na obrazku kolor przemalowuje każdy zapalony piksel, więc jeden rysunek służy wszystkim stanom — piksele, które obrazek maluje na czarno, pozostają czarne.",
-        "blink": "Pełny okres migania tego, co rysuje ta warstwa. 0 oznacza światło stałe. Między błyskami prześwitują warstwy poniżej, chyba że zaznaczono opcję „Zakrywa”.",
+        "blink": "Pełny okres migania tego, co rysuje ta warstwa. 0 oznacza światło stałe. Między błyskami przez przezroczystą warstwę widać warstwy poniżej.",
         "lamps": "Które lampki obejmuje ta warstwa, numerowane od 1 w kolejności okablowania. Oddzielaj odcinki przecinkami; odcinek zapisany malejąco, np. 30-27, biegnie wstecz, a wypełnienie postępuje w kolejności zapisu. Klikaj lampki na mapie, aby je dodać lub usunąć, albo przeciągnij po odcinku.",
         "spread": "„Jako jedna linia” układa części jedna za drugą, więc wypełnienie przechodzi z jednej w następną. „Każda część osobno” maluje cały efekt w każdej części jednocześnie, więc flagi na obu końcach kierownicy migają jak jedna.",
         "hysteresis": "Gdy warunek włączenia jest już spełniony, obserwowana wartość musi cofnąć się o tyle poza próg reguły, zanim warstwa się wyłączy, więc obroty krążące wokół punktu zmiany biegu nie mogą jej włączać i wyłączać w każdej klatce. Przy 0 wyłącza się od razu.",
@@ -1322,7 +1323,7 @@
       "coversNoLamps": "Nie obejmuje żadnej lampki: jej pierwsza lampka leży za końcem taśmy.",
       "sameAsLayer": "Taka sama jak {name}, więc jedna z nich nic nie robi.",
       "alwaysHiddenUnder": "Tej warstwy nigdy nie widać: warstwa „{name}” zawsze zamalowuje wszystkie jej lampki.",
-      "showsThroughBetweenFlashes": "Między błyskami widać {names}. Zaznaczenie opcji „Zakrywa” sprawi, że pozostaną ciemne."
+      "showsThroughBetweenFlashes": "Między błyskami widać {names}. Po wyłączeniu opcji „Przezroczysta warstwa” nie będzie ich widać."
     },
     "multiEffectEditor": {
       "countLayers": "Warstwy: {count}",
@@ -1574,12 +1575,17 @@
       "hold": "Podtrzymanie",
       "blink": "Miganie",
       "switchOffMargin": "Margines wyłączenia",
-      "coversLayersBelow": "Zakrywa",
-      "noTheyShowThrough": "Nie — warstwy poniżej prześwitują",
       "betweenFlashesNamesShowThrough": "Między błyskami widać {names}.",
       "coverThem": "Zakryj je",
       "showTime": "Czas pokazywania",
       "fade": "Płynne przejście"
+    },
+    "effectGround": {
+      "transparentLayer": "Przezroczysta warstwa",
+      "backgroundFills": "Tło wypełnia",
+      "wholeMatrix": "Całą matrycę",
+      "wholeStrip": "Całą taśmę",
+      "onlyThisLayersLamps": "Tylko lampki warstwy"
     },
     "effectPayload": {
       "thresholds": "Progi",

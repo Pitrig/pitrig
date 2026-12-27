@@ -622,6 +622,7 @@ struct LedEffect {
   bool inverted{false};
   std::uint32_t color{0xFFFFFF};
   std::uint32_t background_color{kTransparentColor};
+  bool background_everywhere{false};
   std::uint8_t color_rule_count{};
   std::array<LedColorRule, kMaximumLedColorRules> color_rules{};
   std::uint8_t stop_count{};

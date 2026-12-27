@@ -1218,10 +1218,11 @@
         "blend": "Funde cada fotograma con el siguiente durante la «Duración de fotograma»; así un dibujo que avanza una luz por fotograma se desliza en vez de saltar. Desactívalo para animaciones fotograma a fotograma que deban cambiar de golpe.",
         "gate": "Cuándo pinta esta capa. Con «always» pinta en cada fotograma; con «conditions», mientras se cumplen sus reglas o durante un tiempo tras cambiar un valor; con «telemetry_idle», solo tras dos segundos de silencio, por ejemplo al cerrar SimHub, que es lo que necesita un aviso de conexión perdida. Mientras está abierto, SimHub sigue enviando, así que una capa para cuando no hay juego necesita «conditions» con el campo «Juego en marcha».",
         "hold": "Mantiene la capa pintando durante este tiempo después de que su condición de activación deje de cumplirse, para que un evento momentáneo, como el control de tracción, siga produciendo un destello visible.",
-        "background": "Rellena las luces de esta capa antes de que dibuje y las mantiene rellenas mientras parpadea, para que nunca se vean a través de ella las capas de debajo. El negro las oculta; otro color pasa a ser el fondo sobre el que dibuja la capa. Si está desactivado, se ven las capas de debajo allí donde esta capa no dibuja nada: entre parpadeos, entre las luces de un movimiento integrado, en los pasos aún no encendidos.",
+        "transparent": "Activado: se ven las capas de debajo allí donde esta capa no dibuja nada, es decir, entre destellos, entre las luces de un movimiento integrado y en los pasos aún no encendidos. Desactivado: las oculta el fondo de esta capa, que se pinta antes de que la capa dibuje y se mantiene mientras parpadea.",
+        "reach": "Toda la matriz o la tira: el fondo oculta las capas de debajo también en las luces que esta capa no ocupa. Solo las luces de la capa: en las demás luces se siguen viendo las capas de debajo.",
         "ruleTiming": "«Parpadeo» es el periodo con el que parpadea toda la capa mientras se cumple esta regla, para que una franja de valores pueda parpadear sin otra capa encima; sustituye al parpadeo propio de la capa. «Retención» mantiene la regla aplicada durante ese tiempo después de que deje de coincidir, para que un disparo momentáneo siga dejando un destello de color visible.",
         "colors": "Colores que toma esta capa mientras el valor vigilado coincide, y gana la primera regla que coincida (por ejemplo, una marcha que se vuelve ámbar y luego roja al subir las revoluciones). Describen, no seleccionan: la condición de activación dice si la capa pinta o no, y estos colores dicen de qué color pinta. En un dibujo, el color repinta cada píxel encendido, así que un mismo dibujo sirve para todos los estados; los píxeles que pinta de negro siguen negros.",
-        "blink": "Periodo completo de parpadeo de lo que dibuja esta capa. 0 pinta fijo. Entre destellos se ven las capas de debajo, salvo que esté marcada la casilla «Cubre».",
+        "blink": "Periodo completo de parpadeo de lo que dibuja esta capa. 0 pinta fijo. Entre destellos, a través de una capa transparente se ven las capas de debajo.",
         "lamps": "Qué luces cubre esta capa, numeradas desde 1 en el orden del cableado. Separa los tramos con comas; un tramo escrito de mayor a menor, como 30-27, va al revés, y el orden en que los escribes es el que sigue el relleno. Haz clic en las luces del mapa para añadirlas o quitarlas, o arrastra sobre un tramo.",
         "spread": "«Como una línea» coloca las partes una tras otra, así que un relleno pasa de una a la siguiente. «Cada parte por separado» pinta el efecto completo en todas las partes a la vez, así que las banderas de los dos extremos de un volante parpadean como una sola.",
         "hysteresis": "Cuando la condición de activación ya se cumple, el valor vigilado tiene que retroceder esta cantidad más allá del umbral de una regla antes de que la capa se desactive, para que unas revoluciones que rondan el punto de cambio no la enciendan y apaguen en cada fotograma. 0 la desactiva al instante.",
@@ -1310,7 +1311,7 @@
       "coversNoLamps": "No cubre ninguna luz: su primera luz está más allá del final de la tira.",
       "sameAsLayer": "Igual que {name}, así que una de las dos no hace nada.",
       "alwaysHiddenUnder": "Nunca se ve: {name} siempre pinta encima de todas las luces que cubre esta capa.",
-      "showsThroughBetweenFlashes": "Entre destellos se ven las capas de debajo: {names}. Si marcas «Cubre», quedan a oscuras."
+      "showsThroughBetweenFlashes": "Entre destellos se ven las capas de debajo: {names}. Si desactivas «Capa transparente», quedan ocultas."
     },
     "multiEffectEditor": {
       "countLayers": "Capas: {count}",
@@ -1559,12 +1560,17 @@
       "hold": "Retención",
       "blink": "Parpadeo",
       "switchOffMargin": "Margen de apagado",
-      "coversLayersBelow": "Cubre",
-      "noTheyShowThrough": "No: se ven las capas de debajo",
       "betweenFlashesNamesShowThrough": "Entre destellos se ven las capas de debajo: {names}.",
       "coverThem": "Cubrirlas",
       "showTime": "Tiempo de visualización",
       "fade": "Fundido"
+    },
+    "effectGround": {
+      "transparentLayer": "Capa transparente",
+      "backgroundFills": "El fondo ocupa",
+      "wholeMatrix": "Toda la matriz",
+      "wholeStrip": "Toda la tira",
+      "onlyThisLayersLamps": "Solo las luces de la capa"
     },
     "effectPayload": {
       "thresholds": "Umbrales",

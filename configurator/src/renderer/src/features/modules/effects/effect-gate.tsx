@@ -1,7 +1,7 @@
 import { LED_GATE_VALUES, type LedEffect } from '@shared/configuration-schema'
 import { fieldBounds } from '@shared/validate/ranges'
 import { authored } from '@/components/form/authored'
-import { NumberField, OptionalColorField, SelectField } from '@/components/form/fields'
+import { NumberField, SelectField } from '@/components/form/fields'
 import { t } from '@shared/ui-text'
 import { Subsection } from '../Subsection'
 import { wholeValue } from '../field-values'
@@ -69,18 +69,6 @@ export function EffectGate({
           modified={authored(effect.blink_ms, 0)}
           onChange={(blink_ms) =>
             update((next) => { next.blink_ms = wholeValue('LedEffect', 'blink_ms', blink_ms) })
-          }
-        />
-        <OptionalColorField
-          label={t('modules.effectGate.coversLayersBelow')}
-          unsetLabel={t('modules.effectGate.noTheyShowThrough')}
-          hint={t('modules.hints.effect.background')}
-          value={effect.background_color}
-          onChange={(color) =>
-            update((next) => {
-              if (color) next.background_color = color
-              else delete next.background_color
-            })
           }
         />
         {showsThrough ? (

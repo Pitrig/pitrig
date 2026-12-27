@@ -97,6 +97,8 @@ struct ColorRuleState {
 [[nodiscard]] Surface surface_of(led::Output& output, const led::Matrix& matrix, const Area& area,
                                  const configuration::LedEffect& effect);
 
+void fill_output(led::Output& output, led::Color color);
+
 void fill_area(led::Output& output, const led::Matrix& matrix, const Area& area, led::Color color);
 
 void fill_parts(led::Output& output, Parts parts, led::Color color);

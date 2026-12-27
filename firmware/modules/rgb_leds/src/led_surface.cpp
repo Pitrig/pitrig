@@ -125,6 +125,12 @@ Surface surface_of(led::Output& output, const led::Matrix& matrix, const Area& a
   return Surface{output, matrix, area, effect.inverted, effect.mirrored};
 }
 
+void fill_output(led::Output& output, const led::Color color) {
+  for (std::size_t lamp = 0; lamp < output.lamps(); ++lamp) {
+    output.set(lamp, color);
+  }
+}
+
 void fill_parts(led::Output& output, const Parts parts, const led::Color color) {
   for (const configuration::LedPart& part : parts) {
     for (std::uint16_t lamp = 0; lamp < part.count; ++lamp) {

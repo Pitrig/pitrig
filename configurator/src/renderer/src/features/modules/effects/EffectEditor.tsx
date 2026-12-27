@@ -37,6 +37,7 @@ import { mutateEffects } from '../modules-document'
 import { EffectColors } from './effect-colors'
 import { EffectGate } from './effect-gate'
 import { EffectPayload } from './effect-payload'
+import { GroundFields } from './GroundFields'
 import { PictureFields } from './PictureFields'
 import { TextFields } from './TextFields'
 import { layerWarnings } from '../layers/layer-warnings'
@@ -109,6 +110,7 @@ export function EffectEditor({
             onLayout={(layout) => update((next) => applyLayout(next, layout))}
           />
         )}
+        <GroundFields device={device} effects={[effect]} update={update} />
         {LED_EFFECT_READS_VALUE.has(type) ? (
           <TelemetryBindingField
             value={effect.source?.binding ?? ''}

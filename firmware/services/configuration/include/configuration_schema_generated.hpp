@@ -160,7 +160,7 @@ inline constexpr std::array<std::string_view, 3> kLedProfilesConfigurationKeys{{
     "choices",
 }};
 
-inline constexpr std::array<std::string_view, 36> kLedEffectKeys{{
+inline constexpr std::array<std::string_view, 37> kLedEffectKeys{{
     "type",
     "id",
     "parts",
@@ -182,6 +182,7 @@ inline constexpr std::array<std::string_view, 36> kLedEffectKeys{{
     "inverted",
     "color",
     "background_color",
+    "background_everywhere",
     "color_rules",
     "stops",
     "steps",

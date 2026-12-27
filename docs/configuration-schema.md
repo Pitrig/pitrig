@@ -313,6 +313,7 @@ Also carries the properties of [`ValueRange`](#valuerange), flattened: they are 
 | `inverted` | boolean | `false` |
 | `color` | string `#RRGGBB`, or `#AARRGGBB` with alpha first as SimHub writes it | `#FFFFFF` |
 | `background_color` | string `#RRGGBB`, or `#AARRGGBB` with alpha first as SimHub writes it | `kTransparentColor` (no background) |
+| `background_everywhere` | boolean | `false` |
 | `color_rules` | array of [`LedColorRule`](#ledcolorrule), max 4 | absent |
 | `stops` | array of [`ColorStop`](#colorstop), max 4 | absent |
 | `steps` | array of [`IndicatorSegment`](#indicatorsegment), max 16 | absent |

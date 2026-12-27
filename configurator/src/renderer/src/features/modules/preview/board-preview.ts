@@ -1,5 +1,7 @@
 import type { HardwareDeviceConfiguration, LedEffect } from '@shared/configuration-schema'
 import type { DeviceConfiguration } from '@shared/device'
+import { fieldOfName } from '@shared/telemetry-fields'
+import { applyEffectType } from '../effects/effect-type'
 import { without } from '../library/layer-parts'
 import type { PreviewTarget } from '../modules-store'
 import { wiringTestLayers } from '../outputs/wiring-pattern'
@@ -11,6 +13,14 @@ const DECIDING_WHEN = ['conditions', 'condition_match', 'hold_ms', 'fade_ms', 'g
 export interface PlayedLayer {
   target: ShownTarget
   layer: LedEffect
+}
+
+function fillsAtOnce({ type, source, stops = [] }: LedEffect): boolean {
+  return (
+    type === 'gauge' &&
+    stops.length === 0 &&
+    fieldOfName(source?.binding)?.type === 'boolean'
+  )
 }
 
 function previewLayerOf(
@@ -26,6 +36,7 @@ function previewLayerOf(
   if (!layer) return undefined
   const solo: LedEffect = { ...without(layer, ...DECIDING_WHEN), gate: 'always' }
   if ((solo.color_rules ?? []).length === 0) delete solo.condition_source
+  if (fillsAtOnce(solo)) applyEffectType(solo, 'solid', [])
   return solo
 }
 

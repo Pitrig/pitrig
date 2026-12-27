@@ -1,5 +1,6 @@
 import type { HardwareDeviceConfiguration } from '@shared/configuration-schema'
 import { t } from '@shared/ui-text'
+import { paintedOf } from '../layers/layer-lamps'
 import { layerName } from '../layers/layer-name'
 
 export function hoverText(
@@ -9,11 +10,12 @@ export function hoverText(
   lamp: number
 ): string {
   const effects = device.effects ?? []
+  const painted = paintedOf(device, coverage)
   const covering = effects.flatMap((effect, index) =>
-    coverage[index]?.has(lamp) ? [layerName(effect, index)] : []
+    painted[index]?.has(lamp) ? [layerName(effect, index)] : []
   )
   if (covering.length === 0) return t('modules.ledPreview.lampNumberNoLayer', { number: lamp + 1 })
-  const top = [...order].reverse().find((index) => coverage[index]?.has(lamp))
+  const top = [...order].reverse().find((index) => painted[index]?.has(lamp))
   const names = [...new Set(covering)].join(', ')
   return top === undefined
     ? t('modules.ledPreview.lampNumberLayers', { number: lamp + 1, names })

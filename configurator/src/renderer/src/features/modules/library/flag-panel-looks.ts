@@ -1,7 +1,8 @@
 import type { LedEffect } from '@shared/configuration-schema'
+import { ANY_SECTOR_YELLOW, SECTOR_YELLOWS } from '../combined-fields'
 import { FLAG_COLORS } from './color-schemes'
 import { lookOf, type SetFlag, type SetLook } from './flag-looks'
-import { sectorBars, wavingChequer, wavingCloth } from './flag-panel-art'
+import { hasSectorGaps, sectorColumns, wavingChequer, wavingCloth } from './flag-panel-art'
 import {
   BEAT_MS,
   CLEAR_ROWS,
@@ -19,7 +20,18 @@ import {
   type DrawnFlag,
   type PlainFlag
 } from './flag-signs'
-import { BLACK, COVER, joined, layers, looped, motion, solid, without } from './layer-parts'
+import {
+  BLACK,
+  COVER,
+  gauge,
+  joined,
+  layers,
+  looped,
+  motion,
+  reads,
+  solid,
+  whenOn
+} from './layer-parts'
 import type { LayerParts, PanelSize } from './library-types'
 import { frameMove, panelMove, panelVeil, type MovingLayer, type PanelMove } from './look-moves'
 import { maskOf, picture } from './picture-parts'
@@ -30,6 +42,7 @@ type PlainSign = Exclude<DrawnFlag, PlainFlag | 'dyellow' | 'bluestripe'>
 const SLOW_BLINK: LedEffect = { blink_ms: 2000 }
 const BEAT: LedEffect = { blink_ms: BEAT_MS }
 const PULSE_MS = 1000
+const FAINT_YELLOW = '#403A00'
 const RING = maskOf(8, 8, (x, y) => x % 7 === 0 || y % 7 === 0)
 const ROOF = maskOf(8, 8, (_x, y) => y > 5)
 
@@ -74,22 +87,28 @@ export function movingLayer(id: string, move: MovingLayer, ...more: LedEffect[])
   }
 }
 
-export function sectorLook(
-  { effects }: LayerParts,
-  look: SetLook,
-  shared: boolean,
-  field: boolean
-): LayerParts {
-  const [map = {}, ...zones] = effects
-  const ground = shared && field ? without(map, 'panel_mask') : map
-  const paced = (more: LedEffect, list: readonly LedEffect[]): LedEffect[] =>
-    list.map((effect) => ({ ...effect, ...more }))
-  if (look === 'pulse') {
-    const pulse: LedEffect = { type: 'animation', animation: 'pulse', speed_ms: PULSE_MS, ...COVER }
-    return layers(ground, ...paced(pulse, zones))
-  }
-  const pace = look === 'classic' ? BEAT : shared ? SLOW_BLINK : {}
-  return shared ? layers(...paced(pace, [ground, ...zones])) : layers(map, ...paced(pace, zones))
+function sectorPanel(look: SetLook, shared: boolean, panel: PanelSize): LayerParts {
+  const { width, height } = panel
+  const holds = sectorColumns(panel)
+  const free = (x: number): boolean => !SECTOR_YELLOWS.some((_, sector) => holds(sector, x))
+  const watch = whenOn(ANY_SECTOR_YELLOW)
+  const pulses = look === 'pulse'
+  const pace = look === 'classic' ? BEAT : shared && !pulses ? SLOW_BLINK : {}
+  const gaps =
+    shared || !hasSectorGaps(panel)
+      ? []
+      : [solid('Sector gaps', BLACK, maskOf(width, height, free), watch)]
+  return layers(
+    solid('Sector map', FAINT_YELLOW, watch, shared ? pace : {}),
+    ...gaps,
+    ...SECTOR_YELLOWS.map((binding, sector) => {
+      const id = `Sector ${sector + 1}`
+      const where = maskOf(width, height, (x) => holds(sector, x))
+      return pulses
+        ? motion(id, 'pulse', FLAG_COLORS.yellow, PULSE_MS, COVER, where, whenOn(binding))
+        : gauge(id, FLAG_COLORS.yellow, reads(binding, 0, 1), where, watch, pace)
+    })
+  )
 }
 
 function plainPanel(
@@ -217,7 +236,7 @@ export function panelFlagLook(
   panel: PanelSize
 ): LayerParts {
   const look = lookOf('panel', flag, wanted)
-  if (flag === 'sectors') return sectorLook(sectorBars(panel), look, shared, true)
+  if (flag === 'sectors') return sectorPanel(look, shared, panel)
   const id = FLAG_LAYER_IDS[flag]
   const watch = whileFlag(flag)
   if (flag === 'dyellow') return doubleYellow(look, id, watch, shared)
