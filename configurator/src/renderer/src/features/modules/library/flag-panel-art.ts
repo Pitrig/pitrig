@@ -1,5 +1,4 @@
-import type { LedEffect } from '@shared/configuration-schema'
-import { SECTOR_YELLOWS, ANY_SECTOR_YELLOW } from '../combined-fields'
+import { SECTOR_YELLOWS } from '../combined-fields'
 import { FLAG_COLORS } from './color-schemes'
 import {
   BEAT_MS,
@@ -12,12 +11,11 @@ import {
   type PlainFlag
 } from './flag-signs'
 import { ICON_ART, letteredRows } from './icon-art'
-import { BLACK, COVER, fade, layers, looped, solid, whenOn } from './layer-parts'
+import { BLACK, COVER, fade, layers, looped, solid } from './layer-parts'
 import type { LayerParts, PanelSize } from './library-types'
 import { cloth, maskOf, picture, shaded, TURN, wave } from './picture-parts'
 
 const { white, red, orange, yellow } = FLAG_COLORS
-const FAINT_YELLOW = '#403A00'
 const WIDTH_WITH_GAPS = 5
 
 const CLOTHS: Readonly<Record<PlainFlag, { speed: number; low: number }>> = {
@@ -127,28 +125,14 @@ export function boardBanner(flag: BoardFlag): LayerParts {
   }
 }
 
-export function sectorColumns({ width }: PanelSize): (sector: number, x: number) => boolean {
-  const gap = width >= WIDTH_WITH_GAPS ? 1 : 0
+export function hasSectorGaps({ width }: PanelSize): boolean {
+  return width >= WIDTH_WITH_GAPS
+}
+
+export function sectorColumns(panel: PanelSize): (sector: number, x: number) => boolean {
+  const { width } = panel
+  const gap = hasSectorGaps(panel) ? 1 : 0
   const start = (sector: number): number =>
     Math.round((sector * (width + gap)) / SECTOR_YELLOWS.length)
   return (sector, x) => x >= start(sector) && x < start(sector + 1) - gap
-}
-
-export function sectorBars(panel: PanelSize): LayerParts {
-  const { width, height } = panel
-  const holds = sectorColumns(panel)
-  const map: LedEffect = maskOf(width, height, (x) =>
-    SECTOR_YELLOWS.some((_, sector) => holds(sector, x))
-  )
-  return layers(
-    solid('Sector map', FAINT_YELLOW, map, whenOn(ANY_SECTOR_YELLOW)),
-    ...SECTOR_YELLOWS.map((binding, sector) =>
-      solid(
-        `Sector ${sector + 1}`,
-        yellow,
-        maskOf(width, height, (x) => holds(sector, x)),
-        whenOn(binding)
-      )
-    )
-  )
 }

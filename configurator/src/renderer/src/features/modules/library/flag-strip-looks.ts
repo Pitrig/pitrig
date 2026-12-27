@@ -3,7 +3,7 @@ import { FLAG_COLORS } from './color-schemes'
 import { stripFlag } from './flag-basics'
 import { lookOf, type SetFlag, type SetLook } from './flag-looks'
 import { clothSpeed } from './flag-panel-art'
-import { lightName, movingLayer, sectorLook } from './flag-panel-looks'
+import { lightName, movingLayer } from './flag-panel-looks'
 import { BEAT_MS, FLAG_LAYER_IDS, isPlain, whileFlag, type PlainFlag } from './flag-signs'
 import {
   debrisRow,
@@ -22,6 +22,7 @@ import { stripMove, stripVeil, type StripMove } from './strip-moves'
 
 const QUIET_LOOKS: readonly SetLook[] = ['steady', 'pulse', 'frame']
 const PULSE_MS = 1000
+const SLOW_BLINK: LedEffect = { blink_ms: 2000 }
 
 const SECOND_HALVES: Readonly<Record<PlainFlag | 'chequer' | 'blackwhite', string>> = {
   green: 'Green half 2',
@@ -62,6 +63,18 @@ function movingRows(
   )
 }
 
+function sectorLook({ effects }: LayerParts, look: SetLook, shared: boolean): LayerParts {
+  const [map = {}, ...zones] = effects
+  const paced = (more: LedEffect, list: readonly LedEffect[]): LedEffect[] =>
+    list.map((effect) => ({ ...effect, ...more }))
+  if (look === 'pulse') {
+    const pulse: LedEffect = { type: 'animation', animation: 'pulse', speed_ms: PULSE_MS, ...COVER }
+    return layers(map, ...paced(pulse, zones))
+  }
+  const pace = look === 'classic' ? { blink_ms: BEAT_MS } : shared ? SLOW_BLINK : {}
+  return layers(...(shared ? paced(pace, [map]) : [map]), ...paced(pace, zones))
+}
+
 export function stripFlagLook(
   flag: SetFlag,
   wanted: SetLook,
@@ -69,7 +82,7 @@ export function stripFlagLook(
   side: number
 ): LayerParts {
   const look = lookOf('strip', flag, wanted)
-  if (flag === 'sectors') return sectorLook(sectorRow(lamps), look, side > 0, false)
+  if (flag === 'sectors') return sectorLook(sectorRow(lamps), look, side > 0)
   const ready = readyRow(flag, look, lamps)
   if (ready) return ready
   if (look === 'stripe') return stripFlag('bluestripe', 'classic', lamps, side)
