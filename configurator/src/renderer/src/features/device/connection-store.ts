@@ -18,6 +18,8 @@ export interface ConnectionState {
   scan?: DeviceScanProgress
   error?: DeviceError
   activity?: DeviceActivity
+  board?: string
+  opened: boolean
   connectionRevision: number
   offlineBoard?: PitrigBoardId
 }
@@ -32,6 +34,7 @@ export function boardReturns(activity: DeviceActivity | undefined): boolean {
 
 export const useConnectionStore = create<ConnectionStore>((set) => ({
   status: 'disconnected',
+  opened: false,
   connectionRevision: 0,
   setOfflineBoard: (offlineBoard) => set({ offlineBoard })
 }))

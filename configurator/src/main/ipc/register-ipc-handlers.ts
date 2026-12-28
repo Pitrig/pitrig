@@ -112,6 +112,6 @@ export function registerIpcHandlers({
       }
       return result
     }
-    return deviceService.connect(request.portId, request.baudRate)
+    return deviceService.connect(request)
   })
 }

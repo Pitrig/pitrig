@@ -15,15 +15,18 @@ export function DraftMirror(): null {
   const updating = useBoardUpdateStore((state) => state.running)
   const updatingAll = useUpdateAllStore((state) => state.running)
   const syncQuestion = useBoardSyncStore((state) => state.question)
-  const writingBoard = useConnectionStore(
-    (state) => state.activity === 'save' || state.activity === 'update'
-  )
+  const activity = useConnectionStore((state) => state.activity)
   const newerBoard = useConnectionStore((state) => (state.session?.newerDocuments.length ?? 0) > 0)
   const { liveApplyAllowed, dirtyDocuments } = useDraftState()
   const layerPreview = useModulesStore((state) => state.preview)
 
   useTelemetryInterest()
-  useBoardSync(dirtyDocuments, updating || saving || writingBoard || newerBoard, updatingAll)
+  useBoardSync(dirtyDocuments, {
+    saving: saving || activity === 'save',
+    updating: updating || activity === 'update',
+    unreadable: newerBoard,
+    held: updatingAll
+  })
 
   const mirroring = liveApplyAllowed && !saving && !updating && !updatingAll && syncQuestion === undefined
   useLiveApply(mirroring && layerPreview.length === 0, reportLiveApply)

@@ -124,19 +124,21 @@ namespace Pitrig.SimHub
             foreach (var index in stream.Indices) wanted[index] = true;
         }
 
-        public void Report(string text)
+        public void Report(string text, string details)
         {
             IPEndPoint destination;
             var now = clock.Elapsed.TotalMilliseconds;
+            var whole = text + details;
             lock (gate)
             {
                 if (!Live()) return;
-                if (text == status && now < nextStatus) return;
-                status = text;
+                if (whole == status && now < nextStatus) return;
+                status = whole;
                 nextStatus = now + StatusIntervalMs;
                 destination = subscriber;
             }
-            SendText(StatusMarker + "version=" + version + "\n" + text, destination);
+            var head = StatusMarker + "version=" + version + "\n";
+            SendText(head + (Fits(head + whole) ? whole : text), destination);
         }
 
         public void ReportInput(string text)
@@ -189,10 +191,15 @@ namespace Pitrig.SimHub
             length = 0;
         }
 
+        private static bool Fits(string text)
+        {
+            return Encoding.UTF8.GetByteCount(text) <= TelemetryCatalog.LinkMaximumPayload;
+        }
+
         private void SendText(string text, IPEndPoint destination)
         {
+            if (!Fits(text)) return;
             var payload = Encoding.UTF8.GetBytes(text);
-            if (payload.Length > TelemetryCatalog.LinkMaximumPayload) return;
             var packet = new byte[HeaderBytes + payload.Length];
             Array.Copy(datagram, packet, TelemetryCatalog.LinkSequenceOffset);
             Buffer.BlockCopy(payload, 0, packet, HeaderBytes, payload.Length);

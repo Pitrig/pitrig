@@ -9,7 +9,7 @@ import { useEditorPanelStore } from '@/features/configuration/editor/panel-store
 import { boardLabel, boardName, displaySize } from '@/features/configuration/board-labels'
 import { convertDraftToBoard } from '@/features/configuration/configuration-actions'
 import { transferReportLines } from '@/features/configuration/transfer-report'
-import { PITRIG_BOARD_IDS, type PitrigBoardId } from '@shared/device'
+import { BOARD_PROFILES, PITRIG_BOARD_IDS, type PitrigBoardId } from '@shared/device'
 import type { LayoutTransferResult } from '@shared/layout-transfer'
 import { t } from '@shared/ui-text'
 
@@ -22,6 +22,7 @@ function boardOptions(): SelectOption<PitrigBoardId | ''>[] {
 
 export function BoardPicker(): React.JSX.Element {
   const session = useHeldSession()
+  const selected = useConnectionStore((state) => state.board !== undefined)
   const draft = useDraftStore((state) => state.draft)
   const offlineBoard = useConnectionStore((state) => state.offlineBoard)
   const setOfflineBoard = useConnectionStore((state) => state.setOfflineBoard)
@@ -31,23 +32,10 @@ export function BoardPicker(): React.JSX.Element {
   const [error, setError] = useState<string>()
 
   const board = session?.info.boardId ?? draft?.board ?? offlineBoard ?? ''
+  const unplugged = selected && (draft?.board ?? offlineBoard) === offlineBoard ? offlineBoard : undefined
+  const fixed = session?.info ?? (unplugged && { boardId: unplugged, display: BOARD_PROFILES[unplugged].display })
 
-  if (session) {
-    return (
-      <Badge
-        className="gap-1.5 border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
-        variant="outline"
-        title={t('canvas.boardPicker.theConnectedBoardDecidesThe')}
-      >
-        {boardName(session.info.boardId)}
-        <span className="text-emerald-400/70">
-          {session.info.display
-            ? t('canvas.menuEntries.widthHeight', { width: session.info.display.width, height: session.info.display.height })
-            : t('boards.noDisplay')}
-        </span>
-      </Badge>
-    )
-  }
+  if (fixed) return <FixedBoard {...fixed} connected={session !== undefined} />
 
   const choose = async (next: PitrigBoardId | ''): Promise<void> => {
     setError(undefined)
@@ -117,6 +105,35 @@ export function BoardPicker(): React.JSX.Element {
         </span>
       ) : null}
     </div>
+  )
+}
+
+function FixedBoard({
+  boardId,
+  display,
+  connected
+}: {
+  boardId: string
+  display?: { width: number; height: number }
+  connected: boolean
+}): React.JSX.Element {
+  return (
+    <Badge
+      className={
+        connected
+          ? 'gap-1.5 border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
+          : 'gap-1.5 text-muted-foreground'
+      }
+      variant="outline"
+      title={t('canvas.boardPicker.theConnectedBoardDecidesThe')}
+    >
+      {boardName(boardId)}
+      <span className="opacity-70">
+        {display
+          ? t('canvas.menuEntries.widthHeight', { width: display.width, height: display.height })
+          : t('boards.noDisplay')}
+      </span>
+    </Badge>
   )
 }
 

@@ -15,6 +15,8 @@ export function useBoardPreview(enabled: boolean): void {
   const preview = useModulesStore((state) => state.preview)
   const reportPreviewError = useModulesStore((state) => state.reportPreviewError)
 
+  useEffect(() => useModulesStore.setState({ previewReachesBoard: enabled }), [enabled])
+
   useEffect(() => {
     if (!enabled || !draft || preview.length === 0) return undefined
     const configuration = previewConfiguration(draft, preview)

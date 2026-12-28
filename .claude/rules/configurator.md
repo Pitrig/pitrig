@@ -6,7 +6,8 @@ paths:
 # Configurator guidance
 
 Standard electron-vite three-way split: `main/` (Node — serial, the device
-service and the protocol under `device/`: the port in `serial/`, the commands
+service and the protocol under `device/`: the port in `serial/`, the boards of
+this PC in `boards/` (ADR 0056), the commands
 and replies in `protocol/`, and `uploads/`, where `asset-upload.ts` and
 `device-uploads.ts` are the one `SCF1` engine font, image and firmware upload
 all run through; `assets/` holds the base every asset service extends and the
@@ -24,7 +25,7 @@ through the chip's ROM loader, its client under `rom/`, ADR 0045), the
 `ipc/` registrations, config files, the dashboard `templates/` library, the
 `configs/` folder and recent-files list),
 `preload/`, `renderer/src/` (React + Zustand + Tailwind 4, organized by feature:
-`configuration`, `controls`, `dashboard-files`, `device`, `firmware-update`, `font-library`,
+`boards`, `configuration`, `controls`, `dashboard-files`, `device`, `firmware-update`, `font-library`,
 `image-assets`, `modules`, `problem-report`, `protocol`, `telemetry`, `templates`, `updates`). `shared/` is everything both
 processes run, not only types: the validators, the layout transfer, LED
 rendering, `t()` and the generated contracts.
@@ -39,14 +40,16 @@ dashboard files, `register-asset-handlers.ts` for fonts, images, the image
 library, firmware and the first install; a feature folder with its own
 `register-*.ts` for the bridge (`telemetry-bridge/`), app and plugin updates
 (`updates/`), usage statistics (`usage/`), the interface language
-(`ui-language/`), the kept draft (`draft-keeper/`) and problem reports
+(`ui-language/`), the kept drafts (`draft-keeper/`), the list of boards
+(`device/boards/`, product entry point only) and problem reports
 (`problem-report/`) — and the preload bridge.
 
 `src/debug/` is a second Electron application from the same package
 (`pnpm run dev:debug`, `electron.vite.debug.config.ts` → `out-debug/`): the
 serial console, the telemetry bench and the `@PR:DIAG` charts, plus its own
 firmware upload and raw document editing, because one serial port admits one
-process. It composes `createAppServices()` and calls `registerIpcHandlers()` plus
+process. It has no board tabs: its connection panel, with the port, the speed and
+the scan of every port, is `src/debug/renderer/src/connection/`. It composes `createAppServices()` and calls `registerIpcHandlers()` plus
 `registerDebugHandlers()`, and extends the bridge as `PitrigDebugApi`. The
 dependency runs **one way**: `src/debug/**` may import anything; `src/main`,
 `src/preload`, `src/renderer` and `src/shared` may not import `src/debug`, which
@@ -81,6 +84,11 @@ each work a document at a time, and `app/workspace/WorkspaceRail.tsx` marks the
 rail from the same answer. The draft owns its board identity and works fully
 disconnected; "Load from board" replaces it, undoably, and which board
 is authored while nothing is plugged in is `offlineBoard` in the connection store.
+The stores hold the work of the selected board alone (`DeviceState.board`):
+`features/boards/work-shelf.ts` puts it away and takes out the next board's when
+`features/device/apply-device-state.ts` sees another board selected, so a store that
+holds one board's work or the outcome of an action on it is named in `bench.ts`, to be
+moved or cleared there. The window's pages are keyed by the board and remount with it.
 Modules is authored the same way — the same `createConfiguration` /
 `openConfigurationFile`, the same `BoardPicker` — and on a board that publishes
 no free LED pins the Add button is disabled with the reason beside it.
@@ -90,7 +98,7 @@ local state: `features/device/draft/draft-state.ts` (one memoized answer to whet
 the draft parses, which documents differ from what the board **stores** and
 **shows**, and what holds live apply back — seven components ask per frame
 during a drag), `save/save-to-board-store.ts` (a save that outlives the button
-and the remount a restart causes), `save/live-apply-store.ts`,
+and its page), `save/live-apply-store.ts`,
 `save/board-sync-store.ts` (the divergence question that gates live apply) and
 `document-status.tsx` (the chip the Protocol page and the Modules preview draw). The draft store keeps
 `activeConfiguration` (stored) apart from
@@ -137,9 +145,13 @@ point is the only one that registers it — the debugger has none. Its request
 carries the desired state, `PluginHandover` (`plugin-handover.ts`) keeps the
 ports held and the boards handed back, and every port open goes through
 `PortLeases` in `device/serial/port-leases.ts`: a lease asks the plugin to let go
-before the open, survives a reboot and the scan's second open, and ends with a
-handback on disconnect. A board the plugin feeds counts as found in the scan
-without being opened. The renderer sends what to stream through
+before the open, survives a reboot, and ends with a
+handback on disconnect. `device/boards/` keeps the list of boards (ADR 0056):
+`board-desk.ts` reads the ports and the plugin's status and decides, `board-roster.ts`
+matches them with `boards.json`, `board-plan.ts` says which board to take, `board-links.ts`
+takes it, and `port-visits.ts` opens a port only to ask who is there. No other code of
+the product opens a port by itself; `autoConnectDevice` is the debugger's. The renderer
+sends what to stream through
 `features/telemetry/telemetry-interest.ts` — the running documents' and the
 draft's bindings, or every field while the catalog table is mounted or the board
 holds a document from a newer Pitrig — and with

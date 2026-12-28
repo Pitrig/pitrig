@@ -45,6 +45,11 @@ export function watchDraftChanges(): void {
   })
 }
 
+export function clearDraftNotices(): void {
+  for (const source of watched.keys()) clearNotice(source)
+  watched.clear()
+}
+
 export function showNoticeWhileDraftStays(notice: Notice, draft: DeviceConfiguration | undefined): void {
   watchDraftChanges()
   watched.set(notice.source, draft)

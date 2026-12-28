@@ -40,6 +40,7 @@ interface DiffMemo {
   value: ConfigurationDocumentId[]
 }
 
+const DIFF_MEMOS = 3
 const diffMemos: DiffMemo[] = []
 
 let imageMemo:
@@ -86,7 +87,7 @@ export function compare(
   if (hit) return hit.value
   const value = documentsDiffering(draft, board)
   diffMemos.unshift({ draft, board, value })
-  diffMemos.length = Math.min(diffMemos.length, 2)
+  diffMemos.length = Math.min(diffMemos.length, DIFF_MEMOS)
   return value
 }
 

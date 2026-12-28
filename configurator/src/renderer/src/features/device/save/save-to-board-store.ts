@@ -18,6 +18,7 @@ interface SaveToBoardStore {
   unresolvedFonts?: string[]
   firmwareBehind?: string
   failed: boolean
+  outdatedByReturn: boolean
   savedAt?: number
   dismissUnresolvedFonts: () => void
   dismissFirmwareBehind: () => void
@@ -26,12 +27,31 @@ interface SaveToBoardStore {
 export const useSaveToBoardStore = create<SaveToBoardStore>((set) => ({
   running: false,
   failed: false,
+  outdatedByReturn: false,
   dismissUnresolvedFonts: () => set({ unresolvedFonts: undefined }),
   dismissFirmwareBehind: () => set({ firmwareBehind: undefined })
 }))
 
 const SOURCE = 'save'
 const SAVED_LABEL_MS = 4000
+const NOTHING_SAVED = {
+  failed: false,
+  outdatedByReturn: false,
+  savedAt: undefined,
+  unresolvedFonts: undefined,
+  firmwareBehind: undefined
+}
+
+export function forgetSaveOutcome(): void {
+  if (useSaveToBoardStore.getState().running) return
+  useSaveToBoardStore.setState(NOTHING_SAVED)
+  clearNotice(SOURCE)
+}
+
+useConnectionStore.subscribe((state, previous) => {
+  const returned = state.status === 'connected' && previous.status !== 'connected'
+  if (returned && useSaveToBoardStore.getState().outdatedByReturn) forgetSaveOutcome()
+})
 
 function cancelUploads(): void {
   void window.pitrig.cancelFontUpload()
@@ -76,7 +96,7 @@ function showFailure(
   documents?: ConfigurationDocumentId[],
   lost?: string
 ): void {
-  useSaveToBoardStore.setState({ failed: true })
+  useSaveToBoardStore.setState({ failed: true, outdatedByReturn: lost === undefined })
   showNotice({
     source: SOURCE,
     kind: 'error',
@@ -97,7 +117,7 @@ function showSaveFailure(
     showFailure(message, documents, lost)
     return
   }
-  useSaveToBoardStore.setState({ failed: true })
+  useSaveToBoardStore.setState({ failed: true, outdatedByReturn: lost === undefined })
   showNotice({
     source: SOURCE,
     kind: 'error',
@@ -117,14 +137,7 @@ export async function saveDraftToBoard(
   }
   const json = formatConfiguration(draft)
 
-  useSaveToBoardStore.setState({
-    running: true,
-    failed: false,
-    savedAt: undefined,
-    progress: undefined,
-    unresolvedFonts: undefined,
-    firmwareBehind: undefined
-  })
+  useSaveToBoardStore.setState({ ...NOTHING_SAVED, running: true, progress: undefined })
   showProgress()
   const stopProgress = window.pitrig.onSaveProgress((progress) => {
     useSaveToBoardStore.setState({ progress })
@@ -166,6 +179,7 @@ export async function saveDraftToBoard(
         title: t('notices.save.savedBoardMissing'),
         detail: describeSave(result.value)
       })
+      useSaveToBoardStore.setState({ outdatedByReturn: true })
       return
     }
     const savedAt = Date.now()

@@ -72,6 +72,7 @@ interface ModulesState {
   deviceView: DeviceView
   pickMode: boolean
   preview: readonly PreviewTarget[]
+  previewReachesBoard: boolean
   previewError?: string
   select: (output: number) => void
   selectEffect: (effect: number) => void
@@ -110,6 +111,7 @@ export const useModulesStore = create<ModulesState>((set) => ({
   deviceView: 'layers',
   pickMode: false,
   preview: [],
+  previewReachesBoard: false,
   select: (output) =>
     set({
       output,

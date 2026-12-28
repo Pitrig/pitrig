@@ -3,40 +3,16 @@
     "connection": {
       "baudRateLabel": "Szybkość transmisji",
       "portLabel": "Port szeregowy",
-      "autoPort": "Automatycznie — port i szybkość",
       "refresh": "Odśwież",
       "connect": "Połącz",
-      "cancel": "Anuluj",
-      "disconnect": "Rozłącz",
-      "disconnecting": "Rozłączanie…",
-      "connectedAt": "{displayName} z szybkością {baudRate}",
-      "lookingOn": "Szukam na {port} ({attempt} z {total})…",
-      "lookingOnPort": "Szukam na {port}…",
       "notice": {
-        "noBoard": "Płytka nie odpowiedziała",
-        "noBoardDetail": "Nowa płytka? Najpierw zainstaluj na niej Pitrig.",
-        "noPort": "Żadna płytka nie jest podłączona",
-        "noPortDetail": "Podłącz ją kablem USB do danych.",
         "portBusy": "{port} jest zajęty",
         "portBusyDetail": "Zamknij program, który go używa.",
         "permission": "Brak uprawnień do portu",
         "permissionLinux": "Dodaj użytkownika do grupy dialout i zaloguj się ponownie.",
         "permissionOther": "Odłącz i podłącz płytkę ponownie. Zamknij inne programy, które jej używają.",
-        "tryAgain": "Spróbuj ponownie",
-        "installPitrig": "Zainstaluj Pitrig…"
-      },
-      "choice": {
-        "two": "Podłączono dwie płytki",
-        "many": "Podłączone płytki: {count}"
+        "tryAgain": "Spróbuj ponownie"
       }
-    },
-    "status": {
-      "disconnected": "rozłączono",
-      "scanning": "skanowanie",
-      "connecting": "łączenie",
-      "connected": "połączono",
-      "disconnecting": "rozłączanie",
-      "error": "błąd"
     },
     "health": {
       "cause": {
@@ -152,7 +128,7 @@
     },
     "deviceConnection": {
       "aDeviceIsAlreadyConnected": "Urządzenie jest już połączone.",
-      "theSelectedSerialPortIs": "Wybrany port szeregowy nie jest już dostępny. Odśwież listę portów.",
+      "theSelectedSerialPortIs": "Wybrany port szeregowy nie jest już dostępny. Wybierz port ponownie.",
       "theSerialDeviceWasDisconnected": "Urządzenie szeregowe zostało rozłączone.",
       "deviceScanWasCancelled": "Skanowanie urządzeń anulowano."
     },
@@ -165,7 +141,7 @@
       "noPitrigDeviceIsConnected": "Nie połączono żadnego urządzenia Pitrig."
     },
     "deviceScan": {
-      "theBoardRestartedButDid": "Płytka uruchomiła się ponownie, ale nie wróciła na swój port. Połącz ją ponownie ręcznie.",
+      "theBoardRestartedButDid": "Płytka uruchomiła się ponownie, ale nie wróciła na swój port. Odłącz ją i podłącz ponownie.",
       "noUsbSerialPortsWere": "Nie znaleziono portów szeregowych USB.",
       "noCompatiblePitrigDeviceResponded": "Nie odpowiedziała żadna zgodna płytka Pitrig.",
       "multiplePitrigDevicesWereFound": "Znaleziono kilka urządzeń Pitrig. Wybierz port ręcznie.",
@@ -294,7 +270,7 @@
       "inSync": "{label} — konfiguracja zsynchronizowana"
     },
     "saveToBoardStore": {
-      "savedButTheBoardDid": "Zapisano, ale płytka nie wróciła na swój port. Połącz ją ponownie ręcznie.",
+      "savedButTheBoardDid": "Zapisano, ale płytka nie wróciła na swój port. Odłącz ją i podłącz ponownie.",
       "savedTheBoardKeepsShowing": "Zapisano. Do ponownego uruchomienia płytka pokazuje poprzedni dashboard: {applyFailed}",
       "fontsInstalledAndConfigurationSaved": "Zainstalowano czcionki i zapisano konfigurację. Płytka uruchomiła się ponownie i wyświetla nowy dashboard.",
       "savedTheBoardIsRunning": "Zapisano. Płytka działa na nowej konfiguracji — ponowne uruchomienie nie jest potrzebne.",
@@ -2945,7 +2921,58 @@
     }
   },
   "boards": {
-    "noDisplay": "brak wyświetlacza"
+    "noDisplay": "brak wyświetlacza",
+    "tabs": {
+      "label": "Płytki",
+      "none": "Brak płytek. Podłącz płytkę do USB.",
+      "unsaved": "Są niezapisane zmiany",
+      "updatable": "Jest aktualizacja firmware",
+      "name": "Nazwa płytki",
+      "draft": "Wersja robocza"
+    },
+    "state": {
+      "editing": "edytowana",
+      "fed": "dane z SimHub",
+      "connected": "połączona",
+      "connecting": "łączenie…",
+      "starting": "uruchamia się…",
+      "unplugged": "odłączona",
+      "silent": "nie odpowiada",
+      "safeMode": "tryb awaryjny",
+      "saving": "zapisywanie…",
+      "savingPercent": "zapisywanie {percent} %",
+      "updating": "aktualizacja…",
+      "updatingPercent": "aktualizacja {percent} %",
+      "newDevice": "nowe urządzenie · Sprawdź",
+      "checking": "sprawdzanie…",
+      "noBoard": "bez płytki"
+    },
+    "add": {
+      "label": "Dodaj płytkę",
+      "install": "Zainstaluj Pitrig na nowej płytce…",
+      "installHint": "Dla płytki, na której nie ma jeszcze Pitrig.",
+      "choosePort": "Wybierz port ręcznie…",
+      "choosePortHint": "Gdy aplikacja sama nie znalazła płytki."
+    },
+    "port": {
+      "title": "Wybierz port ręcznie",
+      "choose": "Wybierz port",
+      "none": "Brak portów",
+      "connecting": "Łączenie…"
+    },
+    "footer": {
+      "connected": "Płytka połączona.",
+      "returned": "Płytka wróciła. Twoja praca jest na miejscu.",
+      "unplugged": "Płytka odłączona. Twoja praca jest na miejscu.",
+      "connecting": "Łączenie z płytką…",
+      "starting": "Płytka uruchamia się ponownie. Potrwa to około 12 sekund.",
+      "waitsForGame": "Trwa gra. Wybierz płytkę w dogodnej chwili.",
+      "updating": "Aktualizacja płytki. Nie odłączaj kabla.",
+      "updatingPercent": "Aktualizacja płytki · {percent} %. Nie odłączaj kabla."
+    },
+    "canvas": {
+      "choose": "Wybierz płytkę u góry"
+    }
   },
   "images": {
     "format": {
@@ -3273,7 +3300,7 @@
       "waitingForPitrig": "Oczekiwanie na uruchomienie Pitrig…",
       "moveCable": "Pitrig jest zainstalowany. Przełóż kabel do drugiego złącza USB płytki; konfigurator połączy się, gdy Pitrig tam odpowie.",
       "bootHint": "Płytka nie weszła w tryb instalacji. Przytrzymaj BOOT, naciśnij i puść RST, a potem puść BOOT. Jeśli port się zmienił, wybierz go ponownie i naciśnij „Spróbuj ponownie”.",
-      "alreadyPitrig": "Na tej płytce działa już Pitrig, który aktualizuje się sam. Podłącz ją i zaktualizuj na stronie Firmware.",
+      "alreadyPitrig": "Na tej płytce działa już Pitrig, który aktualizuje się sam. Wybierz ją u góry i zaktualizuj na stronie Firmware.",
       "otherPort": "Na tym porcie nic nie odpowiedziało, ale połączenie Pitrig tej płytki jest na jej drugim złączu USB, więc Pitrig może już tam działać. Instalacja wymazuje cały układ wraz z dashboardem, czcionkami i obrazami. Aby je zachować, podłącz tamto złącze i zaktualizuj płytkę na stronie Firmware.",
       "nothingAnswered": "Na tym porcie nic nie odpowiedziało. Na płytce może nadal działać fabryczny firmware albo Pitrig, który nie odpowiada. Instalacja wymazuje cały układ wraz z dashboardem, czcionkami i obrazami, jeśli tam są, a ich kopia nie jest zapisywana.",
       "installAnyway": "Zainstaluj mimo to",
@@ -3291,7 +3318,7 @@
       "cancelledErased": "Instalację anulowano po wymazaniu płytki. Zainstaluj ponownie, aby przywrócić Pitrig.",
       "installed": "Pitrig {version} jest zainstalowany.",
       "installedCopy": "Pitrig {version} jest zainstalowany. Stara konfiguracja jest na stronie Konfiguracje jako „{backup}”.",
-      "notAnswering": "Pitrig {version} jest zainstalowany, ale płytka jeszcze nie odpowiedziała. Połącz ją, gdy się uruchomi.",
+      "notAnswering": "Pitrig {version} jest zainstalowany, ale płytka jeszcze nie odpowiedziała. Odłącz ją i podłącz ponownie, a potem wybierz ją u góry.",
       "chipNotSupportedYet": "Ta płytka ma układ ESP32-P4 v{revision}. Pitrig nie działa jeszcze na tym układzie. Na płytce nic nie zmieniono."
     },
     "firmwareUpdateService": {
@@ -3426,7 +3453,7 @@
       "newerSettings": "{board} ma ustawienia nowszej wersji Pitrig.",
       "customBuild": "{board} ma specjalną kompilację. Aktualizacja odcięłaby połączenie, więc ją pominięto.",
       "cannotUpdateItself": "{board} nie może się sama zaktualizować. Użyj „Zainstaluj Pitrig” na stronie oprogramowania.",
-      "settingsUnread": "{board} nie może odczytać zapisanych ustawień. Zamknij to okno, podłącz płytkę i zapisz na niej ustawienia.",
+      "settingsUnread": "{board} nie może odczytać zapisanych ustawień. Zamknij to okno, wybierz płytkę u góry i zapisz na niej ustawienia.",
       "boardRuns": "{board} ma firmware {version}.",
       "boardNotUpdated": "{board} nie została zaktualizowana.",
       "step": {
@@ -5170,9 +5197,7 @@
   "start": {
     "empty": {
       "hasPitrig": "Moja płytka ma już Pitrig",
-      "hasPitrigHint": "Połącz ją przez USB.",
-      "connect": "Połącz",
-      "connecting": "Łączenie…",
+      "hasPitrigHint": "Podłącz ją do USB. Sama pojawi się u góry.",
       "newBoard": "Mam nową płytkę",
       "newBoardHint": "Najpierw zainstaluj na niej Pitrig.",
       "install": "Zainstaluj Pitrig…",
@@ -5239,7 +5264,7 @@
     },
     "unreadable": {
       "title": "Nie można odczytać zapisanej wersji roboczej",
-      "detail": "Odłożono ją jako draft-recovery.unreadable.json.",
+      "detail": "Odłożono ją jako {path}.",
       "notSetAside": "Zachowanej wersji roboczej nie udało się odczytać ani odłożyć. Pozostaje w {path}, dopóki nie zastąpi jej następna zmiana."
     },
     "keepFailed": {

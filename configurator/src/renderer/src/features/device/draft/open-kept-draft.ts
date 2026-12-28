@@ -4,20 +4,39 @@ import { validateConfigurationDocument } from '@shared/configuration-validate'
 import {
   applyBoardTransportDefaults,
   PITRIG_BOARD_IDS,
-  type DeviceConfiguration
+  type DeviceConfiguration,
+  type PitrigBoardId
 } from '@shared/device'
-import type { KeptDraft, UnreadableDraft } from '@shared/draft-keeper'
+import type { DraftOwner, KeptDraft, ReadDraft, UnreadableDraft } from '@shared/draft-keeper'
 import { templatePartsOf } from '@shared/template-parts'
 import { t } from '@shared/ui-text'
-import { useDashboardEditorStore } from '@/features/configuration/dashboard-editor'
+import { useDashboardEditorStore } from '@/features/configuration/editor/store'
 import { useTemplateSettingsStore } from '@/features/configuration/editor/template-settings'
 import { clearNotice, showNotice } from '@/features/notices/notice-store'
 import { useConnectionStore } from '../connection-store'
-import { useDraftStore } from './draft-store'
+import { useBoardSyncStore } from '../save/board-sync-store'
 import { DRAFT_RESTORED_SOURCE, showNoticeWhileDraftStays } from './draft-replaced'
+import { useDraftStore } from './draft-store'
 
 const UNREADABLE_SOURCE = 'draft-unreadable'
 const MAXIMUM_TRIES = 2
+const SURVIVED_MS = 5000
+
+const openings = new Set<DraftOwner>()
+
+function survived(board: DraftOwner): void {
+  if (openings.delete(board)) window.pitrig.draftKeeper.survived(board)
+}
+
+function countOpening(board: DraftOwner): void {
+  window.pitrig.draftKeeper.opening(board)
+  openings.add(board)
+  setTimeout(() => survived(board), SURVIVED_MS)
+}
+
+export function surviveOpenings(): void {
+  for (const board of [...openings]) survived(board)
+}
 
 function lastChange(savedAt: string): string {
   const moment = new Date(savedAt)
@@ -28,16 +47,19 @@ function lastChange(savedAt: string): string {
   return t('draft.restored.other', { date: moment.toLocaleDateString(), time })
 }
 
-function reportUnreadable(unreadable: UnreadableDraft | undefined): void {
+export function reportUnreadable(unreadable: UnreadableDraft | undefined): void {
+  const text = unreadable?.setAside ? 'draft.unreadable.detail' : 'draft.unreadable.notSetAside'
   showNotice({
     source: UNREADABLE_SOURCE,
     kind: 'error',
     title: t('draft.unreadable.title'),
-    detail:
-      unreadable === undefined || unreadable.setAside
-        ? t('draft.unreadable.detail')
-        : t('draft.unreadable.notSetAside', { path: unreadable.path })
+    ...(unreadable ? { detail: t(text, { path: unreadable.path }) } : {})
   })
+}
+
+function boardOf(configuration: unknown): PitrigBoardId | undefined {
+  const { board } = configuration as Partial<DeviceConfiguration>
+  return PITRIG_BOARD_IDS.find((id) => id === board)
 }
 
 function readable(kept: KeptDraft): DeviceConfiguration | undefined {
@@ -48,7 +70,7 @@ function readable(kept: KeptDraft): DeviceConfiguration | undefined {
       rules: 'stored'
     })
     const configuration = checked.ok ? checked.configuration : (migrated as DeviceConfiguration)
-    if (!PITRIG_BOARD_IDS.includes(configuration.board)) return undefined
+    if (boardOf(configuration) === undefined) return undefined
     return withWidgetIds(applyBoardTransportDefaults(configuration))
   } catch {
     return undefined
@@ -66,6 +88,7 @@ function adopt(configuration: DeviceConfiguration, kept: KeptDraft): void {
   useDraftStore.getState().replaceLocalDraft(configuration, kept.fileName, { unsaved: true })
   useDashboardEditorStore.getState().resetEditorState()
   useTemplateSettingsStore.getState().load(templatePartsOf(kept.settings), { unsaved: true })
+  useBoardSyncStore.setState({ seen: kept.seen })
   const restored = useDraftStore.getState().draft
   showNoticeWhileDraftStays(
     {
@@ -79,18 +102,20 @@ function adopt(configuration: DeviceConfiguration, kept: KeptDraft): void {
   )
 }
 
-export async function restoreKeptDraft(): Promise<boolean> {
-  const { draftKeeper } = window.pitrig
-  const kept = await draftKeeper.read().catch(() => undefined)
-  if (!kept || kept.kind === 'none') return false
-  const configuration =
-    kept.kind === 'draft' && kept.tries < MAXIMUM_TRIES ? readable(kept.draft) : undefined
-  if (kept.kind === 'draft' && configuration) {
-    adopt(configuration, kept.draft)
+export function modelOfKept({ draft }: ReadDraft): PitrigBoardId | undefined {
+  return boardOf(draft.configuration)
+}
+
+export function openKeptDraft(board: DraftOwner, { draft, tries }: ReadDraft): boolean {
+  countOpening(board)
+  const configuration = tries < MAXIMUM_TRIES ? readable(draft) : undefined
+  if (configuration) {
+    adopt(configuration, draft)
     return true
   }
-  const unreadable =
-    kept.kind === 'draft' ? await draftKeeper.markUnreadable().catch(() => undefined) : kept
-  reportUnreadable(unreadable)
+  void window.pitrig.draftKeeper
+    .markUnreadable(board)
+    .catch(() => undefined)
+    .then(reportUnreadable)
   return false
 }

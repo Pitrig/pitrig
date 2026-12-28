@@ -40,8 +40,9 @@ waiting operation is `DeviceState.activity`, so the interface disables what
 would be refused and says why, and a language restart or an app update install
 waits for it to end. Cancel stops the reconnect of a connection or of a plain
 restart; inside any other operation it is refused, because that operation needs
-the board back. Telemetry writes go through the owner, which lets those already
-in flight finish before a turn writes.
+the board back. Selecting another board stops a running connection the same way
+and is refused during any other operation. Telemetry writes go through the owner,
+which lets those already in flight finish before a turn writes.
 
 **Decide on the turn.** An operation reads the board when its turn starts and
 again after each restart. Save to board downloads missing fonts before it asks
@@ -60,6 +61,9 @@ answer is checked against the document's generation in `@PR:INFO`.
 
 **Only the device folder reaches the port.** An ESLint rule keeps `serialport`
 and the request modules inside `src/main/device/` and `src/main/first-install/`.
+The owner has the link of the selected board. Beside it the configurator opens a
+port only to ask `@PR:INFO` of a board that is not selected
+([ADR 0056](0056-all-boards-at-once.md)), and that port is never the link.
 
 ## Consequences
 

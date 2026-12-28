@@ -168,7 +168,7 @@ namespace Pitrig.SimHub
             OfferFirmware(now);
             Measure(now);
             PublishSilent();
-            link.Report(Status(desired));
+            link.Report(Status(desired), Details());
         }
 
         private void Release(HashSet<string> holds)

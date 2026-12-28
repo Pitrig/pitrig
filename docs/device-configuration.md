@@ -78,8 +78,9 @@ profile.
 
 The configurator can create, load, save, and edit this JSON without a connected
 device. The root `board` selects the local immutable board profile used for
-display dimensions and preview. A local draft remains available after a
-disconnect and is not replaced when another device connects. **Load from
+display dimensions and preview. The draft of a board remains available after it
+is unplugged, and every board has its own
+([ADR 0056](adr/0056-all-boards-at-once.md)). **Load from
 board** is the explicit operation that discards the local draft in favor of the
 connected device configuration. **Save to board** requires the draft and
 connected device to have the same board identifier.
@@ -138,7 +139,9 @@ conditional styling and colour ramps are in
 
 The window is a rail of seven workspaces — **Dashboard**, **Modules**,
 **Controls**, **Protocol**, **Configs**, **Firmware**, **Info** — reachable with
-`Cmd`/`Ctrl` and a digit, over one page at a time. Dashboard has pages of its
+`Cmd`/`Ctrl` and a digit, over one page at a time. The boards of this PC are tabs
+above it: the selected one is edited, and the plugin feeds the others
+([ADR 0056](adr/0056-all-boards-at-once.md)). Dashboard has pages of its
 own (Canvas, Templates, Fonts, Images); `Save to board` sits above them and
 applies to the document rather than to the page. Each destructive device action
 lives beside what it affects: erasing the font package on Fonts, the images on
@@ -335,20 +338,25 @@ being in sync means. The per-document chip says which one is behind — not on t
 board while the screen is stale, shown but not saved while the board draws a
 draft it would lose on a restart.
 
-Where they part company the configurator asks rather than picks. Connecting to a
-board whose stored documents differ from the draft, or watching them change under
-an open editor, raises one question with three answers: take the board's
+Where they part company the configurator asks rather than picks. A board that has
+stored something else since its draft last stood beside it, whether under an open
+editor, on another PC or while it was unplugged, raises one question with three
+answers: take the board's
 configuration, show the draft on the board without writing it, or save the draft.
-Live apply stays off until that is answered, so a board is never quietly
+So does a draft made without a board when it meets one. A draft that is only newer
+than the board raises none: that is unsaved work, and the board's tab carries a dot.
+Live apply stays off until the question is answered, so a board is never quietly
 overwritten by a draft its author had forgotten about, and what else holds live
 apply back is named where it happens — safe mode, a draft targeting another
 board, a font the board does not hold, a draft that does not validate.
 
 The draft is kept: one second after an edit, while it holds work that is not in
-a file or on the board, the configurator writes `draft-recovery.json` to its
-data folder, with the settings of a template being made, and restores it at the
-next start, with a way to discard it. A draft that does not open, or that stops
-the window twice in a row, is set aside as `draft-recovery.unreadable.json`. A
+a file or on the board, the configurator writes it to its data folder, with the
+settings of a template being made, and restores it after the next start, when its
+board is selected, with a way to discard it. The file is
+`board-drafts/<key>.json` for a board and `draft-recovery.json` for work without
+one. A draft that does not open, or that stops the window twice in a row, is set
+aside beside it as `….unreadable.json`. A
 draft that replaces another one — opening a file, a template, or loading from
 the board — goes into the undo history under its own file name, so undo brings
 it back and a notice offers that.

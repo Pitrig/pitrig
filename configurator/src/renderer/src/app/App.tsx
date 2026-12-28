@@ -1,25 +1,26 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 
 import wordmark from '@/assets/pitrig-wordmark.svg'
 import { ConfirmDialogHost } from '@/components/ui/confirm-dialog'
 import { DraftMirror } from './DraftMirror'
 import { WorkspaceRail } from './workspace/WorkspaceRail'
 import { useWorkspaceStore } from './workspace/workspace-store'
+import { BoardFooter } from '@/features/boards/BoardFooter'
+import { BoardStrip } from '@/features/boards/BoardStrip'
+import { useBoardWork } from '@/features/boards/use-board-work'
 import { ConfigsPage } from '@/features/configuration/ConfigsPage'
 import { DashboardWorkspace } from '@/features/configuration/DashboardWorkspace'
 import { saveFileWithNotice } from '@/features/notices/file-save'
 import { NoticeBar } from '@/features/notices/NoticeBar'
 import { isTextEntry, shortcutKey } from '@/features/configuration/editor/keyboard'
 import { BoardSyncDialog } from '@/features/device/save/BoardSyncDialog'
-import { DeviceConnection } from '@/features/device/DeviceConnection'
 import { useAppInfo } from '@/features/device/app-info'
+import { useConnectionStore } from '@/features/device/connection-store'
 import { InfoPage } from '@/features/device/InfoPage'
 import { NewerBoardBanner } from '@/features/device/banners/NewerBoardBanner'
 import { SafeModeBanner } from '@/features/device/banners/SafeModeBanner'
 import { SchemaBanner } from '@/features/device/banners/SchemaBanner'
 import { FirmwareBehindGate, UnresolvedFontsGate } from '@/features/device/save/save-to-board-ui'
-import { useDraftKeeper } from '@/features/device/draft/use-draft-keeper'
-import { usePageRevision } from '@/features/device/use-held-session'
 import { FirmwarePage } from '@/features/firmware-update/FirmwarePage'
 import { FirstInstallDialog } from '@/features/firmware-update/first-install/FirstInstallDialog'
 import { UpdatesButton } from '@/features/updates/UpdatesButton'
@@ -37,10 +38,9 @@ import { startLiveTelemetry } from '@/features/telemetry/live-telemetry'
 import { t } from '@shared/ui-text'
 
 export function App(): React.JSX.Element {
-  const [deviceStatusText, setDeviceStatusText] = useState<string>()
   const appInfo = useAppInfo()
   const tab = useWorkspaceStore((state) => state.tab)
-  const pageRevision = usePageRevision()
+  const board = useConnectionStore((state) => state.board)
 
   useEffect(() => subscribeToFontLibrary(), [])
   useEffect(() => subscribeToUpdates(), [])
@@ -49,7 +49,7 @@ export function App(): React.JSX.Element {
   useEffect(() => subscribeToTelemetryBridge(), [])
   useEffect(() => subscribeToOwnAnswers(), [])
   useEffect(() => startLiveTelemetry(), [])
-  useDraftKeeper()
+  useBoardWork()
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent): void => {
@@ -64,12 +64,10 @@ export function App(): React.JSX.Element {
 
   return (
     <div className="grid h-screen overflow-hidden grid-rows-[3.5rem_auto_minmax(0,1fr)_2.5rem] bg-background text-foreground">
-      <header className="flex items-center justify-between border-b px-5">
-        <div className="flex items-center gap-4">
-          <img alt={t('app.app.pitrig')} src={wordmark} className="h-6 w-auto flex-none" />
-          <UpdatesButton />
-        </div>
-        <DeviceConnection onDetailedStatusChange={setDeviceStatusText} />
+      <header className="flex min-w-0 items-center gap-3.5 border-b px-5">
+        <img alt={t('app.app.pitrig')} src={wordmark} className="h-6 w-auto flex-none" />
+        <UpdatesButton />
+        <BoardStrip />
       </header>
 
       <div className="min-w-0">
@@ -80,7 +78,7 @@ export function App(): React.JSX.Element {
 
       <main className="flex min-h-0 overflow-hidden">
         <WorkspaceRail />
-        <WorkspacePage key={`${tab}-${pageRevision}`} />
+        <WorkspacePage key={`${tab}-${board ?? ''}`} />
       </main>
 
       <FirstInstallDialog />
@@ -91,7 +89,7 @@ export function App(): React.JSX.Element {
       <ConfirmDialogHost />
 
       <footer className="relative flex min-w-0 items-center justify-between gap-4 border-t px-5 text-xs text-muted-foreground">
-        <NoticeBar fallback={deviceStatusText ?? t('app.app.applicationReady')} />
+        <NoticeBar fallback={<BoardFooter />} />
         <span className="flex-none">
           {appInfo ? t('app.app.nameVersion', { name: appInfo.name, version: appInfo.version }) : t('app.app.loadingApplicationInfo')}
         </span>

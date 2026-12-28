@@ -12,7 +12,7 @@ interface ScanPlan {
   tries: ScanTry[]
 }
 
-const BRIDGE_FIRST_RATES = [460_800, 921_600, 115_200]
+export const BRIDGE_FIRST_RATES = [460_800, 921_600, 115_200] as const
 const KIND_ORDER: readonly UsbPortKind[] = ['pitrig', 'bridge', 'other', 'usb_jtag']
 
 function kindOf(record: PortRecord): UsbPortKind {
@@ -21,7 +21,7 @@ function kindOf(record: PortRecord): UsbPortKind {
 
 function firstPassRates(kind: UsbPortKind): number[] {
   if (kind === 'pitrig') return [DEFAULT_BAUD_RATE]
-  return kind === 'bridge' ? BRIDGE_FIRST_RATES : []
+  return kind === 'bridge' ? [...BRIDGE_FIRST_RATES] : []
 }
 
 function secondPassRates(kind: UsbPortKind): number[] {

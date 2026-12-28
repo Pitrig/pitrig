@@ -1,7 +1,7 @@
 import { ChevronDown } from 'lucide-react'
-import { useEffect } from 'react'
 
 import { useFocusPopover } from '@/components/ui/use-focus-popover'
+import { useMenuKeys } from '@/components/ui/use-menu-keys'
 import { t } from '@shared/ui-text'
 
 export interface MoreEntry {
@@ -17,20 +17,7 @@ const WIDTH = 256
 
 export function MoreMenu({ entries }: { entries: readonly MoreEntry[] }): React.JSX.Element {
   const { open, setOpen, trigger, popover, anchor } = useFocusPopover(WIDTH, 240)
-
-  const placed = anchor !== undefined
-  useEffect(() => {
-    if (open && placed) popover.current?.querySelector<HTMLElement>('button:not([disabled])')?.focus()
-  }, [open, placed, popover])
-
-  const move = (event: React.KeyboardEvent<HTMLDivElement>): void => {
-    if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
-    event.preventDefault()
-    const items = [...(popover.current?.querySelectorAll<HTMLElement>('button:not([disabled])') ?? [])]
-    const at = items.indexOf(document.activeElement as HTMLElement)
-    const step = event.key === 'ArrowDown' ? 1 : -1
-    items[(at + step + items.length) % items.length]?.focus()
-  }
+  const move = useMenuKeys(open && anchor !== undefined, popover)
 
   const choose = (entry: MoreEntry): void => {
     trigger.current?.focus()

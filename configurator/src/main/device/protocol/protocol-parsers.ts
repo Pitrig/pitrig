@@ -110,16 +110,11 @@ export function parseAssetStatus(line: string, limits: AssetStatusLimits): Asset
 }
 
 const BOOT_ID = /^[0-9a-f]{8}$/
+const CHIP_ID = /^[0-9A-F]{12}$/
 
 export function parseDeviceInfo(line: string): DeviceInfo {
   const fields = parseFields(line, `${CONTROL_PREFIX}OK:INFO:`, t('device.protocolParsers.infoData'))
   const board = fields.get('board') as PitrigBoardId | undefined
-  if (board === undefined || !PITRIG_BOARD_IDS.includes(board)) {
-    throw new DeviceServiceError(
-      'not_pitrig',
-      t('firmware.firmwarePackage.unsupportedPitrigBoardBoard', { board: board ?? 'unknown' })
-    )
-  }
   const schemaVersion = Number(fields.get('schema'))
   if (!Number.isInteger(schemaVersion) || schemaVersion <= 0) {
     throw new DeviceServiceError(
@@ -130,8 +125,14 @@ export function parseDeviceInfo(line: string): DeviceInfo {
     )
   }
   const firmwareVersion = fields.get('firmware')
-  if (!firmwareVersion || !isBooleanField(fields.get('storage'))) {
+  if (!board || !firmwareVersion || !isBooleanField(fields.get('storage'))) {
     throw new DeviceServiceError('not_pitrig', t('device.protocolParsers.theDeviceReturnedMalformedInfo'))
+  }
+  if (!PITRIG_BOARD_IDS.includes(board)) {
+    throw new DeviceServiceError(
+      'unknown_board',
+      t('firmware.firmwarePackage.unsupportedPitrigBoardBoard', { board })
+    )
   }
   const documents = {} as Record<ConfigurationDocumentId, ConfigurationDocumentState>
   for (const document of CONFIGURATION_DOCUMENT_IDS) {
@@ -144,6 +145,7 @@ export function parseDeviceInfo(line: string): DeviceInfo {
   const fontMemory = byteCount(fields, 'font_memory')
   const imageMemory = byteCount(fields, 'image_memory')
   const bootId = fields.get('boot')
+  const chipId = fields.get('id')
   return {
     boardId: board,
     firmwareVersion,
@@ -157,7 +159,8 @@ export function parseDeviceInfo(line: string): DeviceInfo {
     ...(psramLargest !== undefined ? { psramLargest } : {}),
     ...(fontMemory !== undefined ? { fontMemory } : {}),
     ...(imageMemory !== undefined ? { imageMemory } : {}),
-    ...(bootId !== undefined && BOOT_ID.test(bootId) ? { bootId } : {})
+    ...(bootId !== undefined && BOOT_ID.test(bootId) ? { bootId } : {}),
+    ...(chipId !== undefined && CHIP_ID.test(chipId) ? { chipId } : {})
   }
 }
 

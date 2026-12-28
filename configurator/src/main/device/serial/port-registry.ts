@@ -7,7 +7,8 @@ import {
   PITRIG_USB_IDENTITY,
   USB_BRIDGE_IDENTITIES,
   USB_SERIAL_JTAG_IDENTITY,
-  usbIdentity
+  usbIdentity,
+  usbPortKind
 } from '../../../shared/usb-ports'
 
 export interface PortRecord {
@@ -85,6 +86,13 @@ function prefersCalloutPath(candidate: string, current: string): boolean {
 
 export function dropsDuringRestart(summary: SerialPortSummary): boolean {
   return usbIdentity(summary) === PITRIG_USB_IDENTITY
+}
+
+export function chipIdOf(summary: SerialPortSummary): string | undefined {
+  const kind = usbPortKind(summary)
+  if (kind !== 'pitrig' && kind !== 'usb_jtag') return undefined
+  const digits = (summary.serialNumber ?? '').replaceAll(':', '').toUpperCase()
+  return /^[0-9A-F]{12}$/.test(digits) ? digits : undefined
 }
 
 function scanPriorityOf(usb: string): number {

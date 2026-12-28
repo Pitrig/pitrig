@@ -28,8 +28,3 @@ export async function connectChosen(): Promise<DeviceResult<DeviceState>> {
   writeEventLog('Manual connection completed', result)
   return result
 }
-
-export function connectAutomatically(): Promise<DeviceResult<DeviceState>> {
-  useConnectChoice.setState({ portId: AUTO_PORT_ID })
-  return connectChosen()
-}

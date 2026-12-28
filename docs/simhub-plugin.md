@@ -2,9 +2,10 @@
 
 The Pitrig plugin runs inside SimHub, finds the Pitrig boards connected to the PC
 and sends each one the telemetry its documents bind
-([ADR 0035](adr/0035-simhub-plugin-feeds-the-board.md)). While the configurator
-is connected to a board it takes the board over and passes the plugin's stream on
-([ADR 0034](adr/0034-configurator-telemetry-bridge.md)). It writes the line
+([ADR 0035](adr/0035-simhub-plugin-feeds-the-board.md)). The configurator takes
+over the board selected in it and passes the plugin's stream on
+([ADR 0034](adr/0034-configurator-telemetry-bridge.md)); the plugin feeds the
+others. It writes the line
 format of [SimHub telemetry](simhub-custom-serial.md) and is the only source that
 does; do not leave a SimHub Custom Serial device on the same port, because
 whichever opens it first keeps it.

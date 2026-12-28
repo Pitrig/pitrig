@@ -1,7 +1,6 @@
 import { Button } from '@/components/ui/button'
 import { ModalDialog } from '@/components/ui/modal-dialog'
 import { boardName } from '@shared/board-names'
-import { t } from '@shared/ui-text'
 import type { DeviceBoardChoice } from '@shared/device'
 
 interface BoardChoiceDialogProps {
@@ -15,10 +14,7 @@ export function BoardChoiceDialog({
   onChoose,
   onClose
 }: BoardChoiceDialogProps): React.JSX.Element {
-  const title =
-    boards.length === 2
-      ? t('device.connection.choice.two')
-      : t('device.connection.choice.many', { count: boards.length })
+  const title = `${boards.length} boards are connected`
   return (
     <ModalDialog label={title} className="w-[28rem] space-y-3 p-4" onClose={onClose}>
       <h2 className="text-sm font-semibold text-foreground">{title}</h2>
@@ -30,14 +26,14 @@ export function BoardChoiceDialog({
               <span className="block break-all text-xs text-muted-foreground">{board.displayName}</span>
             </span>
             <Button className="w-24 flex-none" onClick={() => onChoose(board)}>
-              {t('device.connection.connect')}
+              Connect
             </Button>
           </li>
         ))}
       </ul>
       <div className="flex justify-end">
         <Button variant="outline" onClick={onClose}>
-          {t('common.cancel')}
+          Cancel
         </Button>
       </div>
     </ModalDialog>

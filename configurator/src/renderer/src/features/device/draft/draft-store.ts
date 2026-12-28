@@ -17,6 +17,7 @@ import {
 
 export interface DraftStoreState {
   activeConfiguration?: DeviceConfiguration
+  lastActiveConfiguration?: DeviceConfiguration
   runningConfiguration?: DeviceConfiguration
   draft?: DeviceConfiguration
   savedDraft?: DeviceConfiguration

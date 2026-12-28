@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { BOARD_PROFILES } from '@shared/device'
+import { CanvasNote } from './CanvasNote'
 import { EmptyCanvas } from './EmptyCanvas'
 import { StarterOverlay } from './StarterOverlay'
 import { useStartStore } from './start-store'
@@ -13,6 +14,7 @@ import { ArrangeToolbar, ToolbarTabs } from './toolbar/PreviewChrome'
 import { CanvasStatusBar } from './CanvasStatusBar'
 import { ToolPalette } from './ToolPalette'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { useBoardOpening } from '@/features/boards/board-link'
 import { useConnectionStore } from '@/features/device/connection-store'
 import { useDraftStore } from '@/features/device/draft/draft-store'
 import { t } from '@shared/ui-text'
@@ -53,6 +55,7 @@ export function DisplayPreview(): React.JSX.Element {
   useEffect(() => {
     if (!hasConfiguration) resetStart()
   }, [hasConfiguration, resetStart])
+  const opening = useBoardOpening()
   const showStarters = Boolean(display && configuration) && !dismissed && isEmptyDashboard(configuration)
 
   return (
@@ -90,6 +93,9 @@ export function DisplayPreview(): React.JSX.Element {
               )}
               {showStarters && display && configuration ? (
                 <StarterOverlay board={configuration.board} display={display} />
+              ) : null}
+              {opening !== undefined && display && configuration ? (
+                <CanvasNote text={opening} over />
               ) : null}
             </div>
           </div>

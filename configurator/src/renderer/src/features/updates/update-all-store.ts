@@ -3,6 +3,7 @@ import { create } from 'zustand'
 import type { UpdateEverythingStart } from '@shared/app-updates'
 import { t } from '@shared/ui-text'
 import { operationErrorMessage } from '@/features/device/bridge-errors'
+import { endBoardPreview } from '@/features/modules/preview/end-board-preview'
 import { gameProblem, gameRuns } from './update-all-game'
 import { checkForUpdates } from './update-store'
 import { UPDATE_ALL_STEPS, type StepResult, type UpdateAllStep } from './update-all-steps'
@@ -47,6 +48,7 @@ export function closeUpdateAll(): void {
 
 export async function runUpdateAll(from: UpdateAllStep = 'app'): Promise<void> {
   if (useUpdateAllStore.getState().running || gameRuns()) return
+  void endBoardPreview()
   useUpdateAllStore.setState({ running: true, started: true })
   show(from, { state: 'running' })
   try {

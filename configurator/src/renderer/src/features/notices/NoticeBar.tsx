@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 
 import { useFocusPopover } from '@/components/ui/use-focus-popover'
+import { cn } from '@/lib/utils'
 import { t } from '@shared/ui-text'
 import { NoticeLine } from './NoticeLine'
 import { useNoticeStore, type Notice } from './notice-store'
@@ -11,7 +12,7 @@ function progressFirst(notices: readonly Notice[]): Notice[] {
   return [...running, ...notices.filter(({ kind }) => kind !== 'progress')]
 }
 
-export function NoticeBar({ fallback }: { fallback: string }): React.JSX.Element {
+export function NoticeBar({ fallback }: { fallback: ReactNode }): React.JSX.Element {
   const notices = useNoticeStore((state) => state.notices)
   const [paused, setPaused] = useState(false)
   const bar = useRef<HTMLDivElement>(null)
@@ -46,11 +47,8 @@ export function NoticeBar({ fallback }: { fallback: string }): React.JSX.Element
           style={{ width: `${Math.min(100, Math.max(0, percent))}%` }}
         />
       ) : null}
-      {first ? (
-        <NoticeLine key={first.source} notice={first} />
-      ) : (
-        <span className="min-w-0 truncate">{fallback}</span>
-      )}
+      {first ? <NoticeLine key={first.source} notice={first} /> : null}
+      <span className={cn('min-w-0 truncate', first && 'hidden')}>{fallback}</span>
       {others.length > 0 ? <MoreNotices count={others.length} /> : null}
     </div>
   )

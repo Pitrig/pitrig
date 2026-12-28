@@ -17,6 +17,7 @@ export function NoConfiguration(): React.JSX.Element {
   const session = useConnectionStore((state) => state.session)
   const offlineBoard = useConnectionStore((state) => state.offlineBoard)
   const setOfflineBoard = useConnectionStore((state) => state.setOfflineBoard)
+  const selected = useConnectionStore((state) => state.board !== undefined)
   const [message, setMessage] = useState<string>()
   const board = session?.info.boardId ?? offlineBoard ?? ''
   const pins = board ? (BOARD_PROFILES[board]?.led.pins ?? []) : []
@@ -35,7 +36,7 @@ export function NoConfiguration(): React.JSX.Element {
             <p className="text-[11px] text-muted-foreground">
               {t('canvas.displayPreview.authoringForTheConnectedBoardid', { boardId: boardName(session.info.boardId) })}
             </p>
-          ) : (
+          ) : selected ? null : (
             <BoardChoice
               value={board}
               onChange={(next) => {

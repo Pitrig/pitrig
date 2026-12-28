@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <array>
 #include <bit>
 #include <cstddef>
 #include <cstdint>
@@ -10,6 +11,7 @@
 #include "control_protocol_generated.hpp"
 #include "esp_app_desc.h"
 #include "esp_heap_caps.h"
+#include "esp_mac.h"
 #include "esp_random.h"
 #include "transport.hpp"
 
@@ -17,10 +19,21 @@ namespace pitrig::configuration {
 namespace {
 
 constexpr std::size_t kAllocatorStepsPerDoubling = 32;
+constexpr std::size_t kMacBytes = 6;
 
 std::uint32_t boot_identity() {
   static const std::uint32_t identity = esp_random();
   return identity;
+}
+
+int append_chip_id(char* const out, const std::size_t room) {
+  std::array<std::uint8_t, kMacBytes> mac{};
+  if (esp_read_mac(mac.data(), ESP_MAC_BASE) != ESP_OK) {
+    return 0;
+  }
+  const int field = std::snprintf(out, room, ",id=%02X%02X%02X%02X%02X%02X", mac[0], mac[1], mac[2],
+                                  mac[3], mac[4], mac[5]);
+  return field > 0 && static_cast<std::size_t>(field) < room ? field : 0;
 }
 
 std::size_t largest_request(const std::size_t block) {
@@ -63,6 +76,10 @@ void ConfigurationControl::send_info() {
     written += field;
   }
   written = append_boot_fields(written, health.safe_mode);
+  if (written > 0) {
+    written += append_chip_id(reinterpret_cast<char*>(io_buffer_.data()) + written,
+                              io_buffer_.size() - static_cast<std::size_t>(written));
+  }
   if (written > 0 && static_cast<std::size_t>(written) + 1U < io_buffer_.size()) {
     io_buffer_[static_cast<std::size_t>(written)] = '\n';
     (void)write_reply(
