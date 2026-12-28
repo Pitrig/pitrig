@@ -156,6 +156,7 @@ Update the configurator, the SimHub plugin and the boards together; the schema (
 - **Configurator.** Shortcuts work with a Cyrillic keyboard layout.
 - **Configurator.** Widgets keep their place inside a container when both are dragged, and the container snaps by its own edges.
 - **Configurator.** The preview shows repeated spaces.
+- **Configurator.** The list of LED matrix layers shows the picture or the text of a layer instead of a white area.
 - **Configurator.** While a lamp layer plays on the board, the Modules page says so instead of "not on the board".
 - **Development.** The release check stops on changed firmware under an old version and on a changelog the build cannot read.
 - **Development.** The generators stop on an unknown key in the configuration schema and the SimHub mappings.

@@ -7,6 +7,7 @@ import { layerName } from './layer-name'
 import { runLabel } from './layer-lamps'
 import { warningText, type LayerWarning } from './layer-warnings'
 import { layerColor } from './layer-color'
+import { layerPicture } from './layer-picture'
 import { LayerThumb } from './LayerThumb'
 import { ICON_BUTTON } from './row-style'
 
@@ -101,7 +102,12 @@ export function EffectRow({
           <TriangleAlert className="size-3.5" />
         </span>
       ) : null}
-      <LayerThumb device={device} lamps={lamps} color={layerColor(effect)} />
+      <LayerThumb
+        device={device}
+        lamps={lamps}
+        color={layerColor(effect)}
+        picture={layerPicture(device, effect)}
+      />
       <button
         type="button"
         aria-pressed={playing}

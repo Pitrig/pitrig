@@ -1,9 +1,10 @@
-import type { HardwareDeviceConfiguration } from '@shared/configuration-schema'
-import { drawnSize, lampsOf, matrixLamp, shapeOf } from '@shared/led-render'
+import type { HardwareDeviceConfiguration, RgbColor } from '@shared/configuration-schema'
+import { OFF, drawnSize, lampsOf, matrixLamp, shapeOf } from '@shared/led-render'
 
 const STRIP_WIDTH = 72
 const STRIP_HEIGHT = 8
 const PIXEL = 3
+const UNLIT = 'rgba(255,255,255,0.08)'
 
 function runsOf(lamps: ReadonlySet<number>): [number, number][] {
   const sorted = [...lamps].sort((first, second) => first - second)
@@ -19,19 +20,25 @@ function runsOf(lamps: ReadonlySet<number>): [number, number][] {
 export function LayerThumb({
   device,
   lamps,
-  color
+  color,
+  picture
 }: {
   device: HardwareDeviceConfiguration
   lamps: ReadonlySet<number>
   color: string
+  picture?: readonly RgbColor[]
 }): React.JSX.Element {
   const shape = shapeOf(device)
   if (shape) {
     const drawn = drawnSize(shape)
+    const fillOf = (lamp: number): string => {
+      if (!picture) return lamps.has(lamp) ? color : UNLIT
+      const painted = picture[lamp] ?? OFF
+      return painted === OFF ? UNLIT : painted
+    }
     const cells: React.JSX.Element[] = []
     for (let y = 0; y < drawn.height; ++y) {
       for (let x = 0; x < drawn.width; ++x) {
-        const lamp = matrixLamp(shape, x, y)
         cells.push(
           <rect
             key={`${x}-${y}`}
@@ -39,7 +46,7 @@ export function LayerThumb({
             y={y * PIXEL}
             width={PIXEL - 0.5}
             height={PIXEL - 0.5}
-            fill={lamps.has(lamp) ? color : 'rgba(255,255,255,0.08)'}
+            fill={fillOf(matrixLamp(shape, x, y))}
           />
         )
       }
@@ -54,7 +61,7 @@ export function LayerThumb({
   const step = STRIP_WIDTH / total
   return (
     <svg aria-hidden width={STRIP_WIDTH} height={STRIP_HEIGHT} className="flex-none">
-      <rect width={STRIP_WIDTH} height={STRIP_HEIGHT} rx={2} fill="rgba(255,255,255,0.08)" />
+      <rect width={STRIP_WIDTH} height={STRIP_HEIGHT} rx={2} fill={UNLIT} />
       {runsOf(lamps).map(([first, last]) => (
         <rect
           key={first}
