@@ -3,41 +3,16 @@
     "connection": {
       "baudRateLabel": "Baud rate",
       "portLabel": "Serial port",
-      "autoPort": "Auto — detect port and speed",
       "refresh": "Refresh",
       "connect": "Connect",
-      "cancel": "Cancel",
-      "disconnect": "Disconnect",
-      "disconnecting": "Disconnecting…",
-      "connectedAt": "{displayName} at {baudRate}",
-      "lookingOn": "Looking on {port} ({attempt} of {total})…",
-      "lookingOnPort": "Looking on {port}…",
       "notice": {
-        "noBoard": "No board answered",
-        "noBoardDetail": "New board? Install Pitrig on it first.",
-        "noPort": "No board is plugged in",
-        "noPortDetail": "Connect it with a USB data cable.",
         "portBusy": "{port} is in use",
         "portBusyDetail": "Close the program that uses it.",
         "permission": "No permission to use the port",
         "permissionLinux": "Add your user to the dialout group, then sign in again.",
         "permissionOther": "Unplug and plug the board again. Close other programs that use it.",
-        "tryAgain": "Try again",
-        "installPitrig": "Install Pitrig…"
-      },
-      "choice": {
-        "two": "Two boards are connected",
-        "many": "{count} boards are connected"
+        "tryAgain": "Try again"
       }
-    },
-    "status": {
-      "$note": "Shown in the connection badge. Lower case matches what the badge has always drawn.",
-      "disconnected": "disconnected",
-      "scanning": "scanning",
-      "connecting": "connecting",
-      "connected": "connected",
-      "disconnecting": "disconnecting",
-      "error": "error"
     },
     "health": {
       "cause": {
@@ -153,7 +128,7 @@
     },
     "deviceConnection": {
       "aDeviceIsAlreadyConnected": "A device is already connected.",
-      "theSelectedSerialPortIs": "The selected serial port is no longer available. Refresh the port list.",
+      "theSelectedSerialPortIs": "The selected serial port is no longer available. Choose a port again.",
       "theSerialDeviceWasDisconnected": "The serial device was disconnected.",
       "deviceScanWasCancelled": "Device scan was cancelled."
     },
@@ -166,7 +141,7 @@
       "noPitrigDeviceIsConnected": "No Pitrig device is connected."
     },
     "deviceScan": {
-      "theBoardRestartedButDid": "The board restarted but did not come back on its port. Reconnect it by hand.",
+      "theBoardRestartedButDid": "The board restarted but did not come back on its port. Unplug it and plug it in again.",
       "noUsbSerialPortsWere": "No USB serial ports were found.",
       "noCompatiblePitrigDeviceResponded": "No compatible Pitrig board answered.",
       "multiplePitrigDevicesWereFound": "Multiple Pitrig devices were found. Select a port manually.",
@@ -295,7 +270,7 @@
       "inSync": "{label} config in sync"
     },
     "saveToBoardStore": {
-      "savedButTheBoardDid": "Saved, but the board did not come back on its port. Reconnect it by hand.",
+      "savedButTheBoardDid": "Saved, but the board did not come back on its port. Unplug it and plug it in again.",
       "savedTheBoardKeepsShowing": "Saved. The board keeps showing the previous dashboard until it restarts: {applyFailed}",
       "fontsInstalledAndConfigurationSaved": "Fonts installed and configuration saved. The board restarted and is running the new dashboard.",
       "savedTheBoardIsRunning": "Saved. The board is running the new configuration — no restart needed.",
@@ -2919,7 +2894,59 @@
     }
   },
   "boards": {
-    "noDisplay": "no display"
+    "noDisplay": "no display",
+    "state": {
+      "$note": "Shown under the board's name in its tab. Lower case, and in the gender of the word for a board.",
+      "editing": "editing",
+      "fed": "fed by SimHub",
+      "connected": "connected",
+      "connecting": "connecting…",
+      "starting": "starting…",
+      "unplugged": "unplugged",
+      "silent": "not answering",
+      "safeMode": "safe mode",
+      "saving": "saving…",
+      "savingPercent": "saving {percent} %",
+      "updating": "updating…",
+      "updatingPercent": "updating {percent} %",
+      "newDevice": "new device · Check",
+      "checking": "checking…",
+      "noBoard": "no board"
+    },
+    "tabs": {
+      "label": "Boards",
+      "none": "No boards. Plug one into USB.",
+      "unsaved": "There are unsaved changes",
+      "updatable": "A firmware update is ready",
+      "name": "Board name",
+      "draft": "Draft"
+    },
+    "add": {
+      "label": "Add a board",
+      "install": "Install Pitrig on a new board…",
+      "installHint": "For a board without Pitrig.",
+      "choosePort": "Choose the port by hand…",
+      "choosePortHint": "If the app did not find the board by itself."
+    },
+    "port": {
+      "title": "Choose the port by hand",
+      "choose": "Choose a port",
+      "none": "No serial ports",
+      "connecting": "Connecting…"
+    },
+    "footer": {
+      "connected": "The board is connected.",
+      "returned": "The board is back. Your work is still here.",
+      "unplugged": "The board is unplugged. Your work is still here.",
+      "connecting": "Connecting to the board…",
+      "starting": "Connecting to the board. If it restarts, this takes about 12 seconds.",
+      "waitsForGame": "A game is running. Choose a board when you are ready.",
+      "updating": "Updating the board. Do not unplug the cable.",
+      "updatingPercent": "Updating the board · {percent} %. Do not unplug the cable."
+    },
+    "canvas": {
+      "choose": "Choose a board above"
+    }
   },
   "images": {
     "format": {
@@ -3241,7 +3268,7 @@
       "waitingForPitrig": "Waiting for Pitrig to start…",
       "moveCable": "Pitrig is installed. Move the cable to the board's other USB connector; the configurator connects once Pitrig answers there.",
       "bootHint": "The board did not enter install mode. Hold BOOT, press and release RST, then release BOOT. Choose its port again if it changed, then press Try again.",
-      "alreadyPitrig": "This board already runs Pitrig and updates itself. Connect it and update it on the Firmware page.",
+      "alreadyPitrig": "This board already runs Pitrig and updates itself. Choose it above and update it on the Firmware page.",
       "otherPort": "Nothing answered on this port, but this board's Pitrig link is on its other USB connector, so it may already run Pitrig there. Installing erases the whole chip, with its dashboard, fonts and images. To keep them, plug in that connector and update the board on the Firmware page.",
       "nothingAnswered": "Nothing answered on this port. The board may still run its factory firmware, or it may run Pitrig without answering. Installing erases the whole chip, with any dashboard, fonts and images on it, and no copy of them is kept.",
       "installAnyway": "Install anyway",
@@ -3259,7 +3286,7 @@
       "cancelledErased": "Install cancelled after the board was erased. Install again to bring Pitrig back.",
       "installed": "Pitrig {version} is installed.",
       "installedCopy": "Pitrig {version} is installed. The old setup is in Configs as “{backup}”.",
-      "notAnswering": "Pitrig {version} is installed, but the board has not answered yet. Connect it once it has started.",
+      "notAnswering": "Pitrig {version} is installed, but the board has not answered yet. Unplug it and plug it in again, then choose it above.",
       "chipNotSupportedYet": "This board has an ESP32-P4 v{revision} chip. Pitrig does not run on this chip yet. Nothing on the board was changed."
     },
     "firmwareUpdateService": {
@@ -3375,7 +3402,7 @@
       "appNotInstalled": "Pitrig did not install its update.",
       "downloadByHand": "Pitrig {version} is out. Download it and install it by hand, then try again.",
       "notOffered": "This build does not get updates.",
-      "choosePort": "Which port is the board on? Nothing is opened until you choose.",
+      "choosePort": "Which port is the board on?",
       "anotherPort": "That board is done. Update another one?",
       "usePort": "Use this port",
       "skipBoard": "Skip",
@@ -3394,7 +3421,7 @@
       "newerSettings": "{board} holds settings of a newer Pitrig.",
       "customBuild": "{board} runs a special build. An update would cut its connection, so it was left alone.",
       "cannotUpdateItself": "{board} cannot update itself. Use Install Pitrig on the Firmware page.",
-      "settingsUnread": "{board} cannot read its saved settings. Close this window, connect the board and choose Save to board.",
+      "settingsUnread": "{board} cannot read its saved settings. Close this window, choose the board above and choose Save to board.",
       "boardRuns": "{board} runs firmware {version}.",
       "boardNotUpdated": "{board} was not updated.",
       "step": {
@@ -3474,9 +3501,8 @@
       "noConfigurationOpen": "No configuration open",
       "theLinkTheBoardTalks2": "How the board connects to this PC — over USB or the serial pins — and how fast. Keep the board default unless the board is wired another way.",
       "changingThisCanCutThe": "Changing this can cut the board off",
-      "aSavedChangeRestartsThe": "A saved change restarts the board, and the board comes back on the new link — at the new speed, if that is what changed. This window reconnects at the old one and will report that the board did not come back.",
+      "aSavedChangeRestartsThe": "A saved change restarts the board. After a change of speed, this window reconnects by itself. After a change of transport, the board may answer on another USB port: move the cable there.",
       "notEverySpeedSurvivesEvery": "Not every speed survives every board. A USB-serial bridge is what limits it, not the firmware, and a rate the bridge cannot hold leaves a board that answers nothing.",
-      "auto": "Auto",
       "whichLinkCarriesTelemetryAnd": "Which link carries telemetry and the configurator’s commands. The board default is what the firmware was built for.",
       "bitsPerSecondOnThe": "Bits per second on the UART link. A USB-serial bridge is what limits this, not the board.",
       "uARTPins": "UART pins",
@@ -3491,7 +3517,7 @@
       "iKnowWhatTheseDo": "I know what these do — let me change them",
       "$note": "Wraps an emphasised control name: the Before half is drawn, then the control, then the After half.",
       "notPermanentBefore": "Nothing here is permanent: ",
-      "notPermanentAfter": " at the top of the window walks the speeds a Pitrig board answers on, and a board that cannot be reached at all can still be flashed over USB.",
+      "notPermanentAfter": " under “Add a board” lets you pick the speed, and a board that cannot be reached at all can still be flashed over USB.",
       "boardDefault": "Board default",
       "nativeUsbCdc": "Native USB (CDC)"
     }
@@ -3939,7 +3965,7 @@
   },
   "canvas": {
     "boardPicker": {
-      "theConnectedBoardDecidesThe": "The connected board decides the display while it is plugged in.",
+      "theConnectedBoardDecidesThe": "The board chosen above decides the display.",
       "whichBoardThisDashboardIs": "Which board this dashboard is authored for",
       "selectABoard": "Select a board…",
       "fit": "Fit",
@@ -4817,8 +4843,7 @@
       "firmwareOld": "Firmware {firmware} is older than this plugin expects ({expected}).",
       "firmwareOldHint": "Update the board in the configurator.",
       "portUsed": "Port {port} is used by another program. Trying again every 5 s.",
-      "portUsedHint": "The configurator cannot reach the plugin until the port is free.",
-      "changePort": "Change port",
+      "portUsedHint": "Close that program: the configurator cannot reach the plugin until the port is free.",
       "restartSimHub": "The new plugin {version} is in place, but SimHub still runs the old one.",
       "restartSimHubHint": "Restart SimHub to load it.",
       "newRelease": "Pitrig {version} is out.",
@@ -4991,9 +5016,6 @@
       "guideHint": "Dry tyres: figures from Kunos for ACC (v1.9). The others are a starting point, so set them for your car.",
       "cold": "cold",
       "hot": "hot",
-      "listenPort": "Listen port",
-      "listenPortHint": "The configurator sends its requests to this port; its Plugin port must match.",
-      "thisMachine": "This machine: {addresses}",
       "dataSource": "Data source",
       "swap": "Swap",
       "lovelyMissing": "Not installed. These numbers come from SimHub.",
@@ -5114,9 +5136,7 @@
   "start": {
     "empty": {
       "hasPitrig": "My board already has Pitrig",
-      "hasPitrigHint": "Connect it by USB.",
-      "connect": "Connect",
-      "connecting": "Connecting…",
+      "hasPitrigHint": "Plug it into USB. It will appear above by itself.",
       "newBoard": "I have a new board",
       "newBoardHint": "Install Pitrig on it first.",
       "install": "Install Pitrig…",
@@ -5153,7 +5173,7 @@
       "savedLabel": "Saved ✓",
       "notSavedLabel": "Not saved",
       "cancelled": "Saving cancelled",
-      "boardDisconnected": "The board was disconnected. Connect it and save again."
+      "boardDisconnected": "The board was disconnected. Plug it in and save again."
     },
     "saveError": {
       "busy": "The board is busy.",
@@ -5183,7 +5203,7 @@
     },
     "unreadable": {
       "title": "The saved draft could not be read",
-      "detail": "It was set aside as draft-recovery.unreadable.json.",
+      "detail": "It was set aside as {path}.",
       "notSetAside": "The kept draft could not be read or set aside. It stays at {path} until your next change replaces it."
     },
     "keepFailed": {

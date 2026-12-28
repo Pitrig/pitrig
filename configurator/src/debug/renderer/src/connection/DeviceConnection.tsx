@@ -8,10 +8,6 @@ import { activityReason } from '@/features/device/board-activity'
 import { applyDeviceState } from '@/features/device/apply-device-state'
 import { useConnectionStore } from '@/features/device/connection-store'
 import { useFirstInstallStore } from '@/features/firmware-update/first-install/first-install-store'
-import { BoardChoiceDialog } from '@/features/device/BoardChoiceDialog'
-import { AUTO_PORT_ID, connectChosen, useConnectChoice } from '@/features/device/connect-choice'
-import { useConnectionNotices } from '@/features/device/use-connection-notices'
-import { t } from '@shared/ui-text'
 import {
   SUPPORTED_BAUD_RATES,
   type DeviceBoardChoice,
@@ -20,6 +16,8 @@ import {
   type DeviceStatus,
   type SerialPortSummary
 } from '@shared/device'
+import { BoardChoiceDialog } from './BoardChoiceDialog'
+import { AUTO_PORT_ID, connectChosen, useConnectChoice } from './connect-choice'
 
 const STATUS_BADGE_STYLES: Record<DeviceStatus, { badge: string; indicator: string }> = {
   disconnected: {
@@ -126,10 +124,10 @@ export function DeviceConnection({
   }
 
   const actionLabels: Record<string, string> = {
-    connect: t('device.connection.connect'),
-    cancel: t('device.connection.cancel'),
-    disconnect: t('device.connection.disconnect'),
-    disconnecting: t('device.connection.disconnecting')
+    connect: 'Connect',
+    cancel: 'Cancel',
+    disconnect: 'Disconnect',
+    disconnecting: 'Disconnecting…'
   }
   const activeLabel =
     status === 'connected'
@@ -139,8 +137,6 @@ export function DeviceConnection({
         : status === 'disconnecting'
           ? 'disconnecting'
           : 'connect'
-
-  useConnectionNotices(status, error)
 
   const chooseBoard = async (board: DeviceBoardChoice): Promise<void> => {
     await window.pitrig.disconnectDevice()
@@ -152,7 +148,7 @@ export function DeviceConnection({
       <div className="w-28 flex-none">
         {selectedPortId !== AUTO_PORT_ID ? (
           <Select
-            aria-label={t('device.connection.baudRateLabel')}
+            aria-label="Baud rate"
             className="w-full"
             value={String(selectedBaudRate)}
             disabled={isWorking || status === 'connected'}
@@ -163,12 +159,12 @@ export function DeviceConnection({
       </div>
 
       <Select
-        aria-label={t('device.connection.portLabel')}
+        aria-label="Serial port"
         className="w-64 flex-none"
         value={selectedPortId}
         disabled={isWorking || status === 'connected'}
         options={[
-          { value: AUTO_PORT_ID, label: t('device.connection.autoPort') },
+          { value: AUTO_PORT_ID, label: 'Auto — detect port and speed' },
           ...ports.map((port) => ({ value: port.id, label: port.displayName }))
         ]}
         onChange={(portId) => useConnectChoice.setState({ portId })}
@@ -180,7 +176,7 @@ export function DeviceConnection({
         disabled={isWorking || status === 'connected'}
         onClick={() => void refreshPorts()}
       >
-        {t('device.connection.refresh')}
+        Refresh
       </Button>
       <Button
         className="w-28 flex-none"
@@ -208,7 +204,7 @@ export function DeviceConnection({
           aria-hidden="true"
           className={`size-1.5 rounded-full ${statusBadgeStyle.indicator}`}
         />
-        {t(`device.status.${shownStatus}`)}
+        {shownStatus}
       </Badge>
       {boards ? (
         <BoardChoiceDialog
@@ -229,20 +225,14 @@ function formatStatus(input: {
   manualPortName: string | undefined
 }): string | undefined {
   if (input.status === 'scanning' && input.scan) {
-    return t('device.connection.lookingOn', {
-      port: input.scan.displayName,
-      attempt: input.scan.attempt,
-      total: input.scan.totalAttempts
-    })
+    const { displayName, attempt, totalAttempts } = input.scan
+    return `Looking on ${displayName} (${attempt} of ${totalAttempts})…`
   }
   if (input.status === 'connecting' && input.manual && input.manualPortName) {
-    return t('device.connection.lookingOnPort', { port: input.manualPortName })
+    return `Looking on ${input.manualPortName}…`
   }
   if (input.status === 'connected' && input.connection && !input.manual) {
-    return t('device.connection.connectedAt', {
-      displayName: input.connection.displayName,
-      baudRate: input.connection.baudRate
-    })
+    return `${input.connection.displayName} at ${input.connection.baudRate}`
   }
   return undefined
 }

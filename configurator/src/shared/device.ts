@@ -213,6 +213,7 @@ export interface DeviceInfo {
   fontMemory?: number
   imageMemory?: number
   bootId?: string
+  chipId?: string
 }
 
 export interface FontAssetDeviceInfo {
@@ -254,11 +255,13 @@ export interface DeviceState {
   scan?: DeviceScanProgress
   error?: DeviceError
   activity?: DeviceActivity
+  board?: string
 }
 
 export interface ConnectDeviceRequest {
   portId: string
   baudRate: number
+  waitForStart?: boolean
 }
 
 export interface DeviceConfigurationRequest {

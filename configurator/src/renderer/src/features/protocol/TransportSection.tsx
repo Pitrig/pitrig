@@ -63,7 +63,7 @@ export function TransportSection(): React.JSX.Element {
         </ul>
         <p className="text-[11px] leading-4 text-red-200/80">
           {t('protocol.transportSection.notPermanentBefore')}
-          <b>{t('protocol.transportSection.auto')}</b>
+          <b>{t('boards.port.title')}</b>
           {t('protocol.transportSection.notPermanentAfter')}
         </p>
         <label className="flex items-center gap-2 pt-0.5 text-[11px] text-red-200">

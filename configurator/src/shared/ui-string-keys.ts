@@ -27,7 +27,46 @@ export type UiStringKey =
   | 'app.workspaceRail.workspace'
   | 'assets.chooseFile.fontFilter'
   | 'assets.chooseFile.fontTitle'
+  | 'boards.add.choosePort'
+  | 'boards.add.choosePortHint'
+  | 'boards.add.install'
+  | 'boards.add.installHint'
+  | 'boards.add.label'
+  | 'boards.canvas.choose'
+  | 'boards.footer.connected'
+  | 'boards.footer.connecting'
+  | 'boards.footer.returned'
+  | 'boards.footer.starting'
+  | 'boards.footer.unplugged'
+  | 'boards.footer.updating'
+  | 'boards.footer.updatingPercent'
+  | 'boards.footer.waitsForGame'
   | 'boards.noDisplay'
+  | 'boards.port.choose'
+  | 'boards.port.connecting'
+  | 'boards.port.none'
+  | 'boards.port.title'
+  | 'boards.state.checking'
+  | 'boards.state.connected'
+  | 'boards.state.connecting'
+  | 'boards.state.editing'
+  | 'boards.state.fed'
+  | 'boards.state.newDevice'
+  | 'boards.state.noBoard'
+  | 'boards.state.safeMode'
+  | 'boards.state.saving'
+  | 'boards.state.savingPercent'
+  | 'boards.state.silent'
+  | 'boards.state.starting'
+  | 'boards.state.unplugged'
+  | 'boards.state.updating'
+  | 'boards.state.updatingPercent'
+  | 'boards.tabs.draft'
+  | 'boards.tabs.label'
+  | 'boards.tabs.name'
+  | 'boards.tabs.none'
+  | 'boards.tabs.unsaved'
+  | 'boards.tabs.updatable'
   | 'canvas.boardPicker.everyWidgetIsPlacedIn'
   | 'canvas.boardPicker.fit'
   | 'canvas.boardPicker.lengthNotes'
@@ -483,22 +522,8 @@ export type UiStringKey =
   | 'device.configurationJson.configurationBoardMustRemainBoard'
   | 'device.configurationJson.configurationJsonIsMalformed'
   | 'device.configurationJson.theFragmentHoldsNoWidget'
-  | 'device.connection.autoPort'
   | 'device.connection.baudRateLabel'
-  | 'device.connection.cancel'
-  | 'device.connection.choice.many'
-  | 'device.connection.choice.two'
   | 'device.connection.connect'
-  | 'device.connection.connectedAt'
-  | 'device.connection.disconnect'
-  | 'device.connection.disconnecting'
-  | 'device.connection.lookingOn'
-  | 'device.connection.lookingOnPort'
-  | 'device.connection.notice.installPitrig'
-  | 'device.connection.notice.noBoard'
-  | 'device.connection.notice.noBoardDetail'
-  | 'device.connection.notice.noPort'
-  | 'device.connection.notice.noPortDetail'
   | 'device.connection.notice.permission'
   | 'device.connection.notice.permissionLinux'
   | 'device.connection.notice.permissionOther'
@@ -687,12 +712,6 @@ export type UiStringKey =
   | 'device.serialRequest.theBoardStayedBusy'
   | 'device.serialRequest.theDeviceDidNotAnswer'
   | 'device.serialRequest.theSerialPortIsClosed'
-  | 'device.status.connected'
-  | 'device.status.connecting'
-  | 'device.status.disconnected'
-  | 'device.status.disconnecting'
-  | 'device.status.error'
-  | 'device.status.scanning'
   | 'device.supportDetails.board'
   | 'device.supportDetails.boardValue'
   | 'device.supportDetails.copied'
@@ -2825,7 +2844,6 @@ export type UiStringKey =
   | 'protocol.protocolPage.whatProducesTheValuesThe'
   | 'protocol.protocolPage.whereTelemetryComesFromHow'
   | 'protocol.transportSection.aSavedChangeRestartsThe'
-  | 'protocol.transportSection.auto'
   | 'protocol.transportSection.bitsPerSecondOnThe'
   | 'protocol.transportSection.boardDefault'
   | 'protocol.transportSection.changingThisCanCutThe'
@@ -2982,8 +3000,6 @@ export type UiStringKey =
   | 'shortcuts.doubleClick'
   | 'shortcuts.dragToRestackOrOntoTheMiddleOfAContainerToMoveItInside'
   | 'shortcuts.shiftCmdCtrlG'
-  | 'start.empty.connect'
-  | 'start.empty.connecting'
   | 'start.empty.hasPitrig'
   | 'start.empty.hasPitrigHint'
   | 'start.empty.install'
@@ -3513,6 +3529,9 @@ export type UiStringKey =
 export interface UiStringParameters {
   'app.app.nameVersion': { name: string | number, version: string | number }
   'app.workspaceRail.labelHint': { hint: string | number, label: string | number }
+  'boards.footer.updatingPercent': { percent: string | number }
+  'boards.state.savingPercent': { percent: string | number }
+  'boards.state.updatingPercent': { percent: string | number }
   'canvas.boardPicker.lengthNotes': { length: string | number }
   'canvas.boardPicker.theCanvasDrawsAtValue': { value: string | number }
   'canvas.canvasStatusBar.gridSizePx': { gridSize: string | number }
@@ -3644,10 +3663,6 @@ export interface UiStringParameters {
   'device.boardSyncDialog.reason.board_changed': { board: string | number }
   'device.boardSyncDialog.reason.connected': { board: string | number }
   'device.configurationJson.configurationBoardMustRemainBoard': { board: string | number }
-  'device.connection.choice.many': { count: number }
-  'device.connection.connectedAt': { baudRate: string | number, displayName: string | number }
-  'device.connection.lookingOn': { attempt: string | number, port: string | number, total: string | number }
-  'device.connection.lookingOnPort': { port: string | number }
   'device.connection.notice.portBusy': { port: string | number }
   'device.deviceScan.portInUse': { port: string | number }
   'device.documentStatus.inSync': { label: string | number }
@@ -3698,6 +3713,7 @@ export interface UiStringParameters {
   'device.supportDetails.schemaValue': { schema: string | number, storage: string | number }
   'draft.restored.other': { date: string | number, time: string | number }
   'draft.restored.today': { time: string | number }
+  'draft.unreadable.detail': { path: string | number }
   'draft.unreadable.notSetAside': { path: string | number }
   'firmware.boardUpdate.backupFailed': { reason: string | number }
   'firmware.boardUpdate.backupName': { date: string | number, version: string | number }

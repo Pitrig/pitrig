@@ -93,8 +93,8 @@ twice.
   on the CDC port. That was the development convenience the second link bought,
   and it is gone.
 - A P4 on the fallback has no gamepad, and a native cable plugged in later is
-  used only after a restart. The configurator reaches it through a port picked
-  by hand, the SimHub plugin once the configurator has handed it back, and an
-  update must carry the option, or the board loses its link until it is flashed
-  by cable.
+  used only after a restart. The configurator reaches it once the user has
+  clicked its tab, and by itself from then on (ADR 0056), the SimHub plugin once
+  the configurator has handed it back, and an update must carry the option, or the
+  board loses its link until it is flashed by cable.
 - The gamepad costs about 1.6 KB of flash on the boards that carry it.

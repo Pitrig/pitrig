@@ -1,4 +1,5 @@
 import type { AssetResult } from './asset-upload'
+import type { BoardsApi } from './boards'
 import type { DraftKeeperApi } from './draft-keeper'
 import type { ProblemReportApi } from './problem-report'
 import type { UsageSetRequest, UsageSettings } from './usage'
@@ -212,6 +213,7 @@ export interface PitrigApi {
   onSaveProgress: (listener: (progress: SaveProgress) => void) => () => void
   onFontLibraryChanged: (listener: (snapshot: FontLibrarySnapshot) => void) => () => void
   onDeviceStateChanged: (listener: (state: DeviceState) => void) => () => void
+  boards: BoardsApi
   telemetryBridge: TelemetryBridgeApi
   draftKeeper: DraftKeeperApi
   problemReport: ProblemReportApi

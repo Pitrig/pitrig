@@ -16,6 +16,7 @@ import {
   broadcastImageLibraryChanged,
   broadcastSaveProgress
 } from './ipc/broadcast'
+import { registerBoards } from './device/boards/register-boards'
 import { registerIpcHandlers } from './ipc/register-ipc-handlers'
 import { registerDraftKeeper } from './draft-keeper/register-draft-keeper'
 import { registerProblemReport } from './problem-report/register-problem-report'
@@ -52,6 +53,9 @@ registerDraftKeeper()
 registerProblemReport(services.deviceService)
 registerUiLanguage(() => services.deviceService.whenIdle())
 const telemetryBridge = registerTelemetryBridge(services.deviceService)
+const boards = registerBoards(services.deviceService, join(app.getPath('userData'), 'boards.json'), () =>
+  telemetryBridge.handover.pluginStatus()
+)
 const updates = registerUpdates(
   services.deviceService,
   services.firmwareUpdateService,
@@ -81,6 +85,7 @@ app.whenReady().then(() => {
   applyDockIcon()
   registerIpcHandlers(services)
   createWindow()
+  boards.start()
   updates.start()
   usage.start(telemetryBridge, () => services.bundledTemplates.starters())
 

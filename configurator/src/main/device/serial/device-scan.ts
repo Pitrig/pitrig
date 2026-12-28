@@ -172,13 +172,11 @@ async function attemptReconnect(
   while (Date.now() < deadline && attempts < RECONNECT_MAXIMUM_ATTEMPTS) {
     if (record) {
       attempts += 1
-      const connected = await manager.openWithToken(
-        record.summary.id,
-        speeds,
-        true,
+      const connected = await manager.openWithToken(record.summary.id, speeds, {
         token,
-        Date.now() + RECONNECT_HOLD_MS
-      )
+        quiet: true,
+        holdUntil: Date.now() + RECONNECT_HOLD_MS
+      })
       if (connected.ok) return connected
       manager.ensureCurrent(token)
     }
@@ -213,7 +211,11 @@ export async function connectWhenReady(
       manager.ensureCurrent(token)
       if (record) {
         const holdUntil = Math.min(deadline, Date.now() + RECONNECT_HOLD_MS)
-        const connected = await manager.openWithToken(record.summary.id, [baudRate], true, token, holdUntil)
+        const connected = await manager.openWithToken(record.summary.id, [baudRate], {
+          token,
+          quiet: true,
+          holdUntil
+        })
         if (connected.ok) return connected
         manager.ensureCurrent(token)
       }

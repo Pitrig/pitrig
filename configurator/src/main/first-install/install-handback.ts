@@ -3,7 +3,7 @@ import { BOARD_INSTALL, linkMovesToAnotherConnector } from '../../shared/first-i
 import { PITRIG_USB_IDENTITY, usbIdentity, usbPortKind } from '../../shared/usb-ports'
 import type { PortFinder } from '../device/serial/device-scan'
 import type { InstallClaim } from '../device/install-claim'
-import { serialIdentity } from '../device/serial/port-registry'
+import { chipIdOf, serialIdentity } from '../device/serial/port-registry'
 
 const SAME_CONNECTOR_MS = 40_000
 const OTHER_CONNECTOR_MS = 5 * 60_000
@@ -43,12 +43,8 @@ function nativePort(mac: string, before: readonly string[]): PortFinder {
   return (records) => {
     const pitrig = records.filter((record) => usbIdentity(record.summary) === PITRIG_USB_IDENTITY)
     return (
-      pitrig.find((record) => serialDigits(record.summary.serialNumber) === mac) ??
+      pitrig.find((record) => chipIdOf(record.summary) === mac) ??
       pitrig.find((record) => !before.includes(record.path))
     )
   }
-}
-
-function serialDigits(serial: string | undefined): string {
-  return (serial ?? '').replace(/[^0-9a-f]/gi, '').toUpperCase()
 }

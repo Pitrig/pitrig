@@ -106,6 +106,9 @@ export interface PluginBoard {
   path: string
   baudRate: number
   board: string
+  firmware?: string
+  chipId?: string
+  safeMode?: boolean
 }
 
 export interface PluginStatus {

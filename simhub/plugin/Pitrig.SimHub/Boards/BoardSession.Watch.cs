@@ -13,10 +13,13 @@ namespace Pitrig.SimHub
         private double answerBy;
         private string boot;
 
+        public string ChipId { get; private set; } = string.Empty;
+
         private void Learn(BoardInfo info)
         {
             Board = info.Board;
             Firmware = info.Firmware;
+            ChipId = info.ChipId;
             UnreadSettings = info.UnreadSettings;
             catalog = info.Catalog;
             safeMode = info.SafeMode;

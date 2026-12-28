@@ -33,7 +33,7 @@ export async function applyDashboardTemplate(
   choice?: PartChoice
 ): Promise<boolean> {
   const { draft, replaceLocalDraft } = useDraftStore.getState()
-  const { session, offlineBoard } = useConnectionStore.getState()
+  const { session, offlineBoard, board } = useConnectionStore.getState()
   if (
     hasUnsavedWork() &&
     !isEmptyDashboard(draft) &&
@@ -51,6 +51,7 @@ export async function applyDashboardTemplate(
       fail(result.error.message)
       return false
     }
+    if (useConnectionStore.getState().board !== board) return false
     const parts = result.value.parts ?? summary.parts
     const source =
       choice && parts

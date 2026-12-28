@@ -51,12 +51,17 @@ one process-wide hub, because SimHub rebuilds its plugins on a game change.
 configurator leases it: its once-a-second request names the port in `hold=`,
 the plugin lets go and acknowledges the request's sequence, and the configurator
 opens the port and forwards the plugin's stream as ADR 0034 describes. A lease
-outlives a reboot and the scan's second open. Disconnecting hands the board back
+outlives a reboot. Letting the board go hands it back
 with `release=<port>@<baud>:<wire ids>`, naming the fields the running documents
-bind, so the plugin resumes at once without reading the board again; for a board
-holding a document from a newer Pitrig the list is left out, and for a board on an
-earlier schema the plugin ignores it, and reads the documents itself. A board the
-plugin feeds counts as found in the configurator's scan without being opened.
+and the draft bind, since the last apply may still be on its way, so the plugin
+resumes at once without reading the board again; for a board
+holding a document from a newer Pitrig, or while it is not known what the board
+runs, the list is left out, and for a board on an
+earlier schema the plugin ignores it, and reads the documents itself. Only the
+board being edited is taken over: the plugin keeps feeding the others, and the
+configurator lists them from the plugin's status without opening them
+([ADR 0056](0056-all-boards-at-once.md)). A port it opened only to ask who is there
+is handed back the same way, without fields.
 The plugin takes `hold` and `release` from loopback only.
 
 **It is the only source.** The Custom Serial Device profile and its export are

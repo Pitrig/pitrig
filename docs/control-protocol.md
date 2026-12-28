@@ -15,7 +15,7 @@ and no program writes either by hand ([ADR 0044](adr/0044-generated-protocol-tok
 
 ```text
 @PR:INFO
-@PR:OK:INFO:board=t_display_s3,firmware=<version>,schema=24,storage=1,safe_mode=0,boot_failures=0,reset_reason=power_on,last_phase=none,keys=2,dashboard=valid:3,modules=absent:0,protocol=valid:1,psram_free=5021696,psram_largest=4849664,font_memory=184320,image_memory=36864,boot=7c1f03a2
+@PR:OK:INFO:board=t_display_s3,firmware=<version>,schema=24,storage=1,safe_mode=0,boot_failures=0,reset_reason=power_on,last_phase=none,keys=2,dashboard=valid:3,modules=absent:0,protocol=valid:1,psram_free=5021696,psram_largest=4849664,font_memory=184320,image_memory=36864,boot=7c1f03a2,id=A1B2C3D4E5F6
 ```
 
 Fields:
@@ -60,7 +60,10 @@ Fields:
   allocate one, and the image buffer never shrinks until a restart;
 - `boot` is eight hex digits drawn at random once per boot, so a host that sees
   it change knows the board restarted behind an open port. Firmware up to and
-  including 0.6.0 sends none of the last five fields.
+  including 0.6.0 sends none of the fields from `psram_free` to `boot`;
+- `id` is the chip's base MAC address in twelve upper-case hex digits, the USB
+  serial number of a board on native USB, so a host knows the same board on
+  another port; firmware that predates it leaves the field out.
 
 A value outside these sets comes from newer firmware: the configurator reads it
 as `other` and still connects, so firmware only adds values and never changes

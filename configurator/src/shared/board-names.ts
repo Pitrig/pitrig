@@ -10,3 +10,7 @@ export const BOARD_NAMES: Record<PitrigBoardId, string> = {
 export function boardName(board: string): string {
   return BOARD_NAMES[board as PitrigBoardId] ?? board
 }
+
+export function shortBoardName(board: PitrigBoardId): string {
+  return BOARD_NAMES[board].replace(/^Guition /, '')
+}

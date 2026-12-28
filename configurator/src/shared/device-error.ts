@@ -15,6 +15,7 @@ export type DeviceErrorCode =
   | 'port_busy'
   | 'port_missing'
   | 'serial_error'
+  | 'unknown_board'
 
 export interface DeviceBoardChoice {
   portId: string

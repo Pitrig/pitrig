@@ -112,7 +112,7 @@ function boardDetails(device: DeviceState): Record<string, unknown> | null {
         }
       : {}),
     ...(device.error ? { error: device.error } : {}),
-    info: session?.info ?? null,
+    info: session ? { ...session.info, chipId: undefined } : null,
     firmware: session?.firmware ?? null,
     fonts: session?.fontAssets ?? null,
     images: session?.imageAssets ?? null,

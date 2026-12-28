@@ -15,6 +15,8 @@ import { changePortSpeed } from './serial-port-lifecycle'
 
 export type SpeedList = readonly [number, ...number[]]
 
+export const STARTING_MS = 15_000
+
 const HOLD_RETRY_MS = 250
 
 export function speedMatters(kind: UsbPortKind): boolean {
@@ -47,11 +49,13 @@ export async function probeWhileHeld<T>(
     try {
       return await probe()
     } catch (error) {
+      const { code } = toDeviceError(error)
       if (holdUntil === undefined || !port.isOpen || Date.now() >= holdUntil) throw error
+      if (code === 'unknown_board') throw error
       await sleep(HOLD_RETRY_MS)
       const next = speeds[(speeds.indexOf(port.baudRate) + 1) % speeds.length]
       if (next === undefined || next === port.baudRate) continue
-      if (toDeviceError(error).code === 'no_answer') await changePortSpeed(port, next)
+      if (code === 'no_answer') await changePortSpeed(port, next)
     }
   }
 }

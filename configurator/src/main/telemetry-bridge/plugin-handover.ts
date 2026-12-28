@@ -130,7 +130,7 @@ export class PluginHandover implements PortClaims {
   }
 
   release(path: string, handback?: PortHandback): void {
-    if (!this.holds.delete(path)) return
+    if (!this.holds.delete(path) && !handback) return
     this.sequence += 1
     if (handback && this.control) {
       const handed = handback.fields ? `:${handback.fields}` : ''

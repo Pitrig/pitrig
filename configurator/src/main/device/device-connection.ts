@@ -10,12 +10,14 @@ import type {
   DeviceState,
   SerialPortSummary
 } from '../../shared/device'
-import { listenToActivePort } from './serial/active-port-listeners'
+import { ActiveLink, type ReleasedLink } from './active-link'
+import { foundBoard, type BoardDirectory } from './boards/board-directory'
 import { DeviceServiceError, failure, success, toDeviceError, toPortError } from './device-errors'
 import { PortLeases } from './serial/port-leases'
 import { openPortFor, type PortOpening } from './serial/port-opening'
 import { PortRegistry, type PortRecord } from './serial/port-registry'
 import type { SpeedList } from './serial/probe-speeds'
+import { DeviceStateHolder } from './device-state'
 import { closePort } from './serial/serial-port-lifecycle'
 import type { SerialTrafficReporter } from './serial/serial-traffic-reporter'
 import { identifyPitrig, probePitrig } from './device-probe'
@@ -29,22 +31,28 @@ export interface OpenedDevice {
   traffic: SerialTrafficReporter
 }
 
+export interface OpenOptions {
+  token: number
+  quiet?: boolean
+  holdUntil?: number
+  only?: string
+}
+
 export class ConnectionManager {
   readonly leases = new PortLeases()
   private readonly portRegistry = new PortRegistry()
-  private state: DeviceState = { status: 'disconnected' }
-  private activePort: SerialPort | undefined
-  private activeTraffic: SerialTrafficReporter | undefined
-  private detachActiveListeners: (() => void) | undefined
+  private readonly states: DeviceStateHolder
+  private readonly link = new ActiveLink()
+  private directory: BoardDirectory | undefined
   private pendingPort: SerialPort | undefined
   private operationToken = 0
-  private activity: DeviceActivity | undefined
   private readonly opening: PortOpening
 
   constructor(
-    private readonly onStateChanged: (state: DeviceState) => void,
+    onStateChanged: (state: DeviceState) => void,
     onSerialTraffic?: (log: SerialTrafficLog) => void
   ) {
+    this.states = new DeviceStateHolder(onStateChanged)
     this.opening = {
       leases: this.leases,
       onSerialTraffic,
@@ -56,31 +64,38 @@ export class ConnectionManager {
     }
   }
 
+  attachDirectory(directory: BoardDirectory, board: string | undefined): void {
+    this.directory = directory
+    this.states.markBoard(board)
+    this.setState({ status: 'disconnected' })
+  }
+
   getState(): DeviceState {
-    return this.state
+    return this.states.current
   }
 
   setState(state: DeviceState): void {
-    this.state = withActivity(state, this.activity)
-    this.onStateChanged(this.state)
+    this.states.set(state)
   }
 
   setActivity(activity: DeviceActivity | undefined): void {
-    if (this.activity === activity) return
-    this.activity = activity
-    this.setState(this.state)
+    this.states.setActivity(activity)
+  }
+
+  get board(): string | undefined {
+    return this.states.board
   }
 
   get port(): SerialPort | undefined {
-    return this.activePort
+    return this.link.port
   }
 
   get traffic(): SerialTrafficReporter | undefined {
-    return this.activeTraffic
+    return this.link.traffic
   }
 
   isTransitioning(): boolean {
-    return ['scanning', 'connecting', 'disconnecting'].includes(this.state.status)
+    return ['scanning', 'connecting', 'disconnecting'].includes(this.getState().status)
   }
 
   async listPorts(): Promise<DeviceResult<SerialPortSummary[]>> {
@@ -96,14 +111,6 @@ export class ConnectionManager {
     return this.portRegistry.refresh()
   }
 
-  async openConnection(
-    portId: string,
-    baudRate: number,
-    quiet = false
-  ): Promise<DeviceResult<DeviceState>> {
-    return this.openWithToken(portId, [baudRate], quiet, this.startOperation())
-  }
-
   startOperation(): number {
     return ++this.operationToken
   }
@@ -111,11 +118,9 @@ export class ConnectionManager {
   async openWithToken(
     portId: string,
     baudRates: SpeedList,
-    quiet: boolean,
-    token: number,
-    holdUntil?: number
+    { token, quiet = false, holdUntil, only }: OpenOptions
   ): Promise<DeviceResult<DeviceState>> {
-    if (this.activePort?.isOpen) {
+    if (this.port?.isOpen) {
       return failure({ code: 'busy', message: t('device.deviceConnection.aDeviceIsAlreadyConnected') })
     }
 
@@ -129,19 +134,24 @@ export class ConnectionManager {
       return failure(error)
     }
 
+    const expected = this.directory?.at(record.path)
+    if (expected !== undefined) this.states.markBoard(expected)
     this.setState({ status: 'connecting' })
     try {
       const opened = await this.openAndProbe(record, baudRates, token, holdUntil)
+      const board = this.recognise(opened, record)
+      if (only !== undefined && board !== only) return await this.handBackOther(opened, record)
+      this.states.markBoard(board)
       this.attachActivePort(opened, record)
-      return success(this.state)
+      return success(this.getState())
     } catch (error) {
-      if (quiet) return failure(toDeviceError(error))
+      if (quiet) return failure(toPortError(error, record.summary.displayName))
       return this.finishFailedOperation(error, token, record.summary.displayName)
     }
   }
 
   async autoConnect(): Promise<DeviceResult<DeviceState>> {
-    if (this.activePort?.isOpen) {
+    if (this.port?.isOpen) {
       return failure({ code: 'busy', message: t('device.deviceConnection.aDeviceIsAlreadyConnected') })
     }
 
@@ -151,58 +161,46 @@ export class ConnectionManager {
       const match = await scanForDevice(this, token)
       this.setState({ status: 'connecting' })
       const opened = await this.openAndProbe(match.record, [match.baudRate], token)
+      this.states.markBoard(this.recognise(opened, match.record))
       this.attachActivePort(opened, match.record)
-      return success(this.state)
+      return success(this.getState())
     } catch (error) {
       return this.finishFailedOperation(error, token)
     }
   }
 
   async cancelAutoConnect(): Promise<DeviceResult<DeviceState>> {
-    if (this.state.status !== 'scanning' && this.state.status !== 'connecting') {
-      return success(this.state)
-    }
+    const { status } = this.getState()
+    if (status !== 'scanning' && status !== 'connecting') return success(this.getState())
     ++this.operationToken
     const pending = this.pendingPort
     this.pendingPort = undefined
     await closePort(pending)
     this.leases.dropAll()
     this.setState({ status: 'disconnected' })
-    return success(this.state)
+    return success(this.getState())
   }
 
-  async closeDevicePorts(): Promise<void> {
+  async closeDevicePorts(next: { board?: string } = { board: this.board }): Promise<void> {
     ++this.operationToken
-    const connection = this.state.connection
+    const { connection } = this.getState()
     const handback = connection && {
       baudRate: connection.baudRate,
       fields: this.leases.runningFields()
     }
-    this.setState({ status: 'disconnecting' })
-
+    this.states.markBoard(next.board)
     const pending = this.pendingPort
-    const active = this.activePort
-    const traffic = this.activeTraffic
+    if (pending || this.port) this.setState({ status: 'disconnecting' })
     this.pendingPort = undefined
-    this.activePort = undefined
-    this.activeTraffic = undefined
-    this.detachActiveListeners?.()
-    this.detachActiveListeners = undefined
-    await Promise.all([closePort(pending), closePort(active)])
-    traffic?.flush()
+    const active = this.link.release()
+    await Promise.all([closePort(pending), closePort(active?.port)])
+    active?.traffic.flush()
     this.leases.handBack(connection?.path, handback)
     this.setState({ status: 'disconnected' })
   }
 
-  releaseActivePort(): { port: SerialPort; traffic?: SerialTrafficReporter } | undefined {
-    const port = this.activePort
-    if (!port) return undefined
-    const traffic = this.activeTraffic
-    this.activePort = undefined
-    this.activeTraffic = undefined
-    this.detachActiveListeners?.()
-    this.detachActiveListeners = undefined
-    return { port, traffic }
+  releaseActivePort(): ReleasedLink | undefined {
+    return this.link.release()
   }
 
   async reconnect(before: BoardLink): Promise<DeviceResult<DeviceState>> {
@@ -228,36 +226,31 @@ export class ConnectionManager {
     return { port: opened.port, traffic: opened.traffic, boardId: opened.value.boardId }
   }
 
-  private attachActivePort(opened: OpenedDevice, record: PortRecord): void {
-    const { port, session, traffic } = opened
+  private recognise({ port, session }: OpenedDevice, record: PortRecord): string | undefined {
+    return this.directory?.recognise(foundBoard(record, session.info, port.baudRate), this.board)
+  }
+
+  private async handBackOther(
+    { port, traffic }: OpenedDevice,
+    record: PortRecord
+  ): Promise<DeviceResult<DeviceState>> {
+    const { baudRate } = port
+    await closePort(port)
+    traffic.flush()
+    this.leases.handBack(record.path, { baudRate, fields: null })
+    this.setState({ status: 'disconnected' })
+    return failure({ code: 'cancelled', message: t('device.deviceConnection.deviceScanWasCancelled') })
+  }
+
+  private attachActivePort({ port, session, traffic }: OpenedDevice, record: PortRecord): void {
     this.leases.keepOnly(record.path)
-    this.activePort = port
-    this.activeTraffic = traffic
-    this.detachActiveListeners = listenToActivePort(port, traffic, {
-      onClose: () => {
-        if (this.activePort !== port) {
-          return
-        }
-        this.activePort = undefined
-        this.activeTraffic = undefined
-        this.detachActiveListeners?.()
-        this.detachActiveListeners = undefined
-        traffic.flush()
-        this.leases.dropAll()
-        this.setState({
-          status: 'error',
-          error: {
-            code: 'serial_error',
-            message: t('device.deviceConnection.theSerialDeviceWasDisconnected')
-          }
-        })
-      },
-      onError: (error) => {
-        if (this.activePort === port) {
-          this.setState({ status: 'error', error: toDeviceError(error) })
-        }
+    this.link.attach(
+      { port, traffic },
+      {
+        onClose: () => this.lostPort(),
+        onError: (error) => this.setState({ status: 'error', error: toDeviceError(error) })
       }
-    })
+    )
 
     const connection: DeviceConnection = {
       portId: record.summary.id,
@@ -269,6 +262,17 @@ export class ConnectionManager {
       ...(record.summary.productId ? { productId: record.summary.productId } : {})
     }
     this.setState({ status: 'connected', connection, session })
+  }
+
+  private lostPort(): void {
+    this.leases.dropAll()
+    if (this.board !== undefined) {
+      this.setState({ status: 'disconnected' })
+      this.directory?.lost()
+      return
+    }
+    const message = t('device.deviceConnection.theSerialDeviceWasDisconnected')
+    this.setState({ status: 'error', error: { code: 'serial_error', message } })
   }
 
   private finishFailedOperation(
@@ -289,12 +293,4 @@ export class ConnectionManager {
       throw new DeviceServiceError('cancelled', t('device.deviceConnection.deviceScanWasCancelled'))
     }
   }
-}
-
-function withActivity(state: DeviceState, activity: DeviceActivity | undefined): DeviceState {
-  if (state.activity === activity) return state
-  const next = { ...state }
-  if (activity === undefined) delete next.activity
-  else next.activity = activity
-  return next
 }

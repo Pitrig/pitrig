@@ -37,14 +37,26 @@ export function samePort(left: string, right: string): boolean {
 export class PortLeases {
   private claims: PortClaims | undefined
   private readonly held = new Set<string>()
+  private readonly visits = new Map<string, () => Promise<void>>()
 
   attach(claims: PortClaims): void {
     this.claims = claims
   }
 
-  async take(path: string): Promise<boolean> {
+  async take(path: string, ensureWanted?: () => void): Promise<boolean> {
+    await this.visits.get(path)?.()
+    ensureWanted?.()
     this.held.add(path)
     return (await this.claims?.acquire(path)) ?? false
+  }
+
+  async visit(path: string, stop: () => Promise<void>, fromPlugin: boolean): Promise<boolean> {
+    this.visits.set(path, stop)
+    return fromPlugin ? ((await this.claims?.acquire(path)) ?? false) : false
+  }
+
+  leave(path: string, handback?: PortHandback): void {
+    if (this.visits.delete(path)) this.claims?.release(path, handback)
   }
 
   keepOnly(path: string): void {

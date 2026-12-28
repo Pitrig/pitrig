@@ -1,6 +1,8 @@
 import { configurationsEqual } from '@shared/configuration-access'
 import { CONFIGURATION_DOCUMENT_IDS } from '@shared/configuration-schema'
 import type { DeviceInfo, DeviceSession, DeviceState } from '@shared/device'
+import { boardModel } from '@/features/boards/boards-store'
+import { showWorkOf } from '@/features/boards/work-shelf'
 import { boardReturns, useConnectionStore, type ConnectionState } from './connection-store'
 import { adoptedDraft } from './draft/draft-history'
 import { adopt, useDraftStore, type DraftStoreState } from './draft/draft-store'
@@ -22,7 +24,12 @@ function boardDocuments(
 ): Partial<DraftStoreState> {
   const session = state.status === 'connected' ? state.session : undefined
   if (!session) {
-    return { activeConfiguration: undefined, runningConfiguration: undefined, rebootRequired: false }
+    return {
+      activeConfiguration: undefined,
+      lastActiveConfiguration: current.activeConfiguration ?? current.lastActiveConfiguration,
+      runningConfiguration: undefined,
+      rebootRequired: false
+    }
   }
   const activeConfiguration = session.configuration
   const sameActiveConfiguration =
@@ -58,7 +65,8 @@ function linkOf(state: DeviceState, link: ConnectionState): Partial<ConnectionSt
     connection: state.connection,
     scan: state.scan,
     error: state.error,
-    activity: state.activity
+    activity: state.activity,
+    board: state.board
   }
   if (state.status !== 'connected' || !state.session) {
     return {
@@ -70,11 +78,27 @@ function linkOf(state: DeviceState, link: ConnectionState): Partial<ConnectionSt
   return {
     ...change,
     session: state.session,
+    opened: true,
     connectionRevision: link.connectionRevision + (link.status === 'connected' ? 0 : 1)
   }
 }
 
+export function showBoardOf({ board, session }: DeviceState): boolean {
+  const model = session?.info.boardId ?? boardModel(board)
+  if (!showWorkOf(board, model)) return false
+  useConnectionStore.setState({
+    board,
+    offlineBoard: model,
+    opened: false,
+    status: 'disconnected',
+    session: undefined,
+    heldSession: undefined
+  })
+  return true
+}
+
 export function applyDeviceState(state: DeviceState): void {
+  if (state.board !== useConnectionStore.getState().board) showBoardOf(state)
   const link = useConnectionStore.getState()
   useDraftStore.setState(boardDocuments(state, link, useDraftStore.getState()))
   useConnectionStore.setState(linkOf(state, link))

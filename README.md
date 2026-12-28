@@ -46,9 +46,9 @@ on macOS, build it with `pnpm run package`.
 
 **3. Connect SimHub.** On Windows the configurator's installer adds the Pitrig
 plugin to SimHub: restart SimHub, enable Pitrig telemetry when it asks, and
-start the game. The plugin finds the board and feeds it; the configurator can
-stay open, because it takes the board over while connected and passes the
-telemetry on.
+start the game. The plugin finds the boards and feeds them; the configurator can
+stay open, because it takes over only the board you edit and passes its telemetry
+on.
 
 ## Supported boards
 

@@ -163,7 +163,7 @@ export async function readConfigurationFromBoard(): Promise<ActionFeedback> {
   const newer = newerDocumentsReason(useConnectionStore.getState().session)
   if (newer) return { kind: 'error', message: newer }
   return run('read', () => window.pitrig.readDeviceConfiguration(), (state) => {
-    if (state.session) {
+    if (state.session && state.board === useConnectionStore.getState().board) {
       reloadDraftFromBoard(state.session)
       useDashboardEditorStore.getState().resetEditorState()
     }
@@ -175,8 +175,11 @@ export async function resetBoardConfiguration(): Promise<ActionFeedback | undefi
   if (!(await confirmAction(t('dashboard.configurationActions.resetTheSavedConfigurationTo'), { danger: true }))) {
     return undefined
   }
+  const { board } = useConnectionStore.getState()
   return run('reset', () => window.pitrig.resetDeviceConfiguration(), (result) => {
-    useDraftStore.getState().markConfigurationReset(result.configuration)
+    if (useConnectionStore.getState().board === board) {
+      useDraftStore.getState().markConfigurationReset(result.configuration)
+    }
     return t('dashboard.configurationActions.factoryConfigurationSavedRestartThe')
   })
 }

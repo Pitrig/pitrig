@@ -38,7 +38,6 @@ namespace Pitrig.SimHub
         private int stateStale = 1;
         private volatile bool running;
         private volatile bool playing;
-        private int linkPort = -1;
         private long costNanoseconds;
         private int updates;
         private int updatesPerSecond;
@@ -115,13 +114,10 @@ namespace Pitrig.SimHub
         {
             lock (linkGate)
             {
-                int wanted;
-                lock (settingsGate) wanted = settings.Port;
-                if (linkPort == wanted && link.IsOpen) return;
+                if (link.IsOpen) return;
                 try
                 {
-                    link.Start(wanted, boards.Nudge);
-                    linkPort = wanted;
+                    link.Start(TelemetryCatalog.LinkSourcePort, boards.Nudge);
                     error = null;
                     portInUse = false;
                     linkRetry?.Dispose();
@@ -129,7 +125,6 @@ namespace Pitrig.SimHub
                 }
                 catch (Exception exception)
                 {
-                    linkPort = -1;
                     portInUse = exception is SocketException socket && socket.SocketErrorCode == SocketError.AddressAlreadyInUse;
                     error = exception.Message;
                     if (linkRetry == null) linkRetry = new Timer(RetryLink, null, LinkRetryMs, LinkRetryMs);
@@ -154,7 +149,6 @@ namespace Pitrig.SimHub
                 linkRetry?.Dispose();
                 linkRetry = null;
                 link.Close();
-                linkPort = -1;
                 error = null;
                 portInUse = false;
             }

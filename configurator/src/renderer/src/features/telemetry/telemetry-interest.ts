@@ -80,6 +80,11 @@ export function useTelemetryInterest(): void {
   const inputs = useInputTester((state) => state.watchers > 0)
   const draftKey = useMemo(() => bindingKey(telemetryBindings(draft)), [draft])
   const runningKey = useMemo(() => bindingKey(telemetryBindings(running)), [running])
+  const isRunningKnown = running !== undefined
+  const handedKey = useMemo(() => {
+    const names = isRunningKnown ? [...bindingList(runningKey), ...bindingList(draftKey)] : []
+    return bindingKey([...new Set(names)])
+  }, [draftKey, isRunningKnown, runningKey])
   const controlsText = useControlsText(draft)
   const wiringKey = useMemo(() => (draft ? JSON.stringify(draft.inputs ?? {}) : ''), [draft])
   const shown = running ?? draft
@@ -87,7 +92,7 @@ export function useTelemetryInterest(): void {
   const watch = useOwnWatch()
   const drafted = draft?.own_fields
   const held = running?.own_fields
-  const isUnknown = isConnected && (unreadModules || running === undefined)
+  const isUnknown = isConnected && (unreadModules || !isRunningKnown)
   const ownKey = useMemo(() => {
     const ours = { fields: drafted, reads: bindingList(draftKey) }
     const theirs = { fields: held, reads: bindingList(runningKey) }
@@ -100,7 +105,7 @@ export function useTelemetryInterest(): void {
     const names = new Map(sentAs)
     setSentAs(names)
     void telemetryBridge().setInterest({
-      running: newer ? null : bindingList(runningKey),
+      running: newer ? null : bindingList(handedKey),
       draft: [...bindingList(draftKey).map((name) => names.get(name) ?? name), ...bindings],
       all,
       inputs,
@@ -111,5 +116,5 @@ export function useTelemetryInterest(): void {
       own,
       find
     })
-  }, [draftKey, runningKey, all, inputs, wiringKey, newer, controlsText, profilesKey, ownKey])
+  }, [draftKey, handedKey, all, inputs, wiringKey, newer, controlsText, profilesKey, ownKey])
 }

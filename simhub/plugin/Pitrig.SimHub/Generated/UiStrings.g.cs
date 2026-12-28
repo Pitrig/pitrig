@@ -214,102 +214,98 @@ namespace Pitrig.SimHub
         public static string SettingsGuideHint => Pick(207);
         public static string SettingsHot => Pick(208);
         public static string SettingsLimits(object maximum, object minimum) => Fill(Pick(209), "maximum", maximum, "minimum", minimum);
-        public static string SettingsListenPort => Pick(210);
-        public static string SettingsListenPortHint => Pick(211);
-        public static string SettingsLovelyDisabled => Pick(212);
-        public static string SettingsLovelyEmpty => Pick(213);
-        public static string SettingsLovelyHint => Pick(214);
-        public static string SettingsLovelyIdleLovely => Pick(215);
-        public static string SettingsLovelyIdlePitrig => Pick(216);
-        public static string SettingsLovelyInstall => Pick(217);
-        public static string SettingsLovelyMissing => Pick(218);
-        public static string SettingsLovelyPrimaryLovely => Pick(219);
-        public static string SettingsLovelyPrimaryPitrig => Pick(220);
-        public static string SettingsLovelyWorkingLovely => Pick(221);
-        public static string SettingsLovelyWorkingPitrig => Pick(222);
-        public static string SettingsRearBrakes => Pick(223);
-        public static string SettingsRestore(object value) => Fill(Pick(224), "value", value);
-        public static string SettingsSwap => Pick(225);
-        public static string SettingsTemperaturesHint => Pick(226);
-        public static string SettingsThisMachine(object addresses) => Fill(Pick(227), "addresses", addresses);
-        public static string SettingsWetTyres => Pick(228);
-        public static string SettingsWindowProblem => Pick(229);
-        public static string ShiftsF1RevLights => Pick(230);
-        public static string ShiftsIracingCar => Pick(231);
-        public static string ShiftsIracingGear => Pick(232);
-        public static string ShiftsMaximumRpm => Pick(233);
-        public static string ShiftsNoGame => Pick(234);
-        public static string ShiftsNoShiftData => Pick(235);
-        public static string ShiftsRaceroomUpshift => Pick(236);
-        public static string ShiftsSimhubCarSettings => Pick(237);
-        public static string StatusAfterTheGame => Pick(238);
-        public static string StatusCannotReach => Pick(239);
-        public static string StatusChangePort => Pick(240);
-        public static string StatusCheckPort => Pick(241);
-        public static string StatusConnecting => Pick(242);
-        public static string StatusFirmwareOld(object expected, object firmware) => Fill(Pick(243), "expected", expected, "firmware", firmware);
-        public static string StatusFirmwareOldHint => Pick(244);
-        public static string StatusForeignPort => Pick(245);
-        public static string StatusGameRuns => Pick(246);
-        public static string StatusHeld => Pick(247);
-        public static string StatusInConfigurator => Pick(248);
-        public static string StatusLeavesPortsAlone => Pick(249);
-        public static string StatusManyLive => Pick(250);
-        public static string StatusManyLiveHint => Pick(251);
-        public static string StatusManyReady => Pick(252);
-        public static string StatusNewRelease(object version) => Fill(Pick(253), "version", version);
-        public static string StatusNewReleaseHint => Pick(254);
-        public static string StatusNoBoard => Pick(255);
-        public static string StatusNoBoardHint => Pick(256);
-        public static string StatusNoData => Pick(257);
-        public static string StatusNoGame => Pick(258);
-        public static string StatusNotConnected => Pick(259);
-        public static string StatusNotListening => Pick(260);
-        public static string StatusNotListeningFor(object error) => Fill(Pick(261), "error", error);
-        public static string StatusNothingToSend => Pick(262);
-        public static string StatusNothingToSendTo(object host) => Fill(Pick(263), "host", host);
-        public static string StatusOneLive => Pick(264);
-        public static string StatusOneLiveHint => Pick(265);
-        public static string StatusOneReady => Pick(266);
-        public static string StatusOpenToChange => Pick(267);
-        public static string StatusPerSecond => Pick(268);
-        public static string StatusPlace(object firmware, object port) => Fill(Pick(269), "firmware", firmware, "port", port);
-        public static string StatusPluginPlace => Pick(270);
-        public static string StatusPortBusy => Pick(271);
-        public static string StatusPortUsed(object port) => Fill(Pick(272), "port", port);
-        public static string StatusPortUsedHint => Pick(273);
-        public static string StatusRestartSimHub(object version) => Fill(Pick(274), "version", version);
-        public static string StatusRestartSimHubHint => Pick(275);
-        public static string StatusRetryIn(object seconds) => Fill(Pick(276), "seconds", seconds);
-        public static string StatusSafeMode => Pick(277);
-        public static string StatusSendTelemetry => Pick(278);
-        public static string StatusSending(object count) => Fill(Pick(279), "count", count);
-        public static string StatusSendingTo(object count, object host) => Fill(Pick(280), "count", count, "host", host);
-        public static string StatusSettingsOld => Pick(281);
-        public static string StatusSettingsOldHint => Pick(282);
-        public static string StatusShiftPoints => Pick(283);
-        public static string StatusSilent(object port) => Fill(Pick(284), "port", port);
-        public static string StatusSpeed => Pick(285);
-        public static string StatusStartGame => Pick(286);
-        public static string StatusSwitchOffHint => Pick(287);
-        public static string StatusSwitchedOff => Pick(288);
-        public static string StatusTrouble => Pick(289);
-        public static string StatusTryNow => Pick(290);
-        public static string StatusTrying => Pick(291);
-        public static string StatusUnknownPort(object port) => Fill(Pick(292), "port", port);
-        public static string StatusUnknownPortBusy => Pick(293);
-        public static string StatusUnknownPortHint => Pick(294);
-        public static string StatusUnplug => Pick(295);
-        public static string StatusUpdateEverything => Pick(296);
-        public static string StatusValues => Pick(297);
-        public static string StatusWaits => Pick(298);
-        public static string StatusWrong => Pick(299);
-        public static string StatusWrongHint => Pick(300);
-        public static string TabsAbout => Pick(301);
-        public static string TabsButtons => Pick(302);
-        public static string TabsKnobs => Pick(303);
-        public static string TabsSettings => Pick(304);
-        public static string TabsStatus => Pick(305);
+        public static string SettingsLovelyDisabled => Pick(210);
+        public static string SettingsLovelyEmpty => Pick(211);
+        public static string SettingsLovelyHint => Pick(212);
+        public static string SettingsLovelyIdleLovely => Pick(213);
+        public static string SettingsLovelyIdlePitrig => Pick(214);
+        public static string SettingsLovelyInstall => Pick(215);
+        public static string SettingsLovelyMissing => Pick(216);
+        public static string SettingsLovelyPrimaryLovely => Pick(217);
+        public static string SettingsLovelyPrimaryPitrig => Pick(218);
+        public static string SettingsLovelyWorkingLovely => Pick(219);
+        public static string SettingsLovelyWorkingPitrig => Pick(220);
+        public static string SettingsRearBrakes => Pick(221);
+        public static string SettingsRestore(object value) => Fill(Pick(222), "value", value);
+        public static string SettingsSwap => Pick(223);
+        public static string SettingsTemperaturesHint => Pick(224);
+        public static string SettingsWetTyres => Pick(225);
+        public static string SettingsWindowProblem => Pick(226);
+        public static string ShiftsF1RevLights => Pick(227);
+        public static string ShiftsIracingCar => Pick(228);
+        public static string ShiftsIracingGear => Pick(229);
+        public static string ShiftsMaximumRpm => Pick(230);
+        public static string ShiftsNoGame => Pick(231);
+        public static string ShiftsNoShiftData => Pick(232);
+        public static string ShiftsRaceroomUpshift => Pick(233);
+        public static string ShiftsSimhubCarSettings => Pick(234);
+        public static string StatusAfterTheGame => Pick(235);
+        public static string StatusCannotReach => Pick(236);
+        public static string StatusCheckPort => Pick(237);
+        public static string StatusConnecting => Pick(238);
+        public static string StatusFirmwareOld(object expected, object firmware) => Fill(Pick(239), "expected", expected, "firmware", firmware);
+        public static string StatusFirmwareOldHint => Pick(240);
+        public static string StatusForeignPort => Pick(241);
+        public static string StatusGameRuns => Pick(242);
+        public static string StatusHeld => Pick(243);
+        public static string StatusInConfigurator => Pick(244);
+        public static string StatusLeavesPortsAlone => Pick(245);
+        public static string StatusManyLive => Pick(246);
+        public static string StatusManyLiveHint => Pick(247);
+        public static string StatusManyReady => Pick(248);
+        public static string StatusNewRelease(object version) => Fill(Pick(249), "version", version);
+        public static string StatusNewReleaseHint => Pick(250);
+        public static string StatusNoBoard => Pick(251);
+        public static string StatusNoBoardHint => Pick(252);
+        public static string StatusNoData => Pick(253);
+        public static string StatusNoGame => Pick(254);
+        public static string StatusNotConnected => Pick(255);
+        public static string StatusNotListening => Pick(256);
+        public static string StatusNotListeningFor(object error) => Fill(Pick(257), "error", error);
+        public static string StatusNothingToSend => Pick(258);
+        public static string StatusNothingToSendTo(object host) => Fill(Pick(259), "host", host);
+        public static string StatusOneLive => Pick(260);
+        public static string StatusOneLiveHint => Pick(261);
+        public static string StatusOneReady => Pick(262);
+        public static string StatusOpenToChange => Pick(263);
+        public static string StatusPerSecond => Pick(264);
+        public static string StatusPlace(object firmware, object port) => Fill(Pick(265), "firmware", firmware, "port", port);
+        public static string StatusPluginPlace => Pick(266);
+        public static string StatusPortBusy => Pick(267);
+        public static string StatusPortUsed(object port) => Fill(Pick(268), "port", port);
+        public static string StatusPortUsedHint => Pick(269);
+        public static string StatusRestartSimHub(object version) => Fill(Pick(270), "version", version);
+        public static string StatusRestartSimHubHint => Pick(271);
+        public static string StatusRetryIn(object seconds) => Fill(Pick(272), "seconds", seconds);
+        public static string StatusSafeMode => Pick(273);
+        public static string StatusSendTelemetry => Pick(274);
+        public static string StatusSending(object count) => Fill(Pick(275), "count", count);
+        public static string StatusSendingTo(object count, object host) => Fill(Pick(276), "count", count, "host", host);
+        public static string StatusSettingsOld => Pick(277);
+        public static string StatusSettingsOldHint => Pick(278);
+        public static string StatusShiftPoints => Pick(279);
+        public static string StatusSilent(object port) => Fill(Pick(280), "port", port);
+        public static string StatusSpeed => Pick(281);
+        public static string StatusStartGame => Pick(282);
+        public static string StatusSwitchOffHint => Pick(283);
+        public static string StatusSwitchedOff => Pick(284);
+        public static string StatusTrouble => Pick(285);
+        public static string StatusTryNow => Pick(286);
+        public static string StatusTrying => Pick(287);
+        public static string StatusUnknownPort(object port) => Fill(Pick(288), "port", port);
+        public static string StatusUnknownPortBusy => Pick(289);
+        public static string StatusUnknownPortHint => Pick(290);
+        public static string StatusUnplug => Pick(291);
+        public static string StatusUpdateEverything => Pick(292);
+        public static string StatusValues => Pick(293);
+        public static string StatusWaits => Pick(294);
+        public static string StatusWrong => Pick(295);
+        public static string StatusWrongHint => Pick(296);
+        public static string TabsAbout => Pick(297);
+        public static string TabsButtons => Pick(298);
+        public static string TabsKnobs => Pick(299);
+        public static string TabsSettings => Pick(300);
+        public static string TabsStatus => Pick(301);
 
         private static readonly string[] Languages = { "en", "de", "es", "ko", "pl", "uk" };
 
@@ -565,8 +561,6 @@ namespace Pitrig.SimHub
             "Dry tyres: figures from Kunos for ACC (v1.9). The others are a starting point, so set them for your car.",
             "hot",
             "From {minimum} to {maximum}",
-            "Listen port",
-            "The configurator sends its requests to this port; its Plugin port must match.",
             "Turned off in SimHub under Add/remove features. These numbers come from SimHub.",
             "Lovely sends nothing right now. These numbers come from SimHub.",
             "Lap estimate and delta, tyre pressures and temperatures, and fuel.",
@@ -582,7 +576,6 @@ namespace Pitrig.SimHub
             "Restore {value}",
             "Swap",
             "Below the first number counts as too cold, above the second as too hot.",
-            "This machine: {addresses}",
             "Wet tyres (ACC)",
             "The first number must be smaller than the second.",
             "F1 rev lights",
@@ -595,7 +588,6 @@ namespace Pitrig.SimHub
             "SimHub car settings",
             "Update after the game: SimHub and the board restart.",
             "The configurator cannot reach the plugin.",
-            "Change port",
             "Check port",
             "Connecting…",
             "Firmware {firmware} is older than this plugin expects ({expected}).",
@@ -628,7 +620,7 @@ namespace Pitrig.SimHub
             "plugin in SimHub",
             "Used by another program, perhaps a SimHub Custom Serial device. Remove that device.",
             "Port {port} is used by another program. Trying again every 5 s.",
-            "The configurator cannot reach the plugin until the port is free.",
+            "Close that program: the configurator cannot reach the plugin until the port is free.",
             "The new plugin {version} is in place, but SimHub still runs the old one.",
             "Restart SimHub to load it.",
             "Next try in {seconds} s. Not working? Unplug the cable and plug it in again.",
@@ -875,8 +867,6 @@ namespace Pitrig.SimHub
             "Trockenreifen: Werte von Kunos für ACC (v1.9). Die übrigen sind Startwerte. Passen Sie sie an Ihr Auto an.",
             "heiß",
             "Von {minimum} bis {maximum}",
-            "Empfangsport",
-            "Der Konfigurator sendet seine Anfragen an diesen Port; sein Plugin-Port muss übereinstimmen.",
             "In SimHub unter Add/remove features ausgeschaltet. Diese Werte kommen von SimHub.",
             "Lovely sendet gerade nichts. Diese Werte kommen von SimHub.",
             "Rundenprognose und Delta, Reifendruck und -temperatur sowie Kraftstoff.",
@@ -892,7 +882,6 @@ namespace Pitrig.SimHub
             "{value} wiederherstellen",
             "Tauschen",
             "Unter der ersten Zahl gilt als zu kalt, über der zweiten als zu heiß.",
-            "Dieser Rechner: {addresses}",
             "Regenreifen (ACC)",
             "Die erste Zahl muss kleiner sein als die zweite.",
             "F1-Drehzahlleuchten",
@@ -905,7 +894,6 @@ namespace Pitrig.SimHub
             "SimHub-Fahrzeugeinstellungen",
             "Aktualisiere nach dem Spiel: SimHub und das Board starten neu.",
             "Der Konfigurator kann das Plugin nicht erreichen.",
-            "Port ändern",
             "Port prüfen",
             "Wird verbunden…",
             "Firmware {firmware} ist älter, als dieses Plugin erwartet ({expected}).",
@@ -938,7 +926,7 @@ namespace Pitrig.SimHub
             "Plugin in SimHub",
             "Von einem anderen Programm belegt, vielleicht von einem „Custom Serial“-Gerät in SimHub. Entfernen Sie dieses Gerät.",
             "Port {port} wird von einem anderen Programm benutzt. Neuer Versuch alle 5 s.",
-            "Der Konfigurator erreicht das Plugin erst, wenn der Port frei ist.",
+            "Schließen Sie dieses Programm: Der Konfigurator erreicht das Plugin erst, wenn der Port frei ist.",
             "Das neue Plugin {version} ist da, aber SimHub nutzt noch das alte.",
             "Starten Sie SimHub neu, um es zu laden.",
             "Nächster Versuch in {seconds} s. Hilft das nicht? Ziehen Sie das Kabel ab und stecken Sie es wieder ein.",
@@ -1185,8 +1173,6 @@ namespace Pitrig.SimHub
             "Neumáticos de seco: datos de Kunos para ACC (v1.9). Los demás son valores iniciales: ajústalos a tu auto.",
             "caliente",
             "De {minimum} a {maximum}",
-            "Puerto de escucha",
-            "El configurador envía sus solicitudes a este puerto; su «Puerto del plugin» debe coincidir.",
             "Desactivado en SimHub en Add/remove features. Estos valores vienen de SimHub.",
             "Lovely no envía nada ahora. Estos valores vienen de SimHub.",
             "Vuelta estimada y delta, presión y temperatura de neumáticos, y combustible.",
@@ -1202,7 +1188,6 @@ namespace Pitrig.SimHub
             "Restaurar {value}",
             "Intercambiar",
             "Por debajo del primer número se considera frío; por encima del segundo, caliente.",
-            "Este PC: {addresses}",
             "Neumáticos de lluvia (ACC)",
             "El primer número debe ser menor que el segundo.",
             "Luces de RPM de F1",
@@ -1215,7 +1200,6 @@ namespace Pitrig.SimHub
             "Ajustes del auto en SimHub",
             "Actualiza después del juego: SimHub y la placa se reinician.",
             "El configurador no puede comunicarse con el plugin.",
-            "Cambiar puerto",
             "Comprobar puerto",
             "Conectando…",
             "El firmware {firmware} es anterior al que espera este plugin ({expected}).",
@@ -1248,7 +1232,7 @@ namespace Pitrig.SimHub
             "plugin en SimHub",
             "Lo usa otro programa, quizá un dispositivo Custom Serial de SimHub. Quita ese dispositivo.",
             "El puerto {port} lo usa otro programa. Reintentando cada 5 s.",
-            "El configurador no puede llegar al plugin hasta que el puerto esté libre.",
+            "Cierra ese programa: el configurador no puede llegar al plugin hasta que el puerto esté libre.",
             "El plugin nuevo {version} ya está, pero SimHub sigue usando el anterior.",
             "Reinicia SimHub para cargarlo.",
             "Próximo intento en {seconds} s. ¿No funciona? Desconecta el cable y vuelve a conectarlo.",
@@ -1495,8 +1479,6 @@ namespace Pitrig.SimHub
             "드라이 타이어: Kunos의 ACC 자료(v1.9) 값입니다. 나머지는 시작 값이므로 차에 맞게 정하세요.",
             "뜨거움",
             "{minimum}에서 {maximum}까지",
-            "수신 포트",
-            "Configurator는 이 포트로 요청을 보냅니다. Configurator의 플러그인 포트와 같아야 합니다.",
             "SimHub의 Add/remove features에서 꺼져 있습니다. 이 값은 SimHub에서 가져옵니다.",
             "Lovely가 지금 아무것도 보내지 않습니다. 이 값은 SimHub에서 가져옵니다.",
             "예상 랩과 델타, 타이어 공기압과 온도, 연료.",
@@ -1512,7 +1494,6 @@ namespace Pitrig.SimHub
             "{value} 복원",
             "순서 바꾸기",
             "첫 번째 숫자보다 낮으면 차가움, 두 번째 숫자보다 높으면 뜨거움으로 봅니다.",
-            "이 컴퓨터: {addresses}",
             "웻 타이어 (ACC)",
             "첫 번째 숫자는 두 번째보다 작아야 합니다.",
             "F1 RPM 라이트",
@@ -1525,7 +1506,6 @@ namespace Pitrig.SimHub
             "SimHub 차량 설정",
             "게임이 끝난 뒤 업데이트하세요. SimHub와 보드가 다시 시작됩니다.",
             "Configurator가 플러그인에 연결할 수 없습니다.",
-            "포트 변경",
             "포트 확인",
             "연결 중…",
             "펌웨어 {firmware}은(는) 이 플러그인이 기대하는 버전({expected})보다 오래되었습니다.",
@@ -1558,7 +1538,7 @@ namespace Pitrig.SimHub
             "SimHub 플러그인",
             "다른 프로그램이 사용 중입니다. SimHub Custom Serial 장치일 수 있습니다. 그 장치를 제거하십시오.",
             "포트 {port}을(를) 다른 프로그램이 사용 중입니다. 5초마다 다시 시도합니다.",
-            "포트가 비워질 때까지 구성 도구가 플러그인에 연결할 수 없습니다.",
+            "그 프로그램을 닫으세요. 포트가 비워질 때까지 구성 도구가 플러그인에 연결할 수 없습니다.",
             "새 플러그인 {version}이(가) 설치되었지만 SimHub는 아직 이전 플러그인을 사용합니다.",
             "SimHub를 다시 시작하면 불러옵니다.",
             "{seconds}초 후 다시 시도합니다. 안 되면 케이블을 뺐다가 다시 꽂으세요.",
@@ -1805,8 +1785,6 @@ namespace Pitrig.SimHub
             "Opony suche: dane Kunos dla ACC (v1.9). Reszta to wartości początkowe, ustaw je dla swojego samochodu.",
             "gorąco",
             "Od {minimum} do {maximum}",
-            "Port nasłuchu",
-            "Konfigurator wysyła żądania na ten port; jego „Port wtyczki” musi się zgadzać.",
             "Wyłączone w SimHub w Add/remove features. Te liczby pochodzą z SimHub.",
             "Lovely nic teraz nie wysyła. Te liczby pochodzą z SimHub.",
             "Szacowany czas okrążenia i delta, ciśnienie i temperatura opon oraz paliwo.",
@@ -1822,7 +1800,6 @@ namespace Pitrig.SimHub
             "Przywróć {value}",
             "Zamień",
             "Poniżej pierwszej liczby jest za zimno, powyżej drugiej za gorąco.",
-            "Ten komputer: {addresses}",
             "Opony deszczowe (ACC)",
             "Pierwsza liczba musi być mniejsza od drugiej.",
             "Kontrolki obrotów F1",
@@ -1835,7 +1812,6 @@ namespace Pitrig.SimHub
             "Ustawienia samochodu w SimHub",
             "Zaktualizuj po grze: SimHub i płytka uruchomią się ponownie.",
             "Konfigurator nie może połączyć się z wtyczką.",
-            "Zmień port",
             "Sprawdź port",
             "Łączenie…",
             "Firmware {firmware} jest starsze, niż oczekuje ta wtyczka ({expected}).",
@@ -1868,7 +1844,7 @@ namespace Pitrig.SimHub
             "wtyczka w SimHub",
             "Używany przez inny program, może urządzenie SimHub Custom Serial. Usuń to urządzenie.",
             "Port {port} jest zajęty przez inny program. Próbuję ponownie co 5 s.",
-            "Konfigurator nie połączy się z wtyczką, dopóki port nie będzie wolny.",
+            "Zamknij ten program: konfigurator nie połączy się z wtyczką, dopóki port nie będzie wolny.",
             "Nowa wtyczka {version} jest już na miejscu, ale SimHub nadal używa starej.",
             "Uruchom SimHub ponownie, aby ją wczytać.",
             "Następna próba za {seconds} s. Nie pomaga? Wyjmij kabel i włóż go ponownie.",
@@ -2115,8 +2091,6 @@ namespace Pitrig.SimHub
             "Сухі шини: дані Kunos для ACC (v1.9). Решта — лише початкові значення, налаштуйте їх для свого авто.",
             "гаряче",
             "Від {minimum} до {maximum}",
-            "Порт для прослуховування",
-            "Конфігуратор надсилає запити на цей порт; його «Порт плагіна» має збігатися.",
             "Вимкнено в SimHub у розділі Add/remove features. Ці числа беруться з SimHub.",
             "Lovely зараз нічого не надсилає. Ці числа беруться з SimHub.",
             "Оцінка кола й дельта, тиск і температура шин, пальне.",
@@ -2132,7 +2106,6 @@ namespace Pitrig.SimHub
             "Повернути {value}",
             "Поміняти",
             "Нижче першого числа — холодно, вище другого — гаряче.",
-            "Цей комп’ютер: {addresses}",
             "Дощові шини (ACC)",
             "Перше число має бути меншим за друге.",
             "Індикатори обертів F1",
@@ -2145,7 +2118,6 @@ namespace Pitrig.SimHub
             "Налаштування автомобіля в SimHub",
             "Оновіть після гри: SimHub і плата перезапустяться.",
             "Конфігуратор не може зв’язатися з плагіном.",
-            "Змінити порт",
             "Перевірити порт",
             "Під’єднання…",
             "Прошивка {firmware} стара. Цей плагін зроблено для {expected}.",
@@ -2178,7 +2150,7 @@ namespace Pitrig.SimHub
             "плагін у SimHub",
             "Порт зайнятий іншою програмою, можливо пристроєм SimHub Custom Serial. Вилучіть цей пристрій.",
             "Порт {port} зайнятий іншою програмою. Пробую ще раз кожні 5 с.",
-            "Конфігуратор не бачить плагін, поки порт не вільний.",
+            "Закрийте цю програму: конфігуратор не бачить плагін, поки порт не вільний.",
             "Новий плагін {version} уже на місці, але SimHub ще працює зі старим.",
             "Перезапустіть SimHub, щоб його завантажити.",
             "Наступна спроба через {seconds} с. Не допомогло? Вийміть і вставте кабель.",

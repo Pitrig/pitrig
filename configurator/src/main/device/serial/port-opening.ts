@@ -1,7 +1,7 @@
 import type { SerialPort } from 'serialport'
 
 import type { SerialTrafficLog } from '../../../shared/serial-traffic'
-import { PortLeases, openWhenFree, probeAfterHandover } from './port-leases'
+import { openWhenFree, probeAfterHandover, type PortLeases } from './port-leases'
 import type { PortRecord } from './port-registry'
 import { probeWhileHeld, type SpeedList } from './probe-speeds'
 import { closePort, createSerialPort } from './serial-port-lifecycle'
@@ -9,7 +9,7 @@ import { SerialTrafficReporter } from './serial-traffic-reporter'
 import type { TrafficCallback } from './serial-request'
 
 export interface PortOpening {
-  readonly leases: PortLeases
+  readonly leases: Pick<PortLeases, 'take'>
   readonly onSerialTraffic: ((log: SerialTrafficLog) => void) | undefined
   ensureCurrent: (token: number) => void
   holdPending: (port: SerialPort | undefined) => void
@@ -30,9 +30,10 @@ export async function openPortFor<T>(
   probe: (port: SerialPort, onTraffic: TrafficCallback) => Promise<T>,
   holdUntil?: number
 ): Promise<OpenedPort<T>> {
-  opening.ensureCurrent(token)
-  const fromPlugin = await opening.leases.take(record.path)
-  opening.ensureCurrent(token)
+  const ensureWanted = (): void => opening.ensureCurrent(token)
+  ensureWanted()
+  const fromPlugin = await opening.leases.take(record.path, ensureWanted)
+  ensureWanted()
   const port = createSerialPort(record.path, baudRates[0])
   opening.holdPending(port)
   const traffic = new SerialTrafficReporter(

@@ -3,11 +3,13 @@ import { useState } from 'react'
 import type { PitrigBoardId } from '@shared/device'
 import { useWorkspaceStore } from '@/app/workspace/workspace-store'
 import { Button } from '@/components/ui/button'
-import { connectAutomatically } from '@/features/device/connect-choice'
+import { useBoardOpening } from '@/features/boards/board-link'
+import { useBoardsStore } from '@/features/boards/boards-store'
 import { useConnectionStore } from '@/features/device/connection-store'
 import { openFirstInstall } from '@/features/firmware-update/first-install/first-install-store'
 import { createConfiguration, openConfigurationFile } from '@/features/configuration/configuration-actions'
 import { BoardChoice } from './BoardPicker'
+import { CanvasNote } from './CanvasNote'
 import { t } from '@shared/ui-text'
 
 function Choice({
@@ -17,7 +19,7 @@ function Choice({
 }: {
   title: string
   hint: string
-  children: React.ReactNode
+  children?: React.ReactNode
 }): React.JSX.Element {
   return (
     <li className="grid grid-cols-[1fr_9rem] items-center gap-3 rounded-md border p-2 text-left">
@@ -30,25 +32,24 @@ function Choice({
   )
 }
 
-export function EmptyCanvas(): React.JSX.Element {
+export function EmptyCanvas(): React.JSX.Element | null {
+  const ready = useBoardsStore((state) => state.ready)
+  const waitsForGame = useBoardsStore((state) => state.waitsForGame)
+  const opening = useBoardOpening()
+  if (!ready) return null
+  if (opening !== undefined) return <CanvasNote text={opening} />
+  if (waitsForGame) return <CanvasNote text={t('boards.canvas.choose')} />
+  return <EmptyChoices />
+}
+
+function EmptyChoices(): React.JSX.Element {
   const session = useConnectionStore((state) => state.session)
   const offlineBoard = useConnectionStore((state) => state.offlineBoard)
   const setOfflineBoard = useConnectionStore((state) => state.setOfflineBoard)
   const setDashboardView = useWorkspaceStore((state) => state.setDashboardView)
+  const selected = useConnectionStore((state) => state.board !== undefined)
   const [message, setMessage] = useState<string>()
-  const [connecting, setConnecting] = useState(false)
   const board = session?.info.boardId ?? offlineBoard ?? ''
-
-  const connect = async (): Promise<void> => {
-    setConnecting(true)
-    setMessage(undefined)
-    try {
-      const result = await connectAutomatically()
-      if (!result.ok) setMessage(result.error.message)
-    } finally {
-      setConnecting(false)
-    }
-  }
 
   return (
     <div className="flex size-full flex-col items-center justify-center-safe gap-3 overflow-auto p-4 text-center">
@@ -56,18 +57,7 @@ export function EmptyCanvas(): React.JSX.Element {
       <ul className="w-full max-w-md space-y-1.5">
         {session ? null : (
           <>
-            <Choice title={t('start.empty.hasPitrig')} hint={t('start.empty.hasPitrigHint')}>
-              <Button disabled={connecting} onClick={() => void connect()}>
-                <span className="grid">
-                  <span className={`col-start-1 row-start-1 ${connecting ? 'invisible' : ''}`}>
-                    {t('start.empty.connect')}
-                  </span>
-                  <span className={`col-start-1 row-start-1 ${connecting ? '' : 'invisible'}`}>
-                    {t('start.empty.connecting')}
-                  </span>
-                </span>
-              </Button>
-            </Choice>
+            <Choice title={t('start.empty.hasPitrig')} hint={t('start.empty.hasPitrigHint')} />
             <Choice title={t('start.empty.newBoard')} hint={t('start.empty.newBoardHint')}>
               <Button variant="outline" onClick={() => openFirstInstall()}>
                 {t('start.empty.install')}
@@ -85,7 +75,7 @@ export function EmptyCanvas(): React.JSX.Element {
         <p className="max-w-xs text-[11px] text-zinc-500">
           {t('canvas.displayPreview.authoringForTheConnectedBoardid', { boardId: session.info.boardId })}
         </p>
-      ) : (
+      ) : selected ? null : (
         <BoardChoice
           value={board}
           onChange={(next) => {

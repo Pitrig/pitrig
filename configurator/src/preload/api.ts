@@ -19,6 +19,7 @@ import {
   UPDATES_TAKE_EVERYTHING_CHANNEL,
   type UpdateStatus
 } from '../shared/app-updates'
+import { boardsApi } from './boards-api'
 import { draftKeeperApi } from './draft-keeper-api'
 import { problemReportApi } from './problem-report-api'
 import { USAGE_GET_CHANNEL, USAGE_SET_CHANNEL } from '../shared/usage'
@@ -265,6 +266,7 @@ export const productApi: PitrigApi = {
     ipcRenderer.on(DEVICE_STATE_CHANGED_CHANNEL, handler)
     return () => ipcRenderer.removeListener(DEVICE_STATE_CHANGED_CHANNEL, handler)
   },
+  boards: boardsApi,
   telemetryBridge: telemetryBridgeApi,
   draftKeeper: draftKeeperApi,
   problemReport: problemReportApi

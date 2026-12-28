@@ -540,7 +540,8 @@ perform no name lookup.
 
 The desktop configurator is the authoring and device-management tool. Its
 window is a rail of seven workspaces — Dashboard, Modules, Controls, Protocol,
-Configs, Firmware, Info — over one page at a time; Dashboard, Modules and
+Configs, Firmware, Info — over one page at a time, for the board selected in the
+tabs above (ADR 0056); Dashboard, Modules and
 Protocol each own one of the three configuration documents, which is why each
 can say on its own whether its settings are saved, Modules authors the
 addressable LED outputs, a strip and a matrix each on its own pin (ADR 0030),

@@ -8,6 +8,7 @@ namespace Pitrig.SimHub
         private const string UnreadState = "unsupported_schema";
         private const string LastFieldRead = ",protocol=";
         private const int BootDigits = 8;
+        private const int ChipIdDigits = 12;
 
         public bool Whole { get; private set; }
 
@@ -22,6 +23,8 @@ namespace Pitrig.SimHub
         public FieldBoards Catalog { get; private set; } = FieldBoards.V1;
 
         public string Boot { get; private set; }
+
+        public string ChipId { get; private set; } = string.Empty;
 
         public static BoardInfo Parse(string text)
         {
@@ -48,6 +51,9 @@ namespace Pitrig.SimHub
                         break;
                     case "boot":
                         if (value.Length == BootDigits) info.Boot = value;
+                        break;
+                    case "id":
+                        if (value.Length == ChipIdDigits) info.ChipId = value;
                         break;
                     case "dashboard":
                     case "modules":

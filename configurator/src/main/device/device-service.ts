@@ -1,5 +1,6 @@
 import { type SerialTrafficLog } from '../../shared/serial-traffic'
 import type {
+  ConnectDeviceRequest,
   DeviceActivity,
   DeviceConfigurationResetResult,
   DeviceConfigurationApplyResult,
@@ -21,13 +22,15 @@ import {
   saveDeviceConfiguration,
   validateDeviceConfiguration
 } from './protocol/device-config-commands'
+import { rebootBoard, restartAfter } from './board-restart'
+import { BoardDesk, type BoardDeskOptions } from './boards/board-desk'
 import { ConnectionManager, type OpenedDevice } from './device-connection'
 import { DeviceHeartbeat } from './device-heartbeat'
 import { LinkOwner } from './link-owner'
 import { claimPortForInstall, type InstallClaim } from './install-claim'
 import type { BoardLink } from './serial/device-scan'
 import type { PortClaims } from './serial/port-leases'
-import { closePort } from './serial/serial-port-lifecycle'
+import { STARTING_MS } from './serial/probe-speeds'
 import { sentTraffic } from './serial/serial-traffic-reporter'
 import {
   advanceFirmwareSession,
@@ -37,19 +40,17 @@ import {
   clearImagePackage,
   uploadPackage
 } from './uploads/device-uploads'
-import { requestResponse, sendControlCommand, writeDisplayPanel, writeDisplayRotation, type BoardWrite } from './protocol/pitrig-protocol'
+import { sendControlCommand, writeDisplayPanel, writeDisplayRotation, type BoardWrite } from './protocol/pitrig-protocol'
 import { BoardDocumentReads } from './protocol/board-document-reads'
 import { t } from '@shared/ui-text'
-import { CONTROL_PREFIX } from '@shared/control-protocol'
 import type { DeviceDisplayPanel } from '@shared/display-panel'
 import type { DisplayRotation } from '@shared/display-rotation'
-
-const REBOOT_TIMEOUT_MS = 2_000
 
 export class DeviceService {
   private readonly connection: ConnectionManager
   private readonly owner: LinkOwner
   private readonly heartbeat: DeviceHeartbeat
+  private boards: BoardDesk | undefined
   readonly documents: BoardDocumentReads
 
   constructor(
@@ -71,12 +72,24 @@ export class DeviceService {
     this.connection.leases.attach(claims)
   }
 
+  openBoards(options: BoardDeskOptions): BoardDesk {
+    this.boards = new BoardDesk(this.connection, this.owner, options)
+    return this.boards
+  }
+
   async listPorts(): Promise<DeviceResult<SerialPortSummary[]>> {
     return this.connection.listPorts()
   }
 
-  async connect(portId: string, baudRate: number): Promise<DeviceResult<DeviceState>> {
-    return this.stateOperation('connect', () => this.connection.openConnection(portId, baudRate))
+  async connect(request: ConnectDeviceRequest): Promise<DeviceResult<DeviceState>> {
+    const { portId, baudRate, waitForStart } = request
+    await this.boards?.interrupt()
+    return this.stateOperation('connect', () =>
+      this.connection.openWithToken(portId, [baudRate], {
+        token: this.connection.startOperation(),
+        holdUntil: waitForStart ? Date.now() + STARTING_MS : undefined
+      })
+    )
   }
 
   async autoConnect(): Promise<DeviceResult<DeviceState>> {
@@ -92,6 +105,7 @@ export class DeviceService {
   }
 
   async disconnect(): Promise<DeviceResult<DeviceState>> {
+    await this.boards?.interrupt()
     return this.stateOperation('disconnect', async () => {
       await this.connection.closeDevicePorts()
       return success(this.getState())
@@ -161,21 +175,7 @@ export class DeviceService {
   }
 
   async reboot(): Promise<DeviceResult<DeviceState>> {
-    return this.owner.command(async ({ port, traffic }) => {
-      await requestResponse(
-        port,
-        `${CONTROL_PREFIX}REBOOT\n`,
-        `${CONTROL_PREFIX}OK:REBOOTING`,
-        REBOOT_TIMEOUT_MS,
-        sentTraffic(traffic),
-        'board_refused'
-      )
-      const released = this.connection.releaseActivePort()
-      await closePort(released?.port ?? port)
-      released?.traffic?.flush()
-      this.connection.setState({ status: 'disconnected' })
-      return success(this.getState())
-    })
+    return rebootBoard(this.connection, this.owner)
   }
 
   async uploadFonts(
@@ -230,6 +230,7 @@ export class DeviceService {
 
   async dispose(): Promise<void> {
     this.heartbeat.stop()
+    await this.boards?.stop()
     await this.connection.closeDevicePorts()
   }
 
@@ -246,6 +247,7 @@ export class DeviceService {
   }
 
   async claimForInstall<T>(portId: string, work: (claim: InstallClaim) => Promise<T>): Promise<T> {
+    await this.boards?.interrupt()
     return this.operation(
       'install',
       () => claimPortForInstall(this.connection, portId, work),
@@ -272,19 +274,7 @@ export class DeviceService {
   }
 
   private async restartAfter(write?: BoardWrite): Promise<DeviceResult<DeviceState>> {
-    return this.stateOperation('restart', async () => {
-      if (write) {
-        const written = await this.owner.command(async ({ port, traffic }) => {
-          await write(port, sentTraffic(traffic))
-          return success(this.getState())
-        })
-        if (!written.ok) return written
-      }
-      const { connection, session } = this.getState()
-      const rebooted = await this.reboot()
-      if (!rebooted.ok || !connection) return rebooted
-      return this.connection.reconnect({ connection, session })
-    })
+    return this.stateOperation('restart', () => restartAfter(this.connection, this.owner, write))
   }
 
   private async stateOperation(

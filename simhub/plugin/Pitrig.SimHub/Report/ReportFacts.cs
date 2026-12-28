@@ -40,7 +40,6 @@ namespace Pitrig.SimHub
             plugin["version"] = PluginVersion.Running;
             plugin["simhub"] = UsageReporter.InstalledSimHub;
             plugin["enabled"] = owner.Settings.Enabled;
-            plugin["linkPort"] = owner.Settings.Port;
             plugin["configuratorConnected"] = owner.Hub.Link.Target.Length > 0;
         }
 

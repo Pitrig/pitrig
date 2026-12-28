@@ -47,7 +47,8 @@ export function isConnectRequest(value: unknown): value is ConnectDeviceRequest 
     typeof request.baudRate === 'number' &&
     Number.isInteger(request.baudRate) &&
     request.baudRate >= 9_600 &&
-    request.baudRate <= 2_000_000
+    request.baudRate <= 2_000_000 &&
+    (request.waitForStart === undefined || typeof request.waitForStart === 'boolean')
   )
 }
 

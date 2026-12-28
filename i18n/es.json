@@ -3,40 +3,16 @@
     "connection": {
       "baudRateLabel": "Baudios",
       "portLabel": "Puerto serie",
-      "autoPort": "Auto — detectar puerto y velocidad",
       "refresh": "Actualizar",
       "connect": "Conectar",
-      "cancel": "Cancelar",
-      "disconnect": "Desconectar",
-      "disconnecting": "Desconectando…",
-      "connectedAt": "{displayName} a {baudRate}",
-      "lookingOn": "Buscando en {port} ({attempt} de {total})…",
-      "lookingOnPort": "Buscando en {port}…",
       "notice": {
-        "noBoard": "Ninguna placa respondió",
-        "noBoardDetail": "¿Placa nueva? Instala primero Pitrig en ella.",
-        "noPort": "No hay ninguna placa conectada",
-        "noPortDetail": "Conéctala con un cable USB de datos.",
         "portBusy": "{port} está en uso",
         "portBusyDetail": "Cierra el programa que lo usa.",
         "permission": "Sin permiso para usar el puerto",
         "permissionLinux": "Añade tu usuario al grupo dialout e inicia sesión de nuevo.",
         "permissionOther": "Desconecta y vuelve a conectar la placa. Cierra otros programas que la usen.",
-        "tryAgain": "Reintentar",
-        "installPitrig": "Instalar Pitrig…"
-      },
-      "choice": {
-        "two": "Hay dos placas conectadas",
-        "many": "Hay {count} placas conectadas"
+        "tryAgain": "Reintentar"
       }
-    },
-    "status": {
-      "disconnected": "desconectado",
-      "scanning": "buscando",
-      "connecting": "conectando",
-      "connected": "conectado",
-      "disconnecting": "desconectando",
-      "error": "error"
     },
     "health": {
       "cause": {
@@ -151,7 +127,7 @@
     },
     "deviceConnection": {
       "aDeviceIsAlreadyConnected": "Ya hay un dispositivo conectado.",
-      "theSelectedSerialPortIs": "El puerto serie seleccionado ya no está disponible. Actualiza la lista de puertos.",
+      "theSelectedSerialPortIs": "El puerto serie seleccionado ya no está disponible. Elige otra vez un puerto.",
       "theSerialDeviceWasDisconnected": "El dispositivo serie se desconectó.",
       "deviceScanWasCancelled": "Se canceló la búsqueda de dispositivos."
     },
@@ -164,7 +140,7 @@
       "noPitrigDeviceIsConnected": "No hay ningún dispositivo Pitrig conectado."
     },
     "deviceScan": {
-      "theBoardRestartedButDid": "La placa se reinició, pero no volvió a aparecer en su puerto. Vuelve a conectarla a mano.",
+      "theBoardRestartedButDid": "La placa se reinició, pero no volvió a aparecer en su puerto. Desconéctala y vuelve a conectarla.",
       "noUsbSerialPortsWere": "No se encontró ningún puerto serie USB.",
       "noCompatiblePitrigDeviceResponded": "No respondió ninguna placa Pitrig compatible.",
       "multiplePitrigDevicesWereFound": "Se encontraron varios dispositivos Pitrig. Selecciona un puerto manualmente.",
@@ -293,7 +269,7 @@
       "inSync": "{label}: configuración sincronizada"
     },
     "saveToBoardStore": {
-      "savedButTheBoardDid": "Guardado, pero la placa no volvió a aparecer en su puerto. Vuelve a conectarla a mano.",
+      "savedButTheBoardDid": "Guardado, pero la placa no volvió a aparecer en su puerto. Desconéctala y vuelve a conectarla.",
       "savedTheBoardKeepsShowing": "Guardado. La placa sigue mostrando el dashboard anterior hasta que se reinicie: {applyFailed}",
       "fontsInstalledAndConfigurationSaved": "Fuentes instaladas y configuración guardada. La placa se reinició y ya ejecuta el dashboard nuevo.",
       "savedTheBoardIsRunning": "Guardado. La placa ya ejecuta la configuración nueva; no hace falta reiniciar.",
@@ -2925,7 +2901,58 @@
     }
   },
   "boards": {
-    "noDisplay": "sin pantalla"
+    "noDisplay": "sin pantalla",
+    "tabs": {
+      "label": "Placas",
+      "none": "No hay placas. Conecta una por USB.",
+      "unsaved": "Hay cambios sin guardar",
+      "updatable": "Hay una actualización de firmware",
+      "name": "Nombre de la placa",
+      "draft": "Borrador"
+    },
+    "state": {
+      "editing": "en edición",
+      "fed": "datos de SimHub",
+      "connected": "conectada",
+      "connecting": "conectando…",
+      "starting": "arrancando…",
+      "unplugged": "desconectada",
+      "silent": "no responde",
+      "safeMode": "modo seguro",
+      "saving": "guardando…",
+      "savingPercent": "guardando {percent} %",
+      "updating": "actualizando…",
+      "updatingPercent": "actualizando {percent} %",
+      "newDevice": "dispositivo nuevo · Comprobar",
+      "checking": "comprobando…",
+      "noBoard": "sin placa"
+    },
+    "add": {
+      "label": "Añadir placa",
+      "install": "Instalar Pitrig en una placa nueva…",
+      "installHint": "Para una placa que aún no tiene Pitrig.",
+      "choosePort": "Elegir el puerto a mano…",
+      "choosePortHint": "Si la aplicación no encontró la placa sola."
+    },
+    "port": {
+      "title": "Elegir el puerto a mano",
+      "choose": "Elige un puerto",
+      "none": "No hay puertos serie",
+      "connecting": "Conectando…"
+    },
+    "footer": {
+      "connected": "Placa conectada.",
+      "returned": "La placa ha vuelto. Tu trabajo sigue aquí.",
+      "unplugged": "La placa está desconectada. Tu trabajo sigue aquí.",
+      "connecting": "Conectando con la placa…",
+      "starting": "Conectando con la placa. Si se reinicia, tarda unos 12 segundos.",
+      "waitsForGame": "Hay un juego en marcha. Elige una placa cuando quieras.",
+      "updating": "Actualizando la placa. No desconectes el cable.",
+      "updatingPercent": "Actualizando la placa · {percent} %. No desconectes el cable."
+    },
+    "canvas": {
+      "choose": "Elige una placa arriba"
+    }
   },
   "images": {
     "format": {
@@ -3250,7 +3277,7 @@
       "waitingForPitrig": "Esperando a que Pitrig arranque…",
       "moveCable": "Pitrig está instalado. Pasa el cable al otro conector USB de la placa; el configurador se conecta cuando Pitrig responda allí.",
       "bootHint": "La placa no entró en modo de instalación. Mantén pulsado BOOT, pulsa y suelta RST y después suelta BOOT. Si el puerto cambió, vuelve a elegirlo y pulsa «Reintentar».",
-      "alreadyPitrig": "Esta placa ya ejecuta Pitrig y se actualiza sola. Conéctala y actualízala en la página «Firmware».",
+      "alreadyPitrig": "Esta placa ya ejecuta Pitrig y se actualiza sola. Elígela arriba y actualízala en la página «Firmware».",
       "otherPort": "No hubo respuesta en este puerto, pero la conexión de Pitrig de esta placa está en su otro conector USB, así que puede que Pitrig ya funcione allí. La instalación borra todo el chip, con su dashboard, sus fuentes y sus imágenes. Para conservarlos, conecta la placa por ese conector y actualízala en la página «Firmware».",
       "nothingAnswered": "No hubo respuesta en este puerto. Puede que la placa siga con su firmware de fábrica o que tenga Pitrig y no responda. La instalación borra todo el chip, con el dashboard, las fuentes y las imágenes que tenga, y no se guarda ninguna copia.",
       "installAnyway": "Instalar de todos modos",
@@ -3268,7 +3295,7 @@
       "cancelledErased": "Instalación cancelada después de borrar la placa. Instala de nuevo para recuperar Pitrig.",
       "installed": "Pitrig {version} está instalado.",
       "installedCopy": "Pitrig {version} está instalado. La configuración anterior está en «Configuraciones» como «{backup}».",
-      "notAnswering": "Pitrig {version} está instalado, pero la placa aún no ha respondido. Conéctala cuando haya arrancado.",
+      "notAnswering": "Pitrig {version} está instalado, pero la placa aún no ha respondido. Desconéctala, vuelve a conectarla y elígela arriba.",
       "chipNotSupportedYet": "Esta placa tiene un chip ESP32-P4 v{revision}. Pitrig todavía no funciona en este chip. No se cambió nada en la placa."
     },
     "firmwareUpdateService": {
@@ -3384,7 +3411,7 @@
       "appNotInstalled": "Pitrig no instaló su actualización.",
       "downloadByHand": "Ya está Pitrig {version}. Descárgalo, instálalo a mano y reintenta.",
       "notOffered": "Esta compilación no recibe actualizaciones.",
-      "choosePort": "¿En qué puerto está la placa? No se abre ningún puerto hasta que elijas.",
+      "choosePort": "¿En qué puerto está la placa?",
       "anotherPort": "Esa placa está lista. ¿Actualizar otra?",
       "usePort": "Usar este puerto",
       "skipBoard": "Omitir",
@@ -3403,7 +3430,7 @@
       "newerSettings": "{board} tiene ajustes de un Pitrig más nuevo.",
       "customBuild": "{board} usa una compilación especial. Una actualización cortaría su conexión, así que se omitió.",
       "cannotUpdateItself": "{board} no puede actualizarse sola. Usa «Instalar Pitrig» en la página de firmware.",
-      "settingsUnread": "{board} no puede leer sus ajustes guardados. Cierra esta ventana, conecta la placa y guarda los ajustes en ella.",
+      "settingsUnread": "{board} no puede leer sus ajustes guardados. Cierra esta ventana, elige la placa arriba y guarda los ajustes en ella.",
       "boardRuns": "{board} usa el firmware {version}.",
       "boardNotUpdated": "{board} no se actualizó.",
       "step": {
@@ -3484,9 +3511,8 @@
       "noConfigurationOpen": "Ninguna configuración abierta",
       "theLinkTheBoardTalks2": "Cómo se conecta la placa a este PC (por USB o por los pines serie) y a qué velocidad. Deja el valor predeterminado de la placa, salvo que esté cableada de otra forma.",
       "changingThisCanCutThe": "Cambiar esto puede dejar la placa incomunicada",
-      "aSavedChangeRestartsThe": "Un cambio guardado reinicia la placa, y la placa vuelve con la nueva conexión (a la nueva velocidad, si eso es lo que cambió). Esta ventana se reconecta con la anterior e informará de que la placa no volvió.",
+      "aSavedChangeRestartsThe": "Un cambio guardado reinicia la placa. Tras un cambio de velocidad, esta ventana se reconecta sola. Tras un cambio de transporte, la placa puede responder en otro puerto USB: pasa el cable a ese puerto.",
       "notEverySpeedSurvivesEvery": "No todas las velocidades funcionan en todas las placas. Lo que la limita es el puente USB-serie, no el firmware, y una velocidad que el puente no puede mantener deja una placa que no responde a nada.",
-      "auto": "Auto",
       "whichLinkCarriesTelemetryAnd": "Qué conexión lleva la telemetría y los comandos del configurador. El valor predeterminado de la placa es la conexión para la que se compiló el firmware.",
       "bitsPerSecondOnThe": "Bits por segundo en la conexión UART. Lo que limita esto es el puente USB-serie, no la placa.",
       "uARTPins": "Pines UART",
@@ -3500,7 +3526,7 @@
       "whateverThisBoardWasBuilt": "lo que esta placa esté preparada para usar.",
       "iKnowWhatTheseDo": "Sé lo que hacen: déjame cambiarlos",
       "notPermanentBefore": "Nada de esto es permanente: ",
-      "notPermanentAfter": " en la parte superior de la ventana prueba una a una las velocidades a las que responde una placa Pitrig, y una placa con la que no hay ninguna comunicación aún se puede flashear por USB.",
+      "notPermanentAfter": " en «Añadir placa» te permite elegir la velocidad, y una placa con la que no hay ninguna comunicación aún se puede flashear por USB.",
       "boardDefault": "Predeterminado de la placa",
       "nativeUsbCdc": "USB nativo (CDC)"
     }
@@ -3959,7 +3985,7 @@
   },
   "canvas": {
     "boardPicker": {
-      "theConnectedBoardDecidesThe": "Mientras está conectada, la placa determina la pantalla.",
+      "theConnectedBoardDecidesThe": "La placa elegida arriba determina la pantalla.",
       "whichBoardThisDashboardIs": "La placa para la que se diseña este dashboard",
       "selectABoard": "Selecciona una placa…",
       "fit": "Ajustar",
@@ -4834,8 +4860,7 @@
       "firmwareOld": "El firmware {firmware} es anterior al que espera este plugin ({expected}).",
       "firmwareOldHint": "Actualiza la placa en el configurador.",
       "portUsed": "El puerto {port} lo usa otro programa. Reintentando cada 5 s.",
-      "portUsedHint": "El configurador no puede llegar al plugin hasta que el puerto esté libre.",
-      "changePort": "Cambiar puerto",
+      "portUsedHint": "Cierra ese programa: el configurador no puede llegar al plugin hasta que el puerto esté libre.",
       "restartSimHub": "El plugin nuevo {version} ya está, pero SimHub sigue usando el anterior.",
       "restartSimHubHint": "Reinicia SimHub para cargarlo.",
       "newRelease": "Ya está Pitrig {version}.",
@@ -5008,9 +5033,6 @@
       "guideHint": "Neumáticos de seco: datos de Kunos para ACC (v1.9). Los demás son valores iniciales: ajústalos a tu auto.",
       "cold": "frío",
       "hot": "caliente",
-      "listenPort": "Puerto de escucha",
-      "listenPortHint": "El configurador envía sus solicitudes a este puerto; su «Puerto del plugin» debe coincidir.",
-      "thisMachine": "Este PC: {addresses}",
       "dataSource": "Origen de datos",
       "swap": "Intercambiar",
       "lovelyMissing": "No instalado. Estos valores vienen de SimHub.",
@@ -5131,9 +5153,7 @@
   "start": {
     "empty": {
       "hasPitrig": "Mi placa ya tiene Pitrig",
-      "hasPitrigHint": "Conéctala por USB.",
-      "connect": "Conectar",
-      "connecting": "Conectando…",
+      "hasPitrigHint": "Conéctala por USB. Aparecerá arriba sola.",
       "newBoard": "Tengo una placa nueva",
       "newBoardHint": "Primero instala Pitrig en ella.",
       "install": "Instalar Pitrig…",
@@ -5170,7 +5190,7 @@
       "savedLabel": "Guardado ✓",
       "notSavedLabel": "No guardado",
       "cancelled": "Guardado cancelado",
-      "boardDisconnected": "La placa se desconectó. Conéctala y vuelve a guardar."
+      "boardDisconnected": "La placa se desconectó. Vuelve a enchufarla y guarda de nuevo."
     },
     "saveError": {
       "busy": "La placa está ocupada.",
@@ -5200,7 +5220,7 @@
     },
     "unreadable": {
       "title": "No se pudo leer el borrador guardado",
-      "detail": "Se apartó como draft-recovery.unreadable.json.",
+      "detail": "Se apartó como {path}.",
       "notSetAside": "El borrador guardado no se pudo leer ni apartar. Sigue en {path} hasta que el próximo cambio lo reemplace."
     },
     "keepFailed": {

@@ -13,28 +13,21 @@ import type { StepResult } from './update-all-steps'
 type BoardResult = StepResult | 'other'
 
 export async function updateBoardsStep(): Promise<StepResult> {
-  const first = (await window.pitrig.getDeviceState()).connection
+  const before = await window.pitrig.getDeviceState()
   const results: StepResult[] = []
   try {
     await updateChosen(results)
   } catch (error) {
     results.push({ state: 'failed', message: operationErrorMessage(error) })
   }
-  const problem = await putBack(first)
+  const problem = await returnTo(before)
   if (problem !== undefined) results.push({ state: 'failed', message: problem })
   return results.length > 0 ? combined(results) : { state: 'skipped', message: t('updates.all.boardSkipped') }
 }
 
-async function putBack(first: DeviceConnection | undefined): Promise<string | undefined> {
-  const state = await window.pitrig.getDeviceState()
-  if (first === undefined) {
-    if (state.status !== 'disconnected') await window.pitrig.disconnectDevice()
-    return undefined
-  }
-  if (state.session && state.connection?.path === first.path) return undefined
-  const listed = await window.pitrig.listSerialPorts()
-  const port = listed.ok ? listed.value.find(({ path }) => path === first.path) : undefined
-  return port ? connect(port.id, first.displayName, [first.baudRate]) : undefined
+async function returnTo({ board, session }: DeviceState): Promise<string | undefined> {
+  const answer = await window.pitrig.boards.select(board === undefined ? {} : { key: board })
+  return answer.ok || session === undefined ? undefined : answer.error.message
 }
 
 async function updateChosen(results: StepResult[]): Promise<void> {

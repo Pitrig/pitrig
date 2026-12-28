@@ -50,10 +50,20 @@ export function parsePluginStatus(text: string): PluginStatus {
     const separator = line.indexOf('=')
     if (separator > 0) values.set(line.slice(0, separator), line.slice(separator + 1).trim())
   }
+  const firmware = perPort(values.get('firmware'))
+  const chips = perPort(values.get('ids'))
+  const safe = values.has('safe') ? listOf(values.get('safe')) : undefined
   return {
     version: values.get('version') ?? '',
     acknowledged: Number.parseInt(values.get('ack') ?? '', 10) || 0,
-    boards: listOf(values.get('boards')).flatMap(boardOf),
+    boards: listOf(values.get('boards'))
+      .flatMap(boardOf)
+      .map((board) => ({
+        ...board,
+        ...(firmware.has(board.path) ? { firmware: firmware.get(board.path) } : {}),
+        ...(chips.has(board.path) ? { chipId: chips.get(board.path) } : {}),
+        ...(safe ? { safeMode: safe.includes(board.path) } : {})
+      })),
     released: listOf(values.get('released')),
     busy: listOf(values.get('busy')),
     playing: values.get('playing') === '1',
@@ -69,6 +79,15 @@ function listOf(value: string | undefined): string[] {
     .split(',')
     .map((entry) => entry.trim())
     .filter((entry) => entry.length > 0)
+}
+
+function perPort(value: string | undefined): Map<string, string> {
+  return new Map(
+    listOf(value).flatMap((entry): [string, string][] => {
+      const colon = entry.indexOf(':')
+      return colon <= 0 ? [] : [[entry.slice(0, colon), entry.slice(colon + 1)]]
+    })
+  )
 }
 
 function boardOf(entry: string): PluginBoard[] {

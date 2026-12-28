@@ -157,5 +157,22 @@ namespace Pitrig.SimHub
                        "\nown=1\nplaying=" + (playing ? "1" : "0") + "\n" + inputs.Driven.Report;
             }
         }
+
+        private string Details()
+        {
+            lock (gate)
+            {
+                var known = sessions.Where(item => item.Firmware.Length > 0 && !checking.Contains(item.PortName)).ToList();
+                var safe = known.Where(item => item.State == BoardState.SafeMode).Select(item => item.PortName);
+                return "firmware=" + PerPort(known, item => item.Firmware) +
+                       "\nsafe=" + string.Join(",", safe) +
+                       "\nids=" + PerPort(known.Where(item => item.ChipId.Length > 0), item => item.ChipId) + "\n";
+            }
+        }
+
+        private static string PerPort(IEnumerable<BoardSession> boards, Func<BoardSession, string> value)
+        {
+            return string.Join(",", boards.Select(board => board.PortName + ":" + value(board)));
+        }
     }
 }
