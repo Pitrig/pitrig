@@ -3402,7 +3402,7 @@
       "appNotInstalled": "Pitrig did not install its update.",
       "downloadByHand": "Pitrig {version} is out. Download it and install it by hand, then try again.",
       "notOffered": "This build does not get updates.",
-      "choosePort": "Which port is the board on? Nothing is opened until you choose.",
+      "choosePort": "Which port is the board on?",
       "anotherPort": "That board is done. Update another one?",
       "usePort": "Use this port",
       "skipBoard": "Skip",
@@ -3503,7 +3503,6 @@
       "changingThisCanCutThe": "Changing this can cut the board off",
       "aSavedChangeRestartsThe": "A saved change restarts the board, and the board comes back on the new link — at the new speed, if that is what changed. This window reconnects at the old one and will report that the board did not come back.",
       "notEverySpeedSurvivesEvery": "Not every speed survives every board. A USB-serial bridge is what limits it, not the firmware, and a rate the bridge cannot hold leaves a board that answers nothing.",
-      "auto": "Auto",
       "whichLinkCarriesTelemetryAnd": "Which link carries telemetry and the configurator’s commands. The board default is what the firmware was built for.",
       "bitsPerSecondOnThe": "Bits per second on the UART link. A USB-serial bridge is what limits this, not the board.",
       "uARTPins": "UART pins",
@@ -3518,7 +3517,7 @@
       "iKnowWhatTheseDo": "I know what these do — let me change them",
       "$note": "Wraps an emphasised control name: the Before half is drawn, then the control, then the After half.",
       "notPermanentBefore": "Nothing here is permanent: ",
-      "notPermanentAfter": " at the top of the window walks the speeds a Pitrig board answers on, and a board that cannot be reached at all can still be flashed over USB.",
+      "notPermanentAfter": " under “Add a board” lets you pick the speed, and a board that cannot be reached at all can still be flashed over USB.",
       "boardDefault": "Board default",
       "nativeUsbCdc": "Native USB (CDC)"
     }
@@ -3966,7 +3965,7 @@
   },
   "canvas": {
     "boardPicker": {
-      "theConnectedBoardDecidesThe": "The connected board decides the display while it is plugged in.",
+      "theConnectedBoardDecidesThe": "The board chosen above decides the display.",
       "whichBoardThisDashboardIs": "Which board this dashboard is authored for",
       "selectABoard": "Select a board…",
       "fit": "Fit",

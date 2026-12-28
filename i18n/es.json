@@ -3411,7 +3411,7 @@
       "appNotInstalled": "Pitrig no instaló su actualización.",
       "downloadByHand": "Ya está Pitrig {version}. Descárgalo, instálalo a mano y reintenta.",
       "notOffered": "Esta compilación no recibe actualizaciones.",
-      "choosePort": "¿En qué puerto está la placa? No se abre ningún puerto hasta que elijas.",
+      "choosePort": "¿En qué puerto está la placa?",
       "anotherPort": "Esa placa está lista. ¿Actualizar otra?",
       "usePort": "Usar este puerto",
       "skipBoard": "Omitir",
@@ -3513,7 +3513,6 @@
       "changingThisCanCutThe": "Cambiar esto puede dejar la placa incomunicada",
       "aSavedChangeRestartsThe": "Un cambio guardado reinicia la placa, y la placa vuelve con la nueva conexión (a la nueva velocidad, si eso es lo que cambió). Esta ventana se reconecta con la anterior e informará de que la placa no volvió.",
       "notEverySpeedSurvivesEvery": "No todas las velocidades funcionan en todas las placas. Lo que la limita es el puente USB-serie, no el firmware, y una velocidad que el puente no puede mantener deja una placa que no responde a nada.",
-      "auto": "Auto",
       "whichLinkCarriesTelemetryAnd": "Qué conexión lleva la telemetría y los comandos del configurador. El valor predeterminado de la placa es la conexión para la que se compiló el firmware.",
       "bitsPerSecondOnThe": "Bits por segundo en la conexión UART. Lo que limita esto es el puente USB-serie, no la placa.",
       "uARTPins": "Pines UART",
@@ -3527,7 +3526,7 @@
       "whateverThisBoardWasBuilt": "lo que esta placa esté preparada para usar.",
       "iKnowWhatTheseDo": "Sé lo que hacen: déjame cambiarlos",
       "notPermanentBefore": "Nada de esto es permanente: ",
-      "notPermanentAfter": " en la parte superior de la ventana prueba una a una las velocidades a las que responde una placa Pitrig, y una placa con la que no hay ninguna comunicación aún se puede flashear por USB.",
+      "notPermanentAfter": " en «Añadir placa» te permite elegir la velocidad, y una placa con la que no hay ninguna comunicación aún se puede flashear por USB.",
       "boardDefault": "Predeterminado de la placa",
       "nativeUsbCdc": "USB nativo (CDC)"
     }
@@ -3986,7 +3985,7 @@
   },
   "canvas": {
     "boardPicker": {
-      "theConnectedBoardDecidesThe": "Mientras está conectada, la placa determina la pantalla.",
+      "theConnectedBoardDecidesThe": "La placa elegida arriba determina la pantalla.",
       "whichBoardThisDashboardIs": "La placa para la que se diseña este dashboard",
       "selectABoard": "Selecciona una placa…",
       "fit": "Ajustar",

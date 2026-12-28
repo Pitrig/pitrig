@@ -2844,7 +2844,6 @@ export type UiStringKey =
   | 'protocol.protocolPage.whatProducesTheValuesThe'
   | 'protocol.protocolPage.whereTelemetryComesFromHow'
   | 'protocol.transportSection.aSavedChangeRestartsThe'
-  | 'protocol.transportSection.auto'
   | 'protocol.transportSection.bitsPerSecondOnThe'
   | 'protocol.transportSection.boardDefault'
   | 'protocol.transportSection.changingThisCanCutThe'

@@ -55,8 +55,9 @@ board reports `unsupported_schema`. Its button starts the configurator with
 order, keeps its place over its own restart in `userData/update-everything.json`
 and starts nothing while the plugin reports a running game (`playing` in its
 status). The plugin cannot replace its own DLL, and firmware stays the
-configurator's. The board step opens no port until the user chooses one, and
-names the board, the port and both versions before it writes.
+configurator's. The board step opens no port until the user chooses one, though
+the selected board may be connected already (ADR 0056), and names the board, the
+port and both versions before it writes.
 
 **A board's own screen says when it is behind.** The configurator and the plugin
 send `@PR:OFFER:<version>` to a board older than their release, once per

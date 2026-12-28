@@ -3388,7 +3388,7 @@
       "appNotInstalled": "Pitrig hat sein Update nicht installiert.",
       "downloadByHand": "Pitrig {version} ist da. Lade es herunter, installiere es von Hand und versuche es erneut.",
       "notOffered": "Dieser Build erhält keine Updates.",
-      "choosePort": "An welchem Port hängt das Board? Kein Port wird geöffnet, bevor du wählst.",
+      "choosePort": "An welchem Port hängt das Board?",
       "anotherPort": "Dieses Board ist fertig. Noch eines aktualisieren?",
       "usePort": "Diesen Port nutzen",
       "skipBoard": "Überspringen",
@@ -3489,7 +3489,6 @@
       "changingThisCanCutThe": "Eine Änderung kann das Board unerreichbar machen",
       "aSavedChangeRestartsThe": "Eine gespeicherte Änderung startet das Board neu, und es meldet sich über die neue Verbindung zurück – mit der neuen Geschwindigkeit, falls sie sich geändert hat. Dieses Fenster verbindet sich mit der alten neu und meldet dann, dass das Board nicht zurückgekommen ist.",
       "notEverySpeedSurvivesEvery": "Nicht jede Geschwindigkeit funktioniert mit jedem Board. Die Grenze setzt ein USB-Seriell-Wandler, nicht die Firmware, und eine Rate, die der Wandler nicht hält, hinterlässt ein Board, das auf nichts mehr antwortet.",
-      "auto": "Auto",
       "whichLinkCarriesTelemetryAnd": "Welche Verbindung die Telemetrie und die Befehle des Konfigurators überträgt. Die Board-Vorgabe ist das, wofür die Firmware erstellt wurde.",
       "bitsPerSecondOnThe": "Bits pro Sekunde auf der UART-Verbindung. Die Grenze setzt ein USB-Seriell-Wandler, nicht das Board.",
       "uARTPins": "UART-Pins",
@@ -3502,8 +3501,8 @@
       "theChipSOwnUsb": "der eigene USB-Port des Chips, ohne Wandler dazwischen.",
       "whateverThisBoardWasBuilt": "das, wofür dieses Board gebaut wurde.",
       "iKnowWhatTheseDo": "Ich weiß, was diese Einstellungen bewirken – Änderungen erlauben",
-      "notPermanentBefore": "Nichts hiervon ist endgültig: ",
-      "notPermanentAfter": " oben im Fenster probiert die Geschwindigkeiten durch, auf denen ein Pitrig-Board antwortet, und ein Board, das gar nicht erreichbar ist, lässt sich weiterhin über USB flashen.",
+      "notPermanentBefore": "Nichts hiervon ist endgültig: Mit ",
+      "notPermanentAfter": " unter „Board hinzufügen“ wählen Sie die Geschwindigkeit selbst, und ein Board, das gar nicht erreichbar ist, lässt sich weiterhin über USB flashen.",
       "boardDefault": "Board-Vorgabe",
       "nativeUsbCdc": "Natives USB (CDC)"
     }
@@ -3948,7 +3947,7 @@
   },
   "canvas": {
     "boardPicker": {
-      "theConnectedBoardDecidesThe": "Das angeschlossene Board bestimmt das Display, solange es eingesteckt ist.",
+      "theConnectedBoardDecidesThe": "Das oben ausgewählte Board bestimmt das Display.",
       "whichBoardThisDashboardIs": "Für welches Board dieses Dashboard gestaltet wird",
       "selectABoard": "Board auswählen…",
       "fit": "Einpassen",

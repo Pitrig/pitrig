@@ -3365,7 +3365,7 @@
       "appNotInstalled": "Pitrig가 업데이트를 설치하지 못했습니다.",
       "downloadByHand": "Pitrig {version}이(가) 나왔습니다. 직접 내려받아 설치한 뒤 다시 시도하세요.",
       "notOffered": "이 빌드는 업데이트를 받지 않습니다.",
-      "choosePort": "보드가 어느 포트에 있습니까? 선택하기 전에는 어떤 포트도 열지 않습니다.",
+      "choosePort": "보드가 어느 포트에 있습니까?",
       "anotherPort": "이 보드는 완료되었습니다. 다른 보드도 업데이트하시겠습니까?",
       "usePort": "이 포트 사용",
       "skipBoard": "건너뛰기",
@@ -3465,7 +3465,6 @@
       "changingThisCanCutThe": "이 설정을 바꾸면 보드와의 연결이 끊길 수 있습니다",
       "aSavedChangeRestartsThe": "변경을 저장하면 보드가 다시 시작하고 새 연결로 돌아옵니다. 속도를 바꿨다면 새 속도로 돌아옵니다. 이 창은 이전 연결로 다시 연결하므로 보드가 돌아오지 않았다고 알립니다.",
       "notEverySpeedSurvivesEvery": "모든 보드가 모든 속도를 견디는 것은 아닙니다. 속도를 제한하는 것은 펌웨어가 아니라 USB-시리얼 브리지이며, 브리지가 유지할 수 없는 속도에서는 보드가 아무 응답도 하지 않습니다.",
-      "auto": "자동",
       "whichLinkCarriesTelemetryAnd": "텔레메트리와 Configurator의 명령을 전달하는 연결입니다. 보드 기본값은 펌웨어를 빌드할 때 정한 연결입니다.",
       "bitsPerSecondOnThe": "UART 연결의 초당 비트 수입니다. 이 값을 제한하는 것은 보드가 아니라 USB-시리얼 브리지입니다.",
       "uARTPins": "UART 핀",
@@ -3478,8 +3477,8 @@
       "theChipSOwnUsb": "칩 자체의 USB 포트, 중간에 브리지 없음.",
       "whateverThisBoardWasBuilt": "이 보드를 빌드할 때 정한 연결.",
       "iKnowWhatTheseDo": "이 설정의 역할을 알고 있습니다 — 변경하겠습니다",
-      "notPermanentBefore": "여기서 바꾼 것은 영구적이지 않습니다. 창 위쪽의 ",
-      "notPermanentAfter": " 항목은 Pitrig 보드가 응답하는 속도를 차례로 시도하며, 전혀 연결할 수 없는 보드도 USB로 플래시할 수 있습니다.",
+      "notPermanentBefore": "여기서 바꾼 것은 영구적이지 않습니다. “보드 추가”의 ",
+      "notPermanentAfter": "에서 속도를 고를 수 있으며, 전혀 연결할 수 없는 보드도 USB로 플래시할 수 있습니다.",
       "boardDefault": "보드 기본값",
       "nativeUsbCdc": "칩 자체 USB (CDC)"
     }
@@ -3910,7 +3909,7 @@
   },
   "canvas": {
     "boardPicker": {
-      "theConnectedBoardDecidesThe": "보드가 연결되어 있는 동안에는 연결된 보드가 디스플레이를 정합니다.",
+      "theConnectedBoardDecidesThe": "위에서 선택한 보드가 디스플레이를 정합니다.",
       "whichBoardThisDashboardIs": "이 대시보드를 작성할 대상 보드",
       "selectABoard": "보드 선택…",
       "fit": "맞춤",
