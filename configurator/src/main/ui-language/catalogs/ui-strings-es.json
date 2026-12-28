@@ -2912,7 +2912,7 @@
   "protocol.protocolPage.telemetrySource": "Origen de la telemetría",
   "protocol.protocolPage.whatProducesTheValuesThe": "Lo que genera los valores que dibuja el dashboard.",
   "protocol.protocolPage.whereTelemetryComesFromHow": "De dónde viene la telemetría, cómo llega a la placa y cómo se llaman los campos.",
-  "protocol.transportSection.aSavedChangeRestartsThe": "Un cambio guardado reinicia la placa, y la placa vuelve con la nueva conexión (a la nueva velocidad, si eso es lo que cambió). Esta ventana se reconecta con la anterior e informará de que la placa no volvió.",
+  "protocol.transportSection.aSavedChangeRestartsThe": "Un cambio guardado reinicia la placa. Tras un cambio de velocidad, esta ventana se reconecta sola. Tras un cambio de transporte, la placa puede responder en otro puerto USB: pasa el cable a ese puerto.",
   "protocol.transportSection.bitsPerSecondOnThe": "Bits por segundo en la conexión UART. Lo que limita esto es el puente USB-serie, no la placa.",
   "protocol.transportSection.boardDefault": "Predeterminado de la placa",
   "protocol.transportSection.changingThisCanCutThe": "Cambiar esto puede dejar la placa incomunicada",

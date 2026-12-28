@@ -4,8 +4,6 @@ namespace Pitrig.SimHub
 {
     public class PluginSettings
     {
-        public int Port { get; set; } = TelemetryCatalog.LinkSourcePort;
-
         public bool Enabled { get; set; } = true;
 
         public double FuelMargin { get; set; } = TelemetryCatalog.ParameterFuelMargin;
@@ -40,7 +38,6 @@ namespace Pitrig.SimHub
         {
             return new PluginSettings
             {
-                Port = Port,
                 Enabled = Enabled,
                 FuelMargin = FuelMargin,
                 FuelMarginLaps = FuelMarginLaps,

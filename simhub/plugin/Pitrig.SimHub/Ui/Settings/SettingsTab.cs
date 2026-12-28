@@ -7,8 +7,6 @@ namespace Pitrig.SimHub
     internal sealed class SettingsTab
     {
         private const double FuelStep = 0.1;
-        private const double NarrowestSource = 660;
-        private const double PortWidth = 420;
 
         private static readonly NumberSetting Fuel = new NumberSetting
         {
@@ -42,12 +40,10 @@ namespace Pitrig.SimHub
         };
 
         private readonly SourcePlate source;
-        private readonly PortPlate port;
 
         public SettingsTab(PitrigPlugin plugin, Action<Action<PluginSettings>> change)
         {
             source = new SourcePlate(plugin, change);
-            port = new PortPlate(plugin, change);
             var fuel = new Plate(PageParts.Stack(PageParts.Titled(Icons.Drop, UiText.SettingsFuel),
                 new NumberRow(plugin, change, Fuel).Root, new NumberRow(plugin, change, Laps).Root));
             var averages = new Plate(PageParts.Stack(PageParts.Titled(Icons.Lap, UiText.SettingsAverages),
@@ -55,15 +51,10 @@ namespace Pitrig.SimHub
             Content = PageParts.Page(
                 PageParts.Caption(UiText.SettingsTemperaturesHint + " " + UiText.SettingsGuideHint),
                 new CarPanel(HeatCards.Tyres(plugin, change).Append(fuel).ToArray(), HeatCards.Brakes(plugin, change).Append(averages).ToArray()),
-                new SplitPanel(source.Root, NarrowestSource, port.Root, PortWidth));
+                source.Root);
         }
 
         public UIElement Content { get; }
-
-        public void RevealPort()
-        {
-            port.Reveal();
-        }
 
         public void Show()
         {

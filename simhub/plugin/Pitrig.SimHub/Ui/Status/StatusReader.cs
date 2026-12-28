@@ -12,15 +12,13 @@ namespace Pitrig.SimHub
         private const string Configurator = "configurator";
 
         private readonly PitrigPlugin plugin;
-        private readonly Action showPort;
         private readonly UpdateLines updates = new UpdateLines();
         private readonly BoardReader boards;
         private string configuratorLabel;
 
-        public StatusReader(PitrigPlugin plugin, Action showPort)
+        public StatusReader(PitrigPlugin plugin)
         {
             this.plugin = plugin;
-            this.showPort = showPort;
             boards = new BoardReader(updates, ConfiguratorLabel);
         }
 
@@ -88,8 +86,8 @@ namespace Pitrig.SimHub
         {
             if (hub.Error != null && hub.PortInUse)
             {
-                return new StatusLine(Configurator, Tone.Problem, UiText.StatusPortUsed(plugin.Settings.Port),
-                    UiText.StatusPortUsedHint, UiText.StatusChangePort, showPort);
+                return new StatusLine(Configurator, Tone.Problem, UiText.StatusPortUsed(TelemetryCatalog.LinkSourcePort),
+                    UiText.StatusPortUsedHint);
             }
             return hub.Error == null
                 ? null

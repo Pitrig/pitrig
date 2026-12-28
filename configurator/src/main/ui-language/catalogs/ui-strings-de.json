@@ -2878,7 +2878,7 @@
   "protocol.protocolPage.telemetrySource": "Telemetriequelle",
   "protocol.protocolPage.whatProducesTheValuesThe": "Was die Werte erzeugt, die das Dashboard zeigt.",
   "protocol.protocolPage.whereTelemetryComesFromHow": "Woher die Telemetrie kommt, wie sie das Board erreicht und wie die Felder heißen.",
-  "protocol.transportSection.aSavedChangeRestartsThe": "Eine gespeicherte Änderung startet das Board neu, und es meldet sich über die neue Verbindung zurück – mit der neuen Geschwindigkeit, falls sie sich geändert hat. Dieses Fenster verbindet sich mit der alten neu und meldet dann, dass das Board nicht zurückgekommen ist.",
+  "protocol.transportSection.aSavedChangeRestartsThe": "Eine gespeicherte Änderung startet das Board neu. Nach einer Änderung der Geschwindigkeit verbindet sich dieses Fenster von selbst wieder. Nach einer Änderung des Transports meldet sich das Board vielleicht an einem anderen USB-Port: Stecken Sie das Kabel dann dort ein.",
   "protocol.transportSection.bitsPerSecondOnThe": "Bits pro Sekunde auf der UART-Verbindung. Die Grenze setzt ein USB-Seriell-Wandler, nicht das Board.",
   "protocol.transportSection.boardDefault": "Board-Vorgabe",
   "protocol.transportSection.changingThisCanCutThe": "Eine Änderung kann das Board unerreichbar machen",

@@ -2877,7 +2877,7 @@ export const EN_UI_STRINGS: Readonly<Record<string, string>> = {
   'protocol.protocolPage.telemetrySource': 'Telemetry source',
   'protocol.protocolPage.whatProducesTheValuesThe': 'What produces the values the dashboard draws.',
   'protocol.protocolPage.whereTelemetryComesFromHow': 'Where telemetry comes from, how it reaches the board, and what the fields are called.',
-  'protocol.transportSection.aSavedChangeRestartsThe': 'A saved change restarts the board, and the board comes back on the new link — at the new speed, if that is what changed. This window reconnects at the old one and will report that the board did not come back.',
+  'protocol.transportSection.aSavedChangeRestartsThe': 'A saved change restarts the board. After a change of speed, this window reconnects by itself. After a change of transport, the board may answer on another USB port: move the cable there.',
   'protocol.transportSection.bitsPerSecondOnThe': 'Bits per second on the UART link. A USB-serial bridge is what limits this, not the board.',
   'protocol.transportSection.boardDefault': 'Board default',
   'protocol.transportSection.changingThisCanCutThe': 'Changing this can cut the board off',

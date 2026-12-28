@@ -18,9 +18,9 @@ namespace Pitrig.SimHub
         private readonly Sketch<int> lights = LightsArt.Strip();
         private readonly TextBlock shifts = PageParts.Caption(string.Empty);
 
-        public StatusTab(PitrigPlugin plugin, Action<Action<PluginSettings>> change, Action showPort, Action report)
+        public StatusTab(PitrigPlugin plugin, Action<Action<PluginSettings>> change, Action report)
         {
-            reader = new StatusReader(plugin, showPort);
+            reader = new StatusReader(plugin);
             head = new StatusHead(plugin.Settings.Enabled, on => change(settings => settings.Enabled = on));
             var tell = new SHButtonSecondary { Content = UiText.ReportTitle, VerticalAlignment = VerticalAlignment.Center };
             tell.Click += (sender, arguments) => report();

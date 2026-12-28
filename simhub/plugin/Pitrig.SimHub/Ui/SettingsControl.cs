@@ -26,14 +26,9 @@ namespace Pitrig.SimHub
         public SettingsControl(PitrigPlugin plugin)
         {
             this.plugin = plugin;
-            SettingsTab settings = null;
             Action report = () => ReportWindow.Open(this, plugin);
-            var status = new StatusTab(plugin, Change, () =>
-            {
-                tabs.SelectedIndex = 1;
-                settings.RevealPort();
-            }, report);
-            settings = new SettingsTab(plugin, Change);
+            var status = new StatusTab(plugin, Change, report);
+            var settings = new SettingsTab(plugin, Change);
             var buttons = new ButtonsTab(plugin.Hub.Inputs, plugin.Hub.Boards.Describe, plugin.Knobs, () => tabs.SelectedItem = knobsTab);
             var knobs = new KnobsTab(plugin.Knobs, plugin.Hub.Inputs, () => tabs.SelectedItem = buttonsTab);
             var about = new AboutTab(plugin.Hub, report);

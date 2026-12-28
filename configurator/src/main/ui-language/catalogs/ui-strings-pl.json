@@ -2946,7 +2946,7 @@
   "protocol.protocolPage.telemetrySource": "Źródło telemetrii",
   "protocol.protocolPage.whatProducesTheValuesThe": "Co dostarcza wartości, które rysuje dashboard.",
   "protocol.protocolPage.whereTelemetryComesFromHow": "Skąd pochodzi telemetria, jak trafia na płytkę i jak nazywają się pola.",
-  "protocol.transportSection.aSavedChangeRestartsThe": "Zapisana zmiana uruchamia płytkę ponownie, a płytka wraca na nowym połączeniu — z nową szybkością, jeśli to ona się zmieniła. To okno połączy się ponownie ze starą szybkością i zgłosi, że płytka nie wróciła.",
+  "protocol.transportSection.aSavedChangeRestartsThe": "Zapisana zmiana uruchamia płytkę ponownie. Po zmianie szybkości to okno połączy się samo. Po zmianie transportu płytka może odpowiadać na innym porcie USB: przełóż tam kabel.",
   "protocol.transportSection.bitsPerSecondOnThe": "Bity na sekundę w połączeniu UART. Ogranicza to konwerter USB-UART, a nie płytka.",
   "protocol.transportSection.boardDefault": "Domyślne dla płytki",
   "protocol.transportSection.changingThisCanCutThe": "Zmiana może odciąć płytkę",

@@ -2844,7 +2844,7 @@
   "protocol.protocolPage.telemetrySource": "텔레메트리 소스",
   "protocol.protocolPage.whatProducesTheValuesThe": "대시보드가 그리는 값을 만드는 소스입니다.",
   "protocol.protocolPage.whereTelemetryComesFromHow": "텔레메트리가 어디에서 오고 어떻게 보드에 도달하는지, 필드 이름은 무엇인지 보여 줍니다.",
-  "protocol.transportSection.aSavedChangeRestartsThe": "변경을 저장하면 보드가 다시 시작하고 새 연결로 돌아옵니다. 속도를 바꿨다면 새 속도로 돌아옵니다. 이 창은 이전 연결로 다시 연결하므로 보드가 돌아오지 않았다고 알립니다.",
+  "protocol.transportSection.aSavedChangeRestartsThe": "변경을 저장하면 보드가 다시 시작합니다. 속도를 바꾼 뒤에는 이 창이 스스로 다시 연결합니다. 전송 방식을 바꾼 뒤에는 보드가 다른 USB 포트에서 응답할 수 있습니다. 그때는 케이블을 그 포트로 옮기세요.",
   "protocol.transportSection.bitsPerSecondOnThe": "UART 연결의 초당 비트 수입니다. 이 값을 제한하는 것은 보드가 아니라 USB-시리얼 브리지입니다.",
   "protocol.transportSection.boardDefault": "보드 기본값",
   "protocol.transportSection.changingThisCanCutThe": "이 설정을 바꾸면 보드와의 연결이 끊길 수 있습니다",

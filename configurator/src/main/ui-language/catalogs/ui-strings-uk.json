@@ -2946,7 +2946,7 @@
   "protocol.protocolPage.telemetrySource": "Джерело телеметрії",
   "protocol.protocolPage.whatProducesTheValuesThe": "Що створює значення, які показує дашборд.",
   "protocol.protocolPage.whereTelemetryComesFromHow": "Звідки надходить телеметрія, як вона потрапляє на плату і як називаються поля.",
-  "protocol.transportSection.aSavedChangeRestartsThe": "Збережена зміна перезапускає плату, і плата повертається вже через нове з’єднання — на новій швидкості, якщо змінилася саме вона. Це вікно під’єднується знову за старими налаштуваннями й повідомить, що плата не повернулася.",
+  "protocol.transportSection.aSavedChangeRestartsThe": "Збережена зміна перезапускає плату. Після зміни швидкості це вікно під’єднується знову саме. Після зміни транспорту плата може відповідати на іншому USB-порту: переставте кабель туди.",
   "protocol.transportSection.bitsPerSecondOnThe": "Бітів за секунду на з’єднанні UART. Цю швидкість обмежує перетворювач USB-UART, а не плата.",
   "protocol.transportSection.boardDefault": "Типове для плати",
   "protocol.transportSection.changingThisCanCutThe": "Ця зміна може обірвати зв’язок із платою",

@@ -108,6 +108,7 @@ Update the configurator, the SimHub plugin and the boards together; the schema (
 - **SimHub plugin.** A button released while the game changes no longer stays pressed.
 - **SimHub plugin.** Status shows a port that cannot be opened, and a board moved to another port is then found.
 - **SimHub plugin.** A port the configurator holds no longer shows as used by another program.
+- **SimHub plugin.** Settings no longer offers another port for the configurator, which cut the link between them.
 - **All boards.** A held button is no longer released for a moment while data keeps coming.
 - **All boards.** A lamp strip that lost power or caught a glitch shows the right picture again within a second.
 - **All boards.** Lamps go dark when the board restarts on request.
@@ -128,7 +129,7 @@ Update the configurator, the SimHub plugin and the boards together; the schema (
 - **Configurator.** A failed or cancelled save says when the board has lost its fonts or images, and how to restore them.
 - **Configurator.** A save refused by a busy board no longer shows the board as having lost its fonts or images.
 - **Configurator.** The table preview cuts rows that do not fit, as the board does.
-- **Configurator.** A board reconnects after its link speed is changed.
+- **Configurator.** A board reconnects after its link speed is changed, and the warning on the Protocol page says so.
 - **Configurator.** Installing Pitrig finds a board with another link speed, and asks before erasing when nothing answers.
 - **Configurator.** An installation no longer hangs when the cable is pulled.
 - **Configurator.** The SimHub link starts by itself once its port is free.
