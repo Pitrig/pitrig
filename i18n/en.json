@@ -2939,7 +2939,7 @@
       "returned": "The board is back. Your work is still here.",
       "unplugged": "The board is unplugged. Your work is still here.",
       "connecting": "Connecting to the board…",
-      "starting": "The board is restarting. This takes about 12 seconds.",
+      "starting": "Connecting to the board. If it restarts, this takes about 12 seconds.",
       "waitsForGame": "A game is running. Choose a board when you are ready.",
       "updating": "Updating the board. Do not unplug the cable.",
       "updatingPercent": "Updating the board · {percent} %. Do not unplug the cable."
@@ -5173,7 +5173,7 @@
       "savedLabel": "Saved ✓",
       "notSavedLabel": "Not saved",
       "cancelled": "Saving cancelled",
-      "boardDisconnected": "The board was disconnected. Connect it and save again."
+      "boardDisconnected": "The board was disconnected. Plug it in and save again."
     },
     "saveError": {
       "busy": "The board is busy.",

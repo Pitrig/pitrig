@@ -13,7 +13,7 @@ go of the first and deciding what to do with the open work, and a board that was
 unplugged for a moment had to be connected again by hand.
 
 Keeping every board's port open was weighed and rejected. Opening the port of a
-Guition ESP32-4848S040 restarts it, so each start of the configurator would
+Guition ESP32-4848S040 can restart it, so each start of the configurator could
 darken its screen; the relay of ADR 0034 carries one stream, the one of the board
 being edited; and a configurator that hangs or closes in a race would stop every
 dashboard instead of one.
@@ -67,14 +67,15 @@ last stood beside it.
 and it is taken back when it returns, on any port. The configurator takes a board
 by itself only when none is selected: the last one when it starts, or one that is
 plugged in. A board behind a UART bridge waits for a click when a game runs at the
-start, because taking it restarts it.
+start, because taking it can restart it.
 
 ## Consequences
 
 - The product has no port list, no speed and no Connect. A port can be picked by
   hand under **Add a board**; the scan of every port and speed is left in the
   debugger.
-- Selecting a 4848S040 restarts it, so its screen is dark until it is up again.
+- Selecting a 4848S040 can restart it; its screen is then dark until it is up
+  again. On Windows it stayed lit in every hand-over with SimHub.
 - Without SimHub the boards that are not selected get no telemetry.
 - A plugin that predates the lines about each board names only its port, speed and
   model: its tab shows an update or safe mode after the board was selected once.

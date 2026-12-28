@@ -2925,7 +2925,7 @@
       "returned": "Das Board ist wieder da. Ihre Arbeit ist noch hier.",
       "unplugged": "Das Board ist abgezogen. Ihre Arbeit ist noch hier.",
       "connecting": "Verbindung zum Board…",
-      "starting": "Das Board startet neu. Das dauert etwa 12 Sekunden.",
+      "starting": "Verbindung zum Board wird hergestellt. Falls es neu startet, dauert das etwa 12 Sekunden.",
       "waitsForGame": "Ein Spiel läuft. Wählen Sie ein Board, wenn Sie bereit sind.",
       "updating": "Board wird aktualisiert. Kabel nicht abziehen.",
       "updatingPercent": "Board wird aktualisiert · {percent} %. Kabel nicht abziehen."
@@ -5151,7 +5151,7 @@
       "savedLabel": "Gespeichert ✓",
       "notSavedLabel": "Nicht gespeichert",
       "cancelled": "Speichern abgebrochen",
-      "boardDisconnected": "Das Board wurde getrennt. Verbinden Sie es und speichern Sie erneut."
+      "boardDisconnected": "Das Board wurde getrennt. Stecken Sie es wieder an und speichern Sie erneut."
     },
     "saveError": {
       "busy": "Das Board ist beschäftigt.",

@@ -37,7 +37,7 @@
   "boards.footer.connected": "Płytka połączona.",
   "boards.footer.connecting": "Łączenie z płytką…",
   "boards.footer.returned": "Płytka wróciła. Twoja praca jest na miejscu.",
-  "boards.footer.starting": "Płytka uruchamia się ponownie. Potrwa to około 12 sekund.",
+  "boards.footer.starting": "Łączenie z płytką. Jeśli uruchomi się ponownie, potrwa to około 12 sekund.",
   "boards.footer.unplugged": "Płytka odłączona. Twoja praca jest na miejscu.",
   "boards.footer.updating": "Aktualizacja płytki. Nie odłączaj kabla.",
   "boards.footer.updatingPercent": "Aktualizacja płytki · {percent} %. Nie odłączaj kabla.",

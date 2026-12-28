@@ -39,6 +39,7 @@ function useFooterLine(): FooterLine {
     if (entry?.path === undefined && !entry?.checking) {
       return { text: t('boards.footer.unplugged'), tone: 'warning' }
     }
+    if (link.activity === 'restart') return { text: t('firmware.boardUpdate.restarting') }
     if (link.status !== 'error') {
       return { text: entry.restartsOnOpen ? t('boards.footer.starting') : t('boards.footer.connecting') }
     }

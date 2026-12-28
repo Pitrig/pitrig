@@ -66,8 +66,9 @@ export function App(): React.JSX.Element {
     <div className="grid h-screen overflow-hidden grid-rows-[3.5rem_auto_minmax(0,1fr)_2.5rem] bg-background text-foreground">
       <header className="flex min-w-0 items-center gap-3.5 border-b px-5">
         <img alt={t('app.app.pitrig')} src={wordmark} className="h-6 w-auto flex-none" />
-        <UpdatesButton />
-        <BoardStrip />
+        <BoardStrip>
+          <UpdatesButton />
+        </BoardStrip>
       </header>
 
       <div className="min-w-0">

@@ -2965,7 +2965,7 @@
       "returned": "Płytka wróciła. Twoja praca jest na miejscu.",
       "unplugged": "Płytka odłączona. Twoja praca jest na miejscu.",
       "connecting": "Łączenie z płytką…",
-      "starting": "Płytka uruchamia się ponownie. Potrwa to około 12 sekund.",
+      "starting": "Łączenie z płytką. Jeśli uruchomi się ponownie, potrwa to około 12 sekund.",
       "waitsForGame": "Trwa gra. Wybierz płytkę w dogodnej chwili.",
       "updating": "Aktualizacja płytki. Nie odłączaj kabla.",
       "updatingPercent": "Aktualizacja płytki · {percent} %. Nie odłączaj kabla."

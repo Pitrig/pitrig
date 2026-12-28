@@ -26,11 +26,10 @@ export function lineOfSelected(
     return safeMode ? inSafeMode() : { tone: 'editing', text: t('boards.state.editing') }
   }
   if (activity === 'install' && entry) return lineOf(entry)
-  if (entry?.checking) return busy(t('boards.state.starting'))
+  if (entry?.checking) return busy(t('boards.state.connecting'))
   if (entry?.path === undefined) return unplugged()
   if (status === 'error') return { tone: 'warning', text: t('boards.state.silent') }
-  const starts = activity === 'restart' || entry.restartsOnOpen
-  return busy(starts ? t('boards.state.starting') : t('boards.state.connecting'))
+  return busy(activity === 'restart' ? t('boards.state.starting') : t('boards.state.connecting'))
 }
 
 export function lineOf(entry: BoardEntry): BoardLine {
@@ -38,7 +37,7 @@ export function lineOf(entry: BoardEntry): BoardLine {
     const text = entry.checking ? t('boards.state.checking') : t('boards.state.newDevice')
     return { tone: 'unknown', text }
   }
-  if (entry.checking) return busy(t('boards.state.starting'))
+  if (entry.checking) return busy(t('boards.state.checking'))
   if (entry.path === undefined) return unplugged()
   if (entry.safeMode) return inSafeMode()
   return { tone: 'quiet', text: entry.fed ? t('boards.state.fed') : t('boards.state.connected') }

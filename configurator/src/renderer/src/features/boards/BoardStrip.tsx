@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useRef, type ReactNode, type RefObject } from 'react'
 
 import { t } from '@shared/ui-text'
 import { useConnectionStore } from '@/features/device/connection-store'
@@ -12,7 +12,7 @@ import { useBoardsStore } from './boards-store'
 import { returnToBoard, selectAgain } from './select-board'
 import { useBoardTabs } from './use-board-tabs'
 
-export function BoardStrip(): React.JSX.Element {
+export function BoardStrip({ children }: { children?: ReactNode }): React.JSX.Element {
   const ready = useBoardsStore((state) => state.ready)
   const known = useBoardTabs()
   const locked = useBoardsLocked()
@@ -42,6 +42,7 @@ export function BoardStrip(): React.JSX.Element {
           <span className="truncate text-[13px] text-muted-foreground">{t('boards.tabs.none')}</span>
         ) : null}
       </div>
+      {children}
       <AddBoardMenu disabled={locked} />
     </div>
   )
@@ -62,6 +63,7 @@ function useNarrowRow(
     fit()
     const observer = new ResizeObserver(fit)
     observer.observe(outer)
+    observer.observe(inner)
     return () => observer.disconnect()
   }, [row, list, tabs])
 }

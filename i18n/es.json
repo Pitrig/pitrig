@@ -2945,7 +2945,7 @@
       "returned": "La placa ha vuelto. Tu trabajo sigue aquí.",
       "unplugged": "La placa está desconectada. Tu trabajo sigue aquí.",
       "connecting": "Conectando con la placa…",
-      "starting": "La placa se está reiniciando. Tarda unos 12 segundos.",
+      "starting": "Conectando con la placa. Si se reinicia, tarda unos 12 segundos.",
       "waitsForGame": "Hay un juego en marcha. Elige una placa cuando quieras.",
       "updating": "Actualizando la placa. No desconectes el cable.",
       "updatingPercent": "Actualizando la placa · {percent} %. No desconectes el cable."
@@ -5190,7 +5190,7 @@
       "savedLabel": "Guardado ✓",
       "notSavedLabel": "No guardado",
       "cancelled": "Guardado cancelado",
-      "boardDisconnected": "La placa se desconectó. Conéctala y vuelve a guardar."
+      "boardDisconnected": "La placa se desconectó. Vuelve a enchufarla y guarda de nuevo."
     },
     "saveError": {
       "busy": "La placa está ocupada.",

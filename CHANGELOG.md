@@ -37,7 +37,12 @@ The schema (29) and the partition table are the same, so a board keeps its confi
 **Changed**
 
 - **Configurator.** There is no Connect button, port list or speed any more. A port can still be chosen by hand under Add a board.
+- **Configurator.** The Updates button is at the top right, beside Add a board.
 - **SimHub plugin.** It tells the configurator the firmware of each board and whether it is in safe mode, so the tabs show it.
+
+**Fixed**
+
+- **Configurator.** While a lamp layer plays on the board, the Modules page says so instead of "not on the board".
 
 ## 0.7.0 — 2026-12-27 — firmware 0.7.0
 
