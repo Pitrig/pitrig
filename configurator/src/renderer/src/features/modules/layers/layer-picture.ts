@@ -44,12 +44,16 @@ function spritePicture(device: HardwareDeviceConfiguration, effect: LedEffect): 
   if (!sprite) return []
   const held = { ...effect, source: {}, sprite_loop: false }
   const frames = framesToTry(sprite, effect)
-  const drawn = frames.find((frame) =>
+  const paintedFrame = (frame: number): Picture =>
+    paintedAlone(device, { ...held, sprite_frame: frame })
+  const isLit = (frame: number): boolean =>
     paintedAlone(device, { ...held, sprite_frame: frame, background_color: OFF }).some(
       (color) => color !== OFF
     )
-  )
-  return paintedAlone(device, { ...held, sprite_frame: drawn ?? frames[0] ?? 0 })
+  const background = paintedAlone(device, { ...held, sprite: '' })
+  const coversBackground = (frame: number): boolean =>
+    paintedFrame(frame).some((color, lamp) => color !== background[lamp])
+  return paintedFrame(frames.find(isLit) ?? frames.find(coversBackground) ?? frames[0] ?? 0)
 }
 
 function textPicture(device: HardwareDeviceConfiguration, effect: LedEffect): Picture {
