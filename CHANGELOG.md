@@ -22,9 +22,9 @@ board** does that for you, and nothing is erased. A partition table change needs
 a cable flash and erases the configuration, fonts and images. The first line of
 a release says when either applies.
 
-## Unreleased
+## 0.7.0 — 2026-12-28 — firmware 0.7.0
 
-The schema (29) and the partition table are the same, so a board keeps its configuration, fonts and images. With an older SimHub plugin the tab of a board says that an update is ready or that it is in safe mode only once the board has been chosen. Two Guition ESP32-4848S040 with older firmware are told apart by their USB ports, so when they change places their names and unsaved work do too.
+Update the configurator, the SimHub plugin and the boards together; the schema (29) and the partition table are the same, so a board keeps its configuration, fonts and images. With an older plugin the new flags, the car alongside, the start lights and the fields made from SimHub properties or formulas stay empty, the game and the car do not change the LED profile, idle screens miss the class place and the lap colours once the game closes, and in LMU a full yellow flag can cover the new yellow flag by sector. With an older plugin the tab of a board says that an update is ready or that it is in safe mode only once the board has been chosen. A board with older firmware refuses the new lamp features, more lamp layers, pictures or settings than before, and the fields made from SimHub properties or formulas; the configurator offers to update it. An older configurator does not change a board that uses any of these, the new flags, the car alongside or the start lights, and asks for an update. A display board now refuses a damaged font file: configurator 0.6.5 and older do not name it, and the board has no fonts until a good set is saved. Two Guition ESP32-4848S040 with older firmware are told apart by their USB ports, so when they change places their names and unsaved work do too. The notice about newer firmware on a board's screen first appears with the next release.
 
 **Added**
 
@@ -33,23 +33,6 @@ The schema (29) and the partition table are the same, so a board keeps its confi
 - **Configurator.** A board that was unplugged connects again by itself, also on another USB port.
 - **Configurator.** A board can have a name of its own, and boards of the same model are numbered.
 - **All boards, Configurator.** A board is known by its chip, so its name and unsaved work follow it to another USB port.
-
-**Changed**
-
-- **Configurator.** There is no Connect button, port list or speed any more. A port can still be chosen by hand under Add a board.
-- **Configurator.** The Updates button is at the top right, beside Add a board.
-- **SimHub plugin.** It tells the configurator the firmware of each board and whether it is in safe mode, so the tabs show it.
-
-**Fixed**
-
-- **Configurator.** While a lamp layer plays on the board, the Modules page says so instead of "not on the board".
-
-## 0.7.0 — 2026-12-27 — firmware 0.7.0
-
-Update the configurator, the SimHub plugin and the boards together; the schema (29) and the partition table are the same, so a board keeps its configuration, fonts and images. With an older plugin the new flags, the car alongside, the start lights and the fields made from SimHub properties or formulas stay empty, the game and the car do not change the LED profile, idle screens miss the class place and the lap colours once the game closes, and in LMU a full yellow flag can cover the new yellow flag by sector. A board with older firmware refuses the new lamp features, more lamp layers, pictures or settings than before, and the fields made from SimHub properties or formulas; the configurator offers to update it. An older configurator does not change a board that uses any of these, the new flags, the car alongside or the start lights, and asks for an update. A display board now refuses a damaged font file: configurator 0.6.5 and older do not name it, and the board has no fonts until a good set is saved. The notice about newer firmware on a board's screen first appears with the next release.
-
-**Added**
-
 - **Display boards.** Once after connecting, or after the game if one runs, the screen says for 15 seconds that SimHub or Pitrig on the PC has newer firmware for the board.
 - **SimHub plugin.** The new Car controls tab gives a wheel knob exact positions: traction control, ABS, brake bias and more in LMU and Assetto Corsa, brake bias in AC EVO and ACC.
 - **SimHub plugin.** Four new flags: full course yellow, one lap to green, furled black and disqualified (not checked in games yet).
@@ -83,6 +66,9 @@ Update the configurator, the SimHub plugin and the boards together; the schema (
 
 **Changed**
 
+- **Configurator.** There is no Connect button, port list or speed any more. A port can still be chosen by hand under Add a board.
+- **Configurator.** The Updates button is at the top right, beside Add a board.
+- **SimHub plugin.** It tells the configurator the firmware of each board and whether it is in safe mode, so the tabs show it.
 - **All boards.** The thin digit 4 on an LED matrix has straight strokes.
 - **SimHub plugin.** The Buttons tab is now Board controls and says where its actions are set.
 - **SimHub plugin.** The Status, Settings, Board controls and About tabs are drawn: the way of the data from the game to each board, a car with its temperature windows, and each button with its action.
@@ -170,6 +156,7 @@ Update the configurator, the SimHub plugin and the boards together; the schema (
 - **Configurator.** Shortcuts work with a Cyrillic keyboard layout.
 - **Configurator.** Widgets keep their place inside a container when both are dragged, and the container snaps by its own edges.
 - **Configurator.** The preview shows repeated spaces.
+- **Configurator.** While a lamp layer plays on the board, the Modules page says so instead of "not on the board".
 - **Development.** The release check stops on changed firmware under an old version and on a changelog the build cannot read.
 - **Development.** The generators stop on an unknown key in the configuration schema and the SimHub mappings.
 
